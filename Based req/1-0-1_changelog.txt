@@ -1,0 +1,82 @@
+##### 1.0.1: The "Everything is Terrible!" Update #####
+
+Level Adjustments:
+- 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 8-1, 9-1, 10-1: buffed in various different ways
+- 1-4: lowered Buckethead amount
+- 1-5: more Sandstorms
+- S-0: changed to alpha
+- 1-8: added text explaining how to deal with the objective as some players weren't familiar with sun batteries
+- S-2: heavily buffed
+- 2-5: removed empty waves
+- 2-6: greatly increased wave pacing
+- 2-7: T1 Snow Pea -> T1 Cabbage
+- 2-8: added more camels
+- 3-6: shortened into a 2 flagger, greatly buffed waves
+- 3-8: elongated into a 3 flagger, buffed waves, objective check happens every flag now
+- 3-10: fixed final wave
+- S-6: slightly reworked/buffed. 8.25 -> 7.5 mins given to clear the level, with wavehp altered such that waves come faster.
+- 4-9: Parasol replaced with Camel and more Barrels, +500 sun
+- 5-2: removed sun meter; added mold colonies. buffed final wave, moved some frost winds around.
+- 5-6: lowered wave count
+- 6-2: removed 2 loss limit. added 1000 sun spend limit
+- 6-3: slowed down the conveyor by over 2x
+- 6-4: added mold colonies
+- 6-8: flowerline moved to column 6
+- 9-10: removed 9001 sun spending objective. added 5000 sun battery
+- S-19: tierlocked several plants
+- DDA-4: Removed Grave Buster
+- DDA-5: Removed ||Pepto Bismol||, level renamed to Disorderly Belligerence
+- DDA-6: Added ||Pepto Bismol||, increased Sheep Amulet amount
+- NWW-3: prepicked Wheat Slinger
+- NWW-4: replaced Celery Stalker with another Wheat Slinger, moved Gun Tiles 1 to the right, changed plant limit to 4
+- NWW-6: unrandomized some Troglobites
+- NJM-4: replaced the Sun-shrooms with Sunflowers (no more cheese. if you didn't cheese the level before you'll find it easier now)
+- Overleft as a whole: banned Gumnut
+- The Good Farmer: tierlocked Bombegranate. choosing t2/t3 was making it unecesarily difficult.
+- The Encroucher: banned Garlimite
+- Deathplant Garden: nerfed waves to account for decrease in T1 Endurian's power
+
+Gameplay Adjustments:
+- Fixed Cosmic Pea not working with tiers... at the cost of no more unique projectile. Sorry!
+- Overhauled Tier 2 Cabbage-pult to be focused on support DpS against Camel Zombies
+Sun Cost 350
+Recharge 20s
+Damage 1500
+Firing Rate 20s
+- Nerfed Tier 1 Endurian and Aloe a tad due to them being overtuned
+T1 Endurian: Toughness 7500 -> 6500, Damage 20 -> 15
+T1 Aloe: Overheal % 200 -> 100
+- Buffed Tier 3 Stunion and Tier 1 and 3 A.K.E.E. due to them being undertuned 
+T3 Stunion: Recharge 65 -> 45
+T1 A.K.E.E: Sun Cost 900 -> 700. Number of Targets 9 -> 7 
+T3 A.K.E.E: Damage 75 -> 95, Number of Targets 7 -> 6
+- Added ||Cone and Bucket|| variants for ||Newspaper Zombie|| for custom levels, as well as templates for pretty much every zombie!
+- Fixed Parrot not grabbing Tall-nut and grabbing Pepper-pult
+- Torchlight is now fully immune to Freeze instead of being chilled by it
+- FF Garg is now immune to freeze like its almanac says
+- Sprouts have been made actually droppable now, though a re-completion of 1-10 is required for this (sorry, not fixable)
+- Fixed Sap-fling dealing damage on Tiers 1 and 2 when it shouldn't
+- Fixed Shrinking Violet having a wrong radius on Tiers 2 and 3 (now 1x1, 3x3, 5x5)
+
+QoL Adjustments:
+- Fixed ||Giga-Basics|| in S-19 being skewed a bit to the right
+- Pharaoh tornadoes should now no longer get affected by Split Pea, Solar Tomato, Electric Blueberry and the like
+- I, Zombie Gargantuar has degrades again
+- I, Zombie zombies should now explode themselves after the level is completed
+- I, Zombie Twin Sunflower now has a shadow
+- Fixed being able to place zombies in some spots over the line in Z1-1
+- Fixed NLC-2's dialogue not showing up
+- Made all ||non-moving phases of bosses|| completely status-immune
+- Adjusted dialogue on 2-8 to flow better and 3-8 to work better with the level change
+- Adjusted dialogue and quest descrptions on NWW-3 and NWW-4 due to the former's level change
+- Adjusted quest descriptions on NAE-1 (to warn the player of the quest type sooner), DDA-5 and DDA-6 (due to their level changes)
+- Plants unable to be planted in Last Stands now say so in the almanac
+- Plants able to be buffed by Torchwood now say so in Torchwood's almanac
+- Plants that pierce armor now mention so in their almanac
+- All flavor quests past Grave Buster now give their intended 1000 coins instead of 500
+- Fixed slight quirks that come with the gimmicks in 6-9 and The Old Queens. No more ghost coin drops
+- Fixed Primal Potato Mine being in the wrong spot on the world map
+- Mini Snow Pea now says it hits for one (1) damage in the Almanac
+- Mini Potato Mine now says what it actually does (2x multiplier, not 3x. woops)
+- Chomper's "Spiderplant" costume has been removed from the shop temporarily, to eventually improve its visuals
+- Other miscellaneous fixes

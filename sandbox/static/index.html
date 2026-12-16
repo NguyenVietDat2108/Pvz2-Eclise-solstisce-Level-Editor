@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solstice Level Editor &amp; 60FPS Sandbox</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23facc15' stroke='%23ca8a04' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23fef08a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css?v=211" />
+</head>
+<body>
+  <!-- DESKTOP COMMAND BAR -->
+  <header class="menubar">
+    <div class="menu-left">
+      <span class="app-tag">SOLSTICE EDITOR</span>
+      <span class="sep"></span>
+      <button id="btnNewLevel" class="mbtn">Màn mới</button>
+      <button id="btnOpenModal" class="mbtn">Mở màn...</button>
+      <span class="sep"></span>
+      <input id="saveFilename" class="file-inp" type="text" value="Custom_Sandbox.json" title="Tên tệp JSON lưu trong thư mục solstisce" />
+      <button id="btnSaveDisk" class="mbtn accent" title="Lưu tệp (Ctrl+S)">Lưu tệp</button>
+      <button id="btnDownloadJson" class="mbtn">Xuất JSON</button>
+      <button id="btnImportElmXlsx" class="mbtn" title="Nhập bảng tính ELM Ver-9.2 (.xlsx) trực tiếp vào Editor &amp; 60FPS Sandbox">Nhập ELM (.xlsx)</button>
+      <button id="btnExportElmXlsx" class="mbtn" title="Xuất màn chơi hiện tại ra bảng tính ELM Ver-9.2 (.xlsx)">Xuất ELM (.xlsx)</button>
+      <input id="inpElmXlsxFile" type="file" accept=".xlsx" class="hidden" />
+      <button id="btnUndo" class="mbtn" title="Hoàn tác (Ctrl+Z)" disabled>↶</button>
+      <button id="btnRedo" class="mbtn" title="Làm lại (Ctrl+Y)" disabled>↷</button>
+      <button id="btnAdbPush" class="mbtn" title="Đẩy Custom.json sang thiết bị qua ADB nếu có kết nối">Đẩy ADB</button>
+      <button id="btnDecompiledModal" class="mbtn" title="Duyệt toàn bộ mã nguồn APK (718 tệp, libPVZ2.so, libSnowie.so, DEX) &amp; OBB (5,711 tệp) đã biên dịch">Mã nguồn APK/OBB</button>
+      <button id="btnOpenAlmanac" class="mbtn" title="Mở Almanac chuẩn PvZ2 xem chỉ số theo từng Tier">Almanac</button>
+      <div class="dd" id="ddUpgrades">
+        <button type="button" class="mbtn dd-btn cup-btn" title="Cúp nâng cấp hồ sơ (Sun khởi đầu, ô hạt, Plant Food, xẻng hoàn Sun, First Aid, máy cắt cỏ) — dùng cho cả Thiết kế &amp; Vào trận">
+          <img src="/api/asset/ui/IMAGE_WORLDMAP_COMMON_UPGRADE_STARTING_SUN.png?v=211" alt="" /> Cúp nâng cấp <span class="dd-badge" id="lblUpgradeCount"></span><span class="dd-caret">▾</span>
+        </button>
+        <div class="dd-panel cup-panel" id="panelUpgrades"></div>
+      </div>
+      <span class="sep"></span>
+      <span class="mlbl">Sân:</span>
+      <select id="quickStageSelect" class="msel" title="Đổi sân đấu (StageModule)"></select>
+    </div>
+
+    <div class="menu-right">
+      <span id="statusBanner" class="status-txt">Đang nạp OBB...</span>
+      <button id="btnAudioToggle" type="button" class="mbtn audio-pill" title="Bật / Tắt âm thanh PvZ2 (chỉnh chi tiết trong Menu Tạm dừng)">🔊 Âm thanh</button>
+      <span class="sep"></span>
+      <div class="mode-switch lang-switch" title="Editor language / Ngôn ngữ editor">
+        <button class="sw-btn" data-lang-btn="en">EN</button>
+        <button class="sw-btn" data-lang-btn="vi">VI</button>
+      </div>
+      <span class="sep"></span>
+      <div class="mode-switch">
+        <button id="btnModeEdit" class="sw-btn active">THIẾT KẾ</button>
+        <button id="btnModePlay" class="sw-btn play">VÀO TRẬN 60FPS</button>
+      </div>
+      <button id="btnToggleDock" class="mbtn" title="Ẩn / Hiện khay Modder bên phải để phóng to sân chơi">Ẩn khay</button>
+    </div>
+  </header>
+
+  <!-- 2-PANE WORKSPACE -->
+  <div id="mainSplit" class="main-split">
+    <!-- LEFT PANE: CONTEXTUAL SUBBAR + UNIFIED VIEWPORT -->
+    <main class="stage-pane">
+      <!-- SETUP / DESIGN SUBBAR -->
+      <div id="editToolbar" class="subbar">
+        <div class="sub-left">
+          <button class="tbtn active" data-tool="cursor" id="toolCursor" title="Chọn / Kéo di chuyển cây đã đặt trên sân">Con trỏ</button>
+          <button class="tbtn" data-tool="eraser" title="Xóa đối tượng tại ô (hoặc Chuột phải)">
+            <img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png?v=211" alt="" /> Xẻng xóa
+          </button>
+          <button class="tbtn" data-tool="mold" title="Quét Nấm mốc cấm trồng cây">
+            <img src="/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png?v=211" alt="" /> Nấm mốc
+          </button>
+          <button class="tbtn" data-tool="rail" title="Click các ô cùng cột để nối đường ray">
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MID.png?v=211" alt="" /> Đường ray
+          </button>
+          <button class="tbtn" data-tool="cart" title="Đặt xe goòng lên đường ray">
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png?v=211" alt="" /> Xe goòng
+          </button>
+          <span class="sep"></span>
+          <label class="mchk" title="Bật / Tắt nhanh 5 máy cắt cỏ đầu sân (tự cập nhật vào Modules của màn)">
+            <input type="checkbox" id="chkQuickMowers" checked /> Xe cắt cỏ
+          </label>
+          <label class="mchk" title="Lia camera sang vỉa hè bên phải giống nút Xem Quái đầu trận trong PvZ2"><input type="checkbox" id="chkShowStreetZombies" /> Lia xem quái vỉa hè</label>
+          <div class="dd" id="ddEditView">
+            <button type="button" class="tbtn dd-btn" title="Tuỳ chọn hiển thị: lưới ô và thanh máu">Hiển thị <span class="dd-badge" data-dd-count></span><span class="dd-caret">▾</span></button>
+            <div class="dd-panel">
+              <label class="mchk"><input type="checkbox" id="chkShowGrid" checked /> Lưới 9x5</label>
+              <label class="mchk" title="Hiện hoặc ẩn thanh máu thực vật và quái"><input type="checkbox" id="chkShowHpBarsEdit" /> Thanh máu</label>
+            </div>
+          </div>
+        </div>
+        <div class="sub-right">
+          <span class="mono-readout" id="activeBrushLabel">Cọ: [Con trỏ]</span>
+          <span class="mono-coord" id="lblHoverCoord">[R-, C-]</span>
+          <div class="dd" id="ddEditClear">
+            <button type="button" class="tbtn dd-btn" title="Xóa nhanh cây hoặc vật cản đã đặt trên sân">Dọn sân <span class="dd-caret">▾</span></button>
+            <div class="dd-panel">
+              <button id="btnClearLawnPlants" class="tbtn danger-flat" data-dd-close>Xóa hết cây</button>
+              <button id="btnClearLawnGrid" class="tbtn danger-flat" data-dd-close>Xóa vật cản</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE 60 FPS BATTLE SUBBAR -->
+      <div id="playToolbar" class="subbar play-subbar hidden">
+        <div class="sub-left">
+          <button id="btnSimBackEdit" class="tbtn" title="Quay lại chế độ Thiết kế màn chơi">Về Thiết kế</button>
+          <button id="btnSimTestChooser" class="tbtn" title="Chạy thử từ màn chọn cây (Seed Chooser)">Chọn bài</button>
+          <button id="btnSimSkipIntro" class="tbtn" title="Bỏ qua hoạt cảnh mở đầu vào thẳng trận">Bỏ qua Intro</button>
+          <span class="sep"></span>
+          <button id="btnSimPause" class="tbtn">Tạm dừng</button>
+          <div class="spd-bar">
+            <button class="spd-btn active" data-spd="1">1x</button>
+            <button class="spd-btn" data-spd="2">2x</button>
+            <button class="spd-btn" data-spd="4">4x</button>
+            <button class="spd-btn" data-spd="8">8x</button>
+          </div>
+          <button id="btnSimReset" class="tbtn">Chơi lại</button>
+          <span class="sep"></span>
+          <button id="btnSimNextWave" class="tbtn warn-flat">Gọi đợt kế</button>
+          <select id="selSimTestAmbush" class="msel" style="height:22px;max-width:215px" title="Kích hoạt Event thật của màn (kèm tên Zom + Hàng/Cột) hoặc Event thử nhanh ngay trên sân 60FPS">
+            <option value="">Gọi sự kiện...</option>
+          </select>
+          <div class="dd" id="ddSimEvents">
+            <button type="button" class="tbtn dd-btn" id="btnSimEventInspect" title="Xem chi tiết toàn bộ Event của màn: tên từng Zombie, Hàng (R1..R5), Cột (C1..C9), Plant Food và kích hoạt 1 chạm">Event màn <span class="dd-badge" id="lblLevelEventCount">0</span><span class="dd-caret">▾</span></button>
+            <div class="dd-panel sim-ev-panel" id="panelSimEventInspect"></div>
+          </div>
+          <button id="btnSimClearZombies" class="tbtn">Dọn quái</button>
+          <span class="sep"></span>
+          <div class="dd" id="ddSimOptions">
+            <button type="button" class="tbtn dd-btn" title="Tuỳ chọn sandbox khi đang đánh">Tuỳ chọn <span class="dd-badge" data-dd-count></span><span class="dd-caret">▾</span></button>
+            <div class="dd-panel">
+              <label class="mchk" title="Cho phép thả thêm Cây / Quái / Vật cản trực tiếp từ khay phải khi đang đánh"><input type="checkbox" id="chkGodSandbox" checked /> Đặt tự do</label>
+              <label class="mchk"><input type="checkbox" id="chkAutoSun" /> Tự nhặt Sun</label>
+              <label class="mchk"><input type="checkbox" id="chkInfSun" /> Vô hạn Sun</label>
+              <label class="mchk" title="Hiện hoặc ẩn thanh máu thực vật và quái"><input type="checkbox" id="chkShowHpBars" /> Thanh máu</label>
+            </div>
+          </div>
+          <button id="btnSimCycleTier" class="tbtn" title="Đổi nhanh bậc Tier (T1 -> T2 -> T3) cho cọ đang chọn, gói hạt và cây trên sân (hoặc Shift+Click vào cây)">Đổi Tier: T1</button>
+          <button id="btnSimCycleCostume" class="tbtn sf-costume-btn" title="Đổi trang phục cho cây đang chọn hoặc cây trên sân (hoặc Alt+Click vào cây)">Trang phục</button>
+          <button id="btnSimAddSun" class="tbtn">+1000 Sun</button>
+          <button id="btnSimAddPF" class="tbtn">+1 PF</button>
+        </div>
+        <div class="sub-right mono-telemetry">
+          <span id="simFpsLbl">60 FPS</span>
+          <span class="sep"></span>
+          <span id="simWaveLbl">W 0/0</span>
+          <span class="sep"></span>
+          <span id="simWaveHpLbl">Quái: 0</span>
+          <span class="sep"></span>
+          <span id="simDpsLbl">DPS: 0</span>
+          <span class="sep"></span>
+          <span id="simChallengeLbl">Đạt chuẩn</span>
+        </div>
+      </div>
+
+      <!-- 1366:768 GAME VIEWPORT -->
+      <section id="stageViewport" class="stage-viewport">
+        <div id="lawnStageBox" class="lawn-stage-box">
+          <canvas id="simCanvas" class="sim-canvas" width="1366" height="768"></canvas>
+          <div id="tileInspector" class="tile-inspector hidden"></div>
+          <div id="serverOfflineBanner" class="server-offline-banner hidden">
+            <strong>Mất kết nối máy chủ Sandbox (:8766)</strong>
+            <span>Hãy chạy <code>START_NEW_SANDBOX_8766.bat</code> (hoặc <code>python sandbox/server.py --port 8766</code>). Trang sẽ tự nạp lại ngay khi cổng 8766 mở lại...</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT PANE: MODDER DRAWER -->
+    <aside id="sideDock" class="side-dock">
+      <div class="dock-tabs">
+        <button class="dtab active" data-dtab="plants">Cây</button>
+        <button class="dtab" data-dtab="zombies">Quái</button>
+        <button class="dtab" data-dtab="grid">Vật cản</button>
+        <button class="dtab" data-dtab="dinos">Khủng long</button>
+        <button class="dtab" data-dtab="waves">Đợt &amp; Action</button>
+        <button class="dtab" data-dtab="props">Cài đặt / JSON</button>
+        <button class="dtab" data-dtab="elm" title="Bộ công cụ ELM Ver-9.2: Autopoints Point Guide, Ma trận 5 hàng + 🎲, 18 Event ELM, Sân mở rộng &amp; Bảng Tổng Kết">ELM 9.2</button>
+        <button class="dtab" data-dtab="schema">Schema</button>
+      </div>
+
+      <!-- PANE 1: PACKET / SPRITE MATRIX (Plants / Zombies / Grid Items) -->
+      <div id="dockCatalogPane" class="dock-pane active">
+        <div class="cat-filter-bar">
+          <input id="paletteSearch" type="text" placeholder="Lọc theo tên hoặc mã định danh..." />
+          <div class="cat-filter-row">
+            <select id="paletteCategory"></select>
+            <label class="mchk" title="Lọc theo thứ tự chọn cây chuẩn hoặc thực thể đặt sân">
+              <input type="checkbox" id="chkWhitelistOnly" checked /> Chuẩn
+            </label>
+          </div>
+
+          <div id="plantTierBar" class="tier-strip">
+            <span class="tlbl">Bậc cây:</span>
+            <button class="tier-btn active" data-level="0" data-tier="1" title="Bậc I (Đồng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png?v=211" alt="" /> Tier I
+            </button>
+            <button class="tier-btn" data-level="1" data-tier="2" title="Bậc II (Bạc) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png?v=211" alt="" /> Tier II
+            </button>
+            <button class="tier-btn" data-level="2" data-tier="3" title="Bậc III (Vàng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png?v=211" alt="" /> Tier III
+            </button>
+          </div>
+
+          <!-- Default Row selector & quick wave target when browsing Zombies -->
+          <div id="zombieQuickBar" class="zmb-quick-strip hidden">
+            <span>Đợt đang chọn: <strong id="lblQuickWave">#1</strong></span>
+            <span class="zmb-delay-wrap">
+              Hàng mặc định:
+              <select id="selBrushRow" title="Giá trị trường Row khi thêm quái vào WaveAction">
+                <option value="">Trống (Ngẫu)</option>
+                <option value="prev">Cùng hàng trước (prev)</option>
+                <option value="1">Hàng 1</option>
+                <option value="2">Hàng 2</option>
+                <option value="3">Hàng 3</option>
+                <option value="4">Hàng 4</option>
+                <option value="5">Hàng 5</option>
+              </select>
+            </span>
+          </div>
+
+          <!-- Dinosaur wave target & Charmed toggle -->
+          <div id="dinoQuickBar" class="zmb-quick-strip hidden">
+            <span>Đợt đang chọn: <strong id="lblQuickDinoWave">#1</strong></span>
+            <label class="mchk" title="Trong trận (Đặt tự do): thả khủng long đã thuần hóa (Charmed) hoặc thuần hóa khủng long đang đứng trên hàng">
+              <input type="checkbox" id="chkDinoCharmed" /> Thuần hóa (Charmed)
+            </label>
+          </div>
+        </div>
+
+        <div id="paletteList" class="packet-matrix"></div>
+
+        <div id="itemStatFooter" class="stat-footer">
+          <div class="sf-top-row">
+            <div class="sf-title" id="sfTitle">Di chuột hoặc chọn một thẻ để xem chỉ số OBB</div>
+            <button id="btnFooterCostume" class="mini-act-btn sf-costume-btn hidden" title="Đổi trang phục hiển thị của cây này">Trang phục</button>
+            <button id="btnFooterViewCpp" class="mini-act-btn sf-cpp-btn hidden" title="Mở tệp lớp C++ dịch ngược của thực thể này">Xem mã C++</button>
+          </div>
+          <div class="sf-meta" id="sfMeta">Kéo-thả hoặc Click lên sân để đặt | Chuột phải: Xóa</div>
+        </div>
+      </div>
+
+      <!-- PANE 2: LOSSLESS WAVE & ACTION SEQUENCER -->
+      <div id="dockWavesPane" class="dock-pane wave-pane-scroll">
+        <div class="wave-hdr-bar">
+          <div class="wave-hdr-top">
+            <span class="w-bar-title">DANH SÁCH ĐỢT (<span id="lblWaveCount">0</span>)</span>
+            <span class="mono-pts" id="lblSelectedWavePoints">0 pts</span>
+            <div class="wave-hdr-btns">
+              <button id="btnAddWave" class="tbtn">+ Đợt</button>
+              <button id="btnDupWave" class="tbtn">Nhân bản</button>
+              <button id="btnDelWave" class="tbtn danger-flat">Xóa đợt</button>
+            </div>
+          </div>
+          <div id="waveTimelinePills" class="wave-strip"></div>
+        </div>
+
+        <div id="wavesElmInlineBar" class="waves-elm-inline"></div>
+        <div id="wavesElmSelectedWaveBox" class="waves-elm-selbox"></div>
+
+        <div class="prop-section-hdr">ĐIỀU KIỆN KÍCH HOẠT ĐỢT KẾ TIẾP (WAVEMANAGER)</div>
+        <div class="wave-trig-grid">
+          <label title="ZombieCountdownFirstWaveSecs (Trống = mặc định C++)">
+            <span>Chờ Đợt 1(s)</span>
+            <input type="number" id="inpWaveFirstSecs" min="0" max="120" step="1" placeholder="auto" />
+          </label>
+          <label title="MinNextWaveHealthPercentage">
+            <span>Máu kích Min</span>
+            <input type="number" id="inpWaveMinHp" min="0" max="1" step="0.01" placeholder="auto" />
+          </label>
+          <label title="MaxNextWaveHealthPercentage">
+            <span>Máu kích Max</span>
+            <input type="number" id="inpWaveMaxHp" min="0" max="1" step="0.01" placeholder="auto" />
+          </label>
+          <label title="ZombieCountdownHugeWaveDelay">
+            <span>Trễ Cờ(s)</span>
+            <input type="number" id="inpWaveHugeDelay" min="0" max="30" step="0.5" placeholder="auto" />
+          </label>
+          <label title="FlagWaveInterval (Số đợt mỗi Cờ)">
+            <span>Chu kỳ Cờ</span>
+            <input type="number" id="inpWaveFlagIntQuick" min="1" max="50" step="1" placeholder="auto" />
+          </label>
+        </div>
+
+        <div class="prop-section-hdr amb-hdr-row">
+          <span>WAVE ACTIONS TRONG ĐỢT <span id="lblCurWaveTitle">#1</span></span>
+          <select id="addWaveActionSelect" class="msel amb-sel" title="Thêm bất kỳ lớp WaveActionProperties nào từ libPVZ2.so hoặc libSnowie.so">
+            <option value="">+ Thêm WaveAction...</option>
+          </select>
+        </div>
+        <div class="wave-hint-note">
+          Bảo toàn thứ tự <code>Waves[].actions</code>, hỗ trợ <code>Row: "prev"</code>, <code>AdditionalPlantfood</code>, <code>DynamicPlantfood</code>, <code>ZombieSpawnerPattern</code> và mọi trường C++ Reflection.
+        </div>
+
+        <div id="waveActionsContainer" class="wave-actions-list"></div>
+      </div>
+
+      <!-- PANE 3: PROPERTY SHEET + SEEDBANK + CHALLENGES + LIVE JSON COMPILER -->
+      <div id="dockPropsPane" class="dock-pane prop-scroll">
+        <div class="prop-section-hdr">1. THÔNG TIN MÀN &amp; KINH TẾ</div>
+        <table class="prop-table">
+          <tr><td>Tên màn (Name)</td><td><input type="text" id="inpLevelName" placeholder="(Trống = bỏ khóa)" /></td></tr>
+          <tr><td>Mô tả phụ</td><td><input type="text" id="inpLevelDesc" placeholder="(Trống = bỏ khóa)" /></td></tr>
+          <tr><td>Số thứ tự màn</td><td><input type="number" id="inpLevelNum" min="0" placeholder="auto" /></td></tr>
+          <tr><td>Sân đấu (Stage)</td><td><select id="selStage"></select></td></tr>
+          <tr><td>Module mở đầu</td><td><select id="selIntroModule"></select></td></tr>
+          <tr><td>Xe cắt cỏ</td><td><select id="selMowers"></select></td></tr>
+          <tr><td>Phần thưởng (Loot)</td><td><select id="selLoot"></select></td></tr>
+          <tr><td>Nhạc nền</td><td><select id="selMusic"></select></td></tr>
+          <tr><td>Sun ban đầu</td><td><input type="number" id="inpStartingSun" step="25" min="0" placeholder="auto" /></td></tr>
+          <tr><td>Plant Food đầu</td><td><input type="number" id="inpStartingPF" min="0" max="10" placeholder="auto" /></td></tr>
+          <tr><td>Cấp quái (ZombieLevel)</td><td><input type="number" id="inpZombieLevel" min="0" placeholder="auto" /></td></tr>
+          <tr><td>Tốc độ Sun trời</td><td><select id="selSunDropper"></select></td></tr>
+          <tr><td>Jam Activator</td><td><select id="selJam"></select></td></tr>
+          <tr><td>Tắt Sun rơi</td><td><input type="checkbox" id="chkNoSunDropper" /></td></tr>
+          <tr><td>Cấm Boost</td><td><input type="checkbox" id="chkDisableBoosts" /></td></tr>
+          <tr><td>Cấm mua PF</td><td><input type="checkbox" id="chkNoBuyPF" /></td></tr>
+        </table>
+
+        <div class="prop-section-hdr">2. BỘ BÀI &amp; GIỚI HẠN Ô BÀI (SEED SLOTS)</div>
+        <table class="prop-table">
+          <tr>
+            <td>Kiểu chọn cây</td>
+            <td>
+              <select id="selSeedMode">
+                <option value="">(Mặc định C++)</option>
+                <option value="chooser">Chooser (Tự chọn)</option>
+                <option value="preset">Preset (Khóa cứng)</option>
+                <option value="conveyor">Conveyor (Băng chuyền dọc)</option>
+              </select>
+            </td>
+          </tr>
+          <tr id="rowSeedSlots">
+            <td>Giới hạn số ô bài</td>
+            <td>
+              <select id="selSeedSlots" title="OverrideSeedSlotsCount trong SeedBankProperties">
+                <option value="">Mặc định (Không ghi đè)</option>
+                <option value="0">0 (Mặc định hồ sơ)</option>
+                <option value="1">1 ô</option>
+                <option value="2">2 ô</option>
+                <option value="3">3 ô</option>
+                <option value="4">4 ô</option>
+                <option value="5">5 ô</option>
+                <option value="6">6 ô</option>
+                <option value="7">7 ô</option>
+                <option value="8">8 ô</option>
+                <option value="9">9 ô</option>
+              </select>
+            </td>
+          </tr>
+        </table>
+        <div class="seed-buckets-wrap">
+          <div id="boxPresetSeeds" class="slot-box">
+            <div class="slot-hdr">Cây khóa sẵn trên khay (<span id="cntPreset">0</span>/<span id="lblMaxPresetSlots">8</span>) — <span>Chọn Cây rồi click vào đây</span></div>
+            <div id="listPresetSeeds" class="slot-list"></div>
+          </div>
+          <div id="boxExcludeSeeds" class="slot-box">
+            <div class="slot-hdr">Cây cấm dùng (<span id="cntExclude">0</span>)</div>
+            <div id="listExcludeSeeds" class="slot-list"></div>
+          </div>
+          <div id="boxIncludeSeeds" class="slot-box">
+            <div class="slot-hdr">Chỉ cho phép (<span id="cntInclude">0</span>)</div>
+            <div id="listIncludeSeeds" class="slot-list"></div>
+          </div>
+          <div id="boxConveyorSeeds" class="slot-box hidden">
+            <div class="slot-hdr">Băng chuyền dọc (<span id="cntConveyor">0</span>) — <span>Chọn cọ Cây rồi click vào đây</span></div>
+            <div id="listConveyorSeeds" class="slot-list"></div>
+          </div>
+        </div>
+
+        <div class="prop-section-hdr">3. NHỊP ĐỢT QUÁI &amp; ESCALATION</div>
+        <table class="prop-table">
+          <tr><td>Số đợt khai báo (WaveCount)</td><td><input type="number" id="inpWaveCountMeta" min="0" placeholder="auto" /></td></tr>
+          <tr><td>Cách mỗi Cờ (Wave)</td><td><input type="number" id="inpFlagInterval" min="1" max="50" placeholder="auto" /></td></tr>
+          <tr><td>Chờ đợt 1 (giây)</td><td><input type="number" id="inpFirstWaveSecs" min="0" max="120" placeholder="auto" /></td></tr>
+          <tr><td>Chờ đợt 1 Băng chuyền (s)</td><td><input type="number" id="inpFirstWaveConvSecs" min="0" max="120" placeholder="auto" /></td></tr>
+          <tr><td>Ngưỡng máu Min</td><td><input type="number" id="inpMinWaveHp" step="0.01" min="0" max="1" placeholder="auto" /></td></tr>
+          <tr><td>Ngưỡng máu Max</td><td><input type="number" id="inpMaxWaveHp" step="0.01" min="0" max="1" placeholder="auto" /></td></tr>
+          <tr><td>Ẩn quái cầm cờ</td><td><input type="checkbox" id="chkSuppressFlag" /></td></tr>
+          <tr><td>Tự sinh Escalation</td><td><input type="checkbox" id="chkEscalation" /></td></tr>
+        </table>
+        <div id="escalationPanel" class="hidden">
+          <table class="prop-table">
+            <tr><td>Số Cờ (Flags)</td><td><input type="number" id="inpEscFlags" min="0" placeholder="auto" /></td></tr>
+            <tr><td>Đợt mỗi Cờ</td><td><input type="number" id="inpEscWavesPerFlag" min="0" placeholder="auto" /></td></tr>
+            <tr><td>Điểm khởi đầu</td><td><input type="text" id="inpEscStartPts" placeholder="auto / RTID(0)" /></td></tr>
+            <tr><td>Cộng mỗi đợt</td><td><input type="text" id="inpEscIncPts" placeholder="auto" /></td></tr>
+            <tr><td>Tổng Plant Food</td><td><input type="text" id="inpEscPF" placeholder="auto" /></td></tr>
+          </table>
+          <div id="boxEscPool" class="slot-box">
+            <div class="slot-hdr">Bể Quái Escalation (<span id="cntEscPool">0</span>) — <span>Chọn Quái rồi click vào đây</span></div>
+            <div id="listEscPool" class="slot-list"></div>
+          </div>
+        </div>
+
+        <div class="prop-section-hdr">4. CÁC LOẠI MỤC TIÊU &amp; CHẾ ĐỘ (OBJECTIVES)</div>
+        <table class="prop-table">
+          <tr><td>Tiêu đề mục tiêu</td><td><input type="text" id="inpBeatTitle" placeholder="DescriptiveName (Trống = tắt)" /></td></tr>
+          <tr><td>Lời nhắc đầu trận</td><td><input type="text" id="inpBeatDesc" placeholder="VD: Sống sót không xe cắt cỏ!" /></td></tr>
+          <tr><td>Last Stand (Dàn trận)</td><td><input type="checkbox" id="chkChLastStand" title="LastStandMinigameProperties: Cấp ngân sách Sun/PF dàn trận từ đầu, không có Sun trời trừ khi gắn thêm SunDropper" /></td></tr>
+          <tr id="rowLastStandCfg" class="hidden">
+            <td>Ngân sách Last Stand</td>
+            <td>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+                <input type="number" id="inpLastStandSun" min="0" step="25" placeholder="StartingSun" />
+                <input type="number" id="inpLastStandPF" min="0" placeholder="StartingPF" />
+              </div>
+            </td>
+          </tr>
+          <tr><td>Sun Tím nổ (SunBomb)</td><td><input type="checkbox" id="chkChSunBombs" title="SunBombChallengeProperties: Sun rơi màu tím phát nổ nếu bấm sớm" /></td></tr>
+          <tr id="rowSunBombCfg" class="hidden">
+            <td>Sát thương Sun Tím</td>
+            <td>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+                <input type="number" id="inpSunBombPlantDmg" min="0" placeholder="ST lên Cây" />
+                <input type="number" id="inpSunBombZombieDmg" min="0" placeholder="ST lên Quái" />
+              </div>
+            </td>
+          </tr>
+          <tr><td>Bỏ hết Xe cắt cỏ</td><td><input type="checkbox" id="chkChRemoveMowers" title="Xóa module Mowers để màn chơi không có xe cắt cỏ" /></td></tr>
+          <tr><td>Giữ nguyên xe cỏ</td><td><input type="checkbox" id="chkChSaveMowers" title="StarChallengeSaveMowersProps" /></td></tr>
+          <tr><td>Cấm dùng Plant Food</td><td><input type="checkbox" id="chkChNoPF" title="StarChallengePlantFoodNonuseProps" /></td></tr>
+          <tr><td>Vạch Hoa (cột 0..9)</td><td><input type="number" id="inpChFlower" step="0.5" min="0" max="9" placeholder="Trống = tắt" title="StarChallengeZombieDistanceProps" /></td></tr>
+          <tr><td>Sản xuất đủ Sun</td><td><input type="number" id="inpChSunProd" step="50" min="0" placeholder="Trống = tắt" /></td></tr>
+          <tr><td>Tiêu tối đa Sun</td><td><input type="number" id="inpChSunUsed" step="50" min="0" placeholder="Trống = tắt" /></td></tr>
+          <tr><td>Nhịn tiêu Sun (s)</td><td><input type="number" id="inpChSunHold" step="5" min="0" placeholder="Trống = tắt" /></td></tr>
+          <tr><td>Mất tối đa cây</td><td><input type="number" id="inpChPlantsLost" min="0" placeholder="Trống = tắt" /></td></tr>
+          <tr><td>Trồng tối đa cây</td><td><input type="number" id="inpChSimulPlants" min="0" placeholder="Trống = tắt" /></td></tr>
+          <tr>
+            <td>Diệt X quái / Y giây</td>
+            <td>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+                <input type="number" id="inpChKillCnt" min="0" placeholder="SL quái" title="ZombiesToKill (Trống = tắt)" />
+                <input type="number" id="inpChKillTime" min="0" placeholder="Giây" title="Thời gian (giây)" />
+              </div>
+            </td>
+          </tr>
+          <tr><td>Giới hạn giờ (giây)</td><td><input type="number" id="inpChLevelTimer" step="10" min="0" placeholder="Trống = tắt" title="StarChallengeLevelTimerProperties" /></td></tr>
+          <tr><td>Điểm mục tiêu</td><td><input type="number" id="inpChTargetScore" step="500" min="0" placeholder="Trống = tắt" title="StarChallengeTargetScoreProps" /></td></tr>
+          <tr><td>Gây hiệu ứng (lần)</td><td><input type="number" id="inpChCondCnt" step="5" min="0" placeholder="Trống = tắt" title="ApplyZombieConditionsChallengeProps" /></td></tr>
+          <tr>
+            <td>Diệt loại quái cụ thể</td>
+            <td>
+              <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:3px">
+                <input type="text" id="inpChDefeatType" placeholder="Mã quái (phẩy)" title="DefeatZombiesOfTypeChallengeProps.TypesToKill" />
+                <input type="number" id="inpChDefeatCnt" min="0" placeholder="SL" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Phá loại vật cản</td>
+            <td>
+              <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:3px">
+                <input type="text" id="inpChDestroyGridType" placeholder="Mã vật cản" title="DestroyGridItemsChallengeProps.GridItemType" />
+                <input type="number" id="inpChDestroyGridCnt" min="0" placeholder="SL" />
+              </div>
+            </td>
+          </tr>
+          <tr><td>Số cây cần bảo vệ</td><td><input type="number" id="inpProtectCount" min="0" placeholder="MustProtectCount" /></td></tr>
+        </table>
+        <div class="seed-buckets-wrap">
+          <div id="boxProtectPlants" class="slot-box">
+            <div class="slot-hdr">Cây cần bảo vệ (<span id="cntProtectPlants">0</span>) — <span>Chọn trên sân rồi bấm [Bảo vệ]</span></div>
+            <div id="listProtectPlants" class="slot-list"></div>
+          </div>
+        </div>
+
+        <div class="prop-section-hdr amb-hdr-row">
+          <span>5. TRƯỜNG NÂNG CAO (LEVELDEFINITION &amp; WAVEMANAGER)</span>
+          <button id="btnOpenFullSchemaTab" class="tbtn" style="height:19px;padding:0 6px">Mở Schema đầy đủ</button>
+        </div>
+        <div id="inlineExtraFieldsBox" class="seed-buckets-wrap"></div>
+
+        <div class="prop-section-hdr">6. MÃ NGUỒN JSON SOLSTICE</div>
+        <div class="json-bar">
+          <button id="btnRefreshJson" class="tbtn">Biên dịch JSON</button>
+          <button id="btnApplyRawJson" class="tbtn warn-flat">Áp dụng vào sân</button>
+          <button id="btnCopyJson" class="tbtn">Sao chép</button>
+          <span id="jsonMetaLabel" class="sch-prov json-meta-lbl">Tự đồng bộ</span>
+        </div>
+        <div id="validationBox" class="val-strip ok">Hợp lệ</div>
+        <textarea id="rawJsonArea" class="json-inline-area" spellcheck="false"></textarea>
+      </div>
+
+      <!-- PANE 4: SCHEMA-DRIVEN C++ REFLECTION INSPECTOR -->
+      <div id="dockElmPane" class="dock-pane elm-pane"></div>
+      <div id="dockSchemaPane" class="dock-pane schema-pane"></div>
+    </aside>
+  </div>
+
+  <!-- FILE BROWSER DIALOG -->
+  <div id="openLevelModal" class="dlg-backdrop hidden">
+    <div class="dlg-window">
+      <div class="dlg-titlebar">
+        <span>Mở tệp màn chơi (Workspace &amp; OBB Levels)</span>
+        <button id="btnCloseModal" class="dlg-close">X</button>
+      </div>
+      <div class="dlg-filter">
+        <button class="src-tab active" data-src="workspace">Thư mục máy (Custom)</button>
+        <button class="src-tab" data-src="obb">Gói OBB gốc (1,513 màn)</button>
+        <input id="modalSearch" type="text" placeholder="Nhập tên tệp màn chơi..." />
+      </div>
+      <div id="modalLevelList" class="dlg-table"></div>
+    </div>
+  </div>
+
+  <!-- DECOMPILED APK + OBB SOURCE INSPECTOR DIALOG -->
+  <div id="decompiledModal" class="dlg-backdrop hidden">
+    <div class="dlg-window decomp-dlg-window">
+      <div class="dlg-titlebar">
+        <span id="decompModalTitle">Mã nguồn APK (718/718 tệp) &amp; OBB (2,324 RSGP / 5,711 tệp) đã biên dịch</span>
+        <button id="btnCloseDecompModal" class="dlg-close">X</button>
+      </div>
+      <div class="decomp-top-controls">
+        <div class="decomp-search-row">
+          <input id="decompSearchInput" type="text" placeholder="Tìm lớp C++, tệp RTON/ASM hoặc địa chỉ VA hex (vd: 0xe7aa2c)..." />
+          <span id="decompMatchStats" class="sch-prov decomp-match-stats">0 / 0 tệp</span>
+        </div>
+        <div id="decompCatBar" class="decomp-cat-bar">
+          <button class="decomp-pill active" data-dcat="all">Tất cả</button>
+          <button class="decomp-pill" data-dcat="mjs">Engine ES6 (.mjs)</button>
+          <button class="decomp-pill" data-dcat="snowie">libSnowie C++</button>
+          <button class="decomp-pill" data-dcat="plants">Cây (Plants)</button>
+          <button class="decomp-pill" data-dcat="zombies">Quái (Zombies)</button>
+          <button class="decomp-pill" data-dcat="zombieActions">ZombieActions</button>
+          <button class="decomp-pill" data-dcat="projectiles">Đạn (Projectiles)</button>
+          <button class="decomp-pill" data-dcat="gridItems">Vật cản (GridItems)</button>
+          <button class="decomp-pill" data-dcat="animRigs">AnimRigs</button>
+          <button class="decomp-pill" data-dcat="boardAndCore">Board &amp; Core</button>
+          <button class="decomp-pill" data-dcat="levelModules">LevelModules</button>
+          <button class="decomp-pill" data-dcat="uiAndTransitions">UI &amp; HUD</button>
+          <button class="decomp-pill" data-dcat="asm">ASM (.text)</button>
+          <button class="decomp-pill" data-dcat="rton">OBB JSON</button>
+          <button class="decomp-pill" data-dcat="schema">Schema / DEX</button>
+        </div>
+      </div>
+      <div class="decomp-split-body">
+        <div id="decompFileList" class="decomp-file-list"></div>
+        <div class="decomp-code-pane">
+          <div class="decomp-meta-bar">
+            <div class="decomp-meta-left">
+              <span id="decompFilePath" class="decomp-file-path">Chưa chọn tệp</span>
+              <span id="decompFileMeta" class="sch-prov"></span>
+              <span id="decompTruncBadge" class="sch-badge shared hidden">Xem trước 256 KB</span>
+            </div>
+            <div class="decomp-meta-actions">
+              <input id="decompInFileFind" type="text" class="decomp-find-inp" placeholder="Tìm trong tệp / :dòng..." title="Nhập từ khóa hoặc :số_dòng rồi nhấn Enter để nhảy tới dòng" />
+              <button id="btnDecompLoadFull" class="tbtn warn-flat hidden">Tải toàn bộ tệp</button>
+              <button id="btnDecompCopyCode" class="tbtn">Sao chép mã</button>
+            </div>
+          </div>
+          <div id="decompScrollHost" class="decomp-editor-scroll">
+            <div id="decompLineGutter" class="decomp-line-gutter" data-raw-code="1">1</div>
+            <pre id="decompCodePre" class="decomp-code-pre notranslate" translate="no" data-raw-code="1"></pre>
+          </div>
+          <textarea id="decompCodeViewer" class="hidden" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <script type="module" src="/engine/SolsticeBootstrap.mjs?v=211"></script>
+  <script type="module" src="/i18n.js?v=211"></script>
+  <script type="module" src="/elm_engine.js?v=211"></script>
+  <script type="module" src="/schema_inspector.js?v=211"></script>
+  <script type="module" src="/app.js?v=211"></script>
+</body>
+</html>

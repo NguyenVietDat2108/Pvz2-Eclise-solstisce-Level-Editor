@@ -1,0 +1,687 @@
+Solstice Codenames for 1.0.2
+
+---Zombies---
+Tutorial/Worldless
+
+Basic Zombie - tutorial
+Conehead Zombie - tutorial_armor1
+Buckethead Zombie - tutorial_armor2
+Brickhead Zombie - tutorial_armor4
+Flag Zombie - tutorial_flag
+Newspaper Zombie - modern_newspaper
+Conehead Newspaper Zombie - modern_newspaper_armor1
+Buckethead Newspaper Zombie - modern_newspaper_armor2
+Imp - tutorial_imp
+Zombie Yeti - treasureyeti
+Gargantuar - tutorial_gargantuar
+Vase Gargantuar - vase_gargantuar
+
+Ancient Egypt:
+
+Mummy Zombie - mummy
+Conehead Mummy - mummy_armor1
+Buckethead Mummy - mummy_armor2
+Pyramidhead Mummy - mummy_armor4
+Egypt Flag Zombie - mummy_flag
+Ra Zombie - ra
+Camel Zombies (3 parts) - camel_onehump
+Camel Zombies (4 parts) - camel_twohump
+Camel Zombies (6 parts) - camel_manyhump
+Explorer Zombie - explorer
+Torchlight Zombie - explorer_veteran
+Tomb Raiser Zombie - tomb_raiser
+Pharaoh Zombie - pharaoh
+Imp Mummy - egypt_imp
+Mummified Gargantuar - egypt_gargantuar
+
+Lost City:
+
+Adventurer Zombie - lostcity
+Conehead Adventurer - lostcity_armor1
+Buckethead Adventurer - lostcity_armor2
+Flag Adventurer - lostcity_flag
+Bug Zombie - lostcity_bug
+Bug Conehead - lostcity_bug_armor1
+Bug Buckethead - lostcity_bug_armor2
+Parasol Zombie - lostcity_jane
+Imp Porter - lostcity_impporter
+Relic Hunter Zombie - lostcity_relichunter
+Excavator Zombie - lostcity_excavator
+Lost Pilot Zombie - lostcity_lostpilot
+Turquoise Skull Zombie - lostcity_crystalskull
+Porter Gargantuar - lostcity_gargantuar
+Lost City Imp - lostcity_imp
+
+Dark Ages:
+
+Peasant Zombie - dark
+Conehead Peasant - dark_armor1
+Buckethead Peasant - dark_armor2
+Peasant Flag Zombie - dark_flag
+Imp Monk Zombie - dark_imp
+Imp Dragon Zombie - dark_imp_dragon
+Werewolf Zombie - dark_werewolf
+Wizard Zombie - dark_wizard
+Jester Zombie - dark_juggler
+Zombie King - dark_king
+Shadow Zombie - night_camel
+Knight Zombie - dark_armor3
+Dark Ages Gargantuar - dark_gargantuar
+
+Pirate Seas:
+
+Pirate Zombie - pirate
+Conehead Pirate - pirate_armor1
+Buckethead Pirate - pirate_armor2
+Barrelhead Pirate - pirate_armor4
+Flag Pirate Zombie - pirate_flag
+Jolly Roger Zombie - pirate_flag_veteran
+Swashbuckler Zombie - swashbuckler
+Seagull Zombie - seagull
+Seagull Zombie (After Exploding) - seagull_postrush
+Pelican Zombie - pelican
+Barrel Roller Zombie - barrelroller
+Pirate Barrel - pirate_barrel
+Imp Pirate Zombie - pirate_imp
+Imp Cannon - cannon
+Pirate Captain Zombie - pirate_captain
+Zombie Parrot - pirate_captain_parrot
+Gargantuar Pirate - pirate_gargantuar
+
+Frostbite Caves:
+
+Cave Zombie - iceage
+Cave Conehead - iceage_armor1
+Cave Buckethead - iceage_armor2
+Blockhead Zombie - iceage_armor3
+Cave Flag Zombie - iceage_flag
+Hunter Zombie - iceage_hunter
+Dodo Rider Zombie - iceage_dodo
+Weasel Hoarder - iceage_weaselhoarder
+Ice Weasel - iceage_weasel
+Troglobite - iceage_troglobite
+Troglobite (2 blocks) - iceage_troglobite_2block
+Troglobite (1 block) - iceage_troglobite_1block
+Yeti Imp - iceage_imp
+Sloth Gargantuar - iceage_gargantuar
+
+Wild West:
+
+Cowboy Zombie - cowboy
+Conehead Cowboy - cowboy_armor1
+Buckethead Cowboy - cowboy_armor2
+Carthead Cowboy - cowboy_armor4
+Flag Cowboy Zombie - cowboy_flag
+Prospector Zombie - prospector
+Pianist Zombie - piano
+Chicken Wrangler Zombie - chicken_farmer
+Chicken - chicken
+Zombie Bull - west_bull
+Zombie Bull Rider - west_bullrider
+Wild West Gargantuar - cowboy_gargantuar
+
+Big Wave Beach:
+
+Pompadour Zombie - beach
+Pompadour Conehead - beach_armor1
+Pompadour Buckethead - beach_armor2
+Bikini Zombie - beach_fem
+Bikini Conehead - beach_fem_armor1
+Bikini Buckethead - beach_fem_armor2
+Beach Flag Zombie - beach_flag
+Snorkel Zombie - beach_snorkel
+Surfer Zombie - beach_surfer
+Fisherman Zombie - beach_fisherman
+Fisherman Zombie (Land) - beach_fisherman_land
+Octo Zombie - beach_octopus
+Deep Sea Gargantuar - beach_gargantuar
+Imp Mermaid Zombie - beach_imp
+
+Jurassic Marsh:
+
+Jurassic Zombie - dino
+Jurassic Conehead - dino_armor1
+Jurassic Buckethead - dino_armor2
+Jurassic Fossilhead - dino_armor3
+Jurassic Flag Zombie - dino_flag
+Jurassic Bully - dino_bully
+Rapscallion Imp - rascal_imp
+3 Rapscallion Imps - rascal_imp_triad
+Jurassic Imp - dino_imp
+Jurassic Gargantuar - dino_gargantuar
+
+
+Far Future:
+ 
+Future Zombie - future
+Future Conehead - future_armor1
+Future Buckethead - future_armor2
+Holo-Head Zombie - future_armor4
+Future Flag Zombie - future_flag
+Jetpack Zombie - future_jetpack
+Disco Jetpack Zombie - future_jetpack_disco
+Shield Zombie - future_protector
+Robo-Cone Zombie - mech_cone
+Bug-Bot Imp - future_imp
+Disco-tron 3000 - disco_mech
+Mecha-Football Zombie - football_mech
+Gargantuar Prime - future_gargantuar
+
+
+Neon Mixtape Tour:
+
+Neon Zombie - eighties
+Neon Conehead - eighties_armor1
+Neon Buckethead - eighties_armor2
+Neon Flag Zombie - eighties_flag
+Glitter Zombie - eighties_glitter(_8bit) [For Jam Activator usage, see Others section]
+Punk Zombie - eighties_punk(_8bit)
+MC Zom-B - eighties_mc(_8bit)
+Boombox Zombie - eighties_boombox
+Arcade Zombie - eighties_arcade
+8-Bit Zombie - eighties_8bit
+8-Bit Conehead - eighties_8bit_armor1
+8-Bit Buckethead - eighties_8bit_armor2
+Hair Metal Gargantuar - eighties_gargantuar
+Impunk - eighties_imp
+Breakdancer Zombie - eighties_breakdancer(_8bit)
+
+
+Feastivus:
+
+Feastivus Zombie - feastivus
+Feastivus Conehead - feastivus_armor1
+Feastivus Buckethead - feastivus_armor2
+Feastivus Flag Zombie - feastivus_flag
+Feastivus Imp - holiday_imp
+Feastivus Piano - feastivus_piano
+Feastivus Swashbuckler - feastivus_swashbuckler
+Holiday Gargantuar - holiday_gargantuar
+Ugly Sweater Imp - feastivus_imp
+
+Fall Food Fight:
+ 
+Food Fight Zombie - foodfight
+Food Fight Conehead - foodfight_armor1
+Food Fight Buckethead - foodfight_armor2
+Chefster Zombie - foodfight_chefster
+Turkey Wrangler Zombie - foodfight_gobbler_king
+Zombie Turkey - foodfight_turkey
+
+Valenbrainz:
+
+Valenbrainz Zombie - valentines
+Valenbrainz Conehead - valentines_armor1
+Valenbrainz Buckethead - valentines_armor2
+Valenbrainz Flag - valentines_flag
+Valenbrainz Imp - valentines_imp
+Valenbrainz Gargantuar - valentines_gargantuar
+
+Springening:
+
+Springening Zombie - spring
+Springening Conehead Zombie - spring_armor1
+Springening Buckethead Zombie - spring_armor2
+Springening Flag Zombie - spring_flag
+Springening Wizard Zombie - spring_wizard
+Springening Gargantuar - spring_gargantuar
+Springening Imp - spring_imp
+
+Summer Nights:
+
+Summer Nights Zombie - summer_basic
+Summer Nights Conehead - summer_armor1
+Summer Nights Buckethead - summer_armor2
+Summer Nights Flag Zombie - summer_flag
+Summer Nights Bug Zombie - summer_bug
+Summer Nights Bug Conehead - summer_bug_armor1
+Summer Nights Bug Buckethead - summer_bug_armor2
+Summer Nights Imp - summer_imp
+Summer Nights Gargantuar - summer_gargantuar
+
+Lawn of Doom:
+
+Lawn of Doom Zombie - halloween
+Lawn of Doom Conehead Zombie - halloween_armor1
+Lawn of Doom Buckethead Zombie - halloween_armor2
+Lawn of Doom Flag Zombie - halloween_flag
+Lawn of Doom Imp - halloween_imp
+Lawn of Doom Gargantuar - halloween_gargantuar
+
+StPatricks Day:
+
+StPatricks Day Zombie - stpatrick
+StPatricks Day Conehead - stpatrick_armor1
+StPatricks Day Buckethead - stpatrick_armor2
+StPatricks Day Flag Zombie - stpatrick_flag
+StPatricks Day Imp - leprachaun_imp
+StPatricks Day Dodo Zombie - leprachaun_dodo
+StPatricks Day Gargantuar - stpatrick_gargantuar
+
+Birthdayz:
+
+Birthdayz Zombie - birthday
+Birthdayz Conehead Zombie - birthday_armor1
+Birthdayz Buckethead Zombie - birthday_armor2
+Birthdayz Flag Zombie - birthday_flag
+Birthdayz Barrel Roller - birthday_barrelroller
+Birthdayz Roller Barrel - birthday_barrel
+Birthdayz Jetpack Zombie - birthday_jetpack
+Birthdayz Jester - birthday_juggler
+Birthday Troglobite - birthday_troglobite
+Birthday Troglobite (2 blocks) - birthday_troglobite_2block
+Birthday Troglobite (1 block) - birthday_troglobite_1block
+Birthday Gargantuar - birthday_gargantuar
+
+Lunar Zoo Year:
+
+Lunar Zombie - lunar
+Lunar Conehead Zombie - lunar_armor1
+Lunar Buckethead Zombie - lunar_armor2
+Lunar Flag Zombie - lunar_flag
+Lunar Super Fan Imp - lunar_superfanimp
+
+Boss Fights:
+
+Hot-headed Hunter;
+boss_pepperman_phase1
+boss_pepperman_phase2
+boss_pepperman_phase3
+
+Dame of Darts;
+boss_leafgal_phase1
+boss_leafgal_phase2
+boss_leafgal_phase3
+Spiked-up Skullbasher - boss_leafgal_minion
+
+Mastermatter;
+boss_plasman_phase1
+boss_plasman_phase2
+boss_plasman_phase3
+Matterborn Zombie - boss_plasman_mini
+
+Disco Diety;
+boss_discodeity_phase1
+boss_discodeity_phase2
+boss_discodeity_phase3
+Speedster Zombie - eighties_speed
+Speedster Conehead - eighties_speed_armor1
+Speedster Buckethead - eighties_speed_armor2
+
+
+Other:
+
+Double Wave - doublewave
+Traptile Trigger (once) - triggerer_once
+Traptile Triggerer (constant) - triggerer_constant
+Gumnut's Gum - gum
+
+
+Zombie Templates: 
+Explanation: These allow you to create custom zombies WITHOUT using ZombieTypes code, if you need help, ask in #custom-levels-discussions
+Format: codename_template
+Examples: 
+- tutorial_template
+- dino_imp_template
+- eighties_speed_template
+- You get the idea! If you're worried about crashes, you can ask me (Emi) in #custom-levels-discussions and ill try and tell you the codename for a specific template as fast as i can!
+
+---Plants---
+Tutorial:
+
+Sunflower - sunflower
+Peashooter - peashooter
+Wall-nut - wallnut
+
+Chapter 1 (Ancient Egypt):
+
+Cabbage-pult - cabbagepult
+Snow Pea - snowpea
+Potato Mine - potatomine
+Bloomerang - bloomerang
+Repeater - repeater
+Iceburg Lettuce - iceburg
+
+Chapter 2 (Lost City):
+
+Bonk Choy - bonkchoy
+Kernel-pult - kernelpult
+Spikeweed - spikeweed
+Jalapeno - jalapeno
+Spring Bean - springbean
+Starfruit - starfruit
+
+Chapter 3 (Dark Ages):
+
+Puff-shroom - puffshroom
+Sun-shroom - sunshroom
+Grave Buster - gravebuster
+Squash - squash
+Spore-shroom - sporeshroom
+Endurian - endurian
+
+Chapter 4 (Pirate Seas):
+
+Fume-shroom - fumeshroom
+Aloe - aloe
+Threepeater - threepeater
+Snapdragon - Snapdragon
+Melon-pult - melonpult
+Rotobaga - xshot
+
+Chapter 5 (Frostbite Caves):
+
+Hot Potato - hotpotato
+Sapfling - sapfling
+Fire Pea - firepeashooter
+Pepper-pult - pepperpult
+Stunion - stunion
+Bowling Bulb - bowlingbulb
+
+Chapter 6 (Wild West):
+
+Split Pea - splitpea
+Chomper - chomper
+Chili Bean - chilibean
+Tall-nut - tallnut
+Celery Stalker - celerystalker
+
+Chapter 7 (Big Wave Beach):
+
+Lilypad - lilypad
+Tangle Kelp - tanglekelp
+Chard Guard - chardguard
+Caulipower - caulipower
+Banana Launcher - banana
+Parsnip - parsnip
+
+Chapter 8 (Jurassic Marsh):
+
+Primal Pea - primalpeashooter
+Primal Sunflower - primalsunflower
+Garlic - garlic
+Hurrikale - hurrikale
+Homing Thistle - homingthistle
+Primal Potato Mine - primalpotatomine
+
+Chapter 9 (Far Future):
+
+Laser Bean - laser_bean
+Infi-nut - holonut
+Citron - citron
+Coconut Cannon - coconutcannon
+Intensive Carrot - intensivecarrot
+Hypno-shroom - hypnoshroom
+
+
+Chapter 10 (Neon Mixtape Tour):
+
+Electric Blueberry - electricblueberry
+Red Stinger - redstinger
+Blooming Heart - bloominghearts
+Pea Pod - peapod
+Bombegranate - bombegranate
+Guacodile - guacodile
+
+
+S-Level Unlockables:
+
+Cherry Bomb - cherry_bomb
+Torchwood - torchwood
+Stallia - stallia
+Shine Vine - shinevine
+Witch Hazel - witchhazel
+Cold Snapdragon - coldsnapdragon
+Gumnut - gumnut
+AKEE - akee
+Phat Beet - phatbeet
+Stickybomb Rice - stickybombrice
+Explode-o-nut - explodeonut
+Missile Toe - missiletoe
+Escape Root - escaperoot
+Pea-nut - peanut
+Shrinking Violet - shrinkingviolet
+Grapeshot - grapeshot
+Winter Melon - wintermelon
+Thyme Warp - thymewarp
+Pokra - pokra
+
+Adventure Extras:
+
+Mini Snow Pea - unused_46
+Mini Potato Mine - unused_45
+Garlimite - ailmint
+Wheat Slinger - armamint
+Ice Shroom - bombardmint
+
+
+Store Plants:
+
+Power Lily - powerlily
+Imitater - imitater
+Lawn Marigold - enlightenmint
+
+Other:
+Firefly Jar - firefly_jar
+Cloaking Tile (for firefly jars) - cloaking_tile
+(Both of these are plants internally, hence why they are listed here)
+
+---Grid Items---
+Gravestones:
+
+PvZ1 Gravestone - gravestone_tutorial
+Egypt Gravestone - gravestone_egypt
+Dark Gravestone - gravestone_dark
+Sheep Amulet - sheepforce
+Dark Gravestone (Sun) - gravestoneSunOnDestruction
+Pirate Gravestone - gravestone_pirate
+West Gravestone - gravestone_cowboy
+Future Gravestone - gravestone_future
+Egg - egg
+
+Trap Tiles:
+
+Flame Trap Tile - flame_spreader_trap
+Boulder Trap Tile - boulder_trap_falling_forward
+Protection Rune - protectionrune
+Gun Tile - shootertile
+Hat Stand (Cone) - hatstand_cone
+Hat Stand (Bucket) - hatstand_bucket
+#NOTE: Place both of these ontop of eachother for the desired effect.
+
+For Portals, we recommend you make them using the Custom Portal section in Ender's Level Maker. For this is was 9-9 and a few other levels involving portals do.
+Here's the list of the pre-existing ones:
+
+zombieportal_future_basic1
+zombieportal_future_basic2
+zombieportal_future_cone1
+zombieportal_future_cone2
+zombieportal_future_bucket
+zombieportal_future_pack1
+zombieportal_future_pack2
+zombieportal_future_shield
+zombieportal_future_jetpack
+zombieportal_future_mechcone
+zombieportal_future_mechdisco
+zombieportal_future_mechfootball
+
+
+
+Other:
+
+Vase - vase
+Eggbreaker Vase - vase_egg
+Firebreaker Vase - vase_firework
+Gold Tile - goldtile
+Backpack - backpack
+Tent - tent
+Potion (Speed) - zombiepotion_speed
+Potion (Toughness) - zombiepotion_toughness
+Plank - plank
+Minecart (Cowboy) - railcart_cowboy
+Minecart (Modern) - railcart_tutorial
+Minecart (Egypt) - railcart_egypt
+Minecart (Pirate) - railcart_pirate
+Minecart (Future) - railcart_future
+Infi-nut Shield - holoshield
+Shield Zombie Shield - protectorshield
+Shield Zombie Shield (Segment) - protectorshieldsegment
+Power Tile (Alpha) - powertile_alpha
+Power Tile (Beta) - powertile_beta
+Power Tile (Gamma) - powertile_gamma
+Power Tile (Delta) - powertile_delta
+Power Tile (Epsilon) - powertile_epsilon
+Ice Block (Plant) - planttarget_iceblock
+Ice Block (Zombie) - zombietarget_iceblock
+Birthday Present - zombietarget_birthday_present
+Slider (Up) - slider_up
+Slider (Down) - slider_down
+Modern Day Slider (Up) - slider_up_modern
+Modern Day Slider (Down) - slider_down_modern
+Arcade Cabinet - eightiesarcadecabinet
+Speaker - speaker
+Lily Pad - lilypad
+Surfboard - surfboard
+Octopus - planttarget_squid
+Sap-fling's Sap - sap
+Sap-fling's Sap (Plant Food) - plantfoodsap
+Crater - crater
+Timed Crater - crater_timed
+Invisible Crater - whitecrater
+Marker Tile - markertile
+Score 2x Tile - score_2x_tile
+Score 3x Tile - score_3x_tile
+Score 5x Tile - score_5x_tile
+
+---Other Things---
+Stages:
+
+Tutorial Lawn - TutorialStage
+FrontLawn - FrontLawnStage
+Ancient Egypt Lawn - EgyptStage
+Night Ancient Egypt Lawn - EgyptNightStage
+Lost City Lawn - LostCityStage
+Night Lost City Lawn - LostCityNightStage
+Dark Ages Lawn - DarkStage
+Day Dark Ages Lawn - DarkDayStage
+Pirate Seas Lawn - PirateStage
+Frostbite Caves Lawn - IceageStage
+Wild West Lawn - WestStage
+Night Wild West Lawn - WestNightStage
+Big Wave Beach Lawn - BeachStage
+Jurassic Marsh Lawn - DinoStage
+Night Jurassic Marsh Lawn - DinoNightStage
+Far Future Lawn - FutureStage
+Neon Mixtape Tour Lawn - EightiesStage
+Modern Day Lawn - ModernStage
+Night Modern Day Lawn - ModernNightStage
+Arena Lawn - JoustStage
+Food Fight Lawn - FrontLawnFallStage
+Stpatricks Lawn - FrontLawnPaddysStage
+Springering Lawn - FrontLawnSpringStage
+Summer Nights Lawn - FrontLawnSummerNightsStage
+Feastivus Lawn - FrontLawnXmasStage
+Valenbrainz Lawn - FrontLawnValentinesStage
+Big Brainz Lawn - FrontLawnBigBrainzStage
+Harvest Festival Lawn - FrontYardHarvestStage
+Rift Lawn - RiftStage
+Zen Garden Stage - PvPStage
+Children Day Stage - ChildrenDayStage
+Lost City Preview Lawn - FrontLawnLostCityStage
+Dark Ages Preview Lawn - FrontLawnDarkStage
+Frostbite Caves Preview Lawn - FrontLawnIceageStage
+Big Wave Beach Preview Lawn - FrontLawnBeachStage
+Jurassic Marsh Preview Lawn - FrontLawnDinoStage
+Far Future Preview Lawn - FrontLawnFutureStage
+Neon Mixtape Tour Preview Lawn - FrontLawnEightiesStage
+
+Lawn Mowers:
+
+Front Lawn - FrontLawnMowers
+Ancient Egypt - EgyptMowers
+Lost City - LostCityMowers
+Dark Ages - DarkMowers
+Pirate Seas - PirateMowers
+Frostbite Caves - IceageMowers
+Wild West - WestMowers
+Big Wave Beach - BeachMowers
+Jurassic Marsh - DinoMowers
+Far Future - FutureMowers
+Neon Mixtape Tour - EightiesMowers
+
+Music Types:
+
+Ultimate Battle - MiniGame_A
+Demonstration Minigame - MiniGame_B
+
+Dinosaurs:
+
+Raptor - raptor
+Stegosaurus - stego
+Pterodactyl - ptero
+T-Rex - tyranno
+Ankylosaurus - ankylo
+
+Jam Activators: (Used for enabling Jam functionality in worlds that aren't Neon Mixtape Tour! Place these in your level modules. Example: "RTID(JamActivatorAE@LevelModules)"
+
+Ancient Egypt - JamActivatorAE
+Lost City - JamActivatorLC
+Dark Ages - JamActivatorDA
+Pirate Seas - JamActivatorPS
+Frostbite Caves - JamActivatorFBC
+Wild West - JamActivatorWW
+Big Wave Beach - JamActivatorBWB
+Jurassic Marsh - JamActivatorJM
+Far Future - JamActivatorFF
+Modern Day - JamActivatorMD
+
+
+Conditions:
+
+speedup1 - 125% speed
+speedup2 - 150% speed
+potionspeed1 - 150% speed
+terrified - 500% speed
+speedup3 - 200% speed
+potionspeed2 - 200% speed (Pyramid Charge uses this one!)
+speedup4 - 250% speed
+potionspeed3 - 250% speed 
+speeddown1 - 80% speed
+speeddown2 - 67% speed
+speeddown3 - 50% speed
+speeddown4 - 60% speed
+chilled - 40% speed
+sapped - 35% speed
+stalled - 50% speed
+chill
+freeze
+stun
+butter
+bleeding
+lightning
+rush
+tossed
+warpingIn
+potiontoughness1 
+potiontoughness2
+potiontoughness3
+potionsuper1 - combines both speed and toughness (150%)
+potionsuper2 - combines both speed and toughness (200%)
+potionsuper3 - combines both speed and toughness (250%)
+hypnotized
+sunbeaned
+morphedtogargantuar
+damageflash
+zombossstun
+haunted
+icecubed
+unsuspendable
+invincible
+warpingOut
+poisoned
+contagiouspoison
+bloomingheartdebuff
+squidified
+suncarrier50 - drops 50 sun on death
+suncarrier100 - drops 100 sun on death
+suncarrier250 - drops 250 sun on death

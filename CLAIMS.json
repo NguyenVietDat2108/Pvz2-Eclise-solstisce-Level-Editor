@@ -1,0 +1,124 @@
+{
+  "claims": [
+    {
+      "id": "v202-griditem-rtti-chain-planting-vfunc42-vfunc55-and-portal-potion-vfunc21",
+      "summary": "Resolve complete C++ RtClassRegistry inheritance chains for all 308 GridItems (fixing 53 GridItemGravestone* subclasses and GridItemInfinutShieldSegment destructibility), dispatch polymorphic GridItem::vfunc_42 & vfunc_55 in canPlacePlant (including empty includelist, excludelist, GridItemVase::vfunc_55, GridItemLilyPad::vfunc_55, GridItemSliderTile::vfunc_55, GridItemZombiePotion::vfunc_55), prevent plant projectiles from destroying GridItemZombiePortal & GridItemZombiePotion (GridItem::vfunc_21 @ 0x6bcf4c), skip max-buffed zombies on potion pickup (GridItemZombiePotion::vfunc_50 @ 0xd827d8), and keep indestructible floor tiles at 0 HP (GridItem::vfunc_51 @ 0x6bd04c).",
+      "files": [
+        "apk_classes/core/SexyRtObject.js",
+        "apk_classes/gridItems/GridItem.js",
+        "apk_classes/plants/PlantFramework.js",
+        "apk_classes/boardAndCore/BoardUpdate.js",
+        "index.html"
+      ],
+      "sources": [
+        "GridItem::vfunc_21",
+        "GridItem::vfunc_51",
+        "GridItem::vfunc_55",
+        "GridItemGravestone::vfunc_21",
+        "GridItemGravestone::vfunc_55",
+        "GridItemZombiePotion::vfunc_50",
+        "GridItemZombiePotion::vfunc_55",
+        "GridItemLilyPad::vfunc_50",
+        "GridItemLilyPad::vfunc_55",
+        "GridItemVase::vfunc_55",
+        "sub_1363ee8"
+      ],
+      "audit": {
+        "zombie": "lostcity_impporter",
+        "expect": {
+          "hp.simTotal": 350,
+          "death.dieClip": "die"
+        }
+      }
+    },
+    {
+      "id": "v202-piratebarrel-vfunc185-balloon-vfunc184-and-solarsage-role",
+      "summary": "Fix ZombiePirateBarrel::vfunc_9 (0xbc1d94) so standalone unpushed barrel does not arm BurstDelay until pusher release (sub_bc5100), fix BurstDelay & Spikeweed barrel breaks to execute ZombiePirateBarrel::vfunc_185 (0xbc2e4c) Play_BarrelBreak + die shatter + 2-lane Imps instead of silent splice, remove ungrounded PvZ1 Cactus 1-shot balloon pop so Cactus damages 350 HP Balloon armor via Zombie::vfunc_35 (0xc43b90) & ZombieModernBalloon::vfunc_184 (0xbbbaf0), and expose isEnlightenedSpirit on ZombieSolarSageEnlightened.",
+      "files": [
+        "apk_classes/zombies/Zombie.js",
+        "apk_classes/boardAndCore/BoardUpdate.js"
+      ],
+      "sources": [
+        "ZombiePirateBarrel::vfunc_9",
+        "ZombiePirateBarrel::vfunc_29",
+        "ZombiePirateBarrel::vfunc_185",
+        "sub_bc5100",
+        "sub_bc3088",
+        "ZombieModernBalloon::vfunc_115",
+        "ZombieModernBalloon::vfunc_184",
+        "Zombie::vfunc_35"
+      ],
+      "audit": {
+        "zombie": "pirate_barrel",
+        "expect": {
+          "hp.simTotal": 1100,
+          "death.dieClip": "die"
+        }
+      }
+    },
+    {
+      "id": "v203-hunter-protector-octopus-barrel-surfer-fisherman-and-miniboss-fixes",
+      "summary": "Align Beach Octopus non-chewing squid throw (0xacbff4, 0xacc4ec), Ice Age Hunter horizontal snowball barrages & frostStage 1/2 zero attack slow (0xb8c0d4, 0x1487338, 0xb8d1c4, 0x129bff4), Future Protector stationary idle shield activation/body-HP dome cracks & 9-slice GridItemProtectorShield (0xb484d8, 0x8ddecc, 0xb4733c, 0x10d3394), Barrel Roller & Solstice barrel_basic/cone/bucket/cannon parent-container armor stages (0xbc20a0, 0xbc663c), Surfer/Fisherman/Parasol/Piano/Bull/Mini-Boss mechanics, and #ddSimEvents dropdown & street-preview dock clipping.",
+      "files": [
+        "apk_classes/animRigs/PopAnimRig.js",
+        "apk_classes/zombies/Zombie.js",
+        "apk_classes/zombieActions/ZombieAction.js",
+        "apk_classes/boardAndCore/BoardUpdate.js",
+        "apk_classes/boardAndCore/BoardRender.js",
+        "apk_classes/boardAndCore/BoardHud.js",
+        "apk_classes/plants/PlantFramework.js",
+        "apk_classes/projectiles/Projectile.js",
+        "app.js",
+        "style.css",
+        "index.html"
+      ],
+      "sources": [
+        "ZombieBeachOctopus::vfunc_97",
+        "ZombieIceAgeHunter::vfunc_124",
+        "ZombieFutureProtector::vfunc_29",
+        "ZombieFutureProtector::vfunc_207",
+        "GridItemProtectorShield::vfunc_27",
+        "ZombiePirateBarrelPusher::vfunc_124",
+        "ZombieBeachSurfer::vfunc_185",
+        "ZombieBeachFisherman::vfunc_204",
+        "ZombieLostCityJane::vfunc_35",
+        "ZombiePiano::vfunc_29"
+      ],
+      "audit": {
+        "zombie": "future_protector",
+        "expect": {
+          "death.dieClip": "die"
+        }
+      }
+    },
+    {
+      "id": "v204-full-235-roster-newspaper-surfer-yeti-jetpack-pharaoh-barrel-sporeshroom-audit",
+      "summary": "Fix Newspaper dmg2 stage visibility & Cone/Bucket Newspaper enrage on losing NewspaperDefault (ARMORTYPES.json FireLayer, 0xbbff10), Surfer damageable non-invincible SurfboardDefault 5-stage visual progression & dry-land catapult overhead armor absorption (ZombieBeachSurfer::vfunc_114 @ 0xad11b8 & vfunc_188 @ 0xad12ac), Treasure Yeti single worldhat_<world> selection (ZombieAnimRig_TreasureYeti::vfunc_21 @ 0xb69bc0), flying Jetpack/boss_plasman_mini 50% HP arm drop, Solstice 1.0.2 Pharaoh SarcophagusDefault transform guard & OffsetByGrid edge-row bounds (libSnowie 0x08d458), standalone ZombiePirateBarrel immediate burst (ZombiePirateBarrel::vfunc_205 @ 0xbc2c34), POPANIM_ZOMBIE_ZOMBIE_DUMMY_OLD invisibility on rascal_imp_triad, Boss butter immunity, and ZombieMech IsBasicZombie Spore-shroom spawning.",
+      "files": [
+        "apk_classes/animRigs/PopAnimRig.js",
+        "apk_classes/zombies/Zombie.js",
+        "apk_classes/zombieActions/ZombieAction.js",
+        "apk_classes/boardAndCore/BoardRender.js",
+        "apk_classes/boardAndCore/BoardUpdate.js",
+        "index.html"
+      ],
+      "sources": [
+        "ZombieModernNewspaper::vfunc_115",
+        "ZombieBeachSurfer::vfunc_114",
+        "ZombieBeachSurfer::vfunc_188",
+        "ZombieAnimRig_TreasureYeti::vfunc_21",
+        "ZombieAnimRig_Troglobite::vfunc_21",
+        "ZombieAnimRig_BeachBasic::vfunc_21",
+        "ZombiePirateBarrel::vfunc_205",
+        "sub_b69d54"
+      ],
+      "audit": {
+        "zombie": "pirate_barrel",
+        "expect": {
+          "hp.simTotal": 1100,
+          "death.dieClip": "die"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Game files and decompile output (large, not source; decompiled_apk_obb is a link to D:)
+Solstice_64Bit.apk
+decompiled_apk_obb
+obb/
+
+# Sandbox caches and generated decompile dumps
+sandbox/cache/
+sandbox/_audio_wav_cache/
+sandbox/decompiled_mjs/
+__pycache__/
+*.pyc
+
+# Claude Code settings and skills (skills live on D: through a junction)
+.claude/
+
+# Delivery archives
+*.zip

@@ -1,0 +1,2921 @@
+{
+  "version": "1.0.2",
+  "zombieGroups": [
+    "Tutorial/Worldless",
+    "Ancient Egypt",
+    "Lost City",
+    "Dark Ages",
+    "Pirate Seas",
+    "Frostbite Caves",
+    "Wild West",
+    "Big Wave Beach",
+    "Jurassic Marsh",
+    "Far Future",
+    "Neon Mixtape Tour",
+    "Feastivus",
+    "Fall Food Fight",
+    "Valenbrainz",
+    "Springening",
+    "Summer Nights",
+    "Lawn of Doom",
+    "StPatricks Day",
+    "Birthdayz",
+    "Lunar Zoo Year",
+    "Boss Fights",
+    "Other"
+  ],
+  "zombies": [
+    {
+      "codename": "tutorial",
+      "label": "Basic Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 0
+    },
+    {
+      "codename": "tutorial_armor1",
+      "label": "Conehead Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 1
+    },
+    {
+      "codename": "tutorial_armor2",
+      "label": "Buckethead Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 2
+    },
+    {
+      "codename": "tutorial_armor4",
+      "label": "Brickhead Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 3
+    },
+    {
+      "codename": "tutorial_flag",
+      "label": "Flag Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 4
+    },
+    {
+      "codename": "modern_newspaper",
+      "label": "Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 5
+    },
+    {
+      "codename": "modern_newspaper_armor1",
+      "label": "Conehead Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 6
+    },
+    {
+      "codename": "modern_newspaper_armor2",
+      "label": "Buckethead Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "order": 7
+    },
+    {
+      "codename": "tutorial_imp",
+      "label": "Imp",
+      "group": "Tutorial/Worldless",
+      "order": 8
+    },
+    {
+      "codename": "treasureyeti",
+      "label": "Zombie Yeti",
+      "group": "Tutorial/Worldless",
+      "order": 9
+    },
+    {
+      "codename": "tutorial_gargantuar",
+      "label": "Gargantuar",
+      "group": "Tutorial/Worldless",
+      "order": 10
+    },
+    {
+      "codename": "vase_gargantuar",
+      "label": "Vase Gargantuar",
+      "group": "Tutorial/Worldless",
+      "order": 11
+    },
+    {
+      "codename": "mummy",
+      "label": "Mummy Zombie",
+      "group": "Ancient Egypt",
+      "order": 12
+    },
+    {
+      "codename": "mummy_armor1",
+      "label": "Conehead Mummy",
+      "group": "Ancient Egypt",
+      "order": 13
+    },
+    {
+      "codename": "mummy_armor2",
+      "label": "Buckethead Mummy",
+      "group": "Ancient Egypt",
+      "order": 14
+    },
+    {
+      "codename": "mummy_armor4",
+      "label": "Pyramidhead Mummy",
+      "group": "Ancient Egypt",
+      "order": 15
+    },
+    {
+      "codename": "mummy_flag",
+      "label": "Egypt Flag Zombie",
+      "group": "Ancient Egypt",
+      "order": 16
+    },
+    {
+      "codename": "ra",
+      "label": "Ra Zombie",
+      "group": "Ancient Egypt",
+      "order": 17
+    },
+    {
+      "codename": "camel_onehump",
+      "label": "Camel Zombies (3 parts)",
+      "group": "Ancient Egypt",
+      "order": 18
+    },
+    {
+      "codename": "camel_twohump",
+      "label": "Camel Zombies (4 parts)",
+      "group": "Ancient Egypt",
+      "order": 19
+    },
+    {
+      "codename": "camel_manyhump",
+      "label": "Camel Zombies (6 parts)",
+      "group": "Ancient Egypt",
+      "order": 20
+    },
+    {
+      "codename": "explorer",
+      "label": "Explorer Zombie",
+      "group": "Ancient Egypt",
+      "order": 21
+    },
+    {
+      "codename": "explorer_veteran",
+      "label": "Torchlight Zombie",
+      "group": "Ancient Egypt",
+      "order": 22
+    },
+    {
+      "codename": "tomb_raiser",
+      "label": "Tomb Raiser Zombie",
+      "group": "Ancient Egypt",
+      "order": 23
+    },
+    {
+      "codename": "pharaoh",
+      "label": "Pharaoh Zombie",
+      "group": "Ancient Egypt",
+      "order": 24
+    },
+    {
+      "codename": "egypt_imp",
+      "label": "Imp Mummy",
+      "group": "Ancient Egypt",
+      "order": 25
+    },
+    {
+      "codename": "egypt_gargantuar",
+      "label": "Mummified Gargantuar",
+      "group": "Ancient Egypt",
+      "order": 26
+    },
+    {
+      "codename": "lostcity",
+      "label": "Adventurer Zombie",
+      "group": "Lost City",
+      "order": 27
+    },
+    {
+      "codename": "lostcity_armor1",
+      "label": "Conehead Adventurer",
+      "group": "Lost City",
+      "order": 28
+    },
+    {
+      "codename": "lostcity_armor2",
+      "label": "Buckethead Adventurer",
+      "group": "Lost City",
+      "order": 29
+    },
+    {
+      "codename": "lostcity_flag",
+      "label": "Flag Adventurer",
+      "group": "Lost City",
+      "order": 30
+    },
+    {
+      "codename": "lostcity_bug",
+      "label": "Bug Zombie",
+      "group": "Lost City",
+      "order": 31
+    },
+    {
+      "codename": "lostcity_bug_armor1",
+      "label": "Bug Conehead",
+      "group": "Lost City",
+      "order": 32
+    },
+    {
+      "codename": "lostcity_bug_armor2",
+      "label": "Bug Buckethead",
+      "group": "Lost City",
+      "order": 33
+    },
+    {
+      "codename": "lostcity_jane",
+      "label": "Parasol Zombie",
+      "group": "Lost City",
+      "order": 34
+    },
+    {
+      "codename": "lostcity_impporter",
+      "label": "Imp Porter",
+      "group": "Lost City",
+      "order": 35
+    },
+    {
+      "codename": "lostcity_relichunter",
+      "label": "Relic Hunter Zombie",
+      "group": "Lost City",
+      "order": 36
+    },
+    {
+      "codename": "lostcity_excavator",
+      "label": "Excavator Zombie",
+      "group": "Lost City",
+      "order": 37
+    },
+    {
+      "codename": "lostcity_lostpilot",
+      "label": "Lost Pilot Zombie",
+      "group": "Lost City",
+      "order": 38
+    },
+    {
+      "codename": "lostcity_crystalskull",
+      "label": "Turquoise Skull Zombie",
+      "group": "Lost City",
+      "order": 39
+    },
+    {
+      "codename": "lostcity_gargantuar",
+      "label": "Porter Gargantuar",
+      "group": "Lost City",
+      "order": 40
+    },
+    {
+      "codename": "lostcity_imp",
+      "label": "Lost City Imp",
+      "group": "Lost City",
+      "order": 41
+    },
+    {
+      "codename": "dark",
+      "label": "Peasant Zombie",
+      "group": "Dark Ages",
+      "order": 42
+    },
+    {
+      "codename": "dark_armor1",
+      "label": "Conehead Peasant",
+      "group": "Dark Ages",
+      "order": 43
+    },
+    {
+      "codename": "dark_armor2",
+      "label": "Buckethead Peasant",
+      "group": "Dark Ages",
+      "order": 44
+    },
+    {
+      "codename": "dark_flag",
+      "label": "Peasant Flag Zombie",
+      "group": "Dark Ages",
+      "order": 45
+    },
+    {
+      "codename": "dark_imp",
+      "label": "Imp Monk Zombie",
+      "group": "Dark Ages",
+      "order": 46
+    },
+    {
+      "codename": "dark_imp_dragon",
+      "label": "Imp Dragon Zombie",
+      "group": "Dark Ages",
+      "order": 47
+    },
+    {
+      "codename": "dark_werewolf",
+      "label": "Werewolf Zombie",
+      "group": "Dark Ages",
+      "order": 48
+    },
+    {
+      "codename": "dark_wizard",
+      "label": "Wizard Zombie",
+      "group": "Dark Ages",
+      "order": 49
+    },
+    {
+      "codename": "dark_juggler",
+      "label": "Jester Zombie",
+      "group": "Dark Ages",
+      "order": 50
+    },
+    {
+      "codename": "dark_king",
+      "label": "Zombie King",
+      "group": "Dark Ages",
+      "order": 51
+    },
+    {
+      "codename": "night_camel",
+      "label": "Shadow Zombie",
+      "group": "Dark Ages",
+      "order": 52
+    },
+    {
+      "codename": "dark_armor3",
+      "label": "Knight Zombie",
+      "group": "Dark Ages",
+      "order": 53
+    },
+    {
+      "codename": "dark_gargantuar",
+      "label": "Dark Ages Gargantuar",
+      "group": "Dark Ages",
+      "order": 54
+    },
+    {
+      "codename": "pirate",
+      "label": "Pirate Zombie",
+      "group": "Pirate Seas",
+      "order": 55
+    },
+    {
+      "codename": "pirate_armor1",
+      "label": "Conehead Pirate",
+      "group": "Pirate Seas",
+      "order": 56
+    },
+    {
+      "codename": "pirate_armor2",
+      "label": "Buckethead Pirate",
+      "group": "Pirate Seas",
+      "order": 57
+    },
+    {
+      "codename": "pirate_armor4",
+      "label": "Barrelhead Pirate",
+      "group": "Pirate Seas",
+      "order": 58
+    },
+    {
+      "codename": "pirate_flag",
+      "label": "Flag Pirate Zombie",
+      "group": "Pirate Seas",
+      "order": 59
+    },
+    {
+      "codename": "pirate_flag_veteran",
+      "label": "Jolly Roger Zombie",
+      "group": "Pirate Seas",
+      "order": 60
+    },
+    {
+      "codename": "swashbuckler",
+      "label": "Swashbuckler Zombie",
+      "group": "Pirate Seas",
+      "order": 61
+    },
+    {
+      "codename": "seagull",
+      "label": "Seagull Zombie",
+      "group": "Pirate Seas",
+      "order": 62
+    },
+    {
+      "codename": "seagull_postrush",
+      "label": "Seagull Zombie (After Exploding)",
+      "group": "Pirate Seas",
+      "order": 63
+    },
+    {
+      "codename": "pelican",
+      "label": "Pelican Zombie",
+      "group": "Pirate Seas",
+      "order": 64
+    },
+    {
+      "codename": "barrelroller",
+      "label": "Barrel Roller Zombie",
+      "group": "Pirate Seas",
+      "order": 65
+    },
+    {
+      "codename": "pirate_barrel",
+      "label": "Pirate Barrel",
+      "group": "Pirate Seas",
+      "order": 66
+    },
+    {
+      "codename": "pirate_imp",
+      "label": "Imp Pirate Zombie",
+      "group": "Pirate Seas",
+      "order": 67
+    },
+    {
+      "codename": "cannon",
+      "label": "Imp Cannon",
+      "group": "Pirate Seas",
+      "order": 68
+    },
+    {
+      "codename": "pirate_captain",
+      "label": "Pirate Captain Zombie",
+      "group": "Pirate Seas",
+      "order": 69
+    },
+    {
+      "codename": "pirate_captain_parrot",
+      "label": "Zombie Parrot",
+      "group": "Pirate Seas",
+      "order": 70
+    },
+    {
+      "codename": "pirate_gargantuar",
+      "label": "Gargantuar Pirate",
+      "group": "Pirate Seas",
+      "order": 71
+    },
+    {
+      "codename": "iceage",
+      "label": "Cave Zombie",
+      "group": "Frostbite Caves",
+      "order": 72
+    },
+    {
+      "codename": "iceage_armor1",
+      "label": "Cave Conehead",
+      "group": "Frostbite Caves",
+      "order": 73
+    },
+    {
+      "codename": "iceage_armor2",
+      "label": "Cave Buckethead",
+      "group": "Frostbite Caves",
+      "order": 74
+    },
+    {
+      "codename": "iceage_armor3",
+      "label": "Blockhead Zombie",
+      "group": "Frostbite Caves",
+      "order": 75
+    },
+    {
+      "codename": "iceage_flag",
+      "label": "Cave Flag Zombie",
+      "group": "Frostbite Caves",
+      "order": 76
+    },
+    {
+      "codename": "iceage_hunter",
+      "label": "Hunter Zombie",
+      "group": "Frostbite Caves",
+      "order": 77
+    },
+    {
+      "codename": "iceage_dodo",
+      "label": "Dodo Rider Zombie",
+      "group": "Frostbite Caves",
+      "order": 78
+    },
+    {
+      "codename": "iceage_weaselhoarder",
+      "label": "Weasel Hoarder",
+      "group": "Frostbite Caves",
+      "order": 79
+    },
+    {
+      "codename": "iceage_weasel",
+      "label": "Ice Weasel",
+      "group": "Frostbite Caves",
+      "order": 80
+    },
+    {
+      "codename": "iceage_troglobite",
+      "label": "Troglobite",
+      "group": "Frostbite Caves",
+      "order": 81
+    },
+    {
+      "codename": "iceage_troglobite_2block",
+      "label": "Troglobite (2 blocks)",
+      "group": "Frostbite Caves",
+      "order": 82
+    },
+    {
+      "codename": "iceage_troglobite_1block",
+      "label": "Troglobite (1 block)",
+      "group": "Frostbite Caves",
+      "order": 83
+    },
+    {
+      "codename": "iceage_imp",
+      "label": "Yeti Imp",
+      "group": "Frostbite Caves",
+      "order": 84
+    },
+    {
+      "codename": "iceage_gargantuar",
+      "label": "Sloth Gargantuar",
+      "group": "Frostbite Caves",
+      "order": 85
+    },
+    {
+      "codename": "cowboy",
+      "label": "Cowboy Zombie",
+      "group": "Wild West",
+      "order": 86
+    },
+    {
+      "codename": "cowboy_armor1",
+      "label": "Conehead Cowboy",
+      "group": "Wild West",
+      "order": 87
+    },
+    {
+      "codename": "cowboy_armor2",
+      "label": "Buckethead Cowboy",
+      "group": "Wild West",
+      "order": 88
+    },
+    {
+      "codename": "cowboy_armor4",
+      "label": "Carthead Cowboy",
+      "group": "Wild West",
+      "order": 89
+    },
+    {
+      "codename": "cowboy_flag",
+      "label": "Flag Cowboy Zombie",
+      "group": "Wild West",
+      "order": 90
+    },
+    {
+      "codename": "prospector",
+      "label": "Prospector Zombie",
+      "group": "Wild West",
+      "order": 91
+    },
+    {
+      "codename": "piano",
+      "label": "Pianist Zombie",
+      "group": "Wild West",
+      "order": 92
+    },
+    {
+      "codename": "chicken_farmer",
+      "label": "Chicken Wrangler Zombie",
+      "group": "Wild West",
+      "order": 93
+    },
+    {
+      "codename": "chicken",
+      "label": "Chicken",
+      "group": "Wild West",
+      "order": 94
+    },
+    {
+      "codename": "west_bull",
+      "label": "Zombie Bull",
+      "group": "Wild West",
+      "order": 95
+    },
+    {
+      "codename": "west_bullrider",
+      "label": "Zombie Bull Rider",
+      "group": "Wild West",
+      "order": 96
+    },
+    {
+      "codename": "cowboy_gargantuar",
+      "label": "Wild West Gargantuar",
+      "group": "Wild West",
+      "order": 97
+    },
+    {
+      "codename": "beach",
+      "label": "Pompadour Zombie",
+      "group": "Big Wave Beach",
+      "order": 98
+    },
+    {
+      "codename": "beach_armor1",
+      "label": "Pompadour Conehead",
+      "group": "Big Wave Beach",
+      "order": 99
+    },
+    {
+      "codename": "beach_armor2",
+      "label": "Pompadour Buckethead",
+      "group": "Big Wave Beach",
+      "order": 100
+    },
+    {
+      "codename": "beach_fem",
+      "label": "Bikini Zombie",
+      "group": "Big Wave Beach",
+      "order": 101
+    },
+    {
+      "codename": "beach_fem_armor1",
+      "label": "Bikini Conehead",
+      "group": "Big Wave Beach",
+      "order": 102
+    },
+    {
+      "codename": "beach_fem_armor2",
+      "label": "Bikini Buckethead",
+      "group": "Big Wave Beach",
+      "order": 103
+    },
+    {
+      "codename": "beach_flag",
+      "label": "Beach Flag Zombie",
+      "group": "Big Wave Beach",
+      "order": 104
+    },
+    {
+      "codename": "beach_snorkel",
+      "label": "Snorkel Zombie",
+      "group": "Big Wave Beach",
+      "order": 105
+    },
+    {
+      "codename": "beach_surfer",
+      "label": "Surfer Zombie",
+      "group": "Big Wave Beach",
+      "order": 106
+    },
+    {
+      "codename": "beach_fisherman",
+      "label": "Fisherman Zombie",
+      "group": "Big Wave Beach",
+      "order": 107
+    },
+    {
+      "codename": "beach_fisherman_land",
+      "label": "Fisherman Zombie (Land)",
+      "group": "Big Wave Beach",
+      "order": 108
+    },
+    {
+      "codename": "beach_octopus",
+      "label": "Octo Zombie",
+      "group": "Big Wave Beach",
+      "order": 109
+    },
+    {
+      "codename": "beach_gargantuar",
+      "label": "Deep Sea Gargantuar",
+      "group": "Big Wave Beach",
+      "order": 110
+    },
+    {
+      "codename": "beach_imp",
+      "label": "Imp Mermaid Zombie",
+      "group": "Big Wave Beach",
+      "order": 111
+    },
+    {
+      "codename": "dino",
+      "label": "Jurassic Zombie",
+      "group": "Jurassic Marsh",
+      "order": 112
+    },
+    {
+      "codename": "dino_armor1",
+      "label": "Jurassic Conehead",
+      "group": "Jurassic Marsh",
+      "order": 113
+    },
+    {
+      "codename": "dino_armor2",
+      "label": "Jurassic Buckethead",
+      "group": "Jurassic Marsh",
+      "order": 114
+    },
+    {
+      "codename": "dino_armor3",
+      "label": "Jurassic Fossilhead",
+      "group": "Jurassic Marsh",
+      "order": 115
+    },
+    {
+      "codename": "dino_flag",
+      "label": "Jurassic Flag Zombie",
+      "group": "Jurassic Marsh",
+      "order": 116
+    },
+    {
+      "codename": "dino_bully",
+      "label": "Jurassic Bully",
+      "group": "Jurassic Marsh",
+      "order": 117
+    },
+    {
+      "codename": "rascal_imp",
+      "label": "Rapscallion Imp",
+      "group": "Jurassic Marsh",
+      "order": 118
+    },
+    {
+      "codename": "rascal_imp_triad",
+      "label": "3 Rapscallion Imps",
+      "group": "Jurassic Marsh",
+      "order": 119
+    },
+    {
+      "codename": "dino_imp",
+      "label": "Jurassic Imp",
+      "group": "Jurassic Marsh",
+      "order": 120
+    },
+    {
+      "codename": "dino_gargantuar",
+      "label": "Jurassic Gargantuar",
+      "group": "Jurassic Marsh",
+      "order": 121
+    },
+    {
+      "codename": "future",
+      "label": "Future Zombie",
+      "group": "Far Future",
+      "order": 122
+    },
+    {
+      "codename": "future_armor1",
+      "label": "Future Conehead",
+      "group": "Far Future",
+      "order": 123
+    },
+    {
+      "codename": "future_armor2",
+      "label": "Future Buckethead",
+      "group": "Far Future",
+      "order": 124
+    },
+    {
+      "codename": "future_armor4",
+      "label": "Holo-Head Zombie",
+      "group": "Far Future",
+      "order": 125
+    },
+    {
+      "codename": "future_flag",
+      "label": "Future Flag Zombie",
+      "group": "Far Future",
+      "order": 126
+    },
+    {
+      "codename": "future_jetpack",
+      "label": "Jetpack Zombie",
+      "group": "Far Future",
+      "order": 127
+    },
+    {
+      "codename": "future_jetpack_disco",
+      "label": "Disco Jetpack Zombie",
+      "group": "Far Future",
+      "order": 128
+    },
+    {
+      "codename": "future_protector",
+      "label": "Shield Zombie",
+      "group": "Far Future",
+      "order": 129
+    },
+    {
+      "codename": "mech_cone",
+      "label": "Robo-Cone Zombie",
+      "group": "Far Future",
+      "order": 130
+    },
+    {
+      "codename": "future_imp",
+      "label": "Bug-Bot Imp",
+      "group": "Far Future",
+      "order": 131
+    },
+    {
+      "codename": "disco_mech",
+      "label": "Disco-tron 3000",
+      "group": "Far Future",
+      "order": 132
+    },
+    {
+      "codename": "football_mech",
+      "label": "Mecha-Football Zombie",
+      "group": "Far Future",
+      "order": 133
+    },
+    {
+      "codename": "future_gargantuar",
+      "label": "Gargantuar Prime",
+      "group": "Far Future",
+      "order": 134
+    },
+    {
+      "codename": "eighties",
+      "label": "Neon Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 135
+    },
+    {
+      "codename": "eighties_armor1",
+      "label": "Neon Conehead",
+      "group": "Neon Mixtape Tour",
+      "order": 136
+    },
+    {
+      "codename": "eighties_armor2",
+      "label": "Neon Buckethead",
+      "group": "Neon Mixtape Tour",
+      "order": 137
+    },
+    {
+      "codename": "eighties_flag",
+      "label": "Neon Flag Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 138
+    },
+    {
+      "codename": "eighties_glitter",
+      "label": "Glitter Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 139
+    },
+    {
+      "codename": "eighties_glitter_8bit",
+      "label": "Glitter Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "order": 140
+    },
+    {
+      "codename": "eighties_punk",
+      "label": "Punk Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 141
+    },
+    {
+      "codename": "eighties_punk_8bit",
+      "label": "Punk Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "order": 142
+    },
+    {
+      "codename": "eighties_mc",
+      "label": "MC Zom-B",
+      "group": "Neon Mixtape Tour",
+      "order": 143
+    },
+    {
+      "codename": "eighties_mc_8bit",
+      "label": "MC Zom-B (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "order": 144
+    },
+    {
+      "codename": "eighties_boombox",
+      "label": "Boombox Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 145
+    },
+    {
+      "codename": "eighties_arcade",
+      "label": "Arcade Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 146
+    },
+    {
+      "codename": "eighties_8bit",
+      "label": "8-Bit Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 147
+    },
+    {
+      "codename": "eighties_8bit_armor1",
+      "label": "8-Bit Conehead",
+      "group": "Neon Mixtape Tour",
+      "order": 148
+    },
+    {
+      "codename": "eighties_8bit_armor2",
+      "label": "8-Bit Buckethead",
+      "group": "Neon Mixtape Tour",
+      "order": 149
+    },
+    {
+      "codename": "eighties_gargantuar",
+      "label": "Hair Metal Gargantuar",
+      "group": "Neon Mixtape Tour",
+      "order": 150
+    },
+    {
+      "codename": "eighties_imp",
+      "label": "Impunk",
+      "group": "Neon Mixtape Tour",
+      "order": 151
+    },
+    {
+      "codename": "eighties_breakdancer",
+      "label": "Breakdancer Zombie",
+      "group": "Neon Mixtape Tour",
+      "order": 152
+    },
+    {
+      "codename": "eighties_breakdancer_8bit",
+      "label": "Breakdancer Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "order": 153
+    },
+    {
+      "codename": "feastivus",
+      "label": "Feastivus Zombie",
+      "group": "Feastivus",
+      "order": 154
+    },
+    {
+      "codename": "feastivus_armor1",
+      "label": "Feastivus Conehead",
+      "group": "Feastivus",
+      "order": 155
+    },
+    {
+      "codename": "feastivus_armor2",
+      "label": "Feastivus Buckethead",
+      "group": "Feastivus",
+      "order": 156
+    },
+    {
+      "codename": "feastivus_flag",
+      "label": "Feastivus Flag Zombie",
+      "group": "Feastivus",
+      "order": 157
+    },
+    {
+      "codename": "holiday_imp",
+      "label": "Feastivus Imp",
+      "group": "Feastivus",
+      "order": 158
+    },
+    {
+      "codename": "feastivus_piano",
+      "label": "Feastivus Piano",
+      "group": "Feastivus",
+      "order": 159
+    },
+    {
+      "codename": "feastivus_swashbuckler",
+      "label": "Feastivus Swashbuckler",
+      "group": "Feastivus",
+      "order": 160
+    },
+    {
+      "codename": "holiday_gargantuar",
+      "label": "Holiday Gargantuar",
+      "group": "Feastivus",
+      "order": 161
+    },
+    {
+      "codename": "feastivus_imp",
+      "label": "Ugly Sweater Imp",
+      "group": "Feastivus",
+      "order": 162
+    },
+    {
+      "codename": "foodfight",
+      "label": "Food Fight Zombie",
+      "group": "Fall Food Fight",
+      "order": 163
+    },
+    {
+      "codename": "foodfight_armor1",
+      "label": "Food Fight Conehead",
+      "group": "Fall Food Fight",
+      "order": 164
+    },
+    {
+      "codename": "foodfight_armor2",
+      "label": "Food Fight Buckethead",
+      "group": "Fall Food Fight",
+      "order": 165
+    },
+    {
+      "codename": "foodfight_chefster",
+      "label": "Chefster Zombie",
+      "group": "Fall Food Fight",
+      "order": 166
+    },
+    {
+      "codename": "foodfight_gobbler_king",
+      "label": "Turkey Wrangler Zombie",
+      "group": "Fall Food Fight",
+      "order": 167
+    },
+    {
+      "codename": "foodfight_turkey",
+      "label": "Zombie Turkey",
+      "group": "Fall Food Fight",
+      "order": 168
+    },
+    {
+      "codename": "valentines",
+      "label": "Valenbrainz Zombie",
+      "group": "Valenbrainz",
+      "order": 169
+    },
+    {
+      "codename": "valentines_armor1",
+      "label": "Valenbrainz Conehead",
+      "group": "Valenbrainz",
+      "order": 170
+    },
+    {
+      "codename": "valentines_armor2",
+      "label": "Valenbrainz Buckethead",
+      "group": "Valenbrainz",
+      "order": 171
+    },
+    {
+      "codename": "valentines_flag",
+      "label": "Valenbrainz Flag",
+      "group": "Valenbrainz",
+      "order": 172
+    },
+    {
+      "codename": "valentines_imp",
+      "label": "Valenbrainz Imp",
+      "group": "Valenbrainz",
+      "order": 173
+    },
+    {
+      "codename": "valentines_gargantuar",
+      "label": "Valenbrainz Gargantuar",
+      "group": "Valenbrainz",
+      "order": 174
+    },
+    {
+      "codename": "spring",
+      "label": "Springening Zombie",
+      "group": "Springening",
+      "order": 175
+    },
+    {
+      "codename": "spring_armor1",
+      "label": "Springening Conehead Zombie",
+      "group": "Springening",
+      "order": 176
+    },
+    {
+      "codename": "spring_armor2",
+      "label": "Springening Buckethead Zombie",
+      "group": "Springening",
+      "order": 177
+    },
+    {
+      "codename": "spring_flag",
+      "label": "Springening Flag Zombie",
+      "group": "Springening",
+      "order": 178
+    },
+    {
+      "codename": "spring_wizard",
+      "label": "Springening Wizard Zombie",
+      "group": "Springening",
+      "order": 179
+    },
+    {
+      "codename": "spring_gargantuar",
+      "label": "Springening Gargantuar",
+      "group": "Springening",
+      "order": 180
+    },
+    {
+      "codename": "spring_imp",
+      "label": "Springening Imp",
+      "group": "Springening",
+      "order": 181
+    },
+    {
+      "codename": "summer_basic",
+      "label": "Summer Nights Zombie",
+      "group": "Summer Nights",
+      "order": 182
+    },
+    {
+      "codename": "summer_armor1",
+      "label": "Summer Nights Conehead",
+      "group": "Summer Nights",
+      "order": 183
+    },
+    {
+      "codename": "summer_armor2",
+      "label": "Summer Nights Buckethead",
+      "group": "Summer Nights",
+      "order": 184
+    },
+    {
+      "codename": "summer_flag",
+      "label": "Summer Nights Flag Zombie",
+      "group": "Summer Nights",
+      "order": 185
+    },
+    {
+      "codename": "summer_bug",
+      "label": "Summer Nights Bug Zombie",
+      "group": "Summer Nights",
+      "order": 186
+    },
+    {
+      "codename": "summer_bug_armor1",
+      "label": "Summer Nights Bug Conehead",
+      "group": "Summer Nights",
+      "order": 187
+    },
+    {
+      "codename": "summer_bug_armor2",
+      "label": "Summer Nights Bug Buckethead",
+      "group": "Summer Nights",
+      "order": 188
+    },
+    {
+      "codename": "summer_imp",
+      "label": "Summer Nights Imp",
+      "group": "Summer Nights",
+      "order": 189
+    },
+    {
+      "codename": "summer_gargantuar",
+      "label": "Summer Nights Gargantuar",
+      "group": "Summer Nights",
+      "order": 190
+    },
+    {
+      "codename": "halloween",
+      "label": "Lawn of Doom Zombie",
+      "group": "Lawn of Doom",
+      "order": 191
+    },
+    {
+      "codename": "halloween_armor1",
+      "label": "Lawn of Doom Conehead Zombie",
+      "group": "Lawn of Doom",
+      "order": 192
+    },
+    {
+      "codename": "halloween_armor2",
+      "label": "Lawn of Doom Buckethead Zombie",
+      "group": "Lawn of Doom",
+      "order": 193
+    },
+    {
+      "codename": "halloween_flag",
+      "label": "Lawn of Doom Flag Zombie",
+      "group": "Lawn of Doom",
+      "order": 194
+    },
+    {
+      "codename": "halloween_imp",
+      "label": "Lawn of Doom Imp",
+      "group": "Lawn of Doom",
+      "order": 195
+    },
+    {
+      "codename": "halloween_gargantuar",
+      "label": "Lawn of Doom Gargantuar",
+      "group": "Lawn of Doom",
+      "order": 196
+    },
+    {
+      "codename": "stpatrick",
+      "label": "StPatricks Day Zombie",
+      "group": "StPatricks Day",
+      "order": 197
+    },
+    {
+      "codename": "stpatrick_armor1",
+      "label": "StPatricks Day Conehead",
+      "group": "StPatricks Day",
+      "order": 198
+    },
+    {
+      "codename": "stpatrick_armor2",
+      "label": "StPatricks Day Buckethead",
+      "group": "StPatricks Day",
+      "order": 199
+    },
+    {
+      "codename": "stpatrick_flag",
+      "label": "StPatricks Day Flag Zombie",
+      "group": "StPatricks Day",
+      "order": 200
+    },
+    {
+      "codename": "leprachaun_imp",
+      "label": "StPatricks Day Imp",
+      "group": "StPatricks Day",
+      "order": 201
+    },
+    {
+      "codename": "leprachaun_dodo",
+      "label": "StPatricks Day Dodo Zombie",
+      "group": "StPatricks Day",
+      "order": 202
+    },
+    {
+      "codename": "stpatrick_gargantuar",
+      "label": "StPatricks Day Gargantuar",
+      "group": "StPatricks Day",
+      "order": 203
+    },
+    {
+      "codename": "birthday",
+      "label": "Birthdayz Zombie",
+      "group": "Birthdayz",
+      "order": 204
+    },
+    {
+      "codename": "birthday_armor1",
+      "label": "Birthdayz Conehead Zombie",
+      "group": "Birthdayz",
+      "order": 205
+    },
+    {
+      "codename": "birthday_armor2",
+      "label": "Birthdayz Buckethead Zombie",
+      "group": "Birthdayz",
+      "order": 206
+    },
+    {
+      "codename": "birthday_flag",
+      "label": "Birthdayz Flag Zombie",
+      "group": "Birthdayz",
+      "order": 207
+    },
+    {
+      "codename": "birthday_barrelroller",
+      "label": "Birthdayz Barrel Roller",
+      "group": "Birthdayz",
+      "order": 208
+    },
+    {
+      "codename": "birthday_barrel",
+      "label": "Birthdayz Roller Barrel",
+      "group": "Birthdayz",
+      "order": 209
+    },
+    {
+      "codename": "birthday_jetpack",
+      "label": "Birthdayz Jetpack Zombie",
+      "group": "Birthdayz",
+      "order": 210
+    },
+    {
+      "codename": "birthday_juggler",
+      "label": "Birthdayz Jester",
+      "group": "Birthdayz",
+      "order": 211
+    },
+    {
+      "codename": "birthday_troglobite",
+      "label": "Birthday Troglobite",
+      "group": "Birthdayz",
+      "order": 212
+    },
+    {
+      "codename": "birthday_troglobite_2block",
+      "label": "Birthday Troglobite (2 blocks)",
+      "group": "Birthdayz",
+      "order": 213
+    },
+    {
+      "codename": "birthday_troglobite_1block",
+      "label": "Birthday Troglobite (1 block)",
+      "group": "Birthdayz",
+      "order": 214
+    },
+    {
+      "codename": "birthday_gargantuar",
+      "label": "Birthday Gargantuar",
+      "group": "Birthdayz",
+      "order": 215
+    },
+    {
+      "codename": "lunar",
+      "label": "Lunar Zombie",
+      "group": "Lunar Zoo Year",
+      "order": 216
+    },
+    {
+      "codename": "lunar_armor1",
+      "label": "Lunar Conehead Zombie",
+      "group": "Lunar Zoo Year",
+      "order": 217
+    },
+    {
+      "codename": "lunar_armor2",
+      "label": "Lunar Buckethead Zombie",
+      "group": "Lunar Zoo Year",
+      "order": 218
+    },
+    {
+      "codename": "lunar_flag",
+      "label": "Lunar Flag Zombie",
+      "group": "Lunar Zoo Year",
+      "order": 219
+    },
+    {
+      "codename": "lunar_superfanimp",
+      "label": "Lunar Super Fan Imp",
+      "group": "Lunar Zoo Year",
+      "order": 220
+    },
+    {
+      "codename": "boss_pepperman_phase1",
+      "label": "Hot-headed Hunter (Phase 1)",
+      "group": "Boss Fights",
+      "order": 221
+    },
+    {
+      "codename": "boss_pepperman_phase2",
+      "label": "Hot-headed Hunter (Phase 2)",
+      "group": "Boss Fights",
+      "order": 222
+    },
+    {
+      "codename": "boss_pepperman_phase3",
+      "label": "Hot-headed Hunter (Phase 3)",
+      "group": "Boss Fights",
+      "order": 223
+    },
+    {
+      "codename": "boss_leafgal_phase1",
+      "label": "Dame of Darts (Phase 1)",
+      "group": "Boss Fights",
+      "order": 224
+    },
+    {
+      "codename": "boss_leafgal_phase2",
+      "label": "Dame of Darts (Phase 2)",
+      "group": "Boss Fights",
+      "order": 225
+    },
+    {
+      "codename": "boss_leafgal_phase3",
+      "label": "Dame of Darts (Phase 3)",
+      "group": "Boss Fights",
+      "order": 226
+    },
+    {
+      "codename": "boss_leafgal_minion",
+      "label": "Spiked-up Skullbasher",
+      "group": "Boss Fights",
+      "order": 227
+    },
+    {
+      "codename": "boss_plasman_phase1",
+      "label": "Mastermatter (Phase 1)",
+      "group": "Boss Fights",
+      "order": 228
+    },
+    {
+      "codename": "boss_plasman_phase2",
+      "label": "Mastermatter (Phase 2)",
+      "group": "Boss Fights",
+      "order": 229
+    },
+    {
+      "codename": "boss_plasman_phase3",
+      "label": "Mastermatter (Phase 3)",
+      "group": "Boss Fights",
+      "order": 230
+    },
+    {
+      "codename": "boss_plasman_mini",
+      "label": "Matterborn Zombie",
+      "group": "Boss Fights",
+      "order": 231
+    },
+    {
+      "codename": "boss_discodeity_phase1",
+      "label": "Disco Deity (Phase 1)",
+      "group": "Boss Fights",
+      "order": 232
+    },
+    {
+      "codename": "boss_discodeity_phase2",
+      "label": "Disco Deity (Phase 2)",
+      "group": "Boss Fights",
+      "order": 233
+    },
+    {
+      "codename": "boss_discodeity_phase3",
+      "label": "Disco Deity (Phase 3)",
+      "group": "Boss Fights",
+      "order": 234
+    },
+    {
+      "codename": "eighties_speed",
+      "label": "Speedster Zombie",
+      "group": "Boss Fights",
+      "order": 235
+    },
+    {
+      "codename": "eighties_speed_armor1",
+      "label": "Speedster Conehead",
+      "group": "Boss Fights",
+      "order": 236
+    },
+    {
+      "codename": "eighties_speed_armor2",
+      "label": "Speedster Buckethead",
+      "group": "Boss Fights",
+      "order": 237
+    },
+    {
+      "codename": "doublewave",
+      "label": "Double Wave",
+      "group": "Other",
+      "order": 238
+    },
+    {
+      "codename": "triggerer_once",
+      "label": "Traptile Trigger (once)",
+      "group": "Other",
+      "order": 239
+    },
+    {
+      "codename": "triggerer_constant",
+      "label": "Traptile Triggerer (constant)",
+      "group": "Other",
+      "order": 240
+    },
+    {
+      "codename": "gum",
+      "label": "Gumnut's Gum",
+      "group": "Other",
+      "order": 241
+    }
+  ],
+  "gridItemGroups": [
+    "Gravestones",
+    "Trap Tiles",
+    "Portals",
+    "Other"
+  ],
+  "gridItems": [
+    {
+      "codename": "gravestone_tutorial",
+      "label": "PvZ1 Gravestone",
+      "group": "Gravestones",
+      "order": 0
+    },
+    {
+      "codename": "gravestone_egypt",
+      "label": "Egypt Gravestone",
+      "group": "Gravestones",
+      "order": 1
+    },
+    {
+      "codename": "gravestone_dark",
+      "label": "Dark Gravestone",
+      "group": "Gravestones",
+      "order": 2
+    },
+    {
+      "codename": "sheepforce",
+      "label": "Sheep Amulet",
+      "group": "Gravestones",
+      "order": 3
+    },
+    {
+      "codename": "gravestoneSunOnDestruction",
+      "label": "Dark Gravestone (Sun)",
+      "group": "Gravestones",
+      "order": 4
+    },
+    {
+      "codename": "gravestone_pirate",
+      "label": "Pirate Gravestone",
+      "group": "Gravestones",
+      "order": 5
+    },
+    {
+      "codename": "gravestone_cowboy",
+      "label": "West Gravestone",
+      "group": "Gravestones",
+      "order": 6
+    },
+    {
+      "codename": "gravestone_future",
+      "label": "Future Gravestone",
+      "group": "Gravestones",
+      "order": 7
+    },
+    {
+      "codename": "egg",
+      "label": "Egg",
+      "group": "Gravestones",
+      "order": 8
+    },
+    {
+      "codename": "flame_spreader_trap",
+      "label": "Flame Trap Tile",
+      "group": "Trap Tiles",
+      "order": 9
+    },
+    {
+      "codename": "boulder_trap_falling_forward",
+      "label": "Boulder Trap Tile",
+      "group": "Trap Tiles",
+      "order": 10
+    },
+    {
+      "codename": "protectionrune",
+      "label": "Protection Rune",
+      "group": "Trap Tiles",
+      "order": 11
+    },
+    {
+      "codename": "shootertile",
+      "label": "Gun Tile",
+      "group": "Trap Tiles",
+      "order": 12
+    },
+    {
+      "codename": "hatstand_cone",
+      "label": "Hat Stand (Cone)",
+      "group": "Trap Tiles",
+      "order": 13
+    },
+    {
+      "codename": "hatstand_bucket",
+      "label": "Hat Stand (Bucket)",
+      "group": "Trap Tiles",
+      "order": 14
+    },
+    {
+      "codename": "zombieportal_future_basic1",
+      "label": "Future Portal: Basic1",
+      "group": "Portals",
+      "order": 15
+    },
+    {
+      "codename": "zombieportal_future_basic2",
+      "label": "Future Portal: Basic2",
+      "group": "Portals",
+      "order": 16
+    },
+    {
+      "codename": "zombieportal_future_cone1",
+      "label": "Future Portal: Cone1",
+      "group": "Portals",
+      "order": 17
+    },
+    {
+      "codename": "zombieportal_future_cone2",
+      "label": "Future Portal: Cone2",
+      "group": "Portals",
+      "order": 18
+    },
+    {
+      "codename": "zombieportal_future_bucket",
+      "label": "Future Portal: Bucket",
+      "group": "Portals",
+      "order": 19
+    },
+    {
+      "codename": "zombieportal_future_pack1",
+      "label": "Future Portal: Pack1",
+      "group": "Portals",
+      "order": 20
+    },
+    {
+      "codename": "zombieportal_future_pack2",
+      "label": "Future Portal: Pack2",
+      "group": "Portals",
+      "order": 21
+    },
+    {
+      "codename": "zombieportal_future_shield",
+      "label": "Future Portal: Shield",
+      "group": "Portals",
+      "order": 22
+    },
+    {
+      "codename": "zombieportal_future_jetpack",
+      "label": "Future Portal: Jetpack",
+      "group": "Portals",
+      "order": 23
+    },
+    {
+      "codename": "zombieportal_future_mechcone",
+      "label": "Future Portal: Mechcone",
+      "group": "Portals",
+      "order": 24
+    },
+    {
+      "codename": "zombieportal_future_mechdisco",
+      "label": "Future Portal: Mechdisco",
+      "group": "Portals",
+      "order": 25
+    },
+    {
+      "codename": "zombieportal_future_mechfootball",
+      "label": "Future Portal: Mechfootball",
+      "group": "Portals",
+      "order": 26
+    },
+    {
+      "codename": "vase",
+      "label": "Vase",
+      "group": "Other",
+      "order": 27
+    },
+    {
+      "codename": "vase_egg",
+      "label": "Eggbreaker Vase",
+      "group": "Other",
+      "order": 28
+    },
+    {
+      "codename": "vase_firework",
+      "label": "Firebreaker Vase",
+      "group": "Other",
+      "order": 29
+    },
+    {
+      "codename": "goldtile",
+      "label": "Gold Tile",
+      "group": "Other",
+      "order": 30
+    },
+    {
+      "codename": "backpack",
+      "label": "Backpack",
+      "group": "Other",
+      "order": 31
+    },
+    {
+      "codename": "tent",
+      "label": "Tent",
+      "group": "Other",
+      "order": 32
+    },
+    {
+      "codename": "zombiepotion_speed",
+      "label": "Potion (Speed)",
+      "group": "Other",
+      "order": 33
+    },
+    {
+      "codename": "zombiepotion_toughness",
+      "label": "Potion (Toughness)",
+      "group": "Other",
+      "order": 34
+    },
+    {
+      "codename": "plank",
+      "label": "Plank",
+      "group": "Other",
+      "order": 35
+    },
+    {
+      "codename": "railcart_cowboy",
+      "label": "Minecart (Cowboy)",
+      "group": "Other",
+      "order": 36
+    },
+    {
+      "codename": "railcart_tutorial",
+      "label": "Minecart (Modern)",
+      "group": "Other",
+      "order": 37
+    },
+    {
+      "codename": "railcart_egypt",
+      "label": "Minecart (Egypt)",
+      "group": "Other",
+      "order": 38
+    },
+    {
+      "codename": "railcart_pirate",
+      "label": "Minecart (Pirate)",
+      "group": "Other",
+      "order": 39
+    },
+    {
+      "codename": "railcart_future",
+      "label": "Minecart (Future)",
+      "group": "Other",
+      "order": 40
+    },
+    {
+      "codename": "holoshield",
+      "label": "Infi-nut Shield",
+      "group": "Other",
+      "order": 41
+    },
+    {
+      "codename": "protectorshield",
+      "label": "Shield Zombie Shield",
+      "group": "Other",
+      "order": 42
+    },
+    {
+      "codename": "protectorshieldsegment",
+      "label": "Shield Zombie Shield (Segment)",
+      "group": "Other",
+      "order": 43
+    },
+    {
+      "codename": "powertile_alpha",
+      "label": "Power Tile (Alpha)",
+      "group": "Other",
+      "order": 44
+    },
+    {
+      "codename": "powertile_beta",
+      "label": "Power Tile (Beta)",
+      "group": "Other",
+      "order": 45
+    },
+    {
+      "codename": "powertile_gamma",
+      "label": "Power Tile (Gamma)",
+      "group": "Other",
+      "order": 46
+    },
+    {
+      "codename": "powertile_delta",
+      "label": "Power Tile (Delta)",
+      "group": "Other",
+      "order": 47
+    },
+    {
+      "codename": "powertile_epsilon",
+      "label": "Power Tile (Epsilon)",
+      "group": "Other",
+      "order": 48
+    },
+    {
+      "codename": "planttarget_iceblock",
+      "label": "Ice Block (Plant)",
+      "group": "Other",
+      "order": 49
+    },
+    {
+      "codename": "zombietarget_iceblock",
+      "label": "Ice Block (Zombie)",
+      "group": "Other",
+      "order": 50
+    },
+    {
+      "codename": "zombietarget_birthday_present",
+      "label": "Birthday Present",
+      "group": "Other",
+      "order": 51
+    },
+    {
+      "codename": "slider_up",
+      "label": "Slider (Up)",
+      "group": "Other",
+      "order": 52
+    },
+    {
+      "codename": "slider_down",
+      "label": "Slider (Down)",
+      "group": "Other",
+      "order": 53
+    },
+    {
+      "codename": "slider_up_modern",
+      "label": "Modern Day Slider (Up)",
+      "group": "Other",
+      "order": 54
+    },
+    {
+      "codename": "slider_down_modern",
+      "label": "Modern Day Slider (Down)",
+      "group": "Other",
+      "order": 55
+    },
+    {
+      "codename": "eightiesarcadecabinet",
+      "label": "Arcade Cabinet",
+      "group": "Other",
+      "order": 56
+    },
+    {
+      "codename": "speaker",
+      "label": "Speaker",
+      "group": "Other",
+      "order": 57
+    },
+    {
+      "codename": "lilypad",
+      "label": "Lily Pad",
+      "group": "Other",
+      "order": 58
+    },
+    {
+      "codename": "surfboard",
+      "label": "Surfboard",
+      "group": "Other",
+      "order": 59
+    },
+    {
+      "codename": "planttarget_squid",
+      "label": "Octopus",
+      "group": "Other",
+      "order": 60
+    },
+    {
+      "codename": "sap",
+      "label": "Sap-fling's Sap",
+      "group": "Other",
+      "order": 61
+    },
+    {
+      "codename": "plantfoodsap",
+      "label": "Sap-fling's Sap (Plant Food)",
+      "group": "Other",
+      "order": 62
+    },
+    {
+      "codename": "crater",
+      "label": "Crater",
+      "group": "Other",
+      "order": 63
+    },
+    {
+      "codename": "crater_timed",
+      "label": "Timed Crater",
+      "group": "Other",
+      "order": 64
+    },
+    {
+      "codename": "whitecrater",
+      "label": "Invisible Crater",
+      "group": "Other",
+      "order": 65
+    },
+    {
+      "codename": "markertile",
+      "label": "Marker Tile",
+      "group": "Other",
+      "order": 66
+    },
+    {
+      "codename": "score_2x_tile",
+      "label": "Score 2x Tile",
+      "group": "Other",
+      "order": 67
+    },
+    {
+      "codename": "score_3x_tile",
+      "label": "Score 3x Tile",
+      "group": "Other",
+      "order": 68
+    },
+    {
+      "codename": "score_5x_tile",
+      "label": "Score 5x Tile",
+      "group": "Other",
+      "order": 69
+    }
+  ],
+  "plants": [
+    {
+      "codename": "sunflower",
+      "label": "Sunflower",
+      "group": "Tutorial",
+      "order": 0
+    },
+    {
+      "codename": "peashooter",
+      "label": "Peashooter",
+      "group": "Tutorial",
+      "order": 1
+    },
+    {
+      "codename": "wallnut",
+      "label": "Wall-nut",
+      "group": "Tutorial",
+      "order": 2
+    },
+    {
+      "codename": "cabbagepult",
+      "label": "Cabbage-pult",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 3
+    },
+    {
+      "codename": "snowpea",
+      "label": "Snow Pea",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 4
+    },
+    {
+      "codename": "potatomine",
+      "label": "Potato Mine",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 5
+    },
+    {
+      "codename": "bloomerang",
+      "label": "Bloomerang",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 6
+    },
+    {
+      "codename": "repeater",
+      "label": "Repeater",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 7
+    },
+    {
+      "codename": "iceburg",
+      "label": "Iceburg Lettuce",
+      "group": "Chapter 1 (Ancient Egypt)",
+      "order": 8
+    },
+    {
+      "codename": "bonkchoy",
+      "label": "Bonk Choy",
+      "group": "Chapter 2 (Lost City)",
+      "order": 9
+    },
+    {
+      "codename": "kernelpult",
+      "label": "Kernel-pult",
+      "group": "Chapter 2 (Lost City)",
+      "order": 10
+    },
+    {
+      "codename": "spikeweed",
+      "label": "Spikeweed",
+      "group": "Chapter 2 (Lost City)",
+      "order": 11
+    },
+    {
+      "codename": "jalapeno",
+      "label": "Jalapeno",
+      "group": "Chapter 2 (Lost City)",
+      "order": 12
+    },
+    {
+      "codename": "springbean",
+      "label": "Spring Bean",
+      "group": "Chapter 2 (Lost City)",
+      "order": 13
+    },
+    {
+      "codename": "starfruit",
+      "label": "Starfruit",
+      "group": "Chapter 2 (Lost City)",
+      "order": 14
+    },
+    {
+      "codename": "puffshroom",
+      "label": "Puff-shroom",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 15
+    },
+    {
+      "codename": "sunshroom",
+      "label": "Sun-shroom",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 16
+    },
+    {
+      "codename": "gravebuster",
+      "label": "Grave Buster",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 17
+    },
+    {
+      "codename": "squash",
+      "label": "Squash",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 18
+    },
+    {
+      "codename": "sporeshroom",
+      "label": "Spore-shroom",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 19
+    },
+    {
+      "codename": "endurian",
+      "label": "Endurian",
+      "group": "Chapter 3 (Dark Ages)",
+      "order": 20
+    },
+    {
+      "codename": "fumeshroom",
+      "label": "Fume-shroom",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 21
+    },
+    {
+      "codename": "aloe",
+      "label": "Aloe",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 22
+    },
+    {
+      "codename": "threepeater",
+      "label": "Threepeater",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 23
+    },
+    {
+      "codename": "Snapdragon",
+      "label": "Snapdragon",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 24
+    },
+    {
+      "codename": "melonpult",
+      "label": "Melon-pult",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 25
+    },
+    {
+      "codename": "xshot",
+      "label": "Rotobaga",
+      "group": "Chapter 4 (Pirate Seas)",
+      "order": 26
+    },
+    {
+      "codename": "hotpotato",
+      "label": "Hot Potato",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 27
+    },
+    {
+      "codename": "sapfling",
+      "label": "Sapfling",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 28
+    },
+    {
+      "codename": "firepeashooter",
+      "label": "Fire Pea",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 29
+    },
+    {
+      "codename": "pepperpult",
+      "label": "Pepper-pult",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 30
+    },
+    {
+      "codename": "stunion",
+      "label": "Stunion",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 31
+    },
+    {
+      "codename": "bowlingbulb",
+      "label": "Bowling Bulb",
+      "group": "Chapter 5 (Frostbite Caves)",
+      "order": 32
+    },
+    {
+      "codename": "splitpea",
+      "label": "Split Pea",
+      "group": "Chapter 6 (Wild West)",
+      "order": 33
+    },
+    {
+      "codename": "chomper",
+      "label": "Chomper",
+      "group": "Chapter 6 (Wild West)",
+      "order": 34
+    },
+    {
+      "codename": "chilibean",
+      "label": "Chili Bean",
+      "group": "Chapter 6 (Wild West)",
+      "order": 35
+    },
+    {
+      "codename": "tallnut",
+      "label": "Tall-nut",
+      "group": "Chapter 6 (Wild West)",
+      "order": 36
+    },
+    {
+      "codename": "celerystalker",
+      "label": "Celery Stalker",
+      "group": "Chapter 6 (Wild West)",
+      "order": 37
+    },
+    {
+      "codename": "lilypad",
+      "label": "Lilypad",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 38
+    },
+    {
+      "codename": "tanglekelp",
+      "label": "Tangle Kelp",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 39
+    },
+    {
+      "codename": "chardguard",
+      "label": "Chard Guard",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 40
+    },
+    {
+      "codename": "caulipower",
+      "label": "Caulipower",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 41
+    },
+    {
+      "codename": "banana",
+      "label": "Banana Launcher",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 42
+    },
+    {
+      "codename": "parsnip",
+      "label": "Parsnip",
+      "group": "Chapter 7 (Big Wave Beach)",
+      "order": 43
+    },
+    {
+      "codename": "primalpeashooter",
+      "label": "Primal Pea",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 44
+    },
+    {
+      "codename": "primalsunflower",
+      "label": "Primal Sunflower",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 45
+    },
+    {
+      "codename": "garlic",
+      "label": "Garlic",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 46
+    },
+    {
+      "codename": "hurrikale",
+      "label": "Hurrikale",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 47
+    },
+    {
+      "codename": "homingthistle",
+      "label": "Homing Thistle",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 48
+    },
+    {
+      "codename": "primalpotatomine",
+      "label": "Primal Potato Mine",
+      "group": "Chapter 8 (Jurassic Marsh)",
+      "order": 49
+    },
+    {
+      "codename": "laser_bean",
+      "label": "Laser Bean",
+      "group": "Chapter 9 (Far Future)",
+      "order": 50
+    },
+    {
+      "codename": "holonut",
+      "label": "Infi-nut",
+      "group": "Chapter 9 (Far Future)",
+      "order": 51
+    },
+    {
+      "codename": "citron",
+      "label": "Citron",
+      "group": "Chapter 9 (Far Future)",
+      "order": 52
+    },
+    {
+      "codename": "coconutcannon",
+      "label": "Coconut Cannon",
+      "group": "Chapter 9 (Far Future)",
+      "order": 53
+    },
+    {
+      "codename": "intensivecarrot",
+      "label": "Intensive Carrot",
+      "group": "Chapter 9 (Far Future)",
+      "order": 54
+    },
+    {
+      "codename": "hypnoshroom",
+      "label": "Hypno-shroom",
+      "group": "Chapter 9 (Far Future)",
+      "order": 55
+    },
+    {
+      "codename": "electricblueberry",
+      "label": "Electric Blueberry",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 56
+    },
+    {
+      "codename": "redstinger",
+      "label": "Red Stinger",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 57
+    },
+    {
+      "codename": "bloominghearts",
+      "label": "Blooming Heart",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 58
+    },
+    {
+      "codename": "peapod",
+      "label": "Pea Pod",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 59
+    },
+    {
+      "codename": "bombegranate",
+      "label": "Bombegranate",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 60
+    },
+    {
+      "codename": "guacodile",
+      "label": "Guacodile",
+      "group": "Chapter 10 (Neon Mixtape Tour)",
+      "order": 61
+    },
+    {
+      "codename": "cherry_bomb",
+      "label": "Cherry Bomb",
+      "group": "S-Level Unlockables",
+      "order": 62
+    },
+    {
+      "codename": "torchwood",
+      "label": "Torchwood",
+      "group": "S-Level Unlockables",
+      "order": 63
+    },
+    {
+      "codename": "stallia",
+      "label": "Stallia",
+      "group": "S-Level Unlockables",
+      "order": 64
+    },
+    {
+      "codename": "shinevine",
+      "label": "Shine Vine",
+      "group": "S-Level Unlockables",
+      "order": 65
+    },
+    {
+      "codename": "witchhazel",
+      "label": "Witch Hazel",
+      "group": "S-Level Unlockables",
+      "order": 66
+    },
+    {
+      "codename": "coldsnapdragon",
+      "label": "Cold Snapdragon",
+      "group": "S-Level Unlockables",
+      "order": 67
+    },
+    {
+      "codename": "gumnut",
+      "label": "Gumnut",
+      "group": "S-Level Unlockables",
+      "order": 68
+    },
+    {
+      "codename": "akee",
+      "label": "AKEE",
+      "group": "S-Level Unlockables",
+      "order": 69
+    },
+    {
+      "codename": "phatbeet",
+      "label": "Phat Beet",
+      "group": "S-Level Unlockables",
+      "order": 70
+    },
+    {
+      "codename": "stickybombrice",
+      "label": "Stickybomb Rice",
+      "group": "S-Level Unlockables",
+      "order": 71
+    },
+    {
+      "codename": "explodeonut",
+      "label": "Explode-o-nut",
+      "group": "S-Level Unlockables",
+      "order": 72
+    },
+    {
+      "codename": "missiletoe",
+      "label": "Missile Toe",
+      "group": "S-Level Unlockables",
+      "order": 73
+    },
+    {
+      "codename": "escaperoot",
+      "label": "Escape Root",
+      "group": "S-Level Unlockables",
+      "order": 74
+    },
+    {
+      "codename": "peanut",
+      "label": "Pea-nut",
+      "group": "S-Level Unlockables",
+      "order": 75
+    },
+    {
+      "codename": "shrinkingviolet",
+      "label": "Shrinking Violet",
+      "group": "S-Level Unlockables",
+      "order": 76
+    },
+    {
+      "codename": "grapeshot",
+      "label": "Grapeshot",
+      "group": "S-Level Unlockables",
+      "order": 77
+    },
+    {
+      "codename": "wintermelon",
+      "label": "Winter Melon",
+      "group": "S-Level Unlockables",
+      "order": 78
+    },
+    {
+      "codename": "thymewarp",
+      "label": "Thyme Warp",
+      "group": "S-Level Unlockables",
+      "order": 79
+    },
+    {
+      "codename": "pokra",
+      "label": "Pokra",
+      "group": "S-Level Unlockables",
+      "order": 80
+    },
+    {
+      "codename": "unused_46",
+      "label": "Mini Snow Pea",
+      "group": "Adventure Extras",
+      "order": 81
+    },
+    {
+      "codename": "unused_45",
+      "label": "Mini Potato Mine",
+      "group": "Adventure Extras",
+      "order": 82
+    },
+    {
+      "codename": "ailmint",
+      "label": "Garlimite",
+      "group": "Adventure Extras",
+      "order": 83
+    },
+    {
+      "codename": "armamint",
+      "label": "Wheat Slinger",
+      "group": "Adventure Extras",
+      "order": 84
+    },
+    {
+      "codename": "bombardmint",
+      "label": "Ice Shroom",
+      "group": "Adventure Extras",
+      "order": 85
+    },
+    {
+      "codename": "powerlily",
+      "label": "Power Lily",
+      "group": "Store Plants",
+      "order": 86
+    },
+    {
+      "codename": "imitater",
+      "label": "Imitater",
+      "group": "Store Plants",
+      "order": 87
+    },
+    {
+      "codename": "enlightenmint",
+      "label": "Lawn Marigold",
+      "group": "Store Plants",
+      "order": 88
+    },
+    {
+      "codename": "firefly_jar",
+      "label": "Firefly Jar",
+      "group": "Other",
+      "order": 89
+    },
+    {
+      "codename": "cloaking_tile",
+      "label": "Cloaking Tile (for firefly jars)",
+      "group": "Other",
+      "order": 90
+    }
+  ],
+  "stages": [
+    {
+      "codename": "TutorialStage",
+      "label": "Tutorial Lawn"
+    },
+    {
+      "codename": "FrontLawnStage",
+      "label": "FrontLawn"
+    },
+    {
+      "codename": "EgyptStage",
+      "label": "Ancient Egypt Lawn"
+    },
+    {
+      "codename": "EgyptNightStage",
+      "label": "Night Ancient Egypt Lawn"
+    },
+    {
+      "codename": "LostCityStage",
+      "label": "Lost City Lawn"
+    },
+    {
+      "codename": "LostCityNightStage",
+      "label": "Night Lost City Lawn"
+    },
+    {
+      "codename": "DarkStage",
+      "label": "Dark Ages Lawn"
+    },
+    {
+      "codename": "DarkDayStage",
+      "label": "Day Dark Ages Lawn"
+    },
+    {
+      "codename": "PirateStage",
+      "label": "Pirate Seas Lawn"
+    },
+    {
+      "codename": "IceageStage",
+      "label": "Frostbite Caves Lawn"
+    },
+    {
+      "codename": "WestStage",
+      "label": "Wild West Lawn"
+    },
+    {
+      "codename": "WestNightStage",
+      "label": "Night Wild West Lawn"
+    },
+    {
+      "codename": "BeachStage",
+      "label": "Big Wave Beach Lawn"
+    },
+    {
+      "codename": "DinoStage",
+      "label": "Jurassic Marsh Lawn"
+    },
+    {
+      "codename": "DinoNightStage",
+      "label": "Night Jurassic Marsh Lawn"
+    },
+    {
+      "codename": "FutureStage",
+      "label": "Far Future Lawn"
+    },
+    {
+      "codename": "EightiesStage",
+      "label": "Neon Mixtape Tour Lawn"
+    },
+    {
+      "codename": "ModernStage",
+      "label": "Modern Day Lawn"
+    },
+    {
+      "codename": "ModernNightStage",
+      "label": "Night Modern Day Lawn"
+    },
+    {
+      "codename": "JoustStage",
+      "label": "Arena Lawn"
+    },
+    {
+      "codename": "FrontLawnFallStage",
+      "label": "Food Fight Lawn"
+    },
+    {
+      "codename": "FrontLawnPaddysStage",
+      "label": "Stpatricks Lawn"
+    },
+    {
+      "codename": "FrontLawnSpringStage",
+      "label": "Springering Lawn"
+    },
+    {
+      "codename": "FrontLawnSummerNightsStage",
+      "label": "Summer Nights Lawn"
+    },
+    {
+      "codename": "FrontLawnXmasStage",
+      "label": "Feastivus Lawn"
+    },
+    {
+      "codename": "FrontLawnValentinesStage",
+      "label": "Valenbrainz Lawn"
+    },
+    {
+      "codename": "FrontLawnBigBrainzStage",
+      "label": "Big Brainz Lawn"
+    },
+    {
+      "codename": "FrontYardHarvestStage",
+      "label": "Harvest Festival Lawn"
+    },
+    {
+      "codename": "RiftStage",
+      "label": "Rift Lawn"
+    },
+    {
+      "codename": "PvPStage",
+      "label": "Zen Garden Stage"
+    },
+    {
+      "codename": "ChildrenDayStage",
+      "label": "Children Day Stage"
+    },
+    {
+      "codename": "FrontLawnLostCityStage",
+      "label": "Lost City Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnDarkStage",
+      "label": "Dark Ages Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnIceageStage",
+      "label": "Frostbite Caves Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnBeachStage",
+      "label": "Big Wave Beach Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnDinoStage",
+      "label": "Jurassic Marsh Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnFutureStage",
+      "label": "Far Future Preview Lawn"
+    },
+    {
+      "codename": "FrontLawnEightiesStage",
+      "label": "Neon Mixtape Tour Preview Lawn"
+    }
+  ],
+  "mowers": [
+    {
+      "codename": "FrontLawnMowers",
+      "label": "Front Lawn"
+    },
+    {
+      "codename": "EgyptMowers",
+      "label": "Ancient Egypt"
+    },
+    {
+      "codename": "LostCityMowers",
+      "label": "Lost City"
+    },
+    {
+      "codename": "DarkMowers",
+      "label": "Dark Ages"
+    },
+    {
+      "codename": "PirateMowers",
+      "label": "Pirate Seas"
+    },
+    {
+      "codename": "IceageMowers",
+      "label": "Frostbite Caves"
+    },
+    {
+      "codename": "WestMowers",
+      "label": "Wild West"
+    },
+    {
+      "codename": "BeachMowers",
+      "label": "Big Wave Beach"
+    },
+    {
+      "codename": "DinoMowers",
+      "label": "Jurassic Marsh"
+    },
+    {
+      "codename": "FutureMowers",
+      "label": "Far Future"
+    },
+    {
+      "codename": "EightiesMowers",
+      "label": "Neon Mixtape Tour"
+    }
+  ],
+  "musicTypes": [
+    {
+      "codename": "MiniGame_A",
+      "label": "Ultimate Battle"
+    },
+    {
+      "codename": "MiniGame_B",
+      "label": "Demonstration Minigame"
+    }
+  ],
+  "dinos": [
+    {
+      "codename": "raptor",
+      "label": "Raptor"
+    },
+    {
+      "codename": "stego",
+      "label": "Stegosaurus"
+    },
+    {
+      "codename": "ptero",
+      "label": "Pterodactyl"
+    },
+    {
+      "codename": "tyranno",
+      "label": "T-Rex"
+    },
+    {
+      "codename": "ankylo",
+      "label": "Ankylosaurus"
+    }
+  ],
+  "jamActivators": [
+    {
+      "codename": "JamActivatorAE",
+      "label": "Ancient Egypt"
+    },
+    {
+      "codename": "JamActivatorLC",
+      "label": "Lost City"
+    },
+    {
+      "codename": "JamActivatorDA",
+      "label": "Dark Ages"
+    },
+    {
+      "codename": "JamActivatorPS",
+      "label": "Pirate Seas"
+    },
+    {
+      "codename": "JamActivatorFBC",
+      "label": "Frostbite Caves"
+    },
+    {
+      "codename": "JamActivatorWW",
+      "label": "Wild West"
+    },
+    {
+      "codename": "JamActivatorBWB",
+      "label": "Big Wave Beach"
+    },
+    {
+      "codename": "JamActivatorJM",
+      "label": "Jurassic Marsh"
+    },
+    {
+      "codename": "JamActivatorFF",
+      "label": "Far Future"
+    },
+    {
+      "codename": "JamActivatorMD",
+      "label": "Modern Day"
+    }
+  ],
+  "conditions": [
+    {
+      "codename": "speedup1",
+      "description": "125% speed"
+    },
+    {
+      "codename": "speedup2",
+      "description": "150% speed"
+    },
+    {
+      "codename": "potionspeed1",
+      "description": "150% speed"
+    },
+    {
+      "codename": "terrified",
+      "description": "500% speed"
+    },
+    {
+      "codename": "speedup3",
+      "description": "200% speed"
+    },
+    {
+      "codename": "potionspeed2",
+      "description": "200% speed (Pyramid Charge uses this one!)"
+    },
+    {
+      "codename": "speedup4",
+      "description": "250% speed"
+    },
+    {
+      "codename": "potionspeed3",
+      "description": "250% speed"
+    },
+    {
+      "codename": "speeddown1",
+      "description": "80% speed"
+    },
+    {
+      "codename": "speeddown2",
+      "description": "67% speed"
+    },
+    {
+      "codename": "speeddown3",
+      "description": "50% speed"
+    },
+    {
+      "codename": "speeddown4",
+      "description": "60% speed"
+    },
+    {
+      "codename": "chilled",
+      "description": "40% speed"
+    },
+    {
+      "codename": "sapped",
+      "description": "35% speed"
+    },
+    {
+      "codename": "stalled",
+      "description": "50% speed"
+    },
+    {
+      "codename": "chill",
+      "description": ""
+    },
+    {
+      "codename": "freeze",
+      "description": ""
+    },
+    {
+      "codename": "stun",
+      "description": ""
+    },
+    {
+      "codename": "butter",
+      "description": ""
+    },
+    {
+      "codename": "bleeding",
+      "description": ""
+    },
+    {
+      "codename": "lightning",
+      "description": ""
+    },
+    {
+      "codename": "rush",
+      "description": ""
+    },
+    {
+      "codename": "tossed",
+      "description": ""
+    },
+    {
+      "codename": "warpingIn",
+      "description": ""
+    },
+    {
+      "codename": "potiontoughness1",
+      "description": ""
+    },
+    {
+      "codename": "potiontoughness2",
+      "description": ""
+    },
+    {
+      "codename": "potiontoughness3",
+      "description": ""
+    },
+    {
+      "codename": "potionsuper1",
+      "description": "combines both speed and toughness (150%)"
+    },
+    {
+      "codename": "potionsuper2",
+      "description": "combines both speed and toughness (200%)"
+    },
+    {
+      "codename": "potionsuper3",
+      "description": "combines both speed and toughness (250%)"
+    },
+    {
+      "codename": "hypnotized",
+      "description": ""
+    },
+    {
+      "codename": "sunbeaned",
+      "description": ""
+    },
+    {
+      "codename": "morphedtogargantuar",
+      "description": ""
+    },
+    {
+      "codename": "damageflash",
+      "description": ""
+    },
+    {
+      "codename": "zombossstun",
+      "description": ""
+    },
+    {
+      "codename": "haunted",
+      "description": ""
+    },
+    {
+      "codename": "icecubed",
+      "description": ""
+    },
+    {
+      "codename": "unsuspendable",
+      "description": ""
+    },
+    {
+      "codename": "invincible",
+      "description": ""
+    },
+    {
+      "codename": "warpingOut",
+      "description": ""
+    },
+    {
+      "codename": "poisoned",
+      "description": ""
+    },
+    {
+      "codename": "contagiouspoison",
+      "description": ""
+    },
+    {
+      "codename": "bloomingheartdebuff",
+      "description": ""
+    },
+    {
+      "codename": "squidified",
+      "description": ""
+    },
+    {
+      "codename": "suncarrier50",
+      "description": "drops 50 sun on death"
+    },
+    {
+      "codename": "suncarrier100",
+      "description": "drops 100 sun on death"
+    },
+    {
+      "codename": "suncarrier250",
+      "description": "drops 250 sun on death"
+    }
+  ]
+}

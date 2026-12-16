@@ -13065,6 +13065,85 @@ export function installBoardUpdate() {
       return "skip";
     },
 
+    // Live wizard sheep: bolt from wizard_staff_ball, impact burst, sheep rig on <cand>, SoundOnActivate. Shared by the
+    // old ZombieDarkWizard block and the C++ core (ZombieDarkWizardZapActionHandler::vfunc_13 @ 0xafe40c, sub_afec70).
+    _wizardApplySheep(z, cand, pwa) {
+      // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c) & sub_afec70 (0xafec70):
+      // single POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING rig plays "animation" (51f) -> "idle"/"idle2"/"idle3" in-place without duplicate splat
+      const bpxX = CELL_W / 64.0;
+      const bpxY = CELL_H / 76.0;
+      const zScaleW = (z.shrunk ? 0.5 : 1.0) * (Number(z.artScale) > 0 ? Number(z.artScale) : 1.0);
+      const zFlipW = (z.hypnotized || z.walkingRight) ? -1.0 : 1.0;
+      const zVisRowW = typeof z.visualRow === "number" ? z.visualRow : z.row;
+      const zFootYW = LAWN_Y + (zVisRowW + ZOMBIE_CELL_Y) * CELL_H;
+      // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c): sample live "wizard_staff_ball" center on dark_wizard PAM
+      let staffX = z.x + 24.7 * bpxX * zScaleW * zFlipW;
+      let staffY = zFootYW - 144.0 * bpxY * zScaleW;
+      const wPam = this._getPam("zombie", z.assetId || z.id);
+      if (wPam && Array.isArray(wPam.sprites) && Array.isArray(wPam.images) && typeof this._h5_evalPamClipPoses60 === "function") {
+        const ballSpIdx = wPam.sprites.findIndex((sp) => String((sp && sp.name) || "").toLowerCase() === "wizard_staff_ball");
+        if (ballSpIdx >= 0) {
+          const poses = this._h5_evalPamClipPoses60(wPam, "sheep", 37.0 / 30.0, null, z);
+          const ballCall = poses && poses.find((c) => c && c.length > 10 && c[10] === ballSpIdx);
+          if (ballCall) {
+            const bIm = wPam.images[ballCall[0]];
+            const awB = Number((bIm && bIm.aw) || 0);
+            const ahB = Number((bIm && bIm.ah) || 0);
+            const cxPam = ballCall[1] * (awB * 0.5) + ballCall[3] * (ahB * 0.5) + ballCall[5];
+            const cyPam = ballCall[2] * (awB * 0.5) + ballCall[4] * (ahB * 0.5) + ballCall[6];
+            const wAnc = this._h5_resolvePamAnchor(wPam, this._h5_resolveZombiePamAnchor(z, wPam));
+            staffX = z.x + (CELL_W / 128.0) * zScaleW * zFlipW * (cxPam - wAnc[0]);
+            staffY = zFootYW + (CELL_H / 152.0) * zScaleW * (cyPam - wAnc[1]);
+          }
+        }
+      }
+      const px = cand.worldX ?? (LAWN_X + (cand.col + 0.5) * CELL_W);
+      const shOffW = pwa.sheepOffset || { mX: 0, mY: 20 };
+      // RayEntity::vfunc_50 (0x134e2e8) -> Plant m_position (232+col*64, 222+row*76) - SheepOffset.mY (20 BU)
+      const py = LAWN_Y + (cand.row + ZOMBIE_CELL_Y) * CELL_H - Number(shOffW.mY ?? 20) * bpxY;
+      const boltPam = pwa.boltPam || "POPANIM_EFFECTS_DARK_WIZARD_LIGHTNINGBOLT";
+      const hitPam = "POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT";
+      const sheepPam = pwa.sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
+      this._getPam("popanim", boltPam);
+      this._getPam("popanim", hitPam);
+      this._getPam("popanim", sheepPam);
+      cand.sheepedBy = z;
+      cand._sheepElapsed = 0; // sheep clock advances with board.update(dt) (sub_afec70 0xafec70 intro timing)
+      cand._sheepPam = sheepPam;
+      cand._sheepOffset = shOffW;
+      if (typeof this._playSfx === "function") {
+        this._playSfx(pwa.soundOnActivate || "Play_RaZombie_WandActivate", (z.x - LAWN_X) / CELL_W);
+      }
+      // sub_134d92c (0x134d92c): 0.45s chained purple lightning ray from wizard_staff_ball to target plant
+      const boltClips = ["animation"];
+      for (let bi = 1; bi < 16; bi++) boltClips.push((bi % 2 === 1) ? "animation2" : "animation3");
+      this.splats.push({
+        rayBolt: true,
+        pam: boltPam,
+        x: px,
+        y: py,
+        sx: staffX,
+        sy: staffY,
+        tx: px,
+        ty: py,
+        segClips: boltClips,
+        elapsed: 0,
+        dur: 0.45,
+      });
+      // RayEntity::sub_134e9c4 (0x134e9c4): impact burst POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT ("idle") at rodata {96, 114} BU
+      this.splats.push({
+        pam: hitPam,
+        clip: "idle",
+        x: px,
+        y: py,
+        scale: (CELL_H / 152.0) / PAM_SCALE,
+        pamAnchor: [192.0, 228.0],
+        pamAnchorInPamUnits: true,
+        elapsed: 0,
+        dur: 23.0 / 30.0,
+      });
+    },
+
     // PopAnim id of a zombie's current rig: a camel that dropped its sign draws with its re-rig type (sub_c3cde0)
     // once that PopAnim is loaded
     _zombiePamId(z) {
@@ -13286,6 +13365,8 @@ export function installBoardUpdate() {
       const winCfg = this._h4_getZombieWinConfig();
       const loseScreenX = winCfg.screenX;
       const zombieDiesAtWinLine = winCfg.zombieDiesInstead;
+      // C++ class cores (core/CppCores.mjs): on only with ?engine=cpp
+      const cppOn = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
 
       for (let i = this.zombies.length - 1; i >= 0; i--) {
         const z = this.zombies[i];
@@ -14521,6 +14602,9 @@ export function installBoardUpdate() {
           continue;
         }
         const spdFactor = condSpdFactor;
+        // C++ class cores: the class module runs its own states and animations (Zombie.mjs cppStep); true = the core
+        // owned this frame (class state >= 16 or a core animation), so the old walk / eat / ability code is skipped
+        if (cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, this)) continue;
         if (z._gargMechLaserState && z._gargMechLaserState.active) {
           // ZombieGargantuarMech::vfunc_29 (0xb4b444) & sub_b11514 (0xb11514): extend beam over EyeLaserWarmUpTime, then sweep scorch across EyeLaserSweepLength dealing continuous DPS
           const ls = z._gargMechLaserState;
@@ -15695,82 +15779,7 @@ export function installBoardUpdate() {
                 const validPlants = this.plants.filter((p) => this._isPlantTargetable(p));
                 if (validPlants.length > 0) cand = validPlants[Math.floor(Math.random() * validPlants.length)];
               }
-              if (cand) {
-                // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c) & sub_afec70 (0xafec70):
-                // single POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING rig plays "animation" (51f) -> "idle"/"idle2"/"idle3" in-place without duplicate splat
-                const bpxX = CELL_W / 64.0;
-                const bpxY = CELL_H / 76.0;
-                const zScaleW = (z.shrunk ? 0.5 : 1.0) * (Number(z.artScale) > 0 ? Number(z.artScale) : 1.0);
-                const zFlipW = (z.hypnotized || z.walkingRight) ? -1.0 : 1.0;
-                const zVisRowW = typeof z.visualRow === "number" ? z.visualRow : z.row;
-                const zFootYW = LAWN_Y + (zVisRowW + ZOMBIE_CELL_Y) * CELL_H;
-                // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c): sample live "wizard_staff_ball" center on dark_wizard PAM
-                let staffX = z.x + 24.7 * bpxX * zScaleW * zFlipW;
-                let staffY = zFootYW - 144.0 * bpxY * zScaleW;
-                const wPam = this._getPam("zombie", z.assetId || z.id);
-                if (wPam && Array.isArray(wPam.sprites) && Array.isArray(wPam.images) && typeof this._h5_evalPamClipPoses60 === "function") {
-                  const ballSpIdx = wPam.sprites.findIndex((sp) => String((sp && sp.name) || "").toLowerCase() === "wizard_staff_ball");
-                  if (ballSpIdx >= 0) {
-                    const poses = this._h5_evalPamClipPoses60(wPam, "sheep", 37.0 / 30.0, null, z);
-                    const ballCall = poses && poses.find((c) => c && c.length > 10 && c[10] === ballSpIdx);
-                    if (ballCall) {
-                      const bIm = wPam.images[ballCall[0]];
-                      const awB = Number((bIm && bIm.aw) || 0);
-                      const ahB = Number((bIm && bIm.ah) || 0);
-                      const cxPam = ballCall[1] * (awB * 0.5) + ballCall[3] * (ahB * 0.5) + ballCall[5];
-                      const cyPam = ballCall[2] * (awB * 0.5) + ballCall[4] * (ahB * 0.5) + ballCall[6];
-                      const wAnc = this._h5_resolvePamAnchor(wPam, this._h5_resolveZombiePamAnchor(z, wPam));
-                      staffX = z.x + (CELL_W / 128.0) * zScaleW * zFlipW * (cxPam - wAnc[0]);
-                      staffY = zFootYW + (CELL_H / 152.0) * zScaleW * (cyPam - wAnc[1]);
-                    }
-                  }
-                }
-                const px = cand.worldX ?? (LAWN_X + (cand.col + 0.5) * CELL_W);
-                const shOffW = pwa.sheepOffset || { mX: 0, mY: 20 };
-                // RayEntity::vfunc_50 (0x134e2e8) -> Plant m_position (232+col*64, 222+row*76) - SheepOffset.mY (20 BU)
-                const py = LAWN_Y + (cand.row + ZOMBIE_CELL_Y) * CELL_H - Number(shOffW.mY ?? 20) * bpxY;
-                const boltPam = pwa.boltPam || "POPANIM_EFFECTS_DARK_WIZARD_LIGHTNINGBOLT";
-                const hitPam = "POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT";
-                const sheepPam = pwa.sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
-                this._getPam("popanim", boltPam);
-                this._getPam("popanim", hitPam);
-                this._getPam("popanim", sheepPam);
-                cand.sheepedBy = z;
-                cand._sheepElapsed = 0; // sheep clock advances with board.update(dt) (sub_afec70 0xafec70 intro timing)
-                cand._sheepPam = sheepPam;
-                cand._sheepOffset = shOffW;
-                if (typeof this._playSfx === "function") {
-                  this._playSfx(pwa.soundOnActivate || "Play_RaZombie_WandActivate", (z.x - LAWN_X) / CELL_W);
-                }
-                // sub_134d92c (0x134d92c): 0.45s chained purple lightning ray from wizard_staff_ball to target plant
-                const boltClips = ["animation"];
-                for (let bi = 1; bi < 16; bi++) boltClips.push((bi % 2 === 1) ? "animation2" : "animation3");
-                this.splats.push({
-                  rayBolt: true,
-                  pam: boltPam,
-                  x: px,
-                  y: py,
-                  sx: staffX,
-                  sy: staffY,
-                  tx: px,
-                  ty: py,
-                  segClips: boltClips,
-                  elapsed: 0,
-                  dur: 0.45,
-                });
-                // RayEntity::sub_134e9c4 (0x134e9c4): impact burst POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT ("idle") at rodata {96, 114} BU
-                this.splats.push({
-                  pam: hitPam,
-                  clip: "idle",
-                  x: px,
-                  y: py,
-                  scale: (CELL_H / 152.0) / PAM_SCALE,
-                  pamAnchor: [192.0, 228.0],
-                  pamAnchorInPamUnits: true,
-                  elapsed: 0,
-                  dur: 23.0 / 30.0,
-                });
-              }
+              if (cand) this._wizardApplySheep(z, cand, pwa);
             } else if (pwa.kind === "tomb_raiser") {
               // ZombieTombRaiser onThrow (sub_b23de8 -> sub_b23eb4): one bone (Projectile, TombraiserProjectile) flies to
               // m_throwingTarget in 1.5 s with a 250 apex argument (sub_ca2d50: ~146 BU high), ammo -1, Play_TombRaiser_Throw
@@ -16426,7 +16435,7 @@ export function installBoardUpdate() {
 
         // ZombieDarkWizard (ZombieDarkWizardZapActionDefinition)
         const isWizardEntity = Boolean(z.isWizard || this._h4_hasExact(zChain, "ZombieDarkWizard"));
-        if (isWizardEntity && z.x < LAWN_X + 8.6 * CELL_W) {
+        if (isWizardEntity && z.x < LAWN_X + 8.6 * CELL_W && !(cppOn && z.cppIsCoreClass && z.cppIsCoreClass("ZombieDarkWizard"))) {
           const wizAct = zm ? zm.resolvedActions.find((a) => a.objclass === "ZombieDarkWizardZapActionDefinition") : null;
           const wizF = (wizAct && wizAct.fields) || {};
           if (typeof z.castTimer !== "number" || z.castTimer <= 0) {
@@ -17530,6 +17539,11 @@ export function installBoardUpdate() {
           const bugRes = this._h4_stepBugFlight(z, targetPlant);
           if (bugRes === "skip") continue;
           if (bugRes === "ignore") targetPlant = null;
+        }
+        // C++ class cores: vfunc_108 bridge + eat decision (e.g. ZombieDarkWizard casts on a plant instead of biting)
+        if (cppOn && typeof z.cppHasCore === "function" && z.cppHasCore()) {
+          z._cppLiveEatTarget = targetPlant || null;
+          if (targetPlant && z.cppOnEatTarget(targetPlant, this)) continue;
         }
 
         const blockedByHoloShield =!z.bleedingOut && !z.hypnotized && !z.walkingRight && !z.ignorePlantCollision && this.gridItems.find((gg) => {

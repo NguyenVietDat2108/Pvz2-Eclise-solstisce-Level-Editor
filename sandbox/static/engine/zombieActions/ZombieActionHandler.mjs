@@ -104,6 +104,48 @@ export class ZombieActionHandler extends RtObject {
     if (this.timer > 0) return;
     this.executeAction(zombie, board);
   }
+
+  // ---- C++ core (?engine=cpp): handlers created by ZombieWithActions.cppCreateActionHandler ----
+
+  // sub_1485d4c @ 0x1485d4c: owner zombie (+0x10 weak pointer)
+  cppZombie() {
+    return this.m_zombie || null;
+  }
+
+  // sub_1485d04 @ 0x1485d04: the action definition ({ objclass, fields } from ZOMBIEACTIONS)
+  cppDefinition() {
+    return this.m_definition || null;
+  }
+
+  cppField(name) {
+    const d = this.m_definition;
+    return d && d.fields ? d.fields[name] : undefined;
+  }
+
+  // sub_1485e08 @ 0x1485e08: start -> vfunc_16
+  cppStart() {
+    if (typeof this.vfunc_16 === "function") this.vfunc_16();
+  }
+
+  // sub_1485fcc @ 0x1485fcc: update -> vfunc_17
+  cppUpdate() {
+    if (typeof this.vfunc_17 === "function") this.vfunc_17();
+  }
+
+  // sub_1485fd8 @ 0x1485fd8: end -> vfunc_18
+  cppEnd() {
+    if (typeof this.vfunc_18 === "function") this.vfunc_18();
+  }
+
+  // sub_1485fe4 @ 0x1485fe4: done byte +0x20
+  cppIsDone() {
+    return Boolean(this.m_done);
+  }
+
+  // sub_1485fec @ 0x1485fec: done byte +0x20 = 1
+  cppFinish() {
+    this.m_done = true;
+  }
 }
 
 export { createProjectileInstance, resolveProjectileSpecFromRtid };

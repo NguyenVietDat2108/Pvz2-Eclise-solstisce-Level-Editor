@@ -1,0 +1,206 @@
+#### 1.0.2: "The Bird-update!" ####
+Gameplay Adjustments:
+
+Pharaoh (Buff):
+Now has a body after the armor breaks, which has 200 HP and 0.5 speed.
+Ol’ Pharaoh boy here was lacking a little in the threat department, and especially after the zombie change listed below this one, Ancient Egypt needed a little bit more to keep its identity - so buffing Pharaoh was our best bet. Yes, it goes against the description it previously had in the almanac, but we changed that too, so…
+
+Camel (Nerf/Fix):
+HP (Segment): 1790 -> 1490
+EatDPS: 100 -> 50
+Point Cost: 1300/1600/2200 -> 1000/1300/1800
+We sincerely apologize for the HP on each segment having been way higher than intended due to an error we accidentally glossed over, but the special is now back to its intended HP. Alongside that, we've implemented a slight EatDPS nerf which realistically won't matter all too much given the nature of Ancient Egypt, but it should help give it some additional chances to be countered for a World 1 zombie. As a result of these changes, Camel will show up more often in Highway to the Danger Room and the like, however.
+
+Parasol (Buff):
+HP: 350 -> 600
+Point Cost: 200 -> 250
+This buff was primarily done to allow her to breathe a little more in levels where she is foreigned in. We had discussed way more unique ways of buffing her instead of this one, but we've decided that Parasol as it is, is a zombie that doesn't really need a rework for us, due to us preferring to rework zombies that otherwise don't really do a whole lot in their own world. Speaking of that, however…
+
+Seagull (Rework):
+HP: 270 -> 350
+Speed: 0.36 -> 0.5/0.36
+Point Cost: 200 -> 450
+Wave Weight: 3000 -> 1500
+Upon first contact with a plant, drops a bomb that deals 1000 damage to its tile, then fully regenerates HP and slows down
+Does not instantly die to butter until bomb is dropped (temp: until lib can be updated) 
+
+Dodo (Rework):
+HP: 350 -> 490
+Speed: 0.3 -> 0.55
+Point Cost: 350 -> 550
+Now flies over every plant except for grounded plants and Tall-nut, doesn't fly over slider tiles
+Now flies for 3.5 tiles on the first plant, and never flies again afterward
+We SOMEHOW missed these 2 when doing the reworks for each zombie that isn't a good foreigner otherwise. We don't know exactly how, but hey, they're here now, alongside 4-X and 5-X being buffed due to their reworks! Seagull's change was done to further intensify PS's theme of rushiness by purposefully making it a zombie that skips waves if used in high amounts (alongside being a threat by itself too), and Dodo's change was done because... obvious, and in order to declutter a previously overcomplicated zombie. We hope you enjoy both of these in their respective worlds and for custom levels, too!
+
+Every Boss (Fix):
+Now ACTUALLY immune to butter
+two letters. two fucking letters is what caused them to not be this in 1.0.1. goddamnit man.
+
+T3 Snow Pea (Buff):
+Chill Duration: 1.4s -> 2s
+It got outclassed by T1 Sap-fling a LOT, let’s be honest. Hopefully a bit less so now.
+
+T2 and T3 Bloomerang (Buff):
+Cost: 525/750 -> 475/700
+Slight cost buffs to make it feel slightly better to use in comparison to other options, while not making it all too much stronger regardless.
+
+T2 Iceberg (Nerf):
+Freeze Duration: 10s -> 8s
+We accidentally glossed over this thing being far and away better than its T1 counterpart before, so hopefully this should even out the playing field. If you want a heavy tile stunner, there's always Stunion.
+
+T2 Repeater (Nerf):
+Recharge: 50s -> 60s
+To those that’ve used this thing enough, this nerf should come to no surprise.
+
+T1 Kernel-pult (Nerf):
+Recharge: 5s -> 10s
+
+T2 and T3 Kernel-pult (Nerf):
+Cost: 225/350 -> 275/425
+A pair of changes to make Kernel-pult still quite powerful but a little harder to put out on the field. Also should probably come to no surprise to anyone that’s used it a lot in this mod.
+
+T2 Starfruit (Buff):
+Recharge: 20s -> 15s
+
+T3 Starfruit (Buff):
+Cost: 450 -> 550
+Damage: 140 -> 190
+
+T2 and T3 Rotobaga (Nerf):
+Cost: 425/875 -> 525/1000
+Rejoice everyone, T3 Starfruit from Beta is back! While we're still dead-set on T1 for both of these plants being perfectly fine as they are right now, we did notice some slight screw-ups with their tiers. Starfruit's tiers are all meant to have great damage breakpoints, but T3 just didn't, so hey, now it 1-shots basics again, isn't that nice! Additionally, T2 Starfruit got a slight recharge buff in order to feel way, WAY better to use. As for T2 Rotobaga meanwhile, it was wildly undercosted for how much damage it did, and T3's cost change is moreso to even out the field between all the tiers if anything, and isn't exactly because the tier itself is as strong as T2.
+
+T1 and T3 Shine Vine (Buff):
+Cost: 150/175 -> 100/125
+Kind of some wild changes, but... come on. It already has 45 Recharge. Let's let it cook a little, why not?
+
+T3 Cold Snapdragon (Buff):
+Cost: 650 -> 575
+Nobody is using this thing at T3, so we figured why not make it slightly more enticing, huh?
+
+Bowling Bulb (Sidegrade):
+Recharge: 10/14/20 -> 20/25/30
+Health: 900/1050/1200 -> 1200/1500/1800
+Some extra identity never hurt a plant, now it’s a bit more wall-like, especially with the tiers. We're still against making Bowling Bulb's tiers any heavier or lighter than they are now however, sorry to say.
+
+T2 Tallnut (Rework):
+Cost: 100 -> 150
+Recharge: 16s -> 10s
+Health: 4000 -> 3000
+It had no real identity over T3 Wall-nut before, but now that’s hopefully fixed by making it a sort of Primal Wall-nut from vanilla, except, you know, tall.
+
+T2 Caulipower (Buff):
+Recharge: 90s -> 75s
+
+T3 Caulipower (Buff):
+Cost: 1650 -> 1450
+Both of these tiers were quite bad in comparison to T1, for hopefully obvious reasons, so we’ve fixed their weakest stats up a bit to compensate.
+
+T2 and T3 Primal Peashooter (Buff):
+Cost: 525/850 -> 475/750
+fucking why
+
+Primal Peashooter (Nerf / Fix):
+Torchwood now no longer makes the peas have 100% KB chance, instead it’s the same 65% as always
+…woops.
+
+T1 Hurrikale (Buff):
+Chill Duration: 15s -> 20s
+
+T2 Hurrikale (Buff):
+Blow Duration: 1.8s -> 2.6s
+T1 Hurrikale realistically doesn’t need that much of a buff, but a bit of a longer lasting effect for when you can’t afford it is always nice. For T2 however… man, this thing kinda SUCKED before, huh? Hopefully not anymore though!
+
+T1 Peanut (Buff):
+Cost: 300 -> 250
+Felt a bit overpriced in the past despite what its overall stats would have you to believe, so this should hopefully make it feel more fun to use.
+
+T3 Grapeshot (Buff):
+Explosion damage: 150 -> 200
+Projectile damage: 75 -> 95
+It's still meant to be weaker than T1 in order to accomodate for his spammability, but the previous stats were just too much. Like, not even 1-shotting basics with the explosion? Seriously?
+
+Electric Blueberry (Sidegrade)
+Cost: 350/250/475 -> 400/250/325
+This one should probably come as a surprise to absolutely no one. While we're not willing to nerf T1 Electric Blueberry's cost that much in order to keep its viability in Neon Mixtape Tour, it was still quite overtuned. And T3 was way, WAY overpriced for how niche its job is. Hopefully these changes should make the plant seem a bit less lopsided in cost.
+
+Red Stinger (Fix):
+Made Torchwood give the intended 1.5x (or 2x with PF) damage multiplier on it
+Whoops.
+
+Pea Pod (Buff?):
+Changed Torchwood interaction with the normal projectiles to instead give a 0.5x damage multiplier and 0.7 seconds of stun
+Still against making this an actually viable choice, but… Eh, why not? Still doesn’t work with the Plant Food projectiles, though.
+
+Blooming Heart (Buff):
+Cost: 175/325/550 -> 150/275/475
+More "so it feels better to use" cost changes that realistically don't amount to the plant being too much stronger, yay!
+
+T2 Guacodile (Buff):
+Cost: 150 -> 125
+…Aaaaaaaaand even more…
+
+T2 Thyme Warp (Nerf):
+Cost: 100 -> 125
+…Aaaaaaand also the opposite on this one!
+
+T2 Bombegranate (Buff):
+Recharge: 65s -> 50s
+A little too slow in comparison to other options, now is it?
+
+T3 Bombegranate (Buff):
+Explosion Damage: 1800 -> 3600
+Seed Damage: 900 -> 1800
+lol
+
+T3 Pokra (Buff):
+Jab Damage: 100 -> 120
+Slight well-needed damage buff to a plant that's already hard to bring out not doing as much damage as it realistically should.
+
+T3 Ice-shroom (Buff):
+Cost: 400 -> 325
+400 was accidentally way too high, the previously intended 250 was way too low… Meet us in the middle.
+
+
+Level Adjustments:
+1-4: Objective nerfed to Don’t lose more than 13 Plants due to the buff to Pharaoh
+1-6: Converted to LnL to act as a better tiering tutorial
+1-9: Converted to conveyor due to 1-6 being the LnL now
+2-2: General wave buffs 
+3-3: General wave buffs
+3-8: General wave nerfs
+4-4: Conveyor speed increased, Aloe appears more frequently
+4-5, 4-6, 4-8, 4-10, S-7, NWW-2: Adjusted waves due to Seagull’s rework
+4-5: Endurians changed to T1
+4-8: saved a buckethead's life by making him not drown in the water anymore :))))))
+NLC-5: Replaced Pharaoh with Seagull
+5-3: Adjusted waves due to Dodo’s rework
+5-4: Added Dodo
+5-8, 8-9: Added Seagull
+6-6: General wave buffs
+7-5: General wave buffs, added Double Wave
+7-9: Replaced Seagull with Dodo
+8-5: Objective nerfed to Don’t spend more than 3000 Sun, removed some bullies
+9-3: General wave buffs, added Double Wave
+S-2: Removed some Pharoah Zombies to account for their power increase
+NLC-5: Replaced Pharoah Zombie with Seagull
+NJM-4: Lowered Rapscall-Egg amount
+NJM-5: Removed Rapscall-Eggs
+HMG-2: Replaced Rapscallions with Seagull
+EBL-1: Starting sun reduced from 850 to 500
+EBL-4: Boss moved to Wave 10 instead of Wave 8
+Meat Shield: Replaced Excavator with Turquoise Skull, adjusted the waves accordingly
+Overleft II: Replaced Dodo with Conehead Bug
+Plant Puzzle I: Removed an alternate, RNG-dependent solution
+Bowling Party III: Significantly sped-up the rate of the conveyor.
+
+
+QoL Adjustments:
+Changed a few Almanac descriptions for Plants and Zombies. Have a read-through if you'd like!
+Speaking of the Almanac, it’s also gotten a litany of improvements, such as listing Zen Garden boosts and more specific stats on zombie abilities!
+The tiers for Grave Buster, Hot Potato, Lily Pad, Tangle Kelp, Sun-shroom and Puff-shroom are now completely free! Not Ice-shroom's though, sorry (he wasn't swindled that easily).
+Imp Porter and Surfer can now show up in Highway to the Danger Room, due to being omitted accidentally. Whoops!
+Changed a few levels' dialogue to be more in-line with what Seagull and Dodo now do.
+Made non-floating amphibious plants like Tall-nut and Parsnip visually sink a bit in water.
+Adjusted point costs of some custom level-specific zombies, as they had no adjusted ones prior. Have fun making custom endless zones with them now!
+Other minor fixes!

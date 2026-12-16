@@ -1,0 +1,193 @@
+/**
+ * CombatTypes.mjs
+ * Binary-accurate DamageFlags bitmask (libPVZ2.so enum registration @ 0x7585dc..0x7935e8),
+ * ZombieCondition states (ZombieConditionTracker), and DamageInfo payload.
+ */
+
+export const DamageFlags = Object.freeze({
+  NONE: 0,
+  FATAL: 1 << 0,
+  INSTANTLY_FATAL: 1 << 1,
+  BYPASS_SHIELD: 1 << 2,
+  BYPASS_ARMOR_INTERNAL: 1 << 3,
+  HITS_SHIELD_AND_BODY: 1 << 4,
+  HITS_ONLY_SHIELD: 1 << 5,
+  LIGHTNING: 1 << 6,
+  NO_FLASH: 1 << 7,
+  NO_DEATH_SPAWNS: 1 << 8,
+  FIRE: 1 << 9,
+  LOBBED: 1 << 10,
+  ASH_DEATH: 1 << 11,
+  PLANTFOOD_EFFECT: 1 << 12,
+  MOWER: 1 << 13,
+  PROPAGATED: 1 << 14,
+  NO_SOUND: 1 << 15,
+  EATING: 1 << 16,
+  SPINNING: 1 << 17,
+  MECH: 1 << 18,
+  CRUSHING: 1 << 19,
+  FRIENDLY_FIRE: 1 << 20,
+  MAGNET: 1 << 21,
+  CATAPULT: 1 << 22,
+  SQUIDIFY: 1 << 23,
+  HITS_SUBMERGED: 1 << 24,
+  FROST_TINY: 1 << 25,
+  FROST_MODERATE: 1 << 26,
+  FROST_WHOLE_STAGE: 1 << 27,
+});
+
+const DAMAGE_FLAG_BY_NAME = Object.freeze({
+  fatal: DamageFlags.FATAL,
+  instantly_fatal: DamageFlags.INSTANTLY_FATAL,
+  bypass_shield: DamageFlags.BYPASS_SHIELD,
+  bypass_armor: DamageFlags.BYPASS_SHIELD | DamageFlags.BYPASS_ARMOR_INTERNAL,
+  hits_shield_and_body: DamageFlags.HITS_SHIELD_AND_BODY,
+  hits_only_shield: DamageFlags.HITS_ONLY_SHIELD,
+  lightning: DamageFlags.LIGHTNING,
+  no_flash: DamageFlags.NO_FLASH,
+  no_death_spawns: DamageFlags.NO_DEATH_SPAWNS,
+  fire: DamageFlags.FIRE,
+  lobbed: DamageFlags.LOBBED,
+  ash_death: DamageFlags.ASH_DEATH,
+  plantfood_effect: DamageFlags.PLANTFOOD_EFFECT,
+  mower: DamageFlags.MOWER,
+  propagated: DamageFlags.PROPAGATED,
+  no_sound: DamageFlags.NO_SOUND,
+  eating: DamageFlags.EATING,
+  spinning: DamageFlags.SPINNING,
+  mech: DamageFlags.MECH,
+  crushing: DamageFlags.CRUSHING,
+  friendly_fire: DamageFlags.FRIENDLY_FIRE,
+  magnet: DamageFlags.MAGNET,
+  catapult: DamageFlags.CATAPULT,
+  squidify: DamageFlags.SQUIDIFY,
+  hits_submerged: DamageFlags.HITS_SUBMERGED,
+  frost_tiny: DamageFlags.FROST_TINY,
+  frost_moderate: DamageFlags.FROST_MODERATE,
+  frost_whole_stage: DamageFlags.FROST_WHOLE_STAGE,
+});
+
+export function parseDamageFlags(rawFlags) {
+  if (typeof rawFlags === "number") return rawFlags | 0;
+  if (!Array.isArray(rawFlags)) return 0;
+  let mask = 0;
+  for (const token of rawFlags) {
+    const key = String(token || "").trim().toLowerCase();
+    if (key in DAMAGE_FLAG_BY_NAME) {
+      mask |= DAMAGE_FLAG_BY_NAME[key];
+    }
+  }
+  return mask;
+}
+
+export const ZombieCondition = Object.freeze({
+  CHILL: "chill",
+  FREEZE: "freeze",
+  STUN: "stun",
+  EMP_STUN: "emp_stun",
+  BUTTER: "butter",
+  HYPNOTIZED: "hypnotized",
+  SHRUNK: "shrunk",
+  POISON: "poison",
+  SAP: "sap",
+  STALL: "stall",
+  GUM: "gum",
+  SUNBEAN: "sunbean",
+  SPEED_UP: "speedup",
+});
+
+export class DamageInfo {
+  constructor({
+    amount = 0,
+    flags = 0,
+    attacker = null,
+    conditions = null,
+    splashRadiusBoard = 0,
+  } = {}) {
+    this.amount = Number(amount) || 0;
+    this.flags = typeof flags === "number" ? flags : parseDamageFlags(flags);
+    this.attacker = attacker;
+    this.conditions = Array.isArray(conditions) ? conditions : [];
+    this.splashRadiusBoard = Number(splashRadiusBoard) || 0;
+  }
+
+  hasFlag(flagBit) {
+    return (this.flags & flagBit) !== 0;
+  }
+}
+
+export class ConditionTracker {
+  constructor() {
+    this.timers = new Map();
+    this.payloads = new Map();
+  }
+
+  applyCondition(conditionName, durationSeconds, payload = null) {
+    const key = String(conditionName || "").toLowerCase();
+    if (!key) return;
+    if (key === ZombieCondition.CHILL || key === ZombieCondition.FREEZE) {
+      // Fire removes chill/freeze; applying chill/freeze refreshes max duration
+    }
+    const current = this.timers.get(key) || 0;
+    const nextDuration = Math.max(current, Number(durationSeconds) || 0);
+    this.timers.set(key, nextDuration);
+    if (payload !== null && payload !== undefined) {
+      this.payloads.set(key, payload);
+    }
+  }
+
+  clearCondition(conditionName) {
+    const key = String(conditionName || "").toLowerCase();
+    this.timers.delete(key);
+    this.payloads.delete(key);
+  }
+
+  hasCondition(conditionName) {
+    const key = String(conditionName || "").toLowerCase();
+    return (this.timers.get(key) || 0) > 0;
+  }
+
+  getRemaining(conditionName) {
+    return this.timers.get(String(conditionName || "").toLowerCase()) || 0;
+  }
+
+  clearFrostConditions() {
+    this.clearCondition(ZombieCondition.CHILL);
+    this.clearCondition(ZombieCondition.FREEZE);
+  }
+
+  step(dt) {
+    const expired = [];
+    for (const [key, remaining] of this.timers.entries()) {
+      if (remaining >= 99999) continue;
+      const next = remaining - dt;
+      if (next <= 0) {
+        expired.push(key);
+      } else {
+        this.timers.set(key, next);
+      }
+    }
+    for (const key of expired) {
+      this.timers.delete(key);
+      this.payloads.delete(key);
+    }
+  }
+
+  computeMovementSpeedMultiplier() {
+    if (
+      this.hasCondition(ZombieCondition.FREEZE) ||
+      this.hasCondition(ZombieCondition.STUN) ||
+      this.hasCondition(ZombieCondition.EMP_STUN) ||
+      this.hasCondition(ZombieCondition.BUTTER) ||
+      this.hasCondition(ZombieCondition.GUM)
+    ) {
+      return 0;
+    }
+    let multiplier = 1.0;
+    if (this.hasCondition(ZombieCondition.CHILL)) multiplier *= 0.5;
+    if (this.hasCondition(ZombieCondition.SAP)) multiplier *= 0.5;
+    if (this.hasCondition(ZombieCondition.STALL)) multiplier *= 0.5;
+    if (this.hasCondition(ZombieCondition.SPEED_UP)) multiplier *= 1.75;
+    return multiplier;
+  }
+}

@@ -1,0 +1,5850 @@
+{
+  "version": "ELM Ver-9.2 [ECL Alpha 3.5]",
+  "defaultPointGuide": "6+3",
+  "defaultFlagCost": 1.0,
+  "flagWaveMultiplier": 2.5,
+  "zombieCosts": {
+    "mummy": 1.0,
+    "lostcity": 1.0,
+    "dark": 1.0,
+    "mummy_armor1": 2.0,
+    "lostcity_armor1": 2.0,
+    "dark_armor1": 2.0,
+    "mummy_armor2": 4.0,
+    "lostcity_armor2": 4.0,
+    "dark_armor2": 4.0,
+    "mummy_armor4": 7.0,
+    "lostcity_flag": 1.0,
+    "dark_armor3": 5.0,
+    "mummy_flag": 1.0,
+    "dark_flag": 1.0,
+    "lostcity_excavator": 3.0,
+    "pharaoh": 6.0,
+    "lostcity_jane": 2.0,
+    "dark_imp_dragon": 1.0,
+    "ra": 1.0,
+    "lostcity_lostpilot": 1.0,
+    "dark_wizard": 5.0,
+    "camel_segment": 1.0,
+    "lostcity_crystalskull": 4.0,
+    "camel_onehump": 3.0,
+    "lostcity_bug": 2.0,
+    "dark_juggler": 5.0,
+    "camel_twohump": 4.0,
+    "lostcity_bug_armor1": 3.0,
+    "dark_king": 8.0,
+    "camel_manyhump": 6.0,
+    "lostcity_bug_armor2": 5.0,
+    "night_camel": 4.0,
+    "explorer": 2.0,
+    "lostcity_impporter": 4.0,
+    "dark_gargantuar": 13.0,
+    "explorer_veteran": 7.0,
+    "lostcity_relichunter": 3.0,
+    "dark_imp": 1.0,
+    "tomb_raiser": 4.0,
+    "cleopatra": 5.0,
+    "lostcity_mime": 8.0,
+    "lostcity_bug_mime": 10.0,
+    "egypt_gargantuar": 13.0,
+    "egypt_imp": 1.0,
+    "lostcity_gargantuar": 13.0,
+    "lostcity_imp": 1.0,
+    "groundshield": 2.0,
+    "pirate": 1.0,
+    "iceage": 1.0,
+    "cowboy": 1.0,
+    "pirate_armor1": 2.0,
+    "iceage_armor1": 2.0,
+    "cowboy_armor1": 2.0,
+    "pirate_armor2": 4.0,
+    "iceage_armor2": 4.0,
+    "cowboy_armor2": 4.0,
+    "pirate_armor4": 7.0,
+    "iceage_armor3": 5.0,
+    "cowboy_armor4": 7.0,
+    "barrel_basic": 3.0,
+    "iceage_flag": 1.0,
+    "cowboy_flag": 1.0,
+    "barrel_cone": 4.0,
+    "barrel_bucket": 8.0,
+    "iceage_hunter": 3.0,
+    "prospector": 2.0,
+    "barrel_cannon": 11.0,
+    "iceage_dodo": 3.0,
+    "piano": 4.0,
+    "pirate_flag": 1.0,
+    "iceage_weaselhoarder": 4.0,
+    "west_bull": 6.0,
+    "iceage_weasel": 0.0,
+    "swashbuckler": 1.0,
+    "chicken_farmer": 4.0,
+    "seagull": 2.0,
+    "iceage_troglobite_1block": 3.0,
+    "chicken": 0.0,
+    "barrelroller": 4.0,
+    "iceage_troglobite_2block": 5.0,
+    "vegan": 3.0,
+    "iceage_troglobite": 7.0,
+    "cannon": 7.0,
+    "hellbird": 7.0,
+    "cowboy_gargantuar": 13.0,
+    "barrel_air": 1.0,
+    "west_bullrider": 1.0,
+    "iceage_gargantuar": 15.0,
+    "pelican": 4.0,
+    "iceage_imp": 1.0,
+    "pirate_captain": 4.0,
+    "pirate_gargantuar": 13.0,
+    "pirate_imp": 1.0,
+    "beach": 1.0,
+    "dino": 1.0,
+    "future": 1.0,
+    "beach_armor1": 2.0,
+    "dino_armor1": 2.0,
+    "future_armor1": 2.0,
+    "beach_armor2": 4.0,
+    "dino_armor2": 4.0,
+    "future_armor2": 4.0,
+    "beach_armor4": 8.0,
+    "dino_armor3": 5.0,
+    "future_flag": 1.0,
+    "beach_fem": 1.0,
+    "dino_armor4": 7.0,
+    "beach_fem_armor1": 2.0,
+    "dino_flag": 1.0,
+    "future_jetpack": 2.0,
+    "beach_fem_armor2": 4.0,
+    "future_protector": 4.0,
+    "beach_flag": 1.0,
+    "dino_bully": 4.0,
+    "mech_cone": 10.0,
+    "beach_snorkel": 3.0,
+    "modern_superfanimp": 2.0,
+    "disco_mech": 13.0,
+    "beach_surfer": 4.0,
+    "future_jetpack_disco": 2.0,
+    "beach_octopus": 8.0,
+    "dino_gargantuar": 14.0,
+    "football_mech": 15.0,
+    "dino_imp": 1.0,
+    "beach_fisherman": 5.0,
+    "rascal_imp": 2.0,
+    "future_gargantuar": 17.0,
+    "modern_balloon": 3.0,
+    "future_imp": 1.0,
+    "beach_gargantuar": 13.0,
+    "beach_imp": 1.0,
+    "eighties": 1.0,
+    "tutorial": 1.0,
+    "eighties_armor1": 2.0,
+    "tutorial_armor1": 2.0,
+    "eighties_armor2": 4.0,
+    "tutorial_armor2": 4.0,
+    "eighties_flag": 1.0,
+    "tutorial_armor4": 7.0,
+    "tutorial_flag": 1.0,
+    "eighties_punk": 2.0,
+    "eighties_glitter": 3.0,
+    "modern_newspaper": 3.0,
+    "eighties_boombox": 3.0,
+    "turkey_farmer": 7.0,
+    "eighties_arcade": 6.0,
+    "turkey": 1.0,
+    "eighties_8bit": 1.0,
+    "turkey_giant": 4.0,
+    "eighties_8bit_armor1": 2.0,
+    "eighties_8bit_armor2": 4.0,
+    "tutorial_gargantuar": 13.0,
+    "tutorial_imp": 1.0,
+    "cannon_nomiss": 8.0,
+    "eighties_mc": 3.0,
+    "gargantuar_mega": 28.0,
+    "eighties_breakdancer": 3.0,
+    "conehead_imp": 2.0,
+    "eighties_mc2": 5.0,
+    "football": 12.0,
+    "future_gargantuar_s18": 20.0,
+    "vase_gargantuar": 12.0,
+    "eighties_gargantuar": 15.0,
+    "swashbuckler_endless": 1.0,
+    "eighties_imp": 1.0,
+    "seagull_endless": 2.0,
+    "pelican_endless": 4.0,
+    "mummy_flag_veteran": 2.0,
+    "pirate_flag_veteran": 2.0,
+    "cowboy_flag_veteran": 2.0,
+    "poncho": 3.0,
+    "poncho_no_plate": 1.0,
+    "poncho_plate": 4.0,
+    "west_bull_veteran": 10.0,
+    "future_armor4": 7.0,
+    "future_flag_veteran": 2.0,
+    "future_jetpack_veteran": 4.5,
+    "dino_flag_veteran": 2.0,
+    "dino_bully_veteran": 10.0,
+    "dark_flag_veteran": 2.0,
+    "dark_armor4": 7.0,
+    "dark_wizard_veteran": 12.0,
+    "roman": 1.0,
+    "roman_armor1": 2.0,
+    "roman_armor2": 4.0,
+    "roman_armor3": 5.5,
+    "roman_armor4": 7.0,
+    "tutorial_flag_veteran": 2.0,
+    "roman_flag": 1.0,
+    "roman_healer": 7.0,
+    "roman_segment": 2.0,
+    "newspaper_veteran": 12.0,
+    "roman_shield_top": 2.0,
+    "roman_shield_pair": 4.0,
+    "tutorial_balloon": 2.0,
+    "roman_shield_triad": 6.0,
+    "modern_allstar": 10.0,
+    "roman_ballista": 7.0,
+    "roman_medusa": 9.0,
+    "roman_gargantuar": 20.0,
+    "roman_imp": 1.0,
+    "zcorp": 1.0,
+    "treasureyeti": 0.0,
+    "zoybeanpod_basic": 1.0,
+    "zcorp_armor1": 2.0,
+    "joustyeti": 0.0,
+    "zoybeanpod_armor1": 2.0,
+    "zcorp_armor2": 4.0,
+    "zoybeanpod_armor2": 4.0,
+    "zcorp_fem": 1.0,
+    "chicken_battlez": 1.0,
+    "zoybeanpod_gargantuar": 15.0,
+    "zcorp_fem_armor1": 2.0,
+    "foodfight_turkey_battlez": 0.1,
+    "zcorp_fem_armor2": 4.0,
+    "turkeypult_basic": 0.1,
+    "zcorp_flag": 1.0,
+    "turkeypult_turkzilla": 0.1,
+    "hamster_ball": 1.0,
+    "imppear_imp": 1.0,
+    "zcorp_consultant": 7.0,
+    "pvza_barrel": 4.5,
+    "solarsage_enlightened": 0.1,
+    "zcorp_helpdesk": 1.5,
+    "tigergrass_tiger": 0.1,
+    "zcorp_racer_chair": 6.0,
+    "zcorp_racer": 1.0,
+    "stpatrick": 1.0,
+    "spring": 1.0,
+    "stpatrick_armor1": 2.0,
+    "spring_armor1": 2.0,
+    "zcorp_gargantuar": 15.0,
+    "stpatrick_armor2": 4.0,
+    "spring_armor2": 4.0,
+    "zcorp_imp": 1.0,
+    "spring_flag": 1.0,
+    "leprachaun_dodo": 6.0,
+    "leprachaun_imp": 1.0,
+    "spring_camel_segment": 1.0,
+    "spring_camel_onehump": 3.0,
+    "valentines": 1.0,
+    "summer_basic": 1.0,
+    "spring_camel_twohump": 4.0,
+    "valentines_armor1": 2.0,
+    "summer_armor1": 2.0,
+    "spring_camel_manyhump": 6.0,
+    "valentines_armor2": 4.0,
+    "summer_armor2": 4.0,
+    "spring_poncho": 3.0,
+    "valentines_flag": 1.0,
+    "summer_flag": 1.0,
+    "spring_wizard": 8.0,
+    "valentines_gargantuar": 15.0,
+    "easter_troglobite_1block": 4.0,
+    "valentines_imp": 1.0,
+    "summer_bug": 3.5,
+    "easter_troglobite_2block": 5.0,
+    "summer_bug_armor1": 5.0,
+    "easter_troglobite": 6.0,
+    "birthday": 1.0,
+    "summer_bug_armor2": 6.5,
+    "birthday_flag": 1.0,
+    "spring_gargantuar": 15.0,
+    "birthday_pharaoh": 4.5,
+    "summer_gargantuar": 15.0,
+    "spring_imp": 1.0,
+    "birthday_barrel": 1.0,
+    "summer_imp": 1.0,
+    "spring_gargantuar_af": 2.0,
+    "birthday_jetpack": 1.5,
+    "spring_imp_af": 1.0,
+    "birthday_juggler": 4.5,
+    "birthday_troglobite_1block": 4.0,
+    "halloween": 1.0,
+    "foodfight": 1.0,
+    "birthday_troglobite_2block": 5.0,
+    "halloween_armor1": 2.0,
+    "foodfight_armor1": 2.0,
+    "birthday_troglobite": 6.0,
+    "halloween_armor2": 4.0,
+    "foodfight_armor2": 4.0,
+    "birthday_gargantuar": 15.0,
+    "halloween_flag": 1.0,
+    "foodfight_flag": 1.0,
+    "foodfight_chefster": 4.5,
+    "bighead": 1.0,
+    "halloween_gargantuar": 15.0,
+    "foodfight_gobbler_king": 3.5,
+    "bighead_armor1": 2.0,
+    "halloween_imp": 1.0,
+    "foodfight_turkey": 0.1,
+    "bighead_armor2": 4.0,
+    "bighead_flag": 1.0,
+    "feastivus": 1.0,
+    "feastivus_camel_segment": 1.0,
+    "bighead_newspaper": 7.0,
+    "feastivus_armor1": 2.0,
+    "feastivus_camel_onehump": 3.0,
+    "bighead_balloon": 4.0,
+    "feastivus_armor2": 4.0,
+    "feastivus_camel_twohump": 4.0,
+    "bighead_allstar": 10.0,
+    "feastivus_flag": 1.0,
+    "feastivus_camel_manyhump": 6.0,
+    "bighead_superfan": 4.0,
+    "feastivus_piano": 4.5,
+    "feastivus_troglobite_1block": 4.0,
+    "bighead_barrelroller": 5.0,
+    "feastivus_swashbuckler": 1.5,
+    "feastivus_troglobite_2block": 5.0,
+    "bighead_barrel": 1.0,
+    "feastivus_poncho": 3.0,
+    "feastivus_troglobite": 6.0,
+    "bighead_gargantuar": 15.0,
+    "feastivus_gargantuar": 15.0,
+    "holiday_gargantuar": 20.0,
+    "bighead_imp": 1.0,
+    "feastivus_imp": 1.0,
+    "holiday_imp": 1.0,
+    "lunar": 1.0,
+    "carnie": 1.0,
+    "carnie_cannon": 12.0,
+    "lunar_armor1": 2.0,
+    "carnie_armor1": 2.0,
+    "carnie_firebreather": 6.0,
+    "lunar_armor2": 4.0,
+    "carnie_armor2": 4.0,
+    "carnie_magician": 9.0,
+    "lunar_flag": 1.0,
+    "carnie_armor4": 7.0,
+    "carnie_stiltwalker": 5.0,
+    "lunar_superfanimp": 2.0,
+    "carnie_monkey": 0.1,
+    "lunar_camel_segment": 1.0,
+    "carnie_flag": 2.0,
+    "carnie_gargantuar": 20.0,
+    "lunar_camel_onehump": 3.0,
+    "carnie_imp": 4.0,
+    "lunar_camel_twohump": 4.0,
+    "carnie_imp_twins": 2.0,
+    "lunar_camel_manyhump": 6.0,
+    "carnie_imp_split": 1.0,
+    "sportzball_buckethead": 4.0,
+    "sportzball_gargantuar": 1.0,
+    "sportzball_balloon": 4.0,
+    "sportzball_imp": 15.0,
+    "sportzball_wizard": 8.0,
+    "beghouled": 1.0,
+    "beghouled_cowboy_armor1": 2.0,
+    "beghouled_beach_fem": 1.0,
+    "beghouled_armor1": 2.0,
+    "beghouled_cowboy_armor2": 4.0,
+    "beghouled_beach_fem_armor1": 2.0,
+    "beghouled_armor2": 4.0,
+    "beghouled_future": 1.0,
+    "beghouled_beach_fem_armor2": 4.0,
+    "beghouled_newspaper": 3.5,
+    "beghouled_future_armor1": 2.0,
+    "beghouled_iceage": 1.0,
+    "beghouled_mummy": 1.0,
+    "beghouled_future_armor2": 4.0,
+    "beghouled_iceage_armor1": 2.0,
+    "beghouled_mummy_armor1": 2.0,
+    "beghouled_dark": 1.0,
+    "beghouled_iceage_armor2": 4.0,
+    "beghouled_mummy_armor2": 4.0,
+    "beghouled_dark_armor1": 2.0,
+    "beghouled_lostcity": 1.0,
+    "beghouled_pirate": 1.0,
+    "beghouled_dark_armor2": 4.0,
+    "beghouled_lostcity_armor1": 2.0,
+    "beghouled_pirate_armor1": 2.0,
+    "beghouled_beach": 1.0,
+    "beghouled_lostcity_armor2": 4.0,
+    "beghouled_pirate_armor2": 4.0,
+    "beghouled_beach_armor1": 2.0,
+    "beghouled_cowboy": 1.0,
+    "beghouled_beach_armor2": 4.0,
+    "general_treadmill_phase1": 9.0,
+    "general_zmech_phase1": 9.0,
+    "hero_electricboogaloo": 2.0,
+    "general_treadmill_phase2": 9.0,
+    "general_zmech_phase2": 9.0,
+    "hero_rustbolt": 1.5,
+    "general_treadmill_phase3": 9.0,
+    "general_zmech_phase3": 9.0,
+    "hero_superbrainz": 4.5,
+    "hero_barrelroller": 5.0,
+    "caketank": 9.0,
+    "general_caesar_phase1": 9.0,
+    "hero_barrel": 1.0,
+    "general_caesar_phase2": 9.0,
+    "hero_smash": 15.0,
+    "general_caesar_phase3": 9.0,
+    "hero_impfinity": 1.0,
+    "modern_newspaper_armor1": 5.5,
+    "modern_newspaper_armor2": 9,
+    "dark_werewolf": 7.5,
+    "seagull_postrush": 2,
+    "pirate_barrel": 4,
+    "pirate_captain_parrot": 4,
+    "beach_fisherman_land": 5,
+    "rascal_imp_triad": 10.5,
+    "eighties_glitter_8bit": 3,
+    "eighties_punk_8bit": 2,
+    "eighties_mc_8bit": 2,
+    "eighties_breakdancer_8bit": 2,
+    "boss_pepperman_phase1": 9,
+    "boss_pepperman_phase2": 9,
+    "boss_leafgal_phase1": 9,
+    "boss_leafgal_phase2": 7.5,
+    "boss_leafgal_minion": 4.5,
+    "boss_plasman_phase1": 9,
+    "boss_plasman_phase2": 9,
+    "boss_plasman_phase3": 9,
+    "boss_plasman_mini": 4,
+    "boss_discodeity_phase1": 9,
+    "boss_discodeity_phase2": 9,
+    "boss_discodeity_phase3": 7,
+    "eighties_speed": 2,
+    "eighties_speed_armor1": 3.5,
+    "eighties_speed_armor2": 6,
+    "doublewave": 999999.99,
+    "triggerer_once": 1,
+    "triggerer_constant": 1,
+    "gum": 1
+  },
+  "raidingDefaultCodename": "pirate_swashbuckler",
+  "portalTypes": [
+    "zombieportal_future_basic1",
+    "zombieportal_future_basic2",
+    "zombieportal_future_cone1",
+    "zombieportal_future_cone2",
+    "zombieportal_future_bucket",
+    "zombieportal_future_pack1",
+    "zombieportal_future_pack2",
+    "zombieportal_future_shield",
+    "zombieportal_future_jetpack",
+    "zombieportal_future_mechcone",
+    "zombieportal_future_mechdisco",
+    "zombieportal_future_mechfootball"
+  ],
+  "dinoFallbackTypes": [
+    "raptor",
+    "stego",
+    "ptero",
+    "tyranno",
+    "ankylo"
+  ],
+  "vnlZombieCosts": {
+    "mummy": 1.0,
+    "pirate": 1.0,
+    "cowboy": 1.0,
+    "mummy_armor1": 2.0,
+    "pirate_armor1": 2.0,
+    "cowboy_armor1": 2.0,
+    "mummy_armor2": 4.0,
+    "pirate_armor2": 4.0,
+    "cowboy_armor2": 4.0,
+    "mummy_armor4": 7.0,
+    "pirate_armor4": 7.0,
+    "cowboy_armor4": 7.0,
+    "mummy_flag": 1.0,
+    "pirate_flag": 1.0,
+    "cowboy_flag": 1.0,
+    "mummy_flag_veteran": 2.0,
+    "pirate_flag_veteran": 2.0,
+    "cowboy_flag_veteran": 2.0,
+    "ra": 1.0,
+    "swashbuckler": 1.5,
+    "prospector": 2.0,
+    "camel_segment": 1.0,
+    "seagull": 2.0,
+    "piano": 4.5,
+    "camel_onehump": 3.0,
+    "pelican": 3.5,
+    "poncho": 3.0,
+    "camel_twohump": 4.0,
+    "barrelroller": 5.0,
+    "poncho_no_plate": 1.0,
+    "camel_manyhump": 6.0,
+    "poncho_plate": 4.0,
+    "explorer": 2.5,
+    "cannon": 7.0,
+    "chicken_farmer": 3.5,
+    "explorer_veteran": 7.0,
+    "pirate_captain": 5.0,
+    "chicken": 0.1,
+    "tomb_raiser": 3.0,
+    "west_bull": 6.0,
+    "pharaoh": 4.5,
+    "pirate_gargantuar": 15.0,
+    "west_bull_veteran": 10.0,
+    "egypt_gargantuar": 15.0,
+    "pirate_imp": 1.0,
+    "egypt_imp": 1.0,
+    "cowboy_gargantuar": 15.0,
+    "cleopatra": 4.0,
+    "west_bullrider": 1.0,
+    "iceage": 1.0,
+    "lostcity": 1.0,
+    "future": 1.0,
+    "iceage_armor1": 2.0,
+    "lostcity_armor1": 2.0,
+    "future_armor1": 2.0,
+    "iceage_armor2": 4.0,
+    "lostcity_armor2": 4.0,
+    "future_armor2": 4.0,
+    "iceage_armor3": 5.5,
+    "lostcity_flag": 1.0,
+    "future_armor4": 7.0,
+    "iceage_flag": 1.0,
+    "future_flag": 1.0,
+    "lostcity_excavator": 3.0,
+    "iceage_hunter": 5.0,
+    "lostcity_jane": 2.0,
+    "future_flag_veteran": 2.0,
+    "iceage_dodo": 6.0,
+    "lostcity_lostpilot": 1.5,
+    "future_jetpack": 1.5,
+    "iceage_troglobite_1block": 4.0,
+    "lostcity_bug": 3.5,
+    "future_jetpack_veteran": 4.5,
+    "iceage_troglobite_2block": 5.0,
+    "lostcity_bug_armor1": 5.0,
+    "future_protector": 5.0,
+    "iceage_troglobite": 6.0,
+    "lostcity_bug_armor2": 6.5,
+    "mech_cone": 6.5,
+    "iceage_weaselhoarder": 3.5,
+    "lostcity_impporter": 4.5,
+    "disco_mech": 8.0,
+    "iceage_weasel": 0.1,
+    "lostcity_relichunter": 5.5,
+    "future_jetpack_disco": 1.5,
+    "lostcity_crystalskull": 5.0,
+    "football_mech": 10.0,
+    "iceage_gargantuar": 17.0,
+    "iceage_imp": 1.0,
+    "lostcity_gargantuar": 15.0,
+    "future_gargantuar": 20.0,
+    "lostcity_imp": 1.0,
+    "future_imp": 1.0,
+    "dark": 1.0,
+    "eighties": 1.0,
+    "dino": 1.0,
+    "dark_armor1": 2.0,
+    "eighties_armor1": 2.0,
+    "dino_armor1": 2.0,
+    "dark_armor2": 4.0,
+    "eighties_armor2": 4.0,
+    "dino_armor2": 4.0,
+    "dark_armor3": 5.5,
+    "eighties_flag": 1.0,
+    "dino_armor3": 6.0,
+    "dark_flag": 1.0,
+    "eighties_punk": 3.0,
+    "dino_armor4": 7.0,
+    "eighties_glitter": 3.0,
+    "dino_flag": 1.0,
+    "dark_juggler": 4.5,
+    "eighties_mc": 3.5,
+    "dino_flag_veteran": 2.0,
+    "dark_wizard": 8.0,
+    "eighties_breakdancer": 3.0,
+    "dark_king": 7.5,
+    "eighties_arcade": 6.0,
+    "dino_bully": 4.5,
+    "dark_imp_dragon": 1.5,
+    "eighties_8bit": 1.0,
+    "dino_bully_veteran": 10.0,
+    "eighties_8bit_armor1": 2.0,
+    "dark_gargantuar": 15.0,
+    "eighties_8bit_armor2": 4.0,
+    "dino_gargantuar": 18.0,
+    "dark_imp": 1.0,
+    "eighties_boombox": 3.0,
+    "dino_imp": 1.0,
+    "eighties_gargantuar": 20.0,
+    "eighties_imp": 1.0,
+    "dark_flag_veteran": 2.0,
+    "dark_armor4": 7.0,
+    "dark_wizard_veteran": 12.0,
+    "beach": 1.0,
+    "tutorial": 1.0,
+    "roman": 1.0,
+    "beach_armor1": 2.0,
+    "tutorial_armor1": 2.0,
+    "roman_armor1": 2.0,
+    "beach_armor2": 4.0,
+    "tutorial_armor2": 4.0,
+    "roman_armor2": 4.0,
+    "beach_fem": 1.0,
+    "tutorial_armor4": 7.0,
+    "roman_armor3": 5.5,
+    "beach_fem_armor1": 2.0,
+    "tutorial_flag": 1.0,
+    "roman_armor4": 7.0,
+    "beach_fem_armor2": 4.0,
+    "tutorial_flag_veteran": 2.0,
+    "roman_flag": 1.0,
+    "beach_flag": 1.0,
+    "roman_healer": 7.0,
+    "modern_newspaper": 7.0,
+    "roman_segment": 2.0,
+    "beach_snorkel": 2.0,
+    "newspaper_veteran": 12.0,
+    "roman_shield_top": 2.0,
+    "beach_surfer": 7.0,
+    "modern_balloon": 4.0,
+    "roman_shield_pair": 4.0,
+    "beach_octopus": 9.0,
+    "tutorial_balloon": 2.0,
+    "roman_shield_triad": 6.0,
+    "beach_fisherman": 7.0,
+    "modern_allstar": 10.0,
+    "roman_ballista": 7.0,
+    "modern_superfanimp": 2.0,
+    "roman_medusa": 9.0,
+    "beach_gargantuar": 15.0,
+    "tutorial_gargantuar": 15.0,
+    "roman_gargantuar": 20.0,
+    "beach_imp": 1.0,
+    "tutorial_imp": 1.0,
+    "roman_imp": 1.0,
+    "zcorp": 1.0,
+    "treasureyeti": 0.0,
+    "zoybeanpod_basic": 1.0,
+    "zcorp_armor1": 2.0,
+    "joustyeti": 0.0,
+    "zoybeanpod_armor1": 2.0,
+    "zcorp_armor2": 4.0,
+    "zoybeanpod_armor2": 4.0,
+    "zcorp_fem": 1.0,
+    "chicken_battlez": 1.0,
+    "zoybeanpod_gargantuar": 15.0,
+    "zcorp_fem_armor1": 2.0,
+    "foodfight_turkey_battlez": 0.1,
+    "zcorp_fem_armor2": 4.0,
+    "turkeypult_basic": 0.1,
+    "zcorp_flag": 1.0,
+    "vase_gargantuar": 15.0,
+    "turkeypult_turkzilla": 0.1,
+    "hamster_ball": 1.0,
+    "imppear_imp": 1.0,
+    "zcorp_consultant": 7.0,
+    "pvza_barrel": 4.5,
+    "solarsage_enlightened": 0.1,
+    "zcorp_helpdesk": 1.5,
+    "tigergrass_tiger": 0.1,
+    "zcorp_racer_chair": 6.0,
+    "zcorp_racer": 1.0,
+    "stpatrick": 1.0,
+    "spring": 1.0,
+    "stpatrick_armor1": 2.0,
+    "spring_armor1": 2.0,
+    "zcorp_gargantuar": 15.0,
+    "stpatrick_armor2": 4.0,
+    "spring_armor2": 4.0,
+    "zcorp_imp": 1.0,
+    "spring_flag": 1.0,
+    "leprachaun_dodo": 6.0,
+    "leprachaun_imp": 1.0,
+    "spring_camel_segment": 1.0,
+    "spring_camel_onehump": 3.0,
+    "valentines": 1.0,
+    "summer_basic": 1.0,
+    "spring_camel_twohump": 4.0,
+    "valentines_armor1": 2.0,
+    "summer_armor1": 2.0,
+    "spring_camel_manyhump": 6.0,
+    "valentines_armor2": 4.0,
+    "summer_armor2": 4.0,
+    "spring_poncho": 3.0,
+    "valentines_flag": 1.0,
+    "summer_flag": 1.0,
+    "spring_wizard": 8.0,
+    "valentines_gargantuar": 15.0,
+    "easter_troglobite_1block": 4.0,
+    "valentines_imp": 1.0,
+    "summer_bug": 3.5,
+    "easter_troglobite_2block": 5.0,
+    "summer_bug_armor1": 5.0,
+    "easter_troglobite": 6.0,
+    "birthday": 1.0,
+    "summer_bug_armor2": 6.5,
+    "birthday_flag": 1.0,
+    "spring_gargantuar": 15.0,
+    "birthday_pharaoh": 4.5,
+    "summer_gargantuar": 15.0,
+    "spring_imp": 1.0,
+    "birthday_barrel": 1.0,
+    "summer_imp": 1.0,
+    "spring_gargantuar_af": 2.0,
+    "birthday_jetpack": 1.5,
+    "spring_imp_af": 1.0,
+    "birthday_juggler": 4.5,
+    "birthday_troglobite_1block": 4.0,
+    "halloween": 1.0,
+    "foodfight": 1.0,
+    "birthday_troglobite_2block": 5.0,
+    "halloween_armor1": 2.0,
+    "foodfight_armor1": 2.0,
+    "birthday_troglobite": 6.0,
+    "halloween_armor2": 4.0,
+    "foodfight_armor2": 4.0,
+    "birthday_gargantuar": 15.0,
+    "halloween_flag": 1.0,
+    "foodfight_flag": 1.0,
+    "foodfight_chefster": 4.5,
+    "bighead": 1.0,
+    "halloween_gargantuar": 15.0,
+    "foodfight_gobbler_king": 3.5,
+    "bighead_armor1": 2.0,
+    "halloween_imp": 1.0,
+    "foodfight_turkey": 0.1,
+    "bighead_armor2": 4.0,
+    "bighead_flag": 1.0,
+    "feastivus": 1.0,
+    "feastivus_camel_segment": 1.0,
+    "bighead_newspaper": 7.0,
+    "feastivus_armor1": 2.0,
+    "feastivus_camel_onehump": 3.0,
+    "bighead_balloon": 4.0,
+    "feastivus_armor2": 4.0,
+    "feastivus_camel_twohump": 4.0,
+    "bighead_allstar": 10.0,
+    "feastivus_flag": 1.0,
+    "feastivus_camel_manyhump": 6.0,
+    "bighead_superfan": 4.0,
+    "feastivus_piano": 4.5,
+    "feastivus_troglobite_1block": 4.0,
+    "bighead_barrelroller": 5.0,
+    "feastivus_swashbuckler": 1.5,
+    "feastivus_troglobite_2block": 5.0,
+    "bighead_barrel": 1.0,
+    "feastivus_poncho": 3.0,
+    "feastivus_troglobite": 6.0,
+    "bighead_gargantuar": 15.0,
+    "feastivus_gargantuar": 15.0,
+    "holiday_gargantuar": 20.0,
+    "bighead_imp": 1.0,
+    "feastivus_imp": 1.0,
+    "holiday_imp": 1.0,
+    "lunar": 1.0,
+    "carnie": 1.0,
+    "carnie_cannon": 12.0,
+    "lunar_armor1": 2.0,
+    "carnie_armor1": 2.0,
+    "carnie_firebreather": 6.0,
+    "lunar_armor2": 4.0,
+    "carnie_armor2": 4.0,
+    "carnie_magician": 9.0,
+    "lunar_flag": 1.0,
+    "carnie_armor4": 7.0,
+    "carnie_stiltwalker": 5.0,
+    "lunar_superfanimp": 2.0,
+    "carnie_monkey": 0.1,
+    "lunar_camel_segment": 1.0,
+    "carnie_flag": 2.0,
+    "carnie_gargantuar": 20.0,
+    "lunar_camel_onehump": 3.0,
+    "carnie_imp": 4.0,
+    "lunar_camel_twohump": 4.0,
+    "carnie_imp_twins": 2.0,
+    "lunar_camel_manyhump": 6.0,
+    "carnie_imp_split": 1.0,
+    "sportzball_buckethead": 4.0,
+    "sportzball_gargantuar": 1.0,
+    "sportzball_balloon": 4.0,
+    "sportzball_imp": 15.0,
+    "sportzball_wizard": 8.0,
+    "beghouled": 1.0,
+    "beghouled_cowboy_armor1": 2.0,
+    "beghouled_beach_fem": 1.0,
+    "beghouled_armor1": 2.0,
+    "beghouled_cowboy_armor2": 4.0,
+    "beghouled_beach_fem_armor1": 2.0,
+    "beghouled_armor2": 4.0,
+    "beghouled_future": 1.0,
+    "beghouled_beach_fem_armor2": 4.0,
+    "beghouled_newspaper": 3.5,
+    "beghouled_future_armor1": 2.0,
+    "beghouled_iceage": 1.0,
+    "beghouled_mummy": 1.0,
+    "beghouled_future_armor2": 4.0,
+    "beghouled_iceage_armor1": 2.0,
+    "beghouled_mummy_armor1": 2.0,
+    "beghouled_dark": 1.0,
+    "beghouled_iceage_armor2": 4.0,
+    "beghouled_mummy_armor2": 4.0,
+    "beghouled_dark_armor1": 2.0,
+    "beghouled_lostcity": 1.0,
+    "beghouled_pirate": 1.0,
+    "beghouled_dark_armor2": 4.0,
+    "beghouled_lostcity_armor1": 2.0,
+    "beghouled_pirate_armor1": 2.0,
+    "beghouled_beach": 1.0,
+    "beghouled_lostcity_armor2": 4.0,
+    "beghouled_pirate_armor2": 4.0,
+    "beghouled_beach_armor1": 2.0,
+    "beghouled_cowboy": 1.0,
+    "beghouled_beach_armor2": 4.0,
+    "general_treadmill_phase1": 9.0,
+    "general_zmech_phase1": 9.0,
+    "hero_electricboogaloo": 2.0,
+    "general_treadmill_phase2": 9.0,
+    "general_zmech_phase2": 9.0,
+    "hero_rustbolt": 1.5,
+    "general_treadmill_phase3": 9.0,
+    "general_zmech_phase3": 9.0,
+    "hero_superbrainz": 4.5,
+    "hero_barrelroller": 5.0,
+    "caketank": 9.0,
+    "general_caesar_phase1": 9.0,
+    "hero_barrel": 1.0,
+    "general_caesar_phase2": 9.0,
+    "hero_smash": 15.0,
+    "general_caesar_phase3": 9.0,
+    "hero_impfinity": 1.0
+  },
+  "modProfiles": [
+    {
+      "id": "ECL",
+      "label": "ECLISE (Alpha 3.5 / Solstice)",
+      "versions": [
+        "Alpha 3.5",
+        "Beta 1.9",
+        "Beta 1.8"
+      ]
+    },
+    {
+      "id": "VNL",
+      "label": "Vanilla PvZ2 (v9.8 / v8.9)",
+      "versions": [
+        "v9.8",
+        "v9.6",
+        "v9.4",
+        "v8.9",
+        "v8.0"
+      ]
+    },
+    {
+      "id": "GT",
+      "label": "Grind Thousand (v2.0)",
+      "versions": [
+        "v2.0",
+        "v1.7"
+      ]
+    },
+    {
+      "id": "SHW",
+      "label": "Shallow (v1.2)",
+      "versions": [
+        "v1.2"
+      ]
+    },
+    {
+      "id": "AUZ",
+      "label": "Altverz (v1.4.2)",
+      "versions": [
+        "v1.4.2"
+      ]
+    },
+    {
+      "id": "FLN",
+      "label": "Fallen",
+      "versions": [
+        "v1.0"
+      ]
+    }
+  ],
+  "dictionary": [
+    {
+      "codename": "tutorial",
+      "name": "Basic Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_armor1",
+      "name": "Conehead Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_armor2",
+      "name": "Buckethead Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_armor4",
+      "name": "Brickhead Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_flag",
+      "name": "Flag Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "modern_newspaper",
+      "name": "Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "modern_newspaper_armor1",
+      "name": "Conehead Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 5.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "modern_newspaper_armor2",
+      "name": "Buckethead Newspaper Zombie",
+      "group": "Tutorial/Worldless",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_imp",
+      "name": "Imp",
+      "group": "Tutorial/Worldless",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "treasureyeti",
+      "name": "Zombie Yeti",
+      "group": "Tutorial/Worldless",
+      "cost": 0.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tutorial_gargantuar",
+      "name": "Gargantuar",
+      "group": "Tutorial/Worldless",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "vase_gargantuar",
+      "name": "Vase Gargantuar",
+      "group": "Tutorial/Worldless",
+      "cost": 12.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mummy",
+      "name": "Mummy Zombie",
+      "group": "Ancient Egypt",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mummy_armor1",
+      "name": "Conehead Mummy",
+      "group": "Ancient Egypt",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mummy_armor2",
+      "name": "Buckethead Mummy",
+      "group": "Ancient Egypt",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mummy_armor4",
+      "name": "Pyramidhead Mummy",
+      "group": "Ancient Egypt",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mummy_flag",
+      "name": "Egypt Flag Zombie",
+      "group": "Ancient Egypt",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "ra",
+      "name": "Ra Zombie",
+      "group": "Ancient Egypt",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "camel_onehump",
+      "name": "Camel Zombies (3 parts)",
+      "group": "Ancient Egypt",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "camel_twohump",
+      "name": "Camel Zombies (4 parts)",
+      "group": "Ancient Egypt",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "camel_manyhump",
+      "name": "Camel Zombies (6 parts)",
+      "group": "Ancient Egypt",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "explorer",
+      "name": "Explorer Zombie",
+      "group": "Ancient Egypt",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "explorer_veteran",
+      "name": "Torchlight Zombie",
+      "group": "Ancient Egypt",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "tomb_raiser",
+      "name": "Tomb Raiser Zombie",
+      "group": "Ancient Egypt",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pharaoh",
+      "name": "Pharaoh Zombie",
+      "group": "Ancient Egypt",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "egypt_imp",
+      "name": "Imp Mummy",
+      "group": "Ancient Egypt",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "egypt_gargantuar",
+      "name": "Mummified Gargantuar",
+      "group": "Ancient Egypt",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity",
+      "name": "Adventurer Zombie",
+      "group": "Lost City",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_armor1",
+      "name": "Conehead Adventurer",
+      "group": "Lost City",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_armor2",
+      "name": "Buckethead Adventurer",
+      "group": "Lost City",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_flag",
+      "name": "Flag Adventurer",
+      "group": "Lost City",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_bug",
+      "name": "Bug Zombie",
+      "group": "Lost City",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_bug_armor1",
+      "name": "Bug Conehead",
+      "group": "Lost City",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_bug_armor2",
+      "name": "Bug Buckethead",
+      "group": "Lost City",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_jane",
+      "name": "Parasol Zombie",
+      "group": "Lost City",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_impporter",
+      "name": "Imp Porter",
+      "group": "Lost City",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_relichunter",
+      "name": "Relic Hunter Zombie",
+      "group": "Lost City",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_excavator",
+      "name": "Excavator Zombie",
+      "group": "Lost City",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_lostpilot",
+      "name": "Lost Pilot Zombie",
+      "group": "Lost City",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_crystalskull",
+      "name": "Turquoise Skull Zombie",
+      "group": "Lost City",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_gargantuar",
+      "name": "Porter Gargantuar",
+      "group": "Lost City",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lostcity_imp",
+      "name": "Lost City Imp",
+      "group": "Lost City",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark",
+      "name": "Peasant Zombie",
+      "group": "Dark Ages",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_armor1",
+      "name": "Conehead Peasant",
+      "group": "Dark Ages",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_armor2",
+      "name": "Buckethead Peasant",
+      "group": "Dark Ages",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_flag",
+      "name": "Peasant Flag Zombie",
+      "group": "Dark Ages",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_imp",
+      "name": "Imp Monk Zombie",
+      "group": "Dark Ages",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_imp_dragon",
+      "name": "Imp Dragon Zombie",
+      "group": "Dark Ages",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_werewolf",
+      "name": "Werewolf Zombie",
+      "group": "Dark Ages",
+      "cost": 7.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_wizard",
+      "name": "Wizard Zombie",
+      "group": "Dark Ages",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_juggler",
+      "name": "Jester Zombie",
+      "group": "Dark Ages",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_king",
+      "name": "Zombie King",
+      "group": "Dark Ages",
+      "cost": 8.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "night_camel",
+      "name": "Shadow Zombie",
+      "group": "Dark Ages",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_armor3",
+      "name": "Knight Zombie",
+      "group": "Dark Ages",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dark_gargantuar",
+      "name": "Dark Ages Gargantuar",
+      "group": "Dark Ages",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate",
+      "name": "Pirate Zombie",
+      "group": "Pirate Seas",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_armor1",
+      "name": "Conehead Pirate",
+      "group": "Pirate Seas",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_armor2",
+      "name": "Buckethead Pirate",
+      "group": "Pirate Seas",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_armor4",
+      "name": "Barrelhead Pirate",
+      "group": "Pirate Seas",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_flag",
+      "name": "Flag Pirate Zombie",
+      "group": "Pirate Seas",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_flag_veteran",
+      "name": "Jolly Roger Zombie",
+      "group": "Pirate Seas",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "swashbuckler",
+      "name": "Swashbuckler Zombie",
+      "group": "Pirate Seas",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "seagull",
+      "name": "Seagull Zombie",
+      "group": "Pirate Seas",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "seagull_postrush",
+      "name": "Seagull Zombie (After Exploding)",
+      "group": "Pirate Seas",
+      "cost": 2,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pelican",
+      "name": "Pelican Zombie",
+      "group": "Pirate Seas",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "barrelroller",
+      "name": "Barrel Roller Zombie",
+      "group": "Pirate Seas",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_barrel",
+      "name": "Pirate Barrel",
+      "group": "Pirate Seas",
+      "cost": 4,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_imp",
+      "name": "Imp Pirate Zombie",
+      "group": "Pirate Seas",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cannon",
+      "name": "Imp Cannon",
+      "group": "Pirate Seas",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_captain",
+      "name": "Pirate Captain Zombie",
+      "group": "Pirate Seas",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_captain_parrot",
+      "name": "Zombie Parrot",
+      "group": "Pirate Seas",
+      "cost": 4,
+      "profile": "ECL"
+    },
+    {
+      "codename": "pirate_gargantuar",
+      "name": "Gargantuar Pirate",
+      "group": "Pirate Seas",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage",
+      "name": "Cave Zombie",
+      "group": "Frostbite Caves",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_armor1",
+      "name": "Cave Conehead",
+      "group": "Frostbite Caves",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_armor2",
+      "name": "Cave Buckethead",
+      "group": "Frostbite Caves",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_armor3",
+      "name": "Blockhead Zombie",
+      "group": "Frostbite Caves",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_flag",
+      "name": "Cave Flag Zombie",
+      "group": "Frostbite Caves",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_hunter",
+      "name": "Hunter Zombie",
+      "group": "Frostbite Caves",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_dodo",
+      "name": "Dodo Rider Zombie",
+      "group": "Frostbite Caves",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_weaselhoarder",
+      "name": "Weasel Hoarder",
+      "group": "Frostbite Caves",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_weasel",
+      "name": "Ice Weasel",
+      "group": "Frostbite Caves",
+      "cost": 0.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_troglobite",
+      "name": "Troglobite",
+      "group": "Frostbite Caves",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_troglobite_2block",
+      "name": "Troglobite (2 blocks)",
+      "group": "Frostbite Caves",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_troglobite_1block",
+      "name": "Troglobite (1 block)",
+      "group": "Frostbite Caves",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_imp",
+      "name": "Yeti Imp",
+      "group": "Frostbite Caves",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "iceage_gargantuar",
+      "name": "Sloth Gargantuar",
+      "group": "Frostbite Caves",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy",
+      "name": "Cowboy Zombie",
+      "group": "Wild West",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy_armor1",
+      "name": "Conehead Cowboy",
+      "group": "Wild West",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy_armor2",
+      "name": "Buckethead Cowboy",
+      "group": "Wild West",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy_armor4",
+      "name": "Carthead Cowboy",
+      "group": "Wild West",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy_flag",
+      "name": "Flag Cowboy Zombie",
+      "group": "Wild West",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "prospector",
+      "name": "Prospector Zombie",
+      "group": "Wild West",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "piano",
+      "name": "Pianist Zombie",
+      "group": "Wild West",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "chicken_farmer",
+      "name": "Chicken Wrangler Zombie",
+      "group": "Wild West",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "chicken",
+      "name": "Chicken",
+      "group": "Wild West",
+      "cost": 0.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "west_bull",
+      "name": "Zombie Bull",
+      "group": "Wild West",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "west_bullrider",
+      "name": "Zombie Bull Rider",
+      "group": "Wild West",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "cowboy_gargantuar",
+      "name": "Wild West Gargantuar",
+      "group": "Wild West",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach",
+      "name": "Pompadour Zombie",
+      "group": "Big Wave Beach",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_armor1",
+      "name": "Pompadour Conehead",
+      "group": "Big Wave Beach",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_armor2",
+      "name": "Pompadour Buckethead",
+      "group": "Big Wave Beach",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_fem",
+      "name": "Bikini Zombie",
+      "group": "Big Wave Beach",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_fem_armor1",
+      "name": "Bikini Conehead",
+      "group": "Big Wave Beach",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_fem_armor2",
+      "name": "Bikini Buckethead",
+      "group": "Big Wave Beach",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_flag",
+      "name": "Beach Flag Zombie",
+      "group": "Big Wave Beach",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_snorkel",
+      "name": "Snorkel Zombie",
+      "group": "Big Wave Beach",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_surfer",
+      "name": "Surfer Zombie",
+      "group": "Big Wave Beach",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_fisherman",
+      "name": "Fisherman Zombie",
+      "group": "Big Wave Beach",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_fisherman_land",
+      "name": "Fisherman Zombie (Land)",
+      "group": "Big Wave Beach",
+      "cost": 5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_octopus",
+      "name": "Octo Zombie",
+      "group": "Big Wave Beach",
+      "cost": 8.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_gargantuar",
+      "name": "Deep Sea Gargantuar",
+      "group": "Big Wave Beach",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "beach_imp",
+      "name": "Imp Mermaid Zombie",
+      "group": "Big Wave Beach",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino",
+      "name": "Jurassic Zombie",
+      "group": "Jurassic Marsh",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_armor1",
+      "name": "Jurassic Conehead",
+      "group": "Jurassic Marsh",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_armor2",
+      "name": "Jurassic Buckethead",
+      "group": "Jurassic Marsh",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_armor3",
+      "name": "Jurassic Fossilhead",
+      "group": "Jurassic Marsh",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_flag",
+      "name": "Jurassic Flag Zombie",
+      "group": "Jurassic Marsh",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_bully",
+      "name": "Jurassic Bully",
+      "group": "Jurassic Marsh",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "rascal_imp",
+      "name": "Rapscallion Imp",
+      "group": "Jurassic Marsh",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "rascal_imp_triad",
+      "name": "3 Rapscallion Imps",
+      "group": "Jurassic Marsh",
+      "cost": 10.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_imp",
+      "name": "Jurassic Imp",
+      "group": "Jurassic Marsh",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "dino_gargantuar",
+      "name": "Jurassic Gargantuar",
+      "group": "Jurassic Marsh",
+      "cost": 14.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future",
+      "name": "Future Zombie",
+      "group": "Far Future",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_armor1",
+      "name": "Future Conehead",
+      "group": "Far Future",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_armor2",
+      "name": "Future Buckethead",
+      "group": "Far Future",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_armor4",
+      "name": "Holo-Head Zombie",
+      "group": "Far Future",
+      "cost": 7.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_flag",
+      "name": "Future Flag Zombie",
+      "group": "Far Future",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_jetpack",
+      "name": "Jetpack Zombie",
+      "group": "Far Future",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_jetpack_disco",
+      "name": "Disco Jetpack Zombie",
+      "group": "Far Future",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_protector",
+      "name": "Shield Zombie",
+      "group": "Far Future",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "mech_cone",
+      "name": "Robo-Cone Zombie",
+      "group": "Far Future",
+      "cost": 10.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_imp",
+      "name": "Bug-Bot Imp",
+      "group": "Far Future",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "disco_mech",
+      "name": "Disco-tron 3000",
+      "group": "Far Future",
+      "cost": 13.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "football_mech",
+      "name": "Mecha-Football Zombie",
+      "group": "Far Future",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "future_gargantuar",
+      "name": "Gargantuar Prime",
+      "group": "Far Future",
+      "cost": 17.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties",
+      "name": "Neon Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_armor1",
+      "name": "Neon Conehead",
+      "group": "Neon Mixtape Tour",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_armor2",
+      "name": "Neon Buckethead",
+      "group": "Neon Mixtape Tour",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_flag",
+      "name": "Neon Flag Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_glitter",
+      "name": "Glitter Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_glitter_8bit",
+      "name": "Glitter Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "cost": 3,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_punk",
+      "name": "Punk Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_punk_8bit",
+      "name": "Punk Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "cost": 2,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_mc",
+      "name": "MC Zom-B",
+      "group": "Neon Mixtape Tour",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_mc_8bit",
+      "name": "MC Zom-B (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "cost": 2,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_boombox",
+      "name": "Boombox Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_arcade",
+      "name": "Arcade Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_8bit",
+      "name": "8-Bit Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_8bit_armor1",
+      "name": "8-Bit Conehead",
+      "group": "Neon Mixtape Tour",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_8bit_armor2",
+      "name": "8-Bit Buckethead",
+      "group": "Neon Mixtape Tour",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_gargantuar",
+      "name": "Hair Metal Gargantuar",
+      "group": "Neon Mixtape Tour",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_imp",
+      "name": "Impunk",
+      "group": "Neon Mixtape Tour",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_breakdancer",
+      "name": "Breakdancer Zombie",
+      "group": "Neon Mixtape Tour",
+      "cost": 3.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_breakdancer_8bit",
+      "name": "Breakdancer Zombie (8-Bit)",
+      "group": "Neon Mixtape Tour",
+      "cost": 2,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus",
+      "name": "Feastivus Zombie",
+      "group": "Feastivus",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_armor1",
+      "name": "Feastivus Conehead",
+      "group": "Feastivus",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_armor2",
+      "name": "Feastivus Buckethead",
+      "group": "Feastivus",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_flag",
+      "name": "Feastivus Flag Zombie",
+      "group": "Feastivus",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "holiday_imp",
+      "name": "Feastivus Imp",
+      "group": "Feastivus",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_piano",
+      "name": "Feastivus Piano",
+      "group": "Feastivus",
+      "cost": 4.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_swashbuckler",
+      "name": "Feastivus Swashbuckler",
+      "group": "Feastivus",
+      "cost": 1.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "holiday_gargantuar",
+      "name": "Holiday Gargantuar",
+      "group": "Feastivus",
+      "cost": 20.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "feastivus_imp",
+      "name": "Ugly Sweater Imp",
+      "group": "Feastivus",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight",
+      "name": "Food Fight Zombie",
+      "group": "Fall Food Fight",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight_armor1",
+      "name": "Food Fight Conehead",
+      "group": "Fall Food Fight",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight_armor2",
+      "name": "Food Fight Buckethead",
+      "group": "Fall Food Fight",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight_chefster",
+      "name": "Chefster Zombie",
+      "group": "Fall Food Fight",
+      "cost": 4.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight_gobbler_king",
+      "name": "Turkey Wrangler Zombie",
+      "group": "Fall Food Fight",
+      "cost": 3.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "foodfight_turkey",
+      "name": "Zombie Turkey",
+      "group": "Fall Food Fight",
+      "cost": 0.1,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines",
+      "name": "Valenbrainz Zombie",
+      "group": "Valenbrainz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines_armor1",
+      "name": "Valenbrainz Conehead",
+      "group": "Valenbrainz",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines_armor2",
+      "name": "Valenbrainz Buckethead",
+      "group": "Valenbrainz",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines_flag",
+      "name": "Valenbrainz Flag",
+      "group": "Valenbrainz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines_imp",
+      "name": "Valenbrainz Imp",
+      "group": "Valenbrainz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "valentines_gargantuar",
+      "name": "Valenbrainz Gargantuar",
+      "group": "Valenbrainz",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring",
+      "name": "Springening Zombie",
+      "group": "Springening",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_armor1",
+      "name": "Springening Conehead Zombie",
+      "group": "Springening",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_armor2",
+      "name": "Springening Buckethead Zombie",
+      "group": "Springening",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_flag",
+      "name": "Springening Flag Zombie",
+      "group": "Springening",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_wizard",
+      "name": "Springening Wizard Zombie",
+      "group": "Springening",
+      "cost": 8.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_gargantuar",
+      "name": "Springening Gargantuar",
+      "group": "Springening",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "spring_imp",
+      "name": "Springening Imp",
+      "group": "Springening",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_basic",
+      "name": "Summer Nights Zombie",
+      "group": "Summer Nights",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_armor1",
+      "name": "Summer Nights Conehead",
+      "group": "Summer Nights",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_armor2",
+      "name": "Summer Nights Buckethead",
+      "group": "Summer Nights",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_flag",
+      "name": "Summer Nights Flag Zombie",
+      "group": "Summer Nights",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_bug",
+      "name": "Summer Nights Bug Zombie",
+      "group": "Summer Nights",
+      "cost": 3.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_bug_armor1",
+      "name": "Summer Nights Bug Conehead",
+      "group": "Summer Nights",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_bug_armor2",
+      "name": "Summer Nights Bug Buckethead",
+      "group": "Summer Nights",
+      "cost": 6.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_imp",
+      "name": "Summer Nights Imp",
+      "group": "Summer Nights",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "summer_gargantuar",
+      "name": "Summer Nights Gargantuar",
+      "group": "Summer Nights",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween",
+      "name": "Lawn of Doom Zombie",
+      "group": "Lawn of Doom",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween_armor1",
+      "name": "Lawn of Doom Conehead Zombie",
+      "group": "Lawn of Doom",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween_armor2",
+      "name": "Lawn of Doom Buckethead Zombie",
+      "group": "Lawn of Doom",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween_flag",
+      "name": "Lawn of Doom Flag Zombie",
+      "group": "Lawn of Doom",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween_imp",
+      "name": "Lawn of Doom Imp",
+      "group": "Lawn of Doom",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "halloween_gargantuar",
+      "name": "Lawn of Doom Gargantuar",
+      "group": "Lawn of Doom",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "stpatrick",
+      "name": "StPatricks Day Zombie",
+      "group": "StPatricks Day",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "stpatrick_armor1",
+      "name": "StPatricks Day Conehead",
+      "group": "StPatricks Day",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "stpatrick_armor2",
+      "name": "StPatricks Day Buckethead",
+      "group": "StPatricks Day",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "leprachaun_imp",
+      "name": "StPatricks Day Imp",
+      "group": "StPatricks Day",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "leprachaun_dodo",
+      "name": "StPatricks Day Dodo Zombie",
+      "group": "StPatricks Day",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday",
+      "name": "Birthdayz Zombie",
+      "group": "Birthdayz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_flag",
+      "name": "Birthdayz Flag Zombie",
+      "group": "Birthdayz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_barrel",
+      "name": "Birthdayz Roller Barrel",
+      "group": "Birthdayz",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_jetpack",
+      "name": "Birthdayz Jetpack Zombie",
+      "group": "Birthdayz",
+      "cost": 1.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_juggler",
+      "name": "Birthdayz Jester",
+      "group": "Birthdayz",
+      "cost": 4.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_troglobite",
+      "name": "Birthday Troglobite",
+      "group": "Birthdayz",
+      "cost": 6.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_troglobite_2block",
+      "name": "Birthday Troglobite (2 blocks)",
+      "group": "Birthdayz",
+      "cost": 5.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_troglobite_1block",
+      "name": "Birthday Troglobite (1 block)",
+      "group": "Birthdayz",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "birthday_gargantuar",
+      "name": "Birthday Gargantuar",
+      "group": "Birthdayz",
+      "cost": 15.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lunar",
+      "name": "Lunar Zombie",
+      "group": "Lunar Zoo Year",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lunar_armor1",
+      "name": "Lunar Conehead Zombie",
+      "group": "Lunar Zoo Year",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lunar_armor2",
+      "name": "Lunar Buckethead Zombie",
+      "group": "Lunar Zoo Year",
+      "cost": 4.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lunar_flag",
+      "name": "Lunar Flag Zombie",
+      "group": "Lunar Zoo Year",
+      "cost": 1.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "lunar_superfanimp",
+      "name": "Lunar Super Fan Imp",
+      "group": "Lunar Zoo Year",
+      "cost": 2.0,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_pepperman_phase1",
+      "name": "Hot-headed Hunter (Phase 1)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_pepperman_phase2",
+      "name": "Hot-headed Hunter (Phase 2)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_leafgal_phase1",
+      "name": "Dame of Darts (Phase 1)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_leafgal_phase2",
+      "name": "Dame of Darts (Phase 2)",
+      "group": "Boss Fights",
+      "cost": 7.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_leafgal_minion",
+      "name": "Spiked-up Skullbasher",
+      "group": "Boss Fights",
+      "cost": 4.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_plasman_phase1",
+      "name": "Mastermatter (Phase 1)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_plasman_phase2",
+      "name": "Mastermatter (Phase 2)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_plasman_phase3",
+      "name": "Mastermatter (Phase 3)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_plasman_mini",
+      "name": "Matterborn Zombie",
+      "group": "Boss Fights",
+      "cost": 4,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_discodeity_phase1",
+      "name": "Disco Deity (Phase 1)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_discodeity_phase2",
+      "name": "Disco Deity (Phase 2)",
+      "group": "Boss Fights",
+      "cost": 9,
+      "profile": "ECL"
+    },
+    {
+      "codename": "boss_discodeity_phase3",
+      "name": "Disco Deity (Phase 3)",
+      "group": "Boss Fights",
+      "cost": 7,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_speed",
+      "name": "Speedster Zombie",
+      "group": "Boss Fights",
+      "cost": 2,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_speed_armor1",
+      "name": "Speedster Conehead",
+      "group": "Boss Fights",
+      "cost": 3.5,
+      "profile": "ECL"
+    },
+    {
+      "codename": "eighties_speed_armor2",
+      "name": "Speedster Buckethead",
+      "group": "Boss Fights",
+      "cost": 6,
+      "profile": "ECL"
+    },
+    {
+      "codename": "doublewave",
+      "name": "Double Wave",
+      "group": "Other",
+      "cost": 999999.99,
+      "profile": "ECL"
+    },
+    {
+      "codename": "triggerer_once",
+      "name": "Traptile Trigger (once)",
+      "group": "Other",
+      "cost": 1,
+      "profile": "ECL"
+    },
+    {
+      "codename": "triggerer_constant",
+      "name": "Traptile Triggerer (constant)",
+      "group": "Other",
+      "cost": 1,
+      "profile": "ECL"
+    },
+    {
+      "codename": "gum",
+      "name": "Gumnut's Gum",
+      "group": "Other",
+      "cost": 1,
+      "profile": "ECL"
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Ancient Egypt)",
+      "name": "Camel Zombies (1 part)",
+      "codename": "camel_segment",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Ancient Egypt)",
+      "name": "Cleopatra",
+      "codename": "cleopatra",
+      "cost": 5.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Lost City)",
+      "name": "Mime Zombie Beta 1.9",
+      "codename": "lostcity_mime",
+      "cost": 8.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Lost City)",
+      "name": "Bug Zombie (Mime) Beta 1.9",
+      "codename": "lostcity_bug_mime",
+      "cost": 10.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Lost City)",
+      "name": "Sun Focant Zombie Alpha",
+      "codename": "groundshield",
+      "cost": 2.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Pirate Barrelhead",
+      "codename": "barrel_basic",
+      "cost": 3.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Cone Barrelhead",
+      "codename": "barrel_cone",
+      "cost": 4.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Bucket Barrelhead",
+      "codename": "barrel_bucket",
+      "cost": 8.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Cannonhead Barrelhead",
+      "codename": "barrel_cannon",
+      "cost": 11.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Wild West)",
+      "name": "Vegan Zombie",
+      "codename": "vegan",
+      "cost": 3.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Frostbite Caves)",
+      "name": "Nether Dodo",
+      "codename": "hellbird",
+      "cost": 7.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Empty Barrel Alpha",
+      "codename": "barrel_air",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Pirate Seas)",
+      "name": "Cannonballs Activator",
+      "codename": "barrel_ambush",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Big Wave Beach)",
+      "name": "Coral Cage Zombie",
+      "codename": "beach_armor4",
+      "cost": 8.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Jurrasic Marsh)",
+      "name": "Amberhead Zombie",
+      "codename": "dino_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Jurrasic Marsh)",
+      "name": "Flint Imp",
+      "codename": "modern_superfanimp",
+      "cost": 2.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Big Wave Beach)",
+      "name": "Balloon Zombie",
+      "codename": "modern_balloon",
+      "cost": 3.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Technical Zombies)",
+      "name": "Dummy Zombie Alpha",
+      "codename": "dummy",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Technical Zombies)",
+      "name": "Dummy Zombie 2",
+      "codename": "miniboss",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Technical Zombies)",
+      "name": "Death Cannon",
+      "codename": "death_cannon",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Modern Day / Others)",
+      "name": "Turkey Wrangler",
+      "codename": "turkey_farmer",
+      "cost": 7.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Modern Day / Others)",
+      "name": "Turkey",
+      "codename": "turkey",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Modern Day / Others)",
+      "name": "Giant Turkey",
+      "codename": "turkey_giant",
+      "cost": 4.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Modern Day / Others)",
+      "name": "Mega Gargantuar",
+      "codename": "gargantuar_mega",
+      "cost": 28.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Modern Day / Others)",
+      "name": "Conehead Imp",
+      "codename": "conehead_imp",
+      "cost": 2.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Neon Mixtape Tour)",
+      "name": "Football Zombie",
+      "codename": "football",
+      "cost": 12.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "S-18 Gargantuar Prime Alpha",
+      "codename": "future_gargantuar_s18",
+      "cost": 20.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "Endless Swashbuckler",
+      "codename": "swashbuckler_endless",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "Endless Seagull",
+      "codename": "seagull_endless",
+      "cost": 2.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "Endless Pelican",
+      "codename": "pelican_endless",
+      "cost": 4.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "Dead End Fisherman",
+      "codename": "beach_fisherman_deadend4",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "WML-3 Jester Beta 1.9",
+      "codename": "dark_juggler_weak",
+      "cost": 1.0
+    },
+    {
+      "profile": "ECL",
+      "group": "Unlisted (Special Zombies)",
+      "name": "Auto-break barrel??? Beta 1.9",
+      "codename": "bowling_barrel",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Mummy Zombie",
+      "codename": "mummy",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Pirate Zombie",
+      "codename": "pirate",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Cowboy Zombie",
+      "codename": "cowboy",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Conehead Mummy",
+      "codename": "mummy_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Conehead Pirate",
+      "codename": "pirate_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Conehead Cowboy",
+      "codename": "cowboy_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Buckethead Mummy",
+      "codename": "mummy_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Buckethead Pirate",
+      "codename": "pirate_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Buckethead Cowboy",
+      "codename": "cowboy_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Pyramid-Head Zombie",
+      "codename": "mummy_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Barrelhead Zombie",
+      "codename": "pirate_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Cart-Head Zombie",
+      "codename": "cowboy_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Egypt Flag Zombie",
+      "codename": "mummy_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Flag Pirate Zombie",
+      "codename": "pirate_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Flag Cowboy Zombie",
+      "codename": "cowboy_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Egypt Rally Zombie",
+      "codename": "mummy_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Jolly Roger Zombie",
+      "codename": "pirate_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Cowboy Rally Zombie",
+      "codename": "cowboy_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Ra Zombie",
+      "codename": "ra",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Swashbuckler Zombie",
+      "codename": "swashbuckler",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Prospector Zombie",
+      "codename": "prospector",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Camel Zombies (1 part)",
+      "codename": "camel_segment",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Seagull Zombie",
+      "codename": "seagull",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Pianist Zombie",
+      "codename": "piano",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Camel Zombies (3 parts)",
+      "codename": "camel_onehump",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Pelican Zombie",
+      "codename": "pelican",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Poncho Zombie",
+      "codename": "poncho",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Camel Zombies (4 parts)",
+      "codename": "camel_twohump",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Barrel Roller Zombie",
+      "codename": "barrelroller",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Poncho Zombie (No plate)",
+      "codename": "poncho_no_plate",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Camel Zombies (6 parts)",
+      "codename": "camel_manyhump",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Poncho Zombie (Always has plate)",
+      "codename": "poncho_plate",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Explorer Zombie",
+      "codename": "explorer",
+      "cost": 2.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Imp Cannon",
+      "codename": "cannon",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Chicken Wrangler Zombie",
+      "codename": "chicken_farmer",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Torchlight Zombie",
+      "codename": "explorer_veteran",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Pirate Captain Zombie",
+      "codename": "pirate_captain",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Zombie Chicken",
+      "codename": "chicken",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Tomb Raiser Zombie",
+      "codename": "tomb_raiser",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Zombie Bull",
+      "codename": "west_bull",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Pharaoh Zombie",
+      "codename": "pharaoh",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Gargantuar Pirate",
+      "codename": "pirate_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Rodeo Legend Zombie",
+      "codename": "west_bull_veteran",
+      "cost": 10.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Mummified Gargantuar",
+      "codename": "egypt_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Pirate Seas",
+      "name": "Imp Pirate Zombie",
+      "codename": "pirate_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Imp Mummy",
+      "codename": "egypt_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Cowboy Gargantuar",
+      "codename": "cowboy_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Egypt",
+      "name": "Cleopatra",
+      "codename": "cleopatra",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Wild West",
+      "name": "Zombie Bull Rider (imp)",
+      "codename": "west_bullrider",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Cave Zombie",
+      "codename": "iceage",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Adventurer Zombie",
+      "codename": "lostcity",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Future Zombie",
+      "codename": "future",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Cave Conehead",
+      "codename": "iceage_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Conehead Adventurer",
+      "codename": "lostcity_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Future Conehead",
+      "codename": "future_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Cave Buckethead",
+      "codename": "iceage_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Buckethead Adventurer",
+      "codename": "lostcity_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Future Buckethead",
+      "codename": "future_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Blockhead Zombie",
+      "codename": "iceage_armor3",
+      "cost": 5.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Flag Adventurer",
+      "codename": "lostcity_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Holo-Head Zombie",
+      "codename": "future_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Cave Flag Zombie",
+      "codename": "iceage_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Future Flag Zombie",
+      "codename": "future_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Excavator Zombie",
+      "codename": "lostcity_excavator",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Hunter Zombie",
+      "codename": "iceage_hunter",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Parasol Zombie",
+      "codename": "lostcity_jane",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Robo-Rally Zombie",
+      "codename": "future_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Dodo Rider Zombie",
+      "codename": "iceage_dodo",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Lost Pilot Zombie",
+      "codename": "lostcity_lostpilot",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Jetpack Zombie",
+      "codename": "future_jetpack",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Troglobite (1 block)",
+      "codename": "iceage_troglobite_1block",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Bug Zombie",
+      "codename": "lostcity_bug",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Blastronaut Zombie",
+      "codename": "future_jetpack_veteran",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Troglobite (2 blocks)",
+      "codename": "iceage_troglobite_2block",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Bug Zombie (Conehead)",
+      "codename": "lostcity_bug_armor1",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Shield Zombie",
+      "codename": "future_protector",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Troglobite (3 blocks)",
+      "codename": "iceage_troglobite",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Bug Zombie (Buckethead)",
+      "codename": "lostcity_bug_armor2",
+      "cost": 6.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Robo-Cone Zombie",
+      "codename": "mech_cone",
+      "cost": 6.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Weasel Hoarder",
+      "codename": "iceage_weaselhoarder",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Imp Porter",
+      "codename": "lostcity_impporter",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Disco-tron 3000",
+      "codename": "disco_mech",
+      "cost": 8.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Ice Weasel",
+      "codename": "iceage_weasel",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Relic Hunter Zombie",
+      "codename": "lostcity_relichunter",
+      "cost": 5.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Disco Jetpack Zombie",
+      "codename": "future_jetpack_disco",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Turquoise Skull Zombie",
+      "codename": "lostcity_crystalskull",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Mecha-Football Zombie",
+      "codename": "football_mech",
+      "cost": 10.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Sloth Gargantuar",
+      "codename": "iceage_gargantuar",
+      "cost": 17.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Frostbite Caves",
+      "name": "Yeti Imp",
+      "codename": "iceage_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Porter Gargantuar",
+      "codename": "lostcity_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Gargantuar Prime",
+      "codename": "future_gargantuar",
+      "cost": 20.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lost City",
+      "name": "Lost City Imp",
+      "codename": "lostcity_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Far Future",
+      "name": "Bug-Bot Imp",
+      "codename": "future_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Peasant Zombie",
+      "codename": "dark",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Neon Zombie",
+      "codename": "eighties",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Zombie",
+      "codename": "dino",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Conehead Peasant",
+      "codename": "dark_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Neon Conehead",
+      "codename": "eighties_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Conehead",
+      "codename": "dino_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Buckethead Peasant",
+      "codename": "dark_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Neon Buckethead",
+      "codename": "eighties_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Buckethead",
+      "codename": "dino_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Knight Zombie",
+      "codename": "dark_armor3",
+      "cost": 5.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Neon Flag Zombie",
+      "codename": "eighties_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Fossilhead",
+      "codename": "dino_armor3",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Peasant Flag Zombie",
+      "codename": "dark_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Punk Zombie",
+      "codename": "eighties_punk",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Amberhead Zombie",
+      "codename": "dino_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Glitter Zombie",
+      "codename": "eighties_glitter",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Flag Zombie",
+      "codename": "dino_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Jester Zombie",
+      "codename": "dark_juggler",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "MC Zom-B",
+      "codename": "eighties_mc",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Rally Zombie",
+      "codename": "dino_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Wizard Zombie",
+      "codename": "dark_wizard",
+      "cost": 8.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Breakdancer Zombie",
+      "codename": "eighties_breakdancer",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Zombie King",
+      "codename": "dark_king",
+      "cost": 7.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Arcade Zombie",
+      "codename": "eighties_arcade",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Bully",
+      "codename": "dino_bully",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Imp Dragon Zombie",
+      "codename": "dark_imp_dragon",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "8-Bit Zombie",
+      "codename": "eighties_8bit",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Rockpuncher",
+      "codename": "dino_bully_veteran",
+      "cost": 10.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "8-Bit Zombie (Conehead)",
+      "codename": "eighties_8bit_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Dark Ages Gargantuar",
+      "codename": "dark_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "8-Bit Zombie (Buckethead)",
+      "codename": "eighties_8bit_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Gargantuar",
+      "codename": "dino_gargantuar",
+      "cost": 18.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Imp Monk Zombie",
+      "codename": "dark_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Boombox Zombie",
+      "codename": "eighties_boombox",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Jurassic Marsh",
+      "name": "Jurassic Imp",
+      "codename": "dino_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Hair Metal Gargantuar",
+      "codename": "eighties_gargantuar",
+      "cost": 20.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Neon Mixtape Tour",
+      "name": "Impunk",
+      "codename": "eighties_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Peasant Rally Zombie",
+      "codename": "dark_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Castlehead Peasant",
+      "codename": "dark_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Dark Ages",
+      "name": "Veteran Wizard",
+      "codename": "dark_wizard_veteran",
+      "cost": 12.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Pompadour Zombie",
+      "codename": "beach",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Basic Zombie",
+      "codename": "tutorial",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Zombie v8.0",
+      "codename": "roman",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Pompadour Conehead",
+      "codename": "beach_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Conehead Zombie",
+      "codename": "tutorial_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Conehead v8.0",
+      "codename": "roman_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Pompadour Buckethead",
+      "codename": "beach_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Buckethead Zombie",
+      "codename": "tutorial_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Buckethead v8.0",
+      "codename": "roman_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Bikini Zombie",
+      "codename": "beach_fem",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Brickhead Zombie",
+      "codename": "tutorial_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Centurion Zombie v8.0",
+      "codename": "roman_armor3",
+      "cost": 5.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Bikini Conehead",
+      "codename": "beach_fem_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Flag Zombie",
+      "codename": "tutorial_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Bust Head Zombie v8.0",
+      "codename": "roman_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Bikini Buckethead",
+      "codename": "beach_fem_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Rally Zombie",
+      "codename": "tutorial_flag_veteran",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Flag Zombie v8.0",
+      "codename": "roman_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Beach Flag Zombie",
+      "codename": "beach_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Healer Zombie v8.0",
+      "codename": "roman_healer",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Newspaper Zombie",
+      "codename": "modern_newspaper",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Shield Zombie (Segment) v8.0",
+      "codename": "roman_segment",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Snorkel Zombie",
+      "codename": "beach_snorkel",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Sunday Edition Zombie",
+      "codename": "newspaper_veteran",
+      "cost": 12.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Shield Zombie (Top) v8.0",
+      "codename": "roman_shield_top",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Surfer Zombie",
+      "codename": "beach_surfer",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Balloon Zombie",
+      "codename": "modern_balloon",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Shield Pair v8.0",
+      "codename": "roman_shield_pair",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Octo Zombie",
+      "codename": "beach_octopus",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Tutorial Balloon (Slower, less HP)",
+      "codename": "tutorial_balloon",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Shield Triad v8.0",
+      "codename": "roman_shield_triad",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Fisherman Zombie",
+      "codename": "beach_fisherman",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "All-Star Zombie",
+      "codename": "modern_allstar",
+      "cost": 10.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Ballista v8.0",
+      "codename": "roman_ballista",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Super-Fan Imp",
+      "codename": "modern_superfanimp",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Zombie Medusa v8.1",
+      "codename": "roman_medusa",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Deep Sea Gargantuar",
+      "codename": "beach_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Gargantuar",
+      "codename": "tutorial_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Gladiator Gargantuar v8.0",
+      "codename": "roman_gargantuar",
+      "cost": 20.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Wave Beach",
+      "name": "Imp Mermaid Zombie",
+      "codename": "beach_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Modern Day",
+      "name": "Imp",
+      "codename": "tutorial_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Ancient Rome",
+      "name": "Roman Imp v8.0",
+      "codename": "roman_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp New Hire v8.5",
+      "codename": "zcorp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Treasure Yeti",
+      "codename": "treasureyeti",
+      "cost": 0.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Zomboid v7.3",
+      "codename": "zoybeanpod_basic",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Conehead v8.5",
+      "codename": "zcorp_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Treasure Yeti (Arena) v7.8",
+      "codename": "joustyeti",
+      "cost": 0.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Carrothead Zomboid v7.3",
+      "codename": "zoybeanpod_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Buckethead v8.5",
+      "codename": "zcorp_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Melonhead Zomboid v7.3",
+      "codename": "zoybeanpod_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Contractor v8.5",
+      "codename": "zcorp_fem",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Zombie Chicken (Arena) v7.8",
+      "codename": "chicken_battlez",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Gargantuar Zomboid v7.3",
+      "codename": "zoybeanpod_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Contractor Conehead v8.5",
+      "codename": "zcorp_fem_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Zombie Turkey (Arena) v7.8",
+      "codename": "foodfight_turkey_battlez",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Contractor Buckethead v8.5",
+      "codename": "zcorp_fem_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Turkey-Pult Turkey v8.4",
+      "codename": "turkeypult_basic",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Flag v8.5",
+      "codename": "zcorp_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Vase Gargantuar",
+      "codename": "vase_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Turkey-Pult Turkzilla v8.4",
+      "codename": "turkeypult_turkzilla",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "Hamster Ball v7.8",
+      "codename": "hamster_ball",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Imp Pear Imp v7.5",
+      "codename": "imppear_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Zcorp Consultant v8.5",
+      "codename": "zcorp_consultant",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Special Zombies",
+      "name": "PvZA Barrel",
+      "codename": "pvza_barrel",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Enlightened Zombie v9.0",
+      "codename": "solarsage_enlightened",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Helpdesk v8.7",
+      "codename": "zcorp_helpdesk",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Zomboids",
+      "name": "Tigergrass Tiger v9.4",
+      "codename": "tigergrass_tiger",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "ZCorp Chair Racer (Chair) v9.2",
+      "codename": "zcorp_racer_chair",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "ZCorp Chair Racer (Zombie) v9.2",
+      "codename": "zcorp_racer",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Luck 'O the Zombie",
+      "name": "Paddy's Zombie",
+      "codename": "stpatrick",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Zombie",
+      "codename": "spring",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Luck 'O the Zombie",
+      "name": "Paddy's Conehead",
+      "codename": "stpatrick_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Conehead",
+      "codename": "spring_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Head Office Impgantuar v8.5",
+      "codename": "zcorp_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Luck 'O the Zombie",
+      "name": "Paddy's Buckethead",
+      "codename": "stpatrick_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Buckethead",
+      "codename": "spring_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "ZCorp",
+      "name": "Gargimp Legal v8.5",
+      "codename": "zcorp_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Flag Zombie",
+      "codename": "spring_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Luck 'O the Zombie",
+      "name": "Leprechaun Dodo Rider",
+      "codename": "leprachaun_dodo",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Luck 'O the Zombie",
+      "name": "Leprechaun Imp",
+      "codename": "leprachaun_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Camels (Segment)",
+      "codename": "spring_camel_segment",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Camels (3 parts)",
+      "codename": "spring_camel_onehump",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Basic",
+      "codename": "valentines",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Zombie",
+      "codename": "summer_basic",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Camels (4 parts)",
+      "codename": "spring_camel_twohump",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Conehead",
+      "codename": "valentines_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Conehead",
+      "codename": "summer_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Camels (6 parts)",
+      "codename": "spring_camel_manyhump",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Buckethead",
+      "codename": "valentines_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Buckethead",
+      "codename": "summer_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Poncho Zombie",
+      "codename": "spring_poncho",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Flag",
+      "codename": "valentines_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Flag Zombie",
+      "codename": "summer_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Wizard Zombie",
+      "codename": "spring_wizard",
+      "cost": 8.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Gargantuar",
+      "codename": "valentines_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Troglobite (1 block)",
+      "codename": "easter_troglobite_1block",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Valenbrainz",
+      "name": "Valenbrainz Imp",
+      "codename": "valentines_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Bug",
+      "codename": "summer_bug",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Troglobite (2 blocks)",
+      "codename": "easter_troglobite_2block",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Bug (Conehead)",
+      "codename": "summer_bug_armor1",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Troglobite (3 blocks)",
+      "codename": "easter_troglobite",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Zombie",
+      "codename": "birthday",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Summer Bug (Buckethead)",
+      "codename": "summer_bug_armor2",
+      "cost": 6.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Flag Zombie",
+      "codename": "birthday_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Gargantuar",
+      "codename": "spring_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Pharaoh",
+      "codename": "birthday_pharaoh",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "King of the Grill (Gargantuar)",
+      "codename": "summer_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Imp",
+      "codename": "spring_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Barrel",
+      "codename": "birthday_barrel",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Summer Nights",
+      "name": "Hot Dog Imp",
+      "codename": "summer_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Gargantuar (April Fools)",
+      "codename": "spring_gargantuar_af",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Jetpack",
+      "codename": "birthday_jetpack",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "The Springening",
+      "name": "Springening Imp (April Fools)",
+      "codename": "spring_imp_af",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Jester",
+      "codename": "birthday_juggler",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Troglobite (1 block)",
+      "codename": "birthday_troglobite_1block",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Spooky Scary Zombie",
+      "codename": "halloween",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Food-Fighter Zombie",
+      "codename": "foodfight",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Troglobite (2 blocks)",
+      "codename": "birthday_troglobite_2block",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Spooky Scary Conehead",
+      "codename": "halloween_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Food-Fighter Conehead",
+      "codename": "foodfight_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Troglobite (3 blocks)",
+      "codename": "birthday_troglobite",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Spooky Scary Buckethead",
+      "codename": "halloween_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Food-Fighter Buckethead",
+      "codename": "foodfight_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Birthdayz",
+      "name": "Birthdayz Gargantuar",
+      "codename": "birthday_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Scarecrow Flag Zombie",
+      "codename": "halloween_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Food-Fighter Flag",
+      "codename": "foodfight_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Chefster (Jester)",
+      "codename": "foodfight_chefster",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Basic",
+      "codename": "bighead",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Frankentuar",
+      "codename": "halloween_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Turkey Wrangler",
+      "codename": "foodfight_gobbler_king",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Conehead",
+      "codename": "bighead_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lawn of Doom",
+      "name": "Bride Imp",
+      "codename": "halloween_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Turkey",
+      "codename": "foodfight_turkey",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Buckethead",
+      "codename": "bighead_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Flag Zombie",
+      "codename": "bighead_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Zombie",
+      "codename": "feastivus",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Camels (Segment)",
+      "codename": "feastivus_camel_segment",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Newspaper",
+      "codename": "bighead_newspaper",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Conehead",
+      "codename": "feastivus_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Camels (3 parts)",
+      "codename": "feastivus_camel_onehump",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Balloon",
+      "codename": "bighead_balloon",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Buckethead",
+      "codename": "feastivus_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Camels (4 parts)",
+      "codename": "feastivus_camel_twohump",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz All-Star",
+      "codename": "bighead_allstar",
+      "cost": 10.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Flag Zombie",
+      "codename": "feastivus_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Camels (6 parts)",
+      "codename": "feastivus_camel_manyhump",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Super-Fan Imp",
+      "codename": "bighead_superfan",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Pianist",
+      "codename": "feastivus_piano",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Troglobite (1 block)",
+      "codename": "feastivus_troglobite_1block",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Barrel Roller",
+      "codename": "bighead_barrelroller",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Swashbuckler",
+      "codename": "feastivus_swashbuckler",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Troglobite (2 blocks)",
+      "codename": "feastivus_troglobite_2block",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Barrel",
+      "codename": "bighead_barrel",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Poncho",
+      "codename": "feastivus_poncho",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Feastivus Troglobite (3 blocks)",
+      "codename": "feastivus_troglobite",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Gargantuar",
+      "codename": "bighead_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Gargantuar",
+      "codename": "feastivus_gargantuar",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Hoilday Gargantuar",
+      "codename": "holiday_gargantuar",
+      "cost": 20.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Big Brainz",
+      "name": "Big Brainz Imp",
+      "codename": "bighead_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Feastivus",
+      "name": "Feastivus Imp",
+      "codename": "feastivus_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Hoilday Imp",
+      "codename": "holiday_imp",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Zombies v9.4",
+      "codename": "lunar",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Carnie Zombie v9.4",
+      "codename": "carnie",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Carnie Cannon v9.4",
+      "codename": "carnie_cannon",
+      "cost": 12.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Conehead v9.4",
+      "codename": "lunar_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Carnie Conehead v9.4",
+      "codename": "carnie_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Firebreather Zombie v9.4",
+      "codename": "carnie_firebreather",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Buckethead v9.4",
+      "codename": "lunar_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Carnie Buckethead v9.4",
+      "codename": "carnie_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Magician Zombie v9.4",
+      "codename": "carnie_magician",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Flag Zombie v9.4",
+      "codename": "lunar_flag",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Grinderhead Zombie v9.4",
+      "codename": "carnie_armor4",
+      "cost": 7.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Stiltwalker Zombie v9.4",
+      "codename": "carnie_stiltwalker",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Fan Imp v9.4",
+      "codename": "lunar_superfanimp",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Monkey v9.4",
+      "codename": "carnie_monkey",
+      "cost": 0.1
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Camel Segment v9.4",
+      "codename": "lunar_camel_segment",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Backyard Big Top",
+      "name": "Carnie Flag Zombie v9.4",
+      "codename": "carnie_flag",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Strongman Gargantuar v9.4",
+      "codename": "carnie_gargantuar",
+      "cost": 20.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Camels (3 parts) v9.4",
+      "codename": "lunar_camel_onehump",
+      "cost": 3.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Carnie Imp v9.4",
+      "codename": "carnie_imp",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Camel (4 parts) v9.4",
+      "codename": "lunar_camel_twohump",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Carnie Imp Twins v9.4",
+      "codename": "carnie_imp_twins",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Lunar Zoo Year",
+      "name": "Lunar Camels (6 parts) v9.4",
+      "codename": "lunar_camel_manyhump",
+      "cost": 6.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Carnie Imp Split v9.4",
+      "codename": "carnie_imp_split",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Sportzball Buckethead v9.7",
+      "codename": "sportzball_buckethead",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Sportzball Gargantuar v9.8",
+      "codename": "sportzball_gargantuar",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Sportzball Balloon v9.7",
+      "codename": "sportzball_balloon",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Sportzball Imp v9.8",
+      "codename": "sportzball_imp",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Sportzball Wizard v9.7",
+      "codename": "sportzball_wizard",
+      "cost": 8.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Basic Zombie",
+      "codename": "beghouled",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Conehead Cowboy",
+      "codename": "beghouled_cowboy_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Bikini Zombie",
+      "codename": "beghouled_beach_fem",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Conehead Zombie",
+      "codename": "beghouled_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Buckethead Cowboy",
+      "codename": "beghouled_cowboy_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Bikini Conehead",
+      "codename": "beghouled_beach_fem_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Buckethead Zombie",
+      "codename": "beghouled_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Future Zombie",
+      "codename": "beghouled_future",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Bikini Buckethead",
+      "codename": "beghouled_beach_fem_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Newspaper Zombie",
+      "codename": "beghouled_newspaper",
+      "cost": 3.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Future Conehead",
+      "codename": "beghouled_future_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Cave Zombie",
+      "codename": "beghouled_iceage",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Mummy Zombie",
+      "codename": "beghouled_mummy",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Future Buckethead",
+      "codename": "beghouled_future_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Cave Conehead",
+      "codename": "beghouled_iceage_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Conehead Mummy",
+      "codename": "beghouled_mummy_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Peasant Zombie",
+      "codename": "beghouled_dark",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Cave Buckethead",
+      "codename": "beghouled_iceage_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Buckethead Mummy",
+      "codename": "beghouled_mummy_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Conehead Peasant",
+      "codename": "beghouled_dark_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Adventurer Zombie",
+      "codename": "beghouled_lostcity",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Pirate Zombie",
+      "codename": "beghouled_pirate",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Buckethead Peasant",
+      "codename": "beghouled_dark_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Conehead Adventurer",
+      "codename": "beghouled_lostcity_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Conehead Pirate",
+      "codename": "beghouled_pirate_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Pompadour Zombie",
+      "codename": "beghouled_beach",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Food Fight",
+      "name": "Buckethead Adventurer",
+      "codename": "beghouled_lostcity_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Buckethead Pirate",
+      "codename": "beghouled_pirate_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Pompadour Conehead",
+      "codename": "beghouled_beach_armor1",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Beghouled Zombies",
+      "name": "Cowboy Zombie",
+      "codename": "beghouled_cowboy",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Pompadour Buckethead",
+      "codename": "beghouled_beach_armor2",
+      "cost": 4.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Generals",
+      "name": "Cardio Zombie (Phase 1) v7.8",
+      "codename": "general_treadmill_phase1",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Z-Mech (Phase 1) v7.8",
+      "codename": "general_zmech_phase1",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Electric Boogaloo (Snorkel)",
+      "codename": "hero_electricboogaloo",
+      "cost": 2.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Generals",
+      "name": "Cardio Zombie (Phase 2) v7.8",
+      "codename": "general_treadmill_phase2",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Z-Mech (Phase 2) v7.8",
+      "codename": "general_zmech_phase2",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Rustbolt (Jetpack)",
+      "codename": "hero_rustbolt",
+      "cost": 1.5
+    },
+    {
+      "profile": "VNL",
+      "group": "Generals",
+      "name": "Cardio Zombie (Phase 3) v7.8",
+      "codename": "general_treadmill_phase3",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Z-Mech (Phase 3) v7.8",
+      "codename": "general_zmech_phase3",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Super Brainz (Bully)",
+      "codename": "hero_superbrainz",
+      "cost": 4.5
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Heroic Barrel Roller",
+      "codename": "hero_barrelroller",
+      "cost": 5.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Generals",
+      "name": "#caketank v7.8",
+      "codename": "caketank",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Roman Caesar (Phase 1) v8.0",
+      "codename": "general_caesar_phase1",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Heroic Barrel",
+      "codename": "hero_barrel",
+      "cost": 1.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Roman Caesar (Phase 2) v8.0",
+      "codename": "general_caesar_phase2",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "The Smash (Gargantuar)",
+      "codename": "hero_smash",
+      "cost": 15.0
+    },
+    {
+      "profile": "VNL",
+      "group": "Sportzball Zombies",
+      "name": "Roman Caesar (Phase 3) v8.0",
+      "codename": "general_caesar_phase3",
+      "cost": 9.0
+    },
+    {
+      "profile": "VNL",
+      "group": "PvZH Event",
+      "name": "Impfinity",
+      "codename": "hero_impfinity",
+      "cost": 1.0
+    }
+  ],
+  "modProfileRules": {
+    "ECL": {
+      "wave1DelaySeedbank": 18,
+      "wave1DelayConveyor": 6,
+      "wave1DelayLastStand": 1,
+      "startingSun": 50,
+      "escalationRatio": 100,
+      "defaultFlagInterval": 7,
+      "maxTier": 3
+    },
+    "VNL": {
+      "wave1DelaySeedbank": 12,
+      "wave1DelayConveyor": 5,
+      "wave1DelayLastStand": 1,
+      "startingSun": 50,
+      "escalationRatio": 100,
+      "defaultFlagInterval": 10,
+      "maxTier": 20
+    },
+    "GT": {
+      "wave1DelaySeedbank": 18,
+      "wave1DelayConveyor": 6,
+      "wave1DelayLastStand": 1,
+      "startingSun": 50,
+      "escalationRatio": 1,
+      "defaultFlagInterval": 7,
+      "maxTier": 3
+    },
+    "SHW": {
+      "wave1DelaySeedbank": 15,
+      "wave1DelayConveyor": 5,
+      "wave1DelayLastStand": 1,
+      "startingSun": 50,
+      "escalationRatio": 100,
+      "defaultFlagInterval": 8,
+      "maxTier": 1
+    },
+    "AUZ": {
+      "wave1DelaySeedbank": 16,
+      "wave1DelayConveyor": 5,
+      "wave1DelayLastStand": 1,
+      "startingSun": 50,
+      "escalationRatio": 100,
+      "defaultFlagInterval": 10,
+      "maxTier": 1
+    },
+    "FLN": {
+      "wave1DelaySeedbank": 18,
+      "wave1DelayConveyor": 6,
+      "wave1DelayLastStand": 1,
+      "startingSun": 100,
+      "escalationRatio": 100,
+      "defaultFlagInterval": 8,
+      "maxTier": 1
+    }
+  },
+  "defaultModules": {
+    "stage": "ModernStage",
+    "mowers": "ModernMowers",
+    "sunDropper": "DefaultSunDropper",
+    "loot": "DefaultLoot",
+    "intro": "StandardIntro",
+    "zombieWin": "ZombiesWin",
+    "seedBank": "DefaultSeedBank",
+    "railcartDefault": "railcart_cowboy",
+    "vaseZombie": "vase_zombie",
+    "vasePlant": "vase_plant",
+    "musicMap": {
+      "Ultimate Battle": "MiniGame_B",
+      "Demonstration Mini-Game": "MiniGame_A",
+      "MiniGame_B": "MiniGame_B",
+      "MiniGame_A": "MiniGame_A",
+      "Normal": ""
+    }
+  },
+  "gridItems": [
+    {
+      "codename": "gravestone_tutorial",
+      "label": "PvZ1 Gravestone",
+      "group": "Gravestones",
+      "order": 0
+    },
+    {
+      "codename": "gravestone_egypt",
+      "label": "Egypt Gravestone",
+      "group": "Gravestones",
+      "order": 1
+    },
+    {
+      "codename": "gravestone_dark",
+      "label": "Dark Gravestone",
+      "group": "Gravestones",
+      "order": 2
+    },
+    {
+      "codename": "sheepforce",
+      "label": "Sheep Amulet",
+      "group": "Gravestones",
+      "order": 3
+    },
+    {
+      "codename": "gravestoneSunOnDestruction",
+      "label": "Dark Gravestone (Sun)",
+      "group": "Gravestones",
+      "order": 4
+    },
+    {
+      "codename": "gravestone_pirate",
+      "label": "Pirate Gravestone",
+      "group": "Gravestones",
+      "order": 5
+    },
+    {
+      "codename": "gravestone_cowboy",
+      "label": "West Gravestone",
+      "group": "Gravestones",
+      "order": 6
+    },
+    {
+      "codename": "gravestone_future",
+      "label": "Future Gravestone",
+      "group": "Gravestones",
+      "order": 7
+    },
+    {
+      "codename": "egg",
+      "label": "Egg",
+      "group": "Gravestones",
+      "order": 8
+    },
+    {
+      "codename": "flame_spreader_trap",
+      "label": "Flame Trap Tile",
+      "group": "Trap Tiles",
+      "order": 9
+    },
+    {
+      "codename": "boulder_trap_falling_forward",
+      "label": "Boulder Trap Tile",
+      "group": "Trap Tiles",
+      "order": 10
+    },
+    {
+      "codename": "protectionrune",
+      "label": "Protection Rune",
+      "group": "Trap Tiles",
+      "order": 11
+    },
+    {
+      "codename": "shootertile",
+      "label": "Gun Tile",
+      "group": "Trap Tiles",
+      "order": 12
+    },
+    {
+      "codename": "hatstand_cone",
+      "label": "Hat Stand (Cone)",
+      "group": "Trap Tiles",
+      "order": 13
+    },
+    {
+      "codename": "hatstand_bucket",
+      "label": "Hat Stand (Bucket)",
+      "group": "Trap Tiles",
+      "order": 14
+    },
+    {
+      "codename": "zombieportal_future_basic1",
+      "label": "Future Portal: Basic1",
+      "group": "Portals",
+      "order": 15
+    },
+    {
+      "codename": "zombieportal_future_basic2",
+      "label": "Future Portal: Basic2",
+      "group": "Portals",
+      "order": 16
+    },
+    {
+      "codename": "zombieportal_future_cone1",
+      "label": "Future Portal: Cone1",
+      "group": "Portals",
+      "order": 17
+    },
+    {
+      "codename": "zombieportal_future_cone2",
+      "label": "Future Portal: Cone2",
+      "group": "Portals",
+      "order": 18
+    },
+    {
+      "codename": "zombieportal_future_bucket",
+      "label": "Future Portal: Bucket",
+      "group": "Portals",
+      "order": 19
+    },
+    {
+      "codename": "zombieportal_future_pack1",
+      "label": "Future Portal: Pack1",
+      "group": "Portals",
+      "order": 20
+    },
+    {
+      "codename": "zombieportal_future_pack2",
+      "label": "Future Portal: Pack2",
+      "group": "Portals",
+      "order": 21
+    },
+    {
+      "codename": "zombieportal_future_shield",
+      "label": "Future Portal: Shield",
+      "group": "Portals",
+      "order": 22
+    },
+    {
+      "codename": "zombieportal_future_jetpack",
+      "label": "Future Portal: Jetpack",
+      "group": "Portals",
+      "order": 23
+    },
+    {
+      "codename": "zombieportal_future_mechcone",
+      "label": "Future Portal: Mechcone",
+      "group": "Portals",
+      "order": 24
+    },
+    {
+      "codename": "zombieportal_future_mechdisco",
+      "label": "Future Portal: Mechdisco",
+      "group": "Portals",
+      "order": 25
+    },
+    {
+      "codename": "zombieportal_future_mechfootball",
+      "label": "Future Portal: Mechfootball",
+      "group": "Portals",
+      "order": 26
+    },
+    {
+      "codename": "vase",
+      "label": "Vase",
+      "group": "Other",
+      "order": 27
+    },
+    {
+      "codename": "vase_egg",
+      "label": "Eggbreaker Vase",
+      "group": "Other",
+      "order": 28
+    },
+    {
+      "codename": "vase_firework",
+      "label": "Firebreaker Vase",
+      "group": "Other",
+      "order": 29
+    },
+    {
+      "codename": "goldtile",
+      "label": "Gold Tile",
+      "group": "Other",
+      "order": 30
+    },
+    {
+      "codename": "backpack",
+      "label": "Backpack",
+      "group": "Other",
+      "order": 31
+    },
+    {
+      "codename": "tent",
+      "label": "Tent",
+      "group": "Other",
+      "order": 32
+    },
+    {
+      "codename": "zombiepotion_speed",
+      "label": "Potion (Speed)",
+      "group": "Other",
+      "order": 33
+    },
+    {
+      "codename": "zombiepotion_toughness",
+      "label": "Potion (Toughness)",
+      "group": "Other",
+      "order": 34
+    },
+    {
+      "codename": "plank",
+      "label": "Plank",
+      "group": "Other",
+      "order": 35
+    },
+    {
+      "codename": "railcart_cowboy",
+      "label": "Minecart (Cowboy)",
+      "group": "Other",
+      "order": 36
+    },
+    {
+      "codename": "railcart_tutorial",
+      "label": "Minecart (Modern)",
+      "group": "Other",
+      "order": 37
+    },
+    {
+      "codename": "railcart_egypt",
+      "label": "Minecart (Egypt)",
+      "group": "Other",
+      "order": 38
+    },
+    {
+      "codename": "railcart_pirate",
+      "label": "Minecart (Pirate)",
+      "group": "Other",
+      "order": 39
+    },
+    {
+      "codename": "railcart_future",
+      "label": "Minecart (Future)",
+      "group": "Other",
+      "order": 40
+    },
+    {
+      "codename": "holoshield",
+      "label": "Infi-nut Shield",
+      "group": "Other",
+      "order": 41
+    },
+    {
+      "codename": "protectorshield",
+      "label": "Shield Zombie Shield",
+      "group": "Other",
+      "order": 42
+    },
+    {
+      "codename": "protectorshieldsegment",
+      "label": "Shield Zombie Shield (Segment)",
+      "group": "Other",
+      "order": 43
+    },
+    {
+      "codename": "powertile_alpha",
+      "label": "Power Tile (Alpha)",
+      "group": "Other",
+      "order": 44
+    },
+    {
+      "codename": "powertile_beta",
+      "label": "Power Tile (Beta)",
+      "group": "Other",
+      "order": 45
+    },
+    {
+      "codename": "powertile_gamma",
+      "label": "Power Tile (Gamma)",
+      "group": "Other",
+      "order": 46
+    },
+    {
+      "codename": "powertile_delta",
+      "label": "Power Tile (Delta)",
+      "group": "Other",
+      "order": 47
+    },
+    {
+      "codename": "powertile_epsilon",
+      "label": "Power Tile (Epsilon)",
+      "group": "Other",
+      "order": 48
+    },
+    {
+      "codename": "planttarget_iceblock",
+      "label": "Ice Block (Plant)",
+      "group": "Other",
+      "order": 49
+    },
+    {
+      "codename": "zombietarget_iceblock",
+      "label": "Ice Block (Zombie)",
+      "group": "Other",
+      "order": 50
+    },
+    {
+      "codename": "zombietarget_birthday_present",
+      "label": "Birthday Present",
+      "group": "Other",
+      "order": 51
+    },
+    {
+      "codename": "slider_up",
+      "label": "Slider (Up)",
+      "group": "Other",
+      "order": 52
+    },
+    {
+      "codename": "slider_down",
+      "label": "Slider (Down)",
+      "group": "Other",
+      "order": 53
+    },
+    {
+      "codename": "slider_up_modern",
+      "label": "Modern Day Slider (Up)",
+      "group": "Other",
+      "order": 54
+    },
+    {
+      "codename": "slider_down_modern",
+      "label": "Modern Day Slider (Down)",
+      "group": "Other",
+      "order": 55
+    },
+    {
+      "codename": "eightiesarcadecabinet",
+      "label": "Arcade Cabinet",
+      "group": "Other",
+      "order": 56
+    },
+    {
+      "codename": "speaker",
+      "label": "Speaker",
+      "group": "Other",
+      "order": 57
+    },
+    {
+      "codename": "lilypad",
+      "label": "Lily Pad",
+      "group": "Other",
+      "order": 58
+    },
+    {
+      "codename": "surfboard",
+      "label": "Surfboard",
+      "group": "Other",
+      "order": 59
+    },
+    {
+      "codename": "planttarget_squid",
+      "label": "Octopus",
+      "group": "Other",
+      "order": 60
+    },
+    {
+      "codename": "sap",
+      "label": "Sap-fling's Sap",
+      "group": "Other",
+      "order": 61
+    },
+    {
+      "codename": "plantfoodsap",
+      "label": "Sap-fling's Sap (Plant Food)",
+      "group": "Other",
+      "order": 62
+    },
+    {
+      "codename": "crater",
+      "label": "Crater",
+      "group": "Other",
+      "order": 63
+    },
+    {
+      "codename": "crater_timed",
+      "label": "Timed Crater",
+      "group": "Other",
+      "order": 64
+    },
+    {
+      "codename": "whitecrater",
+      "label": "Invisible Crater",
+      "group": "Other",
+      "order": 65
+    },
+    {
+      "codename": "markertile",
+      "label": "Marker Tile",
+      "group": "Other",
+      "order": 66
+    },
+    {
+      "codename": "score_2x_tile",
+      "label": "Score 2x Tile",
+      "group": "Other",
+      "order": 67
+    },
+    {
+      "codename": "score_3x_tile",
+      "label": "Score 3x Tile",
+      "group": "Other",
+      "order": 68
+    },
+    {
+      "codename": "score_5x_tile",
+      "label": "Score 5x Tile",
+      "group": "Other",
+      "order": 69
+    }
+  ],
+  "gridItemGroups": [
+    "Gravestones",
+    "Trap Tiles",
+    "Portals",
+    "Other"
+  ]
+}

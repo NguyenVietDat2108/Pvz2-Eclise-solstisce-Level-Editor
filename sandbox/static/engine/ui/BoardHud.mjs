@@ -1,0 +1,2048 @@
+/* APK BoardHud, StarChallengeHud & Pause/Outcome Dialogs (engine/uiAndTransitions/BoardHud.mjs) */
+let _installBoardHud_done = false;
+export function installBoardHud() {
+  if (_installBoardHud_done) return;
+  _installBoardHud_done = true;
+
+  const {
+    HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, PVZ_TXT, clamp,
+  } = window.PvZ2ApkShared;
+
+
+  window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.BoardHud, "apk_classes/uiAndTransitions/BoardHud.js", {
+    _showBanner(msg, kind = "advice", dur = null) {
+      let useDur = typeof dur === "number" && Number.isFinite(dur) ? dur : null;
+      if (kind === "warning" || kind === "huge") {
+        if (useDur === null || useDur <= 2.8) useDur = 7.5;
+      } else if (kind === "final") {
+        if (useDur === null) useDur = 1.8;
+      } else if (useDur === null) {
+        useDur = 2.8;
+      }
+      this.bannerText = msg;
+      this.bannerKind = kind;
+      this.bannerTimer = useDur;
+      this.bannerDuration = useDur;
+    },
+
+    _getPlantFoodSlotCount() {
+      return clamp(Math.max(3, this.maxPlantFood || 3, this.plantFood || 0), 3, 5);
+    },
+
+    _getPlantFoodBankWidth() {
+      const slots = this._getPlantFoodSlotCount();
+      return slots === 3 ? 158 : slots === 4 ? 182 : 206;
+    },
+
+    _countSimultaneousPlantsForChallenge() {
+      if (!Array.isArray(this.plants) || !this.plants.length) return 0;
+      let total = 0;
+      for (let i = 0; i < this.plants.length; i++) {
+        const p = this.plants[i];
+        if (!p || p.hp <= 0) continue;
+        const fw = p.role || "";
+        const chain = Array.isArray(p.frameworkChain) ? p.frameworkChain : [];
+        if (
+          fw === "PlantGoldLeaf" ||
+          fw === "PlantPowerPlant" ||
+          chain.includes("PlantGoldLeaf") ||
+          chain.includes("PlantPowerPlant")
+        ) {
+          continue;
+        }
+        total += 1;
+        if ((fw === "PlantPeapod" || fw === "PlantPeaPod" || chain.includes("PlantPeapod") || chain.includes("PlantPeaPod")) && Number(p.heads) > 1) {
+          total += Math.max(0, Math.floor(Number(p.heads)) - 1);
+        }
+      }
+      return total;
+    },
+
+    _h1_countDefeatedForChallenge(ch) {
+      const spec = (ch && ch.defeatTargetSpec) || this._h1_extractDefeatTargetSpec(ch);
+      const ids = (spec && spec.ids) || [];
+      const defeated = this.defeatedByType || {};
+      if (!ids.length) return { count: 0, label: "", active: false };
+      let sum = 0;
+      if (spec.listType === "excludelist") {
+        const exSet = new Set(ids);
+        const keys = Object.keys(defeated);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (!exSet.has(k.toLowerCase())) sum += Number(defeated[k] || 0);
+        }
+      } else {
+        for (let i = 0; i < ids.length; i++) {
+          sum += Number(defeated[ids[i]] || 0);
+        }
+      }
+      const names = [];
+      for (let i = 0; i < ids.length; i++) {
+        const zc = this.zombieMap ? this.zombieMap.get(ids[i]) : null;
+        names.push((zc && zc.name) || ids[i]);
+      }
+      return { count: sum, label: names.join(", "), active: true };
+    },
+
+    _draw3SliceHorizontal(ctx, img, x, y, w, h, capW = 22) {
+      if (!img || img.width <= 1 || img.height <= 1) return;
+      const iw = img.width;
+      const ih = img.height;
+      if (iw < 3) {
+        ctx.drawImage(img, x, y, w, h);
+        return;
+      }
+      const sc = Math.min(capW, Math.floor(iw / 3));
+      const dc = Math.min(sc, Math.floor(w / 2));
+      ctx.drawImage(img, 0, 0, sc, ih, x, y, dc, h);
+      if (w > dc * 2) {
+        ctx.drawImage(img, sc, 0, iw - sc * 2, ih, x + dc, y, w - dc * 2, h);
+      }
+      ctx.drawImage(img, iw - sc, 0, sc, ih, x + w - dc, y, dc, h);
+    },
+
+    _draw9Slice(ctx, img, x, y, w, h, slice = 44, edgeScale = 1) {
+      if (!img || img.width <= 1 || img.height <= 1) return;
+      const iw = img.width;
+      const ih = img.height;
+      if (iw < 3 || ih < 3) {
+        ctx.drawImage(img, x, y, w, h);
+        return;
+      }
+      const s = Math.min(slice, Math.floor(iw / 3), Math.floor(ih / 3));
+      const sd = Math.max(1, Math.round(s * edgeScale));
+      const dw = Math.min(sd, Math.floor(w / 2));
+      const dh = Math.min(sd, Math.floor(h / 2));
+      const cw = Math.max(0, w - dw * 2);
+      const ch = Math.max(0, h - dh * 2);
+      ctx.drawImage(img, 0, 0, s, s, x, y, dw, dh);
+      ctx.drawImage(img, iw - s, 0, s, s, x + w - dw, y, dw, dh);
+      ctx.drawImage(img, 0, ih - s, s, s, x, y + h - dh, dw, dh);
+      ctx.drawImage(img, iw - s, ih - s, s, s, x + w - dw, y + h - dh, dw, dh);
+      if (cw > 0) {
+        ctx.drawImage(img, s, 0, iw - s * 2, s, x + dw, y, cw, dh);
+        ctx.drawImage(img, s, ih - s, iw - s * 2, s, x + dw, y + h - dh, cw, dh);
+      }
+      if (ch > 0) {
+        ctx.drawImage(img, 0, s, s, ih - s * 2, x, y + dh, dw, ch);
+        ctx.drawImage(img, iw - s, s, s, ih - s * 2, x + w - dw, y + dh, dw, ch);
+      }
+      if (cw > 0 && ch > 0) {
+        ctx.drawImage(img, s, s, iw - s * 2, ih - s * 2, x + dw, y + dh, cw, ch);
+      }
+    },
+
+    _formatChallengeTimer(sec) {
+      const s = Math.max(0, Math.ceil(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+    },
+
+    _getObjectiveItems() {
+      const ch = (this.state && this.state.challenges) || {};
+      const items = [];
+      if (ch.sunProduced > 0) {
+        const rem = Math.max(0, Math.ceil(ch.sunProduced - this.sunProducedTotal));
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_PRODUCED_ICON.png",
+          txt: `${rem} Left`,
+          ok: rem <= 0,
+          fail: false,
+        });
+      }
+      if (ch.maxSunUsed > 0) {
+        const rem = Math.max(0, Math.floor(ch.maxSunUsed - this.sunUsedTotal));
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_SPENT_ICON.png",
+          txt: `${rem} Left`,
+          ok: false,
+          fail: this.sunUsedTotal > ch.maxSunUsed,
+        });
+      }
+      if (ch.sunHoldoutSeconds > 0) {
+        const achieved = !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds;
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png",
+          txt: achieved ? "0:00" : this._formatChallengeTimer(ch.sunHoldoutSeconds - this.sunHoldoutTimer),
+          ok: achieved,
+          fail: false,
+        });
+      }
+      if (ch.maxSimultaneousPlants > 0) {
+        const activeCnt = this._countSimultaneousPlantsForChallenge();
+        const rem = Math.max(0, ch.maxSimultaneousPlants - activeCnt);
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_PLANT_COUNT_ICON.png",
+          txt: `${rem} Left`,
+          ok: false,
+          fail: activeCnt > ch.maxSimultaneousPlants,
+        });
+      }
+      if (ch.maxPlantsLost > 0) {
+        const rem = Math.max(0, ch.maxPlantsLost - this.plantsLostCount);
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_PLANT_LOST_ICON.png",
+          txt: `${rem} Left`,
+          ok: false,
+          fail: this.plantsLostCount > ch.maxPlantsLost,
+        });
+      }
+      if (ch.killCount > 0) {
+        const rem = this.killInTimeAchieved ? 0 : Math.max(0, ch.killCount - this.recentKillTimestamps.length);
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
+          txt: `${rem} Left`,
+          ok: !!this.killInTimeAchieved,
+          fail: false,
+        });
+      }
+      if (ch.levelTimer > 0) {
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png",
+          txt: this._formatChallengeTimer(ch.levelTimer - this.time),
+          ok: false,
+          fail: this.time > ch.levelTimer,
+        });
+      }
+      if (ch.targetScore > 0) {
+        const rem = Math.max(0, ch.targetScore - this.scoreTotal);
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png",
+          txt: `${rem.toLocaleString("en-US")} Left`,
+          ok: rem <= 0,
+          fail: false,
+        });
+      }
+      if (ch.zombieConditionsCount > 0) {
+        const rem = Math.max(0, ch.zombieConditionsCount - this.zombieConditionsApplied);
+        items.push({
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_APPLY_CONDITION_ICON.png",
+          txt: `${rem} Left`,
+          ok: rem <= 0,
+          fail: false,
+        });
+      }
+      if (ch.defeatZombieCount > 0) {
+        const defInfo = this._h1_countDefeatedForChallenge(ch);
+        if (defInfo.active) {
+          const rem = Math.max(0, ch.defeatZombieCount - defInfo.count);
+          items.push({
+            iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
+            txt: `${rem} Left`,
+            ok: rem <= 0,
+            fail: false,
+          });
+        }
+      }
+      if (ch.destroyGridType && ch.destroyGridCount > 0) {
+        const gLow = String(ch.destroyGridType).toLowerCase();
+        const destroyed = (this.destroyedGridByType && this.destroyedGridByType[gLow]) || 0;
+        const rem = Math.max(0, ch.destroyGridCount - destroyed);
+        const gCat = this.gridMap ? this.gridMap.get(gLow) : null;
+        const useGridIcon = Boolean(gCat && gCat.isGravestone && gCat.popAnim && !ch.destroyGridDesc);
+        items.push({
+          iconUrl: useGridIcon
+            ? `/api/asset/grid/${encodeURIComponent(gCat.id)}.png`
+            : "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png",
+          txt: `${rem} Left`,
+          ok: rem <= 0,
+          fail: false,
+        });
+      }
+      return items;
+    },
+
+    _hasMoldColonies(lawn) {
+      if (!lawn) return false;
+      if (lawn.hasMoldChallenge) return true;
+      if (Array.isArray(lawn.mold) && lawn.mold.some((row) => Array.isArray(row) && row.some((v) => Number(v) > 0))) {
+        return true;
+      }
+      return Array.isArray(lawn.molds) && lawn.molds.length > 0;
+    },
+
+    _hasSpecialLevelObjectives() {
+      const ch = (this.state && this.state.challenges) || {};
+      const lawn = (this.state && this.state.lawn) || {};
+      if (ch.beatDescription) return true;
+      const hasProt = (ch.protectPlantCount || 0) > 0 ||
+        (Array.isArray(ch.protectPlants) && ch.protectPlants.length > 0) ||
+        (lawn.plants || []).some((p) => p.endangered);
+      if (hasProt) return true;
+      if (this._hasMoldColonies(lawn)) return true;
+      if (
+        ch.zombieDistance > 0 ||
+        ch.saveMowersChallenge ||
+        ch.saveMowers ||
+        ch.noPlantfood ||
+        ch.sunBombChallenge ||
+        ch.sunBombs ||
+        ch.lastStand
+      ) {
+        return true;
+      }
+      return false;
+    },
+
+    _getObjectiveCardEntries() {
+      const ch = (this.state && this.state.challenges) || {};
+      const lawn = (this.state && this.state.lawn) || {};
+      const entries = [];
+      if (ch.beatDescription) {
+        const descLines = String(ch.beatDescription).split("\n").map((s) => s.trim()).filter(Boolean);
+        descLines.forEach((ln, idx) => entries.push({ text: ln, bullet: idx === 0, done: false, fail: false }));
+      }
+      const hasEndangered = (ch.protectPlantCount || 0) > 0 ||
+        (Array.isArray(ch.protectPlants) && ch.protectPlants.length > 0) ||
+        (lawn.plants || []).some((p) => p.endangered);
+      if (hasEndangered) {
+        entries.push({ text: "Protect the endangered plants!", bullet: true, done: false, fail: false });
+      }
+      if (this._hasMoldColonies(lawn)) {
+        entries.push({ text: "Don't plant on Dave's mold colonies", bullet: true, done: false, fail: false });
+      }
+      if (ch.zombieDistance > 0) {
+        entries.push({ text: "Never let the zombies trample the flowers", bullet: true, done: false, fail: false });
+      }
+      if (ch.saveMowersChallenge || ch.saveMowers) {
+        entries.push({ text: "Don't lose any lawn mowers", bullet: true, done: false, fail: false });
+      }
+      if (ch.noPlantfood) {
+        entries.push({ text: "Don't use any Plant Food", bullet: true, done: false, fail: false });
+      }
+      if (ch.sunProduced > 0) {
+        entries.push({
+          text: `Produce at least ${ch.sunProduced} sun`,
+          bullet: true,
+          done: this.sunProducedTotal >= ch.sunProduced,
+          fail: false,
+        });
+      }
+      if (ch.maxSunUsed > 0) {
+        entries.push({
+          text: `Spend no more than ${ch.maxSunUsed} sun`,
+          bullet: true,
+          done: false,
+          fail: this.sunUsedTotal > ch.maxSunUsed,
+        });
+      }
+      if (ch.sunHoldoutSeconds > 0) {
+        const achieved = !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds;
+        entries.push({
+          text: `Don't spend sun for ${ch.sunHoldoutSeconds} seconds`,
+          bullet: true,
+          done: achieved,
+          fail: false,
+        });
+      }
+      if (ch.maxSimultaneousPlants > 0) {
+        entries.push({
+          text: `Never have more than ${ch.maxSimultaneousPlants} plants`,
+          bullet: true,
+          done: false,
+          fail: this._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants,
+        });
+      }
+      if (ch.maxPlantsLost > 0) {
+        entries.push({
+          text: `Lose no more than ${ch.maxPlantsLost} plants`,
+          bullet: true,
+          done: false,
+          fail: this.plantsLostCount > ch.maxPlantsLost,
+        });
+      }
+      if (ch.killCount > 0) {
+        entries.push({
+          text: `Defeat ${ch.killCount} zombies in ${ch.killTime || 10} seconds`,
+          bullet: true,
+          done: !!this.killInTimeAchieved,
+          fail: false,
+        });
+      }
+      if (ch.levelTimer > 0) {
+        entries.push({
+          text: `Complete the level within ${this._formatChallengeTimer(ch.levelTimer)}`,
+          bullet: true,
+          done: false,
+          fail: this.time > ch.levelTimer,
+        });
+      }
+      if (ch.targetScore > 0) {
+        entries.push({
+          text: `Score at least ${ch.targetScore.toLocaleString("en-US")} points`,
+          bullet: true,
+          done: this.scoreTotal >= ch.targetScore,
+          fail: false,
+        });
+      }
+      if (ch.zombieConditionsCount > 0) {
+        entries.push({
+          text: `Affect ${ch.zombieConditionsCount} zombies with ${ch.zombieCondition || "status effects"}`,
+          bullet: true,
+          done: this.zombieConditionsApplied >= ch.zombieConditionsCount,
+          fail: false,
+        });
+      }
+      if (ch.defeatZombieCount > 0) {
+        const defInfo = this._h1_countDefeatedForChallenge(ch);
+        if (defInfo.active) {
+          entries.push({
+            text: ch.defeatZombieDesc || `Defeat ${ch.defeatZombieCount} ${defInfo.label}`,
+            bullet: true,
+            done: defInfo.count >= ch.defeatZombieCount,
+            fail: false,
+          });
+        }
+      }
+      if (ch.destroyGridType && ch.destroyGridCount > 0) {
+        const gLow = String(ch.destroyGridType).toLowerCase();
+        const got = (this.destroyedGridByType && this.destroyedGridByType[gLow]) || 0;
+        entries.push({
+          text: ch.destroyGridDesc || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}`,
+          bullet: true,
+          done: got >= ch.destroyGridCount,
+          fail: false,
+        });
+      }
+      if (ch.sunBombChallenge || ch.sunBombs) {
+        entries.push({
+          text: "Don't trigger purple Sun Bombs before they turn golden",
+          bullet: true,
+          done: false,
+          fail: false,
+        });
+      }
+      if (!entries.length) {
+        entries.push({ text: "Survive and protect your lawn!", bullet: true, done: false, fail: false });
+      }
+      return entries;
+    },
+
+    _wrapObjectiveEntries(ctx, entries, maxTextW, maxRows = 6) {
+      const wrapped = [];
+      for (const ent of entries) {
+        const words = String(ent.text || "").split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let line = "";
+        let firstLine = true;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(test).width > maxTextW && line) {
+            wrapped.push({
+              text: line,
+              bullet: firstLine ? !!ent.bullet : false,
+              done: !!ent.done,
+              fail: !!ent.fail,
+            });
+            if (wrapped.length >= maxRows) return wrapped;
+            firstLine = false;
+            line = words[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line && wrapped.length < maxRows) {
+          wrapped.push({
+            text: line,
+            bullet: firstLine ? !!ent.bullet : false,
+            done: !!ent.done,
+            fail: !!ent.fail,
+          });
+        }
+        if (wrapped.length >= maxRows) break;
+      }
+      return wrapped;
+    },
+
+    _drawPvz2ObjectiveCard(ctx, x, y, w, entries) {
+      ctx.font = "30px 'PvZCafeteria', sans-serif";
+      const rows = this._wrapObjectiveEntries(ctx, entries, Math.max(180, w - 92), 6);
+      const h = Math.max(82, 28 + rows.length * 32);
+      const blankCard = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_BLANK_CARD.png");
+
+      if (blankCard) {
+        this._draw9Slice(ctx, blankCard, x, y, w, h, 16);
+      } else {
+        ctx.fillStyle = "#ede5c4";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#5c4b22";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, w, h);
+      }
+
+      const navFill = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_NAVDOT_FILL.png");
+      const navRing = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_NAVDOT.png");
+      const okCheck = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUCCESS.png");
+      const failIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_FAILED.png");
+      ctx.font = "30px 'PvZCafeteria', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      rows.forEach((ent, idx) => {
+        const ly = y + 36 + idx * 32;
+        if (ent.bullet) {
+          if (navFill) ctx.drawImage(navFill, x + 26, ly - 21, 25, 25);
+          if (navRing) ctx.drawImage(navRing, x + 26, ly - 21, 25, 25);
+          if (ent.fail && failIcon) ctx.drawImage(failIcon, x + 25, ly - 22, 27, 27);
+          else if (ent.done && okCheck) ctx.drawImage(okCheck, x + 25, ly - 22, 27, 27);
+        }
+        ctx.fillStyle = ent.fail ? "#991b1b" : "#463d14";
+        ctx.fillText(ent.text, x + 62, ly);
+      });
+      return h;
+    },
+
+    _draw3SliceVertical(ctx, img, x, y, w, h, capH = 18) {
+      if (!img || img.width <= 1 || img.height <= 1) return;
+      const iw = img.width;
+      const ih = img.height;
+      if (ih < 3) {
+        ctx.drawImage(img, x, y, w, h);
+        return;
+      }
+      const sc = Math.min(capH, Math.floor(ih / 3));
+      const dc = Math.min(sc, Math.floor(h / 2));
+      ctx.drawImage(img, 0, 0, iw, sc, x, y, w, dc);
+      if (h > dc * 2) {
+        ctx.drawImage(img, 0, sc, iw, ih - sc * 2, x, y + dc, w, h - dc * 2);
+      }
+      ctx.drawImage(img, 0, ih - sc, iw, sc, x, y + h - dc, w, dc);
+    },
+
+    _renderLevelSummaryIntro(ctx, W, H, elapsed, totalDur, isWinResult = false) {
+      const entries = this._getObjectiveCardEntries();
+      if (!entries.length) return;
+
+      if (!isWinResult && this.objectivesDismissed) {
+        const a = elapsed < 0.80 ? 0.50 : clamp(1 - (elapsed - 0.80) / 0.60, 0, 1) * 0.50;
+        if (a > 0.005) {
+          ctx.save();
+          ctx.fillStyle = `rgba(0, 0, 0, ${a.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+        return;
+      }
+
+      ctx.save();
+      ctx.fillStyle = isWinResult ? "#000000" : "rgba(0, 0, 0, 0.50)";
+      ctx.fillRect(0, 0, W, H);
+
+      const ox = 320, oy = 209, ow = 726, oh = 413;
+      ctx.fillStyle = "#2f3038";
+      ctx.beginPath();
+      ctx.roundRect(ox, oy, ow, oh, 30);
+      ctx.fill();
+      ctx.strokeStyle = "#949aa8";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      const cx = 361, cy = 254, cw = 644, ch = 297;
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 6;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#ece4c4";
+      ctx.beginPath();
+      ctx.roundRect(cx, cy, cw, ch, 12);
+      ctx.fill();
+      ctx.restore();
+
+      const hdrGrad = ctx.createLinearGradient(0, cy, 0, cy + 77);
+      hdrGrad.addColorStop(0, "#f7e27a");
+      hdrGrad.addColorStop(1, "#d4a72a");
+      ctx.fillStyle = hdrGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx, cy, cw, 77, [12, 12, 0, 0]);
+      ctx.fill();
+      ctx.strokeStyle = "#a37b16";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 77);
+      ctx.lineTo(cx + cw, cy + 77);
+      ctx.stroke();
+
+      ctx.font = "51px 'PvZCafeteria', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#3b2c06";
+      ctx.lineWidth = 6;
+      ctx.strokeText("Level Objectives", W * 0.5, cy + 39);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("Level Objectives", W * 0.5, cy + 39);
+
+      const bulletEntries = entries.filter((e) => e.bullet);
+      const useList = bulletEntries.length ? bulletEntries : entries;
+      ctx.font = "36px 'PvZCafeteria', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const rows = this._wrapObjectiveEntries(ctx, useList, cw - 110, 4);
+      const stepY = rows.length >= 4 ? 42 : 47;
+      const bodyTop = cy + 77;
+      const bodyH = ch - 77;
+      const blockH = Math.max(stepY, (rows.length - 1) * stepY);
+      const firstY = Math.round(bodyTop + (bodyH - blockH) * 0.5);
+      const okImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUCCESS.png");
+
+      rows.forEach((ent, idx) => {
+        const ly = firstY + idx * stepY;
+        if (ent.bullet) {
+          if (isWinResult) {
+            if (okImg) {
+              ctx.drawImage(okImg, 389, ly - 16, 30, 30);
+            } else {
+              ctx.fillStyle = "#22c55e";
+              ctx.beginPath();
+              ctx.arc(403, ly, 14, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            const rg = ctx.createRadialGradient(400, ly - 3, 2, 403, ly, 14);
+            rg.addColorStop(0, "#ffffff");
+            rg.addColorStop(1, "#d8e6ef");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(403, ly, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#6c727d";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        }
+        const preViolated = isWinResult && this.challengeViolatedPreStart && Boolean(this.flowerTrampled);
+        ctx.fillStyle = preViolated || ent.fail ? "#ff0000" : "#4a4512";
+        ctx.fillText(ent.text, 437, ly);
+      });
+
+      ctx.textBaseline = "alphabetic";
+      if (isWinResult) {
+        const questsUpUrl = "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_QUESTS_NORMAL.png";
+        const questsDownUrl = "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_QUESTS_SELECTED.png";
+        if (this._getImg(questsUpUrl)) {
+          this._drawIconButton(ctx, OBJ_WIN_LOG_RECT, questsUpUrl, questsDownUrl, Boolean(this.winTravelLogOpen));
+        } else {
+          const logIcon = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_STAR_ICON.png");
+          this._drawPvz2Button(ctx, OBJ_WIN_LOG_RECT, "slate", "", logIcon);
+        }
+        this._drawPvz2Button(ctx, OBJ_WIN_CONT_RECT, "green", "CONTINUE");
+        if (this.winTravelLogOpen) {
+          this._renderWinTravelLogModal(ctx, W, H, entries);
+        }
+      } else {
+        this._drawPvz2Button(ctx, OBJ_CONT_RECT, "green", "CONTINUE");
+      }
+      ctx.restore();
+    },
+
+    _renderWinTravelLogModal(ctx, W, H, entries) {
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 10, 16, 0.82)";
+      ctx.fillRect(0, 0, W, H);
+
+      const px = 216, py = 74, pw = 934, ph = 640;
+      const dlgTex = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png");
+      const dlgBorder = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGBORDER.png");
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px + 12, py + 12, pw - 24, ph - 24, 24);
+      ctx.clip();
+      ctx.fillStyle = "#2b2e3a";
+      ctx.fillRect(px + 10, py + 10, pw - 20, ph - 20);
+      if (dlgTex) ctx.drawImage(dlgTex, px + 10, py + 10, pw - 20, ph - 20);
+      ctx.restore();
+      if (dlgBorder) this._draw9Slice(ctx, dlgBorder, px, py, pw, ph, 44);
+
+      const curTab = this.travelLogTab || "main";
+      const tabs = [
+        { key: "penny", label: "Penny", rect: { x: 320, y: 16, w: 196, h: 50 } },
+        { key: "main", label: "Main", rect: { x: 528, y: 16, w: 196, h: 50 } },
+        { key: "challenge", label: "Challenge", rect: { x: 736, y: 16, w: 196, h: 50 } },
+      ];
+      for (let ti = 0; ti < tabs.length; ti++) {
+        const tb = tabs[ti];
+        this._drawPvz2Button(ctx, tb.rect, curTab === tb.key ? "blue" : "slate", tb.label, null, { fontPx: 28 });
+      }
+
+      const closeRect = { x: 1054, y: 10, w: 61, h: 61 };
+      const closeUrl = "/api/asset/ui/IMAGE_UI_QUESTS_CLOSE_BTN.png";
+      if (this._getImg(closeUrl)) {
+        this._drawIconButton(ctx, closeRect, closeUrl, null, false);
+      } else {
+        this._drawPvz2Button(ctx, closeRect, "slate", "X", null, { fontPx: 30 });
+      }
+
+      this._drawPvzText(ctx, "TRAVEL LOG", W * 0.5, py + 62, "46px 'PvZCafeteria', sans-serif", PVZ_TXT.title);
+      const list = Array.isArray(entries) && entries.length ? entries : this._getObjectiveCardEntries();
+      this._drawPvz2ObjectiveCard(ctx, px + 54, py + 96, pw - 108, list.map((e) => ({ ...e, done: true, fail: false })));
+      ctx.restore();
+    },
+
+    _renderLoseZenGardenOverlay(ctx, W, H) {
+      ctx.save();
+      ctx.fillStyle = "rgba(12, 24, 18, 0.94)";
+      ctx.fillRect(0, 0, W, H);
+
+      const px = 228, py = 96, pw = 910, ph = 590;
+      const dlgTex = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png");
+      const dlgBorder = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGBORDER.png");
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px + 12, py + 12, pw - 24, ph - 24, 24);
+      ctx.clip();
+      ctx.fillStyle = "#223828";
+      ctx.fillRect(px + 10, py + 10, pw - 20, ph - 20);
+      if (dlgTex) ctx.drawImage(dlgTex, px + 10, py + 10, pw - 20, ph - 20);
+      ctx.restore();
+      if (dlgBorder) this._draw9Slice(ctx, dlgBorder, px, py, pw, ph, 44);
+
+      const sproutImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SPROUT_ICON_NOPLUS.png");
+      if (sproutImg && sproutImg.width > 1) ctx.drawImage(sproutImg, Math.round(W * 0.5 - 67.5), py + 122, 135, 69);
+      this._drawPvzText(ctx, "ZEN GARDEN", W * 0.5, py + 72, "50px 'PvZCafeteria', sans-serif", PVZ_TXT.title);
+      this._drawPvzText(ctx, "Boosted plants in Chooser start with Plant Food!", W * 0.5, py + 260, "34px 'PvZCafeteria', sans-serif", PVZ_TXT.level);
+
+      const backRect = { x: 18, y: 14, w: 156, h: 56 };
+      this._drawPvz2Button(ctx, backRect, "green", "BACK", null, { fontPx: 30 });
+      ctx.restore();
+    },
+
+    _renderPvz2Hud(ctx) {
+      const isSetup = this.mode === "setup";
+      const isIntro = !isSetup && this.battlePhase === "intro_pan";
+      const isChooser = !isSetup && this.battlePhase === "chooser";
+      const isChooserOutro = !isSetup && this.battlePhase === "chooser_outro";
+      const isPreBattle = !isSetup && this.battlePhase !== "playing" && this.battlePhase !== "last_stand_setup";
+      const bg3 = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_BACKGROUND_3SLICE.png");
+
+      const sbProg = isSetup ? 1 : clamp(this.seedBankSlide ?? 1, 0, 1);
+      const sbEase = 1 - Math.pow(1 - sbProg, 3);
+      const sbOffX = isSetup ? -Math.round(this.cameraX || 0) : Math.round(-(1 - sbEase) * 154);
+
+      const hudProg = isSetup ? 1 : clamp(this.hudSlide ?? 1, 0, 1);
+      const hudEase = 1 - Math.pow(1 - hudProg, 3);
+      const topOffY = Math.round(-(1 - hudEase) * 92);
+      const botOffY = Math.round((1 - hudEase) * 108);
+
+      const chBarProg = isChooser
+        ? clamp(this.seedBankSlide ?? 1, 0, 1)
+        : isChooserOutro
+          ? clamp(this.chooserSlide ?? 0, 0, 1)
+          : 0;
+      const chBarEase = 1 - Math.pow(1 - chBarProg, 3);
+      const chTopOffY = Math.round(-(1 - chBarEase) * 86);
+
+      // A. Top-Left: UIZenGarden + UIAlmanac in Chooser OR UISunBank in Battle
+      if (isChooser || (isChooserOutro && chBarProg > 0.01)) {
+        ctx.save();
+        ctx.translate(0, chTopOffY);
+        this._drawIconButton(
+          ctx,
+          HUD_ZG_RECT,
+          "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_ZG_NORMAL.png",
+          "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_ZG_SELECTED.png",
+          Boolean(this.chooserZenGardenOpen)
+        );
+        this._drawIconButton(
+          ctx,
+          HUD_ALMANAC_RECT,
+          "/api/asset/ui/IMAGE_UI_HUD_ALMANACBUTTON_BUTTONS_HUD_ALMANAC_NORMAL.png",
+          "/api/asset/ui/IMAGE_UI_HUD_ALMANACBUTTON_BUTTONS_HUD_ALMANAC_SELECTED.png",
+          Boolean(this.chooserAlmanacOpen)
+        );
+        ctx.restore();
+      }
+      if (!isChooser && hudProg > 0.01 && this.seedMode !== "conveyor") {
+        ctx.save();
+        ctx.translate(0, topOffY);
+        const sunIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SUN.png");
+        this._draw3SliceHorizontal(ctx, bg3, 45, 11, 120, 42, 20);
+        if (sunIcon && sunIcon.width > 1) {
+          ctx.drawImage(sunIcon, 13, -1, 70, 71);
+        }
+        const isInfSun = Boolean(this.infSun && !isSetup);
+        const sunStr = isInfSun ? "∞" : String(Math.round(this._sunDisp ?? this.sun));
+        if (isInfSun) {
+          this._drawPvzText(ctx, sunStr, 116, 44, "38px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+        } else {
+          ctx.font = "33px 'PvZCafeteria', sans-serif";
+          const sunW = ctx.measureText(sunStr).width;
+          const sunPx = sunW > 70 ? 33 * 70 / sunW : 33;
+          this._drawPvzText(
+            ctx,
+            sunStr,
+            116,
+            31.5 + sunPx * 0.35,
+            `${sunPx.toFixed(1)}px 'PvZCafeteria', sans-serif`,
+            PVZ_TXT.counter
+          );
+        }
+        ctx.restore();
+      }
+
+      // B. In-Game Objective Pills
+      if (!isChooser && hudProg > 0.01) {
+        ctx.save();
+        ctx.translate(0, topOffY);
+        const objItems = this._getObjectiveItems();
+        this._renderObjectiveHud(ctx, objItems);
+        ctx.restore();
+      } else {
+        this._objHudHitRect = null;
+        this._lastObjHudEndX = 0;
+      }
+
+      // C. UISeedBank / UIConveyorSeedBank
+      if (sbProg > 0.01) {
+        ctx.save();
+        ctx.translate(sbOffX, 0);
+        if (this.seedMode === "conveyor") {
+          const cBelt = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_BELT.png");
+          const cTop = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_TOP.png");
+          const cSide = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_SIDE.png");
+          ctx.fillStyle = "rgba(14, 16, 20, 0.90)";
+          ctx.fillRect(CONV_RECT.x, CONV_RECT.y, CONV_RECT.w, CONV_RECT.h);
+          if (cBelt && cBelt.width > 1) {
+            const tileH = Math.max(18, cBelt.height || 18);
+            let convSpdScale = 1.0;
+            if (Array.isArray(this.conveyorSpeedConditions) && this.conveyorSpeedConditions.length) {
+              let bestMax = -1;
+              let bestSpd = 100;
+              const curCnt = (this.seedPackets && this.seedPackets.length) || 0;
+              for (let si = 0; si < this.conveyorSpeedConditions.length; si++) {
+                const sc = this.conveyorSpeedConditions[si];
+                const mp = Number(sc && sc.MaxPackets);
+                if (Number.isFinite(mp) && mp > bestMax && mp <= curCnt && typeof sc.Speed === "number") {
+                  bestMax = mp;
+                  bestSpd = sc.Speed;
+                }
+              }
+              convSpdScale = clamp(bestSpd / 100, 0.25, 2.5);
+            }
+            const scrollOff = isSetup || isPreBattle ? 0 : ((this.time * 44 * convSpdScale) % tileH);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(CONV_RECT.x + 3, 0, CONV_RECT.w - 6, CONV_RECT.h);
+            ctx.clip();
+            for (let by = -tileH; by < CONV_RECT.h + tileH; by += tileH) {
+              ctx.drawImage(cBelt, CONV_RECT.x + 3, by - scrollOff, 127, tileH);
+            }
+            ctx.restore();
+          }
+          if (cTop && cTop.width > 1) {
+            ctx.drawImage(cTop, CONV_RECT.x + 3, CONV_RECT.y, 127, 10);
+          }
+          if (cSide && cSide.width > 1) {
+            const sw = Math.max(8, Math.min(13, cSide.width));
+            const sh = Math.max(64, cSide.height);
+            for (let sy = 0; sy < CONV_RECT.h; sy += sh) {
+              ctx.drawImage(cSide, CONV_RECT.x - 3, sy, sw, sh);
+              ctx.save();
+              ctx.translate(CONV_RECT.x + CONV_RECT.w + 3, sy);
+              ctx.scale(-1, 1);
+              ctx.drawImage(cSide, 0, 0, sw, sh);
+              ctx.restore();
+            }
+          }
+          for (let i = 0; i < this.seedPackets.length; i++) {
+            this._drawSingleSeedPacket(ctx, i, this.seedPackets[i], isSetup || isPreBattle);
+          }
+        } else {
+          const lay = this._getSeedSlotLayout();
+          const inChooserView = isChooser || isChooserOutro;
+          const emptyImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_EMPTY_PACKET.png");
+          const maxDraw = Math.min(lay.count, this.seedPackets.length);
+          const isSlotCardInFlight = (slotIdx, pkt) => Boolean(
+            pkt &&
+            this.flyingChooserCards &&
+            this.flyingChooserCards.some(
+              (fc) =>
+                fc.dir === "to_bank" &&
+                (fc.pktRef === pkt || (!fc.pktRef && fc.targetSlotIdx === slotIdx)) &&
+                (fc.delay > 0 || fc.elapsed < fc.dur)
+            )
+          );
+          // Match original PvZ2 / ECLISE Solstice HUD: ZERO gray backing rectangle behind the SeedBank column,
+          // and Design mode (isSetup) renders compact real seed packets identically to In-Game Battle (no empty green placeholder column).
+          // Empty slot outlines appear ONLY in Seed Chooser on slots that are currently unfilled or whose card is in flight/sliding.
+          if (inChooserView && emptyImg && emptyImg.width > 1) {
+            ctx.save();
+            ctx.globalAlpha = 0.42;
+            for (let slotIdx = 0; slotIdx < lay.count; slotIdx++) {
+              const targetY = this._getSeedPacketTargetY(slotIdx);
+              const pkt = slotIdx < maxDraw ? this.seedPackets[slotIdx] : null;
+              const inFlight = isSlotCardInFlight(slotIdx, pkt);
+              const pktRect = (!inFlight && pkt) ? this._getSeedPacketRect(slotIdx, pkt) : null;
+              const seatedFlush = Boolean(pktRect && Math.abs(pktRect.y - targetY) <= 0.5);
+              if (!seatedFlush) {
+                ctx.drawImage(emptyImg, SEED_COL_X, targetY, lay.w, lay.h);
+              }
+            }
+            ctx.restore();
+          }
+          for (let slotIdx = 0; slotIdx < maxDraw; slotIdx++) {
+            const pkt = this.seedPackets[slotIdx];
+            if (!pkt) continue;
+            if (!isSlotCardInFlight(slotIdx, pkt)) {
+              this._drawSingleSeedPacket(ctx, slotIdx, pkt, isSetup || isPreBattle);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      if (!isChooser && hudProg > 0.01) {
+        // D. UIPlantfood (hidden during Last Stand setup per 0x968d60, and until the 10-10 cup unlocks Plant Food)
+        // & E. UIShovel (hidden in WhackAZombie per 0x11f252c)
+        ctx.save();
+        ctx.translate(0, botOffY);
+        const isLastStandSetup = !isSetup && this.battlePhase === "last_stand_setup";
+        if (!isLastStandSetup && !this.isBeghouled && this._plantFoodUnlocked()) {
+          const pfSlots = this._getPlantFoodSlotCount();
+          const pfW = this._getPlantFoodBankWidth();
+          const pfBankImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BANK.png");
+          if (pfBankImg && pfBankImg.width > 14) {
+            const iw = pfBankImg.width;
+            const ih = pfBankImg.height;
+            const rightCap = 14;
+            const leftW = clamp(pfW - rightCap, 1, iw - rightCap);
+            ctx.drawImage(pfBankImg, 0, 0, leftW, ih, HUD_PF_RECT.x, HUD_PF_RECT.y, leftW, HUD_PF_RECT.h);
+            ctx.drawImage(pfBankImg, iw - rightCap, 0, rightCap, ih, HUD_PF_RECT.x + leftW, HUD_PF_RECT.y, rightCap, HUD_PF_RECT.h);
+          }
+          const pfBtnHit = { x: HUD_PF_RECT.x, y: HUD_PF_RECT.y, w: pfW, h: HUD_PF_RECT.h };
+          this._registerUiButton(pfBtnHit);
+          const hasAnyPf = this.plantFood > 0 || (this.infSun && !isSetup);
+          const pfPressed = !isSetup && (this.toolMode === "pf" || (hasAnyPf && this._isUiBtnHeld(pfBtnHit)));
+          if (pfPressed) {
+            const btnDown = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON_DOWN.png");
+            if (btnDown && btnDown.width > 1) {
+              ctx.drawImage(btnDown, HUD_PF_RECT.x + 14, HUD_PF_RECT.y + 12, 61, 64);
+            }
+          } else {
+            const btnUp = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON.png");
+            if (btnUp && btnUp.width > 1) {
+              ctx.save();
+              if (!hasAnyPf) ctx.globalAlpha = 0.88;
+              ctx.drawImage(btnUp, HUD_PF_RECT.x + 18, HUD_PF_RECT.y + 16, 53, 56);
+              ctx.restore();
+            }
+          }
+          const slotFilledImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BANK_FILLED_SLOT.png");
+          if (slotFilledImg && slotFilledImg.width > 1) {
+            const lit = clamp(this.plantFood, 0, pfSlots);
+            for (let s = 0; s < lit; s++) {
+              const cx = HUD_PF_RECT.x + 86.5 + s * 24;
+              const cy = HUD_PF_RECT.y + 44;
+              ctx.drawImage(slotFilledImg, cx - 12.5, cy - 12.5, 25, 25);
+            }
+          }
+        }
+
+        if (!this.isWhackAZombie && !this.isBeghouled) {
+          const shovelRefundRatio = Number(
+            (this.state && this.state.challenges && this.state.challenges.sunRefundRatio) ??
+            (this.state && this.state.meta && this.state.meta.fields && this.state.meta.fields.SunRefundRatio) ??
+            0
+          );
+          const useRecycleShovel = shovelRefundRatio >= 1.0 || isLastStandSetup;
+          this._drawIconButton(
+            ctx,
+            HUD_SHOVEL_RECT,
+            useRecycleShovel
+              ? "/api/asset/ui/IMAGE_UI_HUD_INGAME_RECYCLE_SHOVEL_BUTTON.png"
+              : "/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_BUTTON.png",
+            useRecycleShovel
+              ? "/api/asset/ui/IMAGE_UI_HUD_INGAME_RECYCLE_SHOVEL_BUTTON_DOWN.png"
+              : "/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_BUTTON_DOWN.png",
+            this.toolMode === "shovel" && !isSetup
+          );
+        }
+        if (!isSetup && this.zombies && this.zombies.length) {
+          const timedBoss = this.zombies.find((zb) => zb.hp > 0 && zb.isBoss && zb.killTimerRem && zb.killTimerRem > 0);
+          if (timedBoss) {
+            const tx = 616;
+            const ty = 708;
+            this._draw3SliceHorizontal(ctx, bg3, tx, ty, 134, 42, 20);
+            const tIc = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png");
+            if (tIc) ctx.drawImage(tIc, tx - 8, ty + 2, 36, 38);
+            const tStr = this._formatChallengeTimer(timedBoss.killTimerRem);
+            ctx.font = "27px 'PvZCafeteria', sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 4;
+            ctx.strokeText(tStr, tx + 78, ty + 29);
+            ctx.fillStyle = timedBoss.killTimerRem <= 15 ? "#f87171" : "#ffffff";
+            ctx.fillText(tStr, tx + 78, ty + 29);
+            ctx.lineWidth = 1;
+          }
+        }
+        ctx.restore();
+
+        // F. Top-Center UIProgressBar + Level Subtitle
+        ctx.save();
+        ctx.translate(0, topOffY);
+        const wcHud = (this.state && this.state.waveConfig) || {};
+        const wcHudFields = wcHud.fields || {};
+        const cfgWaveCnt = Number(wcHud.waveCount ?? wcHudFields.WaveCount ?? 0);
+        const totWaves = isSetup
+          ? Math.max(1, (this.state && this.state.waves && this.state.waves.length) || (cfgWaveCnt > 0 ? cfgWaveCnt : 1))
+          : Math.max(1, (this.runtimeWaves && this.runtimeWaves.length) || (cfgWaveCnt > 0 ? cfgWaveCnt : 1));
+        const curWaveNum = isSetup
+          ? (this.hooks.getSelectedWaveIndex ? this.hooks.getSelectedWaveIndex() : 0)
+          : clamp(this.currentWaveIdx + 1, 0, totWaves);
+        const showMeter = !this.isBeghouled && !this.isVaseBreaker && !this.isZombossBattle && (isSetup || (!isPreBattle && curWaveNum >= 1));
+
+        if (this.isBeghouled) {
+          const mx = 440;
+          const my = 12;
+          const mw = 280;
+          const mh = 32;
+          const curM = Math.max(0, Number(this.beghouledMatches || 0));
+          const tgtM = Math.max(1, Number(this.beghouledTargetMatches || 100));
+          const ratio = clamp(curM / tgtM, 0, 1);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+          ctx.fillRect(mx, my, mw, mh);
+          ctx.fillStyle = "#a855f7";
+          ctx.fillRect(mx + 3, my + 3, Math.round((mw - 6) * ratio), mh - 6);
+          ctx.strokeStyle = "#e9d5ff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(mx, my, mw, mh);
+          ctx.lineWidth = 1;
+          this._drawPvzText(
+            ctx,
+            `MATCHES: ${curM} / ${tgtM}`,
+            mx + mw * 0.5,
+            my + 22,
+            "21px 'PvZCafeteria', sans-serif",
+            PVZ_TXT.counter
+          );
+          if (!isSetup) {
+            const shRect = { x: 736, y: 10, w: 122, h: 36 };
+            this._beghouledShuffleRect = shRect;
+            this._registerUiButton(shRect);
+            ctx.fillStyle = (this.infSun || this.sun >= (this.beghouledShuffleCost || 200)) ? "rgba(30, 64, 175, 0.90)" : "rgba(51, 65, 85, 0.72)";
+            ctx.fillRect(shRect.x, shRect.y, shRect.w, shRect.h);
+            ctx.strokeStyle = "#93c5fd";
+            ctx.strokeRect(shRect.x, shRect.y, shRect.w, shRect.h);
+            this._drawPvzText(ctx, `SHUFFLE (${this.beghouledShuffleCost || 200})`, shRect.x + shRect.w * 0.5, shRect.y + 24, "17px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+
+            const hasCrater = Array.isArray(this.gridItems) && this.gridItems.some((g) => g && g.col >= 0 && g.col < 8 && (String(g.gridClass || "") === "GridItemCrater" || (Array.isArray(g.classChain) && g.classChain.includes("GridItemCrater"))));
+            if (hasCrater) {
+              const crRect = { x: 866, y: 10, w: 124, h: 36 };
+              this._beghouledCraterRect = crRect;
+              this._registerUiButton(crRect);
+              ctx.fillStyle = (this.infSun || this.sun >= (this.beghouledCraterCost || 200)) ? "rgba(21, 128, 61, 0.90)" : "rgba(51, 65, 85, 0.72)";
+              ctx.fillRect(crRect.x, crRect.y, crRect.w, crRect.h);
+              ctx.strokeStyle = "#86efac";
+              ctx.strokeRect(crRect.x, crRect.y, crRect.w, crRect.h);
+              this._drawPvzText(ctx, `FILL (${this.beghouledCraterCost || 200})`, crRect.x + crRect.w * 0.5, crRect.y + 24, "17px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+            } else {
+              this._beghouledCraterRect = null;
+            }
+          }
+        } else {
+          this._beghouledShuffleRect = null;
+          this._beghouledCraterRect = null;
+        }
+
+        if (this.isVaseBreaker) {
+          const remV = typeof this._w6c_countRemainingVases === "function" ? this._w6c_countRemainingVases() : 0;
+          const totV = Math.max(remV, Number(this.vaseBreakerTotal || 0));
+          const vx = 470;
+          const vy = 12;
+          const vw = 230;
+          const vh = 32;
+          ctx.fillStyle = "rgba(28, 25, 23, 0.86)";
+          ctx.fillRect(vx, vy, vw, vh);
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(vx, vy, vw, vh);
+          ctx.lineWidth = 1;
+          this._drawPvzText(
+            ctx,
+            `VASES LEFT: ${remV} / ${totV}`,
+            vx + vw * 0.5,
+            vy + 22,
+            "21px 'PvZCafeteria', sans-serif",
+            PVZ_TXT.counter
+          );
+        }
+
+        const activeSolsticeBoss = !this.isZombossBattle
+          ? (this.zombies || []).find((zb) => zb && zb.isBoss && !zb.hypnotized && zb.hp > 0)
+          : null;
+        if (this.isZombossBattle || activeSolsticeBoss) {
+          const boss = this.isZombossBattle
+            ? (this.zombies || []).find((zb) => zb && zb.isZombossMech && zb.hp > 0)
+            : activeSolsticeBoss;
+          let totalPhases = Math.max(1, (boss && boss.zombossStageCount) || (this.isZombossBattle ? (this.zombossPhaseCount || 3) : 1));
+          let curIdx = boss ? clamp(boss.zombossStageIdx || 0, 0, totalPhases - 1) : totalPhases;
+          if (boss && !boss.isZombossMech && boss.isSolsticeBossPhase && this.zombieMap) {
+            const mPh = /^((?:boss|general)_[a-z0-9]+_phase)(\d+)(?:_thev)?$/i.exec(String(boss.id || ""));
+            if (mPh) {
+              const prefix = mPh[1].toLowerCase();
+              const curNum = Math.max(1, Number(mPh[2]) || 1);
+              let maxNum = curNum;
+              while (maxNum < 6 && this.zombieMap.has(`${prefix}${maxNum + 1}`)) maxNum++;
+              totalPhases = maxNum;
+              curIdx = clamp(curNum - 1, 0, totalPhases - 1);
+            }
+          }
+          const remPhases = boss ? Math.max(0, totalPhases - curIdx) : 0;
+          const bossCurHp = boss ? (Math.max(0, boss.hp || 0) + Math.max(0, boss.armorHp || 0)) : 0;
+          const bossMaxHp = boss ? Math.max(1, (boss.maxHp || 1) + (boss.maxArmorHp || 0)) : 1;
+          const phaseFrac = boss ? clamp(bossCurHp / bossMaxHp, 0, 1) : 0;
+          const bx = 410;
+          const by = 10;
+          const bw = 356;
+          const bh = 30;
+          ctx.fillStyle = "rgba(17, 24, 39, 0.90)";
+          ctx.fillRect(bx, by, bw, bh);
+          const segW = (bw - 6) / totalPhases;
+          for (let pi = 0; pi < totalPhases; pi++) {
+            const sx = bx + 3 + pi * segW;
+            const stageNumFromRight = totalPhases - 1 - pi;
+            let fillFrac = 0;
+            if (boss) {
+              if (stageNumFromRight > curIdx) fillFrac = 1;
+              else if (stageNumFromRight === curIdx) fillFrac = phaseFrac;
+            }
+            if (fillFrac > 0) {
+              ctx.fillStyle = (boss && (boss.stunTimer || 0) > 0) ? "#38bdf8" : (remPhases <= 1 ? "#ef4444" : "#22c55e");
+              ctx.fillRect(sx + 1, by + 3, Math.max(0, (segW - 2) * fillFrac), bh - 6);
+            }
+            if (pi > 0) {
+              ctx.fillStyle = "rgba(255,255,255,0.55)";
+              ctx.fillRect(Math.round(sx), by + 2, 2, bh - 4);
+            }
+          }
+          ctx.strokeStyle = "#f8fafc";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bx, by, bw, bh);
+          ctx.lineWidth = 1;
+          const stunTag = (boss && (boss.stunTimer || 0) > 0) ? " [STUNNED]" : "";
+          const rawBossTitle = (boss && !boss.isZombossMech && boss.bossDisplayName)
+            ? String(boss.bossDisplayName).toUpperCase()
+            : "DR. ZOMBOSS";
+          const phaseSuffix = totalPhases > 1 ? `  (${remPhases}/${totalPhases})` : `  (${Math.ceil(bossCurHp)})`;
+          this._drawPvzText(
+            ctx,
+            `${rawBossTitle}${phaseSuffix}${stunTag}`,
+            bx + bw * 0.5,
+            by + 21,
+            "19px 'PvZCafeteria', sans-serif",
+            PVZ_TXT.counter
+          );
+        }
+
+        if (showMeter) {
+          const nextTargetProg = isSetup
+            ? clamp(curWaveNum / totWaves, 0, 1)
+            : clamp((curWaveNum - clamp((this.waveCountdown || 0) / Math.max(1, this.currentWaveDuration || 18), 0, 1) * 0.85) / totWaves, 0, 1);
+          if (typeof this._hudMeterSmoothProg !== "number") this._hudMeterSmoothProg = nextTargetProg;
+          else this._hudMeterSmoothProg += (nextTargetProg - this._hudMeterSmoothProg) * 0.12;
+          const prog = isSetup ? nextTargetProg : clamp(this._hudMeterSmoothProg, 0, 1);
+
+          const meterImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER.png");
+          const fillImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FILL.png");
+          const headImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_ZOMBIEHEAD.png");
+          const poleImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_POLE.png");
+          const flagImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_DEFAULT.png");
+
+          const paddedEndX = (this._lastObjHudEndX || 0) + 20;
+          const mx = this._lastObjHudEndX > 0 ? clamp(paddedEndX, HUD_METER_RECT.x, 668) : HUD_METER_RECT.x;
+          const my = HUD_METER_RECT.y;
+          const mw = HUD_METER_RECT.w;
+          const mh = HUD_METER_RECT.h;
+
+          const trackLeft = mx + 7;
+          const trackRight = mx + mw - 7;
+          const trackW = trackRight - trackLeft;
+          const fillW = Math.round(trackW * prog);
+          if (fillW > 1 && fillImg && fillImg.width > 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(trackRight - fillW, my + 8, fillW, 17);
+            ctx.clip();
+            for (let gx = trackRight - fillW; gx < trackRight; gx += 20) {
+              ctx.drawImage(fillImg, gx, my + 8, 22, 17);
+            }
+            ctx.restore();
+          }
+          if (meterImg && meterImg.width > 1) {
+            ctx.drawImage(meterImg, mx, my, mw, mh);
+          }
+
+          const schemaDefaultFlagIv = Number(
+            (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties &&
+              this.catalog.classDefaults.WaveManagerProperties.FlagWaveInterval) ?? 10
+          );
+          const rawFlagIv = wcHud.flagWaveInterval ?? wcHud.flagInterval ?? wcHudFields.FlagWaveInterval;
+          const flagIv = (rawFlagIv !== undefined && rawFlagIv !== null && rawFlagIv !== "")
+            ? Number(rawFlagIv)
+            : schemaDefaultFlagIv;
+          const flagCount = (Number.isFinite(flagIv) && flagIv > 0 && flagIv <= totWaves)
+            ? Math.floor(totWaves / flagIv)
+            : 0;
+          if (!this._flagRiseProgress) this._flagRiseProgress = {};
+          for (let fi = 1; fi <= flagCount; fi++) {
+            const waveNum = fi === flagCount ? totWaves : (fi * flagIv);
+            const posFrac = fi === flagCount ? 1.0 : (waveNum / totWaves);
+            const fx = Math.round(trackRight - posFrac * trackW);
+            const reached = !isSetup && !isPreBattle && curWaveNum >= waveNum;
+            const prevR = this._flagRiseProgress[fi] || 0;
+            const nextR = reached ? Math.min(1, prevR + 0.08) : 0;
+            this._flagRiseProgress[fi] = nextR;
+            const risePx = Math.round(14 * nextR);
+            if (poleImg && poleImg.width > 1) ctx.drawImage(poleImg, fx - 4, my - 4 - risePx, 29, 38);
+            if (flagImg && flagImg.width > 1) ctx.drawImage(flagImg, fx + 1, my - 1 - risePx, 27, 22);
+          }
+
+          if (headImg && headImg.width > 1) {
+            const hx = curWaveNum <= 0 ? (trackRight + 4) : Math.round(trackRight - fillW);
+            ctx.drawImage(headImg, hx - 21, my - 6, 42, 45);
+          }
+        }
+
+        const lvlName = (this.state && this.state.meta && this.state.meta.name) || "";
+        if (lvlName) {
+          this._drawPvzText(
+            ctx,
+            lvlName,
+            HUD_METER_RECT.x + HUD_METER_RECT.w * 0.5,
+            92.0,
+            "31px 'PvZCafeteria', sans-serif",
+            { fill: "#fef0a8", outline: "#000000", outlineW: 2.2, shadow: "rgba(0,0,0,0.6)", sdx: 1.5, sdy: 2.2, sblur: 0 }
+          );
+        }
+        ctx.restore();
+      }
+
+      // G. Top-Right GemBank + CoinBank + FastForward + Pause + ViewZombies
+      if (isChooser || (isChooserOutro && chBarProg > 0.01)) {
+        ctx.save();
+        ctx.translate(0, chTopOffY);
+        const gemImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_GEM.png");
+        this._draw3SliceHorizontal(ctx, bg3, 882, 11, 132, 42, 20);
+        if (gemImg && gemImg.width > 1) ctx.drawImage(gemImg, 844, 4, 73, 56);
+        this._drawPvzText(ctx, "0", 962, 43, "33px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+        ctx.restore();
+      }
+
+      const showCoinBank = isSetup || isChooser || (!isIntro && (hudProg > 0.01 || chBarProg > 0.01));
+      if (showCoinBank) {
+        const coinOffY = isSetup ? 0 : isChooser ? chTopOffY : isChooserOutro ? 0 : topOffY;
+        const cPulse = this.coinPulseTimer > 0 ? (1 + Math.sin((this.coinPulseTimer / 0.24) * Math.PI) * 0.14) : 1.0;
+        ctx.save();
+        ctx.translate(0, coinOffY);
+        const coinImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_COIN.png");
+        this._draw3SliceHorizontal(ctx, bg3, 1050, 11, 136, 42, 20);
+        if (coinImg && coinImg.width > 1) {
+          ctx.save();
+          ctx.translate(1051.5, 32.5);
+          ctx.scale(cPulse, cPulse);
+          ctx.drawImage(coinImg, -30.5, -29.5, 61, 59);
+          ctx.restore();
+        }
+        const coinStr = Math.round(this._coinDisp ?? this.coins ?? 0).toLocaleString("en-US");
+        ctx.font = "33px 'PvZCafeteria', sans-serif";
+        const coinW = ctx.measureText(coinStr).width;
+        const coinPx = coinW > 82 ? 33 * 82 / coinW : 33;
+        this._drawPvzText(ctx, coinStr, 1130, 31.5 + coinPx * 0.35, `${coinPx.toFixed(1)}px 'PvZCafeteria', sans-serif`, PVZ_TXT.counter);
+        ctx.restore();
+      }
+
+      if (!isChooser && hudProg > 0.01) {
+        ctx.save();
+        ctx.translate(0, topOffY);
+        this._registerUiButton(HUD_FAST_RECT);
+        const fastActive = !isSetup && (this.speed > 1 || this._isUiBtnHeld(HUD_FAST_RECT));
+        if (fastActive) {
+          const fastSel = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_2X_SELECTED.png");
+          if (fastSel && fastSel.width > 1) {
+            ctx.drawImage(fastSel, HUD_FAST_RECT.x - 2.5, HUD_FAST_RECT.y - 2.5, 75, 75);
+          }
+        } else {
+          const fastUp = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_2X.png");
+          if (fastUp && fastUp.width > 1) {
+            ctx.drawImage(fastUp, HUD_FAST_RECT.x, HUD_FAST_RECT.y, 70, 70);
+          }
+        }
+        if (!isSetup && this.speed > 2) {
+          this._drawPvzText(
+            ctx,
+            `${this.speed}x`,
+            HUD_FAST_RECT.x + 54,
+            HUD_FAST_RECT.y + 62,
+            "20px 'PvZCafeteria', sans-serif",
+            PVZ_TXT.valueYellow
+          );
+        }
+        ctx.restore();
+      }
+
+      const showPauseTop = isSetup || isChooser || isChooserOutro || (this.seedMode === "chooser" && this.battlePhase === "ready") || (hudProg > 0.01);
+      const hidePauseOnEndBag = this.endLevelBag && this.endLevelBag.collected;
+      if (showPauseTop && !hidePauseOnEndBag) {
+        const pauseOffY = (isSetup || isChooser || isChooserOutro || (this.seedMode === "chooser" && this.battlePhase === "ready")) ? 0 : topOffY;
+        ctx.save();
+        ctx.translate(0, pauseOffY);
+        this._drawIconButton(
+          ctx,
+          HUD_PAUSE_RECT,
+          "/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON.png",
+          "/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON_DOWN.png",
+          this.paused && !isSetup
+        );
+        ctx.restore();
+      }
+
+      if (isSetup || isChooser || (isChooserOutro && chBarProg > 0.01)) {
+        ctx.save();
+        ctx.translate(0, isSetup ? 0 : chTopOffY);
+        const isDown = isSetup ? !!this.showStreetPreview : !!this.chooserViewingLawn;
+        this._drawIconButton(
+          ctx,
+          { x: HUD_VIEW_ZOMBIES_RECT.x, y: HUD_VIEW_ZOMBIES_RECT.y, w: 70, h: 70 },
+          "/api/asset/ui/IMAGE_UI_HUD_INGAME_VIEWZOMBIES_BUTTON.png",
+          "/api/asset/ui/IMAGE_UI_HUD_INGAME_VIEWZOMBIES_BUTTON_DOWN.png",
+          isDown
+        );
+        const eyePam = this._getPam("popanim", "POPANIM_UI_EYEBALL_ICON");
+        const eyeMoveFrames = [6, 9, 9, 6, 7];
+        // Directional pupil target: looking right at street zombies (poses 1/3/4: pupil X=45..49) when viewing lawn,
+        // looking left toward lawn (poses 2/5: pupil X=33..35) when viewing street zombies.
+        const viewingRightStreet = isSetup ? Boolean(this.showStreetPreview) : !this.chooserViewingLawn;
+        if (!this._eyeballState) {
+          this._eyeballState = {
+            lastT: this.animTime || 0,
+            mode: "idle",
+            phaseT: 0,
+            dur: 2.4,
+            poseIdx: viewingRightStreet ? 2 : 1,
+            lastViewRight: viewingRightStreet,
+          };
+        }
+        const es = this._eyeballState;
+        if (es.lastViewRight !== viewingRightStreet) {
+          es.lastViewRight = viewingRightStreet;
+          // Jump to the transition clip moving toward the newly opposite look direction
+          es.poseIdx = viewingRightStreet ? 1 : 2;
+          es.mode = "move";
+          es.phaseT = 0;
+          es.dur = eyeMoveFrames[es.poseIdx - 1] / 30.0;
+        }
+        const eDt = clamp((this.animTime || 0) - es.lastT, 0, 0.1);
+        es.lastT = this.animTime || 0;
+        es.phaseT += eDt;
+        const curPose = clamp(Number(es.poseIdx) || 1, 1, 5);
+        if (es.mode === "idle" && es.phaseT >= es.dur) {
+          es.mode = "move";
+          es.phaseT = 0;
+          es.dur = eyeMoveFrames[curPose - 1] / 30.0;
+        } else if (es.mode === "move" && es.phaseT >= es.dur) {
+          es.mode = "idle";
+          es.phaseT = 0;
+          es.poseIdx = (curPose % 5) + 1;
+          es.dur = 2.0 + ((es.poseIdx * 0.67) % 1.8);
+        }
+        const activePose = clamp(Number(es.poseIdx) || 1, 1, 5);
+        const eClip = es.mode === "move" ? `eyemove${activePose}` : `idle${activePose}`;
+        const drewEye = this._drawPamRig(
+          ctx,
+          eyePam,
+          eClip,
+          es.phaseT,
+          HUD_VIEW_ZOMBIES_RECT.x + 35,
+          HUD_VIEW_ZOMBIES_RECT.y + 35,
+          1.05,
+          1.0,
+          null,
+          1.0,
+          [39.6, 38.9],
+          0,
+          null,
+          { _isOneShotSplat: true, _noRigBlend: true }
+        );
+        if (!drewEye) {
+          const headImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_ZOMBIEHEAD.png");
+          if (headImg) ctx.drawImage(headImg, HUD_VIEW_ZOMBIES_RECT.x + 14, HUD_VIEW_ZOMBIES_RECT.y + 12, 42, 45);
+        }
+        ctx.restore();
+      }
+      ctx.textAlign = "left";
+    },
+
+    _renderObjectiveHud(ctx, items) {
+      if (!items || items.length === 0) {
+        this._objHudHitRect = null;
+        this._lastObjHudEndX = 0;
+        return;
+      }
+
+      const bg3 = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_BACKGROUND_3SLICE.png");
+      const okImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUCCESS.png");
+      const failImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_FAILED.png");
+
+      const startX = this.seedMode === "conveyor" ? 210 : 286;
+      let ox = startX;
+      const oy = 14;
+      const oh = 38;
+
+      ctx.font = "25px 'PvZCafeteria', sans-serif";
+      ctx.textAlign = "left";
+      ctx.lineJoin = "round";
+      for (let idx = 0; idx < items.length && idx < 2; idx++) {
+        const it = items[idx];
+        const txtW = ctx.measureText(it.txt).width;
+        const pillW = Math.max(104, Math.ceil(txtW) + 46);
+        this._draw3SliceHorizontal(ctx, bg3, ox, oy, pillW, oh, 18);
+        const ic = this._getImg(it.iconUrl || "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png");
+        if (ic) ctx.drawImage(ic, ox - 8, oy, 36, 38);
+        if (it.fail && failImg) ctx.drawImage(failImg, ox - 13, oy + 18, 23, 24);
+        else if (it.ok && okImg) ctx.drawImage(okImg, ox - 13, oy + 18, 23, 24);
+
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 3.8;
+        ctx.strokeText(it.txt, ox + 32, oy + 26);
+        ctx.fillStyle = it.fail ? "#f87171" : it.ok ? "#4ade80" : "#ffffff";
+        ctx.fillText(it.txt, ox + 32, oy + 26);
+        ctx.lineWidth = 1;
+        ox += pillW + 16;
+      }
+
+      this._objHudHitRect = { x: startX - 4, y: oy - 4, w: Math.max(44, ox - startX), h: oh + 8 };
+      this._lastObjHudEndX = ox - 10;
+    },
+
+    _pvzTextBitmap(text, font, st) {
+      const key = `${font}|${st.fill}|${st.outline}|${st.outlineW}|${st.shadow}|${st.sdx}|${st.sdy}|${st.sblur}|${st.ls || 0}|${text}`;
+      const cache = this._pvzTextCache || (this._pvzTextCache = new Map());
+      const hit = cache.get(key);
+      if (hit) return hit;
+      const ls = st.ls ? `${st.ls}px` : "0px";
+      const mctx = this._pvzMeasureCtx || (this._pvzMeasureCtx = document.createElement("canvas").getContext("2d"));
+      mctx.font = font;
+      mctx.letterSpacing = ls;
+      const tm = mctx.measureText(text);
+      const asc = Math.ceil(tm.actualBoundingBoxAscent || 0);
+      const desc = Math.ceil(tm.actualBoundingBoxDescent || 0);
+      const left = Math.ceil(Math.max(0, tm.actualBoundingBoxLeft || 0));
+      const right = Math.ceil(Math.max(tm.width, tm.actualBoundingBoxRight || 0));
+      const pad = Math.ceil((st.outlineW || 0) * 0.5 + Math.max(Math.abs(st.sdx || 0), Math.abs(st.sdy || 0)) + (st.sblur || 0) * 2 + 2);
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, left + right + pad * 2);
+      cv.height = Math.max(1, asc + desc + pad * 2);
+      const ox = pad + left;
+      const oy = pad + asc;
+      const prep = (cx) => {
+        cx.font = font;
+        cx.textAlign = "left";
+        cx.textBaseline = "alphabetic";
+        cx.lineJoin = "round";
+        cx.letterSpacing = ls;
+      };
+      const g = cv.getContext("2d");
+      prep(g);
+      if (st.shadow) {
+        const sh = document.createElement("canvas");
+        sh.width = cv.width;
+        sh.height = cv.height;
+        const s = sh.getContext("2d");
+        prep(s);
+        s.fillStyle = "#000";
+        s.strokeStyle = "#000";
+        if (st.outlineW) {
+          s.lineWidth = st.outlineW;
+          s.strokeText(text, ox, oy);
+        }
+        s.fillText(text, ox, oy);
+        s.globalCompositeOperation = "source-in";
+        s.fillStyle = st.shadow;
+        s.fillRect(0, 0, sh.width, sh.height);
+        if (st.sblur) g.filter = `blur(${st.sblur}px)`;
+        g.drawImage(sh, st.sdx || 0, st.sdy || 0);
+        g.filter = "none";
+      }
+      if (st.outlineW && st.outline) {
+        g.strokeStyle = st.outline;
+        g.lineWidth = st.outlineW;
+        g.strokeText(text, ox, oy);
+      }
+      g.fillStyle = st.fill;
+      g.fillText(text, ox, oy);
+      const entry = { cv, ox, oy, w: tm.width };
+      if (cache.size > 600) cache.clear();
+      cache.set(key, entry);
+      return entry;
+    },
+
+    _drawPvzText(ctx, text, x, y, font, st, align = "center") {
+      const e = this._pvzTextBitmap(String(text), font, st);
+      const penX = align === "center" ? x - e.w * 0.5 : align === "right" ? x - e.w : x;
+      ctx.drawImage(e.cv, Math.round(penX - e.ox), Math.round(y - e.oy));
+      return e.w;
+    },
+
+    _drawPvz2Button(ctx, r, kind, label, iconImg = null, opts = null) {
+      const disabled = !!(opts && opts.disabled);
+      if (!disabled) this._registerUiButton(r);
+      const held = !disabled && this._isUiBtnHeld(r);
+      const upUrl = kind === "green"
+        ? "/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON.png"
+        : kind === "gems_buy"
+          ? "/api/asset/ui/IMAGE_UI_GENERIC_GEMSBUYBUTTON.png"
+          : kind === "currency"
+            ? "/api/asset/ui/IMAGE_UI_GENERIC_BUTTON_GENERIC_CURRENCY_NORMAL.png"
+            : kind === "blue"
+              ? "/api/asset/ui/IMAGE_UI_GENERIC_BLUETAB_DOWN.png"
+              : "/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON.png";
+      let sp = null;
+      let tintDown = false;
+      if (held) {
+        const downUrl = kind === "green"
+          ? "/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN.png"
+          : kind === "gems_buy"
+            ? "/api/asset/ui/IMAGE_UI_GENERIC_GEMSBUYBUTTON_DOWN.png"
+            : kind === "currency"
+              ? "/api/asset/ui/IMAGE_UI_GENERIC_BUTTON_GENERIC_CURRENCY_DOWN.png"
+              : kind === "blue"
+                ? null
+                : "/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON_DOWN.png";
+        sp = downUrl ? this._getImg(downUrl) : null;
+        tintDown = !(sp && sp.width > 1);
+      }
+      if (!sp) {
+        sp = this._getImg(upUrl) ||
+          ((kind === "currency" || kind === "gems_buy") ? this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON.png") : null);
+      }
+      if (sp) {
+        if (tintDown) {
+          ctx.save();
+          ctx.filter = "brightness(0.72)";
+        }
+        this._draw3SliceHorizontal(ctx, sp, r.x, r.y, r.w, r.h, Math.min(32, Math.floor(r.w * 0.42)));
+        if (tintDown) ctx.restore();
+      } else {
+        ctx.fillStyle = kind === "green" ? "#6d9663" : kind === "blue" ? "#1d6fb8" : "#7d8694";
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.strokeStyle = "#20242c";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+      }
+      if (!label && iconImg) {
+        const iw = (opts && opts.iconW) || 38;
+        const ih = (opts && opts.iconH) || 36;
+        ctx.drawImage(iconImg, r.x + (r.w - iw) * 0.5, r.y + (r.h - ih) * 0.5, iw, ih);
+        return;
+      }
+      const btnPx = (opts && opts.fontPx) || (label === "Switch Tier" ? 31 : label === "CONTINUE" ? 34 : 34.5);
+      const tx = iconImg ? r.x + r.w * 0.57 : r.x + r.w * 0.5;
+      const ty = r.y + r.h * 0.5 + btnPx * 0.335;
+      if (iconImg) {
+        ctx.drawImage(iconImg, r.x + 12, r.y + (r.h - 32) * 0.5, 32, 30);
+      }
+      this._drawPvzText(ctx, label, tx, ty, `${btnPx}px 'PvZCafeteria', sans-serif`, PVZ_TXT.button);
+    },
+
+    _drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
+      if (!text) return;
+      const words = String(text).split(/\s+/).filter(Boolean);
+      let line = "";
+      let row = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, y + row * lineH);
+          row++;
+          if (row >= maxLines) return;
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line && row < maxLines) {
+        ctx.fillText(line, x, y + row * lineH);
+      }
+    },
+
+    _drawIconButton(ctx, r, upUrl, downUrl, forceDown = false) {
+      this._registerUiButton(r);
+      const down = forceDown || this._isUiBtnHeld(r);
+      const downImg = down && downUrl ? this._getImg(downUrl) : null;
+      const upImg = this._getImg(upUrl);
+      const img = (downImg && downImg.width > 1 ? downImg : null) || (upImg && upImg.width > 1 ? upImg : null);
+      if (!img) return;
+      if (down && !(downImg && downImg.width > 1)) {
+        ctx.save();
+        ctx.filter = "brightness(0.76)";
+        ctx.drawImage(img, r.x, r.y, r.w, r.h);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, r.x, r.y, r.w, r.h);
+      }
+    },
+
+    _drawSlimeTerrorHeadline(ctx, cx, cy, lines, fontSize, lineStep, popScale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(popScale, popScale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.font = `${fontSize}px 'PvZTerror', Impact, sans-serif`;
+      const totalH = (lines.length - 1) * lineStep;
+      for (let i = 0; i < lines.length; i++) {
+        const ly = -totalH * 0.5 + i * lineStep;
+        ctx.strokeStyle = "#0e2204";
+        ctx.lineWidth = 14;
+        ctx.strokeText(lines[i], 0, ly + 5);
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 9.5;
+        ctx.strokeText(lines[i], 0, ly);
+        const lg = ctx.createLinearGradient(0, ly - fontSize * 0.46, 0, ly + fontSize * 0.46);
+        lg.addColorStop(0, "#9ef943");
+        lg.addColorStop(0.52, "#62dc16");
+        lg.addColorStop(1, "#369905");
+        ctx.fillStyle = lg;
+        ctx.fillText(lines[i], 0, ly);
+      }
+      ctx.restore();
+    },
+
+    _drawGameOverButtonsAndBrain(ctx, W, t, minBtnT, brainAlpha) {
+      const brainImg = this._getImg("/api/asset/ui/IMAGE_UI_GAMEOVER_FAIL_SCREEN_BRAIN_ONLY.png");
+      if (brainImg && brainImg.width > 1 && brainAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = brainAlpha;
+        ctx.drawImage(brainImg, 492, 390, 382, 250);
+        ctx.restore();
+      }
+      if (t >= minBtnT) {
+        this._drawPvz2Button(ctx, { x: 412, y: 662, w: 177, h: 62 }, "slate", "EXIT TO MAP");
+        const zgRect = { x: 634, y: 654, w: 75, h: 72 };
+        this._drawIconButton(
+          ctx,
+          zgRect,
+          "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_ZG_NORMAL.png",
+          "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_ZG_SELECTED.png",
+          false
+        );
+        ctx.save();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(708, 666, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.font = "bold 20px 'PvZBrianne', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("!", 708, 666);
+        ctx.restore();
+        this._drawPvz2Button(ctx, { x: 754, y: 653, w: 198, h: 85 }, "green", "RETRY");
+      }
+    },
+
+    _renderOutcomeOverlay(ctx, W, H, camX) {
+      const t = this.loseElapsed || 0;
+      ctx.save();
+
+      if (this.outcome === "lose") {
+        const isBrains = !(!this.loseZombie && this.challengeFailedReason);
+
+        if (isBrains) {
+          if (t >= 2.55) {
+            const dimAlpha = clamp((t - 2.55) / 2.00, 0, 1);
+            ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha.toFixed(3)})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+          if (this.loseZombie) {
+            ctx.save();
+            ctx.translate(-camX, 0);
+            this._drawZombieEntity(ctx, this.loseZombie, false, false);
+            ctx.restore();
+          }
+          if (t >= 7.05) {
+            const txtAlpha = clamp((t - 7.05) / 1.05, 0, 1);
+            const ux = clamp((t - 7.05) / 1.70, 0, 1);
+            const scaleX = 0.40 + 0.60 * (1 - Math.pow(1 - ux, 2));
+            const lines = ["THE ZOMBIES", "ATE YOUR", "BRAINS!"];
+            const rowCenters = [95, 205, 314];
+            ctx.save();
+            ctx.globalAlpha = txtAlpha;
+            ctx.translate(683, 0);
+            ctx.scale(scaleX, 1.0);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineJoin = "round";
+            ctx.font = "129px 'PvZTerror', Impact, sans-serif";
+            for (let i = 0; i < lines.length; i++) {
+              ctx.strokeStyle = "rgb(243, 250, 243)";
+              ctx.lineWidth = 7;
+              ctx.strokeText(lines[i], 0, rowCenters[i]);
+              ctx.fillStyle = "rgb(3, 226, 17)";
+              ctx.fillText(lines[i], 0, rowCenters[i]);
+            }
+            ctx.restore();
+          }
+          const brainAlpha = t >= 9.87 ? clamp((t - 9.87) / 0.60, 0, 1) : 0;
+          this._drawGameOverButtonsAndBrain(ctx, W, t, 9.63, brainAlpha);
+        } else {
+          const dimAlpha = clamp(t / 2.00, 0, 1);
+          ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+
+          const y0 = 22, yRest = 320, yApex = 206;
+          let cyTxt = y0;
+          if (t >= 0.98 && t < 1.93) {
+            const u = (t - 0.98) / 0.95;
+            cyTxt = y0 + (yRest - y0) * u * u;
+          } else if (t >= 1.93 && t < 2.63) {
+            const u = (t - 1.93) / 0.70;
+            cyTxt = yRest - (yRest - yApex) * (1 - (1 - u) * (1 - u));
+          } else if (t >= 2.63 && t < 3.38) {
+            const u = (t - 2.63) / 0.75;
+            cyTxt = yApex + (yRest - yApex) * u * u;
+          } else if (t >= 3.38) {
+            cyTxt = yRest;
+          }
+          const msg = String(this.challengeFailedReason || this.bannerText || "Objective failed!").replace(/\s*\n\s*/g, " ");
+          ctx.save();
+          ctx.font = "42px 'PvZCafeteria', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgb(0, 246, 0)";
+          ctx.fillText(msg, 683, cyTxt);
+          ctx.restore();
+
+          const brainAlpha = t >= 6.00 ? clamp((t - 6.00) / 0.80, 0, 1) : 0;
+          this._drawGameOverButtonsAndBrain(ctx, W, t, 5.90, brainAlpha);
+        }
+        if (this.loseZenGardenOpen) {
+          this._renderLoseZenGardenOverlay(ctx, W, H);
+        }
+      } else {
+        if (this.winObjectivesResult) {
+          this._renderLevelSummaryIntro(ctx, W, H, 0, 1, true);
+        } else if (this.winWhiteElapsed && this.winWhiteElapsed > 0) {
+          const wa = clamp(this.winWhiteElapsed / 1.0, 0, 1);
+          ctx.fillStyle = `rgba(255, 255, 255, ${wa.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      ctx.textBaseline = "alphabetic";
+      ctx.restore();
+    },
+
+    _renderReadySetPlant(ctx, W, H) {
+      const dur = Math.max(0.1, this.readyDuration || 1.85);
+      const elapsed = clamp(dur - this.readyTimer, 0, dur);
+      let word = "PLANT!";
+      let scale = 1.0;
+      let fontPx = 66;
+      let anchorTop = false;
+      let yPos = 394;
+      if (elapsed < 0.55) {
+        word = "Ready...";
+        fontPx = 50;
+        scale = 1.0 + 0.21 * (elapsed / 0.55);
+        anchorTop = true;
+        yPos = 363;
+      } else if (elapsed < 1.10) {
+        word = "Set...";
+        fontPx = 44;
+        scale = 1.0 + 0.22 * ((elapsed - 0.55) / 0.55);
+        anchorTop = true;
+        yPos = 361;
+      }
+
+      ctx.save();
+      ctx.translate(683, yPos);
+      ctx.scale(scale, scale);
+      ctx.font = `${fontPx}px 'PvZTerror', Impact, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = anchorTop ? "top" : "middle";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#090503";
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(word, 0, 0);
+      ctx.fillStyle = "rgb(250, 21, 1)";
+      ctx.fillText(word, 0, 0);
+      ctx.restore();
+      ctx.textBaseline = "alphabetic";
+    },
+
+    _renderPvz2WaveBanner(ctx, W, H) {
+      if (this.bannerKind === "advice") {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.50)";
+        ctx.fillRect(0, 512, W, 140);
+        ctx.font = "46px 'PvZCafeteria', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#1b1608";
+        ctx.lineWidth = 4.5;
+        const oneLine = String(this.bannerText).replace(/\s*\n\s*/g, " — ");
+        ctx.strokeText(oneLine, W * 0.5, 584);
+        ctx.fillStyle = "rgb(251, 243, 171)";
+        ctx.fillText(oneLine, W * 0.5, 584);
+        ctx.restore();
+        ctx.textBaseline = "alphabetic";
+        return;
+      }
+
+      const elapsed = Math.max(0, (this.bannerDuration || 7.5) - this.bannerTimer);
+      const scale = elapsed < 0.50 ? (3.5 - 5.0 * elapsed) : 1.0;
+
+      ctx.save();
+      ctx.translate(683, 384);
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.font = "52px 'PvZTerror', Impact, sans-serif";
+      ctx.strokeStyle = "rgb(9, 5, 3)";
+      ctx.lineWidth = 3.2;
+      ctx.strokeText(this.bannerText, 0, 0);
+      ctx.fillStyle = "rgb(250, 21, 1)";
+      ctx.fillText(this.bannerText, 0, 0);
+      ctx.restore();
+      ctx.textBaseline = "alphabetic";
+    },
+
+    _getPauseLayout() {
+      const hasObj = this._hasSpecialLevelObjectives();
+      if (hasObj) {
+        return {
+          hasObj: true,
+          box: { x: 278, y: 195, w: 808, h: 505 },
+          titleY: 88,
+          titleBase: 80.3,
+          objCard: { x: 301, y: 274, w: 762, h: 186 },
+          musicTrack: { x: 619, y: 509, w: 289, h: 32 },
+          sfxTrack: { x: 619, y: 563, w: 289, h: 32 },
+          exitRect: { x: 321.9, y: 645.9, w: 205.7, h: 63.2 },
+          restartRect: { x: 594.2, y: 645.9, w: 191.2, h: 63.2 },
+          resumeRect: { x: 852.0, y: 645.4, w: 192.1, h: 63.2 },
+        };
+      }
+      return {
+        hasObj: false,
+        box: PAUSE_BOX,
+        titleY: 184,
+        titleBase: 181.8,
+        objCard: null,
+        musicTrack: PAUSE_MUSIC_TRACK,
+        sfxTrack: PAUSE_SFX_TRACK,
+        exitRect: PAUSE_EXIT_RECT,
+        restartRect: PAUSE_RESTART_RECT,
+        resumeRect: PAUSE_RESUME_RECT,
+      };
+    },
+
+    _renderPauseModal(ctx, W, H) {
+      if (!this.paused) return;
+      const pl = this._getPauseLayout();
+      const bx = pl.box.x;
+      const by = pl.box.y;
+      const bw = pl.box.w;
+      const bh = pl.box.h;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.51)";
+      ctx.fillRect(0, 0, W, H);
+      const pauseDown = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON_DOWN.png");
+      const pauseUp = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON.png");
+      const pauseImg = (pauseDown && pauseDown.width > 1 ? pauseDown : null) || (pauseUp && pauseUp.width > 1 ? pauseUp : null);
+      if (pauseImg) {
+        ctx.drawImage(pauseImg, HUD_PAUSE_RECT.x, HUD_PAUSE_RECT.y, 70, 70);
+      }
+
+      const dlgTex = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png");
+      const dlgBorder = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGBORDER.png");
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx + 14, by + 13, bw - 28, bh - 27, 26);
+      ctx.clip();
+      ctx.fillStyle = "#33343d";
+      ctx.fillRect(bx + 12, by + 10, bw - 24, bh - 23);
+      if (dlgTex) {
+        ctx.drawImage(dlgTex, bx + 12, by + 10, bw - 24, bh - 23);
+      }
+      ctx.restore();
+      if (dlgBorder) {
+        this._draw9Slice(ctx, dlgBorder, bx, by, bw, bh, 46);
+      } else {
+        ctx.strokeStyle = "#7c8191";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(bx, by, bw, bh);
+      }
+
+      this._drawPvzText(ctx, "GAME PAUSED", 683, pl.titleBase, "48px 'PvZCafeteria', sans-serif", PVZ_TXT.title);
+
+      const topperBack = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_WINDOWTOPPER_BACK_HALF.png");
+      const sfTopper = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_SUNFLOWER_TOPPER.png");
+      const winTopper = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_WINDOWTOPPER.png");
+      if (topperBack) {
+        const tbW = Math.round(topperBack.width * 0.90);
+        const tbH = Math.round(topperBack.height * 0.90);
+        ctx.save();
+        ctx.translate(Math.round(W * 0.5), by - tbH + 2);
+        ctx.drawImage(topperBack, -2, 0, tbW, tbH);
+        ctx.scale(-1, 1);
+        ctx.drawImage(topperBack, -2, 0, tbW, tbH);
+        ctx.restore();
+      }
+      if (sfTopper) {
+        // Pause topper (sub_12b8f54 @0x12b9330): DrawImageRotated about the image centre with theRot = sin(TimeMgr secs) * 0.3,
+        // on the wall clock that keeps running while the board is paused
+        const sfW = 116;
+        const sfH = 96;
+        const sfX = 625;
+        const sfY = Math.round(by - 94);
+        const wallSec = (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
+        ctx.save();
+        ctx.translate(sfX + sfW * 0.5, sfY + sfH * 0.5);
+        ctx.rotate(Math.sin(wallSec) * 0.3);
+        ctx.drawImage(sfTopper, -sfW * 0.5, -sfH * 0.5, sfW, sfH);
+        ctx.restore();
+      }
+      if (winTopper) {
+        ctx.drawImage(winTopper, 410, by - 46, 546, 92);
+      }
+
+      if (pl.objCard) {
+        const oc = pl.objCard;
+        const blankCard = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_BLANK_CARD.png");
+        if (blankCard) {
+          this._draw9Slice(ctx, blankCard, oc.x, oc.y, oc.w, oc.h, 16);
+        } else {
+          ctx.fillStyle = "#ece4c4";
+          ctx.beginPath();
+          ctx.roundRect(oc.x, oc.y, oc.w, oc.h, 14);
+          ctx.fill();
+        }
+        ctx.font = "34px 'PvZCafeteria', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const rawEntries = this._getObjectiveCardEntries();
+        const bulletEntries = rawEntries.filter((e) => e.bullet);
+        const entries = this._wrapObjectiveEntries(ctx, bulletEntries.length ? bulletEntries : rawEntries, Math.max(200, oc.w - 112), 4);
+        const rowStep = entries.length >= 4 ? 40 : 54;
+        const blockH = Math.max(rowStep, (entries.length - 1) * rowStep);
+        const firstLy = Math.round(oc.y + (oc.h - blockH) * 0.5);
+        entries.forEach((ent, idx) => {
+          const ly = firstLy + idx * rowStep;
+          if (ent.bullet) {
+            const rg = ctx.createRadialGradient(oc.x + 48, ly - 3, 2, oc.x + 51, ly, 14);
+            rg.addColorStop(0, "#ffffff");
+            rg.addColorStop(1, "#d8e6ef");
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(oc.x + 51, ly, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#6c727d";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+          ctx.fillStyle = ent.fail ? "#991b1b" : "#4a4512";
+          ctx.fillText(ent.text, oc.x + 84, ly);
+        });
+      }
+
+      const audioBar = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_AUDIO_BAR.png");
+      const audioFill = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_AUDIO_FILL.png");
+      const boltImg = this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_SLIDER_BOLT.png");
+      const drawSlider = (label, track, val) => {
+        this._drawPvzText(ctx, label, 577.1, track.y + track.h * 0.5 + 14, "40.5px 'PvZCafeteria', sans-serif", PVZ_TXT.title, "right");
+
+        if (audioBar) {
+          this._draw3SliceHorizontal(ctx, audioBar, track.x, track.y, track.w, track.h, 11);
+        } else {
+          ctx.fillStyle = "#1f202a";
+          ctx.beginPath();
+          ctx.roundRect(track.x, track.y, track.w, track.h, 11);
+          ctx.fill();
+        }
+
+        const fw = Math.round(track.w * clamp(val, 0, 1));
+        if (fw > 4) {
+          if (audioFill) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(track.x + 2, track.y + 2, fw - 4, track.h - 4);
+            ctx.clip();
+            this._draw3SliceHorizontal(ctx, audioFill, track.x + 2, track.y + 2, Math.max(24, track.w - 4), track.h - 4, 10);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.roundRect(track.x + 2, track.y + 2, Math.max(8, fw - 4), track.h - 4, 9);
+            ctx.fill();
+          }
+        }
+
+        const kx = track.x + track.w * clamp(val, 0, 1);
+        const ky = track.y + track.h * 0.5;
+        if (boltImg) {
+          ctx.drawImage(boltImg, kx - 22, ky - 22, 44, 44);
+        }
+      };
+
+      drawSlider("Music", pl.musicTrack, this.musicVol);
+      drawSlider("Sound FX", pl.sfxTrack, this.sfxVol);
+
+      ctx.textBaseline = "alphabetic";
+      const exitLabel = this.battlePhase !== "playing" ? "EXIT TO MAP" : "SAVE AND EXIT";
+      this._drawPvz2Button(ctx, pl.exitRect, "slate", exitLabel);
+      this._drawPvz2Button(ctx, pl.restartRect, "slate", "RESTART");
+      this._drawPvz2Button(ctx, pl.resumeRect, "green", "RESUME");
+
+      if (this.restartConfirmOpen) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.fillRect(0, 0, W, H);
+        const rx = 378, ry = 209, rw = 610, rh = 308;
+        ctx.fillStyle = "#33343d";
+        ctx.fillRect(rx + 12, ry + 10, rw - 24, rh - 23);
+        if (dlgTex) ctx.drawImage(dlgTex, rx + 12, ry + 10, rw - 24, rh - 23);
+        if (dlgBorder) this._draw9Slice(ctx, dlgBorder, rx, ry, rw, rh, 42);
+        else {
+          ctx.strokeStyle = "#8e94a4";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(rx, ry, rw, rh);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.font = "51px 'PvZCafeteria', sans-serif";
+        ctx.strokeStyle = "#1f1907";
+        ctx.lineWidth = 5;
+        ctx.strokeText("Restart Level?", 683, 260);
+        ctx.fillStyle = "rgb(253, 220, 103)";
+        ctx.fillText("Restart Level?", 683, 260);
+
+        ctx.font = "40px 'PvZCafeteria', sans-serif";
+        ctx.strokeStyle = "#111216";
+        ctx.lineWidth = 4;
+        ctx.strokeText("Are you sure that you want to", 683, 354);
+        ctx.strokeText("restart the level?", 683, 392);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("Are you sure that you want to", 683, 354);
+        ctx.fillText("restart the level?", 683, 392);
+
+        ctx.textBaseline = "alphabetic";
+        this._drawPvz2Button(ctx, RESTART_CANCEL_RECT, "slate", "CANCEL");
+        this._drawPvz2Button(ctx, RESTART_CONFIRM_RECT, "green", "RESTART");
+      }
+
+      ctx.restore();
+    },
+  });
+}
+export default installBoardHud;

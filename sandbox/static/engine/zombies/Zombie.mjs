@@ -804,6 +804,13 @@ export class Zombie extends BoardEntity {
     this.cppAdvanceAnim(sdt);
     const e = stateTableForChain(this.cppChain()).get(this.cppState());
     if (e && e.update != null) this.cppCall(e.update);
+    return this.cppOwnsFrame();
+  }
+
+  // Whether the old runtime's walk / bite / ability code must skip this zombie this frame. Default: the zombie is in a
+  // class state (>= 16) or plays a one-shot core animation. Classes whose states still walk or bite in the engine
+  // (zombie flags +0x170 bit 0, sub_c4c7b8) override this.
+  cppOwnsFrame() {
     return this.cppState() >= ZOMBIE_STATE.FIRST_CLASS_STATE || Boolean(this._cppAnim && !this._cppAnim.done && this._cppAnim.mode === "once");
   }
 

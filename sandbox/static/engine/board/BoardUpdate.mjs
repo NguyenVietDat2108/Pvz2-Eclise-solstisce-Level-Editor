@@ -10287,6 +10287,8 @@ export function installBoardUpdate() {
 
     _h4_stepProjectiles(dt, caches) {
       const halfAcc = caches.board.halfAccelFactor;
+      // C++ class cores (core/CppCores.mjs): on only with ?engine=cpp
+      const cppOn = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
       const maxCullScreenX = this._h4_boardToScreenX(caches.board.gridOriginX + caches.board.cullMaxBoard);
       const bpxY = CELL_H / 76.0;
 
@@ -10462,6 +10464,12 @@ export function installBoardUpdate() {
             pr.vx = pr.vxBoard * BOARD_TO_PX;
             pr.vy = pr.vyBoard * bpxY;
             pr.dzDt = pr.vzBoard * bpxY;
+            // sandbox cleanup for projectiles a C++ core launched upward with no gravity (ZombieDarkJuggler sub_af7260):
+            // drop them once they are fully above the visible board (the engine's own out-of-bounds check is not ported)
+            if (pr._cppLaunchedUp && (pr.y - pr.zHeight) < -200) {
+              this.projectiles.splice(i, 1);
+              continue;
+            }
             const curRow = clamp(Math.floor((pr.boardY - 160.0) / 76.0), 0, ROWS - 1);
             pr.row = curRow;
             pr.visualRow = ((pr.boardY - 160.0) / 76.0) - PLANT_CELL_Y;
@@ -11857,8 +11865,14 @@ export function installBoardUpdate() {
                 }
               }
 
+              // C++ class cores: the zombie class's vfunc_43 (projectile collision); true = handled (caught / absorbed)
+              if (cppOn && typeof z.vfunc_43 === "function" && z.cppHasCore() && z.vfunc_43(pr, this)) {
+                consumed = true;
+                break;
+              }
+
               // ZombieDarkJuggler::vfunc_124 (0xaf64a4) & vfunc_207 (0xaf6874): catch JuggleableProjectiles (straight & lobbed pults), enter spinup -> spin/spin_walk -> spindown, and hurl caught projectiles back
-              if ((z.isJester || this._h4_hasExact(zChain, "ZombieDarkJuggler")) && !pr.enemyShot && (z.freezeTimer || 0) <= 0 && (z.stunTimer || 0) <= 0 && (z.butterTimer || 0) <= 0) {
+              if ((z.isJester || this._h4_hasExact(zChain, "ZombieDarkJuggler")) && !pr.enemyShot && (z.freezeTimer || 0) <= 0 && (z.stunTimer || 0) <= 0 && (z.butterTimer || 0) <= 0 && !(cppOn && z.cppIsCoreClass("ZombieDarkJuggler"))) {
                 const jugList = Array.isArray(zProps.JuggleableProjectiles) ? zProps.JuggleableProjectiles : null;
                 const prAliasLow = String(pr.projAlias || (pr.projSpecRef && pr.projSpecRef.id) || "").toLowerCase();
                 const explicitJuggle = Boolean(jugList && prAliasLow && jugList.some((al) => String(al || "").toLowerCase() === prAliasLow));
@@ -18972,6 +18986,8 @@ export function installBoardUpdate() {
           if (z._jesterSpinState) {
             spdMult *= Math.max(0, Number(zProps.MoveSpeedMultiplierWhileJuggling ?? 1.0));
           }
+          // C++ class cores: a class state can scale walking (e.g. ZombieDarkJuggler MoveSpeedMultiplierWhileJuggling)
+          if (typeof z._cppMoveSpeedMult === "number") spdMult *= Math.max(0, z._cppMoveSpeedMult);
           let pxPerSec = (z.speed || 0) * CELL_W * spdMult;
           if (isBullEntity && z._bullCharging) {
             const bullRunSpd = Number(zProps.BullRunSpeed || (isBullVetEntity ? 2.0 : 1.0));

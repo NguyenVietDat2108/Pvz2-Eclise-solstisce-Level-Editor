@@ -1347,7 +1347,12 @@ export function installGridItemRuntime() {
       const gy = LAWN_Y + (g.row + 0.45) * CELL_H;
       const gProps = (g && g.props) || (gm && gm.props) || {};
 
-      if (gm && gm.isGraveSunOnDestruction && typeof this._spawnSunOrb === "function") {
+      // C++ class cores (?engine=cpp): the grid item class's vfunc_63 (destroyed) replaces the drops below
+      const cppGridCore = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof g.vfunc_63 === "function");
+      if (cppGridCore) g.vfunc_63(this);
+      if (cppGridCore) {
+        // drops done by the class core
+      } else if (gm && gm.isGraveSunOnDestruction && typeof this._spawnSunOrb === "function") {
         let remSun = Math.max(50, Number(gProps.AmountToSpawn || 100));
         let orbK = 0;
         while (remSun > 0 && orbK < 12) {

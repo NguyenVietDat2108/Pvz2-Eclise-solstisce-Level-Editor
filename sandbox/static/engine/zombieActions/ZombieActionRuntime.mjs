@@ -1906,6 +1906,8 @@ export function installZombieActionRuntime() {
 
     _h3_stepZombieActions(z, dt, spdFactor = 1.0) {
       if (!z || z.hypnotized || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
+      // C++ class cores (?engine=cpp): ZombieCarnieMagician starts its own actions (sub_bf7e8c timers)
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCarnieMagician")) return false;
       if (z.zombossChargeState) return false;
 
       const phaseMatches = (reqPhase) => {

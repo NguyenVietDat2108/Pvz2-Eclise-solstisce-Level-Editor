@@ -3639,6 +3639,8 @@ export function installZombieRuntime() {
           }
         }
       }
+      // C++ class cores (?engine=cpp): sub_c4987c @ 0xc4987c calls the class vfunc_71 once the condition is stored
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && condEnumVal !== 23 && typeof z.vfunc_71 === "function") z.vfunc_71(condEnumVal);
     },
 
     _triggerHelpdeskLaptopThrowOrNewspaperRage(z, burnedByFire = false) {
@@ -4383,6 +4385,8 @@ export function installZombieRuntime() {
       if (typeof z.vfunc_71_OnConditionApplied === "function" && z.vfunc_71_OnConditionApplied(this, 23, 999999, "hypnotized", null) === false) {
         return;
       }
+      // C++ class cores (?engine=cpp): hypnosis is condition 23 -> class vfunc_71 (sub_c4987c @ 0xc4987c)
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.vfunc_71 === "function") z.vfunc_71(23);
       z.hypnotized = true;
       if (z.isFireBreather) z.torchOut = true;
       // ZombiePirateBarrelPusher::vfunc_71 (0xbc5904) -> sub_bc5100 (0xbc5100): hypnotized pusher releases its barrel into idle BurstDelay countdown
@@ -4657,6 +4661,8 @@ export function installZombieRuntime() {
     _dropZombieLootAndScoreOnce(z) {
       if (!z || z.lootDropped) return;
       z.lootDropped = true;
+      // C++ class cores (?engine=cpp): Zombie::vfunc_12 (removal) of the class, e.g. ZombieDarkWizard turns its sheep back
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.vfunc_12 === "function") z.vfunc_12();
       const idx = this._h3_ensureZombieEngineIndex();
       const ch = (this.state && this.state.challenges) || {};
       const zRowSafe = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);

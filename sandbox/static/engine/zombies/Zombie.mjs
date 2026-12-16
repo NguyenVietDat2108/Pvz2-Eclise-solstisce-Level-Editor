@@ -28,6 +28,7 @@ import {
   ZombieCondition,
 } from "../core/CombatTypes.mjs";
 import { instantiateZombieActions } from "../zombieActions/ZombieActionRegistry.mjs";
+import { ZOMBIE_STATE, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
 import { EntityArmor } from "./EntityArmor.mjs";
 
 export class Zombie extends BoardEntity {
@@ -632,6 +633,227 @@ export class Zombie extends BoardEntity {
     if (!this.facingRight && board) {
       board.checkMowerOrHouseBreach(this);
     }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // C++ core framework. core/CppCores.mjs installCppCores copies every cpp* and vfunc_N method of these class modules
+  // onto the live classes (board.zombies entries carry the C++ class prototype). Runs only with ?engine=cpp.
+  // ---------------------------------------------------------------------------------------------------------------
+
+  cppChain() {
+    return Array.isArray(this.classChain) && this.classChain.length ? this.classChain : [this.zombieClass || "Zombie", "Zombie"];
+  }
+
+  // true when a class of this zombie's chain (other than the Zombie base) has ported vfunc_N methods
+  cppHasCore() {
+    const set = window.PvZ2Apk && window.PvZ2Apk.cppCoreClasses;
+    if (!set) return false;
+    const chain = this.cppChain();
+    for (let i = 0; i < chain.length; i++) {
+      if (chain[i] !== "Zombie" && set.has(chain[i])) return true;
+    }
+    return false;
+  }
+
+  cppIsCoreClass(className) {
+    const set = window.PvZ2Apk && window.PvZ2Apk.cppCoreClasses;
+    return Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && set && set.has(className) && this.cppChain().includes(className));
+  }
+
+  // virtual call by slot number; undefined when no class of the chain has ported that slot yet
+  cppCall(slot, ...args) {
+    const fn = this["vfunc_" + slot];
+    return typeof fn === "function" ? fn.apply(this, args) : undefined;
+  }
+
+  // TimeMgr m_curTime: the board's simulation clock (not scaled by chill, like the engine timers)
+  cppTime() {
+    const b = this.m_board;
+    return Number((b && b.time) || 0);
+  }
+
+  // ZombiePropertySheet of this zombie (zombie +0x440 weak pointer)
+  cppProps() {
+    const b = this.m_board;
+    const zm = b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
+    return (zm && zm.props) || {};
+  }
+
+  cppZombieMeta() {
+    const b = this.m_board;
+    return b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
+  }
+
+  // sub_c3e44c: the zombie has condition <cond> active
+  cppHasCondition(cond) {
+    const b = this.m_board;
+    return Boolean(b && typeof b._r4_hasZombieConditionEnum === "function" && b._r4_hasZombieConditionEnum(this, cond));
+  }
+
+  cppState() {
+    return typeof this.m_cppState === "number" ? this.m_cppState : ZOMBIE_STATE.WALK;
+  }
+
+  // sub_c3d428 (0xc3d428) -> sub_c4fcf8 (0xc4fcf8) -> sub_c4fe2c (0xc4fe2c): leaving a state calls its exit delegate
+  // with the next state, the new entry is copied, then its enter delegate runs with the previous state; asking for
+  // the current state again only re-runs exit + enter when the force flag is set. The zombie's state clock
+  // (+0x160) restarts on every transition.
+  cppSetState(id, force = false) {
+    const table = stateTableForChain(this.cppChain());
+    const cur = this.cppState();
+    if (cur === id) {
+      if (!force) return false;
+      const e = table.get(cur);
+      if (e && e.exit != null) this.cppCall(e.exit, cur);
+      if (e && e.enter != null) this.cppCall(e.enter, cur);
+      this.m_cppStateTime = 0;
+      return true;
+    }
+    const oldE = table.get(cur);
+    if (oldE && oldE.exit != null) this.cppCall(oldE.exit, id);
+    this.m_cppState = id;
+    this.m_cppStateTime = 0;
+    const newE = table.get(id);
+    if (newE && newE.enter != null) this.cppCall(newE.enter, cur);
+    return true;
+  }
+
+  // ZombieAnimRig playback owned by the core: the renderer shows m_animRig's authoritative clip
+  // (anim/PopAnimRig.mjs selectZombieClipAndTime branch 1); frame events go to vfunc_170, onDone runs at the end of a
+  // one-shot clip like the Sexy::Delegate callbacks the engine passes to the rig ("onAnimationDone", ...)
+  cppPlayAnim(clip, mode = "once", onDone = null) {
+    const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
+    if (rig) rig.playAnim(clip, mode, 0, true);
+    this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
+  }
+
+  cppStopAnim() {
+    if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") this.m_animRig.releaseAuthoritative();
+    this._cppAnim = null;
+  }
+
+  cppPam() {
+    const b = this.m_board;
+    return b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
+  }
+
+  cppAdvanceAnim(dt) {
+    const a = this._cppAnim;
+    if (!a) return;
+    const api = window.SolsticeAnimRig;
+    const pam = this.cppPam();
+    const clipObj = api && pam ? api.resolveClip(pam, a.clip) : null;
+    const fps = (clipObj && clipObj.fps) || (pam && pam.fps) || 30;
+    const dur = api && pam ? api.getClipDuration(pam, a.clip, 0) : 0;
+    const prev = a.t;
+    let next = prev + dt;
+    if (clipObj && Array.isArray(clipObj.events)) {
+      for (const ev of clipObj.events) {
+        const d = decodePamEvent(ev, fps);
+        if (!d || !d.cmd) continue;
+        const key = d.frame + ":" + d.cmd + ":" + d.arg;
+        if (a.fired.has(key) || prev > d.t + 1e-6 || next < d.t - 1e-6) continue;
+        a.fired.add(key);
+        // PlaySample is played by the renderer for the drawn clip (BoardRender _h5_stepPamPlaySampleEvents)
+        if (d.cmd !== "PlaySample") this.cppCall(170, d.cmd, d.arg, d.frame);
+      }
+    }
+    if (dur > 0 && next >= dur) {
+      if (a.mode === "loop") {
+        next %= dur;
+        a.fired.clear();
+      } else {
+        next = dur;
+        if (!a.done) {
+          a.done = true;
+          if (typeof a.onDone === "function") a.onDone.call(this);
+        }
+      }
+    }
+    a.t = next;
+    const rig = this.m_animRig;
+    if (rig && rig.m_curClip === a.clip && rig.m_authoritative) rig.m_curTime = next;
+  }
+
+  // Zombie::vfunc_29 (0xc3d7a0) per-frame part that runs the current state's update delegate. Base walk / eat stay
+  // with the old runtime: the state follows its eating flag while it is 1 or 2. true = the core owned this frame.
+  cppStep(dt, spdFactor, board) {
+    if (!this.cppHasCore()) return false;
+    if (board && !this.m_board) {
+      Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
+    }
+    if (!this._cppInited) {
+      this._cppInited = true;
+      this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
+      this.m_cppStateTime = 0;
+      this.cppCall(169);
+    }
+    // dying belongs to the old runtime (bleed-out, die clip, removal): a class state is left through its exit delegate
+    // (e.g. ZombieWithActions::vfunc_209 ends the running action) and the core animation is released
+    if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) {
+      if (this.cppState() >= ZOMBIE_STATE.FIRST_CLASS_STATE) this.cppSetState(ZOMBIE_STATE.WALK);
+      if (this._cppAnim) this.cppStopAnim();
+      return false;
+    }
+    if (this.cppState() === ZOMBIE_STATE.WALK || this.cppState() === ZOMBIE_STATE.EAT) {
+      this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
+    }
+    const sdt = dt * spdFactor;
+    this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
+    if (typeof this.vfunc_29 === "function") this.vfunc_29(sdt);
+    this.cppAdvanceAnim(sdt);
+    const e = stateTableForChain(this.cppChain()).get(this.cppState());
+    if (e && e.update != null) this.cppCall(e.update);
+    return this.cppState() >= ZOMBIE_STATE.FIRST_CLASS_STATE || Boolean(this._cppAnim && !this._cppAnim.done && this._cppAnim.mode === "once");
+  }
+
+  // Eat decision hook (the old runtime found <target> overlapping the attack rect this frame). Classes that override
+  // the walk / eat updates (vfunc_124 / vfunc_127) take the target here; false = the old runtime bites it.
+  cppOnEatTarget(_target, _board) {
+    return false;
+  }
+
+  // vfunc_108 bridge: the plant the old runtime found in this zombie's attack rect on its last eat check
+  cppEatTarget() {
+    const t = this._cppLiveEatTarget;
+    return t && t.hp > 0 ? t : null;
+  }
+
+  // sub_c41478 @ 0xc41478 (plant target of ranged zombie abilities): the plant in the attack rect when there is one
+  // (vfunc_108 is a PlantGroup); otherwise every targetable plant on the board (Zombie::vfunc_119 @ 0xbfe688 returns an
+  // empty rect -> sub_86e940 whole-board search) that is not in <exclude> and is ahead of the zombie (plant x <= zombie
+  // x) or overlaps its attack rect, sorted by EntityFinder::BoardEntitySorter_Closest_WeightNewRows::vfunc_2 @
+  // 0x871234 from the zombie's grid cell: rows holding no excluded entity first (sub_8710cc), then the smaller row
+  // distance, then the smaller column distance.
+  cppFindPlantTarget(exclude = []) {
+    const eat = this.cppEatTarget();
+    if (eat) return eat;
+    const b = this.m_board;
+    if (!b || !Array.isArray(b.plants)) return null;
+    const lawnX = Number(b.LAWN_X);
+    const cellW = Number(b.CELL_W);
+    const ex = new Set(exclude);
+    const exRows = new Set(exclude.filter(Boolean).map((p) => p.row));
+    const zCol = Math.floor((this.x - lawnX) / cellW);
+    const zRow = Number(this.row);
+    const atk = typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
+    const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (p.col + 0.5) * cellW);
+    const cands = b.plants.filter((p) => {
+      if (!p || !(p.hp > 0) || ex.has(p)) return false;
+      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
+      if (plantX(p) <= this.x) return true;
+      return Boolean(atk && typeof b._getPlantCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function"
+        && b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p)));
+    });
+    cands.sort((a, c) => {
+      const aNew = !exRows.has(a.row);
+      const cNew = !exRows.has(c.row);
+      if (aNew !== cNew) return aNew ? -1 : 1;
+      const dr = Math.abs(a.row - zRow) - Math.abs(c.row - zRow);
+      if (dr !== 0) return dr;
+      return Math.abs(a.col - zCol) - Math.abs(c.col - zCol);
+    });
+    return cands[0] || null;
   }
 }
 

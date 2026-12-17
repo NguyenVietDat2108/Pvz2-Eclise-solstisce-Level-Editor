@@ -13,6 +13,7 @@
  * plays a core animation, and may take over the eat decision through cppOnEatTarget.
  */
 import { STATE_TABLES } from "./generated/state_tables.mjs";
+import { SLOT_NAMES } from "./generated/slot_names.mjs";
 
 export function cppCoresEnabled() {
   try {
@@ -80,12 +81,40 @@ export function decodePamEvent(ev, fps) {
 // Classes whose module defines at least one vfunc_N core method (filled by installCppCores).
 export const CORE_CLASSES = new Set();
 
-function copyCoreMethods(Reg, className, parentName, proto) {
+// Semantic slot names (generated/slot_names.mjs, the batch-control name registry): introducing class -> slot -> name.
+// A slot keeps one name in every class that implements it, so the runtime may call either name.
+function slotNamesForChain(chain) {
+  const byName = new Map();
+  for (const cls of chain) {
+    const m = SLOT_NAMES[cls];
+    if (!m) continue;
+    for (const [n, name] of Object.entries(m)) {
+      if (!byName.has(name)) byName.set(name, Number(n));
+    }
+  }
+  return byName;
+}
+
+function copyCoreMethods(Reg, className, parentName, proto, chain) {
   const methods = {};
+  const slotOf = slotNamesForChain(chain && chain.length ? chain : [className]);
+  const nameOf = new Map(Array.from(slotOf, ([name, n]) => [n, name]));
   for (const key of Object.getOwnPropertyNames(proto)) {
-    if (!/^(vfunc_\d+|cpp[A-Z]\w*)$/.test(key)) continue;
     const d = Object.getOwnPropertyDescriptor(proto, key);
-    if (d && typeof d.value === "function") methods[key] = d.value;
+    if (!d || typeof d.value !== "function") continue;
+    const vm = /^vfunc_(\d+)$/.exec(key);
+    if (vm) {
+      methods[key] = d.value;
+      const named = nameOf.get(Number(vm[1]));
+      if (named && !Object.prototype.hasOwnProperty.call(proto, named)) methods[named] = d.value;
+    } else if (slotOf.has(key)) {
+      // a semantic slot method also answers to vfunc_N, which the state machine and handlers dispatch on
+      methods[key] = d.value;
+      const vk = "vfunc_" + slotOf.get(key);
+      if (!Object.prototype.hasOwnProperty.call(proto, vk)) methods[vk] = d.value;
+    } else if (/^cpp[A-Z]\w*$/.test(key)) {
+      methods[key] = d.value;
+    }
   }
   const names = Object.keys(methods);
   if (!names.length) return 0;
@@ -106,7 +135,7 @@ export function installCppCores(Reg, registries) {
     for (const [name, EsClass] of Object.entries(reg.classes || {})) {
       if (typeof EsClass !== "function" || !EsClass.prototype) continue;
       const chain = (EsClass.binaryMetadata && EsClass.binaryMetadata.rttiChain) || [];
-      installed += copyCoreMethods(Reg, name, chain[1] || null, EsClass.prototype);
+      installed += copyCoreMethods(Reg, name, chain[1] || null, EsClass.prototype, chain);
     }
   }
   g.cppCoreClasses = CORE_CLASSES;

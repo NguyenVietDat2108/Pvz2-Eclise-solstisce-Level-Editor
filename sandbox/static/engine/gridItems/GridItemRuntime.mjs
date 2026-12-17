@@ -2185,62 +2185,130 @@ export function installGridItemRuntime() {
       return blk;
     },
 
-    _triggerTroglobiteChainSlide(z, firstCol) {
+    // ZombieWithPushingAction props Actions: this zombie's own ZombiePushGridItemActionDefinition fields
+    // (ZOMBIEACTIONS.json ZombiePushGridItemAction / ZombiePushBirthdayPresentAction / ZombieEightiesArcadePushAction)
+    _pushActionFields(z) {
+      const zm = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(z) : null;
+      const acts = (zm && Array.isArray(zm.resolvedActions)) ? zm.resolvedActions : [];
+      for (let i = 0; i < acts.length; i++) {
+        if (acts[i] && acts[i].objclass === "ZombiePushGridItemActionDefinition") return acts[i].fields || null;
+      }
+      return null;
+    },
+
+    // sub_1366428 (0x1366428): PushableGridItems / PushBlockingGridItems filters compare the grid item type name only
+    _pushTypeListPasses(spec, g) {
+      return Boolean(spec && g && this._h2_evalGridRestriction(spec, g.id));
+    },
+
+    _pushGridItemsAt(fields, spec, col, row) {
+      const out = [];
+      for (let i = 0; i < this.gridItems.length; i++) {
+        const g = this.gridItems[i];
+        if (g && g.row === row && g.col === col && this._pushTypeListPasses(spec, g)) out.push(g);
+      }
+      return out;
+    },
+
+    // ZombiePushGridItemActionDefinition sub_ceadcc (0xceadcc): the PushableGridItems grid item in the zombie's row whose
+    // GridItem::vfunc_20 rect (0x806550: x = col * 64 + 200 + HitRectOffsetX (props +0x2c), w = 64 + HitRectOffsetWidth
+    // (props +0x30), y = row * 76 + 159, h = 76) overlaps PushRectangle placed at x = position.x - mWidth + mX,
+    // y = position.y - z - mHeight + mY (sub_86f68c 0x86f68c: strict overlap). The query only covers the zombie's row
+    // and that row's block rect always overlaps vertically, so only x is tested.
+    _pushFindBlockInRect(z, fields) {
+      const pr = fields && fields.PushRectangle;
+      if (!z || !pr || !Array.isArray(this.gridItems)) return null;
+      const idx = this._h2_ensureGridIndex();
+      const rw = Number(pr.mWidth) || 0;
+      const rx = Math.trunc(this._screenToBoardX(z.x) - rw + (Number(pr.mX) || 0));
+      let best = null;
+      let bestX = -Infinity;
+      for (let i = 0; i < this.gridItems.length; i++) {
+        const g = this.gridItems[i];
+        if (!g || g.row !== z.row || !this._pushTypeListPasses(fields.PushableGridItems, g)) continue;
+        const gm = idx.byId.get(String(g.id || "").toLowerCase());
+        const gp = (g.props && Object.keys(g.props).length) ? g.props : ((gm && gm.props) || {});
+        const ex = g.col * 64 + 200 + (Number(gp.HitRectOffsetX) || 0);
+        const ew = 64 + (Number(gp.HitRectOffsetWidth) || 0);
+        if (!(rx + rw > ex && rx < ex + ew)) continue;
+        // UNVERIFIED: the order of the C++ grid query (sub_86f340) is not traced; with two overlaps the block nearest the
+        // pusher is taken (the pusher reaches the rightmost block of a chain first)
+        if (ex > bestX) {
+          best = g;
+          bestX = ex;
+        }
+      }
+      return best;
+    },
+
+    // ZombiePushGridItemActionDefinition sub_ceb11c (0xceb11c): can the chain that starts at blk move one cell left?
+    _pushCanPushChain(z, fields, blk) {
+      // sub_c3e44c(zombie, 43 shrinking / 44 shrunken): the sandbox keeps both as z.shrunk
+      if (!blk || !fields || (z && z.shrunk)) return false;
+      const chain = [];
+      let cur = blk;
+      while (cur) {
+        // GridItemBoardEntityConditionTarget::vfunc_69 (0x133ebb4): a block still relocating (vfunc_74 0x133f2d4 false)
+        // cannot be pushed
+        if (cur.sliding) return false;
+        chain.push(cur);
+        // the next cell is floor((position.x - 200) / 64) - 1, the cell left of the block
+        const next = this._pushGridItemsAt(fields, fields.PushableGridItems, cur.col - 1, cur.row)[0] || null;
+        if (!next || chain.includes(next)) break;
+        cur = next;
+      }
+      const last = chain[chain.length - 1];
+      return !this._pushCellBlocked(fields, last.col - 1, last.row);
+    },
+
+    // sub_ceb4d0 (0xceb4d0): the cell left of the chain's last block stops the push when it lies off the lawn's left edge
+    // (column < 0) or holds a grid item that passes PushBlockingGridItems (an excludelist: every other grid item blocks)
+    _pushCellBlocked(fields, col, row) {
+      if (col < 0) return true;
+      if (this._pushGridItemsAt(fields, fields.PushBlockingGridItems, col, row).length > 0) return true;
+      // UNVERIFIED: sub_ceb4d0 also blocks on a plant whose PlantFramework::vfunc_89 (0x7ca090) is false (vfunc_87
+      // overrides: Cherry Bomb, Blover, EMPea ... and plant +0x128) and on ground type 5 (board +0x200); not ported
+      return false;
+    },
+
+    // ZombiePushGriditemActionHandler sub_cec19c (0xcec19c), run on the push clip's use_action after sub_ceb11c passed:
+    // the block and every PushableGridItems block chained to its left relocate one cell left over RelocationDuration
+    // (GridItemBoardEntityConditionTarget::vfunc_71 0x133ec00). Plants in the destination cells are squashed by the
+    // sliding-block update (BoardUpdate, NotSquashedPlants).
+    _pushChainFrom(z, fields, blk) {
       const idx = this._h2_ensureGridIndex();
       const chain = [];
-      let curCol = firstCol;
-      while (curCol >= 0) {
-        const blk = this.gridItems.find((g) => g.row === z.row && !g.sliding && g.col === curCol && this._isPushableBlock(g));
-        if (!blk) break;
-        chain.push(blk);
-        curCol--;
+      let cur = blk;
+      while (cur && !chain.includes(cur)) {
+        chain.push(cur);
+        cur = this._pushGridItemsAt(fields, fields.PushableGridItems, cur.col - 1, cur.row)[0] || null;
       }
-      if (!chain.length) return;
-
+      const relocDur = Number(fields && fields.RelocationDuration) > 0 ? Number(fields.RelocationDuration) : idx.relocationDuration;
       for (let k = chain.length - 1; k >= 0; k--) {
-        const blk = chain[k];
-        const destCol = blk.col - 1;
-        const bIdx = this.gridItems.indexOf(blk);
-        if (bIdx === -1) continue;
-
-        const solidObstacle = destCol >= 0 && this.gridItems.some((og) => {
-          if (og === blk || og.row !== blk.row || og.col !== destCol) return false;
-          if (this._isPushableBlock(og)) return !og.sliding;
-          const ogMeta = idx.byId.get(String(og.id || "").toLowerCase());
-          if (ogMeta && ogMeta.isArcadeCabinet) return !og.sliding;
-          if (idx.pushBlockingSpec) {
-            return this._h2_evalGridRestriction(idx.pushBlockingSpec, og.id, og.classChain);
-          }
-          return Boolean(ogMeta && (ogMeta.isGravestone || ogMeta.isCrater));
-        });
-
-        // sub_cecc30 (0xcecc30): pushed blocks stop intact at col 0 or in front of PushBlockingGridItems while pusher terminates push and walks past
-        if (destCol < 0 || solidObstacle) {
-          blk._noPushTimer = Math.max(blk._noPushTimer || 0, 1.5);
-          if (z) z.trogPushState = null;
-          continue;
-        }
-
-        const prevCol = blk.col;
-        blk.sliding = true;
-        blk.slideElapsed = 0;
-        blk.slideDur = idx.relocationDuration;
-        blk.slideStartX = blk.worldX != null ? blk.worldX : (LAWN_X + (prevCol + 0.5) * CELL_W);
-        blk.prevCol = prevCol;
-        blk.col = destCol;
-        blk.slideEndX = LAWN_X + (destCol + 0.5) * CELL_W;
-        blk.pusherRef = z;
-
-        const blkMeta = idx.byId.get(String(blk.id || "").toLowerCase());
-        if (blkMeta && blkMeta.isFreezeEncase) {
+        const b = chain[k];
+        if (this.gridItems.indexOf(b) === -1) continue;
+        const prevCol = b.col;
+        const destCol = prevCol - 1;
+        b.sliding = true;
+        b.slideElapsed = 0;
+        b.slideDur = relocDur;
+        b.slideStartX = b.worldX != null ? b.worldX : (LAWN_X + (prevCol + 0.5) * CELL_W);
+        b.prevCol = prevCol;
+        b.col = destCol;
+        b.slideEndX = LAWN_X + (destCol + 0.5) * CELL_W;
+        b.pusherRef = z;
+        const bMeta = idx.byId.get(String(b.id || "").toLowerCase());
+        if (bMeta && bMeta.isFreezeEncase) {
           for (const fp of this.plants) {
-            if (fp.row === blk.row && (fp.encasedIceRef === blk || (!fp.encasedIceRef && fp.col === prevCol && this._isPlantFrozenSolid(fp)))) {
-              fp.encasedIceRef = blk;
+            if (fp.row === b.row && (fp.encasedIceRef === b || (!fp.encasedIceRef && fp.col === prevCol && this._isPlantFrozenSolid(fp)))) {
+              fp.encasedIceRef = b;
               fp.col = destCol;
             }
           }
         }
       }
+      // UNVERIFIED / not ported: sub_cec19c also sets board +0x528 = 1 and board +0x524 = min(column) when the pusher's
+      // type name is "iceage_troglobite" (reader not traced)
     },
 
     _shatterIceBlockItem(giIdx, fromWarmThaw = false, meltedToPuddle = false) {

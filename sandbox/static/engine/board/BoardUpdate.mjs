@@ -17170,43 +17170,69 @@ export function installBoardUpdate() {
           return !this._h4_evalRestrictionSet(gm.props.ZombieExcludelist, [z.id, z.typeName]);
         });
 
-        // ZombieWithPushingAction (sub_ceb11c @ 0xceb11c): shrunk Troglobite cannot spawn or push blocks
-        if ((z.isBlockPusher || z.isTroglobite || this._h4_hasExact(zChain, "ZombieWithPushingAction")) && !z.shrunk) {
-          // ZombieWithPushingAction::vfunc_49 (0xce9da8): all N blocks are spawned with the pusher (Zombie.js spawn), none later
-          if (z.trogPushState) {
-            z.eating = false;
-            z._gsActive = false;
-            if (!z.trogPushState.hasPushed) {
-              const stillThere = this.gridItems.some((g) => g.row === z.row && !g.sliding && g.col === z.trogPushState.targetCol && (this._isPushableBlock(g) || Boolean(this._h4_getGridMeta(g)?.isPushable)));
-              if (!stillThere) z.trogPushState = null;
-            }
-            if (z.trogPushState) {
-              const stepDt = dt * spdFactor * (onSap ? 0.45 : 1.0);
-              const prevElapsed = z.trogPushState.elapsed;
-              z.trogPushState.elapsed += stepDt;
-              if (!z.trogPushState.hasPushed && z.trogPushState.elapsed >= z.trogPushState.fireDelay) {
-                z.trogPushState.hasPushed = true;
-                this._triggerTroglobiteChainSlide(z, z.trogPushState.targetCol);
-              }
-              // PAM_POPANIM_ZOMBIE_ZOMBIE_ICEAGE_TROGLOBITE "push" (121f @ 30fps): f60..f70 lunges forward (avgX 119 -> 43),
-              // then f70..f100 (2.333s..3.333s) retracts body origin back (+115 PAM px = +1 cell); advance z.x by -CELL_W
-              // across [70/30 .. 100/30] to cancel the retraction so feet stay planted with zero moonwalking or block overlap!
-              const stepStart = Math.max(z.trogPushState.fireDelay, 70.0 / 30.0);
-              const stepEnd = Math.min(z.trogPushState.dur, 100.0 / 30.0);
-              const stepSpan = Math.max(0.25, stepEnd - stepStart);
-              const p0 = clamp((prevElapsed - stepStart) / stepSpan, 0, 1);
-              const p1 = clamp((z.trogPushState.elapsed - stepStart) / stepSpan, 0, 1);
-              if (p1 > p0) {
-                z.x -= (p1 - p0) * CELL_W;
-              }
-              if (z.trogPushState.elapsed >= z.trogPushState.dur) {
-                z.trogPushState = null;
-              } else {
-                continue;
-              }
+        // ZombieWithPushingAction push action (ZombieIceAgeTroglobite / ZombieEightiesArcade / ZombieRomanMedusa).
+        // z.trogPushState = the running ZombiePushGriditemActionHandler: phase "walkloop" until the walk clip loops,
+        // then phase "push" (the push clip, once). Shrunk pushers neither start nor keep the action (sub_ceb11c 43 / 44).
+        const pushFields = (z.isBlockPusher || z.isTroglobite || this._h4_hasExact(zChain, "ZombieWithPushingAction")) && !z.shrunk && typeof this._pushActionFields === "function"
+          ? this._pushActionFields(z)
+          : null;
+        if (pushFields) {
+          if (z.trogPushState && !z.trogPushState.hasPushed) {
+            // ZombiePushGriditemActionHandler::vfunc_17 (0xcecc30): until use_action has pushed (u8_21) the action ends as
+            // soon as no pushable block is left in PushRectangle or the chain cannot move (sub_cecc88 -> sub_ceadcc,
+            // sub_ceb11c); rig vfunc_68 (0xced8d4) drops the pending push and the zombie walks again
+            const holdBlk = this._pushFindBlockInRect(z, pushFields);
+            if (!holdBlk || !this._pushCanPushChain(z, pushFields, holdBlk)) {
+              z.trogPushState = null;
+              z._gsActive = false;
             }
           }
-          if (!z.trogPushState) {
+          if (z.trogPushState) {
+            const ps = z.trogPushState;
+            z.eating = false;
+            if (ps.phase === "walkloop") {
+              // Starting the action leaves the walk state (Zombie::vfunc_125 0xc50714 clears the moving flag +0x170 bit 0;
+              // Zombie::vfunc_29 0xc3d7a0 only moves with it), but nothing replaces the walk clip: it keeps looping in
+              // place until ZombieWithPushingActionAnimRig onAnimContinued (0xced8dc) gets the "walk" loop end with
+              // m_startPush (+0x348, set by vfunc_67 0xced844) and plays "push" once (ZombieAnimRig::vfunc_39 0x8dcedc)
+              const rigW = window.SolsticeAnimRig;
+              const zpamW = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : z.id);
+              const hadWalk = Boolean(z._gsActive && typeof z.walkAnimTime === "number");
+              const prevWalkT = hadWalk ? z.walkAnimTime : 0;
+              const walkPx = (z.speed || 0) * CELL_W * spdFactor;
+              if (walkPx > 0 && rigW && rigW.stepZombieRootMotion && zpamW) {
+                const keepX = z.x;
+                rigW.stepZombieRootMotion(this, z, zpamW, walkPx, dt, PAM_SCALE);
+                z.x = keepX;
+              }
+              const walkDur = (rigW && zpamW && z._gsActive && z.walkClipName) ? rigW.getClipDuration(zpamW, z.walkClipName, 0) : 0;
+              const looped = hadWalk && walkDur > 0 && Math.floor(z.walkAnimTime / walkDur) > Math.floor(prevWalkT / walkDur);
+              if (!(walkDur > 0) || looped) {
+                ps.phase = "push";
+                ps.elapsed = 0;
+                z._gsActive = false;
+              }
+            } else {
+              ps.elapsed += dt * spdFactor;
+              if (!ps.hasPushed && ps.elapsed >= ps.fireDelay) {
+                // ZombiePushGriditemActionHandler::vfunc_13 (0xcec02c) on "use_action": find the block again and push
+                // the chain when it can move (sub_ceadcc, sub_ceb11c, sub_cec19c)
+                const useBlk = this._pushFindBlockInRect(z, pushFields);
+                if (useBlk && this._pushCanPushChain(z, pushFields, useBlk)) {
+                  ps.hasPushed = true;
+                  this._pushChainFrom(z, pushFields, useBlk);
+                }
+              }
+              // onAnimationDone (end of the push clip) finishes the action; ZombieWithActions then enters the pending
+              // walk state (sub_cea364 -> sub_107bd00(1)), whose enter (Zombie::vfunc_123 0xc50324) replays the walk clip
+              if (ps.elapsed >= ps.dur) {
+                z.trogPushState = null;
+                z._gsActive = false;
+              }
+            }
+            if (z.trogPushState) continue;
+          }
+          if (!z.trogPushState && !z.eating) {
             // GRIDITEMPROPS.json GridItemEightiesArcadeCabinet TimeAfterZombieCreationWhereCabinetDoesNotMove: while the
             // cabinet is locked after spawning a zombie the pusher holds behind it (no push, no walking through it)
             const lockedBlock = this.gridItems.find((g) => {
@@ -17221,25 +17247,21 @@ export function installBoardUpdate() {
               z._gsActive = false;
               continue;
             }
-            const frontBlock = this.gridItems
-              .filter((g) => g.row === z.row && !g.sliding && !((g._noPushTimer || 0) > 0) && (this._isPushableBlock(g) || Boolean(this._h4_getGridMeta(g)?.isPushable)))
-              .map((g) => ({ g, bx: g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W) }))
-              .filter(({ bx }) => (z.x - bx) >= 14 && (z.x - bx) <= 82)
-              .sort((a, b) => b.bx - a.bx)[0];
-            if (frontBlock) {
-              z.eating = false;
-              z._gsActive = false;
-              z.x = Math.max(z.x, frontBlock.bx + 60);
-              const pam = this._getPam("zombie", z.id);
-              const rigApi = window.SolsticeAnimRig;
-              const pushDur = rigApi && pam ? rigApi.getClipDuration(pam, "push", 121 / 30) : (121 / 30);
-              const pushFire = rigApi && pam ? rigApi.getClipFireDelay(pam, "push", 0.496) : 2.0;
+            // ZombieWithPushingAction::vfunc_124 (0xcea330, walk state update) -> sub_cea364 -> sub_107af44 ->
+            // ZombiePushGridItemActionDefinition::vfunc_15 (0xceace0): the action starts only when a PushableGridItems
+            // block is inside PushRectangle and its chain can move (sub_ceb11c). A chain that cannot move starts nothing:
+            // the zombie keeps walking (Zombie::vfunc_124 0xc506b4; user-confirmed 2026-12-17)
+            const startBlk = this._pushFindBlockInRect(z, pushFields);
+            if (startBlk && this._pushCanPushChain(z, pushFields, startBlk)) {
+              const pamP = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : z.id);
+              const rigP = window.SolsticeAnimRig;
               z.trogPushState = {
+                phase: "walkloop",
                 elapsed: 0,
-                dur: pushDur,
-                fireDelay: pushFire,
+                // POPANIM_ZOMBIE_ZOMBIE_ICEAGE_TROGLOBITE "push": 121 frames, use_action at frame 60
+                dur: rigP && pamP ? rigP.getClipDuration(pamP, "push", 121 / 30) : (121 / 30),
+                fireDelay: rigP && pamP ? rigP.getClipFireDelay(pamP, "push", 0.496) : (60 / 30),
                 hasPushed: false,
-                targetCol: frontBlock.g.col,
               };
               continue;
             }

@@ -558,7 +558,7 @@ export function installBoardUpdate() {
           this._h4_hasExact(fwChain, "PlantNightshade") ||
           this._h4_hasExact(fwChain, "PlantDusklobber") ||
           this._h4_hasExact(fwChain, "PlantGrimrose") ||
-          this._h4_hasExact(fwChain, "PlantShadowshroom") ||
+          this._h4_hasExact(fwChain, "PlantShadowShroom") ||
           this._h4_hasExact(fwChain, "PlantShadowPeashooter") ||
           this._h4_hasExact(fwChain, "PlantMurkadamiaNut") ||
           this._h4_hasExact(fwChain, "PlantNoctarine")
@@ -1282,10 +1282,13 @@ export function installBoardUpdate() {
       }
 
       if (this._h4_hasExact(fwChain, "PlantSpikerock")) {
+        if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          const destroyed = Boolean(p.m_framework.isPlantIncapacitated(this));
+          return destroyed;
+        }
         if (typeof p.remainingSmashes !== "number") p.remainingSmashes = 3;
         if (p.remainingSmashes > 1) {
           p.remainingSmashes--;
-          p.hp = Math.max(1, (p.maxHp || 300) * (p.remainingSmashes / 3));
           p.biteFlashTimer = 0.11;
           p.eatFlashTimer = 0.11;
           return false;
@@ -2175,7 +2178,23 @@ export function installBoardUpdate() {
       }
       if (z.sapTimer > 0) z.sapTimer = Math.max(0, z.sapTimer - dt);
       if (z.poisonTimer > 0) z.poisonTimer = Math.max(0, z.poisonTimer - dt);
-      if (z.contagionPoisonTimer > 0) z.contagionPoisonTimer = Math.max(0, z.contagionPoisonTimer - dt);
+      if (z.contagionPoisonTimer > 0) {
+        z.contagionPoisonTimer = Math.max(0, z.contagionPoisonTimer - dt);
+        // Zombie::sub_c3e264 @ 0xc3e264: condition 46 (contagiouspoison) spreads condition 45 (poisoned)
+        // with remaining duration and DPS to overlapping live enemy zombies on the same row
+        if (z.poisonTimer > 0 && !z.hypnotized && z.hp > 0) {
+          const zRectC = this._getZombieCollisionRectBoard(z);
+          const poisonTokC = typeof this._h2_condName === "function" ? (this._h2_condName(45) || "poisoned") : "poisoned";
+          for (let ci = 0; ci < this.zombies.length; ci++) {
+            const oz = this.zombies[ci];
+            if (!oz || oz === z || oz.row !== z.row || oz.hypnotized || oz.isUnderDancerPiano || oz.bleedingOut || oz.mowedDown || oz.isStatue || oz.isStatueObstacle || !(oz.hp > 0)) continue;
+            if ((oz.poisonTimer || 0) >= z.poisonTimer) continue;
+            if (this._rectsOverlapStrictBoard(zRectC, this._getZombieCollisionRectBoard(oz))) {
+              this._applyZombieCondition(oz, poisonTokC, z.poisonTimer, { poisonDps: Number(z.poisonDps || 30), contagionFx: false });
+            }
+          }
+        }
+      }
       if (typeof z.shrinkTimer === "number" && z.shrinkTimer > 0 && z.shrinkTimer < 900000) {
         z.shrinkTimer = Math.max(0, z.shrinkTimer - dt);
         if (z.shrinkTimer <= 0) {
@@ -6466,10 +6485,12 @@ export function installBoardUpdate() {
         p.powered = p.shadowPowered;
 
         if (this._h4_hasExact(fwChain, "PlantPowerVine")) {
+          // PlantPowerVine::vfunc_7 (0xfec0ec) -> sub_fec180 (0xfec180) -> sub_fec600 (0xfec600):
+          // links only orthogonal 4-way neighbors (|dc| + |dr| <= 1) when count >= NetworkPlantMin (+0x1c8 = 2)
           const minNet = Math.max(2, Number(pProps.NetworkPlantMin || 2));
           let countNear = 1;
           for (const op of this.plants) {
-            if (op !== p && Math.abs(op.col - p.col) <= 1 && Math.abs(op.row - p.row) <= 1) {
+            if (op !== p && (Math.abs(op.col - p.col) + Math.abs(op.row - p.row)) <= 1) {
               const opm = this._h4_getPlantMeta(op);
               if (opm && this._h4_hasExact(opm.frameworkChain, "PlantPowerVine")) countNear++;
             }
@@ -7366,7 +7387,8 @@ export function installBoardUpdate() {
               if (pvHost) {
                 const pvProps = this._h4_getPlantTierProps(pvHost);
                 const pvLib = pvProps && pvProps.LibProps && pvProps.LibProps.PVineEffects;
-                pfHostMult = Number((pvLib && pvLib.BoostRadius && pvLib.BoostRadius.AdditionalValue) || 1.5);
+                const fwBoost = pvHost.m_framework && pvHost.m_framework.m_boostRadiusComponent && pvHost.m_framework.m_boostRadiusComponent.additionalValue;
+                pfHostMult = Number(fwBoost || (pvProps && pvProps.BoostRadius && pvProps.BoostRadius.AdditionalValue) || (pvLib && pvLib.BoostRadius && pvLib.BoostRadius.AdditionalValue) || 1.5);
               }
             }
             const rawPfDmgVal = (p.pfDamage > 0)
@@ -8145,7 +8167,7 @@ export function installBoardUpdate() {
           }
         }
 
-        if (this._h4_hasExact(fwChain, "PlantStrawburst") && (p.pfTimer || 0) <= 0) {
+        if (this._h4_hasExact(fwChain, "PlantStrawburst") && !(p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.pfTimer || 0) <= 0) {
           const curStg = p.strawburstStage || 0;
           if (curStg < 3) {
             const gTimes = Array.isArray(p.strawburstGrowth) && p.strawburstGrowth.length > 0 ? p.strawburstGrowth : [10, 15, 15];
@@ -10099,6 +10121,10 @@ export function installBoardUpdate() {
         if (this._h4_hasExact(fwChain, "PlantShineVine")) {
           continue;
         }
+        if (this._h4_hasExact(fwChain, "PlantPowerVine") && p.m_framework && typeof p.m_framework.cppStepBoardTick === "function") {
+          p.m_framework.cppStepBoardTick(this, dt, chillRate, pProps);
+          continue;
+        }
 
         // MultiPlantLayer "armor" combat vines (strictly vine frameworks, not stackable armor shooters)
         const isCombatVinePlant = Boolean(
@@ -10108,6 +10134,10 @@ export function installBoardUpdate() {
           this._h4_hasExact(fwChain, "PlantBlastberry")
         );
         if (isCombatVinePlant && pm && pm.actions.length > 0 && !this._h4_hasExact(fwChain, "PlantShineVine") && !this._h4_hasExact(fwChain, "PlantBanana") && !this._h4_hasExact(fwChain, "PlantLightningReed") && (p.dmg || 0) > 0) {
+          if (this._h4_hasExact(fwChain, "PlantPvine") && p.m_framework && typeof p.m_framework.cppStepBoardTick === "function") {
+            p.m_framework.cppStepBoardTick(this, dt, chillRate, pProps);
+            continue;
+          }
           p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.5) - dt * chillRate;
           if (p.fireTimer <= 0) {
             const vFootX = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -10381,8 +10411,19 @@ export function installBoardUpdate() {
               } else if (this._h4_hasExact(fwChain, "PlantPeapod") || this._h4_hasExact(fwChain, "PlantSunpod")) {
                 desiredClip = (p.heads || 1) > 1 ? `attack ${clamp(p.heads, 1, 5)}` : "attack";
               } else if (this._h4_hasExact(fwChain, "PlantReincarnation")) {
-                const rStg = clamp(Number(p.reincarnationStage || 1), 1, 3);
+                if (p.m_framework && typeof p.m_framework.updatePlantExpiration === "function") {
+                  if (!p.m_framework.updatePlantExpiration(this, pProps)) {
+                    p.fireTimer = 0.1;
+                    continue;
+                  }
+                }
+                const rStg = clamp(Number((p.m_framework && p.m_framework.m_growthLevel) || p.reincarnationStage || 1), 1, 3);
+                p.reincarnationStage = rStg;
                 desiredClip = `playattack${rStg}`;
+                if (p.m_framework && typeof p.m_framework.cppOnAttackClipStarted === "function") {
+                  p.m_framework.cppOnAttackClipStarted(this, rStg);
+                }
+                const stgActR = Array.isArray(p.actions) ? p.actions[(rStg * 2) - 2] : null;
                 const cdMinKey = rStg === 1 ? "WhiteCooldownMin" : rStg === 2 ? "PinkCooldownMin" : "RedCooldownMin";
                 const cdMaxKey = rStg === 1 ? "WhiteCooldownMax" : rStg === 2 ? "PinkCooldownMax" : "RedCooldownMax";
                 const rCat = this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
@@ -10390,8 +10431,9 @@ export function installBoardUpdate() {
                   ? this._h2_resolvePlantTierProfile(rCat, p.tier || 1)
                   : null;
                 const rSuf = (rProf && rProf.suffixStats) || {};
-                const rMin = Number(rSuf[cdMinKey] ?? pProps[cdMinKey] ?? fMin ?? 1.35);
-                const rMax = Math.max(rMin, Number(rSuf[cdMaxKey] ?? pProps[cdMaxKey] ?? fMax ?? rMin));
+                const rMin = Number(rSuf[cdMinKey] ?? pProps[cdMinKey] ?? (stgActR && stgActR.CooldownTimeMin) ?? fMin ?? 1.35);
+                const rMax = Math.max(rMin, Number(rSuf[cdMaxKey] ?? pProps[cdMaxKey] ?? (stgActR && stgActR.CooldownTimeMax) ?? fMax ?? rMin));
+                // PlantFramework::vfunc_20 (0x7c7224): samples weapon action cooldown in [CooldownTimeMin, CooldownTimeMax]
                 p.fireTimer = Math.max(0.15, rMin + Math.random() * (rMax - rMin));
               } else if (this._h4_hasExact(fwChain, "PlantCactus") && p.cactusPfBoosted) {
                 desiredClip = "attack_plantfood";
@@ -17937,6 +17979,9 @@ export function installBoardUpdate() {
                   this._h4_startPotatoMineSwell(cp);
                 }
               }
+              continue;
+            }
+            if (this._h4_hasExact(cpFw, "PlantSnapPea") && cp.m_framework && typeof cp.m_framework.canBeDamagedByZombies === "function" && (!cp.m_framework.canBeTargetedByZombieEat() || cp.m_framework.isPlantUntargetableLow() || !cp.m_framework.canBeDamagedByZombies())) {
               continue;
             }
             if (this._rectsOverlapStrictBoard(zAtkBoard, pRectBoard)) {

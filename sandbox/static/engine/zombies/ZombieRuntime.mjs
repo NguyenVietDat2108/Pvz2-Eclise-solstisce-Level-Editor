@@ -3227,6 +3227,13 @@ export function installZombieRuntime() {
         ? pcat.frameworkChain
         : (targetPlant.frameworkChain || (pFw ? [pFw] : []));
       if (pFwChain.includes("PlantHurrikale")) {
+        // PlantHurrikale::vfunc_60 (0x101c384) & vfunc_61 (0x101c38c): untargetable and undamageable by zombie bites
+        if (targetPlant.m_framework && typeof targetPlant.m_framework.canBeTargetedByZombieEat === "function") {
+          if (!targetPlant.m_framework.canBeTargetedByZombieEat(this)) return;
+        }
+        if (targetPlant.m_framework && typeof targetPlant.m_framework.canBeDamagedByZombies === "function") {
+          if (!targetPlant.m_framework.canBeDamagedByZombies(this)) return;
+        }
         return;
       }
       if (pFwChain.includes("PlantSpringbean")) {
@@ -3340,57 +3347,66 @@ export function installZombieRuntime() {
           targetPlant.pfArmorHp = 0;
           return;
         }
+        if (pFw === "PlantParsnip" && !targetPlant.rushedOnce && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+          const rushResPn = targetPlant.m_framework.getWeaponSpawnOffset(Math.max(1, Number(targetPlant.hp || 1)) + 9999, 0, this);
+          if (rushResPn && rushResPn.absorbed) return;
+        }
         if ((pFw === "PlantParsnip" || pFw === "PlantGuacodile") && !targetPlant.rushedOnce) {
           targetPlant.hp = 9999;
           this._startPlantLaneRush(targetPlant);
           return;
         }
         if (z && pFw === "PlantChilibean" && !z.hypnotized) {
-          const profCbEat = (pcat && typeof this._h2_resolvePlantTierProfile === "function")
-            ? this._h2_resolvePlantTierProfile(pcat, targetPlant.tier || 1)
+          const cbBiteSpec = (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function")
+            ? targetPlant.m_framework.getWeaponSpawnOffset(z, dmg, true, this)
             : null;
-          const fltCbEat = (profCbEat && profCbEat.floatStats) || {};
-          // Capture exact active animation clip & frame BEFORE clearing z.eating so the zombie freezes immediately on that exact eating frame!
-          let frozenClipCb = null;
-          let frozenTCb = null;
-          const zPamCb = typeof this._getPam === "function" ? this._getPam("zombie", z.id) : null;
-          const rigCb = window.SolsticeAnimRig;
-          if (rigCb && typeof rigCb.selectZombieClipAndTime === "function" && zPamCb) {
-            const preSelCb = rigCb.selectZombieClipAndTime(this, z, zPamCb);
-            if (preSelCb && preSelCb.clip) {
-              frozenClipCb = preSelCb.clip;
-              frozenTCb = typeof preSelCb.t === "number" ? preSelCb.t : 0;
+          if (!cbBiteSpec || cbBiteSpec.eligible) {
+            const profCbEat = (pcat && typeof this._h2_resolvePlantTierProfile === "function")
+              ? this._h2_resolvePlantTierProfile(pcat, targetPlant.tier || 1)
+              : null;
+            const fltCbEat = (profCbEat && profCbEat.floatStats) || {};
+            // Capture exact active animation clip & frame BEFORE clearing z.eating so the zombie freezes immediately on that exact eating frame!
+            let frozenClipCb = null;
+            let frozenTCb = null;
+            const zPamCb = typeof this._getPam === "function" ? this._getPam("zombie", z.id) : null;
+            const rigCb = window.SolsticeAnimRig;
+            if (rigCb && typeof rigCb.selectZombieClipAndTime === "function" && zPamCb) {
+              const preSelCb = rigCb.selectZombieClipAndTime(this, z, zPamCb);
+              if (preSelCb && preSelCb.clip) {
+                frozenClipCb = preSelCb.clip;
+                frozenTCb = typeof preSelCb.t === "number" ? preSelCb.t : 0;
+              }
             }
+            if (!frozenClipCb) {
+              frozenClipCb = z.eating ? "eat" : (z.walkClipName || "eat");
+              frozenTCb = typeof z.eatAnimTime === "number"
+                ? z.eatAnimTime
+                : (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0));
+            }
+            z.chiliPoisonTimer = 1.40;
+            z._chiliChoking = true;
+            z.chiliStunDur = Number((cbBiteSpec && cbBiteSpec.stunDuration) ?? fltCbEat.ActionStunDuration ?? targetPlant.stunDuration ?? 20.0);
+            z.chiliDamage = Number((cbBiteSpec && cbBiteSpec.lethalDamage) ?? (targetPlant.actions && targetPlant.actions[0] && targetPlant.actions[0].Damage) ?? targetPlant.dmg ?? 8000);
+            z.eating = false;
+            z._wasEating = false;
+            z.smashTimer = 0;
+            z._gsActive = false;
+            z._chiliFlatulence = {
+              state: 0,
+              elapsed: 0,
+              fartElapsed: 0,
+              holdDur: 1.40,
+              fartDur: 2.00,
+              armPopAt: 0.33,
+              lethalPopAt: 0.50,
+              armPopped: false,
+              lethalApplied: false,
+              done: false,
+              lockedX: z.x,
+              frozenClip: frozenClipCb,
+              frozenT: frozenTCb,
+            };
           }
-          if (!frozenClipCb) {
-            frozenClipCb = z.eating ? "eat" : (z.walkClipName || "eat");
-            frozenTCb = typeof z.eatAnimTime === "number"
-              ? z.eatAnimTime
-              : (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0));
-          }
-          z.chiliPoisonTimer = 1.40;
-          z._chiliChoking = true;
-          z.chiliStunDur = Number(fltCbEat.ActionStunDuration ?? targetPlant.stunDuration ?? 20.0);
-          z.chiliDamage = Number((targetPlant.actions && targetPlant.actions[0] && targetPlant.actions[0].Damage) ?? targetPlant.dmg ?? 8000);
-          z.eating = false;
-          z._wasEating = false;
-          z.smashTimer = 0;
-          z._gsActive = false;
-          z._chiliFlatulence = {
-            state: 0,
-            elapsed: 0,
-            fartElapsed: 0,
-            holdDur: 1.40,
-            fartDur: 2.00,
-            armPopAt: 0.33,
-            lethalPopAt: 0.50,
-            armPopped: false,
-            lethalApplied: false,
-            done: false,
-            lockedX: z.x,
-            frozenClip: frozenClipCb,
-            frozenT: frozenTCb,
-          };
           // Zombie.cpp plays Play_Chomp_Soft while biting; PlantChilibeanSubSystem plays Play_ChiliBean_Fart on release
         }
         if (z && pFw === "PlantShadowShroom" && !z.hypnotized) {

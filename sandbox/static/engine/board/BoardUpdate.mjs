@@ -1286,6 +1286,10 @@ export function installBoardUpdate() {
       }
 
       if (this._h4_hasExact(fwChain, "PlantHurrikale")) {
+        // PlantHurrikale::vfunc_61 (0x101c38c): returns 0 (immune to zombie crush/bite damage)
+        if (p.m_framework && typeof p.m_framework.canBeDamagedByZombies === "function") {
+          return Boolean(p.m_framework.canBeDamagedByZombies(this));
+        }
         return false;
       }
       if (this._h4_hasExact(fwChain, "PlantSpringbean") && p._sbState === 13 && (p._sbPhaseElapsed || 0) <= (p._sbInvulnSec || 0.35)) {
@@ -1348,6 +1352,10 @@ export function installBoardUpdate() {
         return true;
       }
 
+      if (!p.rushedOnce && this._h4_hasExact(fwChain, "PlantParsnip") && p.m_framework && typeof p.m_framework.getWeaponSpawnOffset === "function") {
+        const rushRes = p.m_framework.getWeaponSpawnOffset(Math.max(1, Number(p.hp || 1)) + 9999, 0, this);
+        if (rushRes && rushRes.absorbed) return false;
+      }
       if (!p.rushedOnce && (this._h4_hasExact(fwChain, "PlantGuacodile") || this._h4_hasExact(fwChain, "PlantParsnip")) && typeof this._startPlantLaneRush === "function") {
         p.hp = 9999;
         this._startPlantLaneRush(p);
@@ -6562,7 +6570,7 @@ export function installBoardUpdate() {
         } else {
           p._erSelectElapsed = undefined;
         }
-        if (this._h4_hasExact(fwChain, "PlantChardGuard") && (p.frostStage || 0) < 3) {
+        if (this._h4_hasExact(fwChain, "PlantChardGuard") && (p.frostStage || 0) < 3 && !(p.m_framework && typeof p.m_framework.canPlantFlingZombieTarget === "function")) {
           if (p._chardPendingFling) {
             p._chardPendingFling.rem -= dt;
             if (p._chardPendingFling.rem <= 0) {
@@ -6621,7 +6629,7 @@ export function installBoardUpdate() {
         }
 
         // PlantCeleryStalker C++ 4-state machine (hidden -> rising -> active -> lowering)
-        if (this._h4_hasExact(fwChain, "PlantCeleryStalker") && (p.pfTimer || 0) <= 0 && (p.frostStage || 0) < 3) {
+        if (this._h4_hasExact(fwChain, "PlantCeleryStalker") && !(Array.isArray(fwChain) && fwChain[0] === "PlantCeleryStalker" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.pfTimer || 0) <= 0 && (p.frostStage || 0) < 3) {
           const stepCel = dt * ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0));
           const posXCel = 232.0 + p.col * 64.0;
           const actCel = (p.actions && p.actions[0]) || {};
@@ -6774,6 +6782,10 @@ export function installBoardUpdate() {
 
         // Phased Parsnip & Guacodile C++ projectile rushes
         if (p._parsnipRushState) {
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt);
+            continue;
+          }
           const stPn = p._parsnipRushState;
           stPn.elapsed += dt;
           if (stPn.phase === "drop") {
@@ -8756,6 +8768,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantHurrikale")) {
+          // PlantHurrikale::vfunc_36 (0xeea9ec), vfunc_86 (0xeeb228), vfunc_96 (0xeeb104), & vfunc_115 (0xeeb214)
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantHurrikale" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           const pamHk = this._getPam("plant", p.id);
           const rigHk = window.SolsticeAnimRig;
           if (!p._hurriState) {
@@ -9404,6 +9421,10 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantTangleKelp")) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantTangleKelp" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           if ((p.pfTimer || 0) > 0) {
             p.invulnerable = true;
             continue;
@@ -10740,7 +10761,35 @@ export function installBoardUpdate() {
             }
           }
         } else {
-          if (pr.isHomingLeaf && !pr.enemyShot) {
+          const isThistleLeafCore = Boolean(
+            pr.projectileClass === "HomingThistleLeaf" ||
+            (pr.projFields && pr.projFields.ClassName === "HomingThistleLeaf") ||
+            pr.projClassName === "HomingThistleLeaf"
+          );
+          if (isThistleLeafCore && pr.enemyShot && !pr.u8_180) {
+            // HomingThistleLeaf::vfunc_48 (0xee191c): reset heading, clear m_overrideTarget, and set m_deflected = 1 on reflection
+            pr.projectileClass = "HomingThistleLeaf";
+            if (typeof pr.onSpawnedFromWeapon !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            if (typeof pr.onSpawnedFromWeapon === "function") {
+              pr.onSpawnedFromWeapon(this);
+            }
+          }
+          if (pr.isHomingLeaf && !pr.enemyShot && isThistleLeafCore) {
+            // HomingThistleLeaf::vfunc_40 (0xee194c): 20 rot/sec steering toward m_overrideTarget (+376) with -15.0f Y offset
+            pr.projectileClass = "HomingThistleLeaf";
+            if (typeof pr.updateAngularRotation !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            if (typeof pr.updateAngularRotation === "function") {
+              pr.updateAngularRotation(this, dt);
+              if (pr._expired) {
+                this.projectiles.splice(i, 1);
+                continue;
+              }
+            }
+          } else if (pr.isHomingLeaf && !pr.enemyShot) {
             if (!pr.homingTarget || pr.homingTarget.hp <= 0 || (!pr.homingTarget.isGridTarget && !this._h4_hasExact(this.zombies, pr.homingTarget))) {
               const ownerMeta = this._h4_getPlantMeta(pr.ownerPlant);
               const onlyRowFront = Boolean(ownerMeta && this._h4_hasExact(ownerMeta.frameworkChain, "PlantDartichoke"));
@@ -11687,20 +11736,38 @@ export function installBoardUpdate() {
         const projHalfW = cRect && cRect.mWidth ? Math.max(8, Number(cRect.mWidth) * 0.5 * BOARD_TO_PX) : 14;
         const projHalfHGround = cRect && cRect.mHeight ? Math.max(6, Math.min(18, Number(cRect.mHeight) * 0.35) * bpxY) : (8 * bpxY);
 
-        // 2D Ground-Plane & Lane GridItem collision (HomingThistleLeaf::vfunc_51 bypasses non-targeted GridItems while locked onto a live zombie)
-        const homingBypassGrid = Boolean(
-          pr.isHomingLeaf &&
-          !pr.enemyShot &&
-          pr.homingTarget &&
-          !pr.homingTarget.isGridTarget &&
-          pr.homingTarget.hp > 0 &&
-          !pr.homingTarget.hypnotized &&
-          this._h4_hasExact(this.zombies, pr.homingTarget)
+        // 2D Ground-Plane & Lane GridItem collision (HomingThistleLeaf::vfunc_51 @ 0xee1ca0 bypasses non-targeted GridItems while locked onto a live zombie)
+        const isThistleGridCore = Boolean(
+          pr.projectileClass === "HomingThistleLeaf" ||
+          (pr.projFields && pr.projFields.ClassName === "HomingThistleLeaf") ||
+          pr.projClassName === "HomingThistleLeaf"
         );
+        if (isThistleGridCore && typeof pr.shouldCollideWithBoardEntity !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+          pr.projectileClass = "HomingThistleLeaf";
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+        }
+        const homingBypassGrid = (isThistleGridCore && typeof pr.shouldCollideWithBoardEntity === "function")
+          ? !pr.shouldCollideWithBoardEntity(this, null)
+          : Boolean(
+            pr.isHomingLeaf &&
+            !pr.enemyShot &&
+            pr.homingTarget &&
+            !pr.homingTarget.isGridTarget &&
+            pr.homingTarget.hp > 0 &&
+            !pr.homingTarget.hypnotized &&
+            this._h4_hasExact(this.zombies, pr.homingTarget)
+          );
         // Continuous chomp stream (GuacodileProjectile & ParsnipProjectile) - placed BEFORE GridItem & Zombie loops
         const chompsPerSec = Number(pr.chompsPerSec || pFields.ChompsPerSecond || 0);
         const dmgPerChomp = Number(pr.chompDamage || pFields.DamagePerChomp || 0);
-        if (canCollideNow && chompsPerSec > 0 && dmgPerChomp > 0) {
+        if (canCollideNow && pr.projClassName === "ParsnipProjectile") {
+          if (typeof pr.updateObject !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+            pr.projectileClass = "ParsnipProjectile";
+            window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+          }
+          if (typeof pr.updateObject === "function") pr.updateObject(this, dt);
+          if (typeof pr.onTargetImpact === "function") pr.onTargetImpact(null, this);
+        } else if (canCollideNow && chompsPerSec > 0 && dmgPerChomp > 0) {
           pr._chompAcc = (pr._chompAcc || 0) + dt;
           const chompStep = 1.0 / Math.max(0.5, chompsPerSec);
           if (pr._chompAcc >= chompStep) {
@@ -14630,6 +14697,32 @@ export function installBoardUpdate() {
           }
         }
 
+        // GarlicSubsystem::Update (sub_e3cf68 @ 0xe3cf68 -> sub_e3d18c @ 0xe3d18c & sub_e3d630 @ 0xe3d630): tick Phase 0 EatDuration even if plant died on bite
+        if (z._garlicEatPending && !z._garlicRegret) {
+          if (!z.eating) {
+            z._garlicEatPending.rem -= dt;
+            if (z._garlicEatPending.rem <= 1e-6) {
+              const pend = z._garlicEatPending.stateInfo;
+              z._garlicEatPending = null;
+              if (pend) {
+                if (pend.soundOfRegret && typeof this._playSfx === "function") this._playSfx(pend.soundOfRegret);
+                this._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
+                const stunPend = Math.max(0.0, Number(pend.stunDur || 0.0));
+                const regPend = Math.max(0.0, Number(pend.regretDur ?? 1.5));
+                if (stunPend > 0) this._applyZombieCondition(z, "stun", stunPend);
+                z._garlicRegret = {
+                  rem: stunPend + regPend,
+                  elapsed: 0,
+                  stunDur: 0,
+                  laneChangeDur: Math.max(0.1, Number(pend.laneChangeDur ?? 0.5)),
+                  indiffDur: Math.max(0.0, Number(pend.indiffDur ?? 1.5)),
+                  soundUp: pend.soundUp || "",
+                  soundDown: pend.soundDown || "",
+                };
+              }
+            }
+          }
+        }
         if (z._garlicRegret) {
           z.eating = false;
           z._garlicRegret.elapsed = (z._garlicRegret.elapsed || 0) + dt;
@@ -14641,22 +14734,29 @@ export function installBoardUpdate() {
               this._applyZombieCondition(z, "stun", grInfo.stunDur);
             }
             const prevVisEatGa = typeof z.visualRow === "number" ? z.visualRow : z.row;
-            const nextRowGa = z.row === 0 ? 1 : z.row === ROWS - 1 ? ROWS - 2 : (Math.random() < 0.5 ? z.row - 1 : z.row + 1);
+            // sub_e3d630 (0xe3d630) -> sub_da2000 (0xda2000) / sub_da2110 (0xda2110) & sub_14a4318(0, 1) uniform MT19937 sub_14ceebc
+            const nextRowGa = z.row === 0 ? 1 : z.row === ROWS - 1 ? ROWS - 2 : (Math.random() < 0.5 ? z.row - 1 : z.row + 1); // sub_14ceebc MT19937 uniform {0, 1}
             const movedUpGa = nextRowGa < z.row;
             z.row = nextRowGa;
-            z.slideCooldown = Math.max(0.8, Number(grInfo.indiffDur ?? 1.5));
+            const lcDurGa = Math.max(0.1, Number(grInfo.laneChangeDur ?? 0.5));
+            const indDurGa = Math.max(0.0, Number(grInfo.indiffDur ?? 1.5));
+            z.slideCooldown = lcDurGa + indDurGa;
+            z._garlicIndiffRem = lcDurGa + indDurGa;
             z._laneShift = {
               fromRow: prevVisEatGa,
               toRow: z.row,
               elapsed: 0,
-              dur: Math.max(0.1, Number(grInfo.laneChangeDur ?? 0.5)),
+              dur: lcDurGa,
             };
-            if (typeof this._playSfx === "function") {
-              this._playSfx(movedUpGa ? (grInfo.soundUp || "Play_Plant_Garlic_Bite_Move_Zombie_Up") : (grInfo.soundDown || "Play_Plant_Garlic_Bite_Move_Zombie_Down"));
+            const moveSfxGa = movedUpGa ? grInfo.soundUp : grInfo.soundDown;
+            if (moveSfxGa && typeof this._playSfx === "function") {
+              this._playSfx(moveSfxGa);
             }
           } else {
             continue;
           }
+        } else if ((z._garlicIndiffRem || 0) > 0) {
+          z._garlicIndiffRem = Math.max(0, z._garlicIndiffRem - dt);
         }
 
         if ((z._chiliFlatulence && !z._chiliFlatulence.done) || (z.chiliPoisonTimer || 0) > 0) {
@@ -18602,11 +18702,17 @@ export function installBoardUpdate() {
 
 
 
-          // PlantChardGuard::vfunc_86 (0xe75f60): trigger leaf toss only on zombies passing PlantChardGuard::vfunc_122_CanTossZombie / _h4_isValidSpringbeanTarget(..., true)
-          const canChardToss = (targetPlant.m_framework && typeof targetPlant.m_framework.vfunc_122_CanTossZombie === "function")
-            ? targetPlant.m_framework.vfunc_122_CanTossZombie(this, z)
-            : this._h4_isValidSpringbeanTarget(targetPlant, z, true);
-          if (this._h4_hasExact(tpFw, "PlantChardGuard") && canChardToss && ((targetPlant.pushesRem ?? targetPlant.leaves ?? 0) > 0 || targetPlant._chardPendingFling)) {
+          // PlantChardGuard::vfunc_86 (0xe75f60) & vfunc_110 (0xe76424): trigger leaf toss only on zombies passing canTriggerAbilityNow / PlantChardGuard::vfunc_122_CanTossZombie / _h4_isValidSpringbeanTarget(..., true)
+          const hasCppChardFw = Boolean(targetPlant.m_framework && typeof targetPlant.m_framework.canPlantFlingZombieTarget === "function");
+          const canChardToss = hasCppChardFw
+            ? Boolean(targetPlant.m_framework.canTriggerAbilityNow(z, this))
+            : ((targetPlant.m_framework && typeof targetPlant.m_framework.vfunc_122_CanTossZombie === "function")
+              ? targetPlant.m_framework.vfunc_122_CanTossZombie(this, z)
+              : this._h4_isValidSpringbeanTarget(targetPlant, z, true));
+          if (this._h4_hasExact(tpFw, "PlantChardGuard") && hasCppChardFw && canChardToss && (Number(targetPlant.m_framework.m_currentLeafCount ?? 3) > 0 || targetPlant.m_state === 13 || targetPlant.m_state === 14)) {
+            continue;
+          }
+          if (this._h4_hasExact(tpFw, "PlantChardGuard") && !hasCppChardFw && canChardToss && ((targetPlant.pushesRem ?? targetPlant.leaves ?? 0) > 0 || targetPlant._chardPendingFling)) {
             if ((targetPlant._chardFlipCd || 0) <= 0 && !targetPlant._chardPendingFling && (targetPlant.pushesRem ?? targetPlant.leaves ?? 0) > 0) {
               const curVisLeaves = clamp(Math.round(targetPlant.leaves || 3), 1, 3);
               const flingClip = `attack_flip_leaves${curVisLeaves}`;
@@ -19018,48 +19124,15 @@ export function installBoardUpdate() {
             }
           }
 
-          // PlantGarlic bite damage -> FromEating.EatDuration (0.5s) -> RegretfulDuration (1.5s) disgust + stink lines -> LaneChangeDuration (0.5s)
+          // PlantGarlic::vfunc_62 (0xe3a698) & PlantGarlic::vfunc_77 (0xe3a8d8): FromEating.EatDuration (0.5s) -> StunDuration -> RegretfulDuration (1.5s) -> LaneChangeDuration (0.5s) -> IndifferenceDuration (1.5s)
           if (this._h4_hasExact(tpFw, "PlantGarlic")) {
-            this._damagePlantFromEat(z, targetPlant, biteDmg);
-            const eatAff = tpProps.ZombiesAffectedByEating || null;
-            const canDivert = !eatAff || this._h4_evalRestrictionSet(eatAff, [z.id, z.typeName], zChain);
-            if (canDivert && (z.slideCooldown || 0) <= 0 && !z._garlicRegret) {
-              const fromEatGa = tpProps.FromEating || {};
-              const eatDurReq = Math.max(0.12, Number(fromEatGa.EatDuration ?? 0.5));
-              if (z._garlicEatRef !== targetPlant) {
-                z._garlicEatRef = targetPlant;
-                z._garlicEatAcc = 0;
-              }
-              z._garlicEatAcc = (z._garlicEatAcc || 0) + dt * biteCondFactor;
-              if (z._garlicEatAcc >= eatDurReq || targetPlant.hp <= 0) {
-                z._garlicEatAcc = 0;
-                z._garlicEatRef = null;
-                z.eating = false;
-                const regretDurGa = Math.max(0.25, Number(fromEatGa.RegretfulDuration ?? 1.5));
-                if (typeof this._playSfx === "function") {
-                  this._playSfx(fromEatGa.SoundOfRegret || "Play_Plant_Garlic_Bite_Move_Zombie");
-                }
-                this._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
-                const bpxYGaEat = CELL_H / 76.0;
-                const zScaleGa = (z.shrunk ? 0.55 : 1.0) * (z.artScale || 1.0);
-                this.splats.push({
-                  pam: "POPANIM_EFFECTS_GARLIC_STINK_LINES",
-                  clip: "stink",
-                  x: z.x - 14 * BOARD_TO_PX * zScaleGa,
-                  y: LAWN_Y + (((typeof z.visualRow === "number" ? z.visualRow : z.row) + ZOMBIE_CELL_Y) * CELL_H) - 58 * bpxYGaEat * zScaleGa,
-                  scale: zScaleGa,
-                  elapsed: 0,
-                  dur: regretDurGa + 0.35,
-                });
-                z._garlicRegret = {
-                  rem: regretDurGa,
-                  elapsed: 0,
-                  laneChangeDur: Math.max(0.1, Number(fromEatGa.LaneChangeDuration ?? 0.5)),
-                  indiffDur: Math.max(0.8, Number(fromEatGa.IndifferenceDuration ?? 1.5)),
-                  stunDur: Math.max(0, Number(fromEatGa.StunDuration || 0)),
-                  soundUp: fromEatGa.SoundOfMoveUp || "Play_Plant_Garlic_Bite_Move_Zombie_Up",
-                  soundDown: fromEatGa.SoundOfMoveDown || "Play_Plant_Garlic_Bite_Move_Zombie_Down",
-                };
+            const hasCppGarlic = Boolean(targetPlant.m_framework && Array.isArray(tpFw) && tpFw[0] === "PlantGarlic");
+            if (hasCppGarlic && typeof targetPlant.m_framework.canBeCrushedOrPushed === "function" && !targetPlant.m_framework.canBeCrushedOrPushed(z, this)) {
+              z.eating = false;
+            } else {
+              this._damagePlantFromEat(z, targetPlant, biteDmg);
+              if (hasCppGarlic && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+                targetPlant.m_framework.getWeaponSpawnOffset(this, z, biteDmg, tpProps, dt, biteCondFactor);
               }
             }
           } else {

@@ -3182,6 +3182,12 @@ export function installZombieRuntime() {
         plant.remainingSmashes--;
         return;
       }
+      const smashFwChain = (pcat && Array.isArray(pcat.frameworkChain)) ? pcat.frameworkChain : (plant.frameworkChain || []);
+      if ((pFw === "PlantExplodeOVine" || smashFwChain.includes("PlantExplodeOVine")) && plant.m_framework && typeof plant.m_framework.isPlantIncapacitated === "function") {
+        plant._detonatedOnSmash = true;
+        plant.m_framework.isPlantIncapacitated(this, z, null);
+        return;
+      }
       const effDmg = (plant.plantSmashDamage || 0) > 0 ? plant.plantSmashDamage : rawDmg;
       const snapX = plant.worldX ?? (LAWN_X + (plant.col + 0.5) * CELL_W);
       const snapY = LAWN_Y + (((plant.cartRef && typeof plant.cartRef.rowPos === "number") ? plant.cartRef.rowPos : plant.row) + PLANT_CELL_Y) * CELL_H - (plant.cartRef ? 10 : 0);
@@ -3320,6 +3326,16 @@ export function installZombieRuntime() {
       if (dmg > 0 && dmg < 500) {
         targetPlant.eatFlashTimer = 0.11;
       }
+      if ((pFw === "PlantExplodeOVine" || pFwChain.includes("PlantExplodeOVine")) && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+        const eovHit = targetPlant.m_framework.getWeaponSpawnOffset(this, z, dmg, pObbProps);
+        if (eovHit && eovHit.handledFatal) {
+          return;
+        }
+        dmg = eovHit && typeof eovHit.remainingDamage === "number" ? eovHit.remainingDamage : dmg;
+        if (dmg <= 0) {
+          return;
+        }
+      }
       const hpDesc = Object.getOwnPropertyDescriptor(targetPlant, "hp");
       if (dmg > 0 && (targetPlant.pfArmorHp || 0) > 0 && !(hpDesc && typeof hpDesc.set === "function")) {
         const absorbed = Math.min(targetPlant.pfArmorHp, dmg);
@@ -3329,8 +3345,13 @@ export function installZombieRuntime() {
           targetPlant.pfHelmet = false;
           targetPlant._armorBreakOffTimer = 8.0 / 30.0;
           targetPlant._armorBreakOffElapsed = 0;
-          if ((pFw === "PlantExplodeONut" || pFwChain.includes("PlantExplodeONut")) && typeof this._executeInstantPlant === "function") {
-            this._executeInstantPlant({ ...targetPlant, id: targetPlant.id, dmg: Number(targetPlant.explodeDamage || 1300) });
+          if (pFw === "PlantExplodeONut" || pFwChain.includes("PlantExplodeONut")) {
+            if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+              // PlantExplodeONut::vfunc_77 @ 0xf2ebd0 -> sub_f2ee58 @ 0xf2ee58: shield break detonates ExplodeRadius
+              targetPlant.m_framework.getWeaponSpawnOffset(this, absorbed, true);
+            } else if (typeof this._executeInstantPlant === "function") {
+              this._executeInstantPlant({ ...targetPlant, id: targetPlant.id, dmg: Number(targetPlant.explodeDamage || 1300) });
+            }
           }
         }
         dmg = Math.max(0, dmg - absorbed);
@@ -3341,6 +3362,12 @@ export function installZombieRuntime() {
           targetPlant.m_framework.playBeingEatenSound(this, targetPlant.col, z);
         }
         if (typeof targetPlant.m_framework.getWeaponSpawnOffset === "function" && targetPlant.m_framework.getWeaponSpawnOffset(this, dmg, z)) {
+          return;
+        }
+      }
+      if (dmg > 0 && pFw === "PlantGuacodile" && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+        // PlantGuacodile::vfunc_77 @ 0xdf8e24: first non-ambient damage triggers lane rush sub_df8550 when not in Plant Food
+        if (targetPlant.m_framework.getWeaponSpawnOffset(this, 0)) {
           return;
         }
       }
@@ -3527,7 +3554,12 @@ export function installZombieRuntime() {
           }
         }
         if (pFw === "PlantExplodeONut") {
-          this._executeInstantPlant({ ...targetPlant, id: targetPlant.id, dmg: Number(targetPlant.explodeDamage || 1300) });
+          if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+            // PlantExplodeONut::vfunc_77 @ 0xf2ebd0 -> sub_f2ee58 @ 0xf2ee58: lethal bite detonates ExplodeRadius
+            targetPlant.m_framework.getWeaponSpawnOffset(this, dmg, false);
+          } else {
+            this._executeInstantPlant({ ...targetPlant, id: targetPlant.id, dmg: Number(targetPlant.explodeDamage || 1300) });
+          }
         } else if (pFw === "PlantTorchwood" && typeof this._triggerTorchwoodDeathLaneFire === "function") {
           this._triggerTorchwoodDeathLaneFire(targetPlant);
         }

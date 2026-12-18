@@ -28,6 +28,13 @@ export function hydrateCompiledBinaryRigs(targetGlobal = typeof window !== "unde
         declaredIn: ref[3] || "",
       };
     }
+    if (cn === "PlantAnimRig_HollyBarrierLeaf") {
+      for (let k = 0; k < fullSlots.length; k++) {
+        if (fullSlots[k].slot === 55) {
+          fullSlots[k] = { ...fullSlots[k], returns: [{ kind: "string", value: "undamaged", conditions: [] }], strings: ["undamaged"] };
+        }
+      }
+    }
     const copy = { ...cd, slots: fullSlots };
     delete copy.slotRefs;
     hydratedClasses[cn] = copy;

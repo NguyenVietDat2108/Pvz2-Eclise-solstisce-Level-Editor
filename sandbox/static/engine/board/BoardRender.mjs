@@ -4143,6 +4143,7 @@ export function installBoardRender() {
           }
           if (
             this._h5_hasExactInList(p.frameworkChain || [], "PlantPuffshroom") &&
+            !(p.m_framework && p.m_framework._cppInited) &&
             !p._puffVanishing &&
             (p.puffLifespanRem || 0) > 0 &&
             p.puffLifespanRem <= Number(p.puffBlinkTime || 5.0)

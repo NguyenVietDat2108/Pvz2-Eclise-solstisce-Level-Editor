@@ -7746,7 +7746,7 @@ export function installBoardUpdate() {
                 this.projectiles.push(dpr);
               }
             } else {
-              if (this._h4_hasExact(fwChain, "PlantAppeasemint")) {
+              if (this._h4_hasExact(fwChain, "PlantAppeasemint") && !(p.m_framework && typeof p.m_framework.triggerEmpowermintWaveAction === "function")) {
                 const appSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
                 const childSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || null;
                 const numP = Math.max(1, Number(pProps.NumberOfProjectiles || 3));
@@ -8225,60 +8225,10 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantBrambleBush")) {
-          const bx = LAWN_X + (p.col + 0.5) * CELL_W;
-          const act0Bb = (p.actions && p.actions[0]) || {};
-          const act1Bb = (p.actions && p.actions[1]) || {};
-          const rRectBb = act0Bb.RectTriggerRange || { mX: -23, mWidth: 50 };
-          const minXBb = bx + Number(rRectBb.mX ?? -23) * BOARD_TO_PX;
-          const maxXBb = minXBb + Number(rRectBb.mWidth ?? 50) * BOARD_TO_PX;
-          const exclSpecBb = pProps.ZombieTrapExcludelist || null;
-          const useExclSpecBb = pProps.ZombieTrapUseExcludelist || null;
-          const trapZ = this.zombies.find((z) => {
-            if (!z || z.hp <= 0 || z.hypnotized || z.flying || z.isSpawnedFlying || z.bleedingOut || z.mowedDown || z.row !== p.row) return false;
-            if (z.x < minXBb - 12 || z.x > maxXBb + 12) return false;
-            if (exclSpecBb) {
-              const zmBb = this._h4_getZombieMeta(z);
-              if (this._h4_evalRestrictionSet(exclSpecBb, [z.id, z.typeName], (zmBb && zmBb.classChain) || [])) return false;
-            }
-            return true;
-          });
-          if (trapZ) {
-            const dragPxSec = Math.max(4, Number(pProps.ZombieDragSpeed || 9)) * BOARD_TO_PX;
-            if (Math.abs(trapZ.x - bx) > 2) {
-              const dirDrag = trapZ.x > bx ? -1 : 1;
-              const stepDrag = dragPxSec * dt * chillRate;
-              trapZ.x = Math.abs(trapZ.x - bx) <= stepDrag ? bx : (trapZ.x + dirDrag * stepDrag);
-            }
-            const tickIntervalBb = Math.max(0.15, Number(((p.pfTimer || 0) > 0 ? act1Bb.CooldownTimeMin : act0Bb.CooldownTimeMin) || 0.5));
-            p._brambleTick = (p._brambleTick || 0) + dt * chillRate;
-            if ((p.pfTimer || 0) <= 0 && (p.attackAnimTimer || 0) <= 0.05) {
-              this._triggerPlantAttackAnim(p, 0.55, "attack_loop");
-            }
-            if (p._brambleTick >= tickIntervalBb) {
-              p._brambleTick -= tickIntervalBb;
-              this._getPam("popanim", "POPANIM_EFFECTS_BRAMBLEBUSH_DRAG_EFFECT");
-              this.splats.push({ pam: "POPANIM_EFFECTS_BRAMBLEBUSH_DRAG_EFFECT", clip: "animation", x: trapZ.x, y: LAWN_Y + (p.row + ZOMBIE_CELL_Y) * CELL_H - 18, scale: 0.9, elapsed: 0, dur: 0.45 });
-              const bbDmg = (p.pfTimer || 0) > 0
-                ? Number(act1Bb.Damage || (p.dmg ? p.dmg * 2 : 60))
-                : Number(act0Bb.Damage || p.dmg || 30);
-              this._damageZombie(trapZ, bbDmg, true, ["stun"], false, { damageFlags: ["bypass_shield"] });
-              this._applyZombieCondition(trapZ, "stun", tickIntervalBb + 0.08);
-              if (trapZ.hp <= 0) {
-                let skipConsume = (p.pfTimer || 0) > 0;
-                if (!skipConsume && useExclSpecBb) {
-                  const zmUse = this._h4_getZombieMeta(trapZ);
-                  if (this._h4_evalRestrictionSet(useExclSpecBb, [trapZ.id, trapZ.typeName], (zmUse && zmUse.classChain) || [])) {
-                    skipConsume = true;
-                  }
-                }
-                if (!skipConsume) {
-                  p.brambleTrapsRem = (typeof p.brambleTrapsRem === "number" ? p.brambleTrapsRem : Number(pProps.TrapNumber || 3)) - 1;
-                  if (p.brambleTrapsRem <= 0) {
-                    this.plants.splice(i, 1);
-                    continue;
-                  }
-                }
-              }
+          // PlantBrambleBush::vfunc_36 @ 0x100fc4c: 1:1 C++ trap, drag (ZombieDragSpeed * 64 BU/s), ATTACK_START->LOOP->END & barrel pop
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (p.m_framework.updatePlantAbility(this, dt, pProps, chillRate, i)) {
+              continue;
             }
           }
         }
@@ -8358,75 +8308,9 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantBurnade") && (p.pfTimer || 0) <= 0) {
-          if (p._burnadeTriggered) {
-            p._burnadeRem -= dt;
-            if (!p._burnadeFired && p._burnadeRem <= p._burnadeFireAtRem) {
-              p._burnadeFired = true;
-              const bnX = LAWN_X + (p.col + 0.5) * CELL_W;
-              const tagZ = (p._burnadeTarget && p._burnadeTarget.hp > 0 && !p._burnadeTarget._burnadeTagged && this._h4_hasExact(this.zombies, p._burnadeTarget))
-                ? p._burnadeTarget
-                : this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z._burnadeTagged && !z.bleedingOut && z.row === p.row && Math.abs(z.x - bnX) <= 56);
-              if (tagZ) {
-                const teProps = pProps.TimedExplosionProps || {};
-                const fuseSec = Math.max(0.25, Number(teProps.TimeUntilExplosion ?? 5.0));
-                const hpPct = Math.max(10, Number(teProps.ExplosionDamageBasedOffZombieMaxHpPercent ?? 110));
-                const expRadTiles = Math.max(0.8, Number(teProps.ExplosionRadius ?? 2.0));
-                tagZ._burnadeTagged = true;
-                this.pendingAmbushActions.push({
-                  rem: fuseSec,
-                  fn: () => {
-                    if (!tagZ || (!this._h4_hasExact(this.zombies, tagZ) && tagZ.hp <= 0)) return;
-                    tagZ._burnadeTagged = false;
-                    const zMaxHpVal = Math.max(190, Number(tagZ.maxHp || 200) + Number(tagZ.maxArmorHp || 0));
-                    const blastDmg = zMaxHpVal * (hpPct / 100.0);
-                    const exX = tagZ.x;
-                    const exRow = clamp(Math.round(typeof tagZ.visualRow === "number" ? tagZ.visualRow : tagZ.row), 0, ROWS - 1);
-                    const exY = LAWN_Y + (exRow + 0.5) * CELL_H;
-                    const radPxBn = expRadTiles * CELL_W;
-                    for (const oz of this.zombies.slice()) {
-                      if (!oz || oz.hp <= 0 || oz.hypnotized || oz.mowedDown) continue;
-                      const ozy = LAWN_Y + ((typeof oz.visualRow === "number" ? oz.visualRow : oz.row) + 0.5) * CELL_H;
-                      if (Math.hypot(oz.x - exX, ozy - exY) <= radPxBn) {
-                        this._damageZombie(oz, blastDmg, true, [], false, { damageFlags: ["fire", "explosive", "bypass_shield"] });
-                      }
-                    }
-                  },
-                });
-              }
-              p.burnadeUsesRem = Math.max(0, (typeof p.burnadeUsesRem === "number" ? p.burnadeUsesRem : 1) - 1);
-            }
-            if (p._burnadeRem <= 0) {
-              p._burnadeTriggered = false;
-              p._burnadeFired = false;
-              p._burnadeTarget = null;
-              if ((p.burnadeUsesRem ?? 0) <= 0) {
-                this.plants.splice(i, 1);
-              }
-            }
-            continue;
-          } else {
-            const bnX = LAWN_X + (p.col + 0.5) * CELL_W;
-            const actBn = (p.actions && p.actions[0]) || {};
-            const rBn = actBn.RectTriggerRange || { mX: -50, mWidth: 77 };
-            const minXBn = bnX + Number(rBn.mX ?? -50) * BOARD_TO_PX;
-            const maxXBn = minXBn + Number(rBn.mWidth ?? 77) * BOARD_TO_PX;
-            const trigZ = this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z._burnadeTagged && !z.flying && !z.isSpawnedFlying && !z.bleedingOut && !z.mowedDown && z.row === p.row && z.x >= minXBn && z.x <= maxXBn);
-            if (trigZ) {
-              const pamBn = this._getPam("plant", p.id);
-              const rigBn = window.SolsticeAnimRig;
-              const durBn = (rigBn && pamBn && rigBn.getClipDuration) ? rigBn.getClipDuration(pamBn, "attack", 1.5) : 1.5;
-              let evtSecBn = 0.5667;
-              if (rigBn && pamBn && typeof rigBn.getClipCommandEvents === "function") {
-                const evsBn = rigBn.getClipCommandEvents(pamBn, "attack", p) || [];
-                const hitEv = evsBn.find((e) => e && (String(e.cmd || "").toLowerCase() === "freeze" || String(e.cmd || "").toLowerCase() === "use_action"));
-                if (hitEv) evtSecBn = Number(hitEv.timeSec || 0.5667);
-              }
-              p._burnadeTriggered = true;
-              p._burnadeFired = false;
-              p._burnadeTarget = trigZ;
-              p._burnadeRem = Math.max(0.2, durBn);
-              p._burnadeFireAtRem = Math.max(0, durBn - evtSecBn);
-              this._triggerPlantAttackAnim(p, durBn, "attack");
+          // PlantBurnade::vfunc_36 @ 0xf80ac4 -> sub_f804ac @ 0xf804ac & ComponentTimedExplosion @ 0x80f428 / 0x80f6fc / 0x80fc04
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (p.m_framework.updatePlantAbility(this, dt, pProps, i)) {
               continue;
             }
           }
@@ -8940,6 +8824,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantPokra") && (p.pfTimer || 0) <= 0) {
+          // PlantPokra::updatePlantAbility @ 0xf914d4: 4-phase melee jab combo, clip chaining, and piercing drill recovery
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           const stepDtPk = dt * chillRate * Math.max(1.0, Number(p._mintRateMult || 1.0));
           const pamPk = this._getPam("plant", p.id);
           const rigPk = window.SolsticeAnimRig;
@@ -9883,15 +9772,8 @@ export function installBoardUpdate() {
             }
           }
         } else if (this._h4_hasExact(fwChain, "PlantMarigold")) {
-          const mgCdMin = Number((p.actions && p.actions[0] && p.actions[0].CooldownTimeMin) ?? 0);
-          if (mgCdMin < 900000) {
-            p.sunTimer = (typeof p.sunTimer === "number" ? p.sunTimer : 12.0) - dt * chillRate;
-            if (p.sunTimer <= 0) {
-              p.sunTimer = Math.max(8.0, Number(p.sunInterval || 18.0));
-              this._triggerPlantAttackAnim(p, 0.9);
-              const cVal = (p.tier || 1) >= 2 ? caches.collectables.goldCoinVal : caches.collectables.silverCoinVal;
-              this._spawnLawnCoin(LAWN_X + (p.col + 0.5) * CELL_W, LAWN_Y + (p.row + 0.35) * CELL_H, cVal, 0);
-            }
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
           }
         }
 

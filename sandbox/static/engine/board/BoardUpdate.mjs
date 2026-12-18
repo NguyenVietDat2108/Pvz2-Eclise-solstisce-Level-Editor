@@ -13972,10 +13972,10 @@ export function installBoardUpdate() {
                 const fallClip = hasBullBonk ? "imp fall" : "fall";
                 const landClip = hasBullBonk ? "imp land" : "land";
                 const getUpClip = hasBullBonk ? "imp get up" : "get_up";
-                const bonkDur = bonkRig.getClipDuration(bonkPam, bonkClip, 7.0 / 24.0);
+                const bonkDur = bonkRig.getClipDuration(bonkPam, bonkClip, 7.0 / 24.0, { oneShot: true });
                 const fallDur = bonkRig.getClipDuration(bonkPam, fallClip, 8.0 / 24.0);
-                const landDur = bonkRig.getClipDuration(bonkPam, landClip, 18.0 / 24.0);
-                const getUpDur = bonkRig.getClipDuration(bonkPam, getUpClip, 45.0 / 24.0);
+                const landDur = bonkRig.getClipDuration(bonkPam, landClip, 18.0 / 24.0, { oneShot: true });
+                const getUpDur = bonkRig.getClipDuration(bonkPam, getUpClip, 45.0 / 24.0, { oneShot: true });
                 if (!hasBullBonk && typeof this._playSfx === "function") this._playSfx("Play_Zomb_ZCorp_ChairRacer_Bonk");
                 z._bonkFallSeq = {
                   elapsed: 0,
@@ -18698,10 +18698,10 @@ export function installBoardUpdate() {
             const bPamE = this._getPam("zombie", z.assetId || z.id);
             const bRigE = window.SolsticeAnimRig;
             const stampDur = (bRigE && bPamE && bRigE.hasClip && bRigE.hasClip(bPamE, "bull stamp"))
-              ? bRigE.getClipDuration(bPamE, "bull stamp", 64.0 / 24.0)
+              ? bRigE.getClipDuration(bPamE, "bull stamp", 64.0 / 24.0, { oneShot: true })
               : 0;
             const leadDur = (bRigE && bPamE && bRigE.getClipDuration)
-              ? bRigE.getClipDuration(bPamE, "bull run lead in", 13.0 / 24.0)
+              ? bRigE.getClipDuration(bPamE, "bull run lead in", 13.0 / 24.0, { oneShot: true })
               : (13.0 / 24.0);
             if (typeof this._playSfx === "function") {
               this._playSfx("Play_Zomb_WildWest_Bull_Snort");
@@ -18757,7 +18757,7 @@ export function installBoardUpdate() {
               const bPamB = this._getPam("zombie", z.assetId || z.id);
               const bRigB = window.SolsticeAnimRig;
               const buckDur = (bRigB && bPamB && bRigB.getClipDuration)
-                ? bRigB.getClipDuration(bPamB, "bull jump back", 115.0 / 24.0)
+                ? bRigB.getClipDuration(bPamB, "bull jump back", 115.0 / 24.0, { oneShot: true })
                 : (115.0 / 24.0);
               const riderId = caches.impByWorld.get(zWorld) || caches.defaultImpId;
               z.eating = false;
@@ -18778,15 +18778,20 @@ export function installBoardUpdate() {
             z._bullRechargeRem = (typeof z._bullRechargeRem === "number" ? z._bullRechargeRem : Number(zProps.BullRunAgainDelay || 3.0)) - dt * spdFactor;
             if (z._bullRechargeRem <= 0) {
               z._bullRechargeRem = Math.max(1.5, Number(zProps.BullRunAgainDelay || 3.0));
+              const bPamR = this._getPam("zombie", z.assetId || z.id);
+              const bRigR = window.SolsticeAnimRig;
+              const leadDurR = (bRigR && bPamR && bRigR.getClipDuration)
+                ? bRigR.getClipDuration(bPamR, "bull run lead in", 13.0 / 24.0, { oneShot: true })
+                : (13.0 / 24.0);
               z.eating = false;
               z._gsActive = false;
               z.smashClip = "bull run lead in";
               z.smashClipOffset = 0;
-              z.smashTimer = 13.0 / 24.0;
+              z.smashTimer = leadDurR;
               z.smashElapsed = 0;
               z._pendingWindupAction = {
                 kind: "bull_lead_in",
-                fireSec: 12.0 / 24.0,
+                fireSec: Math.max(0.05, leadDurR - (1.0 / 24.0)),
                 fired: false,
               };
               continue;

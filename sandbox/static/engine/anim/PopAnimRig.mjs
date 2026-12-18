@@ -1015,18 +1015,27 @@ export function installPopAnimRig() {
     }
   }
 
-  function getClipDuration(pam, clipName, fallbackSec = 0.75) {
+  function getClipDuration(pam, clipName, fallbackSec = 0.75, options = null) {
     const c = resolveClip(pam, clipName);
     if (!c) return fallbackSec;
     _ensureClipTimelineMeta(pam);
     const nFrames = _getClipFrameCount(pam, c);
     if (nFrames <= 0) return fallbackSec;
     const fps = c.fps || (pam && pam.fps) || 30;
-    // Sexy::PopAnim::Update: stopFrame is reached at (end - start)/fps = (nFrames - 1)/fps; keep nFrames/fps only when bridging a moving contiguous next clip.
-    // A closed Flash loop (frame[end] repeats frame[start]) never bridges: holding its copy of frame 0 for a whole frame
-    // drew one hitch per cycle (user-reported 2026-12-18 on west_bullrider "zombie walk", frame 59 == frame 0)
-    const bridgesNext = typeof c._contigNextFrameIdx === "number" && c._contigNextFrameIdx >= 0 && !c._loopClosesOnF0 && !c._swatchSeamClosed;
-    const effFrames = (nFrames >= 2 && !bridgesNext) ? (nFrames - 1) : nFrames;
+    // Sexy::PopAnim::Update: stopFrame is reached at (end - start)/fps = (nFrames - 1)/fps.
+    // One-shot clips always end on that stop frame. Loop clips keep the existing contiguous-next exception,
+    // and closed Flash loops never bridge: holding frame 0 for a whole frame drew one hitch per cycle.
+    const isOneShot = Boolean(options && options.oneShot);
+    let effFrames;
+    if (isOneShot) {
+      const stopIdx = (typeof c.stopFrame === "number" && typeof c.start === "number")
+        ? Math.max(0, Math.min(nFrames - 1, c.stopFrame - c.start))
+        : (nFrames - 1);
+      effFrames = Math.max(0, stopIdx);
+    } else {
+      const bridgesNext = typeof c._contigNextFrameIdx === "number" && c._contigNextFrameIdx >= 0 && !c._loopClosesOnF0 && !c._swatchSeamClosed;
+      effFrames = (nFrames >= 2 && !bridgesNext) ? (nFrames - 1) : nFrames;
+    }
     return effFrames / Math.max(1, fps);
   }
 
@@ -6317,6 +6326,19 @@ export function installPopAnimRig() {
         }
       }
     }
+    // The seam frame can also put the swatch back on frame 0 (west_bull "bull run": 138.5 ... 278.0, then 138.5). It is
+    // then a plain copy of frame 0: the cycle is the first count-1 frames and the wrap advances by their mean step.
+    // ZombieBull::vfunc_211 (0xae42a0) -> sub_8ddaa4 sets the run's anim rate from BullRunSpeed * 64 / the clip's
+    // ground-track distance, so that distance is not zero (a zero track fell back to constant speed: sliding feet,
+    // user-reported 2026-12-18)
+    if (seamRepeatsFirst && count >= 3 && Math.abs(gx[count - 1] - gx[0]) < 0.01) {
+      const trimmed = gx.slice(0, count - 1);
+      trimmed.wrapStep = (trimmed[trimmed.length - 1] - trimmed[0]) / (trimmed.length - 1);
+      trimmed.seamRepeatsFirst = false;
+      clipObj._swatchSeamClosed = true;
+      perClipCache.set(cacheKey, trimmed);
+      return trimmed;
+    }
     gx.wrapStep = seamRepeatsFirst ? 0 : (gx[count - 1] - gx[0]) / (count - 1);
     gx.seamRepeatsFirst = seamRepeatsFirst;
     // the ground swatch is an undrawn track layer, so a seam that repeats frame 0 everywhere else closes the loop
@@ -6551,7 +6573,7 @@ export function installPopAnimRig() {
     if (z && z.m_animRig && z.m_animRig.m_authoritative && z.m_animRig.m_curClip && (!zpam || hasClip(zpam, z.m_animRig.m_curClip))) {
       const authClip = zpam ? (_findActualClipKey(zpam, z.m_animRig.m_curClip) || z.m_animRig.m_curClip) : z.m_animRig.m_curClip;
       const isLoopAuth = z.m_animRig.m_playMode === "loop";
-      const durAuth = zpam ? getClipDuration(zpam, authClip, 0) : 0;
+      const durAuth = zpam ? getClipDuration(zpam, authClip, 0, { oneShot: !isLoopAuth }) : 0;
       let tAuth = Math.max(0, Number(z.m_animRig.m_curTime || 0));
       if (durAuth > 0) {
         tAuth = isLoopAuth ? (((tAuth % durAuth) + durAuth) % durAuth) : Math.min(tAuth, durAuth);

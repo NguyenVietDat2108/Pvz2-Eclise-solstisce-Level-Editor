@@ -1013,6 +1013,8 @@ export function installBoardInput() {
               if (window.PvZ2Audio && typeof window.PvZ2Audio.stopSfx === "function") {
                 window.PvZ2Audio.stopSfx("Play_Plant_Holly_Ready_Start");
               }
+            } else if (isFrostA && artP.m_framework && typeof artP.m_framework.updateTemporaryPlantLifespan === "function") {
+              artP.m_framework.updateTemporaryPlantLifespan(1, 0, this);
             } else {
               this._playSfx(isFrostA ? "Play_Plant_MissileToe_Attack_Disarm" : "Play_Plant_Banana_Attack_Disarm");
             }
@@ -1175,6 +1177,11 @@ export function installBoardInput() {
                 this.aimingArtilleryPlant = tapPlant;
                 const isFrostT = Array.isArray(fwT) && fwT.includes("PlantMissileToe");
                 const isHollyT = Array.isArray(fwT) && fwT.includes("PlantHollyKnight");
+                if (isFrostT) {
+                  tapPlant._mtState = 10;
+                  tapPlant.isAiming = true;
+                  if (tapPlant.m_framework) tapPlant.m_framework.m_reticleActive = true;
+                }
                 this._getPam("popanim", isHollyT ? "POPANIM_EFFECTS_HOLLY_RETICLE" : (isFrostT ? "POPANIM_EFFECTS_MISSILE_TOE_RETICLE" : "POPANIM_EFFECTS_BANANA_RETICLE"));
                 this._playSfx(isHollyT ? "Play_Plant_Holly_Ready_Start" : (isFrostT ? "Play_Plant_MissileToe_Attack_Activate" : "Play_Plant_Banana_Attack_Activate"));
                 this.dragInteraction = {
@@ -1250,6 +1257,8 @@ export function installBoardInput() {
                 if (window.PvZ2Audio && typeof window.PvZ2Audio.stopSfx === "function") {
                   window.PvZ2Audio.stopSfx("Play_Plant_Holly_Ready_Start");
                 }
+              } else if (isFrostA && artP && artP.m_framework && typeof artP.m_framework.updateTemporaryPlantLifespan === "function") {
+                artP.m_framework.updateTemporaryPlantLifespan(1, 0, this);
               } else {
                 this._playSfx(isFrostA ? "Play_Plant_MissileToe_Attack_Disarm" : "Play_Plant_Banana_Attack_Disarm");
               }

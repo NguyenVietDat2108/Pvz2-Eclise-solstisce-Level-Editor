@@ -4458,8 +4458,15 @@ export function installBoardRender() {
           if (fStage === 1 || fStage === 2) {
             const chClip = fStage === 1 ? "chill_stage1" : "chill_stage2";
             const chFilter = rigApi && chillPlantPam ? rigApi.buildEffectRigLayerFilter(null, chillPlantPam) : null;
-            // POPANIM_EFFECTS_FROSTBITE_CHILL_PLANT pamVisualCenter [210, 243.5] -> anchor [210, 260] hugs plant base cleanly
-            this._drawPamRig(ctx, chillPlantPam, chClip, this.animTime, footX, footY, 1.0, 0.96, chFilter, 1.0, [210.0, 260.0], 0, null, { _forceLoopClip: true, _noRigBlend: true });
+            // Plant helper sub_127a0bc (0x127a0bc): the "frost" Effect_PopAnim slot (sub_6622f0 / sub_6614f0) is centered
+            // (SetCentered 0x12325f8), loops chill_stage1 / chill_stage2 (sub_661c00 mode 2) and sits at offset (0, 0, 20.0)
+            // (vfunc_3, 0x41a00000): centered PAM on Plant::m_position (232 + col*64, 222 + row*76) lifted 20 BU, 1:1 board
+            // scale, full alpha - the placement of the Wizard sheep (sub_afec70). Replaces a hand-tuned [210, 260] anchor at
+            // the plant foot with alpha 0.96.
+            const chPivotY = LAWN_Y + (pRowPos + (62.0 / 76.0)) * CELL_H - 20.0 * (CELL_H / 76.0) - (p.cartRef ? 10 : 0) + bgNudgeY;
+            const chSize = (chillPlantPam && Array.isArray(chillPlantPam.size) && chillPlantPam.size.length >= 2) ? chillPlantPam.size : null;
+            const chAnc = chSize ? [Number(chSize[0]) * 0.5, Number(chSize[1]) * 0.5] : null;
+            this._drawPamRig(ctx, chillPlantPam, chClip, this.animTime, footX, chPivotY, (CELL_H / 152.0) / PAM_SCALE, 1.0, chFilter, (CELL_W / 64.0) / (CELL_H / 76.0), chAnc, 0, null, { _forceLoopClip: true, _noRigBlend: true });
           } else if (fStage >= 3) {
             const frontIceFilter = rigApi && icePlantFrontPam ? rigApi.buildEffectRigLayerFilter(pIceSpec, icePlantFrontPam) : null;
             const frontIceY = LAWN_Y + (row + 62.0 / 76.0) * CELL_H;

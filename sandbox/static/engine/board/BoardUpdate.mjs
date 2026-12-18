@@ -2149,6 +2149,7 @@ export function installBoardUpdate() {
         z.poisonTimer = 0;
         z.contagionPoisonTimer = 0;
         z.hotDateAttractedTimer = 0;
+        z.hauntedTimer = 0;
         if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
           for (const sk of Object.keys(z.speedCondTimers)) {
             if (this._h4_resolveCondEnum(sk) !== 58) delete z.speedCondTimers[sk];
@@ -2280,6 +2281,7 @@ export function installBoardUpdate() {
       if (z.hotDateAttractedTimer > 0) z.hotDateAttractedTimer = Math.max(0, z.hotDateAttractedTimer - dt);
       if (z.terrifiedTimer > 0) z.terrifiedTimer = Math.max(0, z.terrifiedTimer - dt);
       if (z.shrinkFxTimer > 0) z.shrinkFxTimer = Math.max(0, z.shrinkFxTimer - dt);
+      if (z.hauntedTimer > 0) z.hauntedTimer = Math.max(0, z.hauntedTimer - dt);
       if ((z.gumHp || 0) <= 0 && (z.gumTimer || 0) > 0) z.gumTimer = 0;
       else if ((z.gumHp || 0) > 0 && !(z.maxGumHp > 0)) z.maxGumHp = z.gumHp;
 
@@ -15131,15 +15133,49 @@ export function installBoardUpdate() {
             continue;
           }
 
-          const enemyZ = this.zombies.find((oz) => {
+          // ZombieGeneralBase::vfunc_49 @ 0xb6fafc & vfunc_211 @ 0xb6fc44: General actors remain in ZS_GENERAL_PHASE_MANAGER (state 18) unless executing a walk-phase action
+          if (z.isGeneralActor && !z._activeWalkAction) {
+            z.eating = false;
+            continue;
+          }
+
+          // Zombie::vfunc_108 @ 0xc41910 -> Zombie::vfunc_88 @ 0xc4de78 -> sub_c41a24 @ 0xc41a24 ->
+          // ZombieGeneralBase::vfunc_102 @ 0xb6f52c (CollideHypnotizedZombies != "ignore") -> sub_c35778 @ 0xc35778 -> sub_86f68c @ 0x86f68c
+          const zAtkBoardHyp = this._getZombieAttackRectBoard(z);
+          const zCanCollideHypno = !z.ignoreHypnoCollision && Boolean(zAtkBoardHyp && zAtkBoardHyp.mWidth > 0 && zAtkBoardHyp.mHeight > 0);
+          const zIsFlyingHyp = Boolean(z.flying || z.isSpawnedFlying);
+          const enemyZ = zCanCollideHypno ? this.zombies.find((oz) => {
             if (!oz || oz === z || oz.hypnotized || oz.ignoreHypnoCollision || oz.bleedingOut || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) return false;
+            if (Boolean(oz.flying || oz.isSpawnedFlying) !== zIsFlyingHyp) return false;
             if (typeof oz.cppIsZeroHitRectDummy === "function" ? oz.cppIsZeroHitRectDummy(this) : (oz.isPetActor && oz.invincible)) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
             const ozTop = oz.row;
             const ozBot = oz.isZombossMech ? clamp(ozTop + Math.max(1, oz.zombossRowSpan || 2) - 1, ozTop, ROWS - 1) : ozTop;
             if (z.row < ozTop || z.row > ozBot) return false;
-            const hitReach = oz.isZombossMech ? Math.max(48, (oz.zombossColSpan || 2) * 0.45 * CELL_W) : 38;
-            return Math.abs(oz.x - z.x) < hitReach;
-          });
+            const ozHitBoard = this._getZombieCollisionRectBoard(oz);
+            return Boolean(ozHitBoard && ozHitBoard.mWidth > 0 && ozHitBoard.mHeight > 0 && this._rectsOverlapStrictBoard(zAtkBoardHyp, ozHitBoard));
+          }) : null;
+
+          const applyEnemyReturnBite = (targetEnemy, enemySpdFactor) => {
+            if (!targetEnemy || targetEnemy.hp <= 0 || enemySpdFactor <= 0 || targetEnemy.isGumObstacle || targetEnemy.isStatueObstacle || targetEnemy.isZombossMech || targetEnemy.ignoreHypnoCollision) {
+              return;
+            }
+            const enemyMetaBite = this._h4_getZombieMeta(targetEnemy);
+            const rawEnemyEat = Number(targetEnemy.eatDps ?? (enemyMetaBite && enemyMetaBite.props && enemyMetaBite.props.EatDPS) ?? 0);
+            // Zombie::vfunc_196 @ 0xc50e60 & sub_c508f8 @ 0xc508f8: damage = fmaxf(EatDPS * condEatMul * scaleEatMul * dt, 0.0f)
+            const enemyEatDps = Math.max(0, Number.isFinite(rawEnemyEat) ? rawEnemyEat : 0) * (targetEnemy.shrunk ? 0.5 : 1.0);
+            if (!(enemyEatDps > 0)) return;
+            const enemyAtkBoard = this._getZombieAttackRectBoard(targetEnemy);
+            const selfHitBoard = this._getZombieCollisionRectBoard(z);
+            if (
+              enemyAtkBoard && enemyAtkBoard.mWidth > 0 && enemyAtkBoard.mHeight > 0 &&
+              selfHitBoard && selfHitBoard.mWidth > 0 && selfHitBoard.mHeight > 0 &&
+              this._rectsOverlapStrictBoard(enemyAtkBoard, selfHitBoard)
+            ) {
+              this._playZombieEatSfx(targetEnemy, z, false);
+              this._damageZombie(z, enemyEatDps * enemySpdFactor * dt, false, []);
+            }
+          };
+
             const isHypnoChair = Boolean((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed);
             if (isHypnoChair) {
               if (typeof z.updateObject === "function") z.updateObject(dt, this);
@@ -15168,26 +15204,21 @@ export function installBoardUpdate() {
               z.m_gargState = 16;
               z.enterStateGargantuarSmashing(1);
             }
-            const enemySpdMulG = this._h4_getCondSpeedFactor(enemyZ);
-            if (enemyZ.hp > 0 && enemySpdMulG > 0 && !enemyZ.isGumObstacle && !enemyZ.isStatueObstacle) {
-              this._playZombieEatSfx(enemyZ, z, false);
-              this._damageZombie(z, Math.max(50, enemyZ.eatDps || 100) * enemySpdMulG * dt, false, []);
-            }
+            applyEnemyReturnBite(enemyZ, this._h4_getCondSpeedFactor(enemyZ));
             continue;
           }
 
-          z.eating = Boolean(enemyZ);
-          if (enemyZ) {
-            const allyDps = Math.max(85, z.eatDps || 100);
+          // Zombie::vfunc_196 @ 0xc50e60: exact EatDPS * condEatMul * scaleEatMul * dt with zero unsourced floor
+          const rawAllyEat = Number(z.eatDps ?? zProps.EatDPS ?? 0);
+          const allyDps = Math.max(0, Number.isFinite(rawAllyEat) ? rawAllyEat : 0) * (z.shrunk ? 0.5 : 1.0);
+          z.eating = Boolean(enemyZ && allyDps > 0);
+          if (enemyZ && allyDps > 0) {
             this._playZombieEatSfx(z, enemyZ, false);
             this._damageZombie(enemyZ, allyDps * hSpdMul * dt, false, []);
-            const enemySpdMul = this._h4_getCondSpeedFactor(enemyZ);
-            if (enemyZ.hp > 0 && enemySpdMul > 0 && !enemyZ.isGumObstacle && !enemyZ.isStatueObstacle && !enemyZ.isZombossMech) {
-              this._playZombieEatSfx(enemyZ, z, false);
-              this._damageZombie(z, Math.max(50, enemyZ.eatDps || 100) * enemySpdMul * dt, false, []);
-            }
+            applyEnemyReturnBite(enemyZ, this._h4_getCondSpeedFactor(enemyZ));
           } else {
-            const baseHypSpd = isHypnoChair ? Number(z.racerSpeed || zProps.RacerSpeed || 1.0) : Math.max(0.14, z.speed || 0.185);
+            const rawHypSpd = Number(z.speed ?? zProps.Speed ?? 0);
+            const baseHypSpd = isHypnoChair ? Number(z.racerSpeed || zProps.RacerSpeed || 1.0) : Math.max(0, Number.isFinite(rawHypSpd) ? rawHypSpd : 0);
             let allStarMul = 1.0;
             if (this._h4_hasExact(zChain, "ZombieModernAllStar") && !this._h4_hasExact(zChain, "ZombieBigHeadAllStar")) {
               // ZombieModernAllStar::vfunc_204 (0xbb94b8), vfunc_206 (0xbb98ec) & sub_c484c0 (0xc484c0)

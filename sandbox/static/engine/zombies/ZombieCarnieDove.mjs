@@ -55,11 +55,12 @@ export class ZombieCarnieDove extends ZombiePirateParrot {
     const offX = Number.isFinite(Number(featherOffset.x)) ? Number(featherOffset.x) : 0.0;
     const offY = Number.isFinite(Number(featherOffset.y)) ? Number(featherOffset.y) : 0.0;
 
-    const boardPosX = Number(this.posX || 0);
-    const boardPosY = Number(this.posY || 0);
+    const boardPosX = typeof this.cppBoardX === "function" ? Number(this.cppBoardX(b) || 0) : Number(this.posX || 0);
+    const boardPosY = typeof this.cppBoardY === "function" ? Number(this.cppBoardY() || 0) : Number(this.posY || 0);
     const fxBoardX = (boardPosX - artX) + offX;
     const fxBoardY = (boardPosY - artY) + offY;
-    const baseLayer = typeof this.isTargetable === "function" ? Number(this.isTargetable() || 0) : 0;
+    // 0xbf9004: vfunc_44() (ZombiePirateParrot::getRenderOrder @ 0xbcea50) + 1
+    const baseLayer = typeof this.getRenderOrder === "function" ? Number(this.getRenderOrder() || 0) : 0;
 
     this._featherBurstEffect = {
       pam: "POPANIM_ZOMBIE_CHICKEN",
@@ -72,15 +73,19 @@ export class ZombieCarnieDove extends ZombiePirateParrot {
     // ZombieParrotrousleParrotDefault sets FeatherEffectSpawnOffset = {x: 99999, y: 99999} (offscreen),
     // whereas ZombieCarnieDoveDefault sets FeatherEffectSpawnOffset = {x: -35, y: -60}.
     if (b && Array.isArray(b.splats) && Math.abs(offX) < 10000 && Math.abs(offY) < 10000) {
-      if (typeof b._getPam === "function") {
-        b._getPam("popanim", "POPANIM_ZOMBIE_CHICKEN");
-      }
+      const pamObj = typeof b._getPam === "function" ? b._getPam("popanim", "POPANIM_ZOMBIE_CHICKEN") : null;
+      const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+      const dur = (rigApi && pamObj && typeof rigApi.getClipDuration === "function")
+        ? rigApi.getClipDuration(pamObj, "feather_burst", 1.2)
+        : 1.2;
       const cellW = Number(b.CELL_W) > 0 ? Number(b.CELL_W) : 98.6;
-      const cellH = Number(b.CELL_H) > 0 ? Number(b.CELL_H) : 114.0;
+      const cellH = Number(b.CELL_H) > 0 ? Number(b.CELL_H) : 115.8;
       const lawnY = Number(b.LAWN_Y) > 0 ? Number(b.LAWN_Y) : 180.0;
       const zCellY = Number.isFinite(Number(b.ZOMBIE_CELL_Y)) ? Number(b.ZOMBIE_CELL_Y) : 0.82;
       const rowPos = typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0);
-      const zElevPx = Number(this.zHeight || 0);
+      const zElevPx = typeof this.launchLiftY === "number"
+        ? this.launchLiftY
+        : (Number(this.zHeightBoard || 0) * (cellH / 76.0));
       const sx = Number(this.x || 0) + offX * (cellW / 64.0);
       const sy = (lawnY + (rowPos + zCellY) * cellH - zElevPx) + offY * (cellH / 76.0);
       b.splats.push({
@@ -88,9 +93,10 @@ export class ZombieCarnieDove extends ZombiePirateParrot {
         clip: "feather_burst",
         x: sx,
         y: sy,
-        scale: 1.0,
+        scale: (this.shrunk ? 0.5 : 1.0) * Number(this.artScale || 1.0),
+        renderOrder: baseLayer + 1,
         elapsed: 0,
-        dur: 1.2,
+        dur,
       });
     }
 

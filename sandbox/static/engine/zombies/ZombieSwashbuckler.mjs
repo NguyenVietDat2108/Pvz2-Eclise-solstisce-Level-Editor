@@ -212,10 +212,39 @@ export class ZombieSwashbuckler extends Zombie {
   }
 
   // ZombieSwashbuckler::vfunc_49 @ 0xbd2300
-  onSpawned() {
+  onSpawned(boardArg, _zSpec, fromStreet, _customX, specOverrides) {
     // Picks landing column in [MinLandingColumn, MaxLandingColumn] (sub_14a4318), evaluates PirateStage plankless
     // FallIntoDrinkChance (0x11db640, 0x11ddc8c, +0x238), sets position (col*64+232, row*76+222), enters state 16.
+    if (boardArg && typeof boardArg === "object") {
+      Object.defineProperty(this, "m_board", {
+        value: boardArg,
+        writable: true,
+        enumerable: false,
+        configurable: true,
+      });
+    }
     const board = this.m_board;
+    const rowIdx = Number.isFinite(Number(this.row))
+      ? Math.trunc(Number(this.row))
+      : Math.floor(((Number(this.boardY) || 222) - 160.0) / 76.0);
+    // Direct lawn-tile placement (fromStreet === false without an active RaidingParty / street rope swing):
+    // ZombieSwashbuckler::vfunc_169 (0xbd22f4) clears i32_448 = 0 (u8_449 = m_swinging = 0) so tile-placed zombies walk in ZS_Walk.
+    const wantsRopeSwing =
+      fromStreet !== false ||
+      Boolean(this.swingState) ||
+      Boolean(specOverrides && (specOverrides.forceRopeSwing || typeof specOverrides.swingBackCycles === "number"));
+    if (!wantsRopeSwing) {
+      this.m_swinging = false;
+      this.m_doomedToFail = false;
+      this.boardY = rowIdx * 76.0 + 222.0;
+      if (board && Number.isFinite(Number(this.x))) {
+        const lawnX = Number(board.LAWN_X || 457);
+        const cellW = Number(board.CELL_W || 98.6);
+        this.boardX = 200.0 + ((Number(this.x) - lawnX) / cellW) * 64.0;
+        this.col = Math.floor((this.boardX - 200.0) / 64.0);
+      }
+      return false;
+    }
     const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
     const isRelic = Array.isArray(this.classChain)
       ? this.classChain.includes("ZombieLostCityRelicHunter")
@@ -224,10 +253,12 @@ export class ZombieSwashbuckler extends Zombie {
     const maxCol = Math.max(minCol, Math.trunc(Number(props.MaxLandingColumn ?? (isRelic ? 5 : 4))));
     // sub_14a4318 (0x14a4318): uniform integer roll across ZOMBIEPROPERTIES.json [MinLandingColumn, MaxLandingColumn]
     const span = maxCol - minCol + 1;
-    const colPick = span > 1 ? minCol + Math.floor(Math.random() * span) : minCol;
-    const rowIdx = Number.isFinite(Number(this.row))
-      ? Math.trunc(Number(this.row))
-      : Math.floor(((Number(this.boardY) || 222) - 160.0) / 76.0);
+    let colPick = span > 1 ? minCol + Math.floor(Math.random() * span) : minCol;
+    if (board && this.swingState && Number.isFinite(this.swingState.landingX)) {
+      const lawnX = Number(board.LAWN_X || 457);
+      const cellW = Number(board.CELL_W || 98.6);
+      colPick = Math.round((this.swingState.landingX - lawnX) / cellW - 0.5);
+    }
 
     let targetBoardX = (colPick << 6) + 232.0; // col * 64 + 232 (0xbd2300)
     const targetBoardY = rowIdx * 76.0 + 222.0; // row * 76 + 222 (0xbd2300)

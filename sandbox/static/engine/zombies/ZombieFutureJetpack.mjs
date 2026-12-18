@@ -149,61 +149,68 @@ export class ZombieFutureJetpack extends Zombie {
     return 2;
   }
 
-  // Zombie::vfunc_21 (0xc4d594): AttackRect in 600p Board Space at m_position.z = 0 (without artificial 2D fly lift)
+  // Zombie::vfunc_88 (0xc4de78, paired with Zombie::vfunc_21 @ 0xc4d594): exact 600p Board-Space AttackRect
+  // fv4_4 = (m_position.y - m_position.z) - mHeight; rect.mY = int(fv4_4 + AttackRect.mY);
+  // fv4_5 = (m_position.x - (halfW)) + facingSign * AttackRect.mX.
   cppGetAttackRectBoard(board) {
     const b = board || this.m_board;
     const props = this.cppProps();
     const useAr = props.AttackRect || { mX: -5, mY: -80, mWidth: 10, mHeight: 40 };
-    if (Number(useAr.mWidth) <= 0 || Number(useAr.mHeight) <= 0) {
+    const scale = Number(this.scale || 1.0);
+    const rawW = Math.trunc(Number(useAr.mWidth || 0) * scale);
+    const rawH = Math.trunc(Number(useAr.mHeight || 0) * scale);
+    const rawMx = Number(useAr.mX || 0) * scale;
+    const rawMy = Number(useAr.mY || 0) * scale;
+    if (rawW <= 0 || rawH <= 0 || Math.abs(rawMx) >= 50000) {
       return null;
     }
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number((b && b.LAWN_X) || S.LAWN_X) || 457;
     const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
     const boardX = 200.0 + (Number(this.x || 0) - lawnX) / b2p;
-    const boardY = 222.0 + Math.round(Number(this.row) || 0) * 76.0;
-    const scale = Number(this.scale || 1.0);
-    const w = Number(useAr.mWidth) * scale;
-    const h = Number(useAr.mHeight) * scale;
-    const facingLeft = !(this.walkingRight || this.hypnotized);
-    const mx = facingLeft ? (-Number(useAr.mX) - w) : Number(useAr.mX);
-    // Positive AttackRect.mY (e.g. seagull mY=10, mHeight=100) extends upward from ground baseline in Board Space
-    const rawMy = Number(useAr.mY);
-    const my = rawMy >= 0 ? -(rawMy + Number(useAr.mHeight)) * scale : rawMy * scale;
+    const visRow = typeof this.visualRow === "number" ? this.visualRow : Math.round(Number(this.row) || 0);
+    const boardY = 222.0 + visRow * 76.0;
+    const boardZ = Number(this.zHeightBoard || 0);
+    const halfW = (rawW >= 0 ? rawW : (rawW + 1)) >> 1;
+    const s2 = (this.walkingRight || this.hypnotized) ? -1.0 : 1.0;
     return {
-      mX: Math.trunc(boardX + mx),
-      mY: Math.trunc(boardY + my),
-      mWidth: Math.trunc(w),
-      mHeight: Math.trunc(h),
+      mX: Math.trunc((boardX - halfW) + s2 * rawMx),
+      mY: Math.trunc(((boardY - boardZ) - rawH) + rawMy),
+      mWidth: rawW,
+      mHeight: rawH,
     };
   }
 
+  // Plant::vfunc_20 (0x1276dac) & sub_86f68c (0x86f68c): exact 600p Board-Space plant collision rect ({51, 64} + HitRectAdjust)
   cppGetPlantRectBoard(plant, isTall, board) {
     const b = board || this.m_board;
-    let rect = null;
     if (b && typeof b._getPlantCollisionRectBoard === "function") {
       const r = b._getPlantCollisionRectBoard(plant);
-      if (r) rect = { mX: r.mX, mY: r.mY, mWidth: r.mWidth, mHeight: r.mHeight };
+      if (r) {
+        const rect = { mX: r.mX, mY: r.mY, mWidth: r.mWidth, mHeight: r.mHeight };
+        if (isTall) {
+          const tallTop = Math.trunc(222.0 + Number(plant.row || 0) * 76.0 - 89.0);
+          if (rect.mY > tallTop) {
+            rect.mHeight += (rect.mY - tallTop);
+            rect.mY = tallTop;
+          }
+        }
+        return rect;
+      }
     }
     const baseBoardY = 222.0 + Number(plant.row || 0) * 76.0;
-    if (!rect) {
-      const col = Number(plant.col || 0);
-      rect = {
-        mX: Math.trunc(232.0 + col * 64.0 - 25.0),
-        mY: Math.trunc(baseBoardY - 70.0),
-        mWidth: 50,
-        mHeight: 70,
-      };
-    }
-    const minTop = Math.trunc(baseBoardY - (isTall ? 115.0 : 70.0));
-    if (rect.mY > minTop) {
-      rect.mHeight += (rect.mY - minTop);
-      rect.mY = minTop;
-    }
-    if (rect.mY + rect.mHeight < Math.trunc(baseBoardY)) {
-      rect.mHeight = Math.trunc(baseBoardY) - rect.mY;
-    }
-    return rect;
+    const col = Number(plant.col || 0);
+    const adj = (plant && plant.hitRectAdjust) || {};
+    const adjX = Number(adj.mX || 0) | 0;
+    const adjY = Number(adj.mY ?? (isTall ? -35 : 0)) | 0;
+    const adjW = Number(adj.mWidth || 0) | 0;
+    const adjH = Number(adj.mHeight ?? (isTall ? 42 : 0)) | 0;
+    return {
+      mX: Math.trunc(232.0 + col * 64.0 - 25.0 + adjX),
+      mY: Math.trunc(baseBoardY - 54.0 + adjY),
+      mWidth: Math.max(0, 51 + adjW),
+      mHeight: Math.max(0, 64 + adjH),
+    };
   }
 
   cppRectsOverlap(a, b) {

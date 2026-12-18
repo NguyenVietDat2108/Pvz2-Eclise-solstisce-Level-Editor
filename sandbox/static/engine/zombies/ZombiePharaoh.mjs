@@ -155,9 +155,52 @@ function transitionPharaohState(zombie, board, nextState, force = false) {
 
 function installBustingOutStepObserver(zombie, board, breakDur) {
   // Mirrors StandaloneEffect ("break_power") per-frame advance and Sexy::Delegate1 "onBustingOutAnimDone"
-  // (ZombiePharaoh::vfunc_204 @ 0xb1f114 -> sub_731c28 @ 0x731c28 -> sub_7329bc @ 0x7329bc -> sub_ac4644 @ 0xac4644).
+  // (ZombiePharaoh::vfunc_204 @ 0xb1f114 -> sub_731c28 @ 0x731c28 -> sub_7329bc @ 0x7329bc -> sub_ac4644 @ 0xac4644),
+  // as well as sub_c3d428 (0xc3d428) immediate state exit (ZombiePharaoh::vfunc_206 @ 0xb1f5c4) if smashTimer is
+  // cleared early by bleed-out / fatal damage before break_power finishes.
   let elapsed = 0;
+  let curTimer = Number(zombie.smashTimer) > 0 ? Number(zombie.smashTimer) : breakDur;
   let stepping = false;
+  const finishBustingOut = () => {
+    if (zombie.m_pharaohState !== PHARAOH_STATE_BUSTING_OUT) return;
+    if (zombie.m_bustingOutEffect) {
+      zombie.m_bustingOutEffect.done = true;
+    }
+    Object.defineProperty(zombie, "smashElapsed", {
+      value: elapsed,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+    Object.defineProperty(zombie, "smashTimer", {
+      value: curTimer,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+    const activeBoard = zombie.m_board || board || null;
+    const resumeState = zombie.eating ? PHARAOH_STATE_EAT : PHARAOH_STATE_WALK;
+    transitionPharaohState(zombie, activeBoard, resumeState, false);
+  };
+  Object.defineProperty(zombie, "smashTimer", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return curTimer;
+    },
+    set(nextTimer) {
+      curTimer = Number(nextTimer) || 0;
+      if (stepping || zombie.m_pharaohState !== PHARAOH_STATE_BUSTING_OUT) return;
+      if (!(curTimer > 0) || !(zombie.hp > 0) || zombie.bleedingOut || zombie.dyingHeadless) {
+        stepping = true;
+        try {
+          finishBustingOut();
+        } finally {
+          stepping = false;
+        }
+      }
+    },
+  });
   Object.defineProperty(zombie, "smashElapsed", {
     enumerable: true,
     configurable: true,
@@ -178,18 +221,13 @@ function installBustingOutStepObserver(zombie, board, breakDur) {
         if (zombie.m_bustingOutEffect) {
           zombie.m_bustingOutEffect.elapsed = elapsed;
         }
-        if (breakDur > 0 && elapsed >= breakDur - 1e-5) {
-          if (zombie.m_bustingOutEffect) {
-            zombie.m_bustingOutEffect.done = true;
-          }
-          Object.defineProperty(zombie, "smashElapsed", {
-            value: elapsed,
-            writable: true,
-            enumerable: true,
-            configurable: true,
-          });
-          const resumeState = zombie.eating ? PHARAOH_STATE_EAT : PHARAOH_STATE_WALK;
-          transitionPharaohState(zombie, activeBoard, resumeState, false);
+        if (
+          !(zombie.hp > 0) ||
+          zombie.bleedingOut ||
+          zombie.dyingHeadless ||
+          (breakDur > 0 && elapsed >= breakDur - 1e-5)
+        ) {
+          finishBustingOut();
         }
       } finally {
         stepping = false;
@@ -335,6 +373,13 @@ export class ZombiePharaoh extends Zombie {
       this.smashClipOffset = 0;
       this.smashTimer = breakDur;
       installBustingOutStepObserver(this, activeBoard, breakDur);
+    } else {
+      // POPANIM_ZOMBIE_ZOMBIE_CUSTOM_PHARAOH_DT (beach_armor4) has no "break_power" clip: complete onBustingOutAnimDone
+      // (sub_ac4644 @ 0xac4644) immediately via sub_c3d428 (0xc3d428) -> exitStateBreakSarcophagus (0xb1f5c4) so
+      // m_pharaohState never lingers at 16 with smashTimer == 0.
+      this.m_bustingOutEffect.done = true;
+      const resumeState = this.eating ? PHARAOH_STATE_EAT : PHARAOH_STATE_WALK;
+      transitionPharaohState(this, activeBoard, resumeState, false);
     }
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : this.m_animRig;
     if (rig) {

@@ -758,6 +758,11 @@ export function installZombieActionRuntime() {
 
       const initVel = projDef.getField("InitialVelocity") || [];
       const vxBoard = this._h3_rollValueRange(initVel[0], -400);
+      const vyBoardFlat = this._h3_rollValueRange(initVel[1], 0);
+      // sub_c9daf8 @ 0xc9daf8: reads InitialAcceleration[0..2] (+0x90 -> +0x9c..+0xa4) alongside InitialVelocity (+0x78 -> +0x90)
+      const initAcc = projDef.getField("InitialAcceleration") || [];
+      const axBoard = this._h3_rollValueRange(initAcc[0], 0);
+      const ayBoard = this._h3_rollValueRange(initAcc[1], 0);
       const baseDmg = Number(projDef.getField("BaseDamage") || 0);
       const splashDmg = Number(projDef.getField("SplashDamage") || 0);
       const healAmt = Number(projDef.getField("HealAmount") || 0);
@@ -775,7 +780,10 @@ export function installZombieActionRuntime() {
       const impactClip = impactClips.length > 0
         ? (impactClips[Math.floor(Math.random() * impactClips.length)] || "animation")
         : "animation";
-      const scaleVal = Math.max(0.25, this._h3_rollValueRange(projDef.getField("InitialScale"), 1.0));
+      const rawInitScale = this._h3_rollValueRange(projDef.getField("InitialScale"), 1.0);
+      const scaleVal = rawInitScale <= 0 ? 0 : Math.max(0.25, rawInitScale);
+      const hasShadowVal = projDef.getField("HasShadow") !== false;
+      const colRectSpec = projDef.getField("CollisionRect") || null;
       const spinVal = this._h3_rollValueRange(projDef.getField("InitialAngularVelocity"), 0);
 
       const condSpecs = [];
@@ -836,7 +844,11 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      const targetsGroundZombiesOnly = colFlagSet.has("ground_zombies") && !colFlagSet.has("plants") && !colFlagSet.has("normal_plants");
+      const targetsGroundZombiesOnly = (colFlagSet.has("ground_zombies") || colFlagSet.has("off_ground_zombies") || colFlagSet.has("flying_zombies") || colFlagSet.has("all_zombies"))
+        && !colFlagSet.has("plants")
+        && !colFlagSet.has("normal_plants")
+        && !colFlagSet.has("low_plants")
+        && !colFlagSet.has("tall_plants");
       if (targetsGroundZombiesOnly && vxBoard === 0 && Array.isArray(this.zombies)) {
         const hitRadPx = Math.max(40, CELL_W * 0.85);
         for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
@@ -921,8 +933,14 @@ export function installZombieActionRuntime() {
         flightTime: isLob ? flightTime : 0,
         peakH: isLob ? apexPx : 0,
         row: dstRow,
-        vx: isLob ? ((ex - sx) / flightTime) : (vxBoard * BOARD_TO_PX * ((z.hypnotized || z.walkingRight) ? -1 : 1)),
-        vy: isLob ? ((ey - sy) / flightTime) : 0,
+        // sub_c9daf8 @ 0xc9daf8, sub_ca1e14 @ 0xca1e14 & Projectile::vfunc_37 @ 0xca1f18: world-space InitialVelocity & InitialAcceleration
+        vx: isLob ? ((ex - sx) / flightTime) : (vxBoard * BOARD_TO_PX),
+        vy: isLob ? ((ey - sy) / flightTime) : (vyBoardFlat * (CELL_H / 76.0)),
+        ax: isLob ? 0 : (axBoard * BOARD_TO_PX),
+        ay: isLob ? 0 : (ayBoard * (CELL_H / 76.0)),
+        hasShadow: hasShadowVal,
+        invisibleProj: scaleVal <= 0,
+        collisionRect: colRectSpec,
         authoredLeft: isLeftAuthoredEnemyPam,
         pamAnchor: parsedPamAnchor,
         pamAnchorInPamUnits: false,
@@ -932,7 +950,7 @@ export function installZombieActionRuntime() {
         pierce: !projDef.getField("DiesOnImpact"),
         lob: isLob,
         enemyShot: targetsGroundZombiesOnly ? false : !z.hypnotized,
-        friendlyFireZombies: targetsGroundZombiesOnly,
+        friendlyFireZombies: !z.hypnotized && targetsGroundZombiesOnly,
         maxLifetime: lifeSec > 0 ? lifeSec : 0,
         octoSquid: dmgFlagSet.has("squidify"),
         snowball: dmgFlagSet.has("frost_whole_stage") || dmgFlagSet.has("heals_iceblocks"),
@@ -1967,6 +1985,7 @@ export function installZombieActionRuntime() {
         } else if (isLobLaunch) {
           targetEntity = this.plants.find((p) => p.row === z.row && this._isPlantTargetable(p)) || this.plants[0] || null;
         }
+        let deferPhaseOnHandler = false;
         if (!isLobLaunch) {
           if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
             globalThis.__pvz2PromoteActionDef(def);
@@ -1976,7 +1995,11 @@ export function installZombieActionRuntime() {
           if (projHandler && typeof projHandler.startAction === "function") {
             projHandler.startAction(actState, targetEntity);
             if (!projHandler.cppIsDone()) {
+              // ZombieWithActions::vfunc_207 @ 0x107be10 -> vfunc_208 @ 0x107bfe4 -> vfunc_209 @ 0x107c12c:
+              // hold PhaseAfter (e.g. "Destroy" on YeetLeft / YeetRight) until the projectile action clip fires "use_action" and finishes.
               z._b06ActiveHandler = projHandler;
+              z._b06HandlerDoneAdvance = advancePhase;
+              deferPhaseOnHandler = true;
             } else if (typeof projHandler.endAction === "function") {
               projHandler.endAction();
             }
@@ -1990,7 +2013,9 @@ export function installZombieActionRuntime() {
           }
           this._h3_fireCompiledZombieProjectile(z, actState, targetEntity);
         }
-        advancePhase();
+        if (!deferPhaseOnHandler) {
+          advancePhase();
+        }
         actState.cooldown = Math.max(z.isGeneralActor ? 0.6 : 1.5, this._h3_rollValueRange(def.getField("TimeBetween") ?? def.getField("Cooldown"), z.isGeneralActor ? 1.5 : 6.0));
         return true;
       }
@@ -2009,6 +2034,14 @@ export function installZombieActionRuntime() {
         if (typeof ah.cppIsDone === "function" && ah.cppIsDone()) {
           if (typeof ah.endAction === "function") ah.endAction();
           z._b06ActiveHandler = null;
+          if (typeof z._b06HandlerDoneAdvance === "function") {
+            const finishAdvance = z._b06HandlerDoneAdvance;
+            z._b06HandlerDoneAdvance = null;
+            finishAdvance();
+            if (z._destroyedByActionPhase) return true;
+          }
+        } else if (z.isGeneralActor) {
+          return true;
         }
       }
       if (z._b06SpawnRunner) {
@@ -2083,7 +2116,9 @@ export function installZombieActionRuntime() {
           z.updateStateWalk(this);
         }
       }
-      if (z.hypnotized || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
+      // ZombieGeneralBase::vfunc_49 @ 0xb6fafc & vfunc_211 @ 0xb6fc44 -> ZombieWithActions::vfunc_211 @ 0x107c2d8:
+      // General phase actors run ZS_GENERAL_PHASE_MANAGER (state 18) actions regardless of hypnotized team flag.
+      if ((z.hypnotized && !z.isGeneralActor) || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
       if (z.zombossChargeState) return false;
 
       const phaseMatches = (reqPhase) => {
@@ -2487,7 +2522,10 @@ export function installZombieActionRuntime() {
         }
       }
 
-      if (spdFactor <= 0 || z.hypnotized) return false;
+      if (spdFactor <= 0) return false;
+      if (z.hypnotized) {
+        return z.isGeneralActor ? this._h3_stepZombieActions(z, dt, spdFactor) : false;
+      }
 
       // 3. ZombieHero::vfunc_29 (0xb631b0), vfunc_204 (0xb64520) & vfunc_206 (0xb6487c): ZS_Hero_CustomBehavior state machine
       if (chainSet.has("ZombieHero")) {
@@ -2709,7 +2747,11 @@ export function installZombieActionRuntime() {
         z.ignorePlantCollision = true;
         z.canTriggerWin = false;
         if (typeof z.visualRow !== "number") z.visualRow = z.row;
-        // ZombiePirateParrot::vfunc_204 (0xbcd6b8, inherited by ZombieCarnieDove): start Play_Parrot_WingFlap on entering ZS_P_FlyToTarget
+        // ZombiePirateParrot::vfunc_204 (0xbcd6b8, inherited by ZombieCarnieDove) & ZombieAnimRig_Dove::vfunc_67..69 (0xbf9438, 0xbf94f4, 0xbf95bc):
+        // release stale vfunc_49_Init m_authoritative lock so PopAnimRig advances fly / fly_back / carry with liveT, and start Play_Parrot_WingFlap
+        if (z.m_animRig && z.m_animRig.m_authoritative) {
+          z.m_animRig.m_authoritative = false;
+        }
         if (z.isDove && !z._doveWingFlapStarted) {
           z._doveWingFlapStarted = true;
           if (typeof this._playSfx === "function") this._playSfx("Play_Parrot_WingFlap");
@@ -2858,7 +2900,11 @@ export function installZombieActionRuntime() {
             return true;
           });
           if (cands.length > 0) {
-            z._parrotTarget = cands[Math.floor(Math.random() * cands.length)];
+            // sub_bcb5dc (0xbcb5dc): prefer pre-bound target cell (+0x460, +0x464) from ZombieSpawnActionHandler (sub_1493360 @ 0x1493360)
+            const preBound = (typeof z.m_doveTargetCol === "number" && z.m_doveTargetCol >= 0)
+              ? cands.find((p) => Math.trunc(Number(p.col ?? -1)) === Math.trunc(z.m_doveTargetCol) && Math.trunc(Number(p.row ?? -1)) === Math.trunc(Number(z.m_doveTargetRow ?? z.row ?? 0)))
+              : null;
+            z._parrotTarget = preBound || cands[Math.floor(Math.random() * cands.length)];
             z._parrotPhase = "fly";
           } else if (!z._hadCaptainOwner) {
             z._parrotPhase = "fly";
@@ -3186,7 +3232,7 @@ export function installZombieActionRuntime() {
       }
 
       // 15. CustomDamageSteps threshold actions (ZombieCakeTank / ZombieGeneralBase)
-      if (z.zombieClass === "ZombieCakeTank" && typeof z.cppStepCakeTankRuntime === "function") {
+      if ((z.zombieClass === "ZombieCakeTank" || chainSet.has("ZombieCakeTank")) && typeof z.cppStepCakeTankRuntime === "function") {
         if (z.cppStepCakeTankRuntime(this, dt, spdFactor)) return true;
       } else if (Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
         const hpRatio = z.maxHp > 0 ? (z.hp / z.maxHp) : 1.0;

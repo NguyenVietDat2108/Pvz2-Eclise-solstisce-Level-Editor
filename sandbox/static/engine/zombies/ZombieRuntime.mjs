@@ -2701,8 +2701,12 @@ export function installZombieRuntime() {
       const lowCid = String(zSpec.id || "").toLowerCase();
       const lowType = String(zSpec.typeName || zSpec.id || "").toLowerCase();
       const propSegCount = Number(getProp("SegmentCount") || 0);
-      const isPureZombieCamel = zSpec.zombieClass === "ZombieCamel" && !(propSegCount > 0) && !/^camel_almanac/.test(lowCid) && !/^night_camel/i.test(lowCid);
+      const isPureZombieCamel = (zSpec.zombieClass === "ZombieCamel" || zSpec.zombieClass === "ZombieLNYDragonWall") && !(propSegCount > 0) && !/^camel_almanac/.test(lowCid) && !/^night_camel/i.test(lowCid);
       if (isPureZombieCamel && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+        if (Number(getProp("Hitpoints") ?? 1) <= 2 && runtimeArmors.some((a) => a && a.invincible)) {
+          z._camelSignLost = true;
+        }
+        z._camelFirstTickVerified = true;
         window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
         if (typeof z.setupFromProps === "function") z.setupFromProps(this);
         if (typeof z.onSpawned === "function") z.onSpawned(this, zSpec, fromStreet, startX, specOverrides);
@@ -2720,6 +2724,8 @@ export function installZombieRuntime() {
         : (isCamel ? (/roman_shield/.test(lowType) ? 35 : (/_touch/.test(lowType) ? 55 : 50)) : 0);
       const isMultiCamelSpawn = !isPureZombieCamel && isCamel && effSegOffBu > 0 && extraSegs > 0 && !/_segment/i.test(lowType) && !/^night_camel/i.test(lowCid);
       if (isMultiCamelSpawn && this.mode === "battle" && !(specOverrides && specOverrides._camelFollower)) {
+        z._camelFirstTickVerified = true;
+        z._camelSpawnHandled = true;
         const segOff = effSegOffBu * BOARD_TO_PX;
         const resolveZombieKey = (candKey) => {
           if (!candKey || !this.zombieMap) return "";
@@ -3958,6 +3964,31 @@ export function installZombieRuntime() {
         }
         this._h3_writeActiveCondValue(ac, cLow, z.poisonTimer);
         this.zombieConditionsApplied++;
+      } else if (condEnumVal === 30 || cLow === "haunted") {
+        // sub_c4987c @ 0xc4987c & sub_c4bc48 @ 0xc4bc48: condition 30 ("haunted", sub_76477c @ 0x76477c)
+        // attaches looping POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS ("animation") while active.
+        const kHaunt = idx.condValueToName.get(30) || "haunted";
+        const prevHaunt = Math.max(Number(z.hauntedTimer || 0), this._h3_readActiveCondValue(ac, kHaunt));
+        if (prevHaunt <= 0) {
+          this.zombieConditionsApplied++;
+          z.hauntedStartTime = typeof this.animTime === "number" ? this.animTime : (this.time || 0);
+        }
+        z.hauntedTimer = Math.max(prevHaunt, dur);
+        this._h3_writeActiveCondValue(ac, kHaunt, z.hauntedTimer);
+        if (typeof this._getPam === "function") {
+          this._getPam("popanim", "POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS");
+        }
+      } else if (condEnumVal !== null && condEnumVal >= 14 && condEnumVal <= 22) {
+        // ZombieConditionTracker::vfunc_3 @ 0x677b40, sub_88f500 @ 0x88f500, sub_677fb8 @ 0x677fb8 & sub_679994 @ 0x679994:
+        // potionspeed1..3 (14..16), potiontoughness1..3 (17..19), potionsuper1..3 (20..22: 1.5x/2.0x/2.5x speed & eat, 0.85x/0.70x/0.55x incoming damage, +10%/tier scale).
+        const kPotion = idx.condValueToName.get(condEnumVal) || cLow;
+        const prevPotion = this._h3_readActiveCondValue(ac, kPotion);
+        if (prevPotion <= 0) this.zombieConditionsApplied++;
+        const nextPotion = Math.max(prevPotion, dur);
+        this._h3_writeActiveCondValue(ac, kPotion, nextPotion);
+        if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
+          z.speedCondTimers[kPotion] = Math.max(Number(z.speedCondTimers[kPotion] || 0), nextPotion);
+        }
       } else if (cLow && cLow !== "none") {
         const prevRem = this._h3_readActiveCondValue(ac, cLow);
         if (prevRem <= 0) this.zombieConditionsApplied++;
@@ -4514,9 +4545,10 @@ export function installZombieRuntime() {
 
       // ZombieCakeTank::vfunc_184 @ 0xb7af94 & sub_c4c7d4 @ 0xc4c7d4: flag pending CustomDamageSteps check (u8_494 = 1) and clamp single-step HP in updateObject (0xb7afc0)
       const CakeTankCtor = (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieCakeTank")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieCakeTank"));
-      const isCakeTankInst = Boolean(z && (z.zombieClass === "ZombieCakeTank" || (CakeTankCtor && z instanceof CakeTankCtor)));
+      const isCakeTankInst = Boolean(z && (z.zombieClass === "ZombieCakeTank" || (Array.isArray(z.classChain) && z.classChain.includes("ZombieCakeTank")) || (CakeTankCtor && z instanceof CakeTankCtor)));
       if (isCakeTankInst && typeof z.cppNotifyCakeTankDamaged === "function") {
-        z.cppNotifyCakeTankDamaged(this);
+        const cakeSuperFatal = Boolean(bypassInvincibleArmor || (ignoreShield === true && Number(amount) > Number(z.maxHp || 0)));
+        z.cppNotifyCakeTankDamaged(this, cakeSuperFatal);
       }
 
       // Fire CustomDamageSteps <= 0% (e.g. CakeTank tier1 cake shatter & drops) immediately upon reaching 0 HP

@@ -341,7 +341,7 @@ export function installSexyRtObject() {
       }
       let t = Math.max(0, Number(rawTime || 0));
       const dur = (pam && rigHelper && typeof rigHelper.getClipDuration === "function")
-        ? rigHelper.getClipDuration(pam, cName, 0)
+        ? rigHelper.getClipDuration(pam, cName, 0, { oneShot: mode === "once" })
         : 0;
       if (dur > 0) {
         if (mode === "loop") {
@@ -359,7 +359,7 @@ export function installSexyRtObject() {
       if (this.m_paused || !(dt > 0) || !this.m_curClip) return;
       const rigHelper = window.SolsticeAnimRig;
       const dur = (pam && rigHelper && typeof rigHelper.getClipDuration === "function")
-        ? rigHelper.getClipDuration(pam, this.m_curClip, 0)
+        ? rigHelper.getClipDuration(pam, this.m_curClip, 0, { oneShot: this.m_playMode === "once" })
         : 0;
       const prevT = this.m_curTime;
       let nextT = prevT + dt;

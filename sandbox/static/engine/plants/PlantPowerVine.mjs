@@ -259,7 +259,7 @@ function cppFindLaneTarget(self, board) {
     return null;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const cellW = Number((shared && shared.CELL_W) ?? 80.0);
   const cols = Number((shared && shared.COLS) ?? 9);
   const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
@@ -298,7 +298,7 @@ function cppSpawnPrimaryLaserBolt(self, board, props, target) {
     return null;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
   const cellW = Number((shared && shared.CELL_W) ?? 80.0);
   const cellH = Number((shared && shared.CELL_H) ?? 95.0);
@@ -343,7 +343,7 @@ function cppSpawnPlantFoodFanVolley(self, board, props) {
     return 0;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
   const cellW = Number((shared && shared.CELL_W) ?? 80.0);
   const cellH = Number((shared && shared.CELL_H) ?? 95.0);
@@ -407,7 +407,7 @@ function cppTriggerEmpBurst(self, board, props, cxOverride = null, cyOverride = 
     return 0;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
   const cellW = Number((shared && shared.CELL_W) ?? 80.0);
   const cellH = Number((shared && shared.CELL_H) ?? 95.0);

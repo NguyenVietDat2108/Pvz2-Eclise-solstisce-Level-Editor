@@ -1,6 +1,6 @@
 /**
  * PlantWintermint.mjs
- * Pure ES6 implementation of libPVZ2.so PlantWintermint.
+ * Pure ES6 implementation of libPVZ2.so + libSnowie.so PlantWintermint.
  * RTTI Inheritance: PlantWintermint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject
  * Bound Solstice Entities: wintermint
  */
@@ -59,8 +59,11 @@ export class PlantWintermint extends PlantEmpowermint {
     const p = this.m_plant || this.plant;
     const props = cppResolveWintermintProps(this, board, tierProps || (prof && prof.tierProps));
 
-    // 0xf5d5b4: i32_10 = 16 (Winter-mint family enum), enter Empower-mint state 10 (0xf58c68), i32_2c = 0x7f7fffff (FLT_MAX)
+    // 0xf5d5b4: i32_10 = 16 (Winter-mint family enum), enter Empower-mint state 10 (0xf58c68, callback registration sub_9dbdb8
+    // hooked by libSnowie sub_9d268 @ 0x9d268 ActionEventSubSystem), i32_2c = 0x7f7fffff (FLT_MAX), u8_24 = 1.
     this.m_familyId = 16;
+    this.i32_10 = 16;
+    this.u8_24 = 1;
     this.m_empowermintState = 10;
     this.m_lifetimeEndTime = CPP_FLT_MAX;
 
@@ -73,13 +76,19 @@ export class PlantWintermint extends PlantEmpowermint {
       p.mintOutroDur = outroDur;
       p.mintLifeElapsed = 0;
       p.mintLifeRem = introDur + loopDur + outroDur;
-      // 0xf59884: intro frame 0 "use_action" invokes PlantWintermint::vfunc_123 (0xf5d5f0) on first step
+      // Intro frame 0 "use_action" dispatches through PlantEmpowermint::vfunc_86 (0xf59884), replaced in libSnowie.so by
+      // libSnowie sub_89270 @ 0x89270 (checks LibProperties.SpearmintUsesActionFrame on "spawn_plants", then runs "use_action" -> vfunc_123).
       if (board && Array.isArray(board.pendingAmbushActions)) {
         board.pendingAmbushActions.push({
           rem: 0.001,
           fn: () => {
             if (!this.m_waveTriggered && Array.isArray(board.plants) && board.plants.includes(p)) {
-              this.triggerEmpowermintWaveAction(board, prof, props);
+              if (typeof this.onPlantAnimEvent === "function") {
+                this.onPlantAnimEvent("use_action", board, prof, props);
+              }
+              if (!this.m_waveTriggered) {
+                this.triggerEmpowermintWaveAction(board, prof, props);
+              }
             }
           },
         });
@@ -93,8 +102,10 @@ export class PlantWintermint extends PlantEmpowermint {
     if (!board) return 0;
     if (this.m_waveTriggered) return 1;
     this.m_waveTriggered = true;
+    this.u8_24 = 0;
     const props = cppResolveWintermintProps(this, board, tierProps || (prof && prof.tierProps));
-    // 0xf59884: PlantEmpowermint::vfunc_86 on "use_action" (intro frame 0) flashes BoardFlashColor for 0.75f seconds
+    // Dispatched via PlantEmpowermint::vfunc_86 (0xf59884 -> libSnowie sub_89270 @ 0x89270, with sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268)
+    // on "use_action" (intro frame 0): flashes BoardFlashColor for 0.75f seconds (sub_aba7e8 @ 0xaba7e8).
     board.iceFlashTimer = 0.75;
 
     // 0xf5d5f0 -> sub_f5d5f4 (0xf5d5f4) & sub_f5d248 (0xf5d248): query all targetable zombies (0x7c7224, filter 0x800)

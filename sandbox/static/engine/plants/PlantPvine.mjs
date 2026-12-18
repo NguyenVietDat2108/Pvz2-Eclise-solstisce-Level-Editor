@@ -102,7 +102,7 @@ function cppFindLaneTarget(board, p) {
     return null;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const cellW = Number((shared && shared.CELL_W) ?? 80.0);
   const cols = Number((shared && shared.COLS) ?? 9);
   const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
@@ -271,7 +271,7 @@ export class PlantPvine extends PlantFramework {
     }
     const props = cppResolvePvineProps(b, p, tierProps);
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+    const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
     const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
     const cellW = Number((shared && shared.CELL_W) ?? 80.0);
     const cellH = Number((shared && shared.CELL_H) ?? 95.0);
@@ -327,7 +327,7 @@ export class PlantPvine extends PlantFramework {
     }
 
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+    const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
     const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
     const cellW = Number((shared && shared.CELL_W) ?? 80.0);
     const cellH = Number((shared && shared.CELL_H) ?? 95.0);

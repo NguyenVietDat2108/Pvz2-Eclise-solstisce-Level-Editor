@@ -14,9 +14,9 @@ function cppResolveElectriciteaPlant(self) {
 function cppGetElectriciteaMetrics() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const lawnY = Number((shared && shared.LAWN_Y) ?? 101.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
-  const cellH = Number((shared && shared.CELL_H) ?? 115.8);
+  const lawnY = Number((shared && shared.LAWN_Y) ?? 107.36);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
   const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
   const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? (62.0 / 76.0));
   const zombieCellY = Number((shared && shared.ZOMBIE_CELL_Y) ?? 0.85);

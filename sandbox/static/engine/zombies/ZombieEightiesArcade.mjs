@@ -57,14 +57,26 @@ export class ZombieEightiesArcade extends ZombieWithPushingAction {
   }
 
   // ZombieEightiesArcade::vfunc_169 @ 0xb270d4
-  setupFromProps() {
-    // 0xb270d4: ZombieWithActions::vfunc_169 (0x107ac44) then sub_ce9da0(this, 1) (0xce9da0 -> +0x484 = 1)
+  setupFromProps(board = null) {
+    // 0xb270d4: ZombieWithActions::vfunc_169 (0x107ac44) then sub_ce9da0(this, 1) (0xce9da0 -> +0x484 = 1).
+    // libSnowie sub_c110c (0xc110c) / sub_c1110 (0xc1110) extend ZombieEightiesArcadeProps with custom GridItem
+    // string at +0x268 (616, after JamStyle at +0x250 = 592), read by libSnowie sub_8d0fc (0x8d0fc).
+    if (board && !this.m_board) {
+      Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
+    }
     this.m_numberOfGridItemsToSpawnWith = 1;
+    this.m_numBlocksToSpawnWith = 1;
     if (typeof this.blocksRemainingToSpawn !== "number") {
       this.blocksRemainingToSpawn = 1;
     }
     if (typeof this.m_isMyJamOn !== "boolean") {
       this.m_isMyJamOn = false;
+    }
+    const props = this.cppResolveArcadeProps(board);
+    const customGridType = String((props && (props.GridItemType || props.ArcadeType)) || this.iceBlockType || "").trim();
+    this.m_arcadeGridItemType = customGridType || "eightiesarcadecabinet";
+    if (customGridType) {
+      this.iceBlockType = customGridType;
     }
   }
 
@@ -108,21 +120,43 @@ export class ZombieEightiesArcade extends ZombieWithPushingAction {
   }
 
   // ZombieEightiesArcade::vfunc_215 @ 0xb273e0
-  spawnPushedItemAtColumn(col = 0) {
-    // 0xb273e0: spawns "eightiesarcadecabinet" via sub_aa230c (0xaa230c), positions at (col, row) via
-    // sub_8060c4 (0x8060c4: boardX = col * 64 + 232, boardY = row * 76 + 222), and notifies GridItemJammable (0x10925cc)
-    const b = this.m_board;
+  spawnPushedItemAtColumn(col = 0, board = null) {
+    // Vanilla 0xb273e0 spawned "eightiesarcadecabinet" via sub_aa230c (0xaa230c), positioned at (col, row) via
+    // sub_8060c4 (0x8060c4: boardX = col * 64 + 232, boardY = row * 76 + 222), and notified GridItemJammable (0x10925cc).
+    // Replaced in Solstice by libSnowie sub_8d0fc @ 0x8d0fc (with ZombieEightiesArcadeProps vfunc_2/vfunc_3
+    // patched to libSnowie sub_c110c @ 0xc110c and libSnowie sub_c1110 @ 0xc1110, freeing std::string at +0x268 / 616):
+    // 1. Reads grid coords via sub_ae804 and resolves ZombieEightiesArcadeProps from this + 1088 (+0x440) via 0x5e0af4.
+    // 2. Spawns the GridItem named by *(std::string*)(props + 616) (default "eightiesarcadecabinet", or custom
+    //    GridItemType / ArcadeType in @CurrentLevel templates) via sub_aeee8(props + 616, 0.0f, 0.0f).
+    // 3. Positions at (col, row) via sub_aed84 / sub_aed94 / sub_aed44 (boardX = col * 64 + 232, boardY = row * 76 + 222).
+    // 4. Checks item->vfunc_4(GridItemJammable @ 0x10925c8), and only when jammable notifies the board jam subsystem
+    //    (listener->vfunc_5(item), flushing via sub_96c98c @ 0x96c98c when lock depth +0x50 returns to 0).
+    const b = board || this.m_board || null;
     if (!b) return null;
+    if (!this.m_board) {
+      Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
+    }
     const gridCol = Math.max(0, Math.floor(Number(col) || 0));
+    const props = this.cppResolveArcadeProps(b);
+    const gridItemType = String(
+      (props && (props.GridItemType || props.ArcadeType)) || this.m_arcadeGridItemType || this.iceBlockType || "eightiesarcadecabinet"
+    ).trim() || "eightiesarcadecabinet";
+    this.m_arcadeGridItemType = gridItemType;
+    this.iceBlockType = gridItemType;
     let spawned = null;
     if (typeof b._spawnTroglobiteBlockAt === "function") {
       spawned = b._spawnTroglobiteBlockAt(this, gridCol, true);
     } else if (typeof b.spawnGridItem === "function") {
-      spawned = b.spawnGridItem("eightiesarcadecabinet", gridCol, this.row);
+      spawned = b.spawnGridItem(gridItemType, gridCol, this.row);
     }
     if (spawned) {
-      this.cppSyncArcadeJam(b);
-      spawned._arcadeActive = Boolean(this.m_isMyJamOn);
+      const isJammable = Array.isArray(spawned.classChain)
+        ? (spawned.classChain.includes("GridItemJammable") || spawned.classChain.includes("GridItemEightiesArcadeCabinet"))
+        : this.cppIsArcadeCabinetGridItem(spawned);
+      if (isJammable) {
+        this.cppSyncArcadeJam(b);
+        spawned._arcadeActive = Boolean(this.m_isMyJamOn);
+      }
     }
     return spawned;
   }
@@ -148,10 +182,12 @@ export class ZombieEightiesArcade extends ZombieWithPushingAction {
   }
 
   // sub_b271c4 @ 0xb271c4: resolve ZombieEightiesArcadeProps from +0x440 weak pointer
-  cppResolveArcadeProps() {
-    const p = this.cppProps();
+  cppResolveArcadeProps(board = null) {
+    const p = typeof this.cppProps === "function" ? this.cppProps() : null;
     if (p && Object.keys(p).length > 0) return p;
-    return this.rawProps || {};
+    const b = board || this.m_board || null;
+    const zm = b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
+    return (zm && zm.props) || (this.obb && this.obb.props && this.obb.props.objdata) || this.rawProps || {};
   }
 
   // sub_9ce5ec @ 0x9ce5ec: dynamic cast / RTTI check for GridItemEightiesArcadeCabinet

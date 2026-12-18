@@ -196,9 +196,9 @@ function cppExecuteGridItemLilyPadPlantFood(self, board, gridPad, _prof, tierPro
   }
   if (Array.isArray(board.splats)) {
     const lawnX = Number(board.LAWN_X ?? 457);
-    const lawnY = Number(board.LAWN_Y ?? 101);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
     const fxX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
     const fxY = lawnY + (Number(p.row || 0) + 0.68) * cellH;
     board.splats.push({

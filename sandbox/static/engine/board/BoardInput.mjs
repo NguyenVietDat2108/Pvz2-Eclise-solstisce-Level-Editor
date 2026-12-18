@@ -4,9 +4,9 @@ export function installBoardInput() {
   if (_installBoardInput_done) return;
   _installBoardInput_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, ZOMBIE_CELL_Y, SEED_COL_X, SEED_PKT_W, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, CHOOSER_PANEL, CHOOSER_CELL_H, CHOOSER_ROCK_RECT, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, ZOMBIE_CELL_Y, SEED_COL_X, SEED_PKT_W, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, CHOOSER_PANEL, CHOOSER_CELL_H, CHOOSER_ROCK_RECT, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.Board, "apk_classes/boardAndCore/BoardInput.js", {
@@ -122,6 +122,9 @@ export function installBoardInput() {
       const unswapSpec = erProps.UnswappablePlants || null;
       const target = this.plants.find((tp) => {
         if (!tp || tp === erPlant || tp.col !== dstCol || tp.row !== dstRow || tp.hp <= 0) return false;
+        if (erPlant.m_framework && typeof erPlant.m_framework.canPlantSwapWithTarget === "function") {
+          return Boolean(erPlant.m_framework.canPlantSwapWithTarget(tp, this, erProps));
+        }
         if (tp.endangered || tp.isPad || tp.isVine || tp.isArmorPlant || tp.isMint || tp.isInstant || tp.invulnerable) return false;
         if ((tp.frostStage || 0) >= 3 || tp.sheepedBy) return false;
         if (unswapSpec && typeof this._h2_evalListSpec === "function" && this._h2_evalListSpec(unswapSpec, [tp.id], tp.frameworkChain || [])) {
@@ -354,7 +357,8 @@ export function installBoardInput() {
       this.canvas.addEventListener("wheel", (ev) => {
         if (this.chooserAlmanacOpen && typeof this._handleAlmanacWheel === "function") {
           const c = this._toCanvasCoords(ev);
-          if (this._handleAlmanacWheel(c, ev.deltaY)) {
+          const wheelDelta = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+          if (this._handleAlmanacWheel(c, wheelDelta)) {
             ev.preventDefault();
           }
           return;
@@ -379,6 +383,20 @@ export function installBoardInput() {
           return;
         }
         if (ev.key === "Escape") {
+          if (this.paused && (this.restartConfirmOpen || this.exitConfirmOpen)) {
+            ev.preventDefault();
+            this.restartConfirmOpen = false;
+            this.exitConfirmOpen = false;
+            this._playSfx("Play_UI_Menu_Cancel_Release");
+            return;
+          }
+          if (this.paused) {
+            ev.preventDefault();
+            this.paused = false;
+            this._playSfx("Play_UI_Menu_Button_Continue_Release");
+            if (this.hooks && this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+            return;
+          }
           if (this.winTravelLogOpen) {
             ev.preventDefault();
             this.winTravelLogOpen = false;
@@ -587,18 +605,34 @@ export function installBoardInput() {
 
         // ==================== BATTLE MODE ====================
         if (this.paused) {
-          if (this.restartConfirmOpen) {
-            if (this._hitRect(c.sx, c.sy, RESTART_CANCEL_RECT)) {
+          if (this.restartConfirmOpen || this.exitConfirmOpen) {
+            const cSpec = typeof this._getPauseConfirmSpec === "function"
+              ? this._getPauseConfirmSpec()
+              : {
+                  kind: this.exitConfirmOpen ? "exit" : "restart",
+                  cancelRect: RESTART_CANCEL_RECT,
+                  confirmRect: this.exitConfirmOpen ? { x: 752, y: RESTART_CONFIRM_RECT.y, w: 172, h: RESTART_CONFIRM_RECT.h } : RESTART_CONFIRM_RECT,
+                };
+            if (cSpec && this._hitRect(c.sx, c.sy, cSpec.cancelRect)) {
               this.restartConfirmOpen = false;
+              this.exitConfirmOpen = false;
               this._playSfx("Play_UI_Menu_Cancel_Release");
               return;
             }
-            if (this._hitRect(c.sx, c.sy, RESTART_CONFIRM_RECT)) {
+            if (cSpec && this._hitRect(c.sx, c.sy, cSpec.confirmRect)) {
+              const wasExit = cSpec.kind === "exit";
               this.restartConfirmOpen = false;
+              this.exitConfirmOpen = false;
               this.paused = false;
-              this.resetWithState(this.editorRef);
-              this._playSfx("Play_UI_Menu_Replay_Release");
-              if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+              if (wasExit) {
+                this._playSfx("Play_UI_Menu_Leave_Release");
+                if (this.hooks.onExitToSetup) this.hooks.onExitToSetup();
+                else this.setMode("setup", this.editorRef);
+              } else {
+                this.resetWithState(this.editorRef);
+                this._playSfx("Play_UI_Menu_Replay_Release");
+                if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+              }
               return;
             }
             return;
@@ -607,21 +641,21 @@ export function installBoardInput() {
           if (this._hitRect(c.sx, c.sy, HUD_PAUSE_RECT) || this._hitRect(c.sx, c.sy, pl.resumeRect)) {
             this.paused = false;
             this.restartConfirmOpen = false;
+            this.exitConfirmOpen = false;
             this._playSfx("Play_UI_Menu_Button_Continue_Release");
             if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
             return;
           }
-          if (this._hitRect(c.sx, c.sy, pl.restartRect)) {
+          if (pl.restartRect && this._hitRect(c.sx, c.sy, pl.restartRect)) {
             this.restartConfirmOpen = true;
+            this.exitConfirmOpen = false;
             this._playSfx("Play_UI_Menu_PopUp_General");
             return;
           }
           if (this._hitRect(c.sx, c.sy, pl.exitRect)) {
-            this.paused = false;
+            this.exitConfirmOpen = true;
             this.restartConfirmOpen = false;
-            this._playSfx("Play_UI_Menu_Leave_Release");
-            if (this.hooks.onExitToSetup) this.hooks.onExitToSetup();
-            else this.setMode("setup", this.editorRef);
+            this._playSfx("Play_UI_Menu_PopUp_General");
             return;
           }
           if (this._hitRect(c.sx, c.sy, { x: pl.musicTrack.x - 16, y: pl.musicTrack.y - 14, w: pl.musicTrack.w + 32, h: 50 })) {

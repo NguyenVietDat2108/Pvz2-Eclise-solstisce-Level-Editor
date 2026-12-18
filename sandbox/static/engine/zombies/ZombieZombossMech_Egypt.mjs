@@ -28,9 +28,9 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
   cppLaunchEgyptRocketBone(board, impactCol, impactRow, destCol, destRow) {
     if (!board || !Array.isArray(board.projectiles)) return 0;
     const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 101.0);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
 
     // Board coordinates (col*64 + 232, row*76 + 222) projected to screen space: col + 32/64 = col + 0.5, row + 62/76.
     const sx = lawnX + (impactCol + 0.5) * cellW;
@@ -95,9 +95,9 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
     if (!board) return 0;
 
     const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 101.0);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
     const boardCols = Math.max(1, Math.trunc(Number(board.COLS || 9)));
     const boardRows = Math.max(1, Math.trunc(Number(board.ROWS || 5)));
 
@@ -251,9 +251,9 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
     const pendingImpacts = [];
     if (Array.isArray(board.explosions) && board.explosions.length > 0) {
       const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 101.0);
-      const cellW = Number(board.CELL_W ?? 98.6);
-      const cellH = Number(board.CELL_H ?? 115.8);
+      const lawnY = Number(board.LAWN_Y ?? 107.36);
+      const cellW = Number(board.CELL_W ?? 98.304);
+      const cellH = Number(board.CELL_H ?? 116.736);
       const seenCellKeys = new Set();
       for (let i = 0; i < board.explosions.length; i++) {
         const exp = board.explosions[i];

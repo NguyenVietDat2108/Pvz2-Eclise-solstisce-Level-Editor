@@ -1339,7 +1339,7 @@
     if (!SIM || !Array.isArray(SIM.mowers)) return;
     SIM._mowerEntryStarted = true;
     const defaultParkX = Math.round(
-      (SIM.engineBoard && SIM.engineBoard.mowerParkedScreenX) ?? (SIM.LAWN_X - 49)
+      (SIM.engineBoard && SIM.engineBoard.mowerParkedScreenX) ?? (SIM.LAWN_X - 0.5 * SIM.CELL_W)
     );
     for (let i = 0; i < SIM.mowers.length; i++) {
       const m = SIM.mowers[i];
@@ -1522,6 +1522,12 @@
     }
     if ($("chkShowHpBarsEdit")) {
       $("chkShowHpBarsEdit").checked = !!SIM.showHpBars;
+    }
+    if ($("chkUseLawnZoom")) {
+      $("chkUseLawnZoom").checked = !!SIM.useLawnZoom;
+    }
+    if ($("chkUseLawnZoomEdit")) {
+      $("chkUseLawnZoomEdit").checked = !!SIM.useLawnZoom;
     }
     if ($("btnSimCycleTier")) {
       const curTier = (selectedPlantLevel !== null && selectedPlantLevel >= 0)
@@ -1795,6 +1801,30 @@
       $("chkShowHpBarsEdit").onchange = (e) => {
         if (SIM) SIM.showHpBars = Boolean(e.target.checked);
         if ($("chkShowHpBars")) $("chkShowHpBars").checked = Boolean(e.target.checked);
+      };
+    }
+    const syncLawnZoomUi = (on) => {
+      if ($("chkUseLawnZoom")) $("chkUseLawnZoom").checked = Boolean(on);
+      if ($("chkUseLawnZoomEdit")) $("chkUseLawnZoomEdit").checked = Boolean(on);
+    };
+    if (SIM) {
+      syncLawnZoomUi(SIM.useLawnZoom);
+      if (SIM.hooks) {
+        SIM.hooks.onLawnZoomChanged = (on) => syncLawnZoomUi(on);
+      }
+    }
+    if ($("chkUseLawnZoom")) {
+      $("chkUseLawnZoom").onchange = (e) => {
+        const on = Boolean(e.target.checked);
+        if (SIM && typeof SIM.setUseLawnZoom === "function") SIM.setUseLawnZoom(on);
+        syncLawnZoomUi(on);
+      };
+    }
+    if ($("chkUseLawnZoomEdit")) {
+      $("chkUseLawnZoomEdit").onchange = (e) => {
+        const on = Boolean(e.target.checked);
+        if (SIM && typeof SIM.setUseLawnZoom === "function") SIM.setUseLawnZoom(on);
+        syncLawnZoomUi(on);
       };
     }
     $("btnSimAddSun").onclick = () => {
@@ -5101,9 +5131,9 @@
         }
       }
       if (ev.target && ["INPUT", "TEXTAREA", "SELECT"].indexOf(ev.target.tagName) >= 0) return;
-      if (SIM && SIM.chooserAlmanacOpen && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
-        const stepDir = ev.key === "ArrowRight" ? 1 : -1;
-        if (SIM.almanacTab === "zombies" && typeof SIM._getAlmanacZombiePool === "function") {
+      if (SIM && SIM.chooserAlmanacOpen && (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+        if (SIM.almanacTab === "zombies" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight") && typeof SIM._getAlmanacZombiePool === "function") {
+          const stepDir = ev.key === "ArrowRight" ? 1 : -1;
           const zPool = SIM._getAlmanacZombiePool();
           if (zPool && zPool.length > 0) {
             const curLow = String(SIM.almanacSelectedZombieId || zPool[0].id || "").toLowerCase();
@@ -5114,11 +5144,13 @@
             return;
           }
         } else if (SIM.almanacTab === "plants" && typeof SIM._getAlmanacPlantPool === "function") {
+          // 3-row column-major horizontal Plant Almanac: Left/Right moves across columns (-3/+3), Up/Down moves within column (-1/+1)
+          const stepDelta = ev.key === "ArrowRight" ? 3 : ev.key === "ArrowLeft" ? -3 : ev.key === "ArrowDown" ? 1 : -1;
           const pPool = SIM._getAlmanacPlantPool();
           if (pPool && pPool.length > 0) {
             const curLow = String(SIM.almanacSelectedPlantId || pPool[0].id || "").toLowerCase();
             const curIdx = Math.max(0, pPool.findIndex((p) => String(p.id).toLowerCase() === curLow));
-            const nextIdx = Math.max(0, Math.min(pPool.length - 1, curIdx + stepDir));
+            const nextIdx = Math.max(0, Math.min(pPool.length - 1, curIdx + stepDelta));
             SIM.openAlmanac("plants", pPool[nextIdx].id);
             ev.preventDefault();
             return;

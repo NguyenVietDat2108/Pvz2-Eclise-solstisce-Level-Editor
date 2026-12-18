@@ -104,7 +104,7 @@ function cppSpawnFilamintLightningBolt(sim, plant, targetZombie, prof, tierProps
     }
   };
 
-  const plantX = plant ? (plant.worldX ?? ((shared ? shared.LAWN_X : 250) + (plant.col + 0.5) * cellW)) : targetZombie.x;
+  const plantX = plant ? (plant.worldX ?? ((shared ? shared.LAWN_X : 457.0) + (plant.col + 0.5) * cellW)) : targetZombie.x;
   const plantRow = plant ? plant.row : targetZombie.row;
   applyArcStrike(targetZombie, baseDamage, plantX, plantRow);
 

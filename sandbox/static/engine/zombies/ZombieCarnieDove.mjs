@@ -78,8 +78,8 @@ export class ZombieCarnieDove extends ZombiePirateParrot {
       const dur = (rigApi && pamObj && typeof rigApi.getClipDuration === "function")
         ? rigApi.getClipDuration(pamObj, "feather_burst", 1.2)
         : 1.2;
-      const cellW = Number(b.CELL_W) > 0 ? Number(b.CELL_W) : 98.6;
-      const cellH = Number(b.CELL_H) > 0 ? Number(b.CELL_H) : 115.8;
+      const cellW = Number(b.CELL_W) > 0 ? Number(b.CELL_W) : 98.304;
+      const cellH = Number(b.CELL_H) > 0 ? Number(b.CELL_H) : 116.736;
       const lawnY = Number(b.LAWN_Y) > 0 ? Number(b.LAWN_Y) : 180.0;
       const zCellY = Number.isFinite(Number(b.ZOMBIE_CELL_Y)) ? Number(b.ZOMBIE_CELL_Y) : 0.82;
       const rowPos = typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0);

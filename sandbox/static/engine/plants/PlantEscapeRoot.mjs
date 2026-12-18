@@ -1,91 +1,554 @@
-/**
- * PlantEscapeRoot.mjs
- * Pure ES6 implementation of libPVZ2.so PlantEscapeRoot.
- * RTTI Inheritance: PlantEscapeRoot -> PlantFramework -> Sexy::RtObject
- * Binary VTable: 0x246a268 (121 virtual slots)
- * Bound Solstice Entities: escaperoot, escaperoot_sos
- */
+// PlantEscapeRoot.mjs
+// Pure ES6 implementation of libPVZ2.so PlantEscapeRoot.
+// RTTI Inheritance: PlantEscapeRoot -> PlantFramework -> Sexy::RtObject
+// Binary VTable: 0x246a268 (121 virtual slots)
+// Bound Solstice Entities: escaperoot, escaperoot_sos
+
+import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
-import { boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./PlantFramework.mjs";
+
+function cppResolveEscapeRootEntity(self) {
+  return (self && (self.m_plant || self.plant)) || null;
+}
+
+function cppGetEscapeRootLayout() {
+  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
+  const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
+  const lawnY = Number((shared && shared.LAWN_Y) ?? 107.36);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
+  const cols = Number((shared && shared.COLS) ?? 9);
+  const rows = Number((shared && shared.ROWS) ?? 5);
+  const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? (62.0 / 76.0));
+  return { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY };
+}
+
+function cppResolveEscapeRootProps(board, p, prof, tierProps) {
+  if (tierProps && typeof tierProps === "object" && Object.keys(tierProps).length > 0) {
+    return tierProps;
+  }
+  if (prof && prof.tierProps && typeof prof.tierProps === "object") {
+    return prof.tierProps;
+  }
+  if (board && p && typeof board._h4_getPlantTierProps === "function") {
+    const resolved = board._h4_getPlantTierProps(p);
+    if (resolved && typeof resolved === "object") return resolved;
+  }
+  return {};
+}
+
+function cppRollExplodingPlantMorph(props) {
+  // sub_f1eec4 (0xf1eec4) & sub_f21d44 (0xf21d44): weighted roll over EscapeRootProps.ExplodingPlantWeights
+  const weights = Array.isArray(props && props.ExplodingPlantWeights)
+    ? props.ExplodingPlantWeights
+    : [{ PlantTypeName: "potatomine", Weight: 1 }];
+  let totalWeight = 0;
+  for (let i = 0; i < weights.length; i++) {
+    const w = Math.max(0, Number(weights[i] && weights[i].Weight) || 0);
+    totalWeight += w;
+  }
+  if (totalWeight <= 0 || weights.length <= 1) {
+    return String((weights[0] && weights[0].PlantTypeName) || "potatomine").toLowerCase();
+  }
+  // MT19937 weighted morph draw in sub_f21d44 (0xf21d44) over EscapeRootDefault ExplodingPlantWeights
+  let pick = Math.random() * totalWeight;
+  for (let i = 0; i < weights.length; i++) {
+    const entry = weights[i];
+    const w = Math.max(0, Number(entry && entry.Weight) || 0);
+    if (pick < w) {
+      return String((entry && entry.PlantTypeName) || "potatomine").toLowerCase();
+    }
+    pick -= w;
+  }
+  return String((weights[0] && weights[0].PlantTypeName) || "potatomine").toLowerCase();
+}
 
 export class PlantEscapeRoot extends PlantFramework {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x246a268",
     virtualSlotCount: 121,
-    rttiChain: ["PlantEscapeRoot","PlantFramework","Sexy::RtObject"],
-    boundEntityIds: ["escaperoot","escaperoot_sos"],
-    referencedClipsAndEvents: ["ExplodeRadius","PlantAnimRig_EscapeRoot","Play_Dirt_Rise","start_wrap","recover","onAnimStoppedCallback","unwrap_quick","unwrap","burrow_idle"],
+    rttiChain: ["PlantEscapeRoot", "PlantFramework", "Sexy::RtObject"],
+    boundEntityIds: ["escaperoot", "escaperoot_sos"],
+    referencedClipsAndEvents: [],
   });
 
   constructor(plantEntity, className = "PlantEscapeRoot") {
     super(plantEntity, className);
+    this.m_morphTypeName = "potatomine";
+    this.m_pfSpawnedCount = 0;
+    this.m_swapTarget = null;
+    this.m_touchListenerActive = false;
   }
 
-
-  detonateMineExplosion(board) {
-    const p = this.plant;
-    if (p.isDead) return;
-    p.isDead = true;
-    const dmg = this.props.readNumber("EscapeRoot_PotatoMineDamage", p.tier === 3 ? 3600 : p.tier === 2 ? 1800 : 900);
-    this.dealAreaDamage(board, {
-      rowRadius: 1,
-      halfWidthBoard: 96,
-      damage: dmg,
-      includeFlying: false,
-    });
-    board._playSfx("Play_Plant_PotatoMine_Explode");
-  }
-
-  onGargantuarSmash(board) {
-    if (!this.plant.isUnarmedMine) {
-      this.detonateMineExplosion(board);
-    } else {
-      this.plant.takeDamage(3500, board);
+  // PlantEscapeRoot::vfunc_7 @ 0xf1d5c8
+  initPlantFramework(board = null, prof = null, tierProps = null) {
+    // 0xf1d5c8 -> sub_f1da38 (EscapeRootProps), sub_127323c (isNotPreplaced), sub_e22fa4 ("ExplodeRadius")
+    if (typeof this.onPlantBoardReady !== "function") {
+      this.onPlantBoardReady = (...args) => PlantEscapeRoot.prototype.onPlantBoardReady.apply(this, args);
     }
-  }
-
-  onUpdate(dt, board) {
-    const p = this.plant;
-    if (p.isUnarmedMine) {
-      p.armingTimer -= dt;
-      if (p.armingTimer <= 0) {
-        p.isUnarmedMine = false;
-        p.playTransientClip("up", 0.5);
+    const p = cppResolveEscapeRootEntity(this);
+    const props = cppResolveEscapeRootProps(board, p, prof, tierProps);
+    this.m_morphTypeName = "potatomine";
+    this.m_pfSpawnedCount = 0;
+    this.m_swapTarget = null;
+    this._inWeaponProjSmash = false;
+    if (p) {
+      if (p.isPreplaced || p.armed) {
+        p.m_state = 11;
+      } else {
+        p.m_state = 0;
+        const armSec = Math.max(0.05, Number(props.TimeUntilArmed ?? 0.1));
+        if (!p._erArmState) {
+          p._erArmState = { phase: "arming", elapsed: 0, armDur: armSec };
+        }
       }
-      return;
+      if (!p._cppEscapeRootSmashHooked) {
+        const self = this;
+        let smashFlagVal = Boolean(p._detonatedOnSmash);
+        Object.defineProperty(p, "_cppEscapeRootSmashHooked", {
+          value: true,
+          configurable: true,
+          enumerable: false,
+          writable: true,
+        });
+        Object.defineProperty(p, "_detonatedOnSmash", {
+          configurable: true,
+          enumerable: true,
+          get() {
+            return smashFlagVal;
+          },
+          set(v) {
+            const nextVal = Boolean(v);
+            const prevVal = smashFlagVal;
+            smashFlagVal = nextVal;
+            if (nextVal && !prevVal && !self._inWeaponProjSmash && p.armed) {
+              // ZombieGargantuar smash path: route through isPlantIncapacitated (0xf1f538) -> onWeaponProjectileSpawned (0xf1f6d0)
+              const b = board || p.m_board || null;
+              if (self.isPlantIncapacitated(b)) {
+                self.onWeaponProjectileSpawned(true, 1, b, true);
+              }
+            }
+          },
+        });
+      }
     }
-    const hitBox = p.getHitRect600p();
-    const touching = board.zombies.find(
-      (z) => !z.isDead && !z.isDying && !z.isHypnotized && !z.isFlying && z.row === p.row && boxesOverlap600p(hitBox, z.getHitRect600p())
-    );
-    if (touching) {
-      this.detonateMineExplosion(board);
-    }
+    return 0;
   }
 
-  onTapActivate(board, targetCol, targetRow) {
-    const p = this.plant;
-    if (p.isUnarmedMine) return false;
-    const other = board.getPrimaryPlantAt(targetCol, targetRow, p);
-    if (!other || other.isInstant) return false;
-    const oldCol = p.col;
-    const oldRow = p.row;
-    p.col = other.col;
-    p.row = other.row;
-    p.boardX = gridToBoardX(p.col);
-    p.boardY = gridToBoardY(p.row);
-    other.col = oldCol;
-    other.row = oldRow;
-    other.boardX = gridToBoardX(oldCol);
-    other.boardY = gridToBoardY(oldRow);
-    board._playSfx("Play_Plant_PotatoMine_Rise");
-    return true;
+  // PlantEscapeRoot::vfunc_27 @ 0xf205e8
+  onPlantBoardReady(board = null) {
+    // 0xf205e8 -> PlantFramework_vfunc_27_0x7c8760: finalizes board placement and activates swap listener
+    this.onAttackCycleStart(board);
+    return 1;
   }
 
-  onPlantFoodStart(board) {
-    const clones = this.props.readNumber("PlantfoodAttackCount", 4);
-    this.plant.isUnarmedMine = false;
-    this.launchParabolicCloneMines(board, "potatomine", clones);
+  // PlantEscapeRoot::vfunc_30 @ 0xf1e048
+  onPlantConditionChanged(_board = null) {
+    // 0xf1e048 -> sub_ce4d8c & sub_1279e44(target, 13): releases pending swap target if immobilized
+    if (this.m_swapTarget) {
+      const target = this.m_swapTarget;
+      this.m_swapTarget = null;
+      target._erSwapping = false;
+      return 1;
+    }
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_36 @ 0xf1e8c8
+  updatePlantAbility(board = null, dt = 0, tierProps = null, chillRate = 1.0, plantIdx = -1) {
+    // 0xf1e8c8: state 0 arming -> state 10 recover + Play_Dirt_Rise -> state 11 armed idle_above -> state 12 morph detonate
+    const p = cppResolveEscapeRootEntity(this);
+    if (!board || !p) return 0;
+    if ((p.pfTimer || 0) > 0) return 0;
+    const props = cppResolveEscapeRootProps(board, p, null, tierProps);
+
+    p._erSortOffset = this.getRenderSortOffset();
+    const _cdReady = this.isAttackCooldownReady();
+    const _canFire = this.canFireWeaponAction();
+    const _canEat = this.canBeTargetedByZombieEat();
+    void _cdReady;
+    void _canFire;
+    void _canEat;
+
+    if (!p.armed) {
+      if (p._erArmState) {
+        const stEr = p._erArmState;
+        stEr.elapsed += dt * chillRate;
+        p.armTimer = Math.max(0, Number(p.armTimer || 0) - dt * chillRate);
+        if (stEr.phase === "arming" || stEr.phase === "plant" || stEr.phase === "buried") {
+          p.m_state = 0;
+          const armTargetSec = Math.max(0.05, Number(stEr.armDur ?? stEr.buriedDur ?? props.TimeUntilArmed ?? 0.1));
+          if (stEr.elapsed >= armTargetSec) {
+            stEr.phase = "emerge";
+            stEr.elapsed = 0;
+            p.m_state = 10;
+            p._ccSkipBlendOnce = true;
+            if (typeof board._playSfx === "function") {
+              board._playSfx("Play_Dirt_Rise");
+            }
+          }
+        } else {
+          p.m_state = 10;
+          if (stEr.elapsed >= 35.0 / 30.0) {
+            p._erArmState = null;
+            p.armTimer = 0;
+            p.armed = true;
+            this.syncPlantAnimRigClips("recover", board);
+            p._ccSkipBlendOnce = true;
+          }
+        }
+        return 1;
+      }
+      p.armTimer = Number(p.armTimer || 0) - dt * chillRate;
+      if (p.armTimer <= 0) {
+        p.armed = true;
+        p.m_state = 11;
+        p._ccSkipBlendOnce = true;
+      }
+      return 1;
+    }
+
+    if (p.m_state !== 12) {
+      p.m_state = 11;
+    }
+
+    if (Array.isArray(board.gridItems) && typeof board._detonatePotatoMine === "function") {
+      const hitShieldOrShakeGrid = board.gridItems.some((gg) => {
+        if (!gg || !this.canTriggerAbilityNow(gg)) return false;
+        const gidLow = String(gg.id || "").toLowerCase();
+        if (gidLow === "boardshake" && gg.col === p.col && gg.row === p.row) return true;
+        const ggMeta = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(gg) : null;
+        const ggCh = (ggMeta && ggMeta.classChain) || gg.classChain || [];
+        if (
+          (gidLow === "protectorshield" ||
+            gidLow === "protectorshieldsegment" ||
+            (typeof board._h4_hasExact === "function" &&
+              (board._h4_hasExact(ggCh, "GridItemProtectorShield") ||
+                board._h4_hasExact(ggCh, "GridItemProtectorShieldSegment")))) &&
+          gg.col === p.col &&
+          gg.row === p.row
+        ) {
+          return true;
+        }
+        return false;
+      });
+      if (hitShieldOrShakeGrid) {
+        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        p._erMorphType = this.m_morphTypeName;
+        p._detonatedOnSmash = true;
+        p.m_state = 12;
+        this.onAttackCycleComplete(board);
+        board._detonatePotatoMine(p, plantIdx);
+        return 2;
+      }
+    }
+
+    const actEr0 = (Array.isArray(p.actions) && p.actions[0]) || null;
+    const rrEr = actEr0 && actEr0.RectTriggerRange;
+    if (
+      rrEr &&
+      Number(rrEr.mWidth || 0) > 0 &&
+      Number(rrEr.mHeight || 0) > 0 &&
+      Math.abs(Number(rrEr.mX || 0)) < 100000 &&
+      typeof board._rectsOverlapStrictBoard === "function" &&
+      typeof board._getZombieCollisionRectBoard === "function"
+    ) {
+      const posXEr = 232.0 + Number(p.col || 0) * 64.0;
+      const erRectB = {
+        mX: Math.trunc(posXEr + Number(rrEr.mX)),
+        mY: Math.trunc(222.0 + Number(p.row || 0) * 76.0 + Number(rrEr.mY || -40)),
+        mWidth: Math.trunc(Number(rrEr.mWidth)),
+        mHeight: Math.trunc(Number(rrEr.mHeight)),
+      };
+      const hitErZ = (board.zombies || []).find(
+        (z) =>
+          z &&
+          Number(z.hp || 0) > 0 &&
+          !z.bleedingOut &&
+          !z.mowedDown &&
+          !z.hypnotized &&
+          !z.flying &&
+          !z.ignorePlantCollision &&
+          z.row === p.row &&
+          board._rectsOverlapStrictBoard(erRectB, board._getZombieCollisionRectBoard(z))
+      );
+      if (hitErZ && typeof board._detonatePotatoMine === "function") {
+        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        p._erMorphType = this.m_morphTypeName;
+        p.m_state = 12;
+        this.onAttackCycleComplete(board);
+        board._detonatePotatoMine(p, plantIdx);
+        return 2;
+      }
+    }
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_37 @ 0x101e488
+  isAttackCooldownReady() {
+    // 0x101e488: mov w0, #0; ret
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_40 @ 0xf2061c
+  isInstantOrSingleUsePlant() {
+    // 0xf2061c: returns (m_plant->m_state != 12)
+    const p = cppResolveEscapeRootEntity(this);
+    return p && p.m_state === 12 ? 0 : 1;
+  }
+
+  // PlantEscapeRoot::vfunc_42 @ 0xf20f80
+  onPlantFoodEnded(board = null) {
+    // 0xf20f80 -> PlantFramework_vfunc_42_0x7c8cc4 & sub_f1ecb4: transitions back through state 10 (recover) into armed state 11
+    const p = cppResolveEscapeRootEntity(this);
+    if (p) {
+      p.armed = true;
+      p.armTimer = 0;
+      p._erArmState = null;
+      p.m_state = 10;
+      this.syncPlantAnimRigClips("recover", board);
+    }
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_57 @ 0x101e490
+  getRenderSortOffset() {
+    // 0x101e490: mov w0, #5; ret
+    return 5;
+  }
+
+  // PlantEscapeRoot::vfunc_60 @ 0xf1f698
+  canBeTargetedByZombieEat() {
+    // 0xf1f698: returns (~this->isPlantUntargetableLow() & 1)
+    return this.isPlantUntargetableLow() ? 0 : 1;
+  }
+
+  // PlantEscapeRoot::vfunc_76 @ 0xf1e460
+  canFireWeaponAction() {
+    // 0xf1e460: mov w0, #0; ret
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_81 @ 0xf1f538
+  isPlantIncapacitated(_board = null) {
+    // 0xf1f538: unarmed states (0, 10) take normal crush death; armed state (11) transitions to state 12 morph detonation
+    const p = cppResolveEscapeRootEntity(this);
+    if (!p || !p.armed || p.m_state === 0 || p.m_state === 10) {
+      return 0;
+    }
+    if (this.m_swapTarget) {
+      return 0;
+    }
+    p.m_state = 12;
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_85 @ 0xf1f6d0
+  onWeaponProjectileSpawned(_attacker = null, damageCount = 1, board = null, deferBoardDetonate = false) {
+    // 0xf1f6d0 -> sub_f1eec4 & sub_f1f21c: on smash damage >= 1 while armed (state 11), rolls morph and detonates immediately
+    const p = cppResolveEscapeRootEntity(this);
+    if (!p || Number(damageCount) < 1) return 0;
+    if (p.armed && p.m_state !== 0 && p.m_state !== 10) {
+      const props = cppResolveEscapeRootProps(board, p, null, null);
+      this._inWeaponProjSmash = true;
+      try {
+        this.m_morphTypeName = cppRollExplodingPlantMorph(props);
+        p._erMorphType = this.m_morphTypeName;
+        p._detonatedOnSmash = true;
+        p.m_state = 12;
+        if (!deferBoardDetonate) {
+          p.hp = 0;
+        }
+        this.onAttackCycleComplete(board);
+        if (!deferBoardDetonate && board && typeof board._detonatePotatoMine === "function") {
+          board._detonatePotatoMine(p);
+        }
+      } finally {
+        this._inWeaponProjSmash = false;
+      }
+      return 1;
+    }
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_86 @ 0xf20630
+  onPlantAnimEvent(eventName = "", board = null, tierProps = null) {
+    // 0xf20630: handles "start_wrap" — during PF spawns up to PlantfoodAttackCount (4) exploding clones on open plantable tiles under live zombies (sub_f210c8, sub_9bbb04, libSnowie sub_85e2c, sub_f21864)
+    if (String(eventName || "") !== "start_wrap") return 0;
+    const p = cppResolveEscapeRootEntity(this);
+    if (!board || !p) return 0;
+    const props = cppResolveEscapeRootProps(board, p, null, tierProps);
+    const { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY } = cppGetEscapeRootLayout();
+    const cx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
+    const maxClonesEr = Math.max(1, Number(props.PlantfoodAttackCount || 4));
+    this.m_pfSpawnedCount += 1;
+
+    if (!Array.isArray(board.plants) || !board.plants.includes(p)) return 1;
+    const usedErCells = new Set([`${p.col},${p.row}`]);
+    for (let pi = 0; pi < board.plants.length; pi++) {
+      const op = board.plants[pi];
+      if (op && Number(op.hp || 0) > 0 && !op.isPad && !op.isVine && !op.isArmorPlant) {
+        usedErCells.add(`${op.col},${op.row}`);
+      }
+    }
+
+    const liveErZ = (board.zombies || [])
+      .filter(
+        (z) =>
+          z &&
+          Number(z.hp || 0) > 0 &&
+          !z.hypnotized &&
+          !z.bleedingOut &&
+          !z.mowedDown &&
+          !z.isUnderDancerPiano &&
+          !z.flying &&
+          z.row >= 0 &&
+          z.row < rows
+      )
+      .sort((a, b) => Math.hypot(a.x - cx, (a.row - p.row) * cellH) - Math.hypot(b.x - cx, (b.row - p.row) * cellH));
+
+    let spawnedEr = 0;
+    for (let zi = 0; zi < liveErZ.length && spawnedEr < maxClonesEr; zi++) {
+      const ez = liveErZ[zi];
+      const ec = Math.max(0, Math.min(cols - 1, Math.floor((ez.x - lawnX) / cellW)));
+      const er = Math.max(0, Math.min(rows - 1, ez.row));
+      const eKey = `${ec},${er}`;
+      if (usedErCells.has(eKey)) continue;
+      usedErCells.add(eKey);
+      spawnedEr++;
+      const exClone = lawnX + (ec + 0.5) * cellW;
+      const eyClone = lawnY + (er + plantCellY) * cellH;
+      const emergeDurEr = 11.0 / 30.0;
+      const holdArmedEr = 4.0 / 30.0;
+      const morphName = cppRollExplodingPlantMorph(props);
+      if (Array.isArray(board.splats)) {
+        board.splats.push({
+          plantPamId: morphName,
+          _allowPfSprites: true,
+          clip: "plantfood2",
+          clipSeq: [
+            { clip: "plantfood2", dur: emergeDurEr },
+            { clip: "idle", dur: holdArmedEr, loop: true },
+          ],
+          x: exClone,
+          y: eyClone,
+          scale: 1.0,
+          elapsed: 0,
+          dur: emergeDurEr + holdArmedEr,
+          _fixedDuration: true,
+        });
+      }
+      if (Array.isArray(board.pendingAmbushActions)) {
+        board.pendingAmbushActions.push({
+          rem: emergeDurEr + holdArmedEr * 0.8,
+          fn: () => {
+            if (typeof board._detonatePotatoMine === "function") {
+              board._detonatePotatoMine({ ...p, _erMorphType: morphName, col: ec, row: er }, -1);
+            }
+          },
+        });
+      }
+    }
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_87 @ 0xf1f6bc
+  isPlantUntargetableLow() {
+    // 0xf1f6bc: returns (m_plant->m_state == 12)
+    const p = cppResolveEscapeRootEntity(this);
+    return p && p.m_state === 12 ? 1 : 0;
+  }
+
+  // PlantEscapeRoot::vfunc_96 @ 0xf225c0
+  syncPlantAnimRigClips(clipName = "", _board = null) {
+    // 0xf225c0: handles PopAnim completion callbacks for "recover", "unwrap", and "unwrap_quick"
+    const p = cppResolveEscapeRootEntity(this);
+    if (!p) return 0;
+    const key = String(clipName || "");
+    if (key === "recover") {
+      p.m_state = 11;
+      return 1;
+    }
+    if (key === "unwrap") {
+      p.m_state = 13;
+      return 1;
+    }
+    if (key === "unwrap_quick") {
+      this.m_swapTarget = null;
+      p.m_state = 11;
+      return 1;
+    }
+    return 0;
+  }
+
+  // PlantEscapeRoot::vfunc_104 @ 0xf23cc8
+  canPlantSwapWithTarget(targetPlant = null, board = null, tierProps = null) {
+    // 0xf23cc8 -> sub_1279f70: returns 1 when Escape Root is not mid-swap/exploding and target plant is swappable
+    const p = cppResolveEscapeRootEntity(this);
+    if (!p || p.m_state === 12 || (p.pfTimer || 0) > 0 || this.m_swapTarget) return 0;
+    if (board && Number(board.time || 0) < Number(p.swapCooldownUntil || 0)) return 0;
+    if (targetPlant) {
+      if (
+        targetPlant === p ||
+        Number(targetPlant.hp || 0) <= 0 ||
+        targetPlant.endangered ||
+        targetPlant.isPad ||
+        targetPlant.isVine ||
+        targetPlant.isArmorPlant ||
+        targetPlant.isMint ||
+        targetPlant.isInstant ||
+        targetPlant.invulnerable ||
+        Number(targetPlant.frostStage || 0) >= 3 ||
+        targetPlant.sheepedBy
+      ) {
+        return 0;
+      }
+      const props = cppResolveEscapeRootProps(board, p, null, tierProps);
+      if (
+        props.UnswappablePlants &&
+        board &&
+        typeof board._h2_evalListSpec === "function" &&
+        board._h2_evalListSpec(props.UnswappablePlants, [targetPlant.id], targetPlant.frameworkChain || [])
+      ) {
+        return 0;
+      }
+    }
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_107 @ 0xf1dbb0
+  onAttackCycleStart(_board = null) {
+    // 0xf1dbb0 -> sub_a9adb0 & sub_96c4d8: registers interactive touch & cursor swap delegates
+    this.m_touchListenerActive = true;
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_108 @ 0xf1e000
+  onAttackCycleComplete(_board = null) {
+    // 0xf1e000 -> sub_ab20e8 & sub_96cad4: unregisters interactive touch & cursor swap delegates
+    this.m_touchListenerActive = false;
+    return 1;
+  }
+
+  // PlantEscapeRoot::vfunc_110 @ 0xf1f670
+  canTriggerAbilityNow(targetObj = null) {
+    // 0xf1f670: returns (~targetObj->canFireWeaponAction() & 1)
+    if (!targetObj) return 0;
+    if (typeof targetObj.canFireWeaponAction === "function" && targetObj.canFireWeaponAction()) {
+      return 0;
+    }
+    return 1;
   }
 }
+
+const _installSelf = () => {
+  if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+    installCppCores(window.PvZ2Apk.RtClassRegistry, [{ classes: { PlantEscapeRoot } }]);
+  }
+};
+if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+  _installSelf();
+}
+if (typeof queueMicrotask === "function") queueMicrotask(_installSelf);
+if (typeof setTimeout === "function") setTimeout(_installSelf, 0);

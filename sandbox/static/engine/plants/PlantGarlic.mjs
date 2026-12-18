@@ -74,9 +74,9 @@ function cppEnterGarlicRegretAndStun(board, z, stateInfo, playRegretSfx = true) 
   // spawns Effect_GarlicStinkLines (sub_e3dd6c @ 0xe3dd6c), and applies StunDuration condition 2 (sub_c43614 @ 0xc43614)
   if (!board || !z || !stateInfo) return;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-  const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+  const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+  const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
   const zombieCellY = shared && typeof shared.ZOMBIE_CELL_Y === "number" ? shared.ZOMBIE_CELL_Y : 0.816;
   const boardToPx = cellW / 64.0;
   const bpxY = cellH / 76.0;
@@ -163,9 +163,9 @@ export class PlantGarlic extends PlantFramework {
     const isGarlimite = String(p.id || "").toLowerCase() === "ailmint";
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = shared && typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
     const cols = shared && typeof shared.COLS === "number" ? shared.COLS : 9;
     const plantCellY = shared && typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.725;
     const boardToPx = cellW / 64.0;

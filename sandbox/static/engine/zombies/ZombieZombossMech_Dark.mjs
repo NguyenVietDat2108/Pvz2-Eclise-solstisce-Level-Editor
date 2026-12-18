@@ -113,9 +113,9 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
       const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
       const boardRows = Math.max(1, Math.trunc(Number((board && board.ROWS) || 5)));
       const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-      const lawnY = Number((board && board.LAWN_Y) ?? 101.0);
-      const cellW = Number((board && board.CELL_W) ?? 98.6);
-      const cellH = Number((board && board.CELL_H) ?? 115.8);
+      const lawnY = Number((board && board.LAWN_Y) ?? 107.36);
+      const cellW = Number((board && board.CELL_W) ?? 98.304);
+      const cellH = Number((board && board.CELL_H) ?? 116.736);
       const edgeCol = boardCols - 2;
       const backCol = boardCols - 1;
       let scorchedCount = 0;
@@ -170,7 +170,7 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
     const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
     const boardRows = Math.max(2, Math.trunc(Number((board && board.ROWS) || 5)));
     const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-    const cellW = Number((board && board.CELL_W) ?? 98.6);
+    const cellW = Number((board && board.CELL_W) ?? 98.304);
     const minCol = Math.max(0, Math.trunc(Number(props.MinColumn ?? 1)));
     const maxCol = Math.min(boardCols - 1, Math.trunc(Number(props.MaxColumn ?? 7)));
     const rowSpan = Math.max(1, Math.trunc(Number((props.GridExtents && props.GridExtents.mY) ?? this.zombossRowSpan ?? 2)));
@@ -392,7 +392,7 @@ export class ZombieZombossMech_Dark extends ZombieZombossMech {
     // Check footprint plants against slot 228 (canZombossCrushPlant @ 0xb070e4, called from 0xb5b7e0).
     if (Array.isArray(board.plants) && board.plants.length > 0) {
       const lawnX = Number(board.LAWN_X ?? 457.0);
-      const cellW = Number(board.CELL_W ?? 98.6);
+      const cellW = Number(board.CELL_W ?? 98.304);
       const zCol = cellW > 0 ? Math.floor((Number(this.x || lawnX) - lawnX) / cellW) : 6;
       const colSpan = Math.max(1, Math.trunc(Number(this.zombossColSpan || 3)));
       const rowSpan = Math.max(1, Math.trunc(Number(this.zombossRowSpan || 2)));

@@ -55,7 +55,7 @@ export class ZombiePirateParrot extends Zombie {
     const b = board || this.m_board;
     if (b && typeof b._screenToBoardX === "function") return Number(b._screenToBoardX(this.x));
     const lawnX = Number((b && b.LAWN_X) || 457);
-    const cellW = Number((b && b.CELL_W) || 98.6);
+    const cellW = Number((b && b.CELL_W) || 98.304);
     return 200.0 + ((Number(this.x || lawnX) - lawnX) / cellW) * 64.0;
   }
 
@@ -68,8 +68,8 @@ export class ZombiePirateParrot extends Zombie {
   cppSetBoardPosition(boardX, boardY, boardZ, board = null) {
     const b = board || this.m_board;
     const lawnX = Number((b && b.LAWN_X) || 457);
-    const cellW = Number((b && b.CELL_W) || 98.6);
-    const cellH = Number((b && b.CELL_H) || 115.8);
+    const cellW = Number((b && b.CELL_W) || 98.304);
+    const cellH = Number((b && b.CELL_H) || 116.736);
     const rows = Math.max(1, Number((b && b.ROWS) || 5));
     this.x = (b && typeof b._h4_boardToScreenX === "function")
       ? b._h4_boardToScreenX(boardX)
@@ -613,7 +613,7 @@ export class ZombiePirateParrot extends Zombie {
     const props = this.cppResolveProps(b);
     const liftSpeed = Math.max(60.0, Number(props.LiftSpeed ?? 300.0)); // 0xbce020: +0x234
     const sdt = Number(this._parrotStepDt || (1.0 / 60.0));
-    const cellH = Number((b && b.CELL_H) || 115.8);
+    const cellH = Number((b && b.CELL_H) || 116.736);
     const nextZ = Number(this.zHeightBoard || 0) + liftSpeed * sdt;
     this.zHeightBoard = nextZ;
     this.launchLiftY = nextZ * (cellH / 76.0);
@@ -661,8 +661,8 @@ export class ZombiePirateParrot extends Zombie {
           if (chP.maxPlantsLost > 0 && b.plantsLostCount > chP.maxPlantsLost && typeof b._triggerObjectiveFail === "function") {
             const lawnX = Number(b.LAWN_X || 457);
             const lawnY = Number(b.LAWN_Y || 180);
-            const cellW = Number(b.CELL_W || 98.6);
-            const cellH = Number(b.CELL_H || 115.8);
+            const cellW = Number(b.CELL_W || 98.304);
+            const cellH = Number(b.CELL_H || 116.736);
             const px = typeof plant.worldX === "number" ? plant.worldX : (lawnX + (Number(plant.col || 0) + 0.5) * cellW);
             b._triggerObjectiveFail("TOO MANY\nPLANTS LOST!", `Lose no more than ${chP.maxPlantsLost} plants!`, { wx: px, wy: lawnY + (Number(plant.row || 0) + 0.5) * cellH });
           }
@@ -719,7 +719,7 @@ export class ZombiePirateParrot extends Zombie {
       const curX = this.cppBoardX(b);
       const capX = (b && typeof b._screenToBoardX === "function")
         ? Number(b._screenToBoardX(cap.x))
-        : (200.0 + ((Number(cap.x || 0) - Number((b && b.LAWN_X) || 457)) / Number((b && b.CELL_W) || 98.6)) * 64.0);
+        : (200.0 + ((Number(cap.x || 0) - Number((b && b.LAWN_X) || 457)) / Number((b && b.CELL_W) || 98.304)) * 64.0);
       const flyRight = curX < capX;
       this._parrotFlyRight = flyRight;
       const pam = typeof this.cppPam === "function" ? this.cppPam() : null;
@@ -745,7 +745,7 @@ export class ZombiePirateParrot extends Zombie {
     }
 
     const lawnX = Number((b && b.LAWN_X) || 457);
-    const cellW = Number((b && b.CELL_W) || 98.6);
+    const cellW = Number((b && b.CELL_W) || 98.304);
     const capBoardX = (b && typeof b._screenToBoardX === "function")
       ? Number(b._screenToBoardX(cap.x))
       : (200.0 + ((Number(cap.x || lawnX) - lawnX) / cellW) * 64.0);
@@ -786,7 +786,7 @@ export class ZombiePirateParrot extends Zombie {
     const props = this.cppResolveProps(b);
     const liftSpeed = Math.max(60.0, Number(props.LiftSpeed ?? 300.0));
     const sdt = Number(this._parrotStepDt || (1.0 / 60.0));
-    const cellH = Number((b && b.CELL_H) || 115.8);
+    const cellH = Number((b && b.CELL_H) || 116.736);
     const nextZ = Number(this.zHeightBoard || 0) + liftSpeed * sdt;
     this.zHeightBoard = nextZ;
     this.launchLiftY = nextZ * (cellH / 76.0);
@@ -815,7 +815,7 @@ export class ZombiePirateParrot extends Zombie {
       const props = this.cppResolveProps(b);
       const ac = props.ArtCenter || { x: 55, y: 90 };
       const lawnY = Number(b.LAWN_Y || 180);
-      const cellH = Number(b.CELL_H || 115.8);
+      const cellH = Number(b.CELL_H || 116.736);
       const zCellY = Number(b.ZOMBIE_CELL_Y || 0.82);
       const visRow = typeof this.visualRow === "number" ? this.visualRow : Number(this.row ?? 2);
       const footY = lawnY + (visRow + zCellY) * cellH - Number(this.zHeightBoard || 0) * (cellH / 76.0);

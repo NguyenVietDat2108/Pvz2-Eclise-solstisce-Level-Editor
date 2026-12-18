@@ -4,9 +4,9 @@ export function installBoardRender() {
   if (_installBoardRender_done) return;
   _installBoardRender_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, STAGE_DRAW_X, PLANT_CELL_Y, ZOMBIE_CELL_Y, BOARD_TO_PX, PAM_SCALE, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, STAGE_DRAW_X, BOARD_TO_PX, STAGE_DRAW_Y } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; STAGE_DRAW_X = vp.STAGE_DRAW_X; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; STAGE_DRAW_Y = vp.STAGE_DRAW_Y; }); }
 
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.Board, "apk_classes/boardAndCore/BoardRender.js", {
@@ -2448,8 +2448,11 @@ export function installBoardRender() {
         }
       }
 
-      const targetW = Math.round(boxRect.w * 2);
-      const targetH = Math.round(boxRect.h * 2);
+      const allowTop = boxRect.h >= 110;
+      const topExtra = allowTop ? Math.max(140, Math.round(boxRect.h * 0.95)) : 0;
+      const sideExtra = allowTop ? 36 : 0;
+      const targetW = Math.round((boxRect.w + sideExtra * 2) * 2);
+      const targetH = Math.round((boxRect.h + topExtra) * 2);
       const cv = bufferCanvas || this._chooserPreviewCanvas;
       if (cv.width !== targetW || cv.height !== targetH) {
         cv.width = targetW;
@@ -2466,8 +2469,8 @@ export function installBoardRender() {
         pam,
         previewClip,
         this.animTime,
-        localPivotX * 2,
-        localPivotY * 2,
+        (localPivotX + sideExtra) * 2,
+        (localPivotY + topExtra) * 2,
         finalMul * 2,
         1.0,
         filterFn,
@@ -2480,7 +2483,17 @@ export function installBoardRender() {
       this._renderOffsetX = prevOffX;
 
       if (drew) {
-        ctx.drawImage(cv, 0, 0, targetW, targetH, boxRect.x, boxRect.y, boxRect.w, boxRect.h);
+        ctx.drawImage(
+          cv,
+          0,
+          0,
+          targetW,
+          targetH,
+          boxRect.x - sideExtra,
+          boxRect.y - topExtra,
+          boxRect.w + sideExtra * 2,
+          boxRect.h + topExtra
+        );
       }
       return drew;
     },
@@ -2562,7 +2575,7 @@ export function installBoardRender() {
         // Same isotropic mapping as the backdrop drawn above (y = -142.5 + art * zoom), so these sit exactly on the
         // copies baked into the beach texture; x follows the lawn columns
         const zoom = (CELL_W / 64.0) / (768.0 / 600.0);
-        const stageY = (by) => -142.5 + by * (768.0 / 600.0) * zoom;
+        const stageY = (by) => STAGE_DRAW_Y + by * (768.0 / 600.0) * zoom;
         const rocks = this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_BEACH_ROCKS.png");
         const walk = this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_BEACH_BOARDWALK.png");
         if (rocks && rocks.width > 1) ctx.drawImage(rocks, toSX(153.5), stageY(6), rocks.width * zoom, rocks.height * zoom);
@@ -2663,9 +2676,9 @@ export function installBoardRender() {
       }
       const stageZoom = (CELL_W / 64.0) / (768.0 / 600.0);
       if (bgImg && bgImg.width > 2 && bgImg.height > 2) {
-        const drawStageW = Math.round(bgImg.width * stageZoom);
-        const drawStageH = Math.round(bgImg.height * stageZoom);
-        ctx.drawImage(bgImg, STAGE_DRAW_X + 2.0, -142.5, drawStageW, drawStageH);
+        const drawStageW = bgImg.width * stageZoom;
+        const drawStageH = bgImg.height * stageZoom;
+        ctx.drawImage(bgImg, STAGE_DRAW_X, STAGE_DRAW_Y, drawStageW, drawStageH);
       } else {
         ctx.fillStyle = "#182c1a";
         ctx.fillRect(-220, 0, W + 1120, H);
@@ -2699,8 +2712,8 @@ export function installBoardRender() {
             envTopPam,
             isTrans ? "transition" : "animation_loop",
             isTrans ? jamEl : (jamEl - 1.0),
-            STAGE_DRAW_X + 2.0,
-            -142.5,
+            STAGE_DRAW_X,
+            STAGE_DRAW_Y,
             (0.5 * stageZoom) / PAM_SCALE,
             1.0,
             envTopFilter,
@@ -2721,7 +2734,7 @@ export function installBoardRender() {
           if (prRow >= 0 && prRow < ROWS) {
             const pImg = prRow % 2 === 1 ? plank2 : plank1;
             if (pImg) {
-              ctx.drawImage(pImg, 914, LAWN_Y + prRow * CELL_H - 8, 445, 188);
+              ctx.drawImage(pImg, STAGE_DRAW_X + 917.0 * stageZoom, LAWN_Y + prRow * CELL_H - 6.6 * stageZoom, 370.0 * stageZoom, 156.0 * stageZoom);
             }
           }
         }
@@ -4880,8 +4893,8 @@ export function installBoardRender() {
             envBtmPam,
             isTrans ? "transition" : "animation_loop",
             isTrans ? jamEl : (jamEl - 1.0),
-            STAGE_DRAW_X + 2.0,
-            -142.5,
+            STAGE_DRAW_X,
+            STAGE_DRAW_Y,
             (0.5 * stageZoom) / PAM_SCALE,
             1.0,
             envBtmFilter,

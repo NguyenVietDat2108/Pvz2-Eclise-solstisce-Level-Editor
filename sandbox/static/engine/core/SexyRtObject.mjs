@@ -956,9 +956,9 @@ export function installSexyRtObject() {
       originY: rowFromY && typeof rowFromY.origin === "number" ? rowFromY.origin : 160.0,
       cellH600: rowFromY && typeof rowFromY.cell === "number" ? rowFromY.cell : 76.0,
       lawnX: shared && typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0,
-      lawnY: shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0,
-      cellW: shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6,
-      cellH: shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8,
+      lawnY: shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36,
+      cellW: shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304,
+      cellH: shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736,
     };
   }
 

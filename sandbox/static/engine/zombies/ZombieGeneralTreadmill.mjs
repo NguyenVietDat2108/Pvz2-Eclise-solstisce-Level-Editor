@@ -39,7 +39,7 @@ function getZombieBoard600X(cand, board) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = (board && typeof board.LAWN_X === "number") ? board.LAWN_X : (shared.LAWN_X ?? 457);
-  const cellW = (board && typeof board.CELL_W === "number") ? board.CELL_W : (shared.CELL_W ?? 98.6);
+  const cellW = (board && typeof board.CELL_W === "number") ? board.CELL_W : (shared.CELL_W ?? 98.304);
   const rawX = Number(cand.x ?? cand.boardX ?? lawnX);
   return 200 + ((rawX - lawnX) / cellW) * 64;
 }

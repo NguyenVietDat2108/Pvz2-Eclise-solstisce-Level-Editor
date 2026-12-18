@@ -103,7 +103,7 @@ function cppSpawnGhostPepperFogOverlays(inst, sim, plant, isPf) {
   }
   if (!Array.isArray(sim.splats)) return;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-  const lawnX = shared ? shared.LAWN_X : 250;
+  const lawnX = shared ? shared.LAWN_X : 457.0;
   const lawnY = shared ? shared.LAWN_Y : 130;
   const cellW = shared ? shared.CELL_W : 80;
   const cellH = shared ? shared.CELL_H : 96;
@@ -130,7 +130,7 @@ function cppFindGhostPepperTargets(sim, plant, tierProps, actionIndex) {
     return { targets: [], aheadCount: 0, behindCount: 0 };
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-  const lawnX = shared ? shared.LAWN_X : 250;
+  const lawnX = shared ? shared.LAWN_X : 457.0;
   const cellW = shared ? shared.CELL_W : 80;
   const boardToPx = shared ? shared.BOARD_TO_PX : (cellW / 64.0);
   const maxBoardX = lawnX + ((shared ? shared.COLS : 9) * cellW) + 32;
@@ -195,7 +195,7 @@ function cppPulseGhostPepperHauntDamage(inst, sim, plant, tierProps, isPf) {
 function cppDetonateGhostPepperDeathExplosion(sim, plant, tierProps) {
   if (!sim || !plant || !Array.isArray(sim.zombies)) return;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-  const lawnX = shared ? shared.LAWN_X : 250;
+  const lawnX = shared ? shared.LAWN_X : 457.0;
   const cellW = shared ? shared.CELL_W : 80;
   const boardToPx = shared ? shared.BOARD_TO_PX : (cellW / 64.0);
   const footX = plant.worldX ?? (lawnX + (plant.col + 0.5) * cellW);

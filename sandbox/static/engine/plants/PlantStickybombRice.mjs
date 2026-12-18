@@ -67,7 +67,7 @@ function cppIsValidStickybombZombie(board, p, z) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const cellW = Number(shared.CELL_W ?? 98.6);
+  const cellW = Number(shared.CELL_W ?? 98.304);
   const cols = Number(shared.COLS ?? 9);
   const rows = Number(shared.ROWS ?? 5);
   const zRow = Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row);
@@ -92,7 +92,7 @@ function cppQueryThreeLaneTargets(self, board) {
   void trigRect;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const cellW = Number(shared.CELL_W ?? 98.6);
+  const cellW = Number(shared.CELL_W ?? 98.304);
   const cols = Number(shared.COLS ?? 9);
   const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
 
@@ -147,9 +147,9 @@ function cppSpawnStickybombProjectile(board, p, tgt, prof, props, isPf) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const lawnY = Number(shared.LAWN_Y ?? 101.0);
-  const cellW = Number(shared.CELL_W ?? 98.6);
-  const cellH = Number(shared.CELL_H ?? 115.8);
+  const lawnY = Number(shared.LAWN_Y ?? 107.36);
+  const cellW = Number(shared.CELL_W ?? 98.304);
+  const cellH = Number(shared.CELL_H ?? 116.736);
   const plantCellY = Number(shared.PLANT_CELL_Y ?? (62.0 / 76.0));
   const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
   const bpxY = cellH / 76.0;
@@ -295,7 +295,7 @@ export class PlantStickybombRice extends PlantFramework {
     }
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(shared.LAWN_X ?? 457.0);
-    const cellW = Number(shared.CELL_W ?? 98.6);
+    const cellW = Number(shared.CELL_W ?? 98.304);
     const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
     // sub_fce7a4 (0xfce7a4): forward "attack" when target.x >= plant.x, backward "attack2" when target.x < plant.x
     p._stickybombLockedTarget = first;

@@ -135,7 +135,7 @@ export class ZombieCarnieMonkey extends ZombieChicken {
       const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
       const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457;
       const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 185;
-      const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
+      const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
       const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 117;
       const cols = typeof shared.COLS === "number" ? shared.COLS : 9;
       const rows = typeof shared.ROWS === "number" ? shared.ROWS : 5;

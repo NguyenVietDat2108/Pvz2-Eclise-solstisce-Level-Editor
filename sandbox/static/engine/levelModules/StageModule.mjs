@@ -4,9 +4,9 @@ export function installStageModule() {
   if (_installStageModule_done) return;
   _installStageModule_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, ZOMBIE_CELL_Y, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, ZOMBIE_CELL_Y, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.StageModule, "apk_classes/levelModules/StageModule.js", {

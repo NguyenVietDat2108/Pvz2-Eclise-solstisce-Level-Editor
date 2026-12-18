@@ -21,7 +21,7 @@ function cppGetLayoutConsts() {
   const cellW = Number(L.CELL_W || 82.0);
   const cellH = Number(L.CELL_H || 97.6);
   return {
-    LAWN_X: Number(L.LAWN_X || 250.0),
+    LAWN_X: Number(L.LAWN_X || 457.0),
     LAWN_Y: Number(L.LAWN_Y || 128.0),
     CELL_W: cellW,
     CELL_H: cellH,

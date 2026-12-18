@@ -190,11 +190,11 @@ export class ZombieDarkJuggler extends Zombie {
     const vx = -Number(lv.x || 0) * dir;
     const vy = -Number(lv.y || 0) * dir;
     const vz = -Number(lv.z || 0) * dir;
-    const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
-    const cellH = Number(S.CELL_H) || 115.8;
+    const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
+    const cellH = Number(S.CELL_H) || 116.736;
     const lawnX = Number(S.LAWN_X) || 457;
-    const lawnY = Number(S.LAWN_Y) || 101;
-    const plantCellY = Number(S.PLANT_CELL_Y) || 0.69;
+    const lawnY = Number(S.LAWN_Y) || 107.36;
+    const plantCellY = Number(S.PLANT_CELL_Y) || (52.0 / 76.0);
     const bpxY = cellH / 76.0;
     const boardX = 200.0 + (this.x - lawnX) / b2p;
     const rowY = lawnY + (Number(this.row) + plantCellY) * cellH;

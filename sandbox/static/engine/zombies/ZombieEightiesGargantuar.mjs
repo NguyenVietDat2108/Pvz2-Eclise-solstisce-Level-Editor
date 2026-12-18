@@ -80,9 +80,25 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
 
   // ZombieEightiesGargantuar::vfunc_170 @ 0xb30c24
   onPopAnimEvent(cmd = "", _arg = "", _frame = 0) {
-    // 0xb30c24: calls ZombieGargantuar::vfunc_170 (0xb30cc0), then when m_isJamming (+0x450) != 0 and
-    // 10-char event matches "smash_left" or "smash_righ", calls sub_b30f18 (0xb30f18) and sub_b3089c (0xb3089c)
-    const ev = String(cmd || "");
+    // 0xb30c24: first invokes ZombieGargantuar::vfunc_170 (0xb30cc0), which in libSnowie.so is replaced by
+    // libSnowie sub_89b00 @ 0x89b00 (guards via sub_c3e204 @ 0xc3e204 when inactive/retired),
+    // then when m_isJamming (+0x450) != 0 and 10-char event matches "smash_left" or "smash_righ",
+    // calls sub_b30f18 (0xb30f18) and sub_b3089c (0xb3089c).
+    if (
+      (typeof this.cppIsDeadOrDying === "function" && this.cppIsDeadOrDying()) ||
+      (typeof this.isZombieInBleedOutState === "function" && this.isZombieInBleedOutState()) ||
+      !(Number(this.hp) > 0) ||
+      this.bleedingOut ||
+      this.dyingHeadless ||
+      this.mowedDown ||
+      this.isDying ||
+      this._isDyingZombie ||
+      this._ashKill ||
+      this._electrocuteKill
+    ) {
+      return 0;
+    }
+    const ev = typeof cmd === "string" ? cmd : (typeof _arg === "string" ? _arg : "");
     const isSmashEvent = ev === "smash_left" || ev === "smash_righ" || (ev.length >= 10 && ev.slice(0, 10) === "smash_righ");
     if (isSmashEvent && !this._boardAlreadySquished) {
       const b = this.m_board;
@@ -146,11 +162,12 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
     const cellW = Math.max(1, Number(b.CELL_W ?? shared.CELL_W ?? 64));
     const cellH = Math.max(1, Number(b.CELL_H ?? shared.CELL_H ?? 76));
     const boardToPx = Number(b.BOARD_TO_PX ?? shared.BOARD_TO_PX ?? (cellW / 64.0));
-    const plantCellY = Number(shared.PLANT_CELL_Y ?? 0.5);
+    // sub_b30f18 (0xb30f18): spawns from Zombie::m_position.y (222 + row * 76 -> ZOMBIE_CELL_Y = 62/76) + ShockWaveSpawnOffset.y
+    const zombieCellY = Number(shared.ZOMBIE_CELL_Y ?? (62.0 / 76.0));
     const allied = Boolean(this.hypnotized || this.isHypnotized || this.isAlliedZomboid);
     const dir = allied ? 1.0 : -1.0;
     const sx = (this.x || 0) + (allied ? -Number(spOff.x ?? -50) : Number(spOff.x ?? -50)) * boardToPx;
-    const sy = lawnY + (Number(this.row || 0) + plantCellY) * cellH + Number(spOff.y ?? -20) * (cellH / 76.0);
+    const sy = lawnY + (Number(this.row || 0) + zombieCellY) * cellH + Number(spOff.y ?? -20) * (cellH / 76.0);
     // PROJECTILES.json ShockWaveDefault InitialVelocity = 250, BaseDamage = 600
     const speedBu = Number(swFields.InitialVelocity ?? 250.0);
     const proj = {

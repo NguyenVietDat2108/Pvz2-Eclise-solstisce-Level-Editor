@@ -328,9 +328,9 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     if (!board) return 0;
 
     const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 101.0);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
 
     let col = null;
     let row = null;
@@ -542,9 +542,9 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
     }
     if (Array.isArray(b.explosions) && b.explosions.length > 0) {
       const lawnX = Number(b.LAWN_X ?? 457.0);
-      const lawnY = Number(b.LAWN_Y ?? 101.0);
-      const cellW = Number(b.CELL_W ?? 98.6);
-      const cellH = Number(b.CELL_H ?? 115.8);
+      const lawnY = Number(b.LAWN_Y ?? 107.36);
+      const cellW = Number(b.CELL_W ?? 98.304);
+      const cellH = Number(b.CELL_H ?? 116.736);
       let handledCells = null;
       for (let i = 0; i < b.explosions.length; i++) {
         const exp = b.explosions[i];

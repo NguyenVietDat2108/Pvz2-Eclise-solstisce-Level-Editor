@@ -178,7 +178,7 @@ function cppSelectAndLockGrimroseTarget(inst, sim, plant, tierProps, forceFullBo
 
 function cppComputeGrimroseStretchDistanceBu(sim, plant, targetZombie) {
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-  const lawnX = shared ? shared.LAWN_X : 250;
+  const lawnX = shared ? shared.LAWN_X : 457.0;
   const cellW = shared ? shared.CELL_W : 80;
   const boardToPx = shared ? shared.BOARD_TO_PX : (cellW / 64.0);
   const pFootX = plant ? (plant.worldX ?? (lawnX + (plant.col + 0.5) * cellW)) : lawnX;
@@ -563,7 +563,7 @@ export class PlantGrimrose extends PlantStatefulFramework {
     }
     const { sim, tierProps: resolvedProps } = cppResolveGrimroseContext(this, board, null, tierProps);
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-    const lawnX = shared ? shared.LAWN_X : 250;
+    const lawnX = shared ? shared.LAWN_X : 457.0;
     const cellW = shared ? shared.CELL_W : 80;
     const cols = shared ? shared.COLS : 9;
     if (zombie.x < lawnX - 16 || zombie.x > lawnX + cols * cellW) {

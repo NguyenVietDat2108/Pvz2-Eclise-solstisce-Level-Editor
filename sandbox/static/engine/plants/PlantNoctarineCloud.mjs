@@ -164,7 +164,7 @@ function cppTriggerCorpseExplosion(board, deadZ, nocProps) {
     return;
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const ratio = Math.max(0, Number(nocProps.CorpseExplosionDamage ?? 0.1));
   const zMaxHp = Math.max(190, Number(deadZ.maxHp || deadZ.baseHp || 190));
   const blastDmg = ratio * zMaxHp;
@@ -288,7 +288,7 @@ export class PlantNoctarineCloud extends PlantFramework {
 
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
     const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
     const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
     const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
     const minX = footX + Number(rect.mX ?? -96) * boardToPx;

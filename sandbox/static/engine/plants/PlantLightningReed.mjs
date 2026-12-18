@@ -45,10 +45,10 @@ function cppGetReedGridWindow(p, tierProps, footprintPacked) {
 function cppCollectReedTargets(board, p, tierProps, footprintPacked) {
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
+  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
   const { minCol, maxCol, minRow, maxRow, act0 } = cppGetReedGridWindow(p, tierProps, footprintPacked);
   const originX600 = LAWN_ORIGIN_X_600 + (p.col + 0.5) * CELL_W_600;
-  const originY600 = LAWN_ORIGIN_Y_600 + (p.row + 0.5) * CELL_H_600;
+  const originY600 = LAWN_ORIGIN_Y_600 + (p.row + 62.0 / 76.0) * CELL_H_600;
   const minScreenX = lawnX + minCol * cellW - 8.0;
   const maxScreenX = lawnX + (maxCol + 1) * cellW + 12.0;
 
@@ -61,7 +61,7 @@ function cppCollectReedTargets(board, p, tierProps, footprintPacked) {
     if (z.x < minScreenX || z.x > maxScreenX) continue;
     if (typeof board._h2_isZombieAllowedForPlant === "function" && !board._h2_isZombieAllowedForPlant(z, p)) continue;
     const zx600 = LAWN_ORIGIN_X_600 + ((z.x - lawnX) / cellW) * CELL_W_600;
-    const zy600 = LAWN_ORIGIN_Y_600 + (z.row + 0.5) * CELL_H_600;
+    const zy600 = LAWN_ORIGIN_Y_600 + (z.row + 62.0 / 76.0) * CELL_H_600;
     const distSq = (zx600 - originX600) * (zx600 - originX600) + (zy600 - originY600) * (zy600 - originY600);
     list.push({ kind: "zombie", entity: z, x600: zx600, y600: zy600, distSq });
   }
@@ -72,7 +72,7 @@ function cppCollectReedTargets(board, p, tierProps, footprintPacked) {
     if (!g || !g.destructible || g.hp <= 0 || g._linkedShieldPool) continue;
     if (g.row < minRow || g.row > maxRow || g.col < minCol || g.col > maxCol) continue;
     const gx600 = LAWN_ORIGIN_X_600 + (g.col + 0.5) * CELL_W_600;
-    const gy600 = LAWN_ORIGIN_Y_600 + (g.row + 0.5) * CELL_H_600;
+    const gy600 = LAWN_ORIGIN_Y_600 + (g.row + 62.0 / 76.0) * CELL_H_600;
     const distSq = (gx600 - originX600) * (gx600 - originX600) + (gy600 - originY600) * (gy600 - originY600);
     list.push({ kind: "grid", entity: g, x600: gx600, y600: gy600, distSq });
   }
@@ -111,10 +111,10 @@ function cppStrikeBoltHop(board, p, hopTarget, hopDamage, flagMask, decayDelay) 
   if (!board || !hopTarget || !hopTarget.entity) return;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-  const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-  const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
-  const zombieCellY = typeof shared.ZOMBIE_CELL_Y === "number" ? shared.ZOMBIE_CELL_Y : 0.80;
+  const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+  const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
+  const zombieCellY = typeof shared.ZOMBIE_CELL_Y === "number" ? shared.ZOMBIE_CELL_Y : (62.0 / 76.0);
 
   const lightningToken = (flagMask & 64) !== 0
     ? ((typeof board._h2_condName === "function" && board._h2_condName(5)) || "lightning")
@@ -304,9 +304,9 @@ export function cppStepLightningReedCloud(board, p, dt, tierProps) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-  const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-  const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+  const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+  const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+  const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
 
   const props = tierProps || cppResolveReedTierProps(board, p);
   const cloudSpeed = Math.max(50.0, Number(p.reedCloudSpeed ?? props.PlantFoodCloudSpeed ?? 500.0));

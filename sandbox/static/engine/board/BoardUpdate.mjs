@@ -1298,6 +1298,9 @@ export function installBoardUpdate() {
         return false;
       }
       if (this._h4_hasExact(fwChain, "PlantStunion")) {
+        if (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()) {
+          return false;
+        }
         if (!p._stunionTriggered && (p.pfTimer || 0) <= 0) {
           this._h4_triggerStunionAttack(p);
         }
@@ -2760,6 +2763,9 @@ export function installBoardUpdate() {
       }
       if (pr.projObjClass === "BowlingBulbProjectileProps" || pr.projClassName === "BowlingBulbProjectile") {
         pr.bowlingBounce = pr.diesOnImpact === false || pr.pierce || Boolean(pr.bowlingBounce);
+        if (typeof pr.onPostImpact === "function") {
+          pr.onPostImpact(fields);
+        }
         if (pr._awardNextHits == null && Number(fields.HitsUntilFirstAward || 0) > 0 && fields.LootAwardOnHits) {
           pr._awardNextHits = Number(fields.HitsUntilFirstAward);
           pr._awardRepeatHits = Math.max(1, Number(fields.HitsUntilRepeatAward || 1));
@@ -7030,6 +7036,12 @@ export function installBoardUpdate() {
         //   1: HOTPOTATOSTATE_MELTINGBLOCK (BlockMeltingDuration = 2.50s descending m_startPosition -> m_finalPosition with ProximityDPS & ground puddle)
         //   2: HOTPOTATOSTATE_FADINGOUT (110..139f = 0.967s fade-out at ground baseline after freeing target)
         if (this._h4_hasExact(fwChain, "PlantHotPotato")) {
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function" && p.m_framework.updatePlantAbility(this, dt, pProps, 1.0)) {
+            if (p._hotPotatoExpired) {
+              this.plants.splice(i, 1);
+            }
+            continue;
+          }
           p._hotPotatoMelting = true;
           p.frostStage = 0;
           p.frozenFlag = false;
@@ -8533,6 +8545,10 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantStunion") && (p.pfTimer || 0) <= 0) {
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           const stepDtSu = dt * chillRate;
           const posXSu = p.worldX != null ? this._screenToBoardX(p.worldX) : (232.0 + Number(p.col || 0) * 64.0);
           const effRowSu = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
@@ -10194,6 +10210,45 @@ export function installBoardUpdate() {
               p.fireTimer = 0.12;
               continue;
             }
+            if (this._h4_hasExact(fwChain, "PlantSplitpea") && p.m_framework && typeof p.m_framework.removePlantEntity === "function") {
+              if (this._canPlantAttack(p)) {
+                const spMin = Number(p.fireIntervalMin || 1.35);
+                const spMax = Math.max(spMin, Number(p.fireIntervalMax || 1.45));
+                // sub_14ceebc (0x14ceebc): SplitpeaDefault Actions[0] CooldownTimeMin=1.35..CooldownTimeMax=1.45
+                p.fireTimer = Math.max(0.15, spMin + Math.random() * (spMax - spMin));
+                p._lastFireRechargeDur = p.fireTimer;
+                const spClip = p.m_framework.removePlantEntity(this) || "attack";
+                this._triggerPlantAttackAnim(p, 1.0, spClip);
+                const pamSp = this._getPam("plant", p.id);
+                const rigSp = window.SolsticeAnimRig;
+                const useClipSp = p.attackClipKey || spClip;
+                const rawSpEvts = (pamSp && rigSp && typeof rigSp.getClipCommandEvents === "function")
+                  ? rigSp.getClipCommandEvents(pamSp, useClipSp, p)
+                  : [];
+                const spQueue = [];
+                for (let ei = 0; ei < rawSpEvts.length; ei++) {
+                  const ev = rawSpEvts[ei];
+                  const cLow = String((ev && ev.cmd) || "").toLowerCase();
+                  if (cLow === "use_action" || cLow === "use_action2") {
+                    spQueue.push({ delay: Math.max(0, Number(ev.timeSec || 0)), headIdx: spQueue.length, cmd: cLow });
+                  }
+                }
+                if (spQueue.length === 0) {
+                  if (useClipSp === "attack2") {
+                    spQueue.push({ delay: 16.0 / 30.0, headIdx: 0, cmd: "use_action" }, { delay: 22.0 / 30.0, headIdx: 1, cmd: "use_action2" });
+                  } else if (useClipSp === "attack3") {
+                    spQueue.push({ delay: 14.0 / 30.0, headIdx: 0, cmd: "use_action2" });
+                  } else {
+                    spQueue.push({ delay: 16.0 / 30.0, headIdx: 0, cmd: "use_action" });
+                  }
+                }
+                p._pendingActionQueue = spQueue;
+                p.pendingShotTimer = -1;
+              } else {
+                p.fireTimer = 0.14;
+              }
+              continue;
+            }
             const pActionsArr = Array.isArray(p.actions) ? p.actions : [];
             const primaryProjActs = pActionsArr.filter(
               (act) => act && !act.SecondaryAction && act.projSpec && String(act.Type || "projectile").toLowerCase() === "projectile"
@@ -10369,6 +10424,16 @@ export function installBoardUpdate() {
                 }
               } else if (this._h4_hasExact(fwChain, "PlantFumeshroom")) {
                 desiredClip = "special";
+                // POPANIM_PLANT_FUMESHROOM "special" frame 1 PlaySample & PlantFumeshroom::vfunc_86 (0xe113b0)
+                const pamFmAtk = this._getPam("plant", p.id);
+                if (typeof this._h5_stepPamPlaySampleEvents === "function" && pamFmAtk) {
+                  this._h5_stepPamPlaySampleEvents(p, pamFmAtk, "special", 1.0 / 30.0, p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W));
+                } else if (typeof this._playSfx === "function") {
+                  this._playSfx("Play_Plant_DarkAges_FumeShroom_Attack");
+                }
+                if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+                  p.m_framework.onPlantAnimEvent("PlaySample", "Play_Plant_DarkAges_FumeShroom_Attack", pProps);
+                }
               } else if (this._h4_hasExact(fwChain, "PlantStickybombRice")) {
                 const footXSb = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
                 const sbTgt = typeof this._h2_pickStickybombTarget === "function"
@@ -12394,8 +12459,10 @@ export function installBoardUpdate() {
                 }
               }
 
-              // BowlingBulb LootAwardOnHits coin awards
-              if (pr._awardLootType && pr._awardNextHits > 0) {
+              // BowlingBulb LootAwardOnHits coin awards (BowlingBulbProjectile::vfunc_53 @ 0xdf7cb4 & BowlingBulbProjectile::vfunc_49 @ 0xdf7f3c)
+              if (typeof pr.applyBounceProjectileProps === "function") {
+                pr.applyBounceProjectileProps(z, this, pFields, zFootGroundY, caches.collectables.silverCoinVal);
+              } else if (pr._awardLootType && pr._awardNextHits > 0) {
                 pr._awardHitCounter = (pr._awardHitCounter || 0) + 1;
                 if (pr._awardHitCounter >= pr._awardNextHits) {
                   pr._awardNextHits = pr._awardHitCounter + (pr._awardRepeatHits || 2);
@@ -12403,6 +12470,9 @@ export function installBoardUpdate() {
                     this._spawnLawnCoin(z.x, zFootGroundY - 24, caches.collectables.silverCoinVal, 0, pr._awardLootType);
                   }
                 }
+              }
+              if (typeof pr.onProjectileDestroyed === "function") {
+                pr.onProjectileDestroyed(z, this);
               }
 
               if (!blockedByShovel && isBloomingProj) {
@@ -12680,11 +12750,20 @@ export function installBoardUpdate() {
           }
           const sapNameLand = pr.butterItemName || pr.sapItemName || String(pFields.ButterItemName || pFields.SapItemName || "");
           if (pr.sapDrop || sapNameLand) {
-            const sc = clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
-            const sapGridMeta = Array.from(caches.gridMetaMap.values()).find((gm) => gm.isSap);
-            const sapId = sapNameLand || (sapGridMeta ? sapGridMeta.id : "");
-            if (sapId && this.gridMap && this.gridMap.has(sapId.toLowerCase())) {
-              this.spawnGridItem(sapId, sc, pr.row);
+            if (pr.projClassName === "SapflingProjectile") {
+              if (typeof pr.onFlightComplete !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+                window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+              }
+              if (typeof pr.onFlightComplete === "function") {
+                pr.onFlightComplete(this, pr.row, caches);
+              }
+            } else {
+              const sc = clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1);
+              const sapGridMeta = Array.from(caches.gridMetaMap.values()).find((gm) => gm.isSap);
+              const sapId = sapNameLand || (sapGridMeta ? sapGridMeta.id : "");
+              if (sapId && this.gridMap && this.gridMap.has(sapId.toLowerCase())) {
+                this.spawnGridItem(sapId, sc, pr.row);
+              }
             }
           }
           if (pr.spawnPlantOnLand && this.plantMap && this.plantMap.has(String(pr.spawnPlantOnLand).toLowerCase())) {

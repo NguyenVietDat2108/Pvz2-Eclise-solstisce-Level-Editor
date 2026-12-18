@@ -172,6 +172,9 @@ export function installPlantXShotRuntime() {
     }
 
     findTargets(board) {
+      if (typeof this.updatePlantExpiration === "function") {
+        return Boolean(this.updatePlantExpiration(board));
+      }
       if (this.isPlantFoodActive()) return true;
       const p = this.m_plant;
       if (!p || !board) return false;
@@ -265,6 +268,9 @@ export function installPlantXShotRuntime() {
     }
 
     fire(board, actionIndex = 0) {
+      if (typeof this.onPlantDying === "function") {
+        return Boolean(this.onPlantDying(board, actionIndex));
+      }
       if (this.isPlantFoodActive()) return false;
       const p = this.m_plant;
       if (!p || !board) return false;
@@ -390,6 +396,9 @@ export function installPlantXShotRuntime() {
     }
 
     onAnimRigEvent(eventName) {
+      if (typeof this.onPlantAnimEvent === "function") {
+        return Boolean(this.onPlantAnimEvent(eventName, null));
+      }
       if (eventName === "use_special" && this.isPlantFoodActive()) {
         this.m_plantfoodShouldFire = true;
         return true;
@@ -398,6 +407,9 @@ export function installPlantXShotRuntime() {
     }
 
     updatePlantFood(board, dt) {
+      if (typeof this.fireAttack === "function") {
+        return this.fireAttack(board, dt);
+      }
       const p = this.m_plant;
       if (!p || !board || !this.isPlantFoodActive()) {
         if (this.m_plantfoodShouldFire) this.deactivatePlantFood();
@@ -451,6 +463,9 @@ export function installPlantXShotRuntime() {
     }
 
     deactivatePlantFood() {
+      if (typeof this.onPlantFoodEnded === "function") {
+        return this.onPlantFoodEnded(null);
+      }
       this.m_plantfoodShouldFire = false;
     }
   }

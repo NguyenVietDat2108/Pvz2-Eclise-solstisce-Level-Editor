@@ -281,7 +281,7 @@ export class ZombieTombRaiser extends Zombie {
     const props = resolveTombProps(this, b, zProps);
     const shared = window.PvZ2ApkShared || {};
     const lawnX = Number(b?.LAWN_X ?? shared.LAWN_X ?? 457);
-    const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.6);
+    const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.304);
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_TombRaiser_Puke", (this.x - lawnX) / cellW);
     }
@@ -310,7 +310,7 @@ export class ZombieTombRaiser extends Zombie {
     const shared = window.PvZ2ApkShared || {};
     const lawnX = Number(b?.LAWN_X ?? shared.LAWN_X ?? 457);
     const lawnY = Number(b?.LAWN_Y ?? shared.LAWN_Y ?? 190);
-    const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.6);
+    const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.304);
     const cellH = Number(b?.CELL_H ?? shared.CELL_H ?? 100.0);
     const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
     const zCellY = Number(shared.ZOMBIE_CELL_Y ?? (62.0 / 76.0));

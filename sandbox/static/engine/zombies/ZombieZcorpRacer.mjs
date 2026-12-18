@@ -50,7 +50,7 @@ export class ZombieZcorpRacer extends Zombie {
     const b = board || this.m_board;
     const bx = typeof this.posX === "number"
       ? this.posX
-      : (b ? 200.0 + ((Number(this.x || 0) - Number(b.LAWN_X || 457)) / Number(b.CELL_W || 98.6)) * 64.0 : 200.0);
+      : (b ? 200.0 + ((Number(this.x || 0) - Number(b.LAWN_X || 457)) / Number(b.CELL_W || 98.304)) * 64.0 : 200.0);
     const by = typeof this.posY === "number"
       ? this.posY
       : (160.0 + 62.0 + Number(this.row || 0) * 76.0);
@@ -92,8 +92,8 @@ export class ZombieZcorpRacer extends Zombie {
       (typeof this.cppHasCondition === "function" && (this.cppHasCondition(43) || this.cppHasCondition(44)))
     );
     const lawnX = Number(b.LAWN_X || 457.0);
-    const cellW = Number(b.CELL_W || 98.6);
-    const cellH = Number(b.CELL_H || 115.8);
+    const cellW = Number(b.CELL_W || 98.304);
+    const cellH = Number(b.CELL_H || 116.736);
     const curBx = typeof this.posX === "number" ? this.posX : (200.0 + ((Number(this.x || 0) - lawnX) / cellW) * 64.0);
     // sub_befee0 (0xbefee0): hypnotized clamps right at fminf(x + dist*64, 776.0f); normal clamps left at fmaxf(x - dist*64, 232.0f)
     const targetBx = isHypno
@@ -315,7 +315,7 @@ export class ZombieZcorpRacer extends Zombie {
     const zRow = Number(this.row || 0);
     const rowsCount = Number(b.ROWS || 5);
     const lawnX = Number(b.LAWN_X || 457.0);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
 
     // 1. Check opposing-team Zombies overlapping 600p RacerRect on this row (sub_86f340 mask 38)
     let bestZombie = null;

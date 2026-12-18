@@ -94,7 +94,7 @@ export class ZombieRomanImp extends ZombieImp {
 
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = typeof b.LAWN_X === "number" ? b.LAWN_X : Number(shared.LAWN_X || 457);
-    const cellW = typeof b.CELL_W === "number" ? b.CELL_W : Number(shared.CELL_W || 98.6);
+    const cellW = typeof b.CELL_W === "number" ? b.CELL_W : Number(shared.CELL_W || 98.304);
     const cols = typeof b.COLS === "number" ? b.COLS : Number(shared.COLS || 9);
     const rawCol = Math.floor(((Number(this.x) || lawnX) - lawnX) / Math.max(1, cellW));
     const impCol = Math.max(0, Math.min(cols - 1, rawCol));

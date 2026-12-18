@@ -96,8 +96,8 @@ export class ZombiePirateCannon extends Zombie {
     const launchTimeVar = Math.max(0.0, Number(props.ExplosionImpLaunchTimeVariance ?? 0.5)); // sub_bc7544 +0x260
 
     const lawnX = Number(b.LAWN_X || 457);
-    const cellW = Number(b.CELL_W || 98.6);
-    const cellH = Number(b.CELL_H || 115.8);
+    const cellW = Number(b.CELL_W || 98.304);
+    const cellH = Number(b.CELL_H || 116.736);
     const rows = Math.max(1, Number(b.ROWS || 5));
     const facingSign = (this.walkingRight || this.hypnotized) ? -1.0 : 1.0;
     const curBoardX = typeof b._screenToBoardX === "function"
@@ -192,7 +192,7 @@ export class ZombiePirateCannon extends Zombie {
     const props = this.cppResolveProps(b);
     this.m_ammoRemaining = Math.max(0, Math.trunc(Number(props.Ammo ?? 5))); // 0xbc7a2c +0x6c -> i32_448
     const lawnX = Number((b && b.LAWN_X) || 457);
-    const cellW = Number((b && b.CELL_W) || 98.6);
+    const cellW = Number((b && b.CELL_W) || 98.304);
     const startBoardX = b && typeof b._screenToBoardX === "function"
       ? b._screenToBoardX(this.x)
       : (200.0 + ((this.x - lawnX) / cellW) * 64.0);
@@ -421,8 +421,8 @@ export class ZombiePirateCannon extends Zombie {
     const impId = this.cppResolveImpId(b);
     if (b && impId && (!b.zombieMap || b.zombieMap.has(impId))) {
       const lawnX = Number(b.LAWN_X || 457);
-      const cellW = Number(b.CELL_W || 98.6);
-      const cellH = Number(b.CELL_H || 115.8);
+      const cellW = Number(b.CELL_W || 98.304);
+      const cellH = Number(b.CELL_H || 116.736);
       const facingSign = (this.walkingRight || this.hypnotized) ? -1.0 : 1.0;
       const curBoardX = typeof b._screenToBoardX === "function"
         ? b._screenToBoardX(this.x)

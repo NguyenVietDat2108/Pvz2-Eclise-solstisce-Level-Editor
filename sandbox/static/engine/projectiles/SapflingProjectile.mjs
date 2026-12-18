@@ -10,7 +10,7 @@ function cppResolveLandingCell(proj, board, prRowHint) {
   // sub_9b1718 (0x9b1718): converts landing board coordinates (+0x174, +0x178) into lawn grid (col, row)
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const cols = Number((shared && shared.COLS) ?? 9);
   const rows = Number((shared && shared.ROWS) ?? 5);
 

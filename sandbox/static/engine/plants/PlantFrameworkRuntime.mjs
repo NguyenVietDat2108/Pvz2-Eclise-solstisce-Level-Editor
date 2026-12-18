@@ -4,9 +4,9 @@ export function installPlantFrameworkRuntime() {
   if (_installPlantFrameworkRuntime_done) return;
   _installPlantFrameworkRuntime_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, POWER_TILE_COLORS, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, PLANT_CELL_Y, ZOMBIE_CELL_Y, POWER_TILE_COLORS, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
 
 
@@ -152,18 +152,8 @@ export function installPlantFrameworkRuntime() {
                 }
               }
             }
-            if (z.isProtector && z.shieldActive && z.protectorDiesOnLossOfControl && !z.protectorShieldInfinite) {
-              z.shieldActive = false;
-              const reactEmp = Number(z.protectorShieldReactDelay ?? -1);
-              z.protectorShieldCooldown = reactEmp > 0 ? reactEmp : 0;
-              const prPamEmp = board._getPam("zombie", z.assetId || z.id);
-              const prRigEmp = window.SolsticeAnimRig;
-              if (prPamEmp && prRigEmp && prRigEmp.hasClip && prRigEmp.hasClip(prPamEmp, "shield_end")) {
-                z.smashClip = "shield_end";
-                z.smashClipOffset = 0;
-                z.smashTimer = prRigEmp.getClipDuration(prPamEmp, "shield_end", 28.0 / 30.0);
-                z.smashElapsed = 0;
-              }
+            if (z.isProtector && typeof z.onHitByEmp === "function") {
+              z.onHitByEmp(empDur, 0, board);
             }
             board._applyZombieCondition(z, "empea", empDur);
           }
@@ -4020,6 +4010,11 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(origFwChainPre, "PlantTorchwood") ||
         (prof && prof.explodeType === "row")
       ) {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantJalapeno" && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
+          // PlantJalapeno::vfunc_96 (0xec6808) -> sub_ec680c (0xec680c): outward 0.075s/col lane fire propagation
+          p.m_framework.syncPlantAnimRigClips(this, p, prof);
+          return;
+        }
         // PlantJalapeno vfunc_7 plays "Play_Plant_Jalepeno_Attack" (sic); PlantTorchwood's lane fire sub_ed247c "Play_Potato_Mine"
         if (typeof this._playSfx === "function") {
           const torchwoodFire = this._h2_hasItem(origFwChainPre, "PlantTorchwood") && !this._h2_hasItem(fwChain, "PlantJalapeno");
@@ -8271,6 +8266,14 @@ export function installPlantFrameworkRuntime() {
       } else if (this._h2_hasItem(fwChain, "PlantEscapeRoot")) {
         // PlantAnimRig_EscapeRoot slot 57 (0xf27294): plays "pf_burrow" when above ground (m_submerged == 0)
         // and "plant_active_burrow" only when still submerged (m_submerged != 0), preventing armed Escape Root from shrinking into a sprout!
+        if (p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+          return;
+        }
+        if (p.m_framework && !p._erFwInited) {
+          p._erFwInited = true;
+          if (typeof p.m_framework.initPlantFramework === "function") p.m_framework.initPlantFramework(this, prof, tierProps);
+          if (typeof p.m_framework.onPlantBoardReady === "function") p.m_framework.onPlantBoardReady(this);
+        }
         const wasSubmergedEr = !p.armed || Boolean(p._erArmState && p._erArmState.phase !== "done");
         p.armed = true;
         p.armTimer = 0;
@@ -8292,50 +8295,19 @@ export function installPlantFrameworkRuntime() {
         p.pfElapsed = 0;
         this._getPam("plant", "potatomine");
         this._getPam("popanim", "POPANIM_EFFECTS_ESCAPEROOT_EXPLOSION_POTATOMINE");
-        const maxClonesEr = Math.max(1, Number(tierProps.PlantfoodAttackCount || 4));
         this.pendingAmbushActions.push({
           rem: entryDurEr,
           fn: () => {
-            if (!this.plants.includes(p)) return;
-            const liveErZ = this.zombies
-              .filter((z) => z && z.hp > 0 && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && !z.flying && z.row >= 0 && z.row < ROWS)
-              .sort((a, b) => Math.hypot(a.x - cx, (a.row - p.row) * CELL_H) - Math.hypot(b.x - cx, (b.row - p.row) * CELL_H));
-            const usedErCells = new Set([`${p.col},${p.row}`]);
-            let spawnedEr = 0;
-            for (let zi = 0; zi < liveErZ.length && spawnedEr < maxClonesEr; zi++) {
-              const ez = liveErZ[zi];
-              const ec = clamp(Math.floor((ez.x - LAWN_X) / CELL_W), 0, COLS - 1);
-              const er = clamp(ez.row, 0, ROWS - 1);
-              const eKey = `${ec},${er}`;
-              if (usedErCells.has(eKey)) continue;
-              usedErCells.add(eKey);
-              spawnedEr++;
-              const exClone = LAWN_X + (ec + 0.5) * CELL_W;
-              const eyClone = LAWN_Y + (er + PLANT_CELL_Y) * CELL_H;
-              const emergeDurEr = 11.0 / 30.0;
-              const holdArmedEr = 4.0 / 30.0;
-              // ExplodingPlantWeights = [{ PlantTypeName: "potatomine", Weight: 1 }]: emerge visibly as Potato Mine (plantfood2 -> idle) then detonate!
-              this.splats.push({
-                plantPamId: "potatomine",
-                _allowPfSprites: true,
-                clip: "plantfood2",
-                clipSeq: [
-                  { clip: "plantfood2", dur: emergeDurEr },
-                  { clip: "idle", dur: holdArmedEr, loop: true },
-                ],
-                x: exClone,
-                y: eyClone,
-                scale: 1.0,
-                elapsed: 0,
-                dur: emergeDurEr + holdArmedEr,
-                _fixedDuration: true,
-              });
-              this.pendingAmbushActions.push({
-                rem: emergeDurEr + holdArmedEr * 0.8,
-                fn: () => {
-                  this._detonatePotatoMine({ ...p, _erMorphType: "potatomine", col: ec, row: er }, -1);
-                },
-              });
+            if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+              p.m_framework.onPlantAnimEvent("start_wrap", this, tierProps);
+            }
+          },
+        });
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.1, p.pfTimer),
+          fn: () => {
+            if (p.m_framework && typeof p.m_framework.onPlantFoodEnded === "function") {
+              p.m_framework.onPlantFoodEnded(this);
             }
           },
         });

@@ -165,7 +165,7 @@ export class ZombieHero extends Zombie {
     }
 
     const lawnX = Number(b.LAWN_X || 457);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const maxRows = Number(b.ROWS || 5);
     const heroBoardX = typeof b._screenToBoardX === "function"
       ? Number(b._screenToBoardX(this.x))
@@ -256,7 +256,7 @@ export class ZombieHero extends Zombie {
     }
     if (this.m_beamsIn) {
       const lawnX = Number((b && b.LAWN_X) || 457);
-      const cellW = Number((b && b.CELL_W) || 98.6);
+      const cellW = Number((b && b.CELL_W) || 98.304);
       this.x = b && typeof b._h4_boardToScreenX === "function"
         ? Number(b._h4_boardToScreenX(HERO_BEAM_IN_BOARD_X))
         : lawnX + ((HERO_BEAM_IN_BOARD_X - 200.0) / 64.0) * cellW;

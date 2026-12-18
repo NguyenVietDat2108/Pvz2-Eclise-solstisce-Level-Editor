@@ -126,9 +126,9 @@ function cppDetonateGraveBusterFinish(self, board, p, props, prof) {
   if (!board || !p) return;
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const lawnY = Number((shared && shared.LAWN_Y) ?? 101.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
-  const cellH = Number((shared && shared.CELL_H) ?? 115.8);
+  const lawnY = Number((shared && shared.LAWN_Y) ?? 107.36);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
   const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.78);
   const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
 
@@ -359,7 +359,7 @@ export class PlantGraveBuster extends PlantFramework {
       this._needsIntroChompCheck = false;
       const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
       const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-      const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+      const cellW = Number((shared && shared.CELL_W) ?? 98.304);
       const gx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
       const hasPlantingDirtSplat = Array.isArray(b.splats) && b.splats.some(
         (sp) => sp && sp.pam === "POPANIM_EFFECTS_GRAVEBUSTER_DIRT" && sp.clip === "gravebuster_dirt_anim" && Math.abs(Number(sp.x || 0) - gx) < 8

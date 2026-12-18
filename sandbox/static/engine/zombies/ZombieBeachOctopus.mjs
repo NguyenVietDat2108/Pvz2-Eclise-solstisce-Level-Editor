@@ -146,7 +146,7 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     if (!atk) return null;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(b.LAWN_X ?? shared.LAWN_X ?? 457.0);
-    const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.6);
+    const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.304);
     const zRow = Number(this.row);
 
     // Check active zombie-chewable GridItem obstacles (holo-shield, planttarget_iceblock) blocking on this lane

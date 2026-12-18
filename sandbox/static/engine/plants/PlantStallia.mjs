@@ -16,7 +16,7 @@ function cppResolvePlantEntity(self) {
 
 function cppGetSharedMetrics() {
   const sh = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const lawnX = sh && typeof sh.LAWN_X === "number" ? sh.LAWN_X : 250;
+  const lawnX = sh && typeof sh.LAWN_X === "number" ? sh.LAWN_X : 457.0;
   const lawnY = sh && typeof sh.LAWN_Y === "number" ? sh.LAWN_Y : 138;
   const cellW = sh && typeof sh.CELL_W === "number" ? sh.CELL_W : 82;
   const cellH = sh && typeof sh.CELL_H === "number" ? sh.CELL_H : 97.28;

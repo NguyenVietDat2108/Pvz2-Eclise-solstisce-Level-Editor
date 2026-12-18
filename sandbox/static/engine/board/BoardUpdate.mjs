@@ -4,9 +4,9 @@ export function installBoardUpdate() {
   if (_installBoardUpdate_done) return;
   _installBoardUpdate_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, LOSE_LINE_X, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, SEED_PKT_H, CONV_RECT, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, SEED_PKT_H, CONV_RECT, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, LOSE_LINE_X, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; LOSE_LINE_X = vp.LOSE_LINE_X; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
   // PROPERTYSHEETS.json#ComponentWarmingRadiusGlobalProperties.WarmableGridItems (includelist)
   const WARMABLE_GRID_ITEMS = new Set(["planttarget_iceblock", "zombietarget_iceblock", "zomboss_iceage_glacier_block"]);
@@ -1388,6 +1388,12 @@ export function installBoardUpdate() {
         p.armed &&
         typeof this._detonatePotatoMine === "function"
       ) {
+        if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function" && typeof p.m_framework.onWeaponProjectileSpawned === "function") {
+          if (p.m_framework.isPlantIncapacitated(this)) {
+            p.m_framework.onWeaponProjectileSpawned(attackerZ || true, 1, this);
+            return true;
+          }
+        }
         p._erMorphType = "potatomine";
         p._detonatedOnSmash = true;
         this._detonatePotatoMine(p);
@@ -2215,7 +2221,42 @@ export function installBoardUpdate() {
       const isZombieMechTick = Boolean(Array.isArray(z.classChain) && z.classChain.includes("ZombieMech"));
       const mechInStunEnd = isZombieMechTick && z.smashClip === "stun_end" && (z.smashTimer || 0) > 0;
       if (isZombieMechTick) {
+        if (Array.isArray(this.plants) && z === this.zombies.find((zz) => zz && zz.hp > 0 && Array.isArray(zz.classChain) && zz.classChain.includes("ZombieMech"))) {
+          // PlantEMPea @ 0xe4c568 -> sub_e4c5d4 @ 0xe4c5d4: ensure spawned PlantEMPea ("empea") fuse detonates and dispatches ZombieMech/ZombieFutureProtector onHitByEmp (0xb47740 / 0xb47784)
+          for (let epi = this.plants.length - 1; epi >= 0; epi--) {
+            const ep = this.plants[epi];
+            if (!ep || !(ep.hp > 0) || ep._empDetonatedOnce) continue;
+            const isEmpPlant = String(ep.id || "").toLowerCase() === "empea" || (Array.isArray(ep.frameworkChain) && ep.frameworkChain.includes("PlantEMPea"));
+            if (!isEmpPlant) continue;
+            if (typeof ep._empFuseRem !== "number") ep._empFuseRem = ep.instantFuse > 0 ? ep.instantFuse : 0.85;
+            ep._empFuseRem -= dt;
+            if (ep._empFuseRem <= 0) {
+              ep._empDetonatedOnce = true;
+              const epProps = (ep.obb && ep.obb.props && ep.obb.props.objdata) || ep.props || {};
+              const empDurP = Math.max(4.0, Number(epProps.StunDuration || ep.stunDuration || 5.0));
+              const empRadP = Math.max(1.5, Number(epProps.ExplodeRadius || ep.explodeRadius || 2.5));
+              for (const zEmp of this.zombies) {
+                if (!zEmp || zEmp.hypnotized || zEmp.hp <= 0) continue;
+                const zcEmp = (zEmp.x - LAWN_X) / CELL_W;
+                if (Math.abs(zEmp.row - ep.row) <= Math.ceil(empRadP) && Math.abs(zcEmp - (ep.col + 0.5)) <= empRadP + 1.0) {
+                  if ((zEmp.isProtector || (Array.isArray(zEmp.classChain) && zEmp.classChain.includes("ZombieMech"))) && typeof zEmp.onHitByEmp === "function") {
+                    zEmp.onHitByEmp(empDurP, 0, this);
+                    this._applyZombieCondition(zEmp, "empea", empDurP);
+                  }
+                }
+              }
+              ep.hp = 0;
+              this.plants.splice(epi, 1);
+            }
+          }
+        }
         z._stunEndRem = mechInStunEnd ? z.smashTimer : 0;
+        z._mechCapabilityFlags = typeof z.isHoldingJuggleProjectiles === "function" ? z.isHoldingJuggleProjectiles() : 0x40000;
+        z._mechGroundedShadow = typeof z.isGroundedForShadow === "function" ? Boolean(z.isGroundedForShadow()) : false;
+        if (!z.impType && typeof z.getSpawnedImpType === "function") {
+          const mechImp = z.getSpawnedImpType();
+          if (mechImp) z.impType = String(mechImp);
+        }
         if (z.classChain[0] === "ZombieMech" && typeof z.updateObject === "function") {
           z.updateObject(this, dt);
         } else if (!z.isProtector) {
@@ -7780,18 +7821,9 @@ export function installBoardUpdate() {
                       }
                     }
                   }
-                  if (z.isProtector && z.shieldActive && z.protectorDiesOnLossOfControl && !z.protectorShieldInfinite) {
-                    z.shieldActive = false;
-                    const reactEmp = Number(z.protectorShieldReactDelay ?? -1);
-                    z.protectorShieldCooldown = reactEmp > 0 ? reactEmp : 0;
-                    const prPamEmp = this._getPam("zombie", z.assetId || z.id);
-                    const prRigEmp = window.SolsticeAnimRig;
-                    if (prPamEmp && prRigEmp && prRigEmp.hasClip && prRigEmp.hasClip(prPamEmp, "shield_end")) {
-                      z.smashClip = "shield_end";
-                      z.smashClipOffset = 0;
-                      z.smashTimer = prRigEmp.getClipDuration(prPamEmp, "shield_end", 28.0 / 30.0);
-                      z.smashElapsed = 0;
-                    }
+                  p._empDetonatedOnce = true;
+                  if (z.isProtector && typeof z.onHitByEmp === "function") {
+                    z.onHitByEmp(empDur, 0, this);
                   }
                   this._applyZombieCondition(z, "empea", empDur);
                 }
@@ -9330,6 +9362,15 @@ export function installBoardUpdate() {
 
         if (!p.armed) {
           if (p._erArmState) {
+            if (this._h4_hasExact(fwChain, "PlantEscapeRoot") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+              if (!p._erFwInited) {
+                p._erFwInited = true;
+                if (typeof p.m_framework.initPlantFramework === "function") p.m_framework.initPlantFramework(this, null, pProps);
+                if (typeof p.m_framework.onPlantBoardReady === "function") p.m_framework.onPlantBoardReady(this);
+              }
+              p.m_framework.updatePlantAbility(this, dt, pProps, chillRate, i);
+              continue;
+            }
             const stEr = p._erArmState;
             stEr.elapsed += dt * chillRate;
             p.armTimer = Math.max(0, (p.armTimer || 0) - dt * chillRate);
@@ -9340,7 +9381,7 @@ export function installBoardUpdate() {
                 stEr.elapsed = 0;
                 p._ccSkipBlendOnce = true;
                 if (typeof this._playSfx === "function") {
-                  this._playSfx("Play_Plant_EscapeRoot_Recover");
+                  this._playSfx("Play_Dirt_Rise");
                 }
               }
             } else {
@@ -9371,46 +9412,13 @@ export function installBoardUpdate() {
 
         // PlantEscapeRoot: detonates on standalone GridItemProtectorShield / GridItemProtectorShieldSegment or Night Jurassic Marsh 'boardshake' GridItem, plus custom Actions[0].RectTriggerRange
         if (this._h4_hasExact(fwChain, "PlantEscapeRoot")) {
-          if (p.armed && typeof this._detonatePotatoMine === "function" && Array.isArray(this.gridItems)) {
-            const hitShieldOrShakeGrid = this.gridItems.some((gg) => {
-              if (!gg) return false;
-              const gidLow = String(gg.id || "").toLowerCase();
-              if (gidLow === "boardshake" && gg.col === p.col && gg.row === p.row) return true;
-              const ggMeta = this._h4_getGridMeta(gg);
-              const ggCh = (ggMeta && ggMeta.classChain) || gg.classChain || [];
-              if (
-                (gidLow === "protectorshield" ||
-                  gidLow === "protectorshieldsegment" ||
-                  this._h4_hasExact(ggCh, "GridItemProtectorShield") ||
-                  this._h4_hasExact(ggCh, "GridItemProtectorShieldSegment")) &&
-                gg.col === p.col &&
-                gg.row === p.row
-              ) {
-                return true;
-              }
-              return false;
-            });
-            if (hitShieldOrShakeGrid) {
-              p._erMorphType = "potatomine";
-              p._detonatedOnSmash = true;
-              this._detonatePotatoMine(p, i);
-              continue;
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (!p._erFwInited) {
+              p._erFwInited = true;
+              if (typeof p.m_framework.initPlantFramework === "function") p.m_framework.initPlantFramework(this, null, pProps);
+              if (typeof p.m_framework.onPlantBoardReady === "function") p.m_framework.onPlantBoardReady(this);
             }
-          }
-          const actEr0 = (p.actions && p.actions[0]) || null;
-          const rrEr = actEr0 && actEr0.RectTriggerRange;
-          if (rrEr && Number(rrEr.mWidth || 0) > 0 && Number(rrEr.mHeight || 0) > 0 && Math.abs(Number(rrEr.mX || 0)) < 100000) {
-            const posXEr = 232.0 + p.col * 64.0;
-            const erRectB = {
-              mX: Math.trunc(posXEr + Number(rrEr.mX)),
-              mY: Math.trunc(222.0 + p.row * 76.0 + Number(rrEr.mY || -40)),
-              mWidth: Math.trunc(Number(rrEr.mWidth)),
-              mHeight: Math.trunc(Number(rrEr.mHeight)),
-            };
-            const hitErZ = this.zombies.find((z) => z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized && !z.flying && !z.ignorePlantCollision && z.row === p.row && this._rectsOverlapStrictBoard(erRectB, this._getZombieCollisionRectBoard(z)));
-            if (hitErZ) {
-              p._erMorphType = "potatomine";
-              this._detonatePotatoMine(p, i);
+            if (p.m_framework.updatePlantAbility(this, dt, pProps, chillRate, i) === 2) {
               continue;
             }
           }
@@ -10072,12 +10080,16 @@ export function installBoardUpdate() {
                 const breaksOnPlant = Boolean(breakSpec && this._h4_evalRestrictionSet(breakSpec, [p.id, p.typeName]));
                 let brokeRollingObj = false;
                 if (breaksOnPlant && (z.isHamsterBall || z.isBarrelAir || this._h4_hasExact(zChain, "ZombieHamsterBall"))) {
-                  z.ballBroken = true;
-                  z.hp = 0;
-                  z._vaporizeImmediate = true;
-                  this._dropZombieLootAndScoreOnce(z);
-                  this.zombies.splice(zi, 1);
-                  brokeRollingObj = true;
+                  if (z.hp > 1.0 && !z.ballBroken) {
+                    // sub_b6c8a8 (0xb6c8a8) -> sub_c3e730 -> executeDeath (0xb6dabc): enter ZS_Die instead of immediate splice
+                    if (typeof z.executeDeath !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                      window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
+                    }
+                    z.ballBroken = true;
+                    if (typeof z.executeDeath === "function") z.executeDeath(this);
+                    else this._damageZombie(z, (z.hp || 0) + (z.armorHp || 0) + 99999, true, [], false, { damageFlags: ["bypass_shield", "no_sound"] });
+                    brokeRollingObj = true;
+                  }
                 } else if ((z.isStandaloneBarrel || this._h4_hasExact(zChain, "ZombiePirateBarrel")) && (typeof z.isImmuneToPlantEffect === "function" ? z.isImmuneToPlantEffect(p, this) : breaksOnPlant)) {
                   // ZombiePirateBarrel sub_bc260c (0xbc260c) -> ZombiePirateBarrel::vfunc_185 (0xbc2e4c): shatter on PlantsWhichBreakBarrelOnCollision, detach pusher, spawn 2-lane Imps, and play Play_BarrelBreak
                   if (typeof z.cppBreakBarrelOnPlant === "function") {
@@ -11321,32 +11333,18 @@ export function installBoardUpdate() {
             if (pr.bounces === undefined && typeof pFields.BouncesUntilSelfDestruct === "number") {
               pr.bounces = Number(pFields.BouncesUntilSelfDestruct);
             }
-            const leftX = LAWN_X + 6;
-            const rightX = LAWN_X + COLS * CELL_W - 6;
-            const topGroundY = LAWN_Y + 0.25 * CELL_H;
-            const botGroundY = LAWN_Y + (ROWS - 0.12) * CELL_H;
-            let bouncedWall = false;
-            if (pr.x <= leftX && pr.vx < 0) { pr.x = leftX; pr.vx = Math.abs(pr.vx); bouncedWall = true; }
-            else if (pr.x >= rightX && pr.vx > 0) { pr.x = rightX; pr.vx = -Math.abs(pr.vx); bouncedWall = true; }
-            if (pr.groundY <= topGroundY && pr.vy < 0) { pr.groundY = topGroundY; pr.y = pr.groundY - (pr.zHeightPx || 0); pr.vy = -pr.vy; bouncedWall = true; }
-            else if (pr.groundY >= botGroundY && pr.vy > 0) { pr.groundY = botGroundY; pr.y = pr.groundY - (pr.zHeightPx || 0); pr.vy = -pr.vy; bouncedWall = true; }
-            if (bouncedWall) {
-              pr.bounces = (typeof pr.bounces === "number" ? pr.bounces : 0) - 1;
-              if (pr.bounces < 0) {
-                const endPamG = pr._endingPam || pFields.EndingPAM || "POPANIM_EFFECTS_GRAPESHOT_HIT";
-                if (endPamG) {
-                  this._getPam("popanim", endPamG);
-                  this.splats.push({ pam: endPamG, clip: "animation", x: pr.x, y: pr.y, scale: 0.96, elapsed: 0, dur: 27.0 / 30.0, _fixedDuration: true });
-                }
+            if (typeof pr.updateAngularRotation !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              pr.projClassName = "GrapeshotProjectile";
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            if (typeof pr.getShadowGroundY === "function") {
+              pr.getShadowGroundY();
+            }
+            if (typeof pr.updateAngularRotation === "function") {
+              if (pr.updateAngularRotation(this, pFields)) {
                 this.projectiles.splice(i, 1);
                 continue;
               }
-              if (pr._hasDirectionalGrapeClips) {
-                pr.clipName = Math.abs(pr.vy || 0) > Math.abs(pr.vx || 0) * 1.5
-                  ? ((pr.vy || 0) < 0 ? "animation_verticle_up" : "animation_verticle_down")
-                  : ((pr.vx || 0) < 0 ? "animation_backward" : "animation_forward");
-              }
-              pr.hitSet.clear();
             }
           } else if ((pr.bowlingBounce || pr.isTumbleweed) && pr.vy !== 0) {
             const topGroundY = LAWN_Y + 0.45 * CELL_H;
@@ -12222,9 +12220,11 @@ export function installBoardUpdate() {
                   if (!z.protectorShieldInfinite) {
                     z.protectorShieldHp = Math.max(0, Number(z.protectorShieldHp || 0) - rawDomeDmg);
                     if (z.protectorShieldHp <= 0) {
+                      const hasPrOwnerHook = typeof z.getForceFieldShieldOwner === "function";
+                      if (hasPrOwnerHook) z.getForceFieldShieldOwner(z, this);
                       z.shieldActive = false;
                       const reactD = Number(z.protectorShieldReactDelay ?? zProps.ShieldReactivationDelay ?? -1);
-                      z.protectorShieldCooldown = reactD > 0 ? reactD : 0;
+                      z.protectorShieldCooldown = hasPrOwnerHook ? 0 : (reactD > 0 ? reactD : 0);
                       const prPamBrk = this._getPam("zombie", z.assetId || z.id);
                       const prRigBrk = window.SolsticeAnimRig;
                       if (prPamBrk && prRigBrk && prRigBrk.hasClip && prRigBrk.hasClip(prPamBrk, "shield_end")) {
@@ -12952,7 +12952,15 @@ export function installBoardUpdate() {
                 pr.spawnPlantOnLand = "";
               }
 
-              if (pr.bounces > 0) {
+              if (pr.grapeRicochet) {
+                if (typeof pr.onTargetImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+                  pr.projClassName = "GrapeshotProjectile";
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                }
+                if (typeof pr.onTargetImpact === "function" && pr.onTargetImpact(this, z, pFields)) {
+                  consumed = true;
+                }
+              } else if (pr.bounces > 0) {
                 pr.bounces--;
                 if (pr.bowlingBounce || pr.isTumbleweed) {
                   const bounceDeg = Number(pFields.BounceAngleInDegrees || 45);
@@ -13993,6 +14001,20 @@ export function installBoardUpdate() {
           return pzm && pzm.homeWorld ? String(pzm.homeWorld).toLowerCase() : "";
         }).filter(Boolean)
       );
+      // libSnowie sub_8018c (0x8018c) & sub_c2dec (0xc2dec): active ZombiePianoProps::DanceZombies (+0x268, default cowboy basic/armor1/2/4)
+      const pianoDanceTypes = new Set();
+      for (let pi = 0; pi < pianoSources.length; pi++) {
+        const pz = pianoSources[pi];
+        const pzm = this._h4_getZombieMeta(pz);
+        const pzp = (pzm && pzm.props) || pz.rawProps || {};
+        const dList = Array.isArray(pz.m_registeredDanceTypes) && pz.m_danceTypesRegistered
+          ? pz.m_registeredDanceTypes
+          : (Array.isArray(pzp.DanceZombies) ? pzp.DanceZombies : ["cowboy", "cowboy_armor1", "cowboy_armor2", "cowboy_armor4"]);
+        for (let di = 0; di < dList.length; di++) {
+          const dtName = String(dList[di] || "").trim().toLowerCase();
+          if (dtName) pianoDanceTypes.add(dtName);
+        }
+      }
       // ZombiePianoSubsystem::sub_c1b998 (0xc1b998): global lane-swap beat every 5.0 + rand(0..3.0) seconds while piano music is active
       let pianoLaneSwapTriggered = false;
       if (pianoMusicActive) {
@@ -14059,6 +14081,23 @@ export function installBoardUpdate() {
           (isStandaloneBarrelPre && zEatDpsVal <= 0)
         );
         const isBallModePre = Boolean(!isAirBarrelPre && (z.isHamsterBall || isHamsterClassPre));
+        if (isHamsterClassPre && !cppOn) {
+          // setupFromProps (0xb6ab4c), onSpawned (0xb6c520), enterDefaultClassState (0xb6c300), updateObject (0xb6c318)
+          if (typeof z.setupFromProps !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+            window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
+          }
+          if (!z._hbPropsReady && typeof z.setupFromProps === "function") {
+            z._hbLastStepDt = dt;
+            z._hbPropsReady = true;
+            z.setupFromProps(this, zProps);
+          }
+          if (z.hp > 0 && !z.bleedingOut && typeof z.updateObject === "function") {
+            z.updateObject(dt, this, zProps);
+          }
+          if (z.m_behaviorMode === 1 && z.m_firstTargetCrushed && Number(z.m_baseSpeed ?? 0) <= 0 && typeof z._hbLockedStopX === "number") {
+            z.x = z._hbLockedStopX;
+          }
+        }
 
         if (z._thymeWarpFx) {
           z._thymeWarpFx.elapsed += dt;
@@ -14889,11 +14928,13 @@ export function installBoardUpdate() {
 
         // ZombieFutureProtector (GridItemProtectorShield) force-field lifecycle + S-17 Escape Root force-field detonation
         if (z.isProtector || this._h4_hasExact(zChain, "ZombieFutureProtector")) {
-          const actColPr = Number(z.protectorShieldActivationCol ?? zProps.ShieldActivationColumn ?? 8.5);
-          const diesOnDisable = z.protectorDiesOnLossOfControl !== undefined
+          const hasProtectorCore = typeof z.initObject === "function" && typeof z.updateObject === "function";
+          if (hasProtectorCore) z.updateObject(this, dt, ((z.chillTimer || 0) > 0 ? 0.5 : 1.0), zProps);
+          const actColPr = hasProtectorCore ? -1e9 : Number(z.protectorShieldActivationCol ?? zProps.ShieldActivationColumn ?? 8.5);
+          const diesOnDisable = hasProtectorCore ? false : (z.protectorDiesOnLossOfControl !== undefined
             ? Boolean(z.protectorDiesOnLossOfControl)
-            : (zProps.ShieldDiesUponLossOfControl !== false);
-          const reactDelayPr = Number(z.protectorShieldReactDelay ?? zProps.ShieldReactivationDelay ?? -1.0);
+            : (zProps.ShieldDiesUponLossOfControl !== false));
+          const reactDelayPr = hasProtectorCore ? -1.0 : Number(z.protectorShieldReactDelay ?? zProps.ShieldReactivationDelay ?? -1.0);
           const curColFloatPr = (z.x - LAWN_X) / CELL_W;
 
           if (z.hypnotized && diesOnDisable) {
@@ -18061,9 +18102,13 @@ export function installBoardUpdate() {
           if (z.hp <= 0) continue;
         }
 
-        // ZombieHamsterBall (Hamster Ball vs Barrel Air) & Standalone Rolling Barrel (PlantsWhichBreakBarrelOnCollision)
-        const isBallMode = isBallModePre;
-        const isAirBarrelMode = isAirBarrelPre;
+        // ZombieHamsterBall (0xb6d468 & sub_b6c8a8 @ 0xb6c8a8) & Standalone Rolling Barrel (PlantsWhichBreakBarrelOnCollision)
+        if (isHamsterClassPre && !cppOn && !z.ballBroken && z.hp > 0 && typeof z.updateStateBarrelRoll === "function") {
+          z.updateStateBarrelRoll(this, dt, zProps);
+          if (z.hp <= 0) continue;
+        }
+        const isBallMode = !isHamsterClassPre && isBallModePre;
+        const isAirBarrelMode = !isHamsterClassPre && isAirBarrelPre;
         if (isStandaloneBarrelPre) z._barrelGrindingPlant = false;
         if ((isBallMode || isAirBarrelMode || (isStandaloneBarrelPre && z._barrelPushed)) && !z.ballBroken && zCol >= 0 && zCol < COLS) {
           const breakSpec = zProps.PlantsWhichBreakBarrelOnCollision || z.breakBarrelPlants || null;
@@ -18589,8 +18634,9 @@ export function installBoardUpdate() {
         // ZombiePianoSubsystem (0xc1bad4, 0xc1bbac, 0xc1c0ec) + ZombieAnimRig_CowboyBasic (0x1044e70, 0x1044ff8):
         // Continuously play "dance start" (16f) -> "dance loop" while any live ZombiePiano is active; slide lanes at 100.0 BU/s on global beat;
         // play "dance stop" (30f) -> "walk" only when piano music stops.
+        const zTypeLowForPiano = String(z.typeName || z.id || "").toLowerCase();
         const isDancerEligible = Boolean(
-          z.isCowboyDancer || z.cowboyDanceState || (pianoMusicActive && zWorld && pianoWorlds.has(zWorld) && zm && zm.zombieClass === "ZombieBasic" && !z.isImp)
+          z.isCowboyDancer || z.cowboyDanceState || (pianoMusicActive && (pianoDanceTypes.has(zTypeLowForPiano) || (zWorld && pianoWorlds.has(zWorld) && zm && zm.zombieClass === "ZombieBasic" && !z.isImp)))
         );
         if (isDancerEligible) {
           const zPamD = this._getPam("zombie", z.id);
@@ -18899,7 +18945,7 @@ export function installBoardUpdate() {
             }
           }
         }
-        if (z.isProtector) {
+        if (z.isProtector && typeof z.enterStateProtectorDeactivatingShield !== "function") {
           if (z._wasProtectorShieldActive && !z.shieldActive && (z.stunTimer || 0) <= 0 && z.hp > 0 && !z.bleedingOut && (z.smashTimer || 0) <= 0) {
             const prPamEnd = this._getPam("zombie", z.assetId || z.id);
             const prRigEnd = window.SolsticeAnimRig;

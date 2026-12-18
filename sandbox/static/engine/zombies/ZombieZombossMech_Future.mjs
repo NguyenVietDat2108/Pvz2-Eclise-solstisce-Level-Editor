@@ -75,9 +75,9 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
     if (!board) return 0;
 
     const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 101.0);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
 
     // sub_a4db80 (0xa4db80): read target grid cell {mX, mY} at arg1 + 144.
     let col = null;
@@ -183,9 +183,9 @@ export class ZombieZombossMech_Future extends ZombieZombossMech {
     // Dispatch onZombossPhaseTransitionStart (0xb52ed8) once per cell impacted by ZombossFutureFire* rockets
     if (Array.isArray(board.explosions) && board.explosions.length > 0) {
       const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 101.0);
-      const cellW = Number(board.CELL_W ?? 98.6);
-      const cellH = Number(board.CELL_H ?? 115.8);
+      const lawnY = Number(board.LAWN_Y ?? 107.36);
+      const cellW = Number(board.CELL_W ?? 98.304);
+      const cellH = Number(board.CELL_H ?? 116.736);
       let handledCells = null;
       for (let i = 0; i < board.explosions.length; i++) {
         const exp = board.explosions[i];

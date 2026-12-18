@@ -107,11 +107,11 @@ export class ZombieLostCityJane extends Zombie {
       pr.vyBoard = 0;
       pr.vzBoard = (0.0 - z0) / bT - 0.5 * acc * bT;
       pr.azBoard = acc;
-      const cellH = (ctx && ctx.CELL_H) || (board && board.CELL_H) || 115.8;
+      const cellH = (ctx && ctx.CELL_H) || (board && board.CELL_H) || 116.736;
       pr.zHeight = z0 * (cellH / 76.0);
       // sub_a38d18 (0xa38d18): AudioMgr play "Play_Zomb_LostCity_Jane_Impact_Bounce"
       const lawnX = (ctx && ctx.LAWN_X) ?? (board && board.LAWN_X) ?? 457;
-      const cellW = (ctx && ctx.CELL_W) || (board && board.CELL_W) || 98.6;
+      const cellW = (ctx && ctx.CELL_W) || (board && board.CELL_W) || 98.304;
       if (board && typeof board._playSfx === "function") {
         const panCol = typeof this.x === "number" ? (this.x - lawnX) / cellW : Number(this.col || 0);
         board._playSfx("Play_Zomb_LostCity_Jane_Impact_Bounce", panCol);
@@ -120,11 +120,11 @@ export class ZombieLostCityJane extends Zombie {
     }
 
     // 2D lob trajectory representation of sub_ca2d50 (0xca2d50): a = -apex / (T/2 - T^2/8), peak = vz^2 / (2|a|)
-    const cellW = (ctx && ctx.CELL_W) || (board && board.CELL_W) || 98.6;
-    const cellH = (ctx && ctx.CELL_H) || (board && board.CELL_H) || 115.8;
+    const cellW = (ctx && ctx.CELL_W) || (board && board.CELL_W) || 98.304;
+    const cellH = (ctx && ctx.CELL_H) || (board && board.CELL_H) || 116.736;
     const lawnX = (ctx && ctx.LAWN_X) ?? (board && board.LAWN_X) ?? 457;
-    const lawnY = (ctx && ctx.LAWN_Y) ?? (board && board.LAWN_Y) ?? 101;
-    const plantCellY = (ctx && ctx.PLANT_CELL_Y) ?? 0.69;
+    const lawnY = (ctx && ctx.LAWN_Y) ?? (board && board.LAWN_Y) ?? 107.36;
+    const plantCellY = (ctx && ctx.PLANT_CELL_Y) ?? (52.0 / 76.0);
     const boardToPx = (ctx && ctx.BOARD_TO_PX) || (cellW / 64.0);
     const bDistPx = bDistBu * boardToPx;
     const bAcc = bApex / Math.max(0.01, bT * 0.5 - bT * bT * 0.125);

@@ -53,7 +53,7 @@ export class ZombieCarnieImpTwins extends ZombieImp {
     const rowCount = Number(board.ROWS) > 0 ? Number(board.ROWS) : 5;
     const clampedRow = Math.max(0, Math.min(rowCount - 1, Math.trunc(targetRow)));
     const lawnX = Number(board.LAWN_X) > 0 ? Number(board.LAWN_X) : 457.0;
-    const cellW = Number(board.CELL_W) > 0 ? Number(board.CELL_W) : 98.6;
+    const cellW = Number(board.CELL_W) > 0 ? Number(board.CELL_W) : 98.304;
     const cols = Number(board.COLS) > 0 ? Number(board.COLS) : 9;
     // sub_bf29f0 (0xbf29f0): initial X = this->f32_18 + (-40.0f BU), landing X = spawned->x + (-40.0f BU) over 0.5f s
     const shiftPx = (SPLIT_OFFSET_BOARD_X / 64.0) * cellW;

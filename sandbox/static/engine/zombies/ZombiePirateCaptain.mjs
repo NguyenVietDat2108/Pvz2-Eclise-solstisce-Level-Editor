@@ -65,7 +65,7 @@ export class ZombiePirateCaptain extends Zombie {
     if (!b || !Array.isArray(b.plants)) return null;
     const rows = Math.max(1, Number(b.ROWS || 5));
     const lawnX = Number(b.LAWN_X || 457);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const parrotMeta = typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta("pirate_captain_parrot") : null;
     const exclRaw = parrotMeta && parrotMeta.props ? parrotMeta.props.ParrotTargetExcludeList : null;
 
@@ -128,9 +128,9 @@ export class ZombiePirateCaptain extends Zombie {
     this._parrotAway = true;
 
     const rows = Math.max(1, Number(b.ROWS || 5));
-    const cellH = Number(b.CELL_H || 115.8);
+    const cellH = Number(b.CELL_H || 116.736);
     const lawnX = Number(b.LAWN_X || 457);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const boardToPx = Number(b.BOARD_TO_PX || (cellW / 64.0));
     const capRow = Math.max(0, Math.min(rows - 1, Math.round(Number(this.visualRow ?? this.row ?? 2))));
     const capDirSign = (this.hypnotized || this.walkingRight) ? 1.0 : -1.0;

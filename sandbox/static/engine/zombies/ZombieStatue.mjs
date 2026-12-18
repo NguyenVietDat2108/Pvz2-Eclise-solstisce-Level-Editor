@@ -73,8 +73,8 @@ export class ZombieStatue extends Zombie {
       this.m_lastBreakEffectClip = fxClip;
       if (breakPam && b && Array.isArray(b.splats) && damageAmount > 0 && prevPhase >= 0) {
         if (typeof b._getPam === "function") b._getPam("popanim", breakPam);
-        const cellH = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.CELL_H) || 115.8);
-        const lawnY = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.LAWN_Y) || 101.0);
+        const cellH = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.CELL_H) || 116.736);
+        const lawnY = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.LAWN_Y) || 107.36);
         const visR = typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0);
         b.splats.push({
           pam: breakPam,

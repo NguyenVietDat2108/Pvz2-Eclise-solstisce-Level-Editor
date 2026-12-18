@@ -2,25 +2,46 @@
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
  * ============================================================================ */
+import {
+  VIEWPORT_SPACE,
+  getViewportUseLawnZoom,
+  setViewportUseLawnZoom,
+  onViewportSpaceChange,
+} from "../core/BoardCoordinates.mjs";
+
 let _installBoard_done = false;
 export function installBoard() {
   if (_installBoard_done) return;
   _installBoard_done = true;
 
-  // 16:9 (1366x768) PvZ2 Solstice camera viewport geometry
-  const LAWN_X = 457;
-  const LAWN_Y = 101;
-  const CELL_W = 98.6;
-  const CELL_H = 115.8;
+  // 16:9 (1366x768) PvZ2 Solstice isotropic camera viewport geometry (libPVZ2 0xaa0c40 + libSnowie sub_80548 / sub_807e8)
+  let LAWN_X = VIEWPORT_SPACE.LAWN_X;
+  let LAWN_Y = VIEWPORT_SPACE.LAWN_Y;
+  let CELL_W = VIEWPORT_SPACE.CELL_W;
+  let CELL_H = VIEWPORT_SPACE.CELL_H;
   const COLS = 9;
   const ROWS = 5;
-  const STAGE_DRAW_X = -190;
-  const LOSE_LINE_X = 341;
-  const DOORWAY_WALK_X = 148;
-  const BOARD_TO_PX = CELL_W / 64.0;
-  const PLANT_CELL_Y = 0.69;
+  let STAGE_DRAW_X = VIEWPORT_SPACE.STAGE_DRAW_X;
+  let STAGE_DRAW_Y = VIEWPORT_SPACE.STAGE_DRAW_Y;
+  let LOSE_LINE_X = VIEWPORT_SPACE.LOSE_LINE_X;
+  let DOORWAY_WALK_X = VIEWPORT_SPACE.DOORWAY_WALK_X;
+  let BOARD_TO_PX = VIEWPORT_SPACE.BOARD_TO_SCREEN_X;
+  // Plant::GetDrawPosition (0xe442dc): exact canonical plant pivot 160 + row*76 + 52 = 212 + row*76
+  const PLANT_CELL_Y = 52.0 / 76.0;
   // Zombie::vfunc_27 (0xc4e098): exact canonical ground baseline 160 + row*76 + 62 = 222 + row*76
   const ZOMBIE_CELL_Y = 62.0 / 76.0;
+
+  onViewportSpaceChange((vp) => {
+    LAWN_X = vp.LAWN_X;
+    LAWN_Y = vp.LAWN_Y;
+    CELL_W = vp.CELL_W;
+    CELL_H = vp.CELL_H;
+    STAGE_DRAW_X = vp.STAGE_DRAW_X;
+    STAGE_DRAW_Y = vp.STAGE_DRAW_Y;
+    LOSE_LINE_X = vp.LOSE_LINE_X;
+    DOORWAY_WALK_X = vp.DOORWAY_WALK_X;
+    BOARD_TO_PX = vp.BOARD_TO_SCREEN_X;
+  });
 
   const ASSET_VER = "v153";
   const PAM_SCALE = 0.78;
@@ -199,10 +220,16 @@ export function installBoard() {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       this.hooks = hooks || {};
+      this.useLawnZoom = getViewportUseLawnZoom();
       this.LAWN_X = LAWN_X;
       this.LAWN_Y = LAWN_Y;
       this.CELL_W = CELL_W;
       this.CELL_H = CELL_H;
+      this.STAGE_DRAW_X = STAGE_DRAW_X;
+      this.STAGE_DRAW_Y = STAGE_DRAW_Y;
+      this.LOSE_LINE_X = LOSE_LINE_X;
+      this.DOORWAY_WALK_X = DOORWAY_WALK_X;
+      this.BOARD_TO_PX = BOARD_TO_PX;
 
       this._h1_initUiResourceSets();
       this._h1_adaptEngineData();
@@ -254,6 +281,7 @@ export function installBoard() {
       this.objectivesDismissed = false;
       this.objectivesFadeElapsed = 0;
       this.restartConfirmOpen = false;
+      this.exitConfirmOpen = false;
       this.winWhiteElapsed = 0;
       this.winObjectivesResult = false;
       this.winTravelLogOpen = false;
@@ -380,6 +408,99 @@ export function installBoard() {
 
     _boardToScreenX(bx) {
       return LAWN_X + ((Number(bx || 0) - 200.0) / 64.0) * CELL_W;
+    }
+
+    // libSnowie sub_80548 (0x80548), sub_807e8 (0x807e8), sub_af864 (0xaf864), sub_98020 (0x98020), sub_9be9c (0x9be9c):
+    // Switches live between default 1.20x camera and Solstice UseLawnZoom 1.15x camera while reprojecting all active entities
+    // across 600p Board Space with zero visual jump or hitbox drift.
+    setUseLawnZoom(enabled, persist = true) {
+      const nextZoom = Boolean(enabled);
+      const oldLX = this.LAWN_X;
+      const oldLY = this.LAWN_Y;
+      const oldCW = Math.max(1e-6, this.CELL_W);
+      const oldCH = Math.max(1e-6, this.CELL_H);
+      const vp = setViewportUseLawnZoom(nextZoom, persist);
+      this.useLawnZoom = vp.USE_LAWN_ZOOM;
+      this.LAWN_X = vp.LAWN_X;
+      this.LAWN_Y = vp.LAWN_Y;
+      this.CELL_W = vp.CELL_W;
+      this.CELL_H = vp.CELL_H;
+      this.STAGE_DRAW_X = vp.STAGE_DRAW_X;
+      this.STAGE_DRAW_Y = vp.STAGE_DRAW_Y;
+      this.LOSE_LINE_X = vp.LOSE_LINE_X;
+      this.DOORWAY_WALK_X = vp.DOORWAY_WALK_X;
+      this.BOARD_TO_PX = vp.BOARD_TO_SCREEN_X;
+
+      if (this.engineBoard) {
+        const eb = this.engineBoard;
+        const b2sx = vp.CELL_W / Math.max(1.0, Number(eb.cellW || 64.0));
+        const b2sy = vp.CELL_H / Math.max(1.0, Number(eb.cellH || 76.0));
+        eb.boardToScreenX = b2sx;
+        eb.boardToScreenY = b2sy;
+        eb.mowerParkedScreenX = vp.LAWN_X + (Number(eb.mowerParkedBoardX ?? 168.0) - Number(eb.originX ?? 200.0)) * b2sx;
+        eb.mowerDespawnScreenX = vp.LAWN_X + (Number(eb.mowerDespawnBoardX ?? 800.0) - Number(eb.originX ?? 200.0)) * b2sx;
+      }
+
+      if (Math.abs(vp.LAWN_X - oldLX) > 1e-6 || Math.abs(vp.CELL_W - oldCW) > 1e-6) {
+        const rx = (px) => vp.LAWN_X + ((px - oldLX) / oldCW) * vp.CELL_W;
+        const ry = (py) => vp.LAWN_Y + ((py - oldLY) / oldCH) * vp.CELL_H;
+        const scaleR = vp.CELL_W / oldCW;
+        const remapXY = (ent, keysX, keysY) => {
+          if (!ent || typeof ent !== "object") return;
+          for (const kx of keysX) {
+            if (typeof ent[kx] === "number" && Number.isFinite(ent[kx])) ent[kx] = rx(ent[kx]);
+          }
+          for (const ky of keysY) {
+            if (typeof ent[ky] === "number" && Number.isFinite(ent[ky])) ent[ky] = ry(ent[ky]);
+          }
+        };
+        for (const p of this.plants || []) {
+          remapXY(p, ["worldX", "x"], ["worldY", "y"]);
+        }
+        for (const list of [this.zombies, this.dyingZombies, this.mowedZombies]) {
+          for (const z of list || []) {
+            remapXY(z, ["x", "startX", "targetX", "zombossHomeX"], ["y", "startY", "targetY"]);
+            if (z && z.swingState && typeof z.swingState.landingX === "number") {
+              z.swingState.landingX = rx(z.swingState.landingX);
+            }
+          }
+        }
+        for (const g of this.gridItems || []) {
+          remapXY(g, ["worldX", "x"], ["worldY", "y"]);
+        }
+        for (const pr of this.projectiles || []) {
+          remapXY(pr, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
+          if (typeof pr.vx === "number" && Number.isFinite(pr.vx)) pr.vx *= scaleR;
+          if (typeof pr.vy === "number" && Number.isFinite(pr.vy)) pr.vy *= scaleR;
+        }
+        const newParkX = Math.round((this.engineBoard && this.engineBoard.mowerParkedScreenX) ?? (vp.LAWN_X - 0.5 * vp.CELL_W));
+        for (const m of this.mowers || []) {
+          if (!m) continue;
+          m.parkX = newParkX;
+          if (!m.active && !m.entering && !m.used) m.x = newParkX;
+          else if (typeof m.x === "number") m.x = rx(m.x);
+        }
+        for (const list of [this.suns, this.groundCoins, this.pfOrbs, this.seedDropOrbs, this.splats, this.explosions, this.partDrops]) {
+          for (const item of list || []) {
+            remapXY(item, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
+          }
+        }
+        if (this.endLevelBag) remapXY(this.endLevelBag, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
+        for (const dn of this.dinos || []) {
+          remapXY(dn, ["x", "startX", "targetX"], ["y"]);
+        }
+        if (typeof this._tideSeaEdgeX === "number") {
+          this._tideSeaEdgeX = rx(this._tideSeaEdgeX);
+        }
+      }
+
+      if (this.hooks && typeof this.hooks.onLawnZoomChanged === "function") {
+        this.hooks.onLawnZoomChanged(this.useLawnZoom, vp);
+      }
+      if (typeof this.render === "function" && this.canvas) {
+        this.render();
+      }
+      return vp;
     }
 
     _screenToBoardY(py) {
@@ -4593,6 +4714,7 @@ export function installBoard() {
       this._sunDisp = this.sun;
       this._coinDisp = this.coins || 0;
       this.restartConfirmOpen = false;
+      this.exitConfirmOpen = false;
       this.objectivesDismissed = false;
       this.objectivesFadeElapsed = 0;
       this.winWhiteElapsed = 0;
@@ -4633,7 +4755,7 @@ export function installBoard() {
         this.victoryOutroProps = this.state.victoryOutroConfig;
       }
 
-      const parkedScreenX = Math.round((this.engineBoard && this.engineBoard.mowerParkedScreenX) ?? (LAWN_X - 49));
+      const parkedScreenX = Math.round((this.engineBoard && this.engineBoard.mowerParkedScreenX) ?? (LAWN_X - 0.5 * CELL_W));
       const defaultEntryDur = Number((this.engineBoard && this.engineBoard.mowerEntryAnimDuration) ?? 2.5);
       const defaultExplodeX = Number((this.engineBoard && this.engineBoard.mowerExplodeAtGridX) ?? -1);
 
@@ -4914,7 +5036,7 @@ export function installBoard() {
         this.tideCol = this.stageInfo.isTideStage ? 4 : 99;
       }
 
-      const parkedScreenX = Math.round((this.engineBoard && this.engineBoard.mowerParkedScreenX) ?? (LAWN_X - 49));
+      const parkedScreenX = Math.round((this.engineBoard && this.engineBoard.mowerParkedScreenX) ?? (LAWN_X - 0.5 * CELL_W));
       this.mowers = [];
       this.mowerPopAnim = this._defaultMowerPopAnim || "POPANIM_MOWERS_MOWER_TUTORIAL";
       if (meta.mowers && mut.mowerSpawnOverride !== "none") {
@@ -6461,7 +6583,21 @@ export function installBoard() {
   }
 
   window.PvZ2ApkShared = Object.freeze({
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, STAGE_DRAW_X, LOSE_LINE_X, DOORWAY_WALK_X, BOARD_TO_PX, PLANT_CELL_Y,
+    get USE_LAWN_ZOOM() { return VIEWPORT_SPACE.USE_LAWN_ZOOM; },
+    get STAGE_ZOOM() { return VIEWPORT_SPACE.STAGE_ZOOM; },
+    get LAWN_X() { return LAWN_X; },
+    get LAWN_Y() { return LAWN_Y; },
+    get CELL_W() { return CELL_W; },
+    get CELL_H() { return CELL_H; },
+    get STAGE_DRAW_X() { return STAGE_DRAW_X; },
+    get STAGE_DRAW_Y() { return STAGE_DRAW_Y; },
+    get LOSE_LINE_X() { return LOSE_LINE_X; },
+    get DOORWAY_WALK_X() { return DOORWAY_WALK_X; },
+    get BOARD_TO_PX() { return BOARD_TO_PX; },
+    setUseLawnZoom: setViewportUseLawnZoom,
+    getUseLawnZoom: getViewportUseLawnZoom,
+    onViewportChange: onViewportSpaceChange,
+    COLS, ROWS, PLANT_CELL_Y,
     ZOMBIE_CELL_Y, ASSET_VER, PAM_SCALE, HUD_SUN_HIT, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W,
     SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_COIN_RECT, HUD_FAST_RECT,
     HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT,

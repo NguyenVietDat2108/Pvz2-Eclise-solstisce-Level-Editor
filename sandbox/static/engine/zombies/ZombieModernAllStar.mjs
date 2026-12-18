@@ -29,7 +29,7 @@ function resolveAllStarProps(z) {
 // Convert sandbox pixel X to 600p C++ board X (cell left edge = 200 + 64 * col)
 function zombieScreenToBoardX(z, board) {
   if (board && typeof board._screenToBoardX === "function") return board._screenToBoardX(z.x);
-  const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || { LAWN_X: 250, CELL_W: 84 };
+  const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || { LAWN_X: 457.0, CELL_W: 84 };
   return 200.0 + ((Number(z.x) - L.LAWN_X) / L.CELL_W) * 64.0;
 }
 
@@ -101,7 +101,7 @@ function puntSuperfanImp(z, imp) {
   }
   if (board && !imp.launchArc) {
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {
-      LAWN_X: 250,
+      LAWN_X: 457.0,
       CELL_W: 84,
       COLS: 9,
       BOARD_TO_PX: 84 / 64,
@@ -258,7 +258,7 @@ export class ZombieModernAllStar extends Zombie {
     const runMult = st === ZMASZS_RUNNING
       ? WALK_TO_RUN_CYCLE_RATIO * Number(this.m_speedScale ?? props.RunningSpeedScale ?? 0.5)
       : 1.0;
-    const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || { LAWN_X: 250, CELL_W: 84, PAM_SCALE: 0.5 };
+    const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || { LAWN_X: 457.0, CELL_W: 84, PAM_SCALE: 0.5 };
     const pxPerSec = baseSpeedCells * L.CELL_W * swimMod * runMult;
     const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
     const facingRight = Boolean(this.walkingRight || this.hypnotized);

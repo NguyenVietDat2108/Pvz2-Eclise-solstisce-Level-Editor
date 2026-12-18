@@ -86,9 +86,9 @@ export class PlantCabbagepult extends PlantFramework {
     if (!board || !p || typeof board._makeProjectileFromPlant !== "function") return null;
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(L.LAWN_X ?? 457.0);
-    const lawnY = Number(L.LAWN_Y ?? 101.0);
-    const cellW = Number(L.CELL_W ?? 98.6);
-    const cellH = Number(L.CELL_H ?? 115.8);
+    const lawnY = Number(L.LAWN_Y ?? 107.36);
+    const cellW = Number(L.CELL_W ?? 98.304);
+    const cellH = Number(L.CELL_H ?? 116.736);
     const bpxX = Number(L.BOARD_TO_PX ?? (cellW / 64.0));
     const bpxY = Number(ctx.bpxY ?? (cellH / 76.0));
     const plantCellY = Number(L.PLANT_CELL_Y ?? (62.0 / 76.0));
@@ -137,7 +137,7 @@ export class PlantCabbagepult extends PlantFramework {
     if (Number(p.pfTimer) > 0) return false;
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(L.LAWN_X ?? 457.0);
-    const cellW = Number(L.CELL_W ?? 98.6);
+    const cellW = Number(L.CELL_W ?? 98.304);
     const liveCx = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
 
     for (let i = board.projectiles.length - 1; i >= 0; i--) {
@@ -165,7 +165,7 @@ export class PlantCabbagepult extends PlantFramework {
     if (!board || !p) return 0;
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(L.LAWN_X ?? 457.0);
-    const cellW = Number(L.CELL_W ?? 98.6);
+    const cellW = Number(L.CELL_W ?? 98.304);
     const cols = Number(L.COLS ?? 9);
     const rows = Number(L.ROWS ?? 5);
 

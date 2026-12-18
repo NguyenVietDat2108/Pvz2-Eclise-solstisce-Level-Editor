@@ -13,8 +13,8 @@ function cppResolvePeanutEntity(self) {
 
 function cppGetPeanutLayout() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
-  const cellH = Number((shared && shared.CELL_H) ?? 115.8);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
   const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
   const bpxY = cellH / 76.0;
   return { cellW, cellH, boardToPx, bpxY };

@@ -95,7 +95,7 @@ function findAttackRectPlantGroup(zombie, board, prefoundTarget) {
     const atk = typeof board._getZombieAttackRectBoard === "function" ? board._getZombieAttackRectBoard(zombie) : null;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = typeof board.LAWN_X === "number" ? board.LAWN_X : (shared.LAWN_X ?? 457);
-    const cellW = typeof board.CELL_W === "number" ? board.CELL_W : (shared.CELL_W ?? 98.6);
+    const cellW = typeof board.CELL_W === "number" ? board.CELL_W : (shared.CELL_W ?? 98.304);
     const zCol = Math.floor(((Number(zombie.x) || lawnX) - lawnX) / cellW);
     const candidates = board.plants.filter((p) => {
       if (!isPlantEligibleForVeteranTarget(zombie, board, p)) return false;

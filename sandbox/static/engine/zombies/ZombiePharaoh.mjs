@@ -17,7 +17,7 @@ const PHARAOH_STATE_BUSTING_OUT = 16;
 function playZombieBoardSfx(board, zombie, eventName) {
   if (!board || typeof board._playSfx !== "function" || !eventName) return;
   const lawnX = typeof board.LAWN_X === "number" ? board.LAWN_X : 457;
-  const cellW = typeof board.CELL_W === "number" && board.CELL_W > 0 ? board.CELL_W : 98.6;
+  const cellW = typeof board.CELL_W === "number" && board.CELL_W > 0 ? board.CELL_W : 98.304;
   const col = typeof zombie.x === "number" ? (zombie.x - lawnX) / cellW : Number(zombie.col || 0);
   board._playSfx(eventName, col);
 }

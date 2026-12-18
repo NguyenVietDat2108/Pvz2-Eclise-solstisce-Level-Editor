@@ -4,9 +4,9 @@ export function installCollectable() {
   if (_installCollectable_done) return;
   _installCollectable_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; }); }
 
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.Collectable, "apk_classes/collectables/Collectable.js", {
@@ -584,7 +584,7 @@ export function installCollectable() {
       if (pfSpec.spawnSound) this._playSfx(pfSpec.spawnSound);
       const clampedX = clamp(wx, LAWN_X + 42, LAWN_X + COLS * CELL_W - 42);
       const estRow = clamp(Math.floor((wy + 68 - LAWN_Y) / CELL_H), 0, ROWS - 1);
-      const pCellY = (window.PvZ2ApkShared && typeof window.PvZ2ApkShared.PLANT_CELL_Y === 'number') ? window.PvZ2ApkShared.PLANT_CELL_Y : 0.69;
+      const pCellY = (window.PvZ2ApkShared && typeof window.PvZ2ApkShared.PLANT_CELL_Y === 'number') ? window.PvZ2ApkShared.PLANT_CELL_Y : (52.0 / 76.0);
       const groundTargetY = LAWN_Y + (estRow + pCellY) * CELL_H;
       const hoverBaseY = clamp(wy - 26, LAWN_Y + 24, groundTargetY - 48);
       const lawnMidX = LAWN_X + (COLS * CELL_W) * 0.5;

@@ -89,7 +89,7 @@ function cppHasProximityTarget(self, board, p, props) {
     } else {
       const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
       const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-      const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+      const cellW = Number((shared && shared.CELL_W) ?? 98.304);
       const px = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
       const bpx = cellW / 64.0;
       if (z.x >= px + Number(prox.mX ?? -60) * bpx && z.x <= px + (Number(prox.mX ?? -60) + Number(prox.mWidth ?? 135)) * bpx) {
@@ -153,8 +153,8 @@ function cppBounceSpringbeanZombie(self, board, p, z, props, isPlantFood) {
 
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
-  const cellH = Number((shared && shared.CELL_H) ?? 115.8);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
   const rows = Number((board && board.rows) ?? (shared && shared.ROWS) ?? 5);
   const cols = Number((board && board.cols) ?? (shared && shared.COLS) ?? 9);
   const bpx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));

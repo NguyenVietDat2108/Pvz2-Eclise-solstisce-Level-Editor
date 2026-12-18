@@ -51,11 +51,11 @@ function cppGetPokraBoardTime(board) {
 function cppGetPokraLayoutMetrics() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const lawnY = Number((shared && shared.LAWN_Y) ?? 101.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
-  const cellH = Number((shared && shared.CELL_H) ?? 115.8);
+  const lawnY = Number((shared && shared.LAWN_Y) ?? 107.36);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
+  const cellH = Number((shared && shared.CELL_H) ?? 116.736);
   const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
-  const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? (62.0 / 76.0));
+  const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? (52.0 / 76.0));
   return { lawnX, lawnY, cellW, cellH, boardToPx, plantCellY };
 }
 
@@ -96,15 +96,15 @@ function cppComputePokraTriggerRange(board, p) {
   const rect = act0.RectTriggerRange || { mX: 0, mY: -50, mWidth: 160, mHeight: 70 };
   const posBoardX = typeof board._screenToBoardX === "function"
     ? board._screenToBoardX(footX)
-    : ((footX - lawnX) / (cellW / 64.0));
+    : (200.0 + ((footX - lawnX) / cellW) * 64.0);
   const minBoardX = posBoardX + Number(rect.mX ?? 0);
   const maxBoardX = posBoardX + Number(rect.mX ?? 0) + Number(rect.mWidth ?? 160);
   const minScreenX = typeof board._boardToScreenX === "function"
     ? board._boardToScreenX(minBoardX)
-    : (lawnX + minBoardX * (cellW / 64.0));
+    : (lawnX + ((minBoardX - 200.0) / 64.0) * cellW);
   const maxScreenX = typeof board._boardToScreenX === "function"
     ? board._boardToScreenX(maxBoardX)
-    : (lawnX + maxBoardX * (cellW / 64.0));
+    : (lawnX + ((maxBoardX - 200.0) / 64.0) * cellW);
   return { footX, footY, act0, minBoardX, maxBoardX, minScreenX, maxScreenX };
 }
 

@@ -99,17 +99,26 @@ export class ZombieRomanShield extends ZombieCamel {
       ""
     );
 
+    const props = (b && typeof b._h4_getZombieMeta === "function" && b._h4_getZombieMeta(this)?.props)
+      || (zSpec && typeof zSpec.getProp === "function" ? { SegmentCount: zSpec.getProp("SegmentCount") } : null)
+      || (this.obb && this.obb.props && this.obb.props.objdata)
+      || this.rawProps
+      || {};
+    // libSnowie sub_8d494 @ 0x8d494 (inline hook replacing sub_b16770 @ 0xb16770, with ZombieCamelProps vtable patches
+    // libSnowie sub_be310 @ 0xbe310 & libSnowie sub_be314 @ 0xbe314): overrides follower count with int32 SegmentCount (+0x270 = 624) when non-zero.
+    const segCountOverride = Math.trunc(Number(props.SegmentCount || 0));
+
     let followerCount = 0;
     if (typeName === "roman_shield_pair") {
-      // 0xbdeec4..0xbdef78: sub_b165e4(this, 1, self) + sub_b16770(this, 1, 0)
+      // 0xbdeec4..0xbdef78: sub_b165e4(this, 1, self) + sub_b16770(this, 1, 0) -> libSnowie sub_8d494
       this.m_camelType = 1;
       this.equipCamelSignArmorForRole(1, b);
-      followerCount = 1;
+      followerCount = segCountOverride !== 0 ? Math.max(0, segCountOverride) : 1;
     } else if (typeName === "roman_shield_triad") {
-      // 0xbdeee8..0xbdef78: sub_b165e4(this, 1, self) + sub_b16770(this, 2, 0)
+      // 0xbdeee8..0xbdef78: sub_b165e4(this, 1, self) + sub_b16770(this, 2, 0) -> libSnowie sub_8d494
       this.m_camelType = 1;
       this.equipCamelSignArmorForRole(1, b);
-      followerCount = 2;
+      followerCount = segCountOverride !== 0 ? Math.max(0, segCountOverride) : 2;
     } else if (typeName === "roman_shield_top") {
       // 0xbdef7c..0xbdef90: TypeName == "roman_shield_top" sets render order offset (+0x1dc) to -1
       this.m_renderOrder = -1;
@@ -117,10 +126,13 @@ export class ZombieRomanShield extends ZombieCamel {
       this.equipCamelSignArmorForRole(2, b);
       followerCount = 0;
     } else {
-      // Parent check (0xb162a8): camel_onehump -> 2, camel_twohump -> 3, camel_manyhump -> 5; roman_shield_almanac -> 0
+      // Parent check (0xb162a8 -> libSnowie sub_8d494): camel_onehump -> 2, camel_twohump -> 3, camel_manyhump -> 5; roman_shield_almanac -> 0
       if (typeName.includes("camel_manyhump")) followerCount = 5;
       else if (typeName.includes("camel_twohump")) followerCount = 3;
       else if (typeName.includes("camel_onehump")) followerCount = 2;
+      if (followerCount > 0 && segCountOverride !== 0) {
+        followerCount = Math.max(0, segCountOverride);
+      }
       this.m_camelType = 1;
       this.equipCamelSignArmorForRole(1, b);
     }

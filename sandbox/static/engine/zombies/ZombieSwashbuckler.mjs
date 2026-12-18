@@ -239,7 +239,7 @@ export class ZombieSwashbuckler extends Zombie {
       this.boardY = rowIdx * 76.0 + 222.0;
       if (board && Number.isFinite(Number(this.x))) {
         const lawnX = Number(board.LAWN_X || 457);
-        const cellW = Number(board.CELL_W || 98.6);
+        const cellW = Number(board.CELL_W || 98.304);
         this.boardX = 200.0 + ((Number(this.x) - lawnX) / cellW) * 64.0;
         this.col = Math.floor((this.boardX - 200.0) / 64.0);
       }
@@ -256,7 +256,7 @@ export class ZombieSwashbuckler extends Zombie {
     let colPick = span > 1 ? minCol + Math.floor(Math.random() * span) : minCol;
     if (board && this.swingState && Number.isFinite(this.swingState.landingX)) {
       const lawnX = Number(board.LAWN_X || 457);
-      const cellW = Number(board.CELL_W || 98.6);
+      const cellW = Number(board.CELL_W || 98.304);
       colPick = Math.round((this.swingState.landingX - lawnX) / cellW - 0.5);
     }
 
@@ -294,7 +294,7 @@ export class ZombieSwashbuckler extends Zombie {
           ? preservedLandX
           : typeof board._h4_boardToScreenX === "function"
             ? board._h4_boardToScreenX(targetBoardX)
-            : Number(board.LAWN_X || 0) + (colPick + 0.5) * Number(board.CELL_W || 98.6);
+            : Number(board.LAWN_X || 0) + (colPick + 0.5) * Number(board.CELL_W || 98.304);
       this.m_swingLandingX = landScreenX;
 
       if (cppOn) {

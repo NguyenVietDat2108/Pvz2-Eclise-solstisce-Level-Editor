@@ -106,9 +106,7 @@ export function installZombieActionRuntime() {
     // ZombiePushGriditemActionHandler::vfunc_13 @ 0xcec02c, ZombiePushGriditemActionHandler::vfunc_16 @ 0xcebed0, ZombiePushGriditemActionHandler::vfunc_17 @ 0xcecc30
     Reg.ensureRegisteredClass("ZombiePushGriditemActionHandler", "ZombieActionHandler");
     // ZombieRomanMedusaPetrifyActionDefinition::vfunc_15 @ 0xbe3bc4
-    Reg.defineVirtualMethods("ZombieRomanMedusaPetrifyActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieRomanMedusaPetrifyActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    Reg.ensureRegisteredClass("ZombieRomanMedusaPetrifyActionDefinition", "ZombieActionDefinition");
     // ZombieRomanMedusaPetrifyActionHandler::vfunc_13 @ 0xbe4534, ZombieRomanMedusaPetrifyActionHandler::vfunc_16 @ 0xbe4388, ZombieRomanMedusaPetrifyActionHandler::vfunc_17 @ 0xbe4810, ZombieRomanMedusaPetrifyActionHandler::vfunc_18 @ 0xbe4814
     Reg.ensureRegisteredClass("ZombieRomanMedusaPetrifyActionHandler", "ZombieActionHandler");
     // ZombieStunActionDefinition::vfunc_15 @ 0x105b180
@@ -1368,27 +1366,50 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieRomanHealerHealActionDefinition") {
-        // ZombieRomanHealer::vfunc_124 (0xbd80e0) & sub_bd8804: 3 independent cooldowns (HP heal, Hypno cure, Poison/condition cure)
-        const unhealTest = Number(this._h3_rollValueRange(def.getField("TimeBeforeFirstHeal"), 2.0));
-        if (unhealTest >= 999999) {
-          actState.cooldown = 999999;
+        // ZombieRomanHealer::vfunc_169 (0xbd80e0), ZombieRomanHealer::vfunc_124 (0xbd9d78), ZombieRomanHealer::vfunc_52 (0xbda568), sub_bd8804 & sub_bda06c
+        const nowT = Number(this.time || 0);
+        if (!z._healerPropsInitialized) {
+          if (typeof z.setupFromProps === "function") {
+            z.setupFromProps(this, def);
+          } else {
+            z._healerTimers = {
+              hp: nowT + this._h3_rollValueRange(def.getField("TimeBeforeFirstHeal"), 2.0),
+              hypno: nowT + this._h3_rollValueRange(def.getField("TimeBeforeFirstHypnoHeal"), 2.0),
+              poison: nowT + this._h3_rollValueRange(def.getField("TimeBeforeFirstPoisonHeal"), 2.5),
+            };
+            z._healerPropsInitialized = true;
+          }
+        }
+        if (typeof z.onConditionApplied === "function") {
+          if ((z.poisonTimer || 0) > 0 || z.poisoned) z.onConditionApplied(45, this);
+          if ((z.contagiousPoisonTimer || 0) > 0) z.onConditionApplied(47, this);
+          if ((z.chillTimer || 0) > (z._healerPrevChillT || 0)) z.onConditionApplied(1, this);
+          z._healerPrevChillT = Number(z.chillTimer || 0);
+        }
+        if (z.eating) {
+          if (typeof z.updateStateEat === "function") z.updateStateEat(this);
           return false;
         }
-        const nowT = Number(this.time || 0);
-        if (!z._healerTimers) {
-          z._healerTimers = {
-            hp: nowT,
-            hypno: nowT + this._h3_rollValueRange(def.getField("TimeBeforeFirstHypnoHeal"), 2.0),
-            poison: nowT + this._h3_rollValueRange(def.getField("TimeBeforeFirstPoisonHeal"), 2.5),
-          };
+        if (typeof z.updateStateWalk === "function" && !z.updateStateWalk(this, def)) {
+          return false;
+        }
+        if (Number(z._healerTimers?.hp ?? 0) >= 999999 && Number(z._healerTimers?.hypno ?? 0) >= 999999 && Number(z._healerTimers?.poison ?? 0) >= 999999) {
+          return false;
         }
         const unhealSpec = def.getField("UnhealableZombies");
         const eligibleAllies = this.zombies.filter((ally) => {
-          if (!ally || ally.hp <= 0 || ally.bleedingOut || ally.mowedDown || Math.abs(ally.row - z.row) > 1) return false;
-          if (ally.isGeneralActor || ally.isGumObstacle || ally.isStatueObstacle) return false;
+          if (typeof z.canAffectSpecialTargetZombie === "function") {
+            if (!z.canAffectSpecialTargetZombie(ally, this)) return false;
+          } else {
+            if (!ally || ally === z || ally.hp <= 0 || ally.bleedingOut || ally.mowedDown) return false;
+            if (ally.isGeneralActor || ally.isZombossMech || ally.isGumObstacle || ally.isStatueObstacle || ally.x > z.x) return false;
+          }
           if (unhealSpec && !this._h3_checkStringRestrictionSet(unhealSpec, ally.id, ally.classChain)) return false;
           return true;
         });
+        if (eligibleAllies.length > 1 && typeof z.cppCompareHealTargets === "function") {
+          eligibleAllies.sort((a, b) => z.cppCompareHealTargets(a, b, this));
+        }
         let castMode = "";
         let modeTargets = [];
         if (nowT >= z._healerTimers.hypno) {
@@ -1576,7 +1597,8 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieRomanMedusaPetrifyActionDefinition") {
-        // ZombieRomanMedusaPetrifyActionHandler::vfunc_16 (0xbe4534) & sub_be459c: play "petrification" (use_action @ f5 = 0.1667s) before converting hypnotized zombie into zombie_statue
+        // ZombieRomanMedusa::vfunc_124 (0xbe1924) & ZombieRomanMedusaPetrifyActionHandler::vfunc_13 (0xbe4534) / vfunc_16 (0xbe4388) / sub_be459c own petrify scheduling and statue conversion
+        if (typeof z.updateStateWalk === "function") { actState.cooldown = 1e9; return false; }
         const pType = z.petrifiedZombieType || "zombie_statue";
         const cannotSpec = def.getField("CannotBePetrified");
         const rect = def.getField("PetrifyRectangle");
@@ -2477,10 +2499,12 @@ export function installZombieActionRuntime() {
 
       // 4. ZombieEightiesGlitter handled above spdFactor gate per sub_b33258 (0xb33258)
 
-      // 5. ZombieEightiesBoombox ballad stun aura (ZombieEightiesBoombox.cpp: m_hasBoomed once, power_up -> power -> power_down + POWER_OF_LOVE)
-      // ZombieEightiesBoombox::vfunc_124 (0xb2a9f0) & vfunc_71 (0xb2ab90): release ballad immediately on CC/hypno/death, and eat melee plants before raising boombox
+      // 5. ZombieEightiesBoombox ballad stun aura (ZombieEightiesBoombox.cpp: ZS_BOOMBOX_BoomBoxUp -> ZS_BOOMBOX_BoomBox)
+      // ZombieEightiesBoombox::vfunc_124 (0xb2a9f0), vfunc_12 (0xb2ab90), vfunc_204 (0xb2ade0), vfunc_207 (0xb2b134), vfunc_208 (0xb2b988), vfunc_209 (0xb2bd6c)
       if (chainSet.has("ZombieEightiesBoombox") && z._holdingBoomboxJamOverride && (z.hp <= 0 || z.hypnotized || (z.freezeTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (z.butterTimer || 0) > 0)) {
-        if (typeof this._h3_releaseBoomboxBalladIfHolding === "function") {
+        if (z.hp <= 0 && typeof z.onRemovedFromBoardForGameObject === "function") {
+          z.onRemovedFromBoardForGameObject(this);
+        } else if (typeof this._h3_releaseBoomboxBalladIfHolding === "function") {
           this._h3_releaseBoomboxBalladIfHolding(z);
         }
       }
@@ -2495,37 +2519,37 @@ export function installZombieActionRuntime() {
           return Math.abs(z.x - mpx) <= 0.62 * CELL_W;
         }))
       );
-      if (chainSet.has("ZombieEightiesBoombox") && !z._hasBoomed && !z.hypnotized && !boomboxHasMeleePlant) {
-        const trigCol = Number(zProps.BoomBoxColumn ?? 5);
-        const curTileColBb = Math.floor(((typeof this._screenToBoardX === "function" ? this._screenToBoardX(z.x) : (200.0 + ((z.x - LAWN_X) / CELL_W) * 64.0)) - 200.0) / 64.0);
-        if (curTileColBb <= trigCol) {
-          z._hasBoomed = true;
-          const stunDur = Math.max(2.0, Number(zProps.BoomBoxDuration ?? 8.0));
-          const radPx = Math.max(CELL_W * 2, Number(zProps.PlantFreezeRadius ?? 800) * BOARD_TO_PX);
-          const exclSet = zProps.PlantBoomRestrictionSet || null;
-          const bbPam = this._getPam("zombie", z.assetId || z.id);
-          const rigApiBb = window.SolsticeAnimRig;
-          const upDur = (rigApiBb && bbPam && rigApiBb.getClipDuration) ? rigApiBb.getClipDuration(bbPam, "power_up", 20.0 / 30.0) : (20.0 / 30.0);
-          const downDur = (rigApiBb && bbPam && rigApiBb.getClipDuration) ? rigApiBb.getClipDuration(bbPam, "power_down", 38.0 / 30.0) : (38.0 / 30.0);
-          const prevJamBeforeBoom = this.activeJam || "";
+      if (chainSet.has("ZombieEightiesBoombox")) {
+        const bbOwned = typeof z.cppStepBoomboxRuntime === "function"
+          ? z.cppStepBoomboxRuntime(this, dt, spdFactor, boomboxHasMeleePlant)
+          : false;
+        const boomboxPulseDur = Number(z._cppBoomboxPulseDur || 0);
+        z._cppBoomboxPulseDur = 0;
+        if (!bbOwned) {
+          if (z._boomboxHeldSmash) {
+            z._boomboxHeldSmash = false;
+            z.smashTimer = 0;
+          }
+        } else if (!(boomboxPulseDur > 0)) {
           z.eating = false;
           z._gsActive = false;
-          z.smashClip = "power_up";
-          z.smashClipOffset = 0;
-          z.smashElapsed = 0;
-          z.smashTimer = upDur + stunDur + downDur;
-          z._pendingWindupAction = {
-            kind: "boombox_power_loop",
-            fireSec: upDur,
-            fired: false,
-            nextClip: "power",
-            holdDur: stunDur,
-            powerDownDur: downDur,
-            prevJam: prevJamBeforeBoom,
-          };
-          if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Eighties_Boombox_Powerup");
+          z.smashClip = "";
+          z.smashTimer = Math.max(dt * 2.0, 0.05);
+          z._boomboxHeldSmash = true;
+          return true;
+        }
+        if (boomboxPulseDur > 0) {
+          const stunDur = boomboxPulseDur;
+          const radPx = Math.max(0, Number(zProps.PlantFreezeRadius ?? 800) * BOARD_TO_PX);
+          const exclSet = zProps.PlantBoomRestrictionSet || null;
+          const prevJamBeforeBoom = typeof z._boomboxPrevJam === "string" ? z._boomboxPrevJam : (this.activeJam || "");
+          z.eating = false;
+          z._gsActive = false;
+          z.smashClip = "";
+          z.smashTimer = Math.max(dt * 2.0, 0.05);
+          z._boomboxHeldSmash = true;
           this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_BOOMBOX_POWER_OF_LOVE");
-          const jamTarget = z.jamStyle || zProps.JamStyle || "jam_ballad";
+          const jamTarget = (typeof z.onJamChanged === "function" ? z.onJamChanged() : "") || z.jamStyle || zProps.JamStyle || "jam_ballad";
           if (typeof this._r4_pushBoomboxJamOverride === "function") {
             z._holdingBoomboxJamOverride = true;
             this._r4_pushBoomboxJamOverride(jamTarget);
@@ -2962,7 +2986,9 @@ export function installZombieActionRuntime() {
 
       // 10. ZombieModernSuperfanImp::vfunc_49 (0xbc00d4), vfunc_124 (0xbc02ec) & vfunc_170 (0xbc0960):
       // pick trigger column in [MinTriggerColumn, MaxTriggerColumn]; when floor((bx - 200) / 64) <= trigCol, play "eplode" and detonate single cell on use_action (f24)
-      if (chainSet.has("ZombieModernSuperfanImp") && !z._superfanDetonated && !z._superfanExploding && !z.eating && (z.smashTimer || 0) <= 0 && !z.launchArc) {
+      if (chainSet.has("ZombieModernSuperfanImp") && typeof z.cppStepSuperfanRuntime === "function") {
+        if (z.cppStepSuperfanRuntime(this, dt, spdFactor)) return true;
+      } else if (chainSet.has("ZombieModernSuperfanImp") && !z._superfanDetonated && !z._superfanExploding && !z.eating && (z.smashTimer || 0) <= 0 && !z.launchArc) {
         if (typeof z._superfanTrigCol !== "number") {
           const minTc = clamp(Number(zProps.MinTriggerColumn ?? 0), 0, COLS - 1);
           const maxTc = clamp(Math.max(minTc, Number(zProps.MaxTriggerColumn ?? 2)), minTc, COLS - 1);

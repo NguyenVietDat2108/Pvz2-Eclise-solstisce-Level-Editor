@@ -360,13 +360,8 @@ export function installZombieRuntime() {
       isCommandImmune() { return true; },
     });
     Reg.ensureRegisteredClass("ZombieRomanBallistaProps", "ZombiePropertySheet");
-    // ZombieRomanHealer::vfunc_199 @ 0xc0f91c
-    Reg.defineVirtualMethods("ZombieRomanHealer", "ZombieWithActions", {
-      isCommandImmune() {
-        const cfg = window.PvZ2Apk && window.PvZ2Apk.LibPropertiesConfig;
-        return !(cfg && cfg.RemoveHealerImmunities);
-      },
-    });
+    // ZombieRomanHealer::vfunc_199 @ 0xc0f91c (installed onto ZombieRomanHealer by CppCores.mjs)
+    Reg.ensureRegisteredClass("ZombieRomanHealer", "ZombieWithActions");
     Reg.ensureRegisteredClass("ZombieRomanHealerProps", "ZombieWithActionsProps");
     Reg.ensureRegisteredClass("ZombieRomanImp", "ZombieImp");
     Reg.ensureRegisteredClass("ZombieRomanImpProps", "ZombiePropertySheet");
@@ -2378,6 +2373,7 @@ export function installZombieRuntime() {
         isFireBreather,
         isRomanHealer,
         isRomanMedusa,
+        ...(isRomanMedusa ? { _troglobiteFromStreet: Boolean(fromStreet), _troglobiteStartX: startX } : {}),
         isRomanBallista,
         isConsultant,
         isCamel,
@@ -2684,10 +2680,19 @@ export function installZombieRuntime() {
       }
       if (isCamel) {
         z._camelSegmentRole = (specOverrides && specOverrides._camelSegmentRole) || "head";
+        if (hasClass("ZombieRomanShield")) {
+          const rsP = typeof z.onSpawned === "function" ? z : ((window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieRomanShield")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieRomanShield"))?.prototype || null);
+          if (rsP && typeof rsP.getBaseMummyTypeName === "function") z._baseMummyType = rsP.getBaseMummyTypeName.call(z);
+          if (rsP && typeof rsP.onSpawned === "function") rsP.onSpawned.call(z, this, zSpec, fromStreet, customX, specOverrides);
+          if (rsP && typeof rsP.getCollisionRect === "function") rsP.getCollisionRect.call(z, this);
+        }
         // preload the PopAnim a camel re-rigs to when its sign drops (ZombieCamel::vfunc_207 "mummy",
         // ZombieRomanShield "roman", ZombieLNYDragonWall "lunar")
         if (this.mode === "battle") {
-          this._getPam("zombie", hasClass("ZombieRomanShield") ? "roman" : (hasClass("ZombieLNYDragonWall") ? "lunar" : "mummy"));
+          const rsType = hasClass("ZombieRomanShield")
+            ? ((typeof z.getUnarmoredZombieTypeName === "function" ? z.getUnarmoredZombieTypeName() : (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieRomanShield")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieRomanShield"))?.prototype?.getUnarmoredZombieTypeName?.call(z)) || "roman")
+            : "";
+          this._getPam("zombie", hasClass("ZombieRomanShield") ? rsType : (hasClass("ZombieLNYDragonWall") ? "lunar" : "mummy"));
         }
       }
       // ZombieCamel::vfunc_49 (0xb162a8), sub_b16770 (0xb16770), ZombieLNYDragonWall::vfunc_206 (0xc02d54), ZombieRomanShield::vfunc_49 (0xbdedf8) & vfunc_206 (0xc10498):
@@ -2707,6 +2712,7 @@ export function installZombieRuntime() {
       else if (/camel_manyhump/.test(lowType)) extraSegs = 5;
       else if (/camel_twohump/.test(lowType)) extraSegs = 3;
       else if (/camel_onehump/.test(lowType) || /^camel_almanac/.test(lowCid)) extraSegs = 2;
+      else if (hasClass("ZombieRomanShield") && typeof z._romanSpawnFollowers === "number") extraSegs = z._romanSpawnFollowers;
       else if (/roman_shield_triad/.test(lowType)) extraSegs = 2;
       else if (/roman_shield_pair/.test(lowType)) extraSegs = 1;
       const effSegOffBu = (rawSegOff !== undefined && Number(rawSegOff) > 0)
@@ -2747,7 +2753,8 @@ export function installZombieRuntime() {
           const segRole = k < extraSegs ? "hump" : "tail";
           let segSpawnId = explicitSegType || dragonSegId || baseSpawnId;
           if (!explicitSegType && !dragonSegId && hasClass("ZombieRomanShield")) {
-            const wantRoman = (isRomanTriad && segRole === "hump") ? "roman_shield_top" : "roman_segment";
+            const rsSegFn = typeof z.getCamelSegmentTypeName === "function" ? z.getCamelSegmentTypeName : (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieRomanShield")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieRomanShield"))?.prototype?.getCamelSegmentTypeName;
+            const wantRoman = typeof rsSegFn === "function" ? rsSegFn.call(z, isRomanTriad && segRole === "hump" ? 2 : 3) : ((isRomanTriad && segRole === "hump") ? "roman_shield_top" : "roman_segment");
             segSpawnId = resolveZombieKey(wantRoman) || baseSpawnId;
           }
           const seg = this.spawnZombie(segSpawnId, r, z.x + k * segOff, false, {
@@ -2876,8 +2883,13 @@ export function installZombieRuntime() {
       if (remMagician && (chainSet.has("ZombieDarkWizard") || chainSet.has("ZombieCarnieMagician"))) {
         return true;
       }
-      if (remHealer && chainSet.has("ZombieRomanHealer")) {
-        return true;
+      if (chainSet.has("ZombieRomanHealer")) {
+        const RtClassRegistry = typeof window !== "undefined" ? window.PvZ2Apk?.RtClassRegistry : null;
+        const HealerCtor = RtClassRegistry?.getClass?.("ZombieRomanHealer")?.ctor || RtClassRegistry?.getConstructor?.("ZombieRomanHealer");
+        if (typeof HealerCtor?.prototype?.isCommandImmune === "function") {
+          return !HealerCtor.prototype.isCommandImmune.call(this, this);
+        }
+        if (remHealer) return true;
       }
       return false;
     },
@@ -3165,7 +3177,20 @@ export function installZombieRuntime() {
       const poleMult = (z.isPoleVaulter && !z.vaulted)
         ? (z.poleVaultRunSpeed > 0 && z.speed > 0 ? (z.poleVaultRunSpeed / z.speed) : 1.85)
         : 1.0;
-      const allStarMult = (z.isAllStar && !z.tackled) ? (z.allStarRunScale || 2.25) : 1.0;
+      let allStarMult = 1.0;
+      if (Array.isArray(z.classChain) && z.classChain.includes("ZombieModernAllStar") && !z.classChain.includes("ZombieBigHeadAllStar")) {
+        // ZombieModernAllStar::vfunc_204 (0xbb94b8), vfunc_206 (0xbb98ec) & sub_c484c0 (0xc484c0)
+        const asPamL = this._getPam ? this._getPam("zombie", z.assetId || z.id) : null;
+        const rigL = window.SolsticeAnimRig;
+        const wDurL = (rigL && asPamL && rigL.getClipDuration) ? rigL.getClipDuration(asPamL, "walk", 3.0) : 3.0;
+        const rDurL = (rigL && asPamL && rigL.getClipDuration) ? rigL.getClipDuration(asPamL, "run", 20.0 / 30.0) : (20.0 / 30.0);
+        const baseDurL = Math.max(wDurL, rDurL, 0.033);
+        const curDurL = !z.tackled ? Math.max(0.033, rDurL) : Math.max(0.033, wDurL);
+        const scaleL = !z.tackled ? Number(z.allStarRunScale || 0.8) : 1.0;
+        allStarMult = (baseDurL / curDurL) * scaleL;
+      } else if (z.isAllStar && !z.tackled) {
+        allStarMult = z.allStarRunScale || 2.25;
+      }
       const newsMult = z.isNewspaper ? ((z._newspaperEnraging && (z.smashTimer || 0) > 0) ? (typeof z.updateStateDiscardNewspaper === "function" && z.updateStateDiscardNewspaper(this, 0), 0) : (z.enraged ? Number(z.enragedSpeedScale ?? 4.0) : 1.0)) : 1.0;
       return Math.max(0, (z.speed || 0) * CELL_W * spdMul * newsMult * poleMult * allStarMult);
     },
@@ -3841,6 +3866,8 @@ export function installZombieRuntime() {
         z.hotDateAttractedTimer = Math.max(z.hotDateAttractedTimer || 0, dur);
         if (k49) this._h3_writeActiveCondValue(ac, k49, z.hotDateAttractedTimer);
       } else if (condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken") {
+        // ZombieGum::vfunc_82 (0xc09ad8): ZombieGum cannot be shrunk
+        if (z.isGumObstacle && typeof z.canBeShrunk === "function" && !z.canBeShrunk()) return;
         if (!z.shrunk) {
           z.shrinkFxTimer = 0.65;
           z.shrinkStartTime = typeof this.animTime === "number" ? this.animTime : (this.time || 0);
@@ -3886,6 +3913,27 @@ export function installZombieRuntime() {
         if (!z.isGumObstacle && !z.bleedingOut && !z.dyingHeadless && !z.isGarg) {
           z.eating = true;
           if (typeof z.eatAnimTime !== "number") z.eatAnimTime = 0;
+        }
+        // sub_c42a74 (0xc42a74) -> sub_b7f418 (0xb7f418): spawn & attach real ZombieGum ("gum") entity to gummed m_owner
+        if (!z.isGumObstacle && this.mode === "battle" && this.zombieMap && this.zombieMap.has("gum")) {
+          const liveGum = z._gumEntity && Array.isArray(this.zombies) && this.zombies.includes(z._gumEntity) && !z._gumEntity.m_isGumDying
+            ? z._gumEntity
+            : null;
+          if (liveGum && typeof liveGum.cppAttachToOwner === "function") {
+            liveGum.cppAttachToOwner(z, nextGumHp, this);
+          } else {
+            const gumRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
+            const gumEnt = this.spawnZombie("gum", gumRow, z.x, false, {
+              hp: nextGumHp,
+              maxHp: nextGumHp,
+              canSurrender: true,
+              canTriggerWin: false,
+              _gumOwner: z,
+            });
+            if (gumEnt && typeof gumEnt.cppAttachToOwner === "function") {
+              gumEnt.cppAttachToOwner(z, nextGumHp, this);
+            }
+          }
         }
       } else if (condEnumVal === 53) {
         z.dropSun = Math.max(z.dropSun || 0, 250);
@@ -4026,6 +4074,11 @@ export function installZombieRuntime() {
       const isNoBleedFlag = flagSet.has("no_bleed_on_death");
       const bypassArmor = flagSet.has("bypass_armor") || flagSet.has("pierce_armor");
       const bypassInvincibleArmor = isSuperFatal || isFatalFlag || isMowerFlag;
+      // ZombieGum::vfunc_35 (0xb7f46c): route damage to ZombieGum::applyDamage (DamagePhases + 0x20000000000 instant removal)
+      if (z.isGumObstacle && typeof z.applyDamage === "function") {
+        z.applyDamage(Math.max(0, Number(amount) || 0), this, opts);
+        return;
+      }
 
       if (!bypassInvincibleArmor && typeof z._glitterProtectedUntil === "number" && z._glitterProtectedUntil >= (this.time || 0)) {
         return;
@@ -4813,7 +4866,8 @@ export function installZombieRuntime() {
       const isExactEightiesPunk = String(z.typeName || z.id || "").toLowerCase() === "eighties_punk";
       if (isExactEightiesPunk) return z.hp > 0;
       if (z.isExcavator && !z.shovelLost) return true;
-      if (z.isAllStar && (z.armorHp || 0) > 0) return true;
+      // ARMORTYPES.json IZFootballHelmetDefault ArmorFlags: ["damageable", "droppable", "helm"] (no "metallic" flag)
+      if (z.isAllStar && !(Array.isArray(z.classChain) && z.classChain.includes("ZombieModernAllStar") && !z.classChain.includes("ZombieBigHeadAllStar")) && (z.armorHp || 0) > 0) return true;
       if (z.invincible) return false;
       if (Array.isArray(z.armors) && z.armors.length > 0) {
         return z.armors.some((ar) => !ar.broken && ar.hp > 0 && ar.metallic);
@@ -4845,7 +4899,8 @@ export function installZombieRuntime() {
       if (Array.isArray(z.armors)) {
         for (const ar of z.armors) {
           if (!ar || ar.invincible || ar.broken || ar.hp <= 0) continue;
-          if (ar.metallic || z.isAllStar) {
+          // ARMORTYPES.json IZFootballHelmetDefault ArmorFlags: only strip armors carrying "metallic"
+          if (ar.metallic || (z.isAllStar && !(Array.isArray(z.classChain) && z.classChain.includes("ZombieModernAllStar") && !z.classChain.includes("ZombieBigHeadAllStar")))) {
             if (!metalLayerName && Array.isArray(ar.layers) && ar.layers.length) {
               metalLayerName = ar.activeLayer || ar.layers[0];
             }
@@ -5077,17 +5132,22 @@ export function installZombieRuntime() {
         z.enterStateDie(this);
       }
 
-      // ZombieRomanHealer sub_bd9964 -> sub_bd8fa0: flag staff drop for "die" use_action (f9 = 0.30s) in dyingZombies (or drop immediately if vaporized without die clip)
+      // ZombieRomanHealer::vfunc_171 (0xbd8750) & sub_bd9964 -> sub_bd8fa0: arm staff drop for "die" use_action in dyingZombies (or drop immediately if vaporized without die clip)
       if (z.isRomanHealer && z.gridItemToDrop && !z.hypnotized && !z.ashDeath && !z.zapDeath && !z.mowedDown) {
+        if (typeof z.onElementalDamage === "function") z.onElementalDamage();
+        else z.m_dyingStaffDropArmed = true;
+        const eatTgt = (z._eatTarget && z._eatTarget.hp > 0) ? z._eatTarget : (z.eatTargetPlant && z.eatTargetPlant.hp > 0 ? z.eatTargetPlant : null);
+        const dropCol = (eatTgt && Number.isInteger(eatTgt.col)) ? clamp(eatTgt.col, 0, COLS - 1) : zColSafe;
+        const dropRow = (eatTgt && Number.isInteger(eatTgt.row)) ? clamp(eatTgt.row, 0, ROWS - 1) : zRowSafe;
         const parsedDrop = this._h3_parseRtid(z.gridItemToDrop);
         const dropGid = parsedDrop ? parsedDrop.alias : z.gridItemToDrop;
         if (dropGid) {
           if (z._vaporizeImmediate) {
-            if (typeof this._h4_dropRomanHealerStaffAt === "function") this._h4_dropRomanHealerStaffAt(z, dropGid, zColSafe, zRowSafe);
+            if (typeof this._h4_dropRomanHealerStaffAt === "function") this._h4_dropRomanHealerStaffAt(z, dropGid, dropCol, dropRow);
           } else {
             z._pendingHealerStaffGid = dropGid;
-            z._pendingHealerStaffCol = zColSafe;
-            z._pendingHealerStaffRow = zRowSafe;
+            z._pendingHealerStaffCol = dropCol;
+            z._pendingHealerStaffRow = dropRow;
           }
         }
       }
@@ -5102,6 +5162,11 @@ export function installZombieRuntime() {
       }
 
       if ((z.gumHp || 0) > 0 && !z.isGumObstacle && this.zombieMap && this.zombieMap.has("gum")) {
+        if (z._gumEntity && Array.isArray(this.zombies) && this.zombies.includes(z._gumEntity)) {
+          // ZombieGum::vfunc_29 (0xb7f7a4): live ZombieGum attached to m_owner transitions to ZS_GUM_GumDeath (animation2) when m_owner dies
+          z.gumHp = 0;
+          z.gumTimer = 0;
+        } else {
         const remGum = Number(z.gumHp || 0);
         const maxGum = Math.max(remGum, Number(z.maxGumHp || remGum));
         z.gumHp = 0;
@@ -5118,6 +5183,7 @@ export function installZombieRuntime() {
           gumLump.isGumObstacle = true;
           gumLump.hasPf = false;
           gumLump.collectableType = "";
+        }
         }
       }
 

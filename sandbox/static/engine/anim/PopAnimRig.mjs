@@ -6167,6 +6167,14 @@ export function installPopAnimRig() {
       const pFly = firstExistingClip(zpam, ["fly", "walk"]);
       if (pFly) return { clip: pFly, rateMul: 1.0 };
     }
+    // ZombieModernAllStar::vfunc_204 (0xbb94b8) plays "run" in ZMASZS_Running (!z.tackled); Zombie::vfunc_123 (0xc50324) plays "walk" in ZS_Walk (z.tackled)
+    if (hasClip(zpam, "walk") && hasClip(zpam, "run") && Array.isArray(z.classChain) && z.classChain.includes("ZombieModernAllStar") && !z.classChain.includes("ZombieBigHeadAllStar")) {
+      const wantRun = !z.tackled;
+      return {
+        clip: wantRun ? (_findActualClipKey(zpam, "run") || "run") : (_findActualClipKey(zpam, "walk") || "walk"),
+        rateMul: 1.0,
+      };
+    }
     // ZombieAnimRig_ModernAllStar::vfunc_0 (0xbba134) & ZombieDinoBully::vfunc_0 (0xb0aaa4): POPANIM_ZOMBIE_ZOMBIE_MODERN_ALLSTAR swaps walk (20f sprint) and run (90f walk)
     if (hasClip(zpam, "walk") && hasClip(zpam, "run") && (z.isAllStar || (rInfo && rInfo.rigClass === "ZombieAnimRig_ModernAllStar") || (Array.isArray(z.classChain) && z.classChain.includes("ZombieDinoBully")))) {
       const wObj = resolveClip(zpam, "walk");

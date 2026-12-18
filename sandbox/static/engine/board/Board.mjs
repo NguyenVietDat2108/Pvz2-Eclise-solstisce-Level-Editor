@@ -520,13 +520,8 @@ export function installBoard() {
       const posZ = Number(z.zHeightBoard || 0);
       let ar = z.attackRect;
       let extraOffX = 0;
-      if (z.isExcavator) {
-        if (!z.shovelLost && z.shovelRect && Number(z.shovelRect.mWidth) > 0 && Number(z.shovelRect.mHeight) > 0) {
-          ar = z.shovelRect;
-          extraOffX = Number(z.shovelAttackRectOffsetX || 0);
-        } else if (z.shovelLost && (!ar || Number(ar.mWidth) <= 0 || Number(ar.mHeight) <= 0) && Math.abs(Number((ar && ar.mX) || 0)) < 50000) {
-          ar = { mX: -10, mY: 10, mWidth: 24, mHeight: 95 };
-        }
+      if (z.isExcavator && typeof z.getAttackRect === "function") {
+        return z.getAttackRect(this);
       }
       const rawW = ar && ar.mWidth !== undefined ? (Number(ar.mWidth) | 0) : 50;
       const rawH = ar && ar.mHeight !== undefined ? (Number(ar.mHeight) | 0) : 125;
@@ -1742,7 +1737,7 @@ export function installBoard() {
             this._baseZombieMap.set(String(az.aliases[j]).toLowerCase(), az);
           }
         }
-        if (!this._swashbucklerDefaultId && az.zombieClass === "ZombieSwashbuckler") {
+        if (!this._swashbucklerDefaultId && az.zombieClass === "ZombieSwashbuckler" && !/_template$/i.test(az.id)) {
           this._swashbucklerDefaultId = az.id;
         }
       }
@@ -5023,8 +5018,8 @@ export function installBoard() {
               list.push({ id: zid, row: r1, pf: false, delay: k * 0.25, spec: null });
             }
           } else if (cls === "RaidingPartyZombieSpawnerProps") {
-            const swId = (typeof this._h3_pickZombieByCppClass === "function" && this._h3_pickZombieByCppClass("ZombieSwashbuckler")) || "pirate_swashbuckler";
-            const cnt = Math.min(4, Math.max(1, Number(f.SwashbucklerCount ?? 4)));
+            const swId = this._swashbucklerDefaultId || (typeof this._h3_pickZombieByCppClass === "function" && this._h3_pickZombieByCppClass("ZombieSwashbuckler")) || "swashbuckler";
+            const cnt = Math.min(5, Math.max(1, Number(f.SwashbucklerCount ?? 5)));
             const sRows = Array.isArray(act.simRows) ? act.simRows : [];
             for (let k = 0; k < cnt; k++) {
               const r1 = sRows.length ? (Number(sRows[k % sRows.length]) + 1) : 0;

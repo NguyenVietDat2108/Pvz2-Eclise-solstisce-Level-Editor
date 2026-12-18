@@ -5546,11 +5546,20 @@ export function installBoardUpdate() {
       // Only the ZombieRa class claims sun (up to MaxClaimedSunCurrency). The mod's "ra" is a ZombieCarnieMagician whose
       // ZombieRaRefund actions spawn ra_projectile; it does not steal sun (user-confirmed 2026-12-11)
       const activeRa = this.zombies.find((z) => Boolean(z && z.isRa && z.hp > 0 && !z.hypnotized && z.x < LAWN_X + 8.6 * CELL_W));
-      const activeSkulls = this.zombies.filter((z) => {
-        if (!z || !(z.isCrystalSkull || (Array.isArray(z.classChain) && z.classChain.includes("ZombieCrystalSkull"))) || z.hp <= 0 || z.hypnotized || z.bleedingOut) return false;
-        const bxSk = this._screenToBoardX(z.x);
-        return bxSk >= 262.0 && bxSk <= 774.0;
-      });
+        if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
+          for (const z of this.zombies) {
+            if (z && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull") && typeof z.cppUpdateSunSteal === "function") {
+              z.cppUpdateSunSteal(this, dt);
+            }
+          }
+        }
+        const activeSkulls = this.zombies.filter((z) => {
+          if (!z || !(z.isCrystalSkull || (Array.isArray(z.classChain) && z.classChain.includes("ZombieCrystalSkull"))) || z.hp <= 0 || z.hypnotized || z.bleedingOut) return false;
+          if (typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull")) return false;
+          if (typeof z.canStealResource === "function") return Boolean(z.canStealResource(this));
+          const bxSk = this._screenToBoardX(z.x);
+          return bxSk >= 262.0 && bxSk <= 774.0;
+        });
       const bankTargetX = (HUD_SUN_HIT ? HUD_SUN_HIT.x + 38 : 48) + (this.cameraX || 0);
       const bankTargetY = HUD_SUN_HIT ? HUD_SUN_HIT.y + 34 : 34;
 
@@ -9846,11 +9855,14 @@ export function installBoardUpdate() {
                   this._dropZombieLootAndScoreOnce(z);
                   this.zombies.splice(zi, 1);
                   brokeRollingObj = true;
-                } else if (z.isStandaloneBarrel || this._h4_hasExact(zChain, "ZombiePirateBarrel")) {
-                  z.hp = 0;
-                  z._vaporizeImmediate = true;
-                  this._dropZombieLootAndScoreOnce(z);
-                  this.zombies.splice(zi, 1);
+                } else if ((z.isStandaloneBarrel || this._h4_hasExact(zChain, "ZombiePirateBarrel")) && (typeof z.isImmuneToPlantEffect === "function" ? z.isImmuneToPlantEffect(p, this) : breaksOnPlant)) {
+                  // ZombiePirateBarrel sub_bc260c (0xbc260c) -> ZombiePirateBarrel::vfunc_185 (0xbc2e4c): shatter on PlantsWhichBreakBarrelOnCollision, detach pusher, spawn 2-lane Imps, and play Play_BarrelBreak
+                  if (typeof z.cppBreakBarrelOnPlant === "function") {
+                    z.cppBreakBarrelOnPlant(p, this);
+                  } else {
+                    z.barrelBroken = true;
+                    z.hp = 0;
+                  }
                   brokeRollingObj = true;
                 } else if ((z.isBarrelRoller || this._h4_hasExact(zChain, "ZombiePirateBarrelPusher")) && !z.barrelBroken) {
                   z.barrelBroken = true;
@@ -11802,10 +11814,10 @@ export function installBoardUpdate() {
               }
 
               const isExcavator = Boolean(z.isExcavator || this._h4_hasExact(zChain, "ZombieExcavator"));
-              const catchHalfRad = ((Number(zProps.CatchArcDegrees || 120) * 0.5) * Math.PI) / 180.0;
-              const comingFromFront = !z.walkingRight ? ((pr.vx || 0) > 0) : ((pr.vx || 0) < 0);
-              const hasShooterFlag = !pDmgFlags.length || this._h4_hasCI(pDmgFlags, "shooter");
-              if (isExcavator && !z.shovelLost && !pr.lob && !pr.pierce && hasShooterFlag && comingFromFront && Math.abs(Math.atan2(Math.abs(pr.vy || 0), Math.max(0.001, Math.abs(pr.vx || 0)))) <= catchHalfRad) {
+              const excProjHit = (isExcavator && typeof z.canBeHitByProjectile === "function")
+                ? z.canBeHitByProjectile(pr, pDmgFlags, zProps, this)
+                : null;
+              if (excProjHit && excProjHit.blocked && Array.isArray(z.armors) && z.armors.some((a) => a && a.invincible && !a.broken)) {
                 this._h4_spawnProjectileImpactSplat(pr, hitImpactX, hitImpactY, z);
                 consumed = true;
                 break;
@@ -11843,42 +11855,9 @@ export function installBoardUpdate() {
                 break;
               }
 
-              // ZombieDarkJuggler::vfunc_124 (0xaf64a4) & vfunc_207 (0xaf6874): catch JuggleableProjectiles (straight & lobbed pults), enter spinup -> spin/spin_walk -> spindown, and hurl caught projectiles back
-              if ((z.isJester || this._h4_hasExact(zChain, "ZombieDarkJuggler")) && !pr.enemyShot && (z.freezeTimer || 0) <= 0 && (z.stunTimer || 0) <= 0 && (z.butterTimer || 0) <= 0 && !(cppOn && z.cppIsCoreClass("ZombieDarkJuggler"))) {
-                const jugList = Array.isArray(zProps.JuggleableProjectiles) ? zProps.JuggleableProjectiles : null;
-                const prAliasLow = String(pr.projAlias || (pr.projSpecRef && pr.projSpecRef.id) || "").toLowerCase();
-                const explicitJuggle = Boolean(jugList && prAliasLow && jugList.some((al) => String(al || "").toLowerCase() === prAliasLow));
-                const fallbackJuggle = !pr.pierce && !this._h4_hasCI(pr.damageFlags || [], "lightning") && !this._h4_hasCI(pr.damageFlags || [], "laser") && !(pr.fire && jugList && prAliasLow && !explicitJuggle);
-                if (explicitJuggle || fallbackJuggle) {
-                  if (!z._jesterSpinState) {
-                    z._jesterSpinState = {
-                      phase: "spinup",
-                      phaseElapsed: 0,
-                      spinupDur: 14.0 / 30.0,
-                      spindownDur: 15.0 / 30.0,
-                      holdRem: 0.75,
-                      moving: !z.eating,
-                      queue: [],
-                    };
-                  }
-                  const js = z._jesterSpinState;
-                  if (js.phase === "spindown") {
-                    js.phase = "spin";
-                    js.phaseElapsed = 0;
-                  }
-                  // ZombieDarkJuggler::vfunc_43 (0xaf76ec): cap queued projectiles at MaxProjectilesToJuggle while consuming excess shots for 0 damage
-                  const maxToJuggle = Math.max(1, Number(zProps.MaxProjectilesToJuggle ?? 1));
-                  if (js.queue.length < maxToJuggle) {
-                    const launchDelay = Math.max(0.25, Number(zProps.JuggleLaunchDelay ?? 5));
-                    js.holdRem = Math.max(js.holdRem, launchDelay + 0.10);
-                    js.queue.push({
-                      rem: launchDelay,
-                      template: {
-                        ...pr,
-                        hitSet: new Set([z]),
-                      },
-                    });
-                  }
+              // ZombieDarkJuggler::vfunc_43 (0xaf76ec), ZombieDarkJuggler::vfunc_124 (0xaf64a4) & ZombieDarkJuggler::vfunc_207 (0xaf6874): strict OBB JuggleableProjectiles + CatchArcDegrees catch and MaxProjectilesToJuggle cap
+              if ((z.isJester || this._h4_hasExact(zChain, "ZombieDarkJuggler")) && !(cppOn && z.cppIsCoreClass("ZombieDarkJuggler")) && typeof z.canBeHitByProjectile === "function") {
+                if (z.canBeHitByProjectile(pr, this)) {
                   consumed = true;
                   break;
                 }
@@ -11949,13 +11928,13 @@ export function installBoardUpdate() {
                 z.invincible = false;
               }
               let blockedByShovel = false;
-              if (isExcavator && !z.shovelLost && !pr.pierce && !this._h4_hasCI(baseFlags, "bypass_shield")) {
-                const blocksClass = this._h4_hasCI(baseFlags, "shooter") || this._h4_hasCI(baseFlags, "magnet");
-                const fromFront = !z.walkingRight ? ((pr.vx || 0) > 0) : ((pr.vx || 0) < 0);
-                const angRad = Math.atan2(Math.abs(pr.vy || 0), Math.max(0.001, Math.abs(pr.vx || 0)));
-                if (blocksClass && fromFront && angRad < catchHalfRad) {
+              if (isExcavator) {
+                const excBaseHit = typeof z.canBeHitByProjectile === "function"
+                  ? z.canBeHitByProjectile(pr, baseFlags, zProps, this)
+                  : null;
+                if (excBaseHit && excBaseHit.blocked && Array.isArray(z.armors) && z.armors.some((a) => a && a.invincible && !a.broken)) {
                   blockedByShovel = true;
-                } else {
+                } else if (excBaseHit && excBaseHit.bypassShield && !this._h4_hasCI(baseFlags, "bypass_shield")) {
                   baseFlags.push("bypass_shield");
                 }
               }
@@ -14976,8 +14955,11 @@ export function installBoardUpdate() {
             if (ws.rem <= 0) z._warpState = null;
           }
         }
-        // ZombieDarkJuggler::vfunc_207 (0xaf6874): step spinup -> spin/spin_walk -> spindown and launch queued projectiles back toward plants
-        if (z._jesterSpinState && spdFactor > 0) {
+        // ZombieDarkJuggler::vfunc_29 (0xaf703c) & ZombieDarkJuggler::vfunc_207 (0xaf6874): step C++ juggle states (spin / spin_walk / spindown) and launch queued projectiles
+        if ((z.isJester || this._h4_hasExact(zChain, "ZombieDarkJuggler")) && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && z.cppIsCoreClass("ZombieDarkJuggler")) && typeof z.cppStepDefaultRuntime === "function") {
+          z.cppStepDefaultRuntime(dt, spdFactor, this);
+        }
+        if (z._jesterSpinState && !z._cppJugglerManaged && spdFactor > 0) {
           const js = z._jesterSpinState;
           js.phaseElapsed += dt * spdFactor;
           js.moving = !z.eating && (z.smashTimer || 0) <= 0;
@@ -15217,7 +15199,9 @@ export function installBoardUpdate() {
         }
 
         // ZombiePirateBarrel::vfunc_29 (0xbc1fa8) & vfunc_208 (0xbc2ccc): unpushed barrel stands idle and bursts after BurstDelay (10s)
-        if (isStandaloneBarrelPre && !z._barrelPushed) {
+        if (isStandaloneBarrelPre && typeof z.cppStepBarrelPreCollision === "function") {
+          if (z.cppStepBarrelPreCollision(dt, spdFactor, this)) continue;
+        } else if (isStandaloneBarrelPre && !z._barrelPushed) {
           if (typeof z._barrelBurstRem === "number" && z._barrelBurstRem > 0) {
             z._barrelBurstRem -= dt;
             if (z._barrelBurstRem <= 0) {
@@ -15462,9 +15446,10 @@ export function installBoardUpdate() {
                   if (rr < 0 || rr >= ROWS) continue;
                   const dj = this.spawnZombie(backupId, rr, clamp(z.x + dx, LAWN_X + 32, LAWN_X + 8.7 * CELL_W), false);
                   if (dj) {
-                    // ZombieFutureJetpack::vfunc_204 (0xb44360): summoned Disco Jetpack dancers play 71-frame "enter" descent
-                    dj._jetpackEnterRem = 71.0 / 30.0;
-                    dj._jetpackEnterElapsed = 0;
+                    // ZombieFutureJetpack::vfunc_204 (0xb44360): summoned Disco Jetpack dancers enter State 16 (ZS_JP_DroppingFromSky)
+                    if (typeof dj.cppEnterDroppingFromSky === "function") {
+                      dj.cppEnterDroppingFromSky(this);
+                    }
                     if (z.hypnotized) this._hypnotizeZombie(dj, 1.0);
                     if (z.shrunk) this._applyZombieCondition(dj, "shrunken", 999999);
                   }
@@ -15828,7 +15813,10 @@ export function installBoardUpdate() {
               // ZombieEightiesBreakDancer::vfunc_204 (0xb2e7f0) & sub_b2d818 (0xb2d818): jam_spin (35f) -> jam_transition_end (32f)
             } else if (pwa.kind === "excavator_shovel") {
               // ZombieExcavator::vfunc_170 -> sub_ba1c70 (0xba1c70): toss shoveled cell plants along 0.50s 100-BU parabolic sine-arc (or 1.50s 4*PI spin off-board right if full)
-              if (!z.shovelLost) {
+              if (typeof z.onPopAnimEvent === "function") {
+                z.m_board = this;
+                z.onPopAnimEvent("use_shovel", "", 55);
+              } else if (!z.shovelLost) {
                 this._h4_shovelCellPlantsArc(z, pwa.startCol, z.row, pwa.tossDist);
               }
             } else if (pwa.kind === "wizard_sheep") {
@@ -15972,10 +15960,10 @@ export function installBoardUpdate() {
               // attach POPANIM_EFFECTS_CRYSTALSKULL_BEAM ("laser_beam") directly at Crystal Skull muzzle (-38 BU elevation) across LaserBeamLength
               const zScaleSk = (z.shrunk ? 0.5 : 1.0) * ((typeof z.artScale === "number" && z.artScale > 0) ? z.artScale : 1.0);
               const dirSk = (z.hypnotized || z.walkingRight) ? -1.0 : 1.0;
-              const beamLenBu = Number(zProps.LaserBeamLength || 200);
-              const beamLenPx = Math.max(CELL_W, beamLenBu * BOARD_TO_PX) * (z.shrunk ? 0.5 : 1.0);
-              const beamDmg = Number(zProps.LaserBeamDamage || 3000);
-              if (z.hp > 0 && !z.bleedingOut) {
+                const beamLenBu = Number(zProps.LaserBeamLength ?? 200);
+                const beamLenPx = Math.max(CELL_W, beamLenBu * BOARD_TO_PX) * (z.shrunk ? 0.5 : 1.0);
+                const beamDmg = Number(zProps.LaserBeamDamage ?? 3000);
+                if (z.hp > 0 && !z.bleedingOut) {
                 this._getPam("popanim", "POPANIM_EFFECTS_CRYSTALSKULL_BEAM");
                 const zVisRowSk = typeof z.visualRow === "number" ? z.visualRow : z.row;
                 const zFootYSk = LAWN_Y + (zVisRowSk + ZOMBIE_CELL_Y) * CELL_H;
@@ -15991,18 +15979,18 @@ export function installBoardUpdate() {
                   elapsed: 0,
                   dur: 20.0 / 30.0,
                 });
-                if (!z.hypnotized) {
-                  const beamVictims = this.plants.filter((bp) => {
-                    if (!bp || bp.hp <= 0 || bp.row !== z.row || bp.instantFuse > 0 || bp.invulnerable || bp.isMint) return false;
-                    if (typeof this._isPlantFrozenSolid === "function" && this._isPlantFrozenSolid(bp)) return false;
-                    const bpx = bp.worldX ?? (LAWN_X + (bp.col + 0.5) * CELL_W);
-                    const dist = (z.x - bpx) * dirSk;
-                    return dist >= -12 && dist <= beamLenPx;
-                  });
-                  for (let bi = 0; bi < beamVictims.length; bi++) {
-                    this._damagePlantFromEat(z, beamVictims[bi], beamDmg);
-                  }
-                } else {
+                  if (beamDmg > 0 && !z.hypnotized) {
+                    const beamVictims = this.plants.filter((bp) => {
+                      if (!bp || bp.hp <= 0 || bp.row !== z.row || bp.instantFuse > 0 || bp.invulnerable || bp.isMint) return false;
+                      if (typeof this._isPlantFrozenSolid === "function" && this._isPlantFrozenSolid(bp)) return false;
+                      const bpx = bp.worldX ?? (LAWN_X + (bp.col + 0.5) * CELL_W);
+                      const dist = (z.x - bpx) * dirSk;
+                      return dist >= -12 && dist <= beamLenPx;
+                    });
+                    for (let bi = 0; bi < beamVictims.length; bi++) {
+                      this._damagePlantFromEat(z, beamVictims[bi], beamDmg);
+                    }
+                  } else if (beamDmg > 0) {
                   for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
                     const oz = this.zombies[zi];
                     if (!oz || oz === z || oz.hp <= 0 || oz.hypnotized || oz.row !== z.row) continue;
@@ -16580,7 +16568,11 @@ export function installBoardUpdate() {
         const isSkullZ = Boolean(z.isCrystalSkull || this._h4_hasExact(zChain, "ZombieCrystalSkull"));
         const isBreakdancerZ = Boolean(z.isBreakdancer || this._h4_hasExact(zChain, "ZombieEightiesBreakDancer"));
 
-        // ZombieDarkKing::vfunc_204 (0xafa004) & ZombieBeachFisherman::vfunc_49 (0xac7e6c): play one-shot "intro" before idle/ability cycle
+        // ZombieDarkKing::vfunc_204 (0xafa004), ZombieDarkKing::vfunc_208 (0xafa74c) & ZombieBeachFisherman::vfunc_49 (0xac7e6c): play one-shot "intro" before idle/ability cycle
+        if (isDarkKingZ && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && z.cppIsCoreClass("ZombieDarkKing")) && typeof z.cppStepDefaultRuntime === "function") {
+          z.cppStepDefaultRuntime(dt, spdFactor, this);
+          continue;
+        }
         if (z._introClipState) {
           const iPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
           const iRig = window.SolsticeAnimRig;
@@ -16823,20 +16815,22 @@ export function installBoardUpdate() {
                 continue;
               }
             } else if (isSkullZ) {
-              z.specialTimer = Math.max(4.0, Number(zProps.LaserCooldownTime || 7.5));
-              const maxColSpan = Math.max(1, Math.round(Number(zProps.LaserBeamLength || 200) / caches.board.boardCellW));
-              const frontP = this.plants
-                .filter((p) => p.row === z.row && p.col < zCol && zCol - p.col <= maxColSpan && p.instantFuse <= 0 && !(typeof this._isPlantFrozenSolid === "function" && this._isPlantFrozenSolid(p)))
-                .sort((a, b) => b.col - a.col)[0];
-              if (frontP) {
-                // ZombieCrystalSkull::vfunc_109 (0xb9d740) & ZombieAnimRig_CrystalSkull: power_up (20f) -> power (30f) -> power_down (38f, lowering skull to aim!) -> attack (59f, beam @ f21)
-                const sPam = this._getPam("zombie", z.id);
-                const sRig = window.SolsticeAnimRig;
-                const hasPwrChain = Boolean(sRig && sPam && sRig.hasClip && sRig.hasClip(sPam, "power_up") && sRig.hasClip(sPam, "power") && sRig.hasClip(sPam, "power_down"));
-                const upDur = hasPwrChain ? sRig.getClipDuration(sPam, "power_up", 20.0 / 30.0) : 0;
-                const holdDur = hasPwrChain ? sRig.getClipDuration(sPam, "power", 30.0 / 30.0) : 0;
-                const downDur = hasPwrChain ? sRig.getClipDuration(sPam, "power_down", 38.0 / 30.0) : 0;
-                const sDur = (sRig && sPam && sRig.getClipDuration) ? sRig.getClipDuration(sPam, "attack", 59.0 / 30.0) : (59.0 / 30.0);
+                const isCppSkull = typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull");
+                z.specialTimer = isCppSkull ? 1e9 : Math.max(0.1, Number(zProps.LaserCooldownTime ?? 5.0));
+                const maxColSpan = Math.max(1, Math.round(Number(zProps.LaserBeamLength ?? 200) / caches.board.boardCellW));
+                const frontP = isCppSkull ? null : this.plants
+                  .filter((p) => p.row === z.row && p.col < zCol && zCol - p.col <= maxColSpan && p.instantFuse <= 0 && !(typeof this._isPlantFrozenSolid === "function" && this._isPlantFrozenSolid(p)))
+                  .sort((a, b) => b.col - a.col)[0];
+                if (frontP) {
+                  // ZombieCrystalSkull::vfunc_109 (0xb9d740) & ZombieAnimRig_CrystalSkull: power_up (20f) -> power (30f) -> power_down (38f, lowering skull to aim!) -> attack (59f, beam @ f21)
+                  const sPam = this._getPam("zombie", z.id);
+                  const sRig = window.SolsticeAnimRig;
+                  const hasPwrChain = Boolean(sRig && sPam && sRig.hasClip && sRig.hasClip(sPam, "power_up") && sRig.hasClip(sPam, "power") && sRig.hasClip(sPam, "power_down"));
+                  const upDur = hasPwrChain ? sRig.getClipDuration(sPam, "power_up", 20.0 / 30.0) : 0;
+                  const chargeTotal = Number(zProps.ChargingTime ?? 5.0);
+                  const holdDur = hasPwrChain ? Math.max(sRig.getClipDuration(sPam, "power", 30.0 / 30.0), chargeTotal - upDur) : 0;
+                  const downDur = hasPwrChain ? sRig.getClipDuration(sPam, "power_down", 38.0 / 30.0) : 0;
+                  const sDur = (sRig && sPam && sRig.getClipDuration) ? sRig.getClipDuration(sPam, "attack", 59.0 / 30.0) : (59.0 / 30.0);
                 const sEvt = (sRig && sPam && sRig.getClipEventTime) ? sRig.getClipEventTime(sPam, "attack", ["laser_on", "use_action"], 21.0 / 30.0) : (21.0 / 30.0);
                 const atkEvt = sEvt > 0.05 ? sEvt : (21.0 / 30.0);
                 z.eating = false;
@@ -17373,17 +17367,21 @@ export function installBoardUpdate() {
                 z.hp = 0;
                 // ZombiePirateBarrel::vfunc_185 (0xbc2e4c): release pusher, spawn 2 pirate_imp in adjacent lanes, play Play_BarrelBreak + full 40f "die" shatter animation (NO _vaporizeImmediate!)
                 if (isStandaloneBarrelPre) {
-                  if (z._barrelPusher) {
-                    z._barrelPusher._pushedBarrel = null;
-                    z._barrelPusher.barrelBroken = true;
-                    z._barrelPusher._barrelPusherWaiting = false;
-                    z._barrelPusher = null;
+                  if (typeof z.cppBreakBarrelOnPlant === "function") {
+                    z.cppBreakBarrelOnPlant(cp, this);
+                  } else {
+                    if (z._barrelPusher) {
+                      z._barrelPusher._pushedBarrel = null;
+                      z._barrelPusher.barrelBroken = true;
+                      z._barrelPusher._barrelPusherWaiting = false;
+                      z._barrelPusher = null;
+                    }
+                    if (!z._barrelImpsPopped && typeof this._popPirateBarrelImps === "function") {
+                      z._barrelImpsPopped = true;
+                      this._popPirateBarrelImps(z);
+                    }
+                    if (typeof this._playSfx === "function") this._playSfx("Play_BarrelBreak", (z.x - LAWN_X) / CELL_W);
                   }
-                  if (!z._barrelImpsPopped && typeof this._popPirateBarrelImps === "function") {
-                    z._barrelImpsPopped = true;
-                    this._popPirateBarrelImps(z);
-                  }
-                  if (typeof this._playSfx === "function") this._playSfx("Play_BarrelBreak", (z.x - LAWN_X) / CELL_W);
                 } else {
                   z._vaporizeImmediate = true;
                   this._dropZombieLootAndScoreOnce(z);
@@ -17409,9 +17407,11 @@ export function installBoardUpdate() {
                 }
               } else if (isStandaloneBarrelPre && z._barrelPushed) {
                 // ZombiePirateBarrel sub_bc260c (0xbc260c) -> sub_c511cc (0xc511cc): grind plant at EatDPS * dt and set u8_449 = 1 so pusher pauses behind barrel
-                z._barrelGrindingPlant = true;
-                if (zEatDpsVal > 0) {
-                  this._damagePlantFromEat(z, cp, zEatDpsVal * spdFactor * dt);
+                if (typeof z.cppGrindBlockingPlant === "function") {
+                  z.cppGrindBlockingPlant(cp, zEatDpsVal, spdFactor, dt, this);
+                } else {
+                  z._barrelGrindingPlant = true;
+                  if (zEatDpsVal > 0) this._damagePlantFromEat(z, cp, zEatDpsVal * spdFactor * dt);
                 }
               }
             }
@@ -18095,10 +18095,11 @@ export function installBoardUpdate() {
           z._chairStartElapsed = (z._chairStartElapsed || 0) + dt * spdFactor;
           z._chairStartRem = Math.max(0, z._chairStartRem - dt * spdFactor);
         }
-        // ZombieFutureJetpack::vfunc_207 (0xb44698) & vfunc_208 (0xb449c8): smooth fly_up -> up_idle -> fly_down when flying over non-tall plants (+64 BU clearance)
-        const isTrueJetpackFlier = Boolean(z.isJetpack || this._h4_hasExact(zChain, "ZombieFutureJetpack"))
-          && Boolean(z.flying || z.isSpawnedFlying)
-          && !/^seagull/i.test(String(z.id || ""));
+        // ZombieFutureJetpack::vfunc_124 (0xb442d0), ZombieFutureJetpack::vfunc_204 (0xb44360), ZombieFutureJetpack::vfunc_207 (0xb44698) & ZombieFutureJetpack::vfunc_208 (0xb449c8)
+        if ((z.isJetpack || this._h4_hasExact(zChain, "ZombieFutureJetpack")) && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && z.cppIsCoreClass("ZombieFutureJetpack")) && typeof z.cppStepDefaultRuntime === "function") {
+          if (z.cppStepDefaultRuntime(dt, spdFactor, this)) continue;
+        }
+        const isTrueJetpackFlier = false;
         if (isTrueJetpackFlier && !z.bleedingOut && (z.stunTimer || 0) <= 0 && (z.freezeTimer || 0) <= 0) {
           const jpPamFo = this._getPam("zombie", z.assetId || z.id);
           const jpRigFo = window.SolsticeAnimRig;
@@ -18342,8 +18343,8 @@ export function installBoardUpdate() {
             z.eating = false;
             continue;
           }
-          // ZombieFutureJetpack::vfunc_124 (0xb442d0) & vfunc_207 (0xb44698): Solstice 1.0.2 seagull enters fly_up directly on non-tall plants (35:SeagullRushProjectile 1000 dmg, 67:transform -> seagull_postrush), while Tall-nut triggers eat -> f120 play_anim fly_up
-          if ((z.isJetpack || this._h4_hasExact(zChain, "ZombieFutureJetpack")) && !z._jetpackRushedOnce && !z.hypnotized && !targetBlocksAir) {
+          // ZombieFutureJetpack::vfunc_124 (0xb442d0) & vfunc_207 (0xb44698): Solstice 1.0.2 seagull enters State 17 (fly_up: 35:SeagullRushProjectile 1000 dmg, 67:transform -> seagull_postrush), while Tall-nut triggers eat -> f0 play_anim fly_up
+          if ((z.isJetpack || this._h4_hasExact(zChain, "ZombieFutureJetpack")) && typeof z.cppStepDefaultRuntime !== "function" && !z._jetpackRushedOnce && !z.hypnotized && !targetBlocksAir) {
             const jpPam = this._getPam("zombie", z.assetId || z.id);
             if (jpPam && jpPam.clips && jpPam.clips.fly_up) {
               z._jetpackRushedOnce = true;
@@ -18478,34 +18479,9 @@ export function installBoardUpdate() {
 
           // ZombieExcavator::vfunc_170 -> sub_ba1c70 (0xba1c70): always shovel non-PlantsToBashInsteadOfShovel plants ("shovel_attack" 84f, "use_shovel" @ f55 = 1.8333s); PlantRelocator resolves nearest free rightward cell or off-board fling
           if ((z.isExcavator || this._h4_hasExact(zChain, "ZombieExcavator")) && !z.shovelLost) {
-            const bashSpec = zProps.PlantsToBashInsteadOfShovel || null;
-            const shouldBash = Array.isArray(bashSpec)
-              ? this._h4_hasCI(bashSpec, targetPlant.id)
-              : (bashSpec && Array.isArray(bashSpec.List) && bashSpec.List.length > 0
-                  ? this._h4_evalRestrictionSet(bashSpec, [targetPlant.id, targetPlant.typeName], tpFw)
-                  : false);
-            const isUnderground = this._h4_hasExact(tpFw, "PlantSpikeweed") || this._h4_hasExact(tpFw, "PlantSpikerock") || this._h4_hasExact(tpFw, "PlantGoldLeaf");
-            if (!shouldBash && !isUnderground && !targetPlant.isPad) {
-              const tossDist = Math.max(1, Number(zProps.PreferredDistanceToThrowPlant || 3));
-              const exPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
-              const exRig = window.SolsticeAnimRig;
-              const shClip = (exRig && exPam && exRig.firstExistingClip(exPam, ["shovel_attack", "shovel", "smash"])) || "shovel_attack";
-              const fullDur = (exRig && exPam && exRig.getClipDuration) ? exRig.getClipDuration(exPam, shClip, 84.0 / 30.0) : (84.0 / 30.0);
-              const rawEvt = (exRig && exPam && exRig.getClipEventTime) ? exRig.getClipEventTime(exPam, shClip, ["use_shovel", "use_action"], 55.0 / 30.0) : (55.0 / 30.0);
-              const fireSec = rawEvt > 0.05 ? rawEvt : (55.0 / 30.0);
-              z.eating = false;
-              z._gsActive = false;
-              z.smashClip = shClip;
-              z.smashTimer = Math.max(fireSec + 0.35, fullDur);
-              z.smashElapsed = 0;
-              z._pendingWindupAction = {
-                kind: "excavator_shovel",
-                fireSec,
-                fired: false,
-                targetPlant,
-                startCol: targetPlant.col,
-                tossDist,
-              };
+            if (typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieExcavator")) {
+              // C++ core handles ZS_EXCAVATOR_Shovel via updateStateWalk / updateStateEat (0xba177c / 0xba1a30)
+            } else if (typeof z.cppStartDefaultShovelWindup === "function" && z.cppStartDefaultShovelWindup(targetPlant, zProps, tpFw, this)) {
               continue;
             }
           }
@@ -18541,11 +18517,15 @@ export function installBoardUpdate() {
             else this._damagePlantFromEat(z, targetPlant, 2400);
             continue;
           }
-          // ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): while pushing a live barrel, pusher does not melee-bite plants directly
-          if ((z.isBarrelRoller || this._h4_hasExact(zChain, "ZombiePirateBarrelPusher")) && z._pushedBarrel && z._pushedBarrel.hp > 0 && this.zombies.includes(z._pushedBarrel)) {
-            z.eating = false;
-            z._barrelPusherWaiting = true;
-            continue;
+          // ZombiePirateBarrelPusher::vfunc_108 (0xbc546c) & ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): while pushing a live barrel, pusher does not melee-bite plants directly
+          if (z.isBarrelRoller || this._h4_hasExact(zChain, "ZombiePirateBarrelPusher")) {
+            if (typeof z.hasEatTargetInFront === "function") z.hasEatTargetInFront(this, targetPlant);
+            if (z._pushedBarrel && z._pushedBarrel.hp > 0 && this.zombies.includes(z._pushedBarrel)) {
+              z.eating = false;
+              if (typeof z.updateStateWalk === "function") z.updateStateWalk(this);
+              else z._barrelPusherWaiting = true;
+              continue;
+            }
           }
 
           // ZombieMechFootball::vfunc_124 (0xb52344), vfunc_170 (0xb524e8) & vfunc_207 (0xb523c4): play one-shot "eat" (69f@30) and push plant chain at "push" event (f21 = 0.70s)
@@ -19107,7 +19087,7 @@ export function installBoardUpdate() {
           if (isBreakdancerZ && z.jamActive) {
             spdMult *= Math.max(1, Number(zProps.JamWalkSpeedMult || 1.5));
           }
-          if (z._jesterSpinState) {
+          if (z._jesterSpinState && typeof z._cppMoveSpeedMult !== "number") {
             spdMult *= Math.max(0, Number(zProps.MoveSpeedMultiplierWhileJuggling ?? 1.0));
           }
           // C++ class cores: a class state can scale walking (e.g. ZombieDarkJuggler MoveSpeedMultiplierWhileJuggling)
@@ -19139,8 +19119,13 @@ export function installBoardUpdate() {
           if (isStandaloneBarrelPre && z._barrelPushed && !z._barrelGrindingPlant) {
             z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
           }
-          // ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): idle behind barrel while barrel is grinding a blocking plant (u8_449 == 1)
-          if (z.isBarrelRoller && z._pushedBarrel) {
+          // ZombiePirateBarrelPusher::vfunc_121 (0xbc5534) & ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): idle behind barrel while barrel is grinding a blocking plant (u8_449 == 1)
+          if (z.isBarrelRoller && typeof z.cppStepBarrelPusherPreMove === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
+            if (z.cppStepBarrelPusherPreMove(this)) {
+              pxPerSec = 0;
+              z._gsActive = false;
+            }
+          } else if (z.isBarrelRoller && z._pushedBarrel) {
             if (z._pushedBarrel.hp <= 0 || !this.zombies.includes(z._pushedBarrel)) {
               z._pushedBarrel = null;
               z.barrelBroken = true;
@@ -19229,13 +19214,14 @@ export function installBoardUpdate() {
               }
             }
             // ZombiePirateBarrelPusher sub_bc4dc0 (0xbc4dc0): keep pushed barrel locked at pusher.x - 39 BU
-            if (z.isBarrelRoller && z._pushedBarrel && z._pushedBarrel.hp > 0 && this.zombies.includes(z._pushedBarrel)) {
+            if (z.isBarrelRoller && typeof z.cppSyncBarrelPosition === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
+              z.cppSyncBarrelPosition(this);
+            } else if (z.isBarrelRoller && z._pushedBarrel && z._pushedBarrel.hp > 0 && this.zombies.includes(z._pushedBarrel)) {
               const dirBp = (z.hypnotized || z.walkingRight) ? 1 : -1;
               z._pushedBarrel.x = z.x + dirBp * 39.0 * BOARD_TO_PX;
               z._pushedBarrel.row = z.row;
               z._pushedBarrel.visualRow = z.visualRow;
               z._pushedBarrel._barrelPushed = true;
-              // _barrelRollTime is already stepped once in pirate_barrel's own tick (line ~18724); do not double-increment!
             }
             if (!z.flying && this._checkZombieWaterDropDrown(z)) {
               this._dropZombieLootAndScoreOnce(z);

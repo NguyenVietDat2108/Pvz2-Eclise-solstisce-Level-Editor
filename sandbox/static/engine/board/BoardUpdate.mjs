@@ -9708,6 +9708,19 @@ export function installBoardUpdate() {
           ? Boolean(p.isSunProducer)
           : (this._h4_hasExact(fwChain, "PlantSunflower") || this._h4_hasExact(fwChain, "PlantTwinSunflower") || this._h4_hasExact(fwChain, "PlantSunshroom"));
         if (isSunProducer) {
+          if (this._h4_hasExact(fwChain, "PlantSunflower") && !(pm && pm.hasMoonflowerNeighborProps) && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (!p._cppSunflowerInited) {
+              p._cppSunflowerInited = true;
+              if (typeof p.m_framework.initPlantFramework === "function") {
+                p.m_framework.initPlantFramework(this, pm, pProps);
+              }
+              if (typeof p.m_framework.onPlantAddedToBoard === "function") {
+                p.m_framework.onPlantAddedToBoard(this, pProps);
+              }
+            }
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate, caches);
+            continue;
+          }
           if (!p._pendingSunEmit && (p.growAnimTimer || 0) <= 0 && (p.pfTimer || 0) <= 0) {
             p.sunTimer = (typeof p.sunTimer === "number" ? p.sunTimer : 6.0) - dt * chillRate * (this.enlightenTimer > 0 ? 2.5 : 1.0);
             if (p.sunTimer <= 0) {
@@ -10326,7 +10339,7 @@ export function installBoardUpdate() {
                 p.fireTimer += p.attackAnimTimer;
               }
               const usesPamMultiEvents = Boolean(
-                this._h4_hasExact(fwChain, "PlantPeashooter") ||
+                (this._h4_hasExact(fwChain, "PlantPeashooter") && (!p.m_framework || typeof p.m_framework.onPlantDying !== "function" || Boolean(p.m_framework.onPlantDying(this, pProps, 0)))) ||
                 this._h4_hasExact(fwChain, "PlantSnowPea") ||
                 this._h4_hasExact(fwChain, "PlantPrimalPeashooter") ||
                 this._h4_hasExact(fwChain, "PlantRedStinger") ||
@@ -10450,6 +10463,10 @@ export function installBoardUpdate() {
           // PlantBloomerang::vfunc_18 @ 0xe27ec4 & BloomerangProjectile::vfunc_29 @ 0xe277bc:
           // +0x1a8 m_maxTurnPos.x = 800.0f board X (LAWN_X + 600.0 * BOARD_TO_PX), +0x1d8 SlowdownRadius = 75.0f board units.
           const ownerProps = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
+          if (!pr._cppBloomerangConfigured && pr.ownerPlant && Array.isArray(pr.ownerPlant.frameworkChain) && pr.ownerPlant.frameworkChain[0] === "PlantBloomerang" && pr.ownerPlant.m_framework && typeof pr.ownerPlant.m_framework.onPlantDying === "function") {
+            pr._cppBloomerangConfigured = true;
+            pr.ownerPlant.m_framework.onPlantDying(this, pr, ownerProps);
+          }
           const bSpd = (typeof pr.bloomBaseSpeedPx === "number" && pr.bloomBaseSpeedPx > 1.0)
             ? pr.bloomBaseSpeedPx
             : ((pr.ownerPlant && pr.ownerPlant.projSpeed > 0) ? pr.ownerPlant.projSpeed : (400.0 * BOARD_TO_PX));
@@ -12455,14 +12472,25 @@ export function installBoardUpdate() {
               } else if (pr.pierce && pr.projClassName !== "ElectricPeaPlantfoodProjectile") {
                 const pReduce = Number(pr.pierceReduce ?? pFields.PierceChanceReductionPerHit ?? 0);
                 if (pr.projClassName === "CactusProjectile" || pr.projObjClass === "CactusProjectileProps") {
-                  const initChC = Number(pr.pierceChanceCur ?? pFields.InitialPierceChance ?? 0);
-                  if (initChC <= 0) {
-                    consumed = true;
-                  } else if (pReduce > 0) {
-                    const isPctC = initChC > 1.0 || pReduce > 1.0;
-                    pr.pierceChanceCur = Math.max(0, initChC - pReduce);
-                    const probC = isPctC ? (pr.pierceChanceCur / 100.0) : pr.pierceChanceCur;
-                    if (probC <= 0 || (probC < 1.0 && Math.random() > probC)) {
+                  // CactusProjectile @ 0xf098f0 (onPostImpact reset) + 0xf09948 (onTargetImpact U_int[0,99] roll before subtracting PierceChanceReductionPerHit)
+                  if (typeof pr.onTargetImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+                    pr.projClassName = "CactusProjectile";
+                    window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                  }
+                  if (typeof pr.onTargetImpact === "function") {
+                    if (!pr._cactusPierceInitialized && typeof pr.onPostImpact === "function") {
+                      pr.onPostImpact(pFields);
+                    }
+                    if (pr.onTargetImpact(z, pFields)) {
+                      consumed = true;
+                    }
+                  } else {
+                    const curChC = Number(pr.pierceChanceCur ?? pFields.InitialPierceChance ?? 0);
+                    const rollC = Math.floor(Math.random() * 100);
+                    if (curChC > rollC) {
+                      pr.pierceChanceCur = curChC - pReduce;
+                    } else {
+                      pr.pierceChanceCur = 0;
                       consumed = true;
                     }
                   }

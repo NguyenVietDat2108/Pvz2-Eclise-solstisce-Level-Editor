@@ -4054,13 +4054,10 @@ export function installBoardRender() {
             ? rigApi.computePlantReloadTint(p, this.animTime || 0)
             : null;
           // PvZ2 Imitater: morphed plants render in 100% authentic original colors (NOT PvZ1 greyscale!)
-          const pTint = hasBiteFlash
-            ? "PLANT_BITE_FLASH"
-            : fStage === 1
-              ? "PLANT_CHILL_BLUE"
-              : fStage >= 2
-                ? "PLANT_CHILL_BLUE_2"
-                : reloadTint;
+          // PlantConditionTracker::vfunc_3 (0x129bff4): frost stages add no tint to the plant; stages 1-2 show the
+          // POPANIM_EFFECTS_FROSTBITE_CHILL_PLANT chill_stage1 / chill_stage2 overlay drawn below, stage 3 the ice block
+          // (user-confirmed 2026-12-18: the plant is not blue; the former PLANT_CHILL_BLUE colours had no source)
+          const pTint = hasBiteFlash ? "PLANT_BITE_FLASH" : reloadTint;
           const liveCostume = (this.plantCostumes && this.plantCostumes[String(p.id || "").toLowerCase()]) || p.costumeTag || 0;
           if (p.costumeTag !== liveCostume) p.costumeTag = liveCostume;
           let pLayerFilter = null;

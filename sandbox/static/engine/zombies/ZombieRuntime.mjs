@@ -187,10 +187,8 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieCrystalSkullProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieDarkJuggler", "Zombie");
     Reg.ensureRegisteredClass("ZombieDarkJugglerProps", "ZombiePropertySheet");
-    // ZombieDarkKing::vfunc_199 @ 0xc00f90
-    Reg.defineVirtualMethods("ZombieDarkKing", "Zombie", {
-      isCommandImmune() { return true; },
-    });
+    // ZombieDarkKing::vfunc_199 (0xc00f90): implemented on ZombieDarkKing class module
+    Reg.ensureRegisteredClass("ZombieDarkKing", "Zombie");
     Reg.ensureRegisteredClass("ZombieDarkKingProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieDarkWizard", "ZombieWithActions");
     Reg.ensureRegisteredClass("ZombieDarkWizardProps", "ZombieWithActionsProps");
@@ -346,10 +344,8 @@ export function installZombieRuntime() {
     });
     Reg.ensureRegisteredClass("ZombiePianoProps", "ZombiePropertySheet");
     // ZombiePirateBarrel::vfunc_103 @ 0xbc2248, ZombiePirateBarrel::vfunc_199 @ 0xc0e6d0
-    Reg.defineVirtualMethods("ZombiePirateBarrel", "Zombie", {
-      canTargetPlantHeight() { return true; },
-      isCommandImmune() { return true; },
-    });
+    Reg.ensureRegisteredClass("ZombiePirateBarrel", "Zombie");
+    Reg.ensureRegisteredClass("ZombieBarrelProps", "ZombiePropertySheet");
     // ZombiePirateCannon::vfunc_199 @ 0xc0ea28
     Reg.defineVirtualMethods("ZombiePirateCannon", "Zombie", {
       isCommandImmune() { return true; },
@@ -359,8 +355,11 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombiePirateCaptainProps", "ZombiePropertySheet");
     // ZombiePirateSeagull::vfunc_189 @ 0xc0f098, ZombiePirateSeagull::vfunc_190 @ 0xc0f0f4
     Reg.defineVirtualMethods("ZombiePirateSeagull", "Zombie", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_SEAGULL_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_SEAGULL_ASH"; },
+      getShockEffectPam() {
+        return typeof this.getElectrocuteEffectPam === "function"
+          ? this.getElectrocuteEffectPam()
+          : "POPANIM_EFFECTS_ZOMBIE_SEAGULL_SHOCK";
+      },
     });
     Reg.ensureRegisteredClass("ZombiePoncho", "Zombie");
     Reg.ensureRegisteredClass("ZombiePonchoProps", "ZombiePropertySheet");
@@ -499,11 +498,7 @@ export function installZombieRuntime() {
     Reg.defineVirtualMethods("ZombieFutureJetpack", "Zombie", (superProto) => ({
       vfunc_20_GetCollisionRect(board) {
         const rect = superProto.vfunc_20_GetCollisionRect.call(this, board);
-        if (this._jetpackFlyOverState && (this._jetpackFlyOverState.phase === "up" || this._jetpackFlyOverState.phase === "cruise")) {
-          rect.mY -= 80;
-          rect.mHeight += 80;
-        }
-        return rect;
+        return typeof this.getCollisionRect === "function" ? this.getCollisionRect(board, rect) : rect;
       },
     }));
 
@@ -561,10 +556,8 @@ export function installZombieRuntime() {
     // ZombiePirateSeagull::vfunc_71 (0xbd0aac): instant kill on butter (3) and shrinking/shrunken (43, 44)
     Reg.defineVirtualMethods("ZombiePirateSeagull", "Zombie", {
       vfunc_71_OnConditionApplied(_board, condEnumVal, _dur, cLow) {
-        if (condEnumVal === 3 || condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken") {
-          this._butteredBirdKill = true;
-          this.hp = 0;
-          return false;
+        if (typeof this.onConditionApplied === "function") {
+          return this.onConditionApplied(condEnumVal, _board, cLow);
         }
         return true;
       },
@@ -590,6 +583,9 @@ export function installZombieRuntime() {
     // ZombieLostCityLostPilot::vfunc_71 (0xbadce0): shrink or hypnosis while hanging cuts parachute immediately
     Reg.defineVirtualMethods("ZombieLostCityLostPilot", "Zombie", {
       vfunc_71_OnConditionApplied(_board, condEnumVal, _dur, cLow) {
+          if (typeof this.cppIsCoreClass === "function" && this.cppIsCoreClass("ZombieLostCityLostPilot") && typeof this.onConditionApplied === "function") {
+            return this.onConditionApplied(_board, condEnumVal, _dur, cLow);
+          }
         if ((condEnumVal === 23 || condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken" || cLow === "hypnotized") && this.parachutePhase && !this._parachuteLanded) {
           this.parachutePhase = "cut";
           this.parachuteElapsed = 0;
@@ -628,8 +624,8 @@ export function installZombieRuntime() {
     // ZombieDarkJuggler::vfunc_43 (0xaf76ec) & vfunc_71 (0xaf7498): MaxProjectilesToJuggle cap & CC queue wipe
     Reg.defineVirtualMethods("ZombieDarkJuggler", "Zombie", {
       vfunc_71_OnConditionApplied(_board, condEnumVal) {
-        if (condEnumVal === 1 || condEnumVal === 2 || condEnumVal === 3 || condEnumVal === 23 || condEnumVal === 29 || condEnumVal === 31 || condEnumVal === 56 || condEnumVal === 57 || condEnumVal === 61 || condEnumVal === 67 || condEnumVal === 68) {
-          this._jesterSpinState = null;
+        if (typeof this.onConditionApplied === "function") {
+          this.onConditionApplied(condEnumVal, _board);
         }
         return true;
       },
@@ -2377,11 +2373,11 @@ export function installZombieRuntime() {
         if (fromStreet || customX === null || z.x > stationaryCol85X) {
           z.x = stationaryCol85X;
         }
-        if (this.mode === "battle") {
+        if (!isDarkKing && this.mode === "battle") {
           z._introClipState = {
             clip: "intro",
             elapsed: 0,
-            dur: isDarkKing ? (97.0 / 30.0) : (49.0 / 30.0),
+            dur: 49.0 / 30.0,
           };
         }
       } else if (isCannon && this.mode === "battle") {
@@ -2409,8 +2405,14 @@ export function installZombieRuntime() {
         const colPick = minLand + Math.floor(Math.random() * (maxLand - minLand + 1));
         const landX = LAWN_X + clamp(colPick + 0.5, 0.5, COLS - 1.2) * CELL_W;
         const fallChance = Number(getProp("FallIntoDrinkChance") || 0);
-        if (isSwashbuckler && fallChance > 0 && Math.random() < fallChance) {
-          z._swashFallInDrink = true;
+        if (isSwashbuckler && !isRelicHunter) {
+          // ZombieSwashbuckler::vfunc_204 (0xbd26e0): play Play_Swashbucklers_Swing on entering ZS_SB_Intro
+          if (typeof this._playSfx === "function") this._playSfx("Play_Swashbucklers_Swing");
+          // ZombieSwashbuckler::vfunc_49 (0xbd2300): FallIntoDrinkChance applies on PirateStage plankless water rows (sub_11db640, sub_11ddc8c)
+          const onPiratePlanklessRow = Boolean(this.isPirateStage && (!Array.isArray(this.piratePlankRows) || !this.piratePlankRows.includes(z.row)));
+          if (onPiratePlanklessRow && fallChance > 0 && Math.random() < fallChance) {
+            z._swashFallInDrink = true;
+          }
         }
         const reqCycles = (specOverrides && typeof specOverrides.swingBackCycles === "number")
           ? specOverrides.swingBackCycles
@@ -2427,6 +2429,16 @@ export function installZombieRuntime() {
       if (this._r4ActiveJamCond && !z.hypnotized) {
         z.speedCondTimers[this._r4ActiveJamCond] = 999999;
         this._applyZombieCondition(z, this._r4ActiveJamCond, 999999);
+      }
+
+      if (isRelicHunter) {
+        z.m_board = this;
+        z._relicHunterAutoSwing = Boolean(customX === null && this.mode === "battle");
+        const cppOn = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+        if (!cppOn && z._relicHunterAutoSwing && !z.swingState && typeof z.onSpawned === "function") {
+          z.setupFromProps();
+          z.onSpawned();
+        }
       }
 
       if (specOverrides && specOverrides.forcedCondition && specOverrides.forcedCondition.Condition) {
@@ -2466,16 +2478,18 @@ export function installZombieRuntime() {
         this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_TOP_SHIELD_BREAK");
       }
       if (isLostPilot && !fromStreet && this.mode === "battle" && !(specOverrides && specOverrides.parachutePhase) && ((startX - LAWN_X) / CELL_W) < 8.15) {
-        z.parachutePhase = "drop";
+        const cppPilot = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        z._needsParachuteDropStart = cppPilot;
+        z.parachutePhase = cppPilot ? "" : "drop";
         z.parachuteElapsed = 0;
         z.parachuteTimer = 47.0 / 30.0;
         z.parachuteHangNoEatTimer = Math.max(1.5, Number(getProp("HangingNoEatTimeUntilDrop") ?? 6.0));
-        z.zHeightBoard = 160.0;
+        z.zHeightBoard = cppPilot ? 0.0 : 160.0;
         z._parachuteLanded = false;
       }
-      if (isJetpack && fromStreet && this.mode === "battle" && !/^seagull/i.test(String(zSpec.id || ""))) {
-        z._jetpackEnterRem = 71.0 / 30.0;
-        z._jetpackEnterElapsed = 0;
+      if (isJetpack && typeof z.setupFromProps === "function") {
+        z.setupFromProps(this);
       }
       if (isZcorpChair && this.mode === "battle" && !z.racerSlammed) {
         z._chairStartRem = 14.0 / 24.0;
@@ -2563,21 +2577,12 @@ export function installZombieRuntime() {
         }
       }
 
-      // ZombiePirateBarrelPusher::vfunc_49 (0xbc49b4) -> sub_bc4a9c (0xbc4a9c) & sub_bc4dc0 (0xbc4dc0): spawn BarrelType at x - 39 BU
-      if (isBarrelRoller && this.mode === "battle" && !(specOverrides && specOverrides._skipBarrelSpawn)) {
-        const bTypeRaw = String(getProp("BarrelType") || "").toLowerCase();
-        const bKey = (bTypeRaw && this.zombieMap && this.zombieMap.has(bTypeRaw))
-          ? bTypeRaw
-          : ((idx.zombiesByClass.get("ZombiePirateBarrel") || [])[0]?.id || "");
-        if (bKey && this.zombieMap && this.zombieMap.has(bKey)) {
-          const barrelEnt = this.spawnZombie(bKey, r, z.x - 39.0 * BOARD_TO_PX, false, {
-            _barrelPushed: true,
-            _barrelPusher: z,
-          });
-          if (barrelEnt) {
-            z._pushedBarrel = barrelEnt;
-            z.barrelBroken = false;
-          }
+      // ZombiePirateBarrelPusher::vfunc_7 (0xbc452c), ZombiePirateBarrelPusher::vfunc_169 (0xbc46a4) & ZombiePirateBarrelPusher::vfunc_49 (0xbc49b4) -> sub_bc4a9c (0xbc4a9c) & sub_bc4dc0 (0xbc4dc0): spawn BarrelType at x - 39 BU
+      if (isBarrelRoller && typeof z.initObject === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
+        z.initObject(this);
+        z.setupFromProps(this);
+        if (this.mode === "battle" && !(specOverrides && specOverrides._skipBarrelSpawn)) {
+          z.onSpawned(this);
         }
       }
 
@@ -3800,15 +3805,10 @@ export function installZombieRuntime() {
         || isMowerFlag
       );
 
-      if (
-        z.isExcavator &&
-        !z.shovelLost &&
-        !flagSet.has("shooter") &&
-        !flagSet.has("magnet") &&
-        Array.isArray(z.armors) &&
-        z.armors.some((a) => a && a.invincible && a.droppable && a.maxHp <= 1)
-      ) {
-        bypassShield = true;
+      if (z.isExcavator && typeof z.applyDamage === "function") {
+        if (z.applyDamage(flagSet, this)) {
+          bypassShield = true;
+        }
       }
       const fireHit = Boolean(isFire) || flagSet.has("fire");
 
@@ -4362,6 +4362,13 @@ export function installZombieRuntime() {
       }
 
       const dealt = Math.max(0, totBefore - totNow);
+      // ZombiePirateBarrel::vfunc_184 (0xbc2d24) & ZombiePirateBarrel::vfunc_71 (0xbc2250): Play_BarrelHit, 3-band barrel_front damage stage, and chill/freeze forwarding to m_myPusher
+      if (z.isStandaloneBarrel && dealt > 0 && typeof z.onFatalDeath === "function") {
+        z.onFatalDeath(opts, this);
+        if (appliedCold && typeof z.onConditionApplied === "function") {
+          z.onConditionApplied(0, z.chillTimer || 10.0, this, "chill");
+        }
+      }
       if ((dealt > 0 || hitArmor) && !noFlash) {
         z.hitFlashTimer = 0.25;
         z.hitFlashKind = appliedCold ? "chill" : "hit";
@@ -4416,15 +4423,19 @@ export function installZombieRuntime() {
       if (z.isFireBreather) z.torchOut = true;
       // ZombiePirateBarrelPusher::vfunc_71 (0xbc5904) -> sub_bc5100 (0xbc5100): hypnotized pusher releases its barrel into idle BurstDelay countdown
       if (z.isBarrelRoller && z._pushedBarrel) {
-        const pbH = z._pushedBarrel;
-        pbH._barrelPusher = null;
-        pbH._barrelPushed = false;
-        pbH._barrelGrindingPlant = false;
-        const pbPropsH = (pbH.obb && pbH.obb.props && pbH.obb.props.objdata) || {};
-        pbH._barrelBurstRem = Number(pbPropsH.BurstDelay ?? 10.0);
-        z._pushedBarrel = null;
-        z.barrelBroken = true;
-        z._barrelPusherWaiting = false;
+        if (typeof z.onConditionApplied === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
+          z.onConditionApplied(23, this, "hypnotized");
+        } else {
+          const pbH = z._pushedBarrel;
+          pbH._barrelPusher = null;
+          pbH._barrelPushed = false;
+          pbH._barrelGrindingPlant = false;
+          const pbPropsH = (pbH.obb && pbH.obb.props && pbH.obb.props.objdata) || {};
+          pbH._barrelBurstRem = Number(pbPropsH.BurstDelay ?? 10.0);
+          z._pushedBarrel = null;
+          z.barrelBroken = true;
+          z._barrelPusherWaiting = false;
+        }
       }
       // ZombieCamel::vfunc_25: a segment on the plant side leaves its train (sub_b16fd0 splits it)
       if (z.isCamel && typeof z.onTeamFlagsChanged === "function") z.onTeamFlagsChanged(this);
@@ -4525,20 +4536,12 @@ export function installZombieRuntime() {
         return;
       }
       if (z.isExcavator && !z.shovelLost) {
-        z.shovelLost = true;
-        z._gsActive = false;
-        z._pendingWindupAction = null;
-        this._spawnZombiePartDrop(z, "armor", 0, { customLaunch: true, magnetPlant });
-        if (z.hp > 0) {
-          const exPam = this._getPam("zombie", z.assetId || z.id);
-          const exRig = window.SolsticeAnimRig;
-          if (exPam && exRig && exRig.hasClip && exRig.hasClip(exPam, "drop_shovel")) {
-            z.eating = false;
-            z.smashClip = "drop_shovel";
-            z.smashClipOffset = 0;
-            z.smashTimer = exRig.getClipDuration(exPam, "drop_shovel", 24.0 / 30.0);
-            z.smashElapsed = 0;
-          }
+        if (typeof z.spawnDroppedArmorParticle === "function") {
+          z.m_board = this;
+          z.spawnDroppedArmorParticle(13, this, { customLaunch: true, magnetPlant });
+        } else {
+          z.shovelLost = true;
+          this._spawnZombiePartDrop(z, "armor", 0, { customLaunch: true, magnetPlant });
         }
         this.zombieConditionsApplied++;
         return;
@@ -4865,18 +4868,29 @@ export function installZombieRuntime() {
 
       // ZombiePirateBarrel::vfunc_12 (0xbc32cc) & sub_bc5100 (0xbc5100): barrel bursts into 2-lane Imps on non-ash death and detaches pusher; dying pusher detaches its barrel into idle BurstDelay countdown
       if (z.isStandaloneBarrel) {
-        if (z._barrelPusher) {
-          z._barrelPusher._pushedBarrel = null;
-          z._barrelPusher.barrelBroken = true;
-          z._barrelPusher._barrelPusherWaiting = false;
-          z._barrelPusher = null;
-        }
-        if (!z.ashDeath && !z.hypnotized && !z._barrelImpsPopped) {
-          z._barrelImpsPopped = true;
-          this._popPirateBarrelImps(z);
+        if (typeof z.onDeathCleanup === "function" && z.zombieClass === "ZombiePirateBarrel") {
+          if (!z.canDropLootOnDeath()) z.lootDropped = true;
+          z.executeDeath(this);
+          z.onDeathCleanup(null, this);
+          z.onRemovedFromBoardForGameObject(this);
+        } else {
+          if (z._barrelPusher) {
+            z._barrelPusher._pushedBarrel = null;
+            z._barrelPusher.barrelBroken = true;
+            z._barrelPusher._barrelPusherWaiting = false;
+            z._barrelPusher = null;
+          }
+          if (!z.ashDeath && !z.hypnotized && !z._barrelImpsPopped) {
+            z._barrelImpsPopped = true;
+            this._popPirateBarrelImps(z);
+          }
         }
       } else if (z.isBarrelRoller) {
-        if (z._pushedBarrel && this.zombies.includes(z._pushedBarrel)) {
+        if (typeof z.enterStateBleedingOut === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
+          z.enterStateBleedingOut(1, this);
+          z.onDeathCleanup(null, this);
+          z.onRemovedFromBoardForGameObject(this);
+        } else if (z._pushedBarrel && this.zombies.includes(z._pushedBarrel)) {
           const pbD = z._pushedBarrel;
           pbD._barrelPusher = null;
           pbD._barrelPushed = false;

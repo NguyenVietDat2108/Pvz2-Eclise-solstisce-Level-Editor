@@ -15430,10 +15430,13 @@ export function installPlantFrameworkRuntime() {
 
         const zChain = z.classChain || [];
         if (z.isStandaloneBarrel || this._h2_hasItem(zChain, "ZombiePirateBarrel")) {
-          z.hp = 0;
-          z._vaporizeImmediate = true;
-          this._dropZombieLootAndScoreOnce(z);
-          this.zombies.splice(zi, 1);
+          // ZombiePirateBarrel::vfunc_185 (0xbc2e4c): Spikeweed PF shatters barrel into 2-lane Imps and plays Play_BarrelBreak
+          if (typeof z.cppBreakBarrelOnPlant === "function") {
+            z.cppBreakBarrelOnPlant(p, this);
+          } else {
+            z.barrelBroken = true;
+            z.hp = 0;
+          }
           continue;
         }
         if ((z.isBarrelRoller || this._h2_hasItem(zChain, "ZombiePirateBarrelPusher")) && !z.barrelBroken && typeof this._popPirateBarrelImps === "function") {

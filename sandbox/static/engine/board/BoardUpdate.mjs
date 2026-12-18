@@ -10332,7 +10332,13 @@ export function installBoardUpdate() {
                 }
                 desiredClip = bonkPlan.clip;
               } else if (this._h4_hasExact(fwChain, "PlantCaulipower") && typeof this._pickWeightedCaulipowerTarget === "function") {
-                const cpPreTgt = this._pickWeightedCaulipowerTarget(p, null, pProps);
+                // PlantCaulipower::vfunc_21 (0xf48ba4 -> sub_f47378 @ 0xf47378): 3-bucket weighted zombie target selection
+                const hasCppCauli = Boolean(p.m_framework && typeof p.m_framework.findWeaponTargets === "function");
+                const cpPreTgt = hasCppCauli
+                  ? (!p.m_framework.canFireWeaponAction() && !p.m_framework.blocksPlantFoodActivation()
+                    ? p.m_framework.findWeaponTargets(this, null, pProps)
+                    : null)
+                  : this._pickWeightedCaulipowerTarget(p, null, pProps);
                 if (!cpPreTgt) {
                   p.fireTimer = 0.14;
                   continue;
@@ -11018,40 +11024,70 @@ export function installBoardUpdate() {
             }
           }
           if (pr.hypno && (pr._caulipowerTarget || pr.projClassName === "CaulipowerProjectile")) {
-            let cTgt = pr._caulipowerTarget;
-            const cValid = typeof this._isValidCaulipowerTarget === "function"
-              ? this._isValidCaulipowerTarget(pr.ownerPlant, cTgt, null)
-              : Boolean(cTgt && cTgt.hp > 0 && !cTgt.hypnotized && !cTgt._thymeWarp && !cTgt.bleedingOut && !cTgt.mowedDown && this.zombies.includes(cTgt));
-            if (!cValid && typeof this._pickWeightedCaulipowerTarget === "function") {
-              cTgt = this._pickWeightedCaulipowerTarget(pr.ownerPlant, null, null);
-              pr._caulipowerTarget = cTgt;
+            // CaulipowerProjectile::vfunc_40 (0xf499a8) & CaulipowerProjectile::vfunc_41 (0xf49df0)
+            if (typeof pr.updateAngularRotation !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              pr.projClassName = "CaulipowerProjectile";
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
             }
-            if (cTgt) {
-              const cVisRow = typeof cTgt.visualRow === "number" ? cTgt.visualRow : Number(cTgt.row || 0);
-              const tgtY = LAWN_Y + (cVisRow + ZOMBIE_CELL_Y) * CELL_H - 42;
-              const tgtGroundPlaneY = LAWN_Y + (cVisRow + PLANT_CELL_Y) * CELL_H;
-              const dxC = cTgt.x - pr.x;
-              const dyC = tgtY - pr.y;
-              const distC = Math.hypot(dxC, dyC);
-              const spdC = pr._caulipowerSpeedPx || (250 * BOARD_TO_PX);
-              pr.row = cTgt.row;
-              pr.visualRow = cVisRow;
-              // Keep 2D groundY strictly offset from pr.y so _h4_segHitsBox2D hits on EVERY cross-lane trajectory
-              pr.groundY = pr.y + (tgtGroundPlaneY - tgtY);
-              if (distC <= Math.max(18.0, spdC * dt * 1.35)) {
-                pr.x = cTgt.x;
-                pr.y = tgtY;
-                pr.groundY = tgtGroundPlaneY;
-                if (!cTgt.isBoss && !cTgt.isGarg && !cTgt.isZombossMech && !cTgt.isGeneralActor && typeof this._hypnotizeZombie === "function") {
-                  const useHeal = typeof pr._caulipowerHealPct === "number" ? pr._caulipowerHealPct : 1.0;
-                  this._hypnotizeZombie(cTgt, useHeal);
-                }
-                this._h4_spawnProjectileImpactSplat(pr, cTgt.x, tgtY, cTgt);
+            if (typeof pr.updateAngularRotation === "function") {
+              pr.updateAngularRotation(this, dt);
+              if (pr._expired) {
                 this.projectiles.splice(i, 1);
                 continue;
               }
-              pr.vx = (dxC / distC) * spdC;
-              pr.vy = (dyC / distC) * spdC;
+              const cTgt = pr._caulipowerTarget;
+              if (cTgt) {
+                const cVisRow = typeof cTgt.visualRow === "number" ? cTgt.visualRow : Number(cTgt.row || 0);
+                const tgtY = LAWN_Y + (cVisRow + ZOMBIE_CELL_Y) * CELL_H - 42;
+                const tgtGroundPlaneY = LAWN_Y + (cVisRow + PLANT_CELL_Y) * CELL_H;
+                const distC = Math.hypot(cTgt.x - pr.x, tgtY - pr.y);
+                const spdC = pr._caulipowerSpeedPx || (250 * BOARD_TO_PX);
+                if (distC <= Math.max(18.0, spdC * dt * 1.35)) {
+                  pr.x = cTgt.x;
+                  pr.y = tgtY;
+                  pr.groundY = tgtGroundPlaneY;
+                  if (typeof pr.onGroundOrTargetImpact === "function" && pr.onGroundOrTargetImpact(this, cTgt, { hitImpactX: cTgt.x, hitImpactY: tgtY })) {
+                    this.projectiles.splice(i, 1);
+                    continue;
+                  }
+                }
+              }
+            } else {
+              let cTgt = pr._caulipowerTarget;
+              const cValid = typeof this._isValidCaulipowerTarget === "function"
+                ? this._isValidCaulipowerTarget(pr.ownerPlant, cTgt, null)
+                : Boolean(cTgt && cTgt.hp > 0 && !cTgt.hypnotized && !cTgt._thymeWarp && !cTgt.bleedingOut && !cTgt.mowedDown && this.zombies.includes(cTgt));
+              if (!cValid && typeof this._pickWeightedCaulipowerTarget === "function") {
+                cTgt = this._pickWeightedCaulipowerTarget(pr.ownerPlant, null, null);
+                pr._caulipowerTarget = cTgt;
+              }
+              if (cTgt) {
+                const cVisRow = typeof cTgt.visualRow === "number" ? cTgt.visualRow : Number(cTgt.row || 0);
+                const tgtY = LAWN_Y + (cVisRow + ZOMBIE_CELL_Y) * CELL_H - 42;
+                const tgtGroundPlaneY = LAWN_Y + (cVisRow + PLANT_CELL_Y) * CELL_H;
+                const dxC = cTgt.x - pr.x;
+                const dyC = tgtY - pr.y;
+                const distC = Math.hypot(dxC, dyC);
+                const spdC = pr._caulipowerSpeedPx || (250 * BOARD_TO_PX);
+                pr.row = cTgt.row;
+                pr.visualRow = cVisRow;
+                // Keep 2D groundY strictly offset from pr.y so _h4_segHitsBox2D hits on EVERY cross-lane trajectory
+                pr.groundY = pr.y + (tgtGroundPlaneY - tgtY);
+                if (distC <= Math.max(18.0, spdC * dt * 1.35)) {
+                  pr.x = cTgt.x;
+                  pr.y = tgtY;
+                  pr.groundY = tgtGroundPlaneY;
+                  if (!cTgt.isBoss && !cTgt.isGarg && !cTgt.isZombossMech && !cTgt.isGeneralActor && typeof this._hypnotizeZombie === "function") {
+                    const useHeal = typeof pr._caulipowerHealPct === "number" ? pr._caulipowerHealPct : 1.0;
+                    this._hypnotizeZombie(cTgt, useHeal);
+                  }
+                  this._h4_spawnProjectileImpactSplat(pr, cTgt.x, tgtY, cTgt);
+                  this.projectiles.splice(i, 1);
+                  continue;
+                }
+                pr.vx = (dxC / distC) * spdC;
+                pr.vy = (dyC / distC) * spdC;
+              }
             }
           }
           if (pr._isCoconutPfBall) {
@@ -12258,8 +12294,20 @@ export function installBoardUpdate() {
                 continue;
               }
 
-              // CaulipowerProjectileProps: hypnotize target zombie with tier Caulipower_HealPercentage
+              // CaulipowerProjectileProps (CaulipowerProjectile::vfunc_41 @ 0xf49df0 -> sub_c41d3c @ 0xc41d3c): hypnotize locked target zombie
               if (pr.hypno || pr.projObjClass === "CaulipowerProjectileProps" || pr.projClassName === "CaulipowerProjectile") {
+                if (typeof pr.onGroundOrTargetImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+                  pr.projClassName = "CaulipowerProjectile";
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                }
+                if (typeof pr.onGroundOrTargetImpact === "function") {
+                  if (!pr.onGroundOrTargetImpact(this, z, { hitImpactX, hitImpactY })) {
+                    pr.hitSet.delete(z);
+                    continue;
+                  }
+                  consumed = true;
+                  break;
+                }
                 if (pr._caulipowerTarget && z !== pr._caulipowerTarget && pr._caulipowerTarget.hp > 0 && !pr._caulipowerTarget.hypnotized && this.zombies.includes(pr._caulipowerTarget)) {
                   pr.hitSet.delete(z);
                   continue;

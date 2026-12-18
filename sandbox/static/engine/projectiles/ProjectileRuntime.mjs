@@ -273,6 +273,14 @@ export function installProjectileRuntime() {
     // CaulipowerProjectile: hypnotize target zombie with _caulipowerHealPct
     Reg.defineVirtualMethods("CaulipowerProjectile", "Projectile", {
       vfunc_35_OnPreDamageZombie(board, z, ctx) {
+        // CaulipowerProjectile::vfunc_41 (0xf49df0 -> sub_c41d3c @ 0xc41d3c): delegate impact to onGroundOrTargetImpact
+        if (typeof this.onGroundOrTargetImpact === "function") {
+          if (!this.onGroundOrTargetImpact(board, z, ctx)) {
+            this.hitSet.delete(z);
+            return "continue";
+          }
+          return "consumed";
+        }
         if (this._caulipowerTarget && z !== this._caulipowerTarget && this._caulipowerTarget.hp > 0 && !this._caulipowerTarget.hypnotized && board.zombies.includes(this._caulipowerTarget)) {
           this.hitSet.delete(z);
           return "continue";

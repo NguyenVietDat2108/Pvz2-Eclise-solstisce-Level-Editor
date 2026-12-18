@@ -6865,6 +6865,14 @@ export function installPlantFrameworkRuntime() {
           }
         }
       } else if (this._h2_hasItem(fwChain, "PlantCaulipower")) {
+        // PlantCaulipower::vfunc_40 (0xf472dc), PlantAnimRig_Caulipower::vfunc_22 (0xf49280 -> sub_f47f4c @ 0xf47f4c), & PlantCaulipower::vfunc_42 (0xf47f20)
+        const isOwnCauli = Boolean(Array.isArray(fwChain) && fwChain[0] === "PlantCaulipower" && p.m_framework);
+        if (isOwnCauli && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant(this)) {
+          return false;
+        }
+        if (isOwnCauli && typeof p.m_framework.blocksPlantFoodActivation === "function" && p.m_framework.blocksPlantFoodActivation()) {
+          return false;
+        }
         const playCntC = Math.max(1, Number(tierProps.PlantFoodPlayCount ?? 9));
         const pfTargetsPerBounce = Math.max(1, Number(tierProps.PlantFoodTargets ?? 1));
         const pushDistPx = Math.max(32, Number(tierProps.PlantFoodPushBackDistance ?? 320)) * BOARD_TO_PX;
@@ -6881,7 +6889,36 @@ export function installPlantFrameworkRuntime() {
           this.pendingAmbushActions.push({
             rem: startDurC + bi * loopDurC + (1.0 / 30.0),
             fn: () => {
-              if (!this._h2_hasItem(this.plants, p)) return;
+              if (!this._h2_hasItem(this.plants, p) || (p.pfTimer || 0) <= 0) return;
+              if (isOwnCauli && typeof p.m_framework.findWeaponTargets === "function") {
+                if (!Array.isArray(p.m_framework._trackedPfTargets)) p.m_framework._trackedPfTargets = [];
+                p.m_framework._trackedPfTargets.length = 0;
+                for (let ti = 0; ti < pfTargetsPerBounce; ti++) {
+                  const tz = p.m_framework.findWeaponTargets(this, prof, tierProps);
+                  if (!tz) {
+                    if (typeof p.m_framework.onPlantFoodEnded === "function") {
+                      p.m_framework.onPlantFoodEnded(this);
+                    }
+                    p.m_framework._trackedPfTargets.length = 0;
+                    return;
+                  }
+                  p.m_framework._trackedPfTargets.push(tz);
+                  const zOd = tz.obb && tz.obb.props && tz.obb.props.objdata;
+                  if (zOd && zOd.CanBePlantTossedStrong === false) continue;
+                  tz.eating = false;
+                  tz._gsActive = false;
+                  tz.launchArc = {
+                    startX: tz.x,
+                    endX: Math.min(LAWN_X + 8.85 * CELL_W, tz.x + pushDistPx),
+                    apexPx: pushHeightPx,
+                    parabolic: true,
+                    elapsed: 0,
+                    dur: pushDur,
+                  };
+                }
+                p.m_framework._trackedPfTargets.length = 0;
+                return;
+              }
               const pushCands = this.zombies
                 .filter((z) => {
                   if (!z || z.hp <= 0 || z.hypnotized || z._thymeWarp || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown || z.row < 0 || z.row >= ROWS) return false;
@@ -6910,6 +6947,15 @@ export function installPlantFrameworkRuntime() {
                   dur: pushDur,
                 };
               }
+            },
+          });
+        }
+        if (isOwnCauli && typeof p.m_framework.onPlantFoodEnded === "function") {
+          this.pendingAmbushActions.push({
+            rem: totalPfDurC,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p) || !p.m_framework) return;
+              p.m_framework.onPlantFoodEnded(this);
             },
           });
         }
@@ -10950,6 +10996,10 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantCaulipower")) {
+        // PlantCaulipower::vfunc_18 (0xf4882c): spawns CaulipowerProjectile with locked target & hypnosis heal attributes
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantCaulipower" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+          return Boolean(p.m_framework.onPlantDying(this, p._lockedCauliTarget || null, 0, { footX, footY, bpxYAttack, prof, tierProps }));
+        }
         let pickZ = p._lockedCauliTarget || null;
         p._lockedCauliTarget = null;
         if (!this._isValidCaulipowerTarget(p, pickZ, tierProps)) {

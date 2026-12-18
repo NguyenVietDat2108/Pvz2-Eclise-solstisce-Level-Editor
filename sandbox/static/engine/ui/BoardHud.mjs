@@ -1355,7 +1355,7 @@ export function installBoardHud() {
           es.phaseT,
           HUD_VIEW_ZOMBIES_RECT.x + 35,
           HUD_VIEW_ZOMBIES_RECT.y + 35,
-          1.05,
+          0.78,
           1.0,
           null,
           1.0,

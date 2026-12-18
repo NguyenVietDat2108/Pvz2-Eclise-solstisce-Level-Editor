@@ -1,8 +1,9 @@
 /**
  * ZombieRegistry.mjs
- * Static ES6 class registry mapping every Zombie RTTI class name from
- * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (132 classes).
+ * Live Pure ES6 class registry binding all 132 PvZ2 / ECLISE Solstice
+ * Zombie RTTI classes directly into SexyRtObject's RtClassRegistry.
  */
+import { RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { Zombie } from "./Zombie.mjs";
 import { ZombieBasic } from "./ZombieBasic.mjs";
 import { ZombieBeachFastSwimmer } from "./ZombieBeachFastSwimmer.mjs";
@@ -136,6 +137,141 @@ import { ZombieZombotany } from "./ZombieZombotany.mjs";
 import { ZombieZoybeanPodBasic } from "./ZombieZoybeanPodBasic.mjs";
 import { ZombieZoybeanPodGargantuar } from "./ZombieZoybeanPodGargantuar.mjs";
 
+export {
+  Zombie,
+  ZombieBasic,
+  ZombieBeachFastSwimmer,
+  ZombieBeachFisherman,
+  ZombieBeachOctopus,
+  ZombieBeachSnorkel,
+  ZombieBeachSurfer,
+  ZombieBigHeadAllStar,
+  ZombieBigHeadBalloon,
+  ZombieBigHeadBarrelRoller,
+  ZombieBigHeadBasic,
+  ZombieBigHeadGargantuar,
+  ZombieBigHeadImp,
+  ZombieBigHeadNewspaper,
+  ZombieBigHeadSuperfan,
+  ZombieBull,
+  ZombieBullVeteran,
+  ZombieBungee,
+  ZombieCakeTank,
+  ZombieCamel,
+  ZombieCamelTouch,
+  ZombieCarnieDove,
+  ZombieCarnieFireBreather,
+  ZombieCarnieGrinderhead,
+  ZombieCarnieImpTwins,
+  ZombieCarnieMagician,
+  ZombieCarnieMonkey,
+  ZombieChicken,
+  ZombieChickenFarmer,
+  ZombieCowboyBasic,
+  ZombieCrystalSkull,
+  ZombieDarkJuggler,
+  ZombieDarkKing,
+  ZombieDarkWizard,
+  ZombieDinoBasic,
+  ZombieDinoBully,
+  ZombieDinoBullyVeteran,
+  ZombieDisco,
+  ZombieEighties8BitBasic,
+  ZombieEightiesArcade,
+  ZombieEightiesBasic,
+  ZombieEightiesBoombox,
+  ZombieEightiesBreakDancer,
+  ZombieEightiesGargantuar,
+  ZombieEightiesGlitter,
+  ZombieEightiesMC,
+  ZombieEightiesPunk,
+  ZombieExcavator,
+  ZombieExplorer,
+  ZombieFutureImp,
+  ZombieFutureJetpack,
+  ZombieFutureProtector,
+  ZombieGargantuar,
+  ZombieGargantuarMech,
+  ZombieGeneralBase,
+  ZombieGeneralCaesar,
+  ZombieGeneralTreadmill,
+  ZombieGeneralZmech,
+  ZombieGum,
+  ZombieHamsterBall,
+  ZombieHero,
+  ZombieIceAgeDodo,
+  ZombieIceAgeHunter,
+  ZombieIceAgeTroglobite,
+  ZombieImp,
+  ZombieImpPorter,
+  ZombieLNYDragonWall,
+  ZombieLostCityBasic,
+  ZombieLostCityBug,
+  ZombieLostCityGargantuar,
+  ZombieLostCityJane,
+  ZombieLostCityLostPilot,
+  ZombieLostCityRelicHunter,
+  ZombieMech,
+  ZombieMechDisco,
+  ZombieMechFootball,
+  ZombieModernAllStar,
+  ZombieModernBalloon,
+  ZombieModernNewspaper,
+  ZombieModernSuperfanImp,
+  ZombiePet,
+  ZombiePharaoh,
+  ZombiePiano,
+  ZombiePirateBarrel,
+  ZombiePirateBarrelPusher,
+  ZombiePirateCannon,
+  ZombiePirateCaptain,
+  ZombiePirateParrot,
+  ZombiePirateSeagull,
+  ZombiePoleVaulter,
+  ZombiePoncho,
+  ZombieProspector,
+  ZombiePrototype,
+  ZombieRa,
+  ZombieRomanBallista,
+  ZombieRomanHealer,
+  ZombieRomanImp,
+  ZombieRomanMedusa,
+  ZombieRomanShield,
+  ZombieRomanTopShield,
+  ZombieSolarSageEnlightened,
+  ZombieStatue,
+  ZombieStiltWalker,
+  ZombieSwashbuckler,
+  ZombieTigerGrassTiger,
+  ZombieTombRaiser,
+  ZombieTreasureYeti,
+  ZombieTurkeypultBasic,
+  ZombieWeasel,
+  ZombieWeaselHoarder,
+  ZombieWithActions,
+  ZombieWithPushingAction,
+  ZombieZCorpConsultant,
+  ZombieZCorpGargantuar,
+  ZombieZCorpHelpdesk,
+  ZombieZCorpImp,
+  ZombieZcorpRacer,
+  ZombieZcorpRacerZombie,
+  ZombieZombossMech,
+  ZombieZombossMech_Beach,
+  ZombieZombossMech_Cowboy,
+  ZombieZombossMech_Dark,
+  ZombieZombossMech_Dino,
+  ZombieZombossMech_Egypt,
+  ZombieZombossMech_Eighties,
+  ZombieZombossMech_Future,
+  ZombieZombossMech_IceAge,
+  ZombieZombossMech_LostCity,
+  ZombieZombossMech_Pirate,
+  ZombieZombotany,
+  ZombieZoybeanPodBasic,
+  ZombieZoybeanPodGargantuar
+};
+
 export const CLASS_REGISTRY = Object.freeze({
   Zombie,
   ZombieBasic,
@@ -268,24 +404,16 @@ export const CLASS_REGISTRY = Object.freeze({
   ZombieZombossMech_Pirate,
   ZombieZombotany,
   ZombieZoybeanPodBasic,
-  ZombieZoybeanPodGargantuar,
+  ZombieZoybeanPodGargantuar
 });
 
-const LOWERCASE_ZOMBIE_LOOKUP = new Map(
-  Object.entries(CLASS_REGISTRY).map(([name, Ctor]) => [name.toLowerCase(), Ctor])
-);
-
 export function resolveZombieClass(zombieClassName) {
-  if (!zombieClassName) return Zombie;
-  return (
-    CLASS_REGISTRY[zombieClassName] ||
-    LOWERCASE_ZOMBIE_LOOKUP.get(String(zombieClassName).toLowerCase()) ||
-    Zombie
-  );
+  return RtClassRegistry.getConstructor(zombieClassName || "Zombie") || Zombie;
 }
 
-export function createZombieInstance(catalogRecord, options = {}) {
+export function createZombieInstance(catalogRecord, board = null) {
   const className = (catalogRecord && catalogRecord.zombieClass) || "Zombie";
   const Ctor = resolveZombieClass(className);
-  return new Ctor(catalogRecord, options);
+  const inst = Object.assign(new Ctor(), catalogRecord || {});
+  return RtClassRegistry.promoteEntity(inst, "Zombie", board);
 }

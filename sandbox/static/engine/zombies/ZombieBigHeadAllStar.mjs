@@ -5,20 +5,42 @@
  * Binary VTable: 0x23f2498 (213 virtual slots)
  * Bound Solstice Entities: bighead_allstar
  */
+import { RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { ZombieModernAllStar } from "./ZombieModernAllStar.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieBigHeadAllStar extends ZombieModernAllStar {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x23f2498",
     virtualSlotCount: 213,
-    rttiChain: ["ZombieBigHeadAllStar","ZombieModernAllStar","Zombie","BoardEntity","ModularRealObject","RealObject","GameObject","Sexy::RtObject"],
+    rttiChain: [
+      "ZombieBigHeadAllStar",
+      "ZombieModernAllStar",
+      "Zombie",
+      "BoardEntity",
+      "ModularRealObject",
+      "RealObject",
+      "GameObject",
+      "Sexy::RtObject",
+    ],
     boundEntityIds: ["bighead_allstar"],
-    referencedClipsAndEvents: ["POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK","POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"],
+    referencedClipsAndEvents: ["POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK", "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieBigHeadAllStar" });
+  constructor(...args) {
+    super(...args);
+  }
+
+  // vfunc_189 @ 0xc063cc
+  getShockEffectPam() {
+    return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK";
+  }
+
+  // vfunc_190 @ 0xc06428
+  getAshEffectPam() {
+    return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH";
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieBigHeadAllStar", ZombieBigHeadAllStar, "ZombieModernAllStar", ZombieBigHeadAllStar.binaryMetadata);
+export default ZombieBigHeadAllStar;

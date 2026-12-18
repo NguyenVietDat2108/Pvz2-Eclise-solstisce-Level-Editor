@@ -5,8 +5,8 @@
  * Binary VTable: 0x23f5d98 (227 virtual slots)
  * Bound Solstice Entities: bighead_imp
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { ZombieImp } from "./ZombieImp.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieBigHeadImp extends ZombieImp {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,24 @@ export class ZombieBigHeadImp extends ZombieImp {
     referencedClipsAndEvents: ["POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_SHOCK","POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_ASH"],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieBigHeadImp" });
+  constructor(...args) {
+    super(...args);
+  }
+
+  // vfunc_189 @ 0xc069dc
+  getShockEffectPam(board) {
+    const zm = board && typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(this) : null;
+    const custom = zm && zm.props && zm.props.ElectrocutePAMName;
+    return custom || "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_SHOCK";
+  }
+
+  // vfunc_190 @ 0xc06a34
+  getAshEffectPam(board) {
+    const zm = board && typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(this) : null;
+    const custom = zm && zm.props && zm.props.AshPAMName;
+    return custom || "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_ASH";
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieBigHeadImp", ZombieBigHeadImp, "ZombieImp", ZombieBigHeadImp.binaryMetadata);
+export default ZombieBigHeadImp;

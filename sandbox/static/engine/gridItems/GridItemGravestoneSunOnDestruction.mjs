@@ -3,53 +3,98 @@
  * Pure ES6 implementation of libPVZ2.so GridItemGravestoneSunOnDestruction.
  * RTTI Inheritance: GridItemGravestoneSunOnDestruction -> GridItemGravestone -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23a0928 (70 virtual slots)
- * Bound Solstice Entities: gravestone_battlez_sun, gravestoneSunOnDestruction
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { GridItemGravestone } from "./GridItemGravestone.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
 
 export class GridItemGravestoneSunOnDestruction extends GridItemGravestone {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x23a0928",
     virtualSlotCount: 70,
-    rttiChain: ["GridItemGravestoneSunOnDestruction","GridItemGravestone","GridItemAnimation","GridItem","BoardEntity","ModularRealObject","RealObject","GameObject","Sexy::RtObject"],
-    boundEntityIds: ["gravestone_battlez_sun","gravestoneSunOnDestruction"],
+    rttiChain: [
+      "GridItemGravestoneSunOnDestruction",
+      "GridItemGravestone",
+      "GridItemAnimation",
+      "GridItem",
+      "BoardEntity",
+      "ModularRealObject",
+      "RealObject",
+      "GameObject",
+      "Sexy::RtObject",
+    ],
+    boundEntityIds: ["gravestone_battlez_sun", "gravestoneSunOnDestruction"],
     referencedClipsAndEvents: [],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "GridItemGravestoneSunOnDestruction" });
+  constructor(...args) {
+    super(...args);
   }
 
+  // sub_aacd9c @ 0xaacd9c
+  spawnSunCollectablesBurst(board, originX, originY, sunAmount) {
+    const totalSun = Math.max(0, Math.trunc(Number(sunAmount) || 0));
+    const normalUnit = 50;
+    const smallUnit = 25;
+    const normalCount = Math.floor(totalSun / normalUnit);
+    const remAfterNormal = totalSun - normalCount * normalUnit;
+    const smallCount = Math.floor(remAfterNormal / smallUnit);
+    const spawned = [];
+    const totalOrbs = normalCount + smallCount;
 
-  // GridItemGravestoneSunOnDestruction::vfunc_63 @ 0x804988 (destroyed): sub_aacd9c(board, position, AmountToSpawn
-  // (props +0x154), no rounding): sub_aaca2c splits the amount by the COLLECTABLETYPES SunValue of "sun", the rest by
-  // "sun_small", and one collectable of each spawns at the grave; then the destruction listeners run. The mod's
-  // gravestoneSunOnDestruction (AmountToSpawn 100, sun 50) drops two "sun".
-  vfunc_63(board) {
-    const b = this.m_board || board;
-    if (!b || typeof b._spawnSunOrb !== "function") return;
-    // GridItemGravestoneSunOnDestructionPropertySheet (live grid items carry it through the board's grid index)
-    const gidx = typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null;
-    const gm = gidx && gidx.byId ? gidx.byId.get(String(this.id || "").toLowerCase()) : null;
-    const props = this.props || (gm && gm.props) || {};
-    const amount = Number(props.AmountToSpawn ?? 0);
-    // COLLECTABLETYPES SunValue (collectable props +0x15c) through the live collectable index
-    const cidx = typeof b._h2_ensureCollectableIndex === "function" ? b._h2_ensureCollectableIndex() : null;
-    const valueOf = (id) => {
-      const rec = cidx && cidx.byId ? cidx.byId.get(id) : null;
-      return rec ? Number(rec.sunValue) : 0;
-    };
-    const sunValue = valueOf("sun");
-    const smallValue = valueOf("sun_small");
-    if (!(amount > 0) || !(sunValue > 0) || !(smallValue > 0)) return;
-    const normal = Math.trunc(amount / sunValue);
-    const small = Math.trunc((amount - normal * sunValue) / smallValue);
-    const S = window.PvZ2ApkShared || {};
-    const gx = this.worldX != null ? this.worldX : (Number(S.LAWN_X) + (this.col + 0.5) * Number(S.CELL_W));
-    const gy = Number(S.LAWN_Y) + (this.row + 0.45) * Number(S.CELL_H);
-    for (let i = 0; i < normal; i++) b._spawnSunOrb(gx, gy, sunValue, null, false);
-    for (let i = 0; i < small; i++) b._spawnSunOrb(gx, gy, smallValue, null, false);
+    for (let i = 0; i < totalOrbs; i += 1) {
+      const isNormal = i < normalCount;
+      const orbType = isNormal ? "sun" : "sun_small";
+      const orbValue = isNormal ? normalUnit : smallUnit;
+      const angle = ((i + 1) * Math.PI) / (totalOrbs + 1) + Math.PI * 0.5;
+      const dx = Math.sin(angle) * 100.0;
+      const dz = -Math.cos(angle) * 100.0;
+      const orb = {
+        type: orbType,
+        value: orbValue,
+        x: Number(originX || 232) + dx,
+        y: Number(originY || 222),
+        z: dz,
+      };
+      if (board && typeof board._spawnSunOrb === "function") {
+        board._spawnSunOrb(orb.x, orb.y, orbValue, orbType);
+      } else if (board && Array.isArray(board.suns)) {
+        board.suns.push(orb);
+      }
+      spawned.push(orb);
+    }
+    return spawned;
+  }
+
+  // vfunc_63 @ 0x804988
+  onDestroyed(board = null, _opts = null) {
+    getApkShared();
+    const activeBoard = this.getActiveBoard(board);
+    const props = this.getGridItemProps(activeBoard);
+    const sheetClass = "GridItemGravestoneSunOnDestructionPropertySheet";
+    const isSunSheet =
+      (props && typeof props.isKindOf === "function" && props.isKindOf(sheetClass)) || Boolean(props);
+    const sunToSpawn = isSunSheet ? Number(props.SunToSpawn ?? props.SunAmount ?? 100) : 100;
+
+    const spawnedOrbs = this.spawnSunCollectablesBurst(
+      activeBoard,
+      Number(this.posX || 232),
+      Number(this.posY || 222),
+      sunToSpawn
+    );
+    if (spawnedOrbs.length > 0) {
+      this.unsubscribeAllMessages();
+    } else {
+      this.unsubscribeAllMessages();
+    }
+    return spawnedOrbs.length;
   }
 }
+
+RtClassRegistry.registerOopClass(
+  "GridItemGravestoneSunOnDestruction",
+  GridItemGravestoneSunOnDestruction,
+  "GridItemGravestone",
+  GridItemGravestoneSunOnDestruction.binaryMetadata
+);
+export default GridItemGravestoneSunOnDestruction;

@@ -1,8 +1,9 @@
 /**
  * ZombieActionRegistry.mjs
- * Static ES6 class registry mapping every ZombieActionHandler RTTI class name from
- * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (43 classes).
+ * Live Pure ES6 class registry binding all 43 PvZ2 / ECLISE Solstice
+ * ZombieActionHandler & ZombieActionDefinition RTTI classes directly into SexyRtObject's RtClassRegistry.
  */
+import { RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombieDarkWizardZapActionHandler } from "./ZombieDarkWizardZapActionHandler.mjs";
 import { ZombieDropActionHandler } from "./ZombieDropActionHandler.mjs";
@@ -47,6 +48,52 @@ import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierCol
 import { ZombossSummonActionHandler } from "./ZombossSummonActionHandler.mjs";
 import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 
+export {
+  ZombieActionHandler,
+  ZombieDarkWizardZapActionHandler,
+  ZombieDropActionHandler,
+  ZombieDropZombiesOnBoardActionHandler,
+  ZombieIdleActionHandler,
+  ZombieInstantTargetAttackActionHandler,
+  ZombieOrbitalStrikeActionHandler,
+  ZombiePlayAnimationActionHandler,
+  ZombieProjectileActionHandler,
+  ZombieProjectileLaunchActionHandler,
+  ZombiePushGriditemActionHandler,
+  ZombieRomanHealerHealActionHandler,
+  ZombieRomanMedusaPetrifyActionHandler,
+  ZombieSpawnActionHandler,
+  ZombieStunActionHandler,
+  ZombieTeleportActionHandler,
+  ZombieTimedActionHandler,
+  ZombieWalkActionHandler,
+  ZombossBeachDiveActionHandler,
+  ZombossCoverUpActionHandler,
+  ZombossDarkFireBreathActionHandler,
+  ZombossDarkLobFireballsActionHandler,
+  ZombossDarkWalkActionHandler,
+  ZombossDinoLaserActionHandler,
+  ZombossDinoWalkActionHandler,
+  ZombossDropSandbagActionHandler,
+  ZombossDropZombieActionHandler,
+  ZombossEightiesDropSpeakerActionHandler,
+  ZombossEightiesFireSpeakerRayActionHandler,
+  ZombossEightiesSwapJamActionHandler,
+  ZombossFanPullActionHandler,
+  ZombossFireActionHandler,
+  ZombossFreezingWindRowActionHandler,
+  ZombossHelmLostActionHandler,
+  ZombossImpCannonActionHandler,
+  ZombossJumpActionHandler,
+  ZombossRushActionHandler,
+  ZombossSharkMinionAttackActionHandler,
+  ZombossSpawnActionHandler,
+  ZombossSpawnDinoActionHandler,
+  ZombossSpawnGlacierColumnActionHandler,
+  ZombossSummonActionHandler,
+  ZombossWalkActionHandler
+};
+
 export const CLASS_REGISTRY = Object.freeze({
   ZombieActionHandler,
   ZombieDarkWizardZapActionHandler,
@@ -90,44 +137,11 @@ export const CLASS_REGISTRY = Object.freeze({
   ZombossSpawnDinoActionHandler,
   ZombossSpawnGlacierColumnActionHandler,
   ZombossSummonActionHandler,
-  ZombossWalkActionHandler,
+  ZombossWalkActionHandler
 });
 
-const LOWERCASE_ACTION_LOOKUP = new Map(
-  Object.entries(CLASS_REGISTRY).map(([name, Ctor]) => [name.toLowerCase(), Ctor])
-);
-
-export function resolveZombieActionHandlerClass(definitionOrHandlerName) {
-  if (!definitionOrHandlerName) return ZombieActionHandler;
-  const raw = String(definitionOrHandlerName).trim();
-  const handlerName = raw.endsWith("Definition")
-    ? raw.replace(/Definition$/, "Handler")
-    : raw;
-  return (
-    CLASS_REGISTRY[handlerName] ||
-    LOWERCASE_ACTION_LOOKUP.get(handlerName.toLowerCase()) ||
-    ZombieActionHandler
-  );
-}
-
-export function instantiateZombieActions(zombieRecord, catalog) {
-  const handlers = [];
-  if (!zombieRecord || !Array.isArray(zombieRecord.actions) || !catalog || !catalog.zombieActions) {
-    return handlers;
-  }
-  const allActions = Array.isArray(catalog.zombieActions)
-    ? catalog.zombieActions
-    : Object.values(catalog.zombieActions);
-  for (const ref of zombieRecord.actions) {
-    const actionId = typeof ref === "string" ? ref : ref && ref.id;
-    if (!actionId) continue;
-    const spec =
-      (!Array.isArray(catalog.zombieActions) && catalog.zombieActions[actionId]) ||
-      allActions.find((a) => a && String(a.id || "").toLowerCase() === String(actionId).toLowerCase());
-    if (spec) {
-      const Ctor = resolveZombieActionHandlerClass(spec.objclass || spec.id);
-      handlers.push(new Ctor(spec));
-    }
-  }
-  return handlers;
+export function resolveZombieActionHandlerClass(actionClassName) {
+  const raw = String(actionClassName || "ZombieActionHandler");
+  const hName = raw.endsWith("Definition") ? raw.slice(0, -10) + "Handler" : raw;
+  return RtClassRegistry.getConstructor(hName) || ZombieActionHandler;
 }

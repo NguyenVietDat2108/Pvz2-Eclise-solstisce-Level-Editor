@@ -2,11 +2,11 @@
  * ZombieDisco.mjs
  * Pure ES6 implementation of libSnowie.so ZombieDisco.
  * RTTI Inheritance: ZombieDisco -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x0d3648 (50 virtual slots)
+ * Binary VTable: libSnowie.so+d3648h (50 virtual slots)
  * Bound Solstice Entities: (base / dynamic class)
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { Zombie } from "./Zombie.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieDisco extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,10 @@ export class ZombieDisco extends Zombie {
     referencedClipsAndEvents: [],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieDisco" });
+  constructor(...args) {
+    super(...args);
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieDisco", ZombieDisco, "Zombie", ZombieDisco.binaryMetadata);
+export default ZombieDisco;

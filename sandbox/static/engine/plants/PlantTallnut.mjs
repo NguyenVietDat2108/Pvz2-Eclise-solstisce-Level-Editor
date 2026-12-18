@@ -5,8 +5,8 @@
  * Binary VTable: 0x2448bb8 (121 virtual slots)
  * Bound Solstice Entities: custom_tallnut
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { PlantWallnut } from "./PlantWallnut.mjs";
-import { boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./PlantFramework.mjs";
 
 export class PlantTallnut extends PlantWallnut {
   static binaryMetadata = Object.freeze({
@@ -18,12 +18,14 @@ export class PlantTallnut extends PlantWallnut {
     referencedClipsAndEvents: [],
   });
 
-  constructor(plantEntity, className = "PlantTallnut") {
-    super(plantEntity, className);
+  constructor(plant) {
+    super(plant);
   }
 
-
-  onPlantFoodStart(_board) {
-    this.grantPlantFoodArmor(12000);
+  vfunc_80_GetHeight() {
+    return "tall";
   }
 }
+
+RtClassRegistry.registerOopClass("PlantTallnut", PlantTallnut, "PlantWallnut", PlantTallnut.binaryMetadata);
+export default PlantTallnut;

@@ -5,400 +5,15 @@ export function installGridItemRuntime() {
   _installGridItemRuntime_done = true;
 
   const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, clamp,
+    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, LOSE_LINE_X, DOORWAY_WALK_X, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, SEED_PKT_H, CONV_RECT, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, POWER_TILE_COLORS, clamp,
   } = window.PvZ2ApkShared;
 
+  // PROPERTYSHEETS.json#ComponentWarmingRadiusGlobalProperties.WarmableGridItems (includelist)
+  const WARMABLE_GRID_ITEMS = new Set(["planttarget_iceblock", "zombietarget_iceblock", "zomboss_iceage_glacier_block"]);
 
 
-  // Binary-extracted GridItem RTTI hierarchy & virtual slot overrides from gridItems_decompiled.json
-  (function registerBinaryCompiledGridItemVTables() {
-    const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
-    if (!Reg) return;
-    // GridItem::vfunc_20 @ 0x806550, GridItem::vfunc_50 @ 0x76e760, GridItem::vfunc_55 @ 0x806e14
-    Reg.defineVirtualMethods("GridItem", "BoardEntity", {
-      getCollisionRect(board) {
-        const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
-        const props = (gm && gm.props) || this.props || {};
-        const offX = Number(props.HitRectOffsetX || 0);
-        const offW = Number(props.HitRectOffsetWidth || 0);
-        return {
-          mX: Math.trunc(this.posX - 32 + offX),
-          mY: Math.trunc(this.posY - 62),
-          mWidth: 64 + offW,
-          mHeight: 76,
-        };
-      },
-      isDestroyableObstacle() { return true; },
-      evaluatePlantingRestrictions(board, plantId, plantChain) {
-        const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
-        const props = (gm && gm.props) || this.props || {};
-        if (props.PlantingRestrictions && board && typeof board._h2_evalGridRestriction === "function") {
-          return board._h2_evalGridRestriction(props.PlantingRestrictions, plantId, plantChain);
-        }
-        return true;
-      },
-    });
-    Reg.ensureRegisteredClass("GridItemAnimation", "GridItem");
-    Reg.ensureRegisteredClass("GridItemPropertySheet", "PropertySheetBase");
-    Reg.ensureRegisteredClass("GridItemAnimationProps", "GridItemPropertySheet");
-    // GridItemGravestone::vfunc_42 @ 0x804e68, GridItemGravestone::vfunc_44 @ 0x1267bd4, GridItemGravestone::vfunc_55 @ 0x1267098
-    Reg.defineVirtualMethods("GridItemGravestone", "GridItemAnimation", {
-      blocksPlantPlacement() { return true; },
-      getTargetPriorityScore() { return 401000; },
-      evaluatePlantingRestrictions(_board, plantId) {
-        return String(plantId || "").toLowerCase() === "gravebuster";
-      },
-    });
-    Reg.ensureRegisteredClass("GridItemBackpack", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestonePropertySheet", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemBackpackProps", "GridItemGravestonePropertySheet");
-    // GridItemBreakableTarget::vfunc_44 @ 0x1329538
-    Reg.defineVirtualMethods("GridItemBreakableTarget", "GridItemAnimation", {
-      getTargetPriorityScore() { return 401000; },
-    });
-    Reg.ensureRegisteredClass("GridItemBoardEntityConditionTarget", "GridItemBreakableTarget");
-    Reg.ensureRegisteredClass("GridItemBreakableTargetProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemBoardEntityConditionTargetProps", "GridItemBreakableTargetProps");
-    // GridItemBombegranateSeeds::vfunc_40 @ 0xf34798, GridItemBombegranateSeeds::vfunc_44 @ 0xf35100
-    Reg.defineVirtualMethods("GridItemBombegranateSeeds", "GridItemAnimation", {
-      canStackPlantOnTile() { return true; },
-      getTargetPriorityScore() { return 400110; },
-    });
-    Reg.ensureRegisteredClass("GridItemBombegranateSeedsProps", "GridItemAnimationProps");
-    // GridItemBoostTile::vfunc_50 @ 0x127f3fc
-    Reg.defineVirtualMethods("GridItemBoostTile", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemBoostTileProps", "GridItemAnimationProps");
-    // GridItemButter::vfunc_44 @ 0x100a2c0, GridItemButter::vfunc_50 @ 0x1027bc8
-    Reg.defineVirtualMethods("GridItemButter", "GridItemAnimation", {
-      getTargetPriorityScore() { return 400010; },
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemButterProps", "GridItemAnimationProps");
-    // GridItemCrater::vfunc_50 @ 0x6bd044
-    Reg.defineVirtualMethods("GridItemCrater", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemCraterProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemCraterTimed", "GridItemCrater");
-    Reg.ensureRegisteredClass("GridItemCraterTimedProps", "GridItemCraterProps");
-    Reg.ensureRegisteredClass("GridItemDestroyable", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemDestroyableProps", "GridItemGravestonePropertySheet");
-    // GridItemDusklobberFlower::vfunc_44 @ 0xe9c57c, GridItemDusklobberFlower::vfunc_50 @ 0x1017c98
-    Reg.defineVirtualMethods("GridItemDusklobberFlower", "GridItemAnimation", {
-      getTargetPriorityScore() { return 412000; },
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemDusklobberFlowerProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemJammable", "GridItemBoardEntityConditionTarget");
-    // GridItemEightiesArcadeCabinet::vfunc_52 @ 0x9d0cdc
-    Reg.defineVirtualMethods("GridItemEightiesArcadeCabinet", "GridItemJammable", {
-      isCrushableOrActiveObstacle() { return true; },
-    });
-    Reg.ensureRegisteredClass("GridItemEightiesArcadeCabinetProps", "GridItemBreakableTargetProps");
-    Reg.ensureRegisteredClass("GridItemEntityTargeting", "GridItemBreakableTarget");
-    Reg.ensureRegisteredClass("GridItemEntityTargetingProps", "GridItemBreakableTargetProps");
-    // GridItemGoldTile::vfunc_50 @ 0x9fadf4
-    Reg.defineVirtualMethods("GridItemGoldTile", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemGoldTileProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemGravestonePlantOnDestruction", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestonePlantOnDestructionPropertySheet", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemGravestonePlantfoodOnDestruction", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestoneShortcut", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestruction", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestructionPropertySheet", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemGravestoneZombieOnDestruction", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestoneZombieTimeSpawner", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemGravestoneZombieTimeSpawnerPropertySheet", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemTriggerTile", "GridItemAnimation");
-    // GridItemGridRegionAreaOfEffectTrap::vfunc_50 @ 0xc333c8
-    Reg.defineVirtualMethods("GridItemGridRegionAreaOfEffectTrap", "GridItemTriggerTile", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemTriggerTileProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemGridRegionAreaOfEffectTrapProps", "GridItemTriggerTileProps");
-    Reg.ensureRegisteredClass("GridItemHealerStaffProps", "GridItemEntityTargetingProps");
-    Reg.ensureRegisteredClass("GridItemPlantShield", "GridItemBreakableTarget");
-    Reg.ensureRegisteredClass("GridItemLinkedPlantShield", "GridItemPlantShield");
-    Reg.ensureRegisteredClass("GridItemInfinutShieldSegment", "GridItemLinkedPlantShield");
-    // GridItemLava::vfunc_44 @ 0xef0480, GridItemLava::vfunc_50 @ 0x101c688, GridItemLava::vfunc_55 @ 0xef0510
-    Reg.defineVirtualMethods("GridItemLava", "GridItemAnimation", {
-      getTargetPriorityScore() { return 400010; },
-      isDestroyableObstacle() { return false; },
-      evaluatePlantingRestrictions() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemLavaProps", "GridItemAnimationProps");
-    // GridItemLilyPad::vfunc_44 @ 0xdef50c
-    Reg.defineVirtualMethods("GridItemLilyPad", "GridItemAnimation", {
-      getTargetPriorityScore() { return 400009; },
-    });
-    Reg.ensureRegisteredClass("GridItemLilyPadProps", "GridItemAnimationProps");
-    // GridItemOil::vfunc_44 @ 0xfbb0b0, GridItemOil::vfunc_50 @ 0x1023e4c
-    Reg.defineVirtualMethods("GridItemOil", "GridItemAnimation", {
-      getTargetPriorityScore() { return 400010; },
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemOilProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemPlank", "GridItem");
-    Reg.ensureRegisteredClass("GridItemPlantConditionTarget", "GridItemBoardEntityConditionTarget");
-    // GridItemPowerTile::vfunc_50 @ 0xc9385c
-    Reg.defineVirtualMethods("GridItemPowerTile", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemPowerTileProps", "GridItemAnimationProps");
-    // GridItemProjectileTrap::vfunc_50 @ 0x12a3900
-    Reg.defineVirtualMethods("GridItemProjectileTrap", "GridItemTriggerTile", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemProjectileTrapProps", "GridItemTriggerTileProps");
-    Reg.ensureRegisteredClass("GridItemProtectorShield", "GridItem");
-    Reg.ensureRegisteredClass("GridItemProtectorShieldProps", "GridItemPropertySheet");
-    Reg.ensureRegisteredClass("GridItemProtectorShieldSegment", "GridItem");
-    // GridItemRailcart::vfunc_55 @ 0xd3e238
-    Reg.defineVirtualMethods("GridItemRailcart", "GridItem", {
-      evaluatePlantingRestrictions(board, plantId, plantChain) {
-        const low = String(plantId || "").toLowerCase();
-        if (low === "missiletoe" || low === "banana" || low === "lavaguava" || low === "escaperoot") return false;
-        const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
-        const props = (gm && gm.props) || this.props || {};
-        if (props.PlantingRestrictions && board && typeof board._h2_evalGridRestriction === "function") {
-          return board._h2_evalGridRestriction(props.PlantingRestrictions, plantId, plantChain);
-        }
-        return true;
-      },
-    });
-    Reg.ensureRegisteredClass("GridItemRailcartPropertySheet", "GridItemPropertySheet");
-    // GridItemSap::vfunc_50 @ 0x101c238
-    Reg.defineVirtualMethods("GridItemSap", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemSapProps", "GridItemAnimationProps");
-    // GridItemScoreTile::vfunc_42 @ 0xa0eb24
-    Reg.defineVirtualMethods("GridItemScoreTile", "GridItemAnimation", {
-      blocksPlantPlacement() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemScoreTileProps", "GridItemAnimationProps");
-    // GridItemSliderTile::vfunc_42 @ 0x10b30d4, GridItemSliderTile::vfunc_55 @ 0x10b303c
-    Reg.defineVirtualMethods("GridItemSliderTile", "GridItemTriggerTile", {
-      blocksPlantPlacement() { return true; },
-      evaluatePlantingRestrictions() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemSliderTileProps", "GridItemTriggerTileProps");
-    // GridItemSpeaker::vfunc_52 @ 0xd9d864, GridItemSpeaker::vfunc_55 @ 0xd9ac74
-    Reg.defineVirtualMethods("GridItemSpeaker", "GridItemBreakableTarget", {
-      isCrushableOrActiveObstacle() { return true; },
-      evaluatePlantingRestrictions() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemSpeakerProps", "GridItemBreakableTargetProps");
-    Reg.ensureRegisteredClass("GridItemSpeakerZomboss", "GridItemSpeaker");
-    Reg.ensureRegisteredClass("GridItemSpeakerZombossProps", "GridItemSpeakerProps");
-    Reg.ensureRegisteredClass("GridItemSurfboard", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemSurfboardProps", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemTent", "GridItemGravestone");
-    Reg.ensureRegisteredClass("GridItemTentProps", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemType", "ObjectTypeDescriptor");
-    Reg.ensureRegisteredClass("GridItemVase", "GridItem");
-    Reg.ensureRegisteredClass("GridItemVaseProps", "GridItemPropertySheet");
-    // GridItemWhackPuddle::vfunc_55 @ 0x1170184
-    Reg.defineVirtualMethods("GridItemWhackPuddle", "GridItemAnimation", {
-      evaluatePlantingRestrictions() { return false; },
-    });
-    // GridItemWisp::vfunc_50 @ 0x101d9f8
-    Reg.defineVirtualMethods("GridItemWisp", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("GridItemWispProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemZombieConditionTarget", "GridItemBoardEntityConditionTarget");
-    Reg.ensureRegisteredClass("GridItemZombiePortal", "GridItemAnimation");
-    Reg.ensureRegisteredClass("GridItemZombiePortalProps", "GridItemAnimationProps");
-    // GridItemZombiePotion::vfunc_42 @ 0xd8346c, GridItemZombiePotion::vfunc_52 @ 0xd83474, GridItemZombiePotion::vfunc_55 @ 0xd82848
-    Reg.defineVirtualMethods("GridItemZombiePotion", "GridItemAnimation", {
-      blocksPlantPlacement() { return true; },
-      isCrushableOrActiveObstacle() { return false; },
-      evaluatePlantingRestrictions() { return false; },
-    });
-    // GridItem_HealerStaff::vfunc_42 @ 0xc0fbac
-    Reg.defineVirtualMethods("GridItem_HealerStaff", "GridItemEntityTargeting", {
-      blocksPlantPlacement() { return true; },
-    });
-    // PoisonGridItem::vfunc_50 @ 0x1021188
-    Reg.defineVirtualMethods("PoisonGridItem", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
-    });
-    Reg.ensureRegisteredClass("PoisonGridItemProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("SaucedPlantConditionTargetProps", "GridItemBoardEntityConditionTargetProps");
-    Reg.ensureRegisteredClass("Sauced_GridItemPlantConditionTarget", "GridItemPlantConditionTarget");
-    Reg.ensureRegisteredClass("ZombiePotionProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("ZombossIceAgeGlacierBlock", "GridItemBreakableTarget");
-    Reg.ensureRegisteredClass("GridItemBoardRegion", "GridItemAnimation");
-    Reg.ensureRegisteredClass("GridItemFlowerPot", "GridItemAnimation");
-    Reg.ensureRegisteredClass("GridItemPortal", "GridItemAnimation");
-    Reg.ensureRegisteredClass("GridItemPuddle", "GridItemAnimation");
-    Reg.ensureRegisteredClass("GridItemSacrificeTile", "GridItemAnimation");
-  })();
 
-  // ==========================================================================
-  // 1:1 libPVZ2.so C++ GridItem Subclass VTable Definitions on RtClassRegistry
-  // ==========================================================================
-  (function registerCppGridItemVTables() {
-    const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
-    if (!Reg || typeof Reg.defineVirtualMethods !== "function") return;
-
-    // GridItemGravestoneZombieTimeSpawner (0x143d2fc): initial wait (10..12s), repeat wait (5..7s), self-destruct (90s)
-    // GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c) + GravestoneAnimRig_ZombieTimeSpawner::vfunc_28 (0x143f278):
-    // idle -> midpoint rattle (40f) -> opening (26f) on first spawn -> open loop
-    Reg.defineVirtualMethods("GridItemGravestoneZombieTimeSpawner", "GridItemGravestone", {
-      vfunc_61_Update(board, dt, _idx, _gm, gProps, giIndex) {
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        if (typeof this._timeSpawnerRem !== "number") {
-          const initWait = Math.max(0.2, board._r4_sampleGridRange([gProps.MinInitialSpawnWaitSeconds ?? 10, gProps.MaxInitialSpawnWaitSeconds ?? 12], 10));
-          this._timeSpawnerRem = initWait;
-          this._timeSpawnerRattleRem = Math.max(0.15, initWait * 0.5 + board._r4_sampleGridRange([-0.5, 0.5], 0));
-        }
-        if (typeof this._timeSpawnerSelfDestructRem !== "number") {
-          const sdMin = Number(gProps.MinSelfDestructWaitSeconds ?? 90);
-          const sdMax = Number(gProps.MaxSelfDestructWaitSeconds ?? sdMin);
-          this._timeSpawnerSelfDestructRem = sdMin > 0 ? board._r4_sampleGridRange([sdMin, sdMax], 90) : 99999999;
-        }
-        if ((this._spawnerRattleTimer || 0) > 0) {
-          this._spawnerRattleElapsed = (this._spawnerRattleElapsed || 0) + dt;
-          this._spawnerRattleTimer = Math.max(0, this._spawnerRattleTimer - dt);
-        }
-        if ((this._spawnerOpeningTimer || 0) > 0) {
-          this._spawnerOpeningElapsed = (this._spawnerOpeningElapsed || 0) + dt;
-          this._spawnerOpeningTimer = Math.max(0, this._spawnerOpeningTimer - dt);
-        }
-        if (!this._spawnerOpened && typeof this._timeSpawnerRattleRem === "number") {
-          this._timeSpawnerRattleRem -= dt;
-          if (this._timeSpawnerRattleRem <= 0) {
-            if ((this._spawnerRattleTimer || 0) <= 0 && this._timeSpawnerRem > 0.45) {
-              this._spawnerRattleTimer = 40.0 / 30.0;
-              this._spawnerRattleElapsed = 0;
-            }
-            this._timeSpawnerRattleRem = this._timeSpawnerRem > 1.2
-              ? Math.max(0.6, this._timeSpawnerRem * 0.5 + board._r4_sampleGridRange([-0.5, 0.5], 0))
-              : 999999;
-          }
-        }
-        this._timeSpawnerRem -= dt;
-        if (this._timeSpawnerRem <= 0) {
-          if (!this._spawnerOpened) {
-            this._spawnerOpened = true;
-            this._spawnerRattleTimer = 0;
-            this._spawnerOpeningTimer = 26.0 / 30.0;
-            this._spawnerOpeningElapsed = 0;
-          }
-          this._timeSpawnerRem = Math.max(0.25, board._r4_sampleGridRange([gProps.MinSpawnWaitSeconds ?? 5, gProps.MaxSpawnWaitSeconds ?? 7], 6));
-          this._spawnerAnimPhase = "open";
-          const zTypeSp = String(gProps.ZombieTypeName || this.zombieTypeName || "");
-          if (zTypeSp && board.zombieMap && board.zombieMap.has(zTypeSp.toLowerCase())) {
-            if (typeof board._spawnRisingZombie === "function") {
-              board._spawnRisingZombie(zTypeSp, this.col, this.row, null);
-            } else {
-              const sz = board.spawnZombie(zTypeSp, this.row, cx, false);
-              if (sz) sz.riseTimer = 0.35;
-            }
-          }
-        }
-        this._timeSpawnerSelfDestructRem -= dt;
-        if (this._timeSpawnerSelfDestructRem <= 0) {
-          board._destroyGridItemAt(giIndex, null);
-          return true;
-        }
-        return false;
-      },
-    });
-
-    // GridItemGravestoneShortcut (0xac0e80): warps ground enemy zombies leftwards to a paired shortcut grave (or -2 cols)
-    Reg.defineVirtualMethods("GridItemGravestoneShortcut", "GridItemGravestone", {
-      vfunc_61_Update(board, dt, idx) {
-        if (!Array.isArray(board.zombies)) return false;
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        for (let zi = 0; zi < board.zombies.length; zi++) {
-          const z = board.zombies[zi];
-          if (!z || z.hp <= 0 || z.flying || z.hypnotized || z.isStationaryActor) continue;
-          if ((z._shortcutWarpCd || 0) > 0) {
-            z._shortcutWarpCd = Math.max(0, z._shortcutWarpCd - dt);
-            continue;
-          }
-          if (z.row === this.row && Math.abs(z.x - cx) < 22) {
-            const exits = board.gridItems.filter((og) => {
-              if (!og || og === this || og.hp <= 0 || og.col >= this.col) return false;
-              const ogm = idx.byId.get(String(og.id || "").toLowerCase());
-              return Boolean((ogm && ogm.isGraveShortcut) || (typeof og.isKindOf === "function" && og.isKindOf("GridItemGravestoneShortcut")));
-            });
-            const sameRowExit = exits.find((og) => og.row === this.row);
-            const pickExit = sameRowExit || exits.sort((a, b) => a.col - b.col)[0] || null;
-            const dstCol = pickExit ? pickExit.col : Math.max(0, this.col - 2);
-            const dstRow = pickExit ? pickExit.row : this.row;
-            if (dstCol < this.col) {
-              z._shortcutWarpCd = 1.5;
-              z.x = LAWN_X + (dstCol + 0.35) * CELL_W;
-              z.row = dstRow;
-              z.visualRow = dstRow;
-              z._gsActive = false;
-            }
-          }
-        }
-        return false;
-      },
-    });
-
-    // GridItemWhackPuddle: slides stepping ground zombies 1 lane up/down
-    Reg.defineVirtualMethods("GridItemWhackPuddle", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.zombies)) return false;
-        const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
-        for (let zi = 0; zi < board.zombies.length; zi++) {
-          const z = board.zombies[zi];
-          if (!z || z.hp <= 0 || z.flying || (z.slideCooldown || 0) > 0) continue;
-          if (z.row === this.row && Math.abs(z.x - cx) < 22) {
-            const pickDir = z.row <= 0 ? "down" : (z.row >= ROWS - 1 ? "up" : ((this.col + this.row) % 2 === 0 ? "down" : "up"));
-            board._slideZombieOnSliderTile(z, this, { Direction: pickDir, SlideDuration: 0.75, SlideZombieLaneChangeCooldown: 0.25 });
-          }
-        }
-        return false;
-      },
-    });
-
-    // GridItemFutureClone: duplicates a newly planted non-instant plant onto a random open cell
-    Reg.defineVirtualMethods("GridItemFutureClone", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.plants) || typeof board._duplicatePlantToRandomOpenCells !== "function") return false;
-        const srcP = board.plants.find((p) => p && p.hp > 0 && p.col === this.col && p.row === this.row && !p.isPad && !(p.instantFuse > 0) && !p._futureCloneTriggered && !p._isDuplicatedCopy);
-        if (srcP) {
-          srcP._futureCloneTriggered = true;
-          board._duplicatePlantToRandomOpenCells(srcP, { NumberOfDuplicates: 1 });
-        }
-        return false;
-      },
-    });
-
-    // GridItemFutureShift: relocates a newly planted non-instant plant 1 adjacent open cell
-    Reg.defineVirtualMethods("GridItemFutureShift", "GridItem", {
-      vfunc_61_Update(board) {
-        if (!Array.isArray(board.plants) || typeof board._h4_startPlantRelocation !== "function") return false;
-        const srcP = board.plants.find((p) => p && p.hp > 0 && p.col === this.col && p.row === this.row && !p.isPad && !(p.instantFuse > 0) && !p._futureShiftTriggered && !p._relocation);
-        if (srcP) {
-          srcP._futureShiftTriggered = true;
-          const candDirs = [[0, -1], [0, 1], [1, 0], [-1, 0]];
-          for (let di = 0; di < candDirs.length; di++) {
-            const nc = srcP.col + candDirs[di][0];
-            const nr = srcP.row + candDirs[di][1];
-            if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !board.plants.some((op) => op && op.hp > 0 && !op.isPad && op.col === nc && op.row === nr)) {
-              board._h4_startPlantRelocation(srcP, nc, nr, { dir: candDirs[di][0] || 1, forceArc: false, dur: 0.40 });
-              break;
-            }
-          }
-        }
-        return false;
-      },
-    });
-  })();
-
+  // All 62 GridItem subclasses register their vtables directly in engine/gridItems/*.mjs
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.GridItem, "apk_classes/gridItems/GridItem.js", {
     _h2_gridHasExact(arr, val) {
       if (!Array.isArray(arr)) return false;
@@ -1347,12 +962,7 @@ export function installGridItemRuntime() {
       const gy = LAWN_Y + (g.row + 0.45) * CELL_H;
       const gProps = (g && g.props) || (gm && gm.props) || {};
 
-      // C++ class cores (?engine=cpp): the grid item class's vfunc_63 (destroyed) replaces the drops below
-      const cppGridCore = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof g.vfunc_63 === "function");
-      if (cppGridCore) g.vfunc_63(this);
-      if (cppGridCore) {
-        // drops done by the class core
-      } else if (gm && gm.isGraveSunOnDestruction && typeof this._spawnSunOrb === "function") {
+      if (gm && gm.isGraveSunOnDestruction && typeof this._spawnSunOrb === "function") {
         let remSun = Math.max(50, Number(gProps.AmountToSpawn || 100));
         let orbK = 0;
         while (remSun > 0 && orbK < 12) {
@@ -2137,10 +1747,15 @@ export function installGridItemRuntime() {
       } else if (this._h2_gridHasExact(zChain, "ZombieEightiesArcade") && idx.arcadeCabinetMeta) {
         targetMeta = idx.arcadeCabinetMeta;
       } else if (this._h2_gridHasExact(zChain, "ZombieRomanMedusa")) {
-        for (const cand of idx.byId.values()) {
-          if (cand && cand.isZombieCondTarget && idx.pushableIdSet.has(cand.lowId) && cand !== idx.defaultZombieIceBlockMeta && cand !== idx.altZombiePresentBlockMeta) {
-            targetMeta = cand;
-            break;
+        const directStoneMeta = idx.byId.get("zombietarget_stoneblock");
+        if (directStoneMeta) {
+          targetMeta = directStoneMeta;
+        } else {
+          for (const cand of idx.byId.values()) {
+            if (cand && cand.isZombieCondTarget && cand !== idx.defaultZombieIceBlockMeta && cand !== idx.altZombiePresentBlockMeta) {
+              targetMeta = cand;
+              break;
+            }
           }
         }
       } else if (zProps.ConditionToApply && idx.altZombiePresentBlockMeta) {
@@ -2185,130 +1800,62 @@ export function installGridItemRuntime() {
       return blk;
     },
 
-    // ZombieWithPushingAction props Actions: this zombie's own ZombiePushGridItemActionDefinition fields
-    // (ZOMBIEACTIONS.json ZombiePushGridItemAction / ZombiePushBirthdayPresentAction / ZombieEightiesArcadePushAction)
-    _pushActionFields(z) {
-      const zm = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(z) : null;
-      const acts = (zm && Array.isArray(zm.resolvedActions)) ? zm.resolvedActions : [];
-      for (let i = 0; i < acts.length; i++) {
-        if (acts[i] && acts[i].objclass === "ZombiePushGridItemActionDefinition") return acts[i].fields || null;
-      }
-      return null;
-    },
-
-    // sub_1366428 (0x1366428): PushableGridItems / PushBlockingGridItems filters compare the grid item type name only
-    _pushTypeListPasses(spec, g) {
-      return Boolean(spec && g && this._h2_evalGridRestriction(spec, g.id));
-    },
-
-    _pushGridItemsAt(fields, spec, col, row) {
-      const out = [];
-      for (let i = 0; i < this.gridItems.length; i++) {
-        const g = this.gridItems[i];
-        if (g && g.row === row && g.col === col && this._pushTypeListPasses(spec, g)) out.push(g);
-      }
-      return out;
-    },
-
-    // ZombiePushGridItemActionDefinition sub_ceadcc (0xceadcc): the PushableGridItems grid item in the zombie's row whose
-    // GridItem::vfunc_20 rect (0x806550: x = col * 64 + 200 + HitRectOffsetX (props +0x2c), w = 64 + HitRectOffsetWidth
-    // (props +0x30), y = row * 76 + 159, h = 76) overlaps PushRectangle placed at x = position.x - mWidth + mX,
-    // y = position.y - z - mHeight + mY (sub_86f68c 0x86f68c: strict overlap). The query only covers the zombie's row
-    // and that row's block rect always overlaps vertically, so only x is tested.
-    _pushFindBlockInRect(z, fields) {
-      const pr = fields && fields.PushRectangle;
-      if (!z || !pr || !Array.isArray(this.gridItems)) return null;
-      const idx = this._h2_ensureGridIndex();
-      const rw = Number(pr.mWidth) || 0;
-      const rx = Math.trunc(this._screenToBoardX(z.x) - rw + (Number(pr.mX) || 0));
-      let best = null;
-      let bestX = -Infinity;
-      for (let i = 0; i < this.gridItems.length; i++) {
-        const g = this.gridItems[i];
-        if (!g || g.row !== z.row || !this._pushTypeListPasses(fields.PushableGridItems, g)) continue;
-        const gm = idx.byId.get(String(g.id || "").toLowerCase());
-        const gp = (g.props && Object.keys(g.props).length) ? g.props : ((gm && gm.props) || {});
-        const ex = g.col * 64 + 200 + (Number(gp.HitRectOffsetX) || 0);
-        const ew = 64 + (Number(gp.HitRectOffsetWidth) || 0);
-        if (!(rx + rw > ex && rx < ex + ew)) continue;
-        // UNVERIFIED: the order of the C++ grid query (sub_86f340) is not traced; with two overlaps the block nearest the
-        // pusher is taken (the pusher reaches the rightmost block of a chain first)
-        if (ex > bestX) {
-          best = g;
-          bestX = ex;
-        }
-      }
-      return best;
-    },
-
-    // ZombiePushGridItemActionDefinition sub_ceb11c (0xceb11c): can the chain that starts at blk move one cell left?
-    _pushCanPushChain(z, fields, blk) {
-      // sub_c3e44c(zombie, 43 shrinking / 44 shrunken): the sandbox keeps both as z.shrunk
-      if (!blk || !fields || (z && z.shrunk)) return false;
-      const chain = [];
-      let cur = blk;
-      while (cur) {
-        // GridItemBoardEntityConditionTarget::vfunc_69 (0x133ebb4): a block still relocating (vfunc_74 0x133f2d4 false)
-        // cannot be pushed
-        if (cur.sliding) return false;
-        chain.push(cur);
-        // the next cell is floor((position.x - 200) / 64) - 1, the cell left of the block
-        const next = this._pushGridItemsAt(fields, fields.PushableGridItems, cur.col - 1, cur.row)[0] || null;
-        if (!next || chain.includes(next)) break;
-        cur = next;
-      }
-      const last = chain[chain.length - 1];
-      return !this._pushCellBlocked(fields, last.col - 1, last.row);
-    },
-
-    // sub_ceb4d0 (0xceb4d0): the cell left of the chain's last block stops the push when it lies off the lawn's left edge
-    // (column < 0) or holds a grid item that passes PushBlockingGridItems (an excludelist: every other grid item blocks)
-    _pushCellBlocked(fields, col, row) {
-      if (col < 0) return true;
-      if (this._pushGridItemsAt(fields, fields.PushBlockingGridItems, col, row).length > 0) return true;
-      // UNVERIFIED: sub_ceb4d0 also blocks on a plant whose PlantFramework::vfunc_89 (0x7ca090) is false (vfunc_87
-      // overrides: Cherry Bomb, Blover, EMPea ... and plant +0x128) and on ground type 5 (board +0x200); not ported
-      return false;
-    },
-
-    // ZombiePushGriditemActionHandler sub_cec19c (0xcec19c), run on the push clip's use_action after sub_ceb11c passed:
-    // the block and every PushableGridItems block chained to its left relocate one cell left over RelocationDuration
-    // (GridItemBoardEntityConditionTarget::vfunc_71 0x133ec00). Plants in the destination cells are squashed by the
-    // sliding-block update (BoardUpdate, NotSquashedPlants).
-    _pushChainFrom(z, fields, blk) {
+    _triggerTroglobiteChainSlide(z, firstCol) {
       const idx = this._h2_ensureGridIndex();
       const chain = [];
-      let cur = blk;
-      while (cur && !chain.includes(cur)) {
-        chain.push(cur);
-        cur = this._pushGridItemsAt(fields, fields.PushableGridItems, cur.col - 1, cur.row)[0] || null;
+      let curCol = firstCol;
+      while (curCol >= 0) {
+        const blk = this.gridItems.find((g) => g.row === z.row && !g.sliding && g.col === curCol && this._isPushableBlock(g));
+        if (!blk) break;
+        chain.push(blk);
+        curCol--;
       }
-      const relocDur = Number(fields && fields.RelocationDuration) > 0 ? Number(fields.RelocationDuration) : idx.relocationDuration;
+      if (!chain.length) return;
+
       for (let k = chain.length - 1; k >= 0; k--) {
-        const b = chain[k];
-        if (this.gridItems.indexOf(b) === -1) continue;
-        const prevCol = b.col;
-        const destCol = prevCol - 1;
-        b.sliding = true;
-        b.slideElapsed = 0;
-        b.slideDur = relocDur;
-        b.slideStartX = b.worldX != null ? b.worldX : (LAWN_X + (prevCol + 0.5) * CELL_W);
-        b.prevCol = prevCol;
-        b.col = destCol;
-        b.slideEndX = LAWN_X + (destCol + 0.5) * CELL_W;
-        b.pusherRef = z;
-        const bMeta = idx.byId.get(String(b.id || "").toLowerCase());
-        if (bMeta && bMeta.isFreezeEncase) {
+        const blk = chain[k];
+        const destCol = blk.col - 1;
+        const bIdx = this.gridItems.indexOf(blk);
+        if (bIdx === -1) continue;
+
+        const solidObstacle = destCol >= 0 && this.gridItems.some((og) => {
+          if (og === blk || og.row !== blk.row || og.col !== destCol) return false;
+          if (this._isPushableBlock(og)) return !og.sliding;
+          const ogMeta = idx.byId.get(String(og.id || "").toLowerCase());
+          if (ogMeta && ogMeta.isArcadeCabinet) return !og.sliding;
+          if (idx.pushBlockingSpec) {
+            return this._h2_evalGridRestriction(idx.pushBlockingSpec, og.id, og.classChain);
+          }
+          return Boolean(ogMeta && (ogMeta.isGravestone || ogMeta.isCrater));
+        });
+
+        // sub_cecc30 (0xcecc30): pushed blocks stop intact at col 0 or in front of PushBlockingGridItems while pusher terminates push and walks past
+        if (destCol < 0 || solidObstacle) {
+          blk._noPushTimer = Math.max(blk._noPushTimer || 0, 1.5);
+          if (z) z.trogPushState = null;
+          continue;
+        }
+
+        const prevCol = blk.col;
+        blk.sliding = true;
+        blk.slideElapsed = 0;
+        blk.slideDur = idx.relocationDuration;
+        blk.slideStartX = blk.worldX != null ? blk.worldX : (LAWN_X + (prevCol + 0.5) * CELL_W);
+        blk.prevCol = prevCol;
+        blk.col = destCol;
+        blk.slideEndX = LAWN_X + (destCol + 0.5) * CELL_W;
+        blk.pusherRef = z;
+
+        const blkMeta = idx.byId.get(String(blk.id || "").toLowerCase());
+        if (blkMeta && blkMeta.isFreezeEncase) {
           for (const fp of this.plants) {
-            if (fp.row === b.row && (fp.encasedIceRef === b || (!fp.encasedIceRef && fp.col === prevCol && this._isPlantFrozenSolid(fp)))) {
-              fp.encasedIceRef = b;
+            if (fp.row === blk.row && (fp.encasedIceRef === blk || (!fp.encasedIceRef && fp.col === prevCol && this._isPlantFrozenSolid(fp)))) {
+              fp.encasedIceRef = blk;
               fp.col = destCol;
             }
           }
         }
       }
-      // UNVERIFIED / not ported: sub_cec19c also sets board +0x528 = 1 and board +0x524 = min(column) when the pusher's
-      // type name is "iceage_troglobite" (reader not traced)
     },
 
     _shatterIceBlockItem(giIdx, fromWarmThaw = false, meltedToPuddle = false) {
@@ -2341,6 +1888,425 @@ export function installGridItemRuntime() {
           }
         }
       }
+      this.gridItems.splice(giIdx, 1);
+    },
+
+    _h4_pickWeightedZombieFromPortal(portalMeta, portalState) {
+      const statePool = portalState && Array.isArray(portalState.zombieTypesToSpawn) ? portalState.zombieTypesToSpawn : [];
+      const list = statePool.length
+        ? statePool
+        : ((portalMeta && portalMeta.props && Array.isArray(portalMeta.props.ZombieTypesToSpawn)) ? portalMeta.props.ZombieTypesToSpawn : []);
+      if (!list.length) {
+        const firstZ = this.catalog && Array.isArray(this.catalog.zombies) && this.catalog.zombies[0];
+        return firstZ ? firstZ.id : "";
+      }
+      // GRIDITEMPROPS.json GridItemZombiePortalProps ZombieSpawnMethod: support NonRandomInOrder, NonRandomShuffled, NonRandom
+      const rawMethod = (portalState && portalState.spawnMethod) || (portalMeta && portalMeta.props && portalMeta.props.ZombieSpawnMethod) || "";
+      const method = String(rawMethod).toLowerCase();
+      if (method === "nonrandominorder") {
+        const idx = Math.min(list.length - 1, Math.max(0, (portalState.spawned || 1) - 1));
+        const item = list[idx];
+        return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
+      }
+      if (method === "nonrandomshuffled") {
+        if (portalState) {
+          if (!Array.isArray(portalState._shuffledBag) || portalState._shuffledBag.length === 0) {
+            const bag = list.map((it) => (it && (it.ZombieTypeName || it.TypeName || it.id)) || "").filter(Boolean);
+            for (let bi = bag.length - 1; bi > 0; bi--) {
+              const bj = Math.floor(Math.random() * (bi + 1));
+              const tmpB = bag[bi];
+              bag[bi] = bag[bj];
+              bag[bj] = tmpB;
+            }
+            portalState._shuffledBag = bag;
+          }
+          if (portalState._shuffledBag.length > 0) {
+            return portalState._shuffledBag.shift() || "";
+          }
+        }
+      }
+      if (method === "nonrandom" || method === "nonrandomloop") {
+        const idx = Math.max(0, (portalState.spawned || 1) - 1) % list.length;
+        const item = list[idx];
+        return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
+      }
+      let totalW = 0;
+      for (const item of list) {
+        totalW += Math.max(1, Number(item && (item.Weight ?? item.weight)) || 1);
+      }
+      let roll = Math.random() * totalW;
+      for (const item of list) {
+        roll -= Math.max(1, Number(item && (item.Weight ?? item.weight)) || 1);
+        if (roll <= 0) return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
+      }
+      const last = list[list.length - 1];
+      return (last && (last.ZombieTypeName || last.TypeName || last.id)) || "";
+    },
+
+    _h4_stepPortals(dt, caches) {
+      for (let i = this.activePortals.length - 1; i >= 0; i--) {
+        const pt = this.activePortals[i];
+        pt.elapsed = (pt.elapsed || 0) + dt;
+        pt.spawnTimer = (typeof pt.spawnTimer === "number" ? pt.spawnTimer : 1.25) - dt;
+        pt.spawned = pt.spawned || pt.spawnedCount || 0;
+        const pKey = String(pt.portalGridId || pt.portalType || "").toLowerCase();
+        const pMeta = caches.gridMetaMap.get(pKey) ||
+          caches.portalsByWorld.get(String(pt.portalType || "").toLowerCase()) ||
+          Array.from(caches.portalsByWorld.values())[0] ||
+          null;
+        // Link activePortal to a damageable 600-HP GridItemZombiePortal (GRIDITEMPROPS.json ZombiePortalHitpoints) unless already closed
+        if (!pt._gridPortalChecked && !pt._portalClosing && pMeta && pMeta.id && typeof this.spawnGridItem === "function") {
+          pt._gridPortalChecked = true;
+          let existingGi = this.gridItems.find((g) => g && g.col === pt.col && g.row === pt.row && String(g.id || "").toLowerCase() === String(pMeta.id).toLowerCase());
+          if (!existingGi) {
+            existingGi = this.spawnGridItem(pMeta.id, pt.col, pt.row);
+          }
+          pt._gridRef = existingGi || null;
+        }
+        if (pt._gridRef && !pt._portalClosing && (pt._gridRef.hp <= 0 || !this.gridItems.includes(pt._gridRef))) {
+          pt._portalClosing = true;
+          pt._closeElapsed = 0;
+        }
+        const maxSpawns = Math.max(1, Number(pt.maxSpawns ?? (pMeta && pMeta.props && pMeta.props.ZombiesToSpawn) ?? 3));
+        if (!pt._portalClosing && pt.spawnTimer <= 0 && pt.spawned < maxSpawns) {
+          // GRIDITEMPROPS.json GridItemZombiePortalProps TimeBetweenSpawns: preserve exact OBB spawn cadence (e.g. Pirate 10..12s, Amber 2s)
+          const intervalSec = typeof pt.timeBetweenSpawns === "number"
+            ? pt.timeBetweenSpawns
+            : (pMeta && pMeta.props && pMeta.props.TimeBetweenSpawns !== undefined
+              ? this._h4_sampleRangeVal(pMeta.props.TimeBetweenSpawns, 3.2)
+              : 3.2);
+          pt.spawnTimer = Math.max(0.25, intervalSec);
+          pt.spawned++;
+          const zid = this._h4_pickWeightedZombieFromPortal(pMeta, pt);
+          if (zid) {
+            const offPx = Number((pMeta && pMeta.props && pMeta.props.ZombieSpawnPointOffset) || 0) * BOARD_TO_PX;
+            const z = this.spawnZombie(zid, pt.row, LAWN_X + (pt.col + 0.5) * CELL_W + clamp(offPx * 0.25, -24, 24));
+            if (z) z.riseTimer = 0.45;
+          }
+        }
+        const totalDur = pt.dur || pt.life || 12.5;
+        if (pt._portalClosing) {
+          pt._closeElapsed = (pt._closeElapsed || 0) + dt;
+          if (pt._closeElapsed >= (60.0 / 30.0)) {
+            if (pt._gridRef) {
+              const giIdx = this.gridItems.indexOf(pt._gridRef);
+              if (giIdx !== -1) this.gridItems.splice(giIdx, 1);
+            }
+            this.activePortals.splice(i, 1);
+          }
+        } else if (pt.elapsed >= totalDur) {
+          pt._portalClosing = true;
+          pt._closeElapsed = 0;
+          if (typeof this._playSfx === "function") {
+            this._playSfx("Play_UI_Modern_Portal_End", pt.col);
+          }
+        }
+      }
+    },
+
+    _h4_stepMinecartsAndGridItems(dt, caches) {
+      if (this.carts && this.carts.length) {
+        const draggingCart = this.dragInteraction && this.dragInteraction.kind === "cart_slide" ? this.dragInteraction.cart : null;
+        for (const ct of this.carts) {
+          if (ct !== draggingCart && typeof ct.targetRow === "number") {
+            const cur = ct.rowPos ?? ct.row;
+            const diff = ct.targetRow - cur;
+            if (Math.abs(diff) > 0.005) {
+              const stepR = Math.sign(diff) * Math.min(Math.abs(diff), 11.5 * dt);
+              ct.rowPos = cur + stepR;
+            } else {
+              ct.rowPos = ct.targetRow;
+            }
+          }
+          this._syncCartMountedPlants(ct);
+        }
+      }
+
+      for (let i = this.gridItems.length - 1; i >= 0; i--) {
+        const g = this.gridItems[i];
+        if (!g) continue;
+        g.timer = (g.timer || 0) + dt;
+        g.spawnElapsed = (g.spawnElapsed || 0) + dt;
+        if (g._speakerBlastTimer && g._speakerBlastTimer > 0) {
+          g._speakerBlastTimer = Math.max(0, g._speakerBlastTimer - dt);
+        }
+        const gm = this._h4_getGridMeta(g);
+        const gProps = (gm && gm.props) || {};
+        const isPushBlock = (typeof this._isPushableBlock === "function" && this._isPushableBlock(g)) || Boolean(gm && gm.isPushable);
+
+        if (isPushBlock) {
+          if (g.sliding) {
+            g.slideElapsed = (g.slideElapsed || 0) + dt;
+            const u = clamp(g.slideElapsed / Math.max(0.05, g.slideDur || 0.50), 0, 1);
+            const easeU = 1 - Math.pow(1 - u, 2.2);
+            g.worldX = g.slideStartX + (g.slideEndX - g.slideStartX) * easeU;
+
+            if (gm && gm.isFreezeEncase) {
+              for (const fp of this.plants) {
+                if (fp.encasedIceRef === g) {
+                  fp.worldX = g.worldX;
+                  fp.col = g.col;
+                }
+              }
+            }
+
+            let blockDestroyedByMine = false;
+            for (let pi = this.plants.length - 1; pi >= 0; pi--) {
+              const cp = this.plants[pi];
+              if (!cp || cp.encasedIceRef === g || (typeof this._isPlantFrozenSolid === "function" && this._isPlantFrozenSolid(cp))) continue;
+              if (cp.row !== g.row || cp.instantFuse > 0) continue;
+              const cpX = cp.worldX ?? (LAWN_X + (cp.col + 0.5) * CELL_W);
+              if (Math.abs(cpX - g.worldX) < 32) {
+                const cpLow = String(cp.id || "").toLowerCase();
+                const cpm = this._h4_getPlantMeta(cp);
+                const cpFw = (cpm && cpm.frameworkChain) || [];
+                const isMinePlant = this._h4_hasExact(cpFw, "PlantPotatomine") || this._h4_hasExact(cpFw, "PlantTeleportatoMine");
+                if (isMinePlant && cp.armed) {
+                  this._detonatePotatoMine(cp);
+                  this._shatterIceBlockItem(i, false);
+                  blockDestroyedByMine = true;
+                  break;
+                }
+                if (caches.notSquashedByBlockIds.has(cpLow)) continue;
+                if (gProps.PlantingRestrictions && gProps.PlantingRestrictions.ListType === "includelist" && this._h4_evalRestrictionSet(gProps.PlantingRestrictions, [cpLow])) continue;
+                if (cpm && cpm.multiPlantLayer === "power") continue;
+                // GridItemEightiesArcadeCabinet / ZombieWithPushingAction: fatal crush (999999; Primal Wall-nut / Spikerock caps applied inside _squishPlant)
+                this._squishPlant(cp, g.pusherRef || null, 999999);
+              }
+            }
+            if (blockDestroyedByMine) continue;
+
+            if (u >= 1) {
+              g.sliding = false;
+              g.worldX = g.slideEndX;
+              if (gm && gm.isFreezeEncase) {
+                for (const fp of this.plants) {
+                  if (fp.encasedIceRef === g) {
+                    fp.worldX = g.worldX;
+                    fp.col = g.col;
+                  }
+                }
+              }
+            }
+          } else if (g.worldX == null) {
+            g.worldX = LAWN_X + (g.col + 0.5) * CELL_W;
+          }
+          continue;
+        }
+
+        if ((g.goldPulseTimer || 0) > 0) {
+          g.goldPulseTimer = Math.max(0, g.goldPulseTimer - dt);
+        }
+        if (gm && gm.isGoldTile) {
+          // GridItemGoldTile::vfunc_61 (0x9f9984): periodic & first-plant sun drops are ticked once per frame in GridItem._updateGridItems
+        } else if (gm && gm.isPortal) {
+          if (g._nextPortalSpawn == null) {
+            g._nextPortalSpawn = this._h4_sampleRangeVal(gProps.TimeBetweenSpawns, 10.0);
+          }
+          if (g.timer >= g._nextPortalSpawn) {
+            g.timer = 0;
+            g._nextPortalSpawn = this._h4_sampleRangeVal(gProps.TimeBetweenSpawns, 10.0);
+            g.spawned = (g.spawned || 0) + 1;
+            const zid = this._h4_pickWeightedZombieFromPortal(gm, g);
+            if (zid) {
+              this.spawnZombie(zid, g.row, LAWN_X + (g.col + 0.5) * CELL_W);
+            }
+          }
+        } else if (gm && this._h4_hasExact(gm.classChain, "GridItemGravestoneZombieTimeSpawner")) {
+          // GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c -> 0x143f278) is stepped authoritatively by g.vfunc_29_Update in GridItem.js
+          if (typeof g.vfunc_29_Update !== "function") {
+            if (g._nextTimeSpawn == null) {
+              g._nextTimeSpawn = this._h4_sampleRangeVal({ Min: gProps.MinInitialSpawnWaitSeconds ?? 10, Max: gProps.MaxInitialSpawnWaitSeconds ?? 12 }, 10);
+            }
+            if (g.timer >= g._nextTimeSpawn) {
+              g.timer = 0;
+              g._nextTimeSpawn = this._h4_sampleRangeVal({ Min: gProps.MinSpawnWaitSeconds ?? 5, Max: gProps.MaxSpawnWaitSeconds ?? 7 }, 6);
+              if (gProps.ZombieTypeName && this.zombieMap.has(String(gProps.ZombieTypeName).toLowerCase())) {
+                this.spawnZombie(gProps.ZombieTypeName, g.row, LAWN_X + (g.col + 0.5) * CELL_W);
+              }
+            }
+            const maxLife = Number(gProps.MaxSelfDestructWaitSeconds || 0);
+            if (maxLife > 0 && g.spawnElapsed >= maxLife) {
+              this._recordDestroyedGridItem(g.id);
+              this.gridItems.splice(i, 1);
+              continue;
+            }
+          }
+        } else if (gm && gm.isLava) {
+          const lavaDps = Number(gProps.DamagePerSecond || 200);
+          const lx = LAWN_X + (g.col + 0.5) * CELL_W;
+          for (const z of this.zombies) {
+            if (!z.hypnotized && !this._isZombieOffGround(z) && z.row === g.row && Math.abs(z.x - lx) < CELL_W * 0.5) {
+              this._damageZombie(z, lavaDps * dt, true, [], true, { damageFlags: ["fire"] });
+            }
+          }
+        } else if (gm && gm.isSeeds) {
+          const sxSeed = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+          const trigRectS = gProps.TriggerRect || { mX: -15, mY: -40, mWidth: 30, mHeight: 60 };
+          const sBoardX = 232.0 + g.col * 64.0;
+          const sBoardRect = {
+            mX: Math.trunc(sBoardX + Number(trigRectS.mX ?? -15)),
+            mY: Math.trunc(222.0 + g.row * 76.0 + Number(trigRectS.mY ?? -40)),
+            mWidth: Math.trunc(Number(trigRectS.mWidth ?? 30)),
+            mHeight: Math.trunc(Number(trigRectS.mHeight ?? 60)),
+          };
+          if (g._seedAttacking) {
+            g._seedAttackElapsed = (g._seedAttackElapsed || 0) + dt;
+            g._seedFuseRem = (g._seedFuseRem || 0) - dt;
+            g._seedAnimRem = (g._seedAnimRem || 0) - dt;
+            if (!g._seedBurstDone && g._seedFuseRem <= 0) {
+              g._seedBurstDone = true;
+              if (typeof this._playSfx === "function") {
+                this._playSfx("Play_Plant_Bombegranate_Seed_Attack");
+              }
+              const sDmg = Number(g.seedDamage ?? gProps.SeedDamage ?? 200);
+              for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+                const z = this.zombies[zi];
+                if (!z || z.hp <= 0 || z.hypnotized || this._isZombieOffGround(z) || z.bleedingOut || z.mowedDown || z.row !== g.row) continue;
+                const zHitB = this._getZombieCollisionRectBoard(z);
+                if (this._rectsOverlapStrictBoard(sBoardRect, zHitB) || Math.abs(z.x - sxSeed) <= 28 * BOARD_TO_PX) {
+                  this._damageZombie(z, sDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
+                }
+              }
+            }
+            if (g._seedAnimRem <= 0) {
+              this.gridItems.splice(i, 1);
+            }
+            continue;
+          } else if ((g.spawnElapsed || 0) >= 6.0 / 30.0) {
+            const hitSeedZ = this.zombies.some((z) => {
+              if (!z || z.hp <= 0 || z.hypnotized || this._isZombieOffGround(z) || z.bleedingOut || z.mowedDown || z.row !== g.row) return false;
+              const zHitB = this._getZombieCollisionRectBoard(z);
+              return this._rectsOverlapStrictBoard(sBoardRect, zHitB);
+            });
+            if (hitSeedZ) {
+              g._seedAttacking = true;
+              g._seedAttackElapsed = 0;
+              g._seedBurstDone = false;
+              g._seedFuseRem = 2.0 / 30.0;
+              g._seedAnimRem = 49.0 / 30.0;
+              continue;
+            }
+          }
+        }
+
+        const lifeLimit = Number(gProps.Lifetime || gProps.EvaporateTimeSeconds || 0);
+        if (lifeLimit > 0 && g.timer >= lifeLimit) {
+          this.gridItems.splice(i, 1);
+        }
+      }
+    },
+
+    _h4_isBiteableObstacleGridItem(g) {
+      if (!g || !g.destructible || !(g.hp > 0)) return false;
+      const gm = typeof this._h4_getGridMeta === "function" ? this._h4_getGridMeta(g) : null;
+      if (gm) {
+        if (gm.isPlantBacked || gm.isLilyPad || gm.isSeeds || gm.isPotion) return false;
+        const ch = gm.classChain || [];
+        if (
+          this._h4_hasExact(ch, "GridItemInfinutShieldSegment") ||
+          this._h4_hasExact(ch, "GridItemProtectorShield") ||
+          this._h4_hasExact(ch, "GridItemProtectorShieldSegment") ||
+          this._h4_hasExact(ch, "GridItemPlantShield")
+        ) {
+          return false;
+        }
+      }
+      const lowId = String(g.id || "").toLowerCase();
+      if (lowId === "lilypad" || lowId === "bombegranateseeds" || lowId === "holoshield" || lowId === "moonflowershield") {
+        return false;
+      }
+      return true;
+    },
+
+    _h4_destroyGridItemWithEffects(giIdx, fromWarmThaw = false) {
+      const g = this.gridItems[giIdx];
+      if (!g) return;
+      const caches = this._h4_ensureCaches();
+      const gm = this._h4_getGridMeta(g);
+      if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) {
+        this._shatterIceBlockItem(giIdx, fromWarmThaw);
+        return;
+      }
+      const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+      const gy = LAWN_Y + (g.row + 0.45) * CELL_H;
+      if (gm) {
+        const gProps = gm.props || {};
+        if (this._h4_hasExact(gm.classChain, "GridItemGravestoneSunOnDestruction")) {
+          let remSun = Math.max(50, Number(gProps.AmountToSpawn || 100));
+          let orbK = 0;
+          while (remSun > 0 && orbK < 12) {
+            const sv = remSun >= 75 && remSun % 50 !== 0 ? 75 : remSun >= 50 ? 50 : remSun;
+            remSun -= sv;
+            this._spawnSunOrb(gx + ((orbK % 3) - 1) * 18, gy, sv, null, false);
+            orbK++;
+          }
+        } else if (this._h4_hasExact(gm.classChain, "GridItemGravestonePlantfoodOnDestruction")) {
+          this._spawnPfDrop(gx, gy - 8);
+        } else if (this._h4_hasExact(gm.classChain, "GridItemGravestonePlantOnDestruction") && gProps.PlantTypeToSpawn) {
+          const pType = String(gProps.PlantTypeToSpawn);
+          if (this.plantMap.has(pType.toLowerCase())) {
+            this.spawnPlant(pType, g.col, g.row, 1, false, false, false, false);
+          }
+        }
+      } else if (this.plantMap.has(String(g.id || "").toLowerCase())) {
+        this._spawnPfDrop(gx, gy - 8);
+      }
+      const gPam = this._getPam("grid", g.id) || (g.popAnim ? this._getPam("popanim", g.popAnim) : null);
+      if (gPam && gPam.clips) {
+        const gCh = (gm && gm.classChain) || g.classChain || [];
+        let destroyClip = "";
+        if (gPam.clips.end && (Boolean(gm && gm.isTent) || gCh.includes("GridItemTent"))) {
+          destroyClip = "end";
+          if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_LostCity_Pack_Explode");
+        } else if (gPam.clips.animation3 && (String(g.id || "").toLowerCase() === "backpack" || gCh.includes("GridItemBackpack"))) {
+          destroyClip = "animation3";
+          if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_LostCity_Pack_Explode");
+        } else if (gPam.clips.death && (Boolean(gm && gm.isArcadeCabinet) || gCh.includes("GridItemEightiesArcadeCabinet"))) {
+          destroyClip = "death";
+          if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Eighties_Arcade_BreakCabinet_03");
+        } else if (gPam.clips.die && String(g.popAnim || "").toUpperCase() === "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE") {
+          destroyClip = "die";
+          if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Beach_Octo_Die", g.col);
+        } else if (String(g.popAnim || "").toUpperCase() === "POPANIM_GRAVESTONES_DARK_SPAWNER") {
+          const wantSpDie = (g._spawnerAnimPhase === "open" || g._spawnerAnimPhase === "opening") ? "open_die" : "closed_die";
+          if (gPam.clips[wantSpDie]) destroyClip = wantSpDie;
+        }
+        if (destroyClip && g.popAnim) {
+          const gPropsD = (gm && gm.props) || g.props || {};
+          const offGD = gPropsD.PopAnimRenderOffset || null;
+          if (destroyClip === "die" && String(g.popAnim).toUpperCase() === "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE") {
+            const dcMetaSq = gPam.clips[destroyClip];
+            const dcDurSq = (dcMetaSq && dcMetaSq.frameCount && dcMetaSq.fps) ? (dcMetaSq.frameCount / dcMetaSq.fps) : 2.0;
+            this.splats.push({
+              pam: g.popAnim,
+              clip: destroyClip,
+              x: gx,
+              y: LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H,
+              pamAnchor: (offGD && Number.isFinite(Number(offGD.x)) && Number.isFinite(Number(offGD.y))) ? [Number(offGD.x) * 2.0, Number(offGD.y) * 2.0] : [198.0, 230.0],
+              pamAnchorInPamUnits: true,
+              scale: 1.0,
+              elapsed: 0,
+              dur: dcDurSq,
+            });
+            destroyClip = "";
+          }
+        }
+        if (destroyClip && g.popAnim) {
+          const dcMeta = gPam.clips[destroyClip];
+          const dcDur = (dcMeta && dcMeta.frameCount && dcMeta.fps) ? (dcMeta.frameCount / dcMeta.fps) : 1.27;
+          this.splats.push({
+            pam: g.popAnim,
+            clip: destroyClip,
+            x: gx,
+            y: LAWN_Y + (g.row + 0.78) * CELL_H,
+            scale: 0.92,
+            elapsed: 0,
+            dur: dcDur,
+          });
+        }
+      }
+      this._recordDestroyedGridItem(g.id);
       this.gridItems.splice(giIdx, 1);
     },
   });

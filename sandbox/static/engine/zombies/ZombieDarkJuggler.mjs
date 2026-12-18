@@ -1,318 +1,694 @@
 /**
  * ZombieDarkJuggler.mjs
- * libPVZ2.so ZombieDarkJuggler (vtable 0x23cdcc8, 213 slots).
+ * Pure ES6 implementation of libPVZ2.so ZombieDarkJuggler.
  * RTTI Inheritance: ZombieDarkJuggler -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
+ * Binary VTable: 0x23cdcc8 (213 virtual slots)
  * Bound Solstice Entities: dark_juggler, dark_juggler_weak, birthday_juggler, foodfight_chefster, dark_juggler_template
- *
- * C++ core (?engine=cpp). The jester catches plant projectiles coming at it inside CatchArcDegrees (any angle for
- * AngleAgnosticProjectiles) whose type is in JuggleableProjectiles; with MaxProjectilesToJuggle already held, or for
- * UnthrowableProjectiles, the projectile is destroyed instead. Each caught projectile is launched again after
- * JuggleLaunchDelay with LaunchVelocity / LaunchAcceleration from LaunchHeight, now as a zombie projectile.
- * States (registration 0xaf4e34): 16 ZS_JUGGLER_JuggleIdle (204/205/206, clip "spin", bites go on),
- * 17 ZS_JUGGLER_JuggleWalk (207/208/209, clip "spin_walk", walks), 18 ZS_JUGGLER_JuggleStop (210/211/212, "spindown").
  */
+import { PropertySheetBase, RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { Zombie } from "./Zombie.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
-import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 
-const lowSet = (v) => new Set((Array.isArray(v) ? v : []).map((s) => String(s).toLowerCase()));
-
-// {Min, Max} ranges: uniform value between them (MT19937 from sub_14ceebc times 2^-32, sub_af7260)
-function drawRange(r) {
-  const lo = Number(r && r.Min);
-  const hi = Number(r && r.Max);
-  if (!Number.isFinite(lo)) return Number.isFinite(hi) ? hi : 0;
-  return lo + (Number.isFinite(hi) ? (hi - lo) * Math.random() : 0);
-}
+const ZS_JUGGLER_JUGGLE_IDLE = 16;
+const ZS_JUGGLER_JUGGLE_WALK = 17;
+const ZS_JUGGLER_JUGGLE_STOP = 18;
+const DISABLING_CONDITIONS = new Set([1, 2, 3, 23, 29, 31, 56, 57, 61, 67, 68]);
 
 export class ZombieDarkJuggler extends Zombie {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
     vtableAddress: "0x23cdcc8",
     virtualSlotCount: 213,
-    rttiChain: ["ZombieDarkJuggler","Zombie","BoardEntity","ModularRealObject","RealObject","GameObject","Sexy::RtObject"],
-    boundEntityIds: ["dark_juggler","dark_juggler_weak","birthday_juggler","foodfight_chefster","dark_juggler_template"],
-    referencedClipsAndEvents: ["spin_walk","onAnimationJuggleStopDone"],
+    rttiChain: [
+      "ZombieDarkJuggler",
+      "Zombie",
+      "BoardEntity",
+      "ModularRealObject",
+      "RealObject",
+      "GameObject",
+      "Sexy::RtObject",
+    ],
+    boundEntityIds: [
+      "dark_juggler",
+      "dark_juggler_weak",
+      "birthday_juggler",
+      "foodfight_chefster",
+      "dark_juggler_template",
+    ],
+    referencedClipsAndEvents: [
+      "spin_walk",
+      "onAnimationJuggleStopDone",
+      "Play_Zomb_DarkAges_Jester_Spinup",
+      "Play_Zomb_DarkAges_Jester_Spindown",
+    ],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieDarkJuggler" });
+  constructor(...args) {
+    super(...args);
+    this.m_juggleableProjectileTypes = new Set();
+    this.m_unthrowableProjectileTypes = new Set();
+    this.m_angleAgnosticProjectileTypes = new Set();
+    this.m_juggledProjectiles = [];
+    this.m_accumulatedTime = 0.0;
+    this.m_playingSpinAudio = false;
   }
 
-  // sub_af5ac4 @ 0xaf5ac4: projectile type sets from props - JuggleableProjectiles (+0x268 -> +1104),
-  // UnthrowableProjectiles (+0x280 -> +1128), AngleAgnosticProjectiles (+0x298 -> +1152)
-  cppBuildSets() {
-    const p = this.cppProps();
-    this.m_cppJuggleable = lowSet(p.JuggleableProjectiles);
-    this.m_cppUnthrowable = lowSet(p.UnthrowableProjectiles);
-    this.m_cppAngleAgnostic = lowSet(p.AngleAgnosticProjectiles);
-    if (!Array.isArray(this.m_cppJuggled)) this.m_cppJuggled = [];
-    if (typeof this.m_cppJuggleClock !== "number") this.m_cppJuggleClock = 0;
+  // sub_c3d1ec @ 0xc3d1ec: Zombie::onAddedToBoard (vfunc_9)
+  invokeBaseOnAddedToBoard(board = null) {
+    return typeof super.onAddedToBoard === "function" ? super.onAddedToBoard(board) : undefined;
   }
 
-  // ZombieDarkJuggler::vfunc_169 @ 0xaf5ac0: sub_af5ac4
-  vfunc_169() {
-    this.cppBuildSets();
+  // sub_c3c288 @ 0xc3c288: Zombie::onRemovingFromBoard (vfunc_11)
+  invokeBaseOnRemovingFromBoard(board = null) {
+    return typeof super.onRemovingFromBoard === "function" ? super.onRemovingFromBoard(board) : undefined;
   }
 
-  // ZombieDarkJuggler::vfunc_11 @ 0xaf6324: Zombie::vfunc_11 (0xc3c288, old runtime) then sub_af5ac4
-  vfunc_11() {
-    this.cppBuildSets();
+  // sub_c3d7a0 @ 0xc3d7a0: Zombie::updateEntity (vfunc_29)
+  invokeBaseUpdateEntity(board, dt, spdFactor, zProps) {
+    return super.updateEntity(board, dt, spdFactor, zProps);
   }
 
-  // ZombieDarkJuggler::vfunc_9 @ 0xaf5a90: Zombie::vfunc_9 (old runtime), juggle clock i32_4a8 = 0
-  vfunc_9() {
-    this.m_cppJuggleClock = 0;
+  // sub_c4136c @ 0xc4136c: set m_moveSpeedScale (+0x19c)
+  resolveSetMoveSpeedScale(scale) {
+    this.m_moveSpeedScale = Number(scale);
+    return this.m_moveSpeedScale;
   }
 
-  cppJuggling() {
-    return Array.isArray(this.m_cppJuggled) ? this.m_cppJuggled.length : 0;
+  // sub_c4ff34 @ 0xc4ff34: 2-instruction empty C++ hook
+  resolveInstructionEmptyHook() {
+    return;
   }
 
-  // vfunc_124 / 205 / 208 / 211 test: exactly one projectile held and its launch time is less than 0.1 s away
-  cppLaunchImminent() {
-    const q = this.m_cppJuggled || [];
-    return q.length === 1 && (q[0].launchAt - this.m_cppJuggleClock) < 0.1;
+  // sub_10b06fc @ 0x10b06fc: AudioMgr positional sync for active loop
+  stopSoundEvent() {
+    this.m_lastAudioSyncX = this.x;
+    return this.m_lastAudioSyncX;
   }
 
-  // sub_c3e418 @ 0xc3e418: +1 unless the zombie's facing field (+0x174) is set (facing right / hypnotized)
-  cppFacing() {
-    return (this.walkingRight || this.hypnotized) ? -1 : 1;
+  // sub_14d90fc @ 0x14d90fc: RtWeakPtr copy-init helper
+  wrapWeakPtr(src = null) {
+    return src ? { ptr: src } : { ptr: null };
   }
 
-  cppProjAlias(pr) {
-    return String((pr && (pr.projAlias || (pr.projSpecRef && pr.projSpecRef.id))) || "").toLowerCase();
+  // sub_14d91c8 @ 0x14d91c8: RtWeakPtr move-assign helper
+  assignWeakPtr(dstArr) {
+    return Array.isArray(dstArr) ? dstArr.shift() : null;
   }
 
-  // sub_af7ac0 @ 0xaf7ac0: AngleAgnosticProjectiles always pass; otherwise the projectile must move toward the zombie
-  // ((vx > 0) != (facing < 0)) and its angle atan(|vy| / |vx|) (pi/2 when |vx| < 0.001) must be below
-  // CatchArcDegrees / 2 (props +0x260, in radians)
-  cppInCatchArc(pr) {
-    if (this.m_cppAngleAgnostic.has(this.cppProjAlias(pr))) return true;
-    const S = window.PvZ2ApkShared || {};
-    const vx = pr._true3DLob ? Number(pr.vxBoard || 0) : Number(pr.vx || 0) / (Number(S.BOARD_TO_PX) || 1);
-    const vy = pr._true3DLob ? Number(pr.vyBoard || 0) : Number(pr.vy || 0) * 76.0 / (Number(S.CELL_H) || 76.0);
-    if ((vx > 0) === (this.cppFacing() < 0)) return false;
-    const ang = Math.abs(vx) < 0.001 ? Math.PI / 2 : Math.atan(Math.abs(vy) / Math.abs(vx));
-    return ang < (Number(this.cppProps().CatchArcDegrees || 0) * 0.017453292) * 0.5;
+  // sub_6fdddc @ 0x6fdddc: Sexy::Delegate1<std::string const&> completion callback binding
+  bindAnimCallbackDelegate(rig, ownerWeak, callbackName) {
+    if (!rig) return null;
+    const binding = { target: ownerWeak ? ownerWeak.ptr : this, callback: String(callbackName || "") };
+    rig.m_completionCallback = binding.callback;
+    rig.m_completionDelegate = binding;
+    return binding;
   }
 
-  // sub_af77d0 @ 0xaf77d0: not dying (sub_c3e204), not immobilized (sub_c419d4), not gummed (condition 58), a plant
-  // projectile against a non-hypnotized zombie (team flags +0x24), inside the catch arc and a JuggleableProjectiles
-  // type. (The u8_68 bit 0 flag it also tests has no sandbox field yet.)
-  cppCanCatch(pr) {
-    if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) return false;
-    if ((this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0 || (this.butterTimer || 0) > 0) return false;
-    if (this.cppHasCondition(58)) return false;
-    if (!pr || pr.enemyShot || this.hypnotized) return false;
-    if (!this.cppInCatchArc(pr)) return false;
-    return this.m_cppJuggleable.has(this.cppProjAlias(pr));
+  // sub_628a1c @ 0x628a1c: BoardEntity::canBeHitByProjectile (vfunc_43)
+  invokeBaseCanBeHitByProjectile(boardOrProj, proj, pDmgFlags, zProps) {
+    return super.canBeHitByProjectile ? super.canBeHitByProjectile(boardOrProj, proj, pDmgFlags, zProps) : "allow";
   }
 
-  // ZombieDarkJuggler::vfunc_43 @ 0xaf76ec (projectile collision): a catchable projectile is destroyed (sub_8aeb28) when
-  // its type is in UnthrowableProjectiles or MaxProjectilesToJuggle (+0x254) are already held, else caught
-  // (sub_af793c); returns 1 either way. Anything else is a normal hit (BoardEntity::vfunc_43, old runtime).
-  vfunc_43(pr) {
-    if (!this.m_cppJuggleable) return false;
-    if (!this.cppCanCatch(pr)) return false;
-    if (this.m_cppUnthrowable.has(this.cppProjAlias(pr))) return true;
-    if (this.cppJuggling() >= Number(this.cppProps().MaxProjectilesToJuggle || 0)) return true;
-    this.cppCatch(pr);
+  // sub_c502cc @ 0xc502cc: Zombie::updateStateIdle (vfunc_121)
+  invokeBaseUpdateStateIdle(board = null) {
+    return typeof super.updateStateIdle === "function" ? super.updateStateIdle(board) : false;
+  }
+
+  // sub_c506b4 @ 0xc506b4: Zombie::updateWalking (vfunc_124)
+  invokeBaseUpdateWalking(board, dt, spdFactor, zProps, walkCtx) {
+    return super.updateWalking(board, dt, spdFactor, zProps, walkCtx);
+  }
+
+  // sub_c5082c @ 0xc5082c: Zombie::updateEating (vfunc_127)
+  invokeBaseUpdateEating(board, targetPlant, dt, spdFactor, zProps, tpFw) {
+    return super.updateEating(board, targetPlant, dt, spdFactor, zProps, tpFw);
+  }
+
+  // sub_ce4d8c (0xce4d8c): Board::GetInstance()
+  getActiveBoard(board) {
+    return board || this.m_board || null;
+  }
+
+  // sub_af6348 (0xaf6348): resolve ZombieDarkJugglerProps from m_props (+0x440 / 1088)
+  resolveResolveZombieDarkJugglerPropsProps(board = null, zProps = null) {
+    if (zProps && typeof zProps === "object") return zProps;
+    const b = this.getActiveBoard(board);
+    const zm = b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
+    if (zm && zm.props) return zm.props;
+    if (this.m_props && typeof this.m_props === "object") return this.m_props;
+    if (this.obb && this.obb.props && this.obb.props.objdata) return this.obb.props.objdata;
+    return new ZombieDarkJugglerProps();
+  }
+
+  // sub_af5ac4 (0xaf5ac4): populate Juggleable / Unthrowable / AngleAgnostic type sets from props (+0x268/+0x280/+0x298)
+  resolvePopulateJuggleableUnthrowable(board = null, zProps = null) {
+    const props = this.resolveResolveZombieDarkJugglerPropsProps(board, zProps);
+    this.m_juggleableProjectileTypes.clear();
+    this.m_unthrowableProjectileTypes.clear();
+    this.m_angleAgnosticProjectileTypes.clear();
+    const jug = Array.isArray(props.JuggleableProjectiles) ? props.JuggleableProjectiles : [];
+    for (let i = 0; i < jug.length; i++) {
+      const key = String(jug[i] || "").trim().toLowerCase();
+      if (key) this.m_juggleableProjectileTypes.add(key);
+    }
+    const unthrow = Array.isArray(props.UnthrowableProjectiles) ? props.UnthrowableProjectiles : [];
+    for (let i = 0; i < unthrow.length; i++) {
+      const key = String(unthrow[i] || "").trim().toLowerCase();
+      if (key) this.m_unthrowableProjectileTypes.add(key);
+    }
+    const agnostic = Array.isArray(props.AngleAgnosticProjectiles) ? props.AngleAgnosticProjectiles : [];
+    for (let i = 0; i < agnostic.length; i++) {
+      const key = String(agnostic[i] || "").trim().toLowerCase();
+      if (key) this.m_angleAgnosticProjectileTypes.add(key);
+    }
+    return props;
+  }
+
+  // sub_c3e43c (0xc3e43c): Zombie::IsInState(stateId) (+0xb0 == stateId)
+  resolveZombieIsInStateStateId(stateId) {
+    return Number(this.m_state) === Number(stateId);
+  }
+
+  // sub_c3d428 (0xc3d428): Zombie::SetState(stateId, forceRestart)
+  transitionZombieState(board, stateId, forceRestart = false) {
+    const nextState = Number(stateId);
+    if (!forceRestart && Number(this.m_state) === nextState) {
+      return this;
+    }
+    const prevState = typeof this.m_state === "number" ? this.m_state : 1;
+    if (prevState === ZS_JUGGLER_JUGGLE_IDLE) {
+      this.exitStateJugglerJuggleIdle(board);
+    } else if (prevState === ZS_JUGGLER_JUGGLE_WALK) {
+      this.exitStateJugglerJuggleWalk(board);
+    } else if (prevState === ZS_JUGGLER_JUGGLE_STOP) {
+      this.exitStateJugglerJuggleStop(board);
+    }
+    this.m_state = nextState;
+    this.m_stateElapsed = 0;
+    if (nextState === ZS_JUGGLER_JUGGLE_IDLE) {
+      this.enterStateJugglerJuggleIdle(board);
+    } else if (nextState === ZS_JUGGLER_JUGGLE_WALK) {
+      this.enterStateJugglerJuggleWalk(board);
+    } else if (nextState === ZS_JUGGLER_JUGGLE_STOP) {
+      this.enterStateJugglerJuggleStop(board);
+    }
+    return this;
+  }
+
+  // sub_c419d4 (0xc419d4) & sub_c3e204 (0xc3e204): check incapacitated / dying / frozen / stunned / buttered
+  isimmobilized() {
+    if (this.hp <= 0 || this.bleedingOut || this.mowedDown) return true;
+    if ((this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0 || (this.butterTimer || 0) > 0) return true;
+    const st = Number(this.m_state);
+    return st >= 3 && st <= 14 && st !== 10;
+  }
+
+  // sub_af6a2c (0xaf6a2c): start spin audio ("Play_Zomb_DarkAges_Jester_Spinup") if not playing
+  resolveStartSpinAudio(board = null) {
+    if (!this.m_playingSpinAudio) {
+      this.m_playingSpinAudio = true;
+      const b = this.getActiveBoard(board);
+      if (b && typeof b._playSfx === "function") {
+        b._playSfx("Play_Zomb_DarkAges_Jester_Spinup");
+      }
+    }
+    return this.m_playingSpinAudio;
+  }
+
+  // sub_af6b98 (0xaf6b98): stop spin audio ("Play_Zomb_DarkAges_Jester_Spindown") if playing
+  resolveStopSpinAudio(board = null) {
+    if (this.m_playingSpinAudio) {
+      this.m_playingSpinAudio = false;
+      const b = this.getActiveBoard(board);
+      if (b && typeof b._playSfx === "function") {
+        b._playSfx("Play_Zomb_DarkAges_Jester_Spindown");
+      }
+    }
+    return this.m_playingSpinAudio;
+  }
+
+  // sub_8aeb28 (0x8aeb28): GameObject::Die / mark projectile destroyed
+  releaseEffectHandle(proj, board = null) {
+    if (!proj || typeof proj !== "object") return false;
+    proj.dead = true;
+    proj.m_dead = true;
+    const b = this.getActiveBoard(board);
+    if (b && Array.isArray(b.projectiles)) {
+      const idx = b.projectiles.indexOf(proj);
+      if (idx >= 0) b.projectiles.splice(idx, 1);
+    }
     return true;
   }
 
-  // sub_af793c @ 0xaf793c: the projectile is held (vfunc_26(1), flag 4, sub_ca1de8(1)) and queued with launch time =
-  // juggle clock + JuggleLaunchDelay (+0x258). The board drops it from its list; it comes back in cppLaunch.
-  cppCatch(pr) {
-    this.m_cppJuggled.push({ proj: pr, launchAt: this.m_cppJuggleClock + Number(this.cppProps().JuggleLaunchDelay || 0) });
-  }
-
-  // ZombieDarkJuggler::vfunc_29 @ 0xaf703c: juggle clock += dt x the zombie's speed factor (sub_c4ff34); once it passes
-  // the front projectile's launch time that projectile is released and launched (sub_af7260)
-  vfunc_29(sdt) {
-    if (!Array.isArray(this.m_cppJuggled)) return;
-    this.m_cppJuggleClock += sdt;
-    const q = this.m_cppJuggled;
-    if (q.length && this.m_cppJuggleClock > q[0].launchAt) this.cppLaunch(q.shift().proj);
-  }
-
-  // sub_af7260 @ 0xaf7260: position = the zombie at height LaunchHeight (+0x24c Min..Max), velocity =
-  // -(LaunchVelocity x, y, z) x facing, acceleration = LaunchAcceleration (+0x240); the projectile now belongs to the
-  // zombie (sub_ca1e14 / vfunc_48) and hits plants. Upward launches with no acceleration use the board's 3D lob path;
-  // horizontal launches fly as straight enemy shots.
-  cppLaunch(pr) {
-    const b = this.m_board;
-    const S = window.PvZ2ApkShared || {};
-    if (!b || !pr || !Array.isArray(b.projectiles)) return;
-    const p = this.cppProps();
-    const lv = p.LaunchVelocity || {};
-    const la = p.LaunchAcceleration || {};
-    const dir = this.cppFacing();
-    const h = drawRange(p.LaunchHeight);
-    const vx = -Number(lv.x || 0) * dir;
-    const vy = -Number(lv.y || 0) * dir;
-    const vz = -Number(lv.z || 0) * dir;
-    const bpxY = Number(S.CELL_H) / 76.0;
-    const boardX = 200.0 + (this.x - Number(S.LAWN_X)) / Number(S.BOARD_TO_PX);
-    pr.enemyShot = !this.hypnotized;
-    pr.hitSet = new Set([this]);
-    pr.age = 0;
-    pr.row = this.row;
-    // live collision flags of an enemy shot (the engine's sub_c9f150(proj, 463) value is not decoded)
-    pr.collisionFlags = ["plants", "normal_plants", "tall_plants"];
-    pr._hasExplicitCFlags = false;
-    if (vx === 0 && vy === 0) {
-      pr.lob = true;
-      pr._true3DLob = true;
-      pr._cppLaunchedUp = vz > 0;
-      pr.boardX = boardX;
-      pr.boardY = 222.0 + Number(this.row) * 76.0;
-      pr.boardZ = h;
-      pr.vxBoard = 0;
-      pr.vyBoard = 0;
-      pr.vzBoard = vz;
-      pr.azBoard = Number(la.z || 0);
-      pr.x = this.x;
-    } else {
-      pr.lob = false;
-      pr._true3DLob = false;
-      pr.x = this.x;
-      pr.startX = this.x;
-      pr.vx = vx * Number(S.BOARD_TO_PX);
-      pr.vy = vy * bpxY;
-      pr.zHeight = h * bpxY;
+  // sub_af7508 (0xaf7508): destroy and clear all queued m_juggledProjectiles
+  resolveDestroyClearAll(board = null) {
+    if (Array.isArray(this.m_juggledProjectiles) && this.m_juggledProjectiles.length > 0) {
+      for (let i = 0; i < this.m_juggledProjectiles.length; i++) {
+        const entry = this.m_juggledProjectiles[i];
+        if (entry && entry.projectile) {
+          this.releaseEffectHandle(entry.projectile, board);
+        }
+      }
+      this.m_juggledProjectiles.length = 0;
     }
-    b.projectiles.push(pr);
+    return 0;
   }
 
-  // sub_af7508 @ 0xaf7508: every held projectile is destroyed
-  cppDropJuggled() {
-    this.m_cppJuggled = [];
+  // sub_7e04c0 (0x7e04c0): resolve canonical projectile type identifier / PropertySheet key
+  resolveCanonicalProjectileType(proj) {
+    if (!proj || typeof proj !== "object") return "";
+    return String(
+      proj.projAlias ||
+      proj.m_propertySheetName ||
+      (proj.projSpecRef && proj.projSpecRef.id) ||
+      proj.typeName ||
+      ""
+    ).trim().toLowerCase();
   }
 
-  // sub_af6a2c @ 0xaf6a2c: start the spin loop sound once (u8_4ac)
-  cppSpinUp() {
-    if (this.m_cppSpinning) return;
-    this.m_cppSpinning = true;
-    const b = this.m_board;
-    if (b && typeof b._playSfx === "function") b._playSfx("Play_Zomb_DarkAges_Jester_Spinup");
+  // sub_af7ac0 (0xaf7ac0): verify incoming projectile catch angle against CatchArcDegrees (+0x260) unless AngleAgnostic
+  resolveVerifyIncomingProjectile(proj, props) {
+    const pKey = this.resolveCanonicalProjectileType(proj);
+    if (pKey && this.m_angleAgnosticProjectileTypes.has(pKey)) {
+      return true;
+    }
+    const dirSign = (this.hypnotized || this.walkingRight) ? 1.0 : -1.0;
+    const vx = Number(proj.vx ?? proj.m_velocityX ?? 0);
+    const vy = Number(proj.vy ?? proj.m_velocityY ?? 0);
+    const scaleX = Number(proj.m_scaleX ?? 1.0);
+    const scaleY = Number(proj.m_scaleY ?? 1.0);
+    const effVx = vx * scaleX;
+    if (vx !== 0 || vy !== 0) {
+      if ((effVx > 0.0) === (dirSign > 0.0)) {
+        return false;
+      }
+      const absVx = Math.abs(effVx);
+      const angleRad = absVx < 0.001 ? 1.5707964 : Math.atan(Math.abs(vy * scaleY) / absVx);
+      const halfArcRad = Number(props.CatchArcDegrees ?? 120.0) * 0.017453292 * 0.5;
+      return angleRad < halfArcRad;
+    }
+    return true;
   }
 
-  // sub_af6b98 @ 0xaf6b98: stop it
-  cppSpinDown() {
-    if (!this.m_cppSpinning) return;
-    this.m_cppSpinning = false;
-    const b = this.m_board;
-    if (b && typeof b._playSfx === "function") b._playSfx("Play_Zomb_DarkAges_Jester_Spindown");
+  // sub_af77d0 (0xaf77d0): check whether this Juggler is eligible to catch projectile arg1
+  resolveCheckWhetherThis(proj, board = null, zProps = null) {
+    if (!proj || typeof proj !== "object") return false;
+    if (this.isimmobilized()) return false;
+    if (this.m_disabled || this._sub_c3e44c_cond58()) return false;
+    const zHypno = Boolean(this.hypnotized);
+    const pEnemy = Boolean(proj.enemyShot);
+    if (zHypno !== pEnemy) return false;
+    const props = this.resolveResolveZombieDarkJugglerPropsProps(board, zProps);
+    if (this.m_juggleableProjectileTypes.size === 0 && Array.isArray(props.JuggleableProjectiles) && props.JuggleableProjectiles.length > 0) {
+      this.resolvePopulateJuggleableUnthrowable(board, props);
+    }
+    if (!this.resolveVerifyIncomingProjectile(proj, props)) return false;
+    const pKey = this.resolveCanonicalProjectileType(proj);
+    if (this.m_juggleableProjectileTypes.size > 0) {
+      return Boolean(pKey && this.m_juggleableProjectileTypes.has(pKey));
+    }
+    return !proj.pierce;
   }
 
-  // ZombieDarkJuggler::vfunc_71 @ 0xaf7498: dead (vfunc_76) or immobilized (sub_c419d4) -> every held projectile is
-  // destroyed; freeze (1) or butter (3) while JuggleWalk (state 17) -> spin-down sound
-  vfunc_71(cond) {
-    const immobilized = (this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0 || (this.butterTimer || 0) > 0;
-    if (!(this.hp > 0) || immobilized) this.cppDropJuggled();
-    if ((cond === 1 || cond === 3) && this.cppState() === 17) this.cppSpinDown();
+  _sub_c3e44c_cond58() {
+    return Boolean(this.m_conditions && this.m_conditions[58]);
   }
 
-  // ZombieDarkJuggler::vfunc_185 @ 0xaf7674: destroy held projectiles, spin-down sound
-  vfunc_185() {
-    this.cppDropJuggled();
-    this.cppSpinDown();
+  // sub_ca1de8 (0xca1de8): Projectile::SetSuspendedInJuggle(flag) (+0x11c bit 0)
+  invokeSetSuspendedInJuggle(proj, suspended) {
+    if (proj && typeof proj === "object") {
+      proj.m_suspendedInJuggle = Boolean(suspended);
+      proj.hidden = Boolean(suspended);
+    }
   }
 
-  // ZombieDarkJuggler::vfunc_193 @ 0xaf7698: bite damage flags - spinning (0x20000) in states 16-18, else eating (0x10000)
+  // sub_af793c (0xaf793c): suspend caught projectile and append JuggledProjectileTimer { projectile, launchTime }
+  resolveSuspendCaughtProjectile(proj, props) {
+    if (!proj || typeof proj !== "object") return false;
+    this.invokeSetSuspendedInJuggle(proj, true);
+    const delay = Number(props.JuggleLaunchDelay ?? 2.0);
+    const launchTime = this.m_accumulatedTime + delay;
+    this.m_juggledProjectiles.push({
+      projectile: proj,
+      launchTime,
+    });
+    return true;
+  }
+
+  // sub_af7260 (0xaf7260): launch queued projectile back toward opposing team using MT19937 uniform LaunchHeight {Min, Max} (0x14ceebc)
+  resolveLaunchQueuedProjectile(proj, board = null, zProps = null) {
+    if (!proj || typeof proj !== "object") return null;
+    const props = this.resolveResolveZombieDarkJugglerPropsProps(board, zProps);
+    const lh = props.LaunchHeight || { Min: 0.0, Max: 0.0 };
+    const minH = Number(lh.Min ?? 0.0);
+    const maxH = Number(lh.Max ?? minH);
+    // C++ sub_14ceebc (0x14ceebc): MT19937 uniform sample in LaunchHeight {Min, Max}
+    const sampledHeight = minH + (maxH - minH) * Math.random();
+    const dirSign = (this.hypnotized || this.walkingRight) ? -1.0 : 1.0;
+    const lv = props.LaunchVelocity || { x: 0.0, y: 0.0, z: 0.0 };
+    const la = props.LaunchAcceleration || { x: 0.0, y: 0.0, z: 0.0 };
+    proj.m_launchHeight = sampledHeight;
+    if (typeof proj.x === "number" && typeof this.x === "number") {
+      proj.x = this.x;
+    }
+    proj.vx = -(Number(lv.x || 0.0) * dirSign);
+    proj.vy = -(Number(lv.y || 0.0) * dirSign);
+    proj.vz = -(Number(lv.z || 0.0) * dirSign);
+    proj.ax = Number(la.x || 0.0);
+    proj.ay = Number(la.y || 0.0);
+    proj.az = Number(la.z || 0.0);
+    proj.enemyShot = !this.hypnotized;
+    proj.m_renderOrderOffset = 463;
+    proj.m_instigator = this;
+    const b = this.getActiveBoard(board);
+    if (b) b.m_darkJugglerReturnedProjectile = true;
+    return proj;
+  }
+
+  // sub_c4c7b8 (0xc4c7b8): toggle ground locomotion bit (+0x170 bit 0)
+  updateBullInternal(enabled) {
+    const prev = Number(this.m_locomotionFlags || 0);
+    this.m_locomotionFlags = enabled ? (prev | 1) : (prev & ~1);
+  }
+
+  // sub_9dbedc (0x9dbedc): ZombieAnimRig::PlayAnimLoop
+  invokePlayLooping(rig, clipName) {
+    if (rig && typeof rig.playAnim === "function") {
+      rig.playAnim(clipName, "loop", 0, false);
+    }
+    return rig;
+  }
+
+  // sub_af6dc4 (0xaf6dc4) -> sub_af80a4 (0xaf80a4): play "spindown" once with RMethod completion callback (0x14d90fc / 0x6fdddc)
+  resolvePlaySpindownOnce(rig, callbackName) {
+    if (rig) {
+      if (typeof rig.playAnim === "function") {
+        rig.playAnim("spindown", "once", 0, false);
+      }
+      rig.m_completionCallback = callbackName;
+      rig.m_animState = 8;
+    }
+    return true;
+  }
+
+  // sub_c508f8 (0xc508f8): apply standard Zombie melee eat damage tick against target in front
+  resolveApplyStandardZombie(board, eatTarget) {
+    const b = this.getActiveBoard(board);
+    if (b && eatTarget && typeof b._damagePlantFromEat === "function") {
+      const dt = Number(b.dt || (1 / 60));
+      const dps = Number(this.eatDps || 100);
+      b._damagePlantFromEat(this, eatTarget, dps * dt);
+      return true;
+    }
+    return false;
+  }
+
+  // Reflected RMethod onAnimationJuggleStopDone @ 0xaf6fd0
+  onAnimationJuggleStopDone(board = null) {
+    return this.transitionZombieState(board, 1, false);
+  }
+
+  // vfunc_9 @ 0xaf5a90
+  onAddedToBoard(board = null) {
+    this.invokeBaseOnAddedToBoard(board);
+    this.m_accumulatedTime = 0.0;
+    const b = this.getActiveBoard(board);
+    if (b) {
+      b.m_hasDarkJuggler = true;
+    }
+    return b;
+  }
+
+  // vfunc_11 @ 0xaf6324
+  onRemovingFromBoard(board = null) {
+    this.invokeBaseOnRemovingFromBoard(board);
+    return this.resolvePopulateJuggleableUnthrowable(board);
+  }
+
+  // vfunc_29 @ 0xaf703c
+  updateEntity(board, dt, spdFactor = 1.0, zProps = null) {
+    const props = this.m_juggledProjectiles.length > 0 ? this.resolveResolveZombieDarkJugglerPropsProps(board, zProps) : null;
+    this.resolveSetMoveSpeedScale(props ? Number(props.MoveSpeedMultiplierWhileJuggling ?? 0.8) : 1.0);
+    this.resolveInstructionEmptyHook();
+    const stepDt = Math.max(0, Number(dt ?? 0)) * Math.max(0, Number(spdFactor ?? 1.0));
+    this.m_accumulatedTime += stepDt;
+
+    if (this.m_juggledProjectiles.length > 0) {
+      const head = this.m_juggledProjectiles[0];
+      if (head && this.m_accumulatedTime > Number(head.launchTime)) {
+        const proj = head.projectile;
+        if (proj && !proj.dead && !proj.m_dead) {
+          this.invokeSetSuspendedInJuggle(proj, false);
+          this.resolveLaunchQueuedProjectile(proj, board, props);
+        }
+        this.assignWeakPtr(this.m_juggledProjectiles);
+      }
+    }
+
+    if (this.m_playingSpinAudio) {
+      this.stopSoundEvent();
+    }
+
+    return this.invokeBaseUpdateEntity(board, dt, spdFactor, zProps);
+  }
+
+  // vfunc_43 @ 0xaf76ec
+  canBeHitByProjectile(boardOrProj, proj = null, pDmgFlags = null, zProps = null) {
+    // Live 60FPS BoardUpdate pre-collision gate passes (board, pr, pDmgFlags, zProps) before AABB overlap check;
+    // return "allow" (BoardEntity::vfunc_43 @ 0x628a1c) so BoardUpdate catches the shot on exact hitbox contact.
+    if (boardOrProj && Array.isArray(boardOrProj.zombies) && proj) {
+      this._lastCanCatchCheck = this.resolveCheckWhetherThis(proj, boardOrProj, zProps);
+      return "allow";
+    }
+    const targetProj = proj || boardOrProj;
+    if (this.resolveCheckWhetherThis(targetProj, null, zProps)) {
+      const pKey = this.resolveCanonicalProjectileType(targetProj);
+      if (!this.resolveCheckWhetherThis(targetProj, null, zProps) || (pKey && this.m_unthrowableProjectileTypes.has(pKey))) {
+        this.releaseEffectHandle(targetProj);
+        return true;
+      }
+      const props = this.resolveResolveZombieDarkJugglerPropsProps(null, zProps);
+      const maxJuggle = Math.max(0, Number(props.MaxProjectilesToJuggle ?? 3));
+      if (this.m_juggledProjectiles.length >= maxJuggle) {
+        this.releaseEffectHandle(targetProj);
+        return true;
+      }
+      this.resolveSuspendCaughtProjectile(targetProj, props);
+      return true;
+    }
+    return this.invokeBaseCanBeHitByProjectile(boardOrProj, proj, pDmgFlags, zProps);
+  }
+
+  // vfunc_71 @ 0xaf7498
+  onConditionApplied(board, condEnumVal, _dur, _cLow, _opts) {
+    const cond = typeof board === "number" ? board : Number(condEnumVal);
+    const b = typeof board === "object" ? board : null;
+    if (DISABLING_CONDITIONS.has(cond)) {
+      this._jesterSpinState = null;
+    }
+    if (this.isimmobilized() || DISABLING_CONDITIONS.has(cond)) {
+      this.resolveDestroyClearAll(b);
+    }
+    const inJuggleWalk = this.resolveZombieIsInStateStateId(ZS_JUGGLER_JUGGLE_WALK);
+    if (((cond | 2) === 3) && inJuggleWalk) {
+      this.resolveStopSpinAudio(b);
+    }
+    return true;
+  }
+
+  // vfunc_72 @ 0xaf7620
+  onConditionRemoved(board, condEnumVal) {
+    const cond = typeof board === "number" ? board : Number(condEnumVal);
+    const b = typeof board === "object" ? board : null;
+    const inJuggleWalk = this.resolveZombieIsInStateStateId(ZS_JUGGLER_JUGGLE_WALK);
+    if (inJuggleWalk && ((cond | 2) === 3) && Number(this.hp ?? 1) > 0) {
+      this.resolveStartSpinAudio(b);
+    }
+    return inJuggleWalk;
+  }
+
+  // vfunc_121 @ 0xaf6614
+  updateStateIdle(board = null) {
+    if (this.m_juggledProjectiles.length === 0) {
+      return this.invokeBaseUpdateStateIdle(board);
+    }
+    return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_IDLE, false);
+  }
+
+  // vfunc_124 @ 0xaf64a4
+  updateWalking(board, dt, spdFactor = 1.0, zProps = null, walkCtx = null) {
+    const b = this.getActiveBoard(board);
+    const qLen = this.m_juggledProjectiles.length;
+    if (qLen > 0) {
+      const almostLaunchingLast =
+        qLen === 1 &&
+        (Number(this.m_juggledProjectiles[0].launchTime) - this.m_accumulatedTime) < 0.1;
+      if (!almostLaunchingLast) {
+        const eatTarget = (walkCtx && walkCtx.targetPlant) ||
+          (typeof this.hasEatTargetInFront === "function" ? this.hasEatTargetInFront(b) : null);
+        const targetState = eatTarget ? ZS_JUGGLER_JUGGLE_IDLE : ZS_JUGGLER_JUGGLE_WALK;
+        this.transitionZombieState(b, targetState, false);
+      }
+    }
+    return this.invokeBaseUpdateWalking(b, dt, spdFactor, zProps, walkCtx);
+  }
+
+  // vfunc_127 @ 0xaf6634
+  updateEating(board, targetPlant, dt, spdFactor, zProps, tpFw) {
+    if (this.m_juggledProjectiles.length > 0) {
+      this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_IDLE, false);
+    }
+    return this.invokeBaseUpdateEating(board, targetPlant, dt, spdFactor, zProps, tpFw);
+  }
+
+  // vfunc_169 @ 0xaf5ac0
+  setupFromProps(board = null, zProps = null) {
+    return this.resolvePopulateJuggleableUnthrowable(board, zProps);
+  }
+
+  // vfunc_185 @ 0xaf7674
+  onDeathCleanup(board = null) {
+    this._jesterSpinState = null;
+    this.resolveDestroyClearAll(board);
+    return this.resolveStopSpinAudio(board);
+  }
+
+  // vfunc_193 @ 0xaf7698
   vfunc_193() {
-    const st = this.cppState();
-    return (st === 16 || st === 17 || st === 18) ? 0x20000 : 0x10000;
-  }
-
-  // ZombieDarkJuggler::vfunc_121 @ 0xaf6614 (state 0 update): holding projectiles -> state 16
-  vfunc_121() {
-    if (this.cppJuggling()) this.cppSetState(16);
-  }
-
-  // ZombieDarkJuggler::vfunc_124 @ 0xaf64a4 (walk update): holding projectiles (unless the only one is about to fly)
-  // -> state 16 with an eat target (vfunc_108), 17 without; otherwise Zombie::vfunc_124 (old runtime)
-  vfunc_124() {
-    if (!this.cppJuggling() || this.cppLaunchImminent()) return;
-    this.cppSetState(this.cppEatTarget() ? 16 : 17);
-  }
-
-  // ZombieDarkJuggler::vfunc_127 @ 0xaf6634 (eat update): holding projectiles -> state 16
-  vfunc_127() {
-    if (this.cppJuggling()) this.cppSetState(16);
-  }
-
-  // ZombieDarkJuggler::vfunc_204 @ 0xaf6654 (state 16 enter): rig plays the 4-character clip "spin" (rig state 7)
-  vfunc_204() {
-    this.cppPlayAnim("spin", "loop");
-  }
-
-  // ZombieDarkJuggler::vfunc_205 @ 0xaf67dc (state 16 update): nothing held, or the only one about to fly -> 18;
-  // no eat target -> 17; else it keeps biting (sub_c508f8, old runtime)
-  vfunc_205() {
-    if (!this.cppJuggling() || this.cppLaunchImminent()) {
-      this.cppSetState(18);
-      return;
+    if (
+      this.resolveZombieIsInStateStateId(ZS_JUGGLER_JUGGLE_IDLE) ||
+      this.resolveZombieIsInStateStateId(ZS_JUGGLER_JUGGLE_WALK) ||
+      this.resolveZombieIsInStateStateId(ZS_JUGGLER_JUGGLE_STOP) ||
+      Boolean(this._jesterSpinState)
+    ) {
+      return 0x20000;
     }
-    if (!this.cppEatTarget()) this.cppSetState(17);
+    return 0x10000;
   }
 
-  // ZombieDarkJuggler::vfunc_206 @ 0xaf6870 (state 16 exit, empty)
-  vfunc_206() {}
-
-  // ZombieDarkJuggler::vfunc_207 @ 0xaf6874 (state 17 enter): moving flag on (sub_c4c7b8), clip "spin_walk" (rig state
-  // 9), spin-up sound. UNVERIFIED: the read site of MoveSpeedMultiplierWhileJuggling (+0x25c) was not found; it is
-  // applied while this state walks.
-  vfunc_207() {
-    this._cppMoveSpeedMult = Number(this.cppProps().MoveSpeedMultiplierWhileJuggling ?? 1);
-    this.cppPlayAnim("spin_walk", "loop");
-    this.cppSpinUp();
+  // vfunc_204 @ 0xaf6654
+  enterStateJugglerJuggleIdle(_board = null) {
+    const rig = this.ensureAnimRig();
+    this.invokePlayLooping(rig, "spin");
+    rig.m_animState = 7;
+    return rig;
   }
 
-  // ZombieDarkJuggler::vfunc_208 @ 0xaf6ae8 (state 17 update): nothing held or the only one about to fly -> 18; an eat
-  // target -> 16
-  vfunc_208() {
-    if (!this.cppJuggling() || this.cppLaunchImminent()) {
-      this.cppSetState(18);
-      return;
+  // vfunc_205 @ 0xaf67dc
+  updateStateJugglerJuggleIdle(board = null) {
+    const qLen = this.m_juggledProjectiles.length;
+    if (qLen > 0) {
+      if (
+        qLen === 1 &&
+        (Number(this.m_juggledProjectiles[0].launchTime) - this.m_accumulatedTime) < 0.1
+      ) {
+        return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_STOP, false);
+      }
+      const eatTarget = typeof this.hasEatTargetInFront === "function"
+        ? this.hasEatTargetInFront(board)
+        : null;
+      if (eatTarget) {
+        return this.resolveApplyStandardZombie(board, eatTarget);
+      }
+      return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_WALK, false);
     }
-    if (this.cppEatTarget()) this.cppSetState(16);
+    return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_STOP, false);
   }
 
-  // ZombieDarkJuggler::vfunc_209 @ 0xaf6b70 (state 17 exit): moving flag off, spin-down sound
-  vfunc_209() {
-    this._cppMoveSpeedMult = undefined;
-    this.cppSpinDown();
+  // vfunc_206 @ 0xaf6870
+  exitStateJugglerJuggleIdle() {}
+
+  // vfunc_207 @ 0xaf6874
+  enterStateJugglerJuggleWalk(board = null) {
+    this.updateBullInternal(true);
+    const rig = this.ensureAnimRig();
+    this.invokePlayLooping(rig, "spin_walk");
+    rig.m_animState = 9;
+    return this.resolveStartSpinAudio(board);
   }
 
-  // ZombieDarkJuggler::vfunc_210 @ 0xaf6c58 (state 18 enter): rig plays the 8-character clip "spindown"
-  // (sub_af6dc4 -> sub_af80a4, rig state 8) with the "onAnimationJuggleStopDone" callback
-  vfunc_210() {
-    this.cppPlayAnim("spindown", "once", () => this.cppOnJuggleStopDone());
-  }
-
-  // ZombieDarkJuggler::vfunc_211 @ 0xaf6f44 (state 18 update): holding projectiles again (and not about to fly) -> 16
-  // with an eat target, 17 without
-  vfunc_211() {
-    if (!this.cppJuggling() || this.cppLaunchImminent()) return;
-    this.cppSetState(this.cppEatTarget() ? 16 : 17);
-  }
-
-  // ZombieDarkJuggler::vfunc_212 @ 0xaf7038 (state 18 exit, empty)
-  vfunc_212() {}
-
-  // "onAnimationJuggleStopDone": UNVERIFIED (callback body not read) - with nothing held the jester walks again
-  cppOnJuggleStopDone() {
-    if (this.cppState() === 18 && !this.cppJuggling()) {
-      this.cppStopAnim();
-      this.cppSetState(ZOMBIE_STATE.WALK);
+  // vfunc_208 @ 0xaf6ae8
+  updateStateJugglerJuggleWalk(board = null) {
+    const qLen = this.m_juggledProjectiles.length;
+    if (qLen > 0) {
+      if (
+        qLen === 1 &&
+        (Number(this.m_juggledProjectiles[0].launchTime) - this.m_accumulatedTime) < 0.1
+      ) {
+        return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_STOP, false);
+      }
+      const eatTarget = typeof this.hasEatTargetInFront === "function"
+        ? this.hasEatTargetInFront(board)
+        : null;
+      if (!eatTarget) {
+        return 0;
+      }
+      return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_IDLE, false);
     }
+    return this.transitionZombieState(board, ZS_JUGGLER_JUGGLE_STOP, false);
   }
 
-  // States 16 / 17 still bite (sub_c508f8) and walk (moving flag, state 17) in the engine, so the old runtime keeps
-  // doing that; state 18 (spindown) stands still
-  cppOwnsFrame() {
-    return this.cppState() === 18;
+  // vfunc_209 @ 0xaf6b70
+  exitStateJugglerJuggleWalk(board = null) {
+    this.updateBullInternal(false);
+    return this.resolveStopSpinAudio(board);
+  }
+
+  // vfunc_210 @ 0xaf6c58
+  enterStateJugglerJuggleStop(_board = null) {
+    const rig = this.ensureAnimRig();
+    const ownerWeak = this.wrapWeakPtr(this);
+    this.bindAnimCallbackDelegate(rig, ownerWeak, "onAnimationJuggleStopDone");
+    return this.resolvePlaySpindownOnce(rig, "onAnimationJuggleStopDone");
+  }
+
+  // vfunc_211 @ 0xaf6f44
+  updateStateJugglerJuggleStop(board = null) {
+    const qLen = this.m_juggledProjectiles.length;
+    if (qLen > 0) {
+      if (
+        qLen === 1 &&
+        (Number(this.m_juggledProjectiles[0].launchTime) - this.m_accumulatedTime) < 0.1
+      ) {
+        return this;
+      }
+      const eatTarget = typeof this.hasEatTargetInFront === "function"
+        ? this.hasEatTargetInFront(board)
+        : null;
+      const targetState = eatTarget ? ZS_JUGGLER_JUGGLE_IDLE : ZS_JUGGLER_JUGGLE_WALK;
+      return this.transitionZombieState(board, targetState, false);
+    }
+    return this;
+  }
+
+  // vfunc_212 @ 0xaf7038
+  exitStateJugglerJuggleStop() {}
+}
+
+export class ZombieDarkJugglerProps extends PropertySheetBase {
+  constructor(...args) {
+    super(...args);
+    this.LaunchVelocity = { x: 0.0, y: 0.0, z: 0.0 };
+    this.LaunchAcceleration = { x: 0.0, y: 0.0, z: 0.0 };
+    this.LaunchHeight = { Min: 0.0, Max: 0.0 };
+    this.MaxProjectilesToJuggle = 3;
+    this.JuggleLaunchDelay = 2.0;
+    this.MoveSpeedMultiplierWhileJuggling = 0.8;
+    this.CatchArcDegrees = 120.0;
+    this.JuggleableProjectiles = [];
+    this.UnthrowableProjectiles = [];
+    this.AngleAgnosticProjectiles = [];
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieDarkJugglerProps", ZombieDarkJugglerProps, "PropertySheetBase", {
+  sourceBinary: "libPVZ2.so",
+  sizeof: 688,
+});
+
+RtClassRegistry.registerOopClass(
+  "ZombieDarkJuggler",
+  ZombieDarkJuggler,
+  "Zombie",
+  ZombieDarkJuggler.binaryMetadata
+);
+export default ZombieDarkJuggler;

@@ -5,8 +5,8 @@
  * Binary VTable: 0x24b7d58 (212 virtual slots)
  * Bound Solstice Entities: zcorp_gargantuar
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { ZombieGargantuar } from "./ZombieGargantuar.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieZCorpGargantuar extends ZombieGargantuar {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,28 @@ export class ZombieZCorpGargantuar extends ZombieGargantuar {
     referencedClipsAndEvents: ["POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK","POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieZCorpGargantuar" });
+  constructor(...args) {
+    super(...args);
+  }
+
+  // vfunc_189 @ 0x129e1cc
+  getShockEffectPam(outStr = null) {
+    const pamId = "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK";
+    if (outStr && typeof outStr === "object") {
+      outStr.value = pamId;
+    }
+    return pamId;
+  }
+
+  // vfunc_190 @ 0x129e228
+  getAshEffectPam(outStr = null) {
+    const pamId = "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH";
+    if (outStr && typeof outStr === "object") {
+      outStr.value = pamId;
+    }
+    return pamId;
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieZCorpGargantuar", ZombieZCorpGargantuar, "ZombieGargantuar", ZombieZCorpGargantuar.binaryMetadata);
+export default ZombieZCorpGargantuar;

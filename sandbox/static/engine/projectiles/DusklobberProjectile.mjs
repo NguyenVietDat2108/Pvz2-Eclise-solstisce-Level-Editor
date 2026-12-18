@@ -5,8 +5,8 @@
  * Binary VTable: 0x245af78 (53 virtual slots)
  * Bound Solstice Entities: DusklobberDefault
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class DusklobberProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,10 @@ export class DusklobberProjectile extends Projectile {
     referencedClipsAndEvents: [],
   });
 
-  constructor(projectileSpec, options = {}) {
-    super(projectileSpec, { ...options, classNameOverride: options.classNameOverride || "DusklobberProjectile" });
+  constructor(...args) {
+    super(...args);
   }
 }
+
+RtClassRegistry.registerOopClass("DusklobberProjectile", DusklobberProjectile, "Projectile", DusklobberProjectile.binaryMetadata);
+export default DusklobberProjectile;

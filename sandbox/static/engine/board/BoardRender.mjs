@@ -1621,28 +1621,20 @@ export function installBoardRender() {
       const stopIdx = (typeof clip.stopFrame === "number" && typeof clip.start === "number")
         ? clamp(clip.stopFrame - clip.start, 0, nFrames - 1)
         : (nFrames - 1);
-      // Sexy::PopAnim (0x1545b70): skip duplicated wrap frame on closed Flash loops (_loopClosesOnF0) and bridge final 1/30s of contiguous one-shot clips into clip.end + 1
+      // Sexy::PopAnim (0x1545b70): skip duplicated wrap frame on closed Flash loops (_loopClosesOnF0). A one-shot clip
+      // holds its stop frame: Sexy::PopAnim::Update ends it there, and the PAM label after clip.end is not the clip the
+      // rig plays next (west_bull "bull run lead in" -> "bull die", "bull jump back" -> "imp fly"), so interpolating
+      // into clip.end + 1 drew a stray pose of another clip (user-reported 2026-12-18)
       const loopSpan = (!shouldHold && clip._loopClosesOnF0 && nFrames >= 4) ? (nFrames - 1) : nFrames;
       const fi = shouldHold ? (rawIdx > stopIdx ? stopIdx : rawIdx) : (rawIdx % loopSpan);
       const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
       if (!calls || !calls.length) return null;
 
-      const canBridgeContig = Boolean(
-        shouldHold &&
-        rawIdx === stopIdx &&
-        exactF < stopIdx + 1.0 &&
-        typeof clip._contigNextFrameIdx === "number" &&
-        clip._contigNextFrameIdx >= 0 &&
-        Array.isArray(pam.frames) &&
-        pam.frames[clip._contigNextFrameIdx]
-      );
-      const frac = shouldHold && rawIdx >= stopIdx ? (canBridgeContig ? (exactF - stopIdx) : 0.0) : (exactF - rawIdx);
+      const frac = shouldHold && rawIdx >= stopIdx ? 0.0 : (exactF - rawIdx);
       const nextStepIdx = fi + 1;
       const nextIdx = nextStepIdx < nFrames ? nextStepIdx : (!shouldHold && nFrames > 1 ? 0 : -1);
       const prevIdx = fi > 0 ? (fi - 1) : (!shouldHold && loopSpan > 1 ? (loopSpan - 1) : -1);
-      const nextCalls = canBridgeContig
-        ? pam.frames[clip._contigNextFrameIdx]
-        : ((nextIdx >= 0 && nextIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, nextIdx) : null);
+      const nextCalls = (nextIdx >= 0 && nextIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, nextIdx) : null;
       const prevCalls = (prevIdx >= 0 && prevIdx !== fi) ? this._h5_resolvePamClipFrameCalls(pam, clip, prevIdx) : null;
 
       const matchedNext = nextCalls ? this._h5_matchCallList1To1(pam, calls, nextCalls, true) : null;

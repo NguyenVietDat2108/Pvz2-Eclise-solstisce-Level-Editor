@@ -2352,10 +2352,14 @@ export function installPopAnimRig() {
       }
 
       if (layerMap.lower.has("cake_layer4")) {
-        if (clampedHp <= 0.94) _addSpritesByName(hiddenSprites, layerMap, "cake_layer4");
-        if (clampedHp <= 0.77) _addSpritesByName(hiddenSprites, layerMap, "cake_layer3");
-        if (clampedHp <= 0.38) {
-          _addSpritesByName(hiddenSprites, layerMap, "cake_layer2");
+        // ZombieAnimRig_CakeTank::vfunc_67 (0xb7ba10): 5 discrete cake layer states [0..4] driven by ZombieCakeTank i32_48c (0xb7b200 -> 0xb6f984)
+        const cakeStep = typeof z.m_cakeDamageLayerStep === "number"
+          ? z.m_cakeDamageLayerStep
+          : (clampedHp <= 0 ? 4 : (clampedHp <= 0.38 ? 3 : (clampedHp <= 0.77 ? 2 : (clampedHp <= 0.94 ? 1 : 0))));
+        if (cakeStep >= 1) _addSpritesByName(hiddenSprites, layerMap, "cake_layer4");
+        if (cakeStep >= 2) _addSpritesByName(hiddenSprites, layerMap, "cake_layer3");
+        if (cakeStep >= 3) _addSpritesByName(hiddenSprites, layerMap, "cake_layer2");
+        if (cakeStep >= 4) {
           _addSpritesByName(hiddenSprites, layerMap, "cake_layer1");
           _deleteSpritesByName(hiddenSprites, layerMap, "cake_layer1_broken");
           _deleteSpritesByName(hiddenSprites, layerMap, "cake_layer1_broken_lower");

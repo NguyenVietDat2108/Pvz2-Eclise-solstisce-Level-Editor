@@ -5,8 +5,8 @@
  * Binary VTable: 0x23f72d8 (204 virtual slots)
  * Bound Solstice Entities: bighead_barrelroller
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { ZombiePirateBarrelPusher } from "./ZombiePirateBarrelPusher.mjs";
-import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieBigHeadBarrelRoller extends ZombiePirateBarrelPusher {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,10 @@ export class ZombieBigHeadBarrelRoller extends ZombiePirateBarrelPusher {
     referencedClipsAndEvents: [],
   });
 
-  constructor(catalogRecord, options = {}) {
-    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieBigHeadBarrelRoller" });
+  constructor(...args) {
+    super(...args);
   }
 }
+
+RtClassRegistry.registerOopClass("ZombieBigHeadBarrelRoller", ZombieBigHeadBarrelRoller, "ZombiePirateBarrelPusher", ZombieBigHeadBarrelRoller.binaryMetadata);
+export default ZombieBigHeadBarrelRoller;

@@ -5,7 +5,7 @@ export function installSeedBankModule() {
   _installSeedBankModule_done = true;
 
   const {
-    LAWN_X, LAWN_Y, CELL_H, ROWS, PAM_SCALE, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W, SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT, CHOOSER_SORT_RECT, CHOOSER_PREVIEW_RECT, CHOOSER_COSTUME_RECT, CHOOSER_SWITCH_TIER_RECT, CHOOSER_BOOST_RECT, CHOOSER_GRID_RECT, CHOOSER_PKT_X0, CHOOSER_PKT_Y0, CHOOSER_CELL_W, CHOOSER_CELL_H, CHOOSER_RELOAD_RECT, CHOOSER_ROCK_RECT, TIER_MODAL_BOX, TIER_MODAL_CONT_RECT, TIER_T_SLIDE, TIER_T_CONTENT, TIER_T_COUNT0, TIER_T_COUNT_DUR, TIER_T_CONT, PVZ_TXT, clamp,
+    LAWN_X, LAWN_Y, CELL_H, ROWS, PAM_SCALE, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W, SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT, CHOOSER_SORT_RECT, CHOOSER_PREVIEW_RECT, CHOOSER_COSTUME_RECT, CHOOSER_SWITCH_TIER_RECT, CHOOSER_BOOST_RECT, CHOOSER_GRID_RECT, CHOOSER_PKT_X0, CHOOSER_PKT_Y0, CHOOSER_CELL_W, CHOOSER_CELL_H, CHOOSER_RELOAD_RECT, CHOOSER_ROCK_RECT, TIER_MODAL_BOX, TIER_MODAL_CONT_RECT, TIER_T_SLIDE, TIER_T_CONTENT, TIER_T_COUNT0, TIER_T_COUNT_DUR, TIER_T_CONT, PVZ_TXT, clamp, CELL_W, COLS, LOSE_LINE_X, DOORWAY_WALK_X, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, POWER_TILE_COLORS,
   } = window.PvZ2ApkShared;
 
   // Fallback for LawnStrings COLOR_STAT ("^ff0000^") when the catalog carries no strings
@@ -4131,6 +4131,86 @@ export function installSeedBankModule() {
       }
 
       ctx.restore();
+    },
+
+    _h4_stepSeedBankOrConveyor(dt) {
+      if (this.seedMode === "conveyor") {
+        this.conveyorTimer -= dt;
+        if (this.conveyorTimer <= 0 && this.seedPackets.length < 9 && this.conveyorPool.length) {
+          const curPkts = this.seedPackets.length;
+          let nextDelay = 4.5;
+          if (Array.isArray(this.conveyorDropDelays) && this.conveyorDropDelays.length) {
+            nextDelay = Number(this.conveyorDropDelays[this.conveyorDropDelays.length - 1].Delay || 5.0);
+            for (const cond of this.conveyorDropDelays) {
+              if (curPkts <= Number(cond.MaxPackets ?? 99)) {
+                nextDelay = Math.max(0.8, Number(cond.Delay || 3.0));
+                break;
+              }
+            }
+          }
+          this.conveyorTimer = nextDelay;
+
+          const eligible = this.conveyorPool.filter((item) => {
+            const maxC = Number(item.maxCount || 0);
+            if (maxC <= 0) return true;
+            const lowP = String(item.id || "").toLowerCase();
+            const onLawn = this.plants.filter((pl) => String(pl.id || "").toLowerCase() === lowP).length;
+            const onBelt = this.seedPackets.filter((sp) => String(sp.id || "").toLowerCase() === lowP).length;
+            return (onLawn + onBelt) < maxC;
+          });
+          if (eligible.length > 0) {
+            const totW = eligible.reduce((s, p) => s + (Number(p.weight) || 10), 0);
+            let roll = Math.random() * totW;
+            let pick = eligible[0];
+            for (const item of eligible) {
+              roll -= Number(item.weight) || 10;
+              if (roll <= 0) {
+                pick = item;
+                break;
+              }
+            }
+            const pcat = this.plantMap.get(String(pick.id || "").toLowerCase());
+            this._getImg(`/api/asset/plant/${pick.id}.png`);
+            this._getPam("plant", pick.id);
+            const rawLvl = pick.level != null ? Number(pick.level) : null;
+            const useTier = pick.tier != null ? Number(pick.tier) : (rawLvl != null && rawLvl >= 0 ? rawLvl + 1 : 1);
+            if (typeof this._makePacketEntry === "function") {
+              const built = this._makePacketEntry(pick.id, useTier, false, null);
+              built.cost = 0;
+              built.cooldownRem = 0;
+              built.convY = CONV_RECT.y + CONV_RECT.h - SEED_PKT_H - 8;
+              this.seedPackets.push(built);
+              this._playSfx("Play_UI_Game_Conveyor_Arrive");
+            } else {
+              const pktFrame = (pcat && (pcat.packetFrame || pcat.homeWorld || pcat.almanacBackdrop)) ||
+                (this.stageInfo && this.stageInfo.prefix) || "";
+              this.seedPackets.push({
+                id: pick.id,
+                name: pcat ? pcat.name : pick.id,
+                packetFrame: pktFrame,
+                tier: useTier,
+                cost: 0,
+                cooldownMax: 1,
+                cooldownRem: 0,
+                convY: CONV_RECT.y + CONV_RECT.h - SEED_PKT_H - 8,
+              });
+              this._playSfx("Play_UI_Game_Conveyor_Arrive");
+            }
+          }
+        }
+        for (let i = 0; i < this.seedPackets.length; i++) {
+          const pkt = this.seedPackets[i];
+          const minTop = i === 0 ? 12 : this.seedPackets[i - 1].convY + SEED_PKT_H + 4;
+          if (typeof pkt.convY !== "number") pkt.convY = CONV_RECT.y + CONV_RECT.h - 80;
+          if (pkt.convY > minTop) pkt.convY = Math.max(minTop, pkt.convY - 135 * dt);
+        }
+      } else {
+        for (const pkt of this.seedPackets) {
+          if (pkt.cooldownRem > 0) {
+            pkt.cooldownRem = Math.max(0, pkt.cooldownRem - dt);
+          }
+        }
+      }
     },
   });
 }

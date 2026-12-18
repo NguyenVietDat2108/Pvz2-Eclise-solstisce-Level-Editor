@@ -2,11 +2,11 @@
  * SnowieProjectile.mjs
  * Pure ES6 implementation of libSnowie.so SnowieProjectile.
  * RTTI Inheritance: SnowieProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x0d29d0 (36 virtual slots)
+ * Binary VTable: libSnowie.so+d29d0h (36 virtual slots)
  * Bound Solstice Entities: RaVaporizerDefault, RaVaporizerFollowUp, ButterCondition, PharaohDOTProjectile, DummyProjectile
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class SnowieProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,10 @@ export class SnowieProjectile extends Projectile {
     referencedClipsAndEvents: [],
   });
 
-  constructor(projectileSpec, options = {}) {
-    super(projectileSpec, { ...options, classNameOverride: options.classNameOverride || "SnowieProjectile" });
+  constructor(...args) {
+    super(...args);
   }
 }
+
+RtClassRegistry.registerOopClass("SnowieProjectile", SnowieProjectile, "Projectile", SnowieProjectile.binaryMetadata);
+export default SnowieProjectile;

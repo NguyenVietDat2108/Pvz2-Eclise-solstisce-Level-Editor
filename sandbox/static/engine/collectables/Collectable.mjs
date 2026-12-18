@@ -5,8 +5,11 @@ export function installCollectable() {
   _installCollectable_done = true;
 
   const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, clamp,
+    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, LOSE_LINE_X, DOORWAY_WALK_X, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, SEED_PKT_H, CONV_RECT, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, POWER_TILE_COLORS, clamp,
   } = window.PvZ2ApkShared;
+
+  // PROPERTYSHEETS.json#ComponentWarmingRadiusGlobalProperties.WarmableGridItems (includelist)
+  const WARMABLE_GRID_ITEMS = new Set(["planttarget_iceblock", "zombietarget_iceblock", "zomboss_iceage_glacier_block"]);
 
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.Collectable, "apk_classes/collectables/Collectable.js", {
@@ -763,6 +766,282 @@ export function installCollectable() {
           if (fc.tx == null) fc.tx = 1118;
           if (fc.ty == null) fc.ty = 41;
           if (fc.mode === "ground" && !fc.flyDur) fc.flyDur = 0.65;
+        }
+      }
+    },
+
+    _h4_detonateSunBomb(sunOrb) {
+      const caches = this._h4_ensureCaches();
+      const ch = (this.state && this.state.challenges) || {};
+      const sbMod = (this.sunBombProps && typeof this.sunBombProps.plantRadius === "number")
+        ? this.sunBombProps
+        : (caches.defaultSunBombMod || { plantRadius: 25, zombieRadius: 80, plantDamage: 1000, zombieDamage: 500 });
+      const pDmg = Number(ch.sunBombPlantDamage) > 0 ? Number(ch.sunBombPlantDamage) : Number(sbMod.plantDamage ?? 1000);
+      const zDmg = Number(ch.sunBombZombieDamage) > 0 ? Number(ch.sunBombZombieDamage) : Number(sbMod.zombieDamage ?? 500);
+      const pRadPx = Math.max(24, Number(sbMod.plantRadius ?? 25) * BOARD_TO_PX);
+      const zRadPx = Math.max(48, Number(sbMod.zombieRadius ?? 80) * BOARD_TO_PX);
+
+      this.explosions.push({ x: sunOrb.x, y: sunOrb.y, t: 0.48, scale: 0.95 });
+      for (let pi = this.plants.length - 1; pi >= 0; pi--) {
+        const p = this.plants[pi];
+        if (!p || p.instantFuse > 0) continue;
+        const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+        const py = LAWN_Y + (p.row + 0.5) * CELL_H;
+        if (Math.hypot(px - sunOrb.x, py - sunOrb.y) <= pRadPx) {
+          this._damagePlantFromEat(null, p, pDmg);
+        }
+      }
+      for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+        const z = this.zombies[zi];
+        if (!z || z.hp <= 0 || z.isUnderDancerPiano) continue;
+        const zy = LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + 0.5) * CELL_H;
+        if (Math.hypot(z.x - sunOrb.x, zy - sunOrb.y) <= zRadPx) {
+          this._damageZombie(z, zDmg, true, [], true, { damageFlags: ["ash_death", "fire"] });
+        }
+      }
+    },
+
+    _h4_stepSunAndCollectables(dt, ch, caches) {
+      const sunBombMode = Boolean(ch.sunBombChallenge || ch.sunBombs);
+      const sunCap = Number(this.maxSunCurrency || (this.catalog && this.catalog.solsticeRules && this.catalog.solsticeRules.maxSunCurrency) || 9900);
+      if (this.sun > sunCap) this.sun = sunCap;
+
+      if (this.skySunEnabled || sunBombMode) {
+        this.skySunTimer -= dt;
+        if (this.skySunTimer <= 0) {
+          this.skySunDropCount = (this.skySunDropCount || 0) + 1;
+          const randRange = (this.skySunRange || 0) > 0 ? (Math.random() * this.skySunRange) : 0;
+          const rawNext = (this.skySunBaseInterval || 3.0) + randRange + this.skySunDropCount * (this.skySunIncPerSun ?? 0.25);
+          this.skySunInterval = Math.min(this.skySunMaxInterval || 18.0, rawNext);
+          this.skySunTimer = this.skySunInterval;
+          const x = LAWN_X + (0.7 + Math.random() * 7.6) * CELL_W;
+          const targetY = LAWN_Y + (0.6 + Math.random() * 3.8) * CELL_H;
+          this._spawnSunOrb(x, LAWN_Y - 36, caches.collectables.defaultSunVal, targetY, sunBombMode);
+        }
+      }
+
+      // Only the ZombieRa class claims sun (up to MaxClaimedSunCurrency). The mod's "ra" is a ZombieCarnieMagician whose
+      // ZombieRaRefund actions spawn ra_projectile; it does not steal sun (user-confirmed 2026-12-11)
+      const activeRa = this.zombies.find((z) => Boolean(z && z.isRa && z.hp > 0 && !z.hypnotized && z.x < LAWN_X + 8.6 * CELL_W));
+      const activeSkulls = this.zombies.filter((z) => {
+        if (!z || !(z.isCrystalSkull || (Array.isArray(z.classChain) && z.classChain.includes("ZombieCrystalSkull"))) || z.hp <= 0 || z.hypnotized || z.bleedingOut) return false;
+        const bxSk = this._screenToBoardX(z.x);
+        return bxSk >= 262.0 && bxSk <= 774.0;
+      });
+      const bankTargetX = (HUD_SUN_HIT ? HUD_SUN_HIT.x + 38 : 48) + (this.cameraX || 0);
+      const bankTargetY = HUD_SUN_HIT ? HUD_SUN_HIT.y + 34 : 34;
+
+      for (let i = this.suns.length - 1; i >= 0; i--) {
+        const s = this.suns[i];
+        s.age += dt;
+        if (s.collecting) {
+          if (s.isBomb) {
+            this._h4_detonateSunBomb(s);
+            this.suns.splice(i, 1);
+            continue;
+          }
+          s.collectElapsed = (s.collectElapsed || 0) + dt;
+          if (typeof s.collectStartX !== "number") {
+            s.collectStartX = s.x;
+            s.collectStartY = s.y;
+          }
+          const u = clamp(s.collectElapsed / 0.80, 0, 1);
+          const e = 1 - Math.pow(1 - u, 2);
+          s.x = s.collectStartX + (bankTargetX - s.collectStartX) * e;
+          s.y = s.collectStartY + (bankTargetY - s.collectStartY) * e;
+          if (u >= 1) {
+            const nextSun = this.sun + s.val;
+            this.sun = clamp(nextSun, 0, sunCap);
+            this.sunProducedTotal += s.val;
+            this.suns.splice(i, 1);
+          }
+          continue;
+        }
+        if (activeSkulls.length > 0 && !s.isBomb) {
+          const nearSkull = activeSkulls.find((sk) => Math.hypot(sk.x - s.x, (LAWN_Y + (sk.row + ZOMBIE_CELL_Y) * CELL_H - 36) - s.y) <= CELL_W * 0.95);
+          if (nearSkull) {
+            const skMeta = this._h4_getZombieMeta(nearSkull);
+            const decPer5 = Number((skMeta && skMeta.props && skMeta.props.ChargingTimeDecrementPerFiveSun) ?? 0.2);
+            const sunVal = Math.max(5, Number(s.val || 50));
+            nearSkull.specialTimer = Math.max(0, Number(nearSkull.specialTimer ?? 5.0) - (sunVal / 5.0) * decPer5);
+            nearSkull.stolenSun = (nearSkull.stolenSun || 0) + sunVal;
+            this.suns.splice(i, 1);
+            continue;
+          }
+        }
+        if (activeRa && !s.isBomb && (activeRa.stolenSun || 0) < Number(activeRa.maxClaimedSun ?? 250)) {
+          s.raStealTime = (s.raStealTime || 0) + dt;
+          const rx = activeRa.x - 18;
+          const ry = LAWN_Y + (activeRa.row + ZOMBIE_CELL_Y) * CELL_H - 72;
+          const rdx = rx - s.x;
+          const rdy = ry - s.y;
+          const rdist = Math.max(1, Math.hypot(rdx, rdy));
+          if (rdist < 22) {
+            activeRa.stolenSun = (activeRa.stolenSun || 0) + s.val;
+            this.suns.splice(i, 1);
+            continue;
+          }
+          s.x += (rdx / rdist) * 145 * dt;
+          s.y += (rdy / rdist) * 145 * dt;
+          continue;
+        }
+        s.raStealTime = 0;
+
+        if (s.arcPop) {
+          s.x = clamp(s.x + (s.vx || 0) * dt, LAWN_X + 18, LAWN_X + COLS * CELL_W - 18);
+          s.vy = (s.vy || 0) + (s.gravity || 620) * dt;
+          s.y += s.vy * dt;
+          if (s.vy > 0 && s.y >= s.targetY) {
+            s.y = s.targetY;
+            s.arcPop = false;
+            s.vx = 0;
+            s.vy = 0;
+          }
+        } else if (s.y < s.targetY) {
+          const nextY = s.y + 92 * dt;
+          s.y = Math.min(s.targetY, nextY);
+        } else if (s.isBomb) {
+          s.isBomb = false;
+          this._playSfx("Play_Zomb_Future_SunBomb_Defuse");
+        }
+        if (this.autoSun && !s.collecting && !s.isBomb) {
+          this._collectSun(s);
+        }
+        s.life -= dt;
+        if (s.life <= 0) this.suns.splice(i, 1);
+      }
+
+      if (this.groundCoins && this.groundCoins.length) {
+        for (let ci = this.groundCoins.length - 1; ci >= 0; ci--) {
+          const gc = this.groundCoins[ci];
+          if (gc.delay > 0) {
+            gc.delay -= dt;
+            continue;
+          }
+          gc.age += dt;
+          if (gc.arcPop) {
+            gc.x = clamp(gc.x + gc.vx * dt, LAWN_X + 20, LAWN_X + COLS * CELL_W - 20);
+            gc.vy += 640 * dt;
+            gc.y += gc.vy * dt;
+            if (gc.vy > 0 && gc.y >= gc.targetY) {
+              gc.y = gc.targetY;
+              if (Math.abs(gc.vy) > 65) {
+                gc.vy = -gc.vy * 0.34;
+                gc.vx *= 0.55;
+              } else {
+                gc.arcPop = false;
+                gc.vx = 0;
+                gc.vy = 0;
+              }
+              if (!gc._landedSfx) {
+                gc._landedSfx = true;
+                this._playSfx(caches.collectables.coinGroundSfx);
+              }
+            }
+          }
+          if (this.autoSun && !gc.collecting) {
+            this._collectGroundCoin(gc);
+            continue;
+          }
+          gc.life -= dt;
+          if (gc.life <= 0) this.groundCoins.splice(ci, 1);
+        }
+      }
+
+      // A leaf tapped up from the lawn is only held while the PF cursor is out
+      if (this._pfFromLawn && this.toolMode !== "pf") this._pfFromLawn = false;
+      if (this.pfDrops && this.pfDrops.length) {
+        const camXNowPf = this.cameraX || 0;
+        for (let pi = this.pfDrops.length - 1; pi >= 0; pi--) {
+          const pfd = this.pfDrops[pi];
+          pfd.age += dt;
+          if (pfd.collecting) {
+            const maxSlots = typeof this._getPlantFoodSlotCount === "function" ? this._getPlantFoodSlotCount() : (this.maxPlantFood || 3);
+            const slotIdx = clamp(this.plantFood, 0, Math.max(0, maxSlots - 1));
+            const dstX = (HUD_PF_RECT.x + 86.5 + slotIdx * 24) + camXNowPf;
+            const dstY = HUD_PF_RECT.y + 44;
+            const dx = dstX - pfd.x;
+            const dy = dstY - pfd.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 22) {
+              const pfCap = this.maxPlantFood ?? 3;
+              const nextPf = this.plantFood + 1;
+              this.plantFood = clamp(nextPf, 0, pfCap);
+              this.pfDrops.splice(pi, 1);
+              if (this.hooks && this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+            } else {
+              const spd = Math.max(640, dist * 8.5);
+              pfd.x += (dx / dist) * spd * dt;
+              pfd.y += (dy / dist) * spd * dt;
+            }
+            continue;
+          }
+          // CollectablePlantfood (0xcef8e0): pops upward from zombie/Power Lily and roams smoothly across the entire screen/playfield,
+          // reflecting gently off viewport/lawn margins until tapped/dragged or expiring.
+          const minRoamX = Math.max(camXNowPf + 196, LAWN_X - 42);
+          const camRightBoundPf = camXNowPf + 1312; const lawnRightBoundPf = LAWN_X + COLS * CELL_W + 22; const maxRoamX = camRightBoundPf < lawnRightBoundPf ? camRightBoundPf : lawnRightBoundPf;
+          const minRoamY = Math.max(92, LAWN_Y - 10);
+          const maxRoamY = LAWN_Y + ROWS * CELL_H - 26;
+          const anchorX = typeof pfd.spawnX === "number" ? pfd.spawnX : pfd.x;
+          const spawnY = typeof pfd.spawnY === "number" ? pfd.spawnY : pfd.y;
+          const hoverBaseY = typeof pfd.hoverY === "number" ? pfd.hoverY : (pfd.targetY - 54);
+          const emDur = Math.max(0.15, Number(pfd.emergeDur || 0.40));
+          const bobPh = typeof pfd.bobPhase === "number" ? pfd.bobPhase : 0;
+          const swayPh = typeof pfd.swayPhase === "number" ? pfd.swayPhase : 0;
+          if (typeof pfd.roamX !== "number") pfd.roamX = anchorX;
+          if (typeof pfd.roamY !== "number") pfd.roamY = hoverBaseY;
+          if (typeof pfd.vx !== "number" || typeof pfd.vy !== "number") {
+            const fallbackSpd = Number(pfd.roamSpeed || 138.0);
+            pfd.roamSpeed = fallbackSpd;
+            pfd.vx = (anchorX > LAWN_X + COLS * CELL_W * 0.5 ? -0.78 : 0.78) * fallbackSpd;
+            pfd.vy = (hoverBaseY > LAWN_Y + ROWS * CELL_H * 0.5 ? -0.62 : 0.62) * fallbackSpd;
+          }
+          if (pfd.age < emDur) {
+            const uEm = clamp(pfd.age / emDur, 0, 1);
+            const easeOut = 1.0 - Math.pow(1.0 - uEm, 3);
+            pfd.roamX = clamp(anchorX + pfd.vx * 0.22 * pfd.age, minRoamX, maxRoamX);
+            pfd.roamY = clamp(spawnY + (hoverBaseY - spawnY) * easeOut, minRoamY, maxRoamY);
+            pfd.x = pfd.roamX;
+            pfd.y = pfd.roamY;
+          } else {
+            const hoverElapsed = pfd.age - emDur;
+            const targetSpd = Math.max(95.0, Number(pfd.roamSpeed || 138.0));
+            const turnRate = Math.sin(hoverElapsed * 1.15 + swayPh) * 0.42 * dt;
+            if (Math.abs(turnRate) > 1e-6) {
+              const cs = Math.cos(turnRate);
+              const sn = Math.sin(turnRate);
+              const nvx = pfd.vx * cs - pfd.vy * sn;
+              const nvy = pfd.vx * sn + pfd.vy * cs;
+              const mag = Math.hypot(nvx, nvy) || 1.0;
+              pfd.vx = (nvx / mag) * targetSpd;
+              pfd.vy = (nvy / mag) * targetSpd;
+            }
+            pfd.roamX += pfd.vx * dt;
+            pfd.roamY += pfd.vy * dt;
+            if (pfd.roamX <= minRoamX) {
+              pfd.roamX = minRoamX;
+              pfd.vx = Math.abs(pfd.vx);
+            } else if (pfd.roamX >= maxRoamX) {
+              pfd.roamX = maxRoamX;
+              pfd.vx = -Math.abs(pfd.vx);
+            }
+            if (pfd.roamY <= minRoamY) {
+              pfd.roamY = minRoamY;
+              pfd.vy = Math.abs(pfd.vy);
+            } else if (pfd.roamY >= maxRoamY) {
+              pfd.roamY = maxRoamY;
+              pfd.vy = -Math.abs(pfd.vy);
+            }
+            const bobAmp = typeof pfd.bobAmpY === "number" ? pfd.bobAmpY : 5.0;
+            pfd.x = pfd.roamX;
+            pfd.y = clamp(pfd.roamY + Math.sin(hoverElapsed * 2.85 + bobPh) * bobAmp, minRoamY - 6, maxRoamY + 6);
+          }
+          if (this.autoSun && !pfd.collecting) {
+            this._collectPfDrop(pfd, false);
+            continue;
+          }
+          pfd.life -= dt;
+          if (pfd.life <= 0) this.pfDrops.splice(pi, 1);
         }
       }
     },

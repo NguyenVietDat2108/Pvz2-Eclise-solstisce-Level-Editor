@@ -5,8 +5,8 @@
  * Binary VTable: 0x2456608 (53 virtual slots)
  * Bound Solstice Entities: PepperpultDefault, PepperpultPlantfoodSecondary, PepperShotPhase1, PepperScatterShotPhase1, PepperShotPhase2, PepperScatterShotPhase2
  */
+import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { Projectile } from "./Projectile.mjs";
-import { Projectile as BaseProjectile, resolveProjectileSpecFromRtid } from "./Projectile.mjs";
 
 export class PepperpultProjectile extends Projectile {
   static binaryMetadata = Object.freeze({
@@ -18,7 +18,10 @@ export class PepperpultProjectile extends Projectile {
     referencedClipsAndEvents: [],
   });
 
-  constructor(projectileSpec, options = {}) {
-    super(projectileSpec, { ...options, classNameOverride: options.classNameOverride || "PepperpultProjectile" });
+  constructor(...args) {
+    super(...args);
   }
 }
+
+RtClassRegistry.registerOopClass("PepperpultProjectile", PepperpultProjectile, "Projectile", PepperpultProjectile.binaryMetadata);
+export default PepperpultProjectile;

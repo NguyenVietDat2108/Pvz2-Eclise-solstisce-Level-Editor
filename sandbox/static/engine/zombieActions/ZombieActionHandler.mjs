@@ -2,150 +2,64 @@
  * ZombieActionHandler.mjs
  * Pure ES6 base class for all 43 libPVZ2.so ZombieActionHandler & Zomboss*ActionHandler classes
  * (ZombieActionHandler -> GameObject -> Sexy::RtObject).
+ * Binary VTable: 0x24d9a58 (19 virtual slots)
  */
-import { BOARD_SPACE } from "../core/BoardCoordinates.mjs";
-import { RtObject } from "../core/RtReflection.mjs";
-import { createProjectileInstance, resolveProjectileSpecFromRtid } from "../projectiles/ProjectileRegistry.mjs";
+import { ZombieActionDefinition, ZombieTimedActionDefinition, ZombieActionHandler, RtClassRegistry } from "../core/SexyRtObject.mjs";
 
-export class ZombieActionHandler extends RtObject {
-  static binaryMetadata = Object.freeze({
-    sourceBinary: "libPVZ2.so",
-    rttiChain: ["ZombieActionHandler", "GameObject", "Sexy::RtObject"],
-  });
+const ZOMBIE_ACTION_HANDLER_METADATA = Object.freeze({
+  sourceBinary: "libPVZ2.so",
+  vtableAddress: "0x24d9a58",
+  virtualSlotCount: 19,
+  rttiChain: ["ZombieActionHandler", "GameObject", "Sexy::RtObject"],
+  boundEntityIds: [],
+  referencedClipsAndEvents: [],
+});
 
-  constructor(actionSpec, className = "ZombieActionHandler") {
-    super(className);
-    this.spec = actionSpec || {};
-    this.id = (actionSpec && actionSpec.id) || "";
-    this.objclass = (actionSpec && actionSpec.objclass) || className;
-    this.rawData = (actionSpec && actionSpec.obb && actionSpec.obb.objdata) || actionSpec || {};
+ZombieActionHandler.binaryMetadata = ZOMBIE_ACTION_HANDLER_METADATA;
 
-    const minCd = Number(
-      this.rawData.CooldownTimeMin ??
-        this.rawData.InitialMinCooldown ??
-        this.rawData.TimeBetweenActions?.Min ??
-        this.rawData.TimeBetweenHeal?.Min ??
-        4.5
-    );
-    const maxCd = Number(
-      this.rawData.CooldownTimeMax ??
-        this.rawData.TimeBetweenActions?.Max ??
-        this.rawData.TimeBetweenHeal?.Max ??
-        minCd + 1.5
-    );
-    this.cooldownMin = Math.max(1.0, minCd);
-    this.cooldownMax = Math.max(this.cooldownMin, maxCd);
-
-    const firstMin = Number(
-      this.rawData.TimeBeforeFirst?.Min ??
-        this.rawData.TimeBeforeFirstHeal?.Min ??
-        this.cooldownMin * 0.55
-    );
-    const firstMax = Number(
-      this.rawData.TimeBeforeFirst?.Max ??
-        this.rawData.TimeBeforeFirstHeal?.Max ??
-        Math.max(firstMin, this.cooldownMin)
-    );
-    this.timer = firstMin + Math.random() * Math.max(0, firstMax - firstMin);
-    this.remainingAmmo = Number.isFinite(Number(this.rawData.Ammo)) ? Number(this.rawData.Ammo) : 9999;
+class _ZombieActionHandlerVirtualMethods {
+  // sub_1485d04 @ 0x1485d04: resolve ZombieActionDefinition props handle (+0x10)
+  getActionPropsHandle() {
+    return this.m_actionDef || this.m_props || this.props || {};
   }
 
-  resetCooldown(customMin = null, customMax = null) {
-    const lo = customMin !== null ? customMin : this.cooldownMin;
-    const hi = customMax !== null ? customMax : Math.max(lo, this.cooldownMax);
-    this.timer = lo + Math.random() * (hi - lo);
+  // sub_1485d4c @ 0x1485d4c: resolve owning Zombie from handler m_owner (+0x18)
+  getOwnerZombie(zombieOverride = null) {
+    return zombieOverride || this.m_zombie || this.m_owner || null;
   }
 
-  canExecute(zombie, board) {
-    if (!board || !zombie || zombie.isDead || zombie.isDying || zombie.isHypnotized) return false;
-    if (this.remainingAmmo <= 0) return false;
-    if (zombie.boardX > BOARD_SPACE.LAWN_X + BOARD_SPACE.GRID_COLS * BOARD_SPACE.CELL_W - 8) return false;
-    if (zombie.isEating || zombie.pendingWindupEvent) return false;
-    return true;
-  }
-
-  executeAction(zombie, board) {
-    if (this.rawData.Projectile) {
-      const target = board.findRightmostPlantInRow(zombie.row, zombie.boardX);
-      if (!target) {
-        this.timer = 0.85;
-        return false;
-      }
-      this.remainingAmmo--;
-      this.resetCooldown();
-      const projSpec = resolveProjectileSpecFromRtid(board.catalog, this.rawData.Projectile);
-      if (projSpec) {
-        const pr = createProjectileInstance(projSpec, {
-          col: zombie.col,
-          row: zombie.row,
-          boardX: zombie.boardX - 24,
-          boardY: zombie.boardY,
-          boardZ: 34,
-          targetBoardX: target.boardX,
-          targetBoardY: target.boardY,
-          isHostileToPlants: true,
-          directionSign: -1,
-          ownerEntity: zombie,
-        });
-        board.projectiles.push(pr);
-        if (this.rawData.ProjectileSound) {
-          board._playSfx(this.rawData.ProjectileSound);
-        }
-      }
-      return true;
+  // vfunc_13 @ 0x709158 — ZombieActionHandler::OnActionAnimEvent (base no-op / live event bridge)
+  onActionAnimEvent(board, zombie, eventName, actionState) {
+    if (board && typeof board._w5c_runZombieAnimEvents === "function") {
+      return board._w5c_runZombieAnimEvents(zombie, [eventName], actionState);
     }
-    this.timer = 3.0;
-    return false;
   }
 
-  step(dt, zombie, board) {
-    if (!this.canExecute(zombie, board)) return;
-    this.timer -= dt;
-    if (this.timer > 0) return;
-    this.executeAction(zombie, board);
+  // vfunc_14 @ 0x70915c — ZombieActionHandler::SerializeActionState
+  serializeActionState() {}
+
+  // vfunc_15 @ 0x709160 — ZombieActionHandler::ResetActionHandler
+  resetActionHandler() {}
+
+  // vfunc_16 @ 0x1493a40 — ZombieActionHandler::StartAction
+  startAction(_board, _zombie, actionState) {
+    if (actionState) actionState.started = true;
   }
 
-  // ---- C++ core (?engine=cpp): handlers created by ZombieWithActions.cppCreateActionHandler ----
+  // vfunc_17 @ 0xa7270c — ZombieActionHandler::UpdateAction
+  updateAction(_board, _zombie, _dt, _actionState) {}
 
-  // sub_1485d4c @ 0x1485d4c: owner zombie (+0x10 weak pointer)
-  cppZombie() {
-    return this.m_zombie || null;
-  }
-
-  // sub_1485d04 @ 0x1485d04: the action definition ({ objclass, fields } from ZOMBIEACTIONS)
-  cppDefinition() {
-    return this.m_definition || null;
-  }
-
-  cppField(name) {
-    const d = this.m_definition;
-    return d && d.fields ? d.fields[name] : undefined;
-  }
-
-  // sub_1485e08 @ 0x1485e08: start -> vfunc_16
-  cppStart() {
-    if (typeof this.vfunc_16 === "function") this.vfunc_16();
-  }
-
-  // sub_1485fcc @ 0x1485fcc: update -> vfunc_17
-  cppUpdate() {
-    if (typeof this.vfunc_17 === "function") this.vfunc_17();
-  }
-
-  // sub_1485fd8 @ 0x1485fd8: end -> vfunc_18
-  cppEnd() {
-    if (typeof this.vfunc_18 === "function") this.vfunc_18();
-  }
-
-  // sub_1485fe4 @ 0x1485fe4: done byte +0x20
-  cppIsDone() {
-    return Boolean(this.m_done);
-  }
-
-  // sub_1485fec @ 0x1485fec: done byte +0x20 = 1
-  cppFinish() {
+  // vfunc_18 @ 0xa72710 — ZombieActionHandler::FinishAction
+  finishAction(_board, _zombie, actionState) {
     this.m_done = true;
+    if (actionState) actionState.done = true;
   }
 }
 
-export { createProjectileInstance, resolveProjectileSpecFromRtid };
+RtClassRegistry.registerOopClass("ZombieActionDefinition", ZombieActionDefinition, "PropertySheetBase", { sourceBinary: "libPVZ2.so" });
+RtClassRegistry.registerOopClass("ZombieTimedActionDefinition", ZombieTimedActionDefinition, "ZombieActionDefinition", { sourceBinary: "libPVZ2.so" });
+RtClassRegistry.registerOopClass("ZombieActionHandler", ZombieActionHandler, "GameObject", ZOMBIE_ACTION_HANDLER_METADATA);
+RtClassRegistry.defineVirtualMethods("ZombieActionHandler", "GameObject", _ZombieActionHandlerVirtualMethods.prototype);
+
+export { ZombieActionDefinition, ZombieTimedActionDefinition, ZombieActionHandler };
+export default ZombieActionHandler;

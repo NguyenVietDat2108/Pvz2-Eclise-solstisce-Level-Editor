@@ -5,7 +5,7 @@ export function installWaveManagerModule() {
   _installWaveManagerModule_done = true;
 
   const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, ZOMBIE_CELL_Y, clamp,
+    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, ZOMBIE_CELL_Y, clamp, LOSE_LINE_X, DOORWAY_WALK_X, PLANT_CELL_Y, PAM_SCALE, SEED_PKT_H, CONV_RECT, HUD_PF_RECT, HUD_COIN_RECT, HUD_SUN_HIT, POWER_TILE_COLORS,
   } = window.PvZ2ApkShared;
 
 
@@ -197,7 +197,10 @@ export function installWaveManagerModule() {
       } else if (typeof rawDinoType === "string" && rawDinoType) {
         const low = rawDinoType.trim().toLowerCase().replace(/^dino_?/, "");
         enumEntry = dinos.find((d) => String(d.id || "").toLowerCase() === low)
-          || dinos.find((d) => low.startsWith(String(d.id || "").toLowerCase()) || low.endsWith(String(d.id || "").toLowerCase()))
+          || dinos.find((d) => {
+            const did = String(d.id || "").toLowerCase();
+            return Boolean(did && (low.startsWith(did) || low.endsWith(did) || did.startsWith(low)));
+          })
           || dinos[0]
           || null;
       } else {
@@ -1993,6 +1996,107 @@ export function installWaveManagerModule() {
       if (kind === "jam") {
         if (amb.jamName) this._r4_applyMusicalJam(amb.jamName);
       }
+    },
+
+    _h4_stepWaveProgression(dt) {
+      if (this.runtimeWaves && this.currentWaveIdx + 1 < this.runtimeWaves.length) {
+        if (this.hugeWavePendingTimer > 0) {
+          this.hugeWavePendingTimer -= dt;
+          if (this.hugeWavePendingTimer <= 0) {
+            this.triggerNextWave(true);
+          }
+        } else {
+          this.waveCountdown -= dt;
+          this.waveElapsed = (this.waveElapsed || 0) + dt;
+          const liveWaveHp = this.zombies.reduce((acc, z) => {
+            if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.invincible || z.canSurrender || z.isUnderDancerPiano) return acc;
+            const zm = this._h4_getZombieMeta(z);
+            if (zm && zm.props && zm.props.CanSurrender) return acc;
+            return acc + Math.max(0, z.hp || 0) + Math.max(0, z.armorHp || 0);
+          }, 0);
+          const hasPending = this.pendingWaveSpawns.length > 0 || this.pendingAmbushActions.length > 0;
+          const hpRatio = this.currentWaveMaxHp > 0 ? liveWaveHp / this.currentWaveMaxHp : 0;
+          const threshold = this.waveTriggerHpPct || Number((this.state && this.state.waveConfig && this.state.waveConfig.maxNextWaveHp) || 0.58);
+          const hpTriggered = this.currentWaveIdx >= 0 && !hasPending && this.waveElapsed >= 3.5 && hpRatio <= threshold;
+
+          if (this.waveCountdown <= 0 || hpTriggered) {
+            const nextWNum = this.currentWaveIdx + 2;
+            const wc = (this.state && this.state.waveConfig) || {};
+            const flagIv = Math.max(1, Number(wc.flagInterval || 8));
+            const nextIsFinal = this.runtimeWaves.length >= 1 && nextWNum === this.runtimeWaves.length;
+            const nextIsFlag = (this.runtimeWaves.length >= flagIv && nextWNum % flagIv === 0) || nextIsFinal;
+            const hugeDelay = Math.max(0, Number(wc.hugeWaveDelay ?? 5));
+            if (nextIsFlag && this.currentWaveIdx >= 0 && hugeDelay > 0.2 && liveWaveHp > 0) {
+              this.hugeWavePendingTimer = hugeDelay;
+              this._showBanner("A HUGE WAVE OF ZOMBIES IS APPROACHING!", "huge", 7.5);
+              this._playSfx("Play_Siren");
+            } else {
+              this.triggerNextWave(false);
+            }
+          }
+        }
+      } else if (
+        !this.isBeghouled &&
+        !this.isVaseBreaker &&
+        !this.isZombossBattle &&
+        this.currentWaveIdx >= 0 &&
+        this.pendingWaveSpawns.length === 0 &&
+        this.pendingAmbushActions.length === 0
+      ) {
+        const realZombiesLeft = this.zombies.some((z) => {
+          if (!z || z.canSurrender || z.isUnderDancerPiano) return false;
+          const zm = this._h4_getZombieMeta(z);
+          return !(zm && zm.props && zm.props.CanSurrender);
+        });
+        if (!realZombiesLeft && this.zombies.length > 0) {
+          this.zombies = [];
+        }
+        if (this.zombies.length === 0 && this.dyingZombies.length === 0 && (!this.mowedZombies || this.mowedZombies.length === 0)) {
+          this._evaluateEndOfLevelChallenges();
+          if (this.challengeFailedReason) {
+            this._triggerObjectiveFail("OBJECTIVE\nFAILED!", this.challengeFailedReason);
+            return true;
+          }
+          if (!this.endLevelBag) {
+            const lastPos = this.lastKilledZombiePos || { x: LAWN_X + 6.5 * CELL_W, y: LAWN_Y + 2.6 * CELL_H };
+            const sx = clamp(lastPos.x, LAWN_X + 120, LAWN_X + COLS * CELL_W - 60);
+            const sy = clamp(lastPos.y, LAWN_Y + 80, LAWN_Y + ROWS * CELL_H - 35);
+            const landX = clamp(Math.min(sx - 165, LAWN_X + 4.5 * CELL_W), LAWN_X + 110, LAWN_X + 6.5 * CELL_W);
+            const landY = clamp(Math.min(sy, LAWN_Y + 2.1 * CELL_H), LAWN_Y + 95, LAWN_Y + 3.6 * CELL_H);
+            this.endLevelBag = {
+              x: sx,
+              y: sy,
+              startX: sx,
+              startY: sy,
+              landX,
+              landY,
+              groundY: landY,
+              arcDur: 1.35,
+              elapsed: 0,
+              collected: false,
+              collectElapsed: 0,
+              coins: [],
+            };
+          } else {
+            const bag = this.endLevelBag;
+            bag.elapsed += dt;
+            if (!bag.collected) {
+              const u = clamp(bag.elapsed / (bag.arcDur || 1.35), 0, 1);
+              if (u < 1) {
+                const ex = 1 - Math.pow(1 - u, 2);
+                bag.x = bag.startX + (bag.landX - bag.startX) * ex;
+                const arcLift = Math.sin(u * Math.PI) * 96;
+                bag.y = bag.startY + (bag.landY - bag.startY) * u - arcLift;
+              } else {
+                bag.x = bag.landX;
+                bag.y = bag.landY;
+                if (this.autoSun) this._collectEndLevelBag();
+              }
+            }
+          }
+        }
+      }
+      return false;
     },
   });
 }

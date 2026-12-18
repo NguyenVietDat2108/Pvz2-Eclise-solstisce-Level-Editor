@@ -1363,6 +1363,11 @@ export function installBoardUpdate() {
       }
 
       if (this._h4_hasExact(fwChain, "PlantHolonut")) {
+        if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantHolonut" && typeof p.m_framework.getWeaponSpawnOffset === "function") {
+          // PlantHolonut::vfunc_77 @ 0xe4da08 clamps lethal smash damage to 1 HP and transitions to state 10 projector
+          p.m_framework.getWeaponSpawnOffset(this, Math.max(1, Number(p.hp || 1)), attackerZ);
+          return false;
+        }
         if (!p.downed) {
           p._holonutDieTimer = 19.0 / 30.0;
           p._holonutDieElapsed = 0;
@@ -7399,12 +7404,16 @@ export function installBoardUpdate() {
             // PlantCoconutCannon::vfunc_42 (0xeb7020): PlantFood end -> sub_eb5aa8(11), the resting state with the full
             // reload time from the property sheet (sub_eb6924), exactly like after a normal shot
             if (this._h4_hasExact(fwChain, "PlantCoconutCannon")) {
-              p.reloadTimer = Math.max(8.0, p.fireInterval || 15.0);
-              p.reloadDuration = p.reloadTimer;
-              p.reloadElapsed = 0;
-              p.isAiming = false;
-              p._ccArmedClip = null;
-              p._ccSkipBlendOnce = true;
+              if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantCoconutCannon" && typeof p.m_framework.onPlantFoodEnded === "function") {
+                p.m_framework.onPlantFoodEnded(this);
+              } else {
+                p.reloadTimer = Math.max(8.0, p.fireInterval || 15.0);
+                p.reloadDuration = p.reloadTimer;
+                p.reloadElapsed = 0;
+                p.isAiming = false;
+                p._ccArmedClip = null;
+                p._ccSkipBlendOnce = true;
+              }
             }
             if (p.m_framework && typeof p.m_framework.deactivatePlantFood === "function") {
               p.m_framework.deactivatePlantFood();
@@ -9241,7 +9250,7 @@ export function installBoardUpdate() {
         }
 
         // PlantHolonut passive regeneration, downed die->projector_idle, revival & upward stage-transition flickers
-        if (this._h4_hasExact(fwChain, "PlantHolonut") || pProps.RegenAfterDamage) {
+        if (!(Array.isArray(fwChain) && fwChain[0] === "PlantHolonut" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (this._h4_hasExact(fwChain, "PlantHolonut") || pProps.RegenAfterDamage)) {
           const calcHnStage = (hpVal, maxVal, isDown) => {
             if (isDown || hpVal <= 1) return 3;
             const r = hpVal / Math.max(1, maxVal);
@@ -10872,6 +10881,19 @@ export function installBoardUpdate() {
             if (decayPeriod > 0 && targetVx > 0 && (pr.vx || 0) > targetVx) {
               pr.vx = Math.max(targetVx, pr.vx - (Number(pFields.ResistancePerSecond || 40) * BOARD_TO_PX) * dt);
             }
+          } else if (pr.projObjClass === "GuacodileProjectileProps" || pr.projClassName === "GuacodileProjectile" || pr.clipName === "special2_projectile") {
+            if (!pr.projClassName) pr.projClassName = "GuacodileProjectile";
+            if (typeof pr.updateObject !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            if (!pr._cppGuacPostInit) {
+              pr._cppGuacPostInit = true;
+              // GuacodileProjectile::vfunc_39 @ 0xdf99c4 & GuacodileProjectile::vfunc_18 @ 0x1012430
+              if (typeof pr.onPostImpact === "function") pr.onPostImpact(this, pFields);
+              if (typeof pr.getShadowGroundY === "function") pr._guacGroundFollow = pr.getShadowGroundY();
+            }
+            // GuacodileProjectile::vfunc_29 @ 0xdf9b9c
+            if (typeof pr.updateObject === "function") pr.updateObject(this, dt, pFields);
           }
 
           const vScaleX = typeof pr.velScaleX === "number" ? pr.velScaleX : (pr.velScale ?? 1.0);
@@ -11820,7 +11842,10 @@ export function installBoardUpdate() {
               const chompD = Number(pr.chompDamage || pFields.DamagePerChomp || 0);
               const isBloomingGrid = Boolean(pr.projClassName === "BloomingHeartsProjectile" || pr.projObjClass === "BloomingHeartsProjectileProps");
               let gDmg = (pr.dmg || 0) > 0 ? pr.dmg : chompD;
-              if (isBloomingGrid) {
+              if (isBloomingGrid && typeof pr.selectHomingTarget === "function") {
+                // BloomingHeartsProjectile::vfunc_47 @ 0xf1ba10
+                gDmg = pr.selectHomingTarget(this, g, pFields, gDmg);
+              } else if (isBloomingGrid) {
                 const prevGSt = g._heartStacks || 0;
                 const addPerStG = Number((pr.projSpecRef && pr.projSpecRef.addDmgPerStack) ?? pFields.AdditionalDamagePerStack ?? 0);
                 const maxStG = Math.max(1, Number((pr.projSpecRef && pr.projSpecRef.maxStacks) ?? pFields.MaximumStacks ?? 24));
@@ -11834,8 +11859,13 @@ export function installBoardUpdate() {
                 this._h4_applySplashDamage(pr, g.row, null, pr.damageFlags || []);
               }
               const gImpactY = pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y;
-              this._h4_spawnProjectileImpactSplat(pr, gx, gImpactY, null);
-              pr._tempImpactClip = "";
+              if (isBloomingGrid && typeof pr.onGroundOrTargetImpact === "function") {
+                // BloomingHeartsProjectile::vfunc_41 @ 0xf1bd28
+                pr.onGroundOrTargetImpact(this, g, gx, gImpactY, pFields);
+              } else {
+                this._h4_spawnProjectileImpactSplat(pr, gx, gImpactY, null);
+                pr._tempImpactClip = "";
+              }
               if (pr.projClassName === "StickybombRiceProjectile") {
                 this._h4_armStickybombEffect(pr, null, gx, g.row);
               }
@@ -12252,6 +12282,14 @@ export function installBoardUpdate() {
               const prDmgOpts = { damageFlags: baseFlags, condSpecs: pr.condSpecs };
               if (!blockedByShovel) {
                 if (pr.citronPfOrb || pr.projObjClass === "GiantPlasmaProjectileProps" || pr.projClassName === "GiantPlasmaProjectile") {
+                  if (!pr.projClassName) pr.projClassName = "GiantPlasmaProjectile";
+                  if (typeof pr.onTargetImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                    window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                  }
+                  if (typeof pr.onTargetImpact === "function") {
+                    // GiantPlasmaProjectile::vfunc_35 @ 0xe4a9b0 -> sub_e4afe8 (flick toss) / sub_e4acb0 + sub_8aeb28 (untossable burst)
+                    pr.onTargetImpact(this, z, { effectiveDmg, hitImpactY, bpxY, zChain, zProps, pFields });
+                  } else {
                   const isUnbrokenBallZ = Boolean(
                     (z.isHamsterBall || this._h4_hasExact(zChain, "ZombieHamsterBall")) &&
                     !z.ballBroken &&
@@ -12301,6 +12339,7 @@ export function installBoardUpdate() {
                         ejectOffBoard: true,
                       };
                     }
+                  }
                   }
                 } else if (pr.gumShot || pr.projClassName === "GumnutPlantfoodProjectile") {
                   const ownerPropsGum = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
@@ -12373,6 +12412,9 @@ export function installBoardUpdate() {
                 if (!(z.isStiltwalker && !z.stiltsLost) && !z.isZombossMech) {
                   z.x += 96;
                 }
+              } else if ((pr.projObjClass === "GuacodileProjectileProps" || pr.projClassName === "GuacodileProjectile" || pr.clipName === "special2_projectile") && typeof pr.onTargetImpact === "function") {
+                // GuacodileProjectile::vfunc_35 @ 0xdfa028 returns 0 (pierces without dying on impact)
+                pr.onTargetImpact(z, pFields);
               }
               if (pr.lootAwardOnHits && typeof this._spawnSunOrb === "function") {
                 pr._lootHitCount = (pr._lootHitCount || 0) + 1;
@@ -12473,15 +12515,24 @@ export function installBoardUpdate() {
               }
               const isBloomingProj = Boolean(pr.projClassName === "BloomingHeartsProjectile" || pr.projObjClass === "BloomingHeartsProjectileProps");
               const prevHeartStacks = isBloomingProj ? (z._heartStacks || 0) : 0;
-              if (isBloomingProj) {
+              if (!blockedByShovel && isBloomingProj && typeof pr.selectHomingTarget === "function") {
+                // BloomingHeartsProjectile::vfunc_47 @ 0xf1ba10
+                pr.selectHomingTarget(this, z, pFields, 0, hitImpactY);
+                pr._bloomingHandledByCore = true;
+              } else if (isBloomingProj) {
                 const maxHeartSt = Math.max(1, Number((pr.projSpecRef && pr.projSpecRef.maxStacks) ?? pFields.MaximumStacks ?? 24));
                 pr._tempImpactClip = prevHeartStacks <= 0
                   ? "animation_sm"
                   : (prevHeartStacks < maxHeartSt ? "animation_med" : "animation_lrg");
               }
               this._h4_execSnowieProjectileActions(pr, "Collision", z, "zombie");
-              this._h4_spawnProjectileImpactSplat(pr, hitImpactX, hitImpactY, z);
-              pr._tempImpactClip = "";
+              if (isBloomingProj && typeof pr.onGroundOrTargetImpact === "function") {
+                // BloomingHeartsProjectile::vfunc_41 @ 0xf1bd28
+                pr.onGroundOrTargetImpact(this, z, hitImpactX, hitImpactY, pFields);
+              } else {
+                this._h4_spawnProjectileImpactSplat(pr, hitImpactX, hitImpactY, z);
+                pr._tempImpactClip = "";
+              }
 
               // Per-target Knockback & Tumbleweed stun/toss
               if (shouldKb && canTargetKb) {
@@ -12542,7 +12593,7 @@ export function installBoardUpdate() {
                 pr.onProjectileDestroyed(z, this);
               }
 
-              if (!blockedByShovel && isBloomingProj) {
+              if (!blockedByShovel && isBloomingProj && !pr._bloomingHandledByCore) {
                 const addPerSt = Number((pr.projSpecRef && pr.projSpecRef.addDmgPerStack) ?? pFields.AdditionalDamagePerStack ?? 0);
                 const maxSt = Math.max(1, Number((pr.projSpecRef && pr.projSpecRef.maxStacks) ?? pFields.MaximumStacks ?? 24));
                 const stAdd = Math.max(1, Number((pr.projSpecRef && pr.projSpecRef.stacksToAdd) ?? pFields.StacksToAdd ?? 1));
@@ -12880,6 +12931,10 @@ export function installBoardUpdate() {
         if (consumed || cullLeft || cullRight || pr.groundY < -160 || pr.groundY > this.canvas.height + 160) {
           if (consumed) {
             this._h4_execSnowieProjectileActions(pr, "Destroy", null, "");
+          }
+          // GuacodileProjectile::vfunc_11 @ 0xdf9b10 detaches PopAnim event delegate when leaving board
+          if ((pr.projObjClass === "GuacodileProjectileProps" || pr.projClassName === "GuacodileProjectile") && typeof pr.onRemovingFromBoard === "function") {
+            pr.onRemovingFromBoard(this);
           }
           this.projectiles.splice(i, 1);
         }
@@ -17834,7 +17889,8 @@ export function installBoardUpdate() {
               (z.airDropTimer || 0) > 0
             );
             if (bypassesGroundPlants && !blocksAirborne && !isParrotZ) continue;
-            if (this._h4_hasExact(cpFw, "PlantHolonut") && cp.hp <= 1) continue;
+            // PlantHolonut::vfunc_61 @ 0xe4d9e0: downed projector (state 10) cannot be targeted or damaged by zombies
+            if (this._h4_hasExact(cpFw, "PlantHolonut") && ((cp.m_framework && Array.isArray(cpFw) && cpFw[0] === "PlantHolonut" && typeof cp.m_framework.canBeDamagedByZombies === "function") ? !cp.m_framework.canBeDamagedByZombies() : (cp.hp <= 1))) continue;
             const pRectBoard = this._getPlantCollisionRectBoard(cp);
             if (blocksAirborne && z.flying) {
               const tallTop = Math.trunc(222.0 + Number(cp.row || 0) * 76.0 - 115.0);

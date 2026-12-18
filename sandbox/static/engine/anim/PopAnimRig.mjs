@@ -5166,6 +5166,12 @@ export function installPopAnimRig() {
       if (hkClip) return { clip: hkClip, t: p._hurriAnimT || 0 };
     }
 
+    if (!stateCtx.pfActive && p._noctarineCloudState && p._noctarineCloudState.clip && hasClip(pam, p._noctarineCloudState.clip)) {
+      // PlantNoctarineCloud::vfunc_7 @ 0xff2c44 & vfunc_31 @ 0xff3e80: animation..animation3 (unpowered) vs animation4..animation6 (powered)
+      const ncKey = _findActualClipKey(pam, p._noctarineCloudState.clip) || p._noctarineCloudState.clip;
+      return { clip: ncKey, t: p._noctarineCloudState.t || 0 };
+    }
+
     if (p._thymeWarpState) {
       const twClip = firstExistingClip(pam, ["attack", "special", "idle"]);
       if (twClip) return { clip: twClip, t: p._thymeWarpState.elapsed || 0 };
@@ -5198,6 +5204,12 @@ export function installPopAnimRig() {
       const chClipName = chPh === "special" ? "special" : (chPh === "bite_end" ? "bite_end" : "bite");
       const chHit = firstExistingClip(pam, [chClipName, "bite", "attack"]);
       if (chHit) return { clip: chHit, t: p._chomperState.elapsed || 0 };
+    }
+
+    if (!stateCtx.pfActive && p._olivePitState && p._olivePitState.clip && hasClip(pam, p._olivePitState.clip)) {
+      // PlantOlivePit::vfunc_7 @ 0xfb4cdc & sub_fb4e0c: drill -> drill_idle -> oil_spit / chewing_start..chewing_end
+      const opKey = _findActualClipKey(pam, p._olivePitState.clip) || p._olivePitState.clip;
+      return { clip: opKey, t: p._olivePitState.t || 0 };
     }
 
     if (p._erArmState) {

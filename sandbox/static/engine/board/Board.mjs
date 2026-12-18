@@ -4498,6 +4498,9 @@ export function installBoard() {
       this.setupPreviewDinos = [];
       this.streetPreviewDinos = [];
       this.activePortals = [];
+      // ZombieChickenFarmer / ZombieWeaselHoarder critter streams belong to the board of the level that released them;
+      // a stream left running kept spawning chickens / weasels into the restarted level
+      this._activeCritterStreams = [];
       this.activeTideWave = null;
       this.streetPreviewZombies = [];
       this.projectiles = [];

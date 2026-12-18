@@ -6645,6 +6645,39 @@ export function installBoardUpdate() {
           }
         }
 
+        if (this._h4_hasExact(fwChain, "PlantFilamint") && p.m_framework) {
+          if (!p._filamintTickInit && typeof p.m_framework.initPlantFramework === "function") {
+            p._filamintTickInit = true;
+            p.m_framework.initPlantFramework(this, null, pProps);
+          }
+          const pamFm = this._getPam("plant", p.id);
+          const rigFm = window.SolsticeAnimRig;
+          const waveAtFm = (rigFm && pamFm && typeof rigFm.getClipEventTime === "function")
+            ? rigFm.getClipEventTime(pamFm, "intro", ["use_action"], 20.0 / 30.0)
+            : (20.0 / 30.0);
+          const introFm = Number(p.mintIntroDur || (50.0 / 30.0));
+          const loopFm = Number(p.mintLoopDur || Number(pProps.PlantLifetime ?? 30.0));
+          const elFm = Number(p.mintLifeElapsed || 0);
+          if (!p._filamintWaveDone && elFm >= waveAtFm) {
+            p._filamintWaveDone = true;
+            if (typeof p.m_framework.triggerEmpowermintWaveAction === "function") {
+              p.m_framework.triggerEmpowermintWaveAction(this, null, pProps);
+            }
+          }
+          if (!p._filamintLoopDone && elFm >= introFm + dt) {
+            p._filamintLoopDone = true;
+            if (typeof p.m_framework.setEmpowermintRigPhase === "function") {
+              p.m_framework.setEmpowermintRigPhase(11, this, null, pProps);
+            }
+          }
+          if (!p._filamintOutroDone && elFm >= introFm + loopFm + dt) {
+            p._filamintOutroDone = true;
+            if (typeof p.m_framework.setEmpowermintRigPhase === "function") {
+              p.m_framework.setEmpowermintRigPhase(12, this, null, pProps);
+            }
+          }
+        }
+
         // PlantCeleryStalker C++ 4-state machine (hidden -> rising -> active -> lowering)
         if (this._h4_hasExact(fwChain, "PlantCeleryStalker") && !(Array.isArray(fwChain) && fwChain[0] === "PlantCeleryStalker" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.pfTimer || 0) <= 0 && (p.frostStage || 0) < 3) {
           const stepCel = dt * ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0));
@@ -9542,6 +9575,9 @@ export function installBoardUpdate() {
 
         // Polymorphic C++ PlantFramework::vfunc_36_UpdateAbility (PlantSpringbean::vfunc_36 @ 0xeb2eb8, PlantMagnetShroom::vfunc_121 @ 0xe174ec)
         if (p.m_framework && typeof p.m_framework.vfunc_36_UpdateAbility === "function" && p.m_framework.vfunc_36_UpdateAbility(this, dt, pProps, chillRate)) {
+          continue;
+        }
+        if (this._h4_hasExact(fwChain, "PlantElectricitea") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function" && p.m_framework.updatePlantAbility(this, dt, pProps, chillRate)) {
           continue;
         }
         if (this._h4_hasExact(fwChain, "PlantSpringbean") && (p.pfTimer || 0) <= 0) {
@@ -12584,11 +12620,16 @@ export function installBoardUpdate() {
                   this.zombieConditionsApplied++;
                 }
                 if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
-                  const ownerPropsBc = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
-                  const bcDur = (pr.isPfShot || this._h4_hasCI(baseFlags, "plantfood_effect"))
-                    ? Number(ownerPropsBc.PFButterConditionDuration || 10.0)
-                    : Number(ownerPropsBc.ButterConditionDuration || 5.0);
-                  this._applyZombieCondition(z, "butter", bcDur);
+                  if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {
+                    // ButtercupProjectile::onFlightComplete (0x1006ac8)
+                    pr.onFlightComplete(this, z);
+                  } else {
+                    const ownerPropsBc = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
+                    const bcDur = (pr.isPfShot || this._h4_hasCI(baseFlags, "plantfood_effect"))
+                      ? Number(ownerPropsBc.PFButterConditionDuration || 10.0)
+                      : Number(ownerPropsBc.ButterConditionDuration || 5.0);
+                    this._applyZombieCondition(z, "butter", bcDur);
+                  }
                 }
               }
               if (pr.spawnPlantOnLand && this.plantMap && this.plantMap.has(String(pr.spawnPlantOnLand).toLowerCase())) {
@@ -12706,11 +12747,16 @@ export function installBoardUpdate() {
             }
           }
           if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
-            const ownerPropsBcG = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
-            const bcDurG = pr.isPfShot ? Number(ownerPropsBcG.PFButterConditionDuration || 10.0) : Number(ownerPropsBcG.ButterConditionDuration || 5.0);
-            for (const oz of this.zombies) {
-              if (oz && oz.hp > 0 && !oz.hypnotized && !oz.flying && oz.row === prRow && Math.abs(oz.x - pr.x) <= CELL_W * 0.65) {
-                this._applyZombieCondition(oz, "butter", bcDurG);
+            if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {
+              // ButtercupProjectile::onFlightComplete (0x1006ac8)
+              pr.onFlightComplete(this, null);
+            } else {
+              const ownerPropsBcG = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
+              const bcDurG = pr.isPfShot ? Number(ownerPropsBcG.PFButterConditionDuration || 10.0) : Number(ownerPropsBcG.ButterConditionDuration || 5.0);
+              for (const oz of this.zombies) {
+                if (oz && oz.hp > 0 && !oz.hypnotized && !oz.flying && oz.row === prRow && Math.abs(oz.x - pr.x) <= CELL_W * 0.65) {
+                  this._applyZombieCondition(oz, "butter", bcDurG);
+                }
               }
             }
           }
@@ -12727,16 +12773,21 @@ export function installBoardUpdate() {
             const sbSplash = { ...pr, splash: Math.max(pr.splash || 0, pr.dmg || 500), splashRadius: Math.max(pr.splashRadius || 0, 2.5) };
             this._h4_applySplashDamage(sbSplash, pr.row, null, groundFlags);
           } else if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
-            if ((pr.dmg || 0) > 0) {
-              this._h4_applySplashDamage({ ...pr, splash: pr.dmg, splashRadius: Math.max(1.0, pr.splashRadius || 1.0) }, pr.row, null, groundFlags);
-            }
-            const ownerPropsBcL = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
-            const bcDurL = (pr.isPfShot || this._h4_hasCI(groundFlags, "plantfood_effect"))
-              ? Number(ownerPropsBcL.PFButterConditionDuration || 10.0)
-              : Number(ownerPropsBcL.ButterConditionDuration || 5.0);
-            for (const oz of this.zombies) {
-              if (oz && oz.hp > 0 && !oz.hypnotized && !oz.flying && oz.row === pr.row && Math.abs(oz.x - pr.x) <= CELL_W * 0.65) {
-                this._applyZombieCondition(oz, "butter", bcDurL);
+            if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {
+              // ButtercupProjectile::onFlightComplete (0x1006ac8): spawns/refreshes GridItemButter ("butter" / "plantfoodbutter") and resets PlantButtercup callback (0x10048ec)
+              pr.onFlightComplete(this, null);
+            } else {
+              if ((pr.dmg || 0) > 0) {
+                this._h4_applySplashDamage({ ...pr, splash: pr.dmg, splashRadius: Math.max(1.0, pr.splashRadius || 1.0) }, pr.row, null, groundFlags);
+              }
+              const ownerPropsBcL = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
+              const bcDurL = (pr.isPfShot || this._h4_hasCI(groundFlags, "plantfood_effect"))
+                ? Number(ownerPropsBcL.PFButterConditionDuration || 10.0)
+                : Number(ownerPropsBcL.ButterConditionDuration || 5.0);
+              for (const oz of this.zombies) {
+                if (oz && oz.hp > 0 && !oz.hypnotized && !oz.flying && oz.row === pr.row && Math.abs(oz.x - pr.x) <= CELL_W * 0.65) {
+                  this._applyZombieCondition(oz, "butter", bcDurL);
+                }
               }
             }
           } else if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || ((pr.splashRadius || pr.rawSplashR || 0) > 0 && pr.condSpecs && pr.condSpecs.length > 0)) {
@@ -19133,23 +19184,42 @@ export function installBoardUpdate() {
           } else {
             this._damagePlantFromEat(z, targetPlant, biteDmg);
             if (this._h4_hasExact(tpFw, "PlantButtercup") && targetPlant.hp > 0 && (targetPlant.pfTimer || 0) <= 0 && (targetPlant._buttercupCd || 0) <= 0) {
-              const bcExcl = tpProps.ZombiesExcludeList || null;
-              const bcAllowed = !bcExcl || this._h4_evalRestrictionSet(bcExcl, [z.id, z.typeName], zChain);
-              if (bcAllowed) {
-                const actBc0 = targetPlant.actions && targetPlant.actions[0];
-                const cdMinBc = Number((actBc0 && actBc0.CooldownTimeMin) || 2.85);
-                const cdMaxBc = Number((actBc0 && actBc0.CooldownTimeMax) || cdMinBc);
-                targetPlant._buttercupCd = cdMaxBc > cdMinBc ? (cdMinBc + Math.random() * (cdMaxBc - cdMinBc)) : cdMinBc;
-                this._triggerPlantAttackAnim(targetPlant, 0.75, "attack");
-                const bcSpec = (actBc0 && actBc0.projSpec) || targetPlant.projectileSpec;
-                if (bcSpec) {
-                  const bcFootX = LAWN_X + (targetPlant.col + 0.5) * CELL_W;
-                  const bcFootY = LAWN_Y + (targetPlant.row + PLANT_CELL_Y) * CELL_H;
-                  const aimLeftPx = Number(tpProps.AmountToAimLeftOfZombie || 0.33) * CELL_W;
-                  const aimTarget = { x: Math.max(bcFootX + 8, z.x - aimLeftPx), row: z.row, visualRow: z.visualRow, speed: 0, eating: true };
-                  const bcPr = this._makeProjectileFromPlant(targetPlant, bcFootX + 15 * BOARD_TO_PX, bcFootY - 48, targetPlant.row, 0, 0, 1.0, bcSpec, aimTarget);
-                  bcPr.dmg = Number((actBc0 && actBc0.Damage) || targetPlant.dmg || 100);
-                  this.projectiles.push(bcPr);
+              const bcFw = targetPlant.m_framework;
+              if (bcFw && typeof bcFw.canTriggerAbilityNow === "function") {
+                if (bcFw._trackedZombies instanceof Set) bcFw._trackedZombies.delete(z);
+                bcFw.executeWeaponActions();
+                bcFw.stopPlantLoopingAudio(null, null, this);
+                if (!bcFw.isPlantIncapacitated(null, this) && bcFw.canTriggerAbilityNow(z, this)) {
+                  const actBc0 = targetPlant.actions && targetPlant.actions[0];
+                  const cdMinBc = Number((actBc0 && actBc0.CooldownTimeMin) || 2.85);
+                  const cdMaxBc = Number((actBc0 && actBc0.CooldownTimeMax) || cdMinBc);
+                  // sub_14a4210 @ 0x14a4210: sample Actions[0] CooldownTimeMin..CooldownTimeMax (2.85..3.0s)
+                  targetPlant._buttercupCd = cdMaxBc > cdMinBc ? (cdMinBc + Math.random() * (cdMaxBc - cdMinBc)) : cdMinBc;
+                  if (!targetPlant._buttercupRigBound && typeof bcFw.cleanupPlantEffects === "function") { targetPlant._buttercupRigBound = true; bcFw.cleanupPlantEffects(targetPlant.m_animRig || null); }
+                  bcFw.onWeaponProjectileSpawned(z, this);
+                  bcFw.canPlantPerformAttackNow(z, this);
+                  bcFw.getWeaponSpawnOffset({ attacker: z, flags: 0x10000 }, this);
+                }
+              } else {
+                const bcExcl = tpProps.ZombiesExcludeList || null;
+                const bcAllowed = !bcExcl || this._h4_evalRestrictionSet(bcExcl, [z.id, z.typeName], zChain);
+                if (bcAllowed) {
+                  const actBc0 = targetPlant.actions && targetPlant.actions[0];
+                  const cdMinBc = Number((actBc0 && actBc0.CooldownTimeMin) || 2.85);
+                  const cdMaxBc = Number((actBc0 && actBc0.CooldownTimeMax) || cdMinBc);
+                  // sub_14a4210 @ 0x14a4210: sample Actions[0] CooldownTimeMin..CooldownTimeMax
+                  targetPlant._buttercupCd = cdMaxBc > cdMinBc ? (cdMinBc + Math.random() * (cdMaxBc - cdMinBc)) : cdMinBc;
+                  this._triggerPlantAttackAnim(targetPlant, 0.75, "attack");
+                  const bcSpec = (actBc0 && actBc0.projSpec) || targetPlant.projectileSpec;
+                  if (bcSpec) {
+                    const bcFootX = LAWN_X + (targetPlant.col + 0.5) * CELL_W;
+                    const bcFootY = LAWN_Y + (targetPlant.row + PLANT_CELL_Y) * CELL_H;
+                    const aimLeftPx = Number(tpProps.AmountToAimLeftOfZombie || 0.33) * CELL_W;
+                    const aimTarget = { x: Math.max(bcFootX + 8, z.x - aimLeftPx), row: z.row, visualRow: z.visualRow, speed: 0, eating: true };
+                    const bcPr = this._makeProjectileFromPlant(targetPlant, bcFootX + 15 * BOARD_TO_PX, bcFootY - 48, targetPlant.row, 0, 0, 1.0, bcSpec, aimTarget);
+                    bcPr.dmg = Number((actBc0 && actBc0.Damage) || targetPlant.dmg || 100);
+                    this.projectiles.push(bcPr);
+                  }
                 }
               }
             }
@@ -19175,11 +19245,15 @@ export function installBoardUpdate() {
                 continue;
               }
             } else if (this._h4_hasExact(tpFw, "PlantElectricitea") && targetPlant.hp <= 0) {
-              this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK");
-              this.splats.push({ pam: "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK", clip: "animation", x: z.x, y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 42, scale: 1.0, elapsed: 0, dur: 0.85 });
-              for (const oz of this.zombies) {
-                if (!oz.hypnotized && Math.abs(oz.row - z.row) <= 1 && Math.abs(oz.x - z.x) <= CELL_W * 1.8) {
-                  this._damageZombie(oz, 900, true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
+              if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+                targetPlant.m_framework.getWeaponSpawnOffset(this, z, biteDmg, tpProps);
+              } else {
+                this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK");
+                this.splats.push({ pam: "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK", clip: "animation", x: z.x, y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 42, scale: 1.0, elapsed: 0, dur: 0.85 });
+                for (const oz of this.zombies) {
+                  if (!oz.hypnotized && Math.abs(oz.row - z.row) <= 1 && Math.abs(oz.x - z.x) <= CELL_W * 1.8) {
+                    this._damageZombie(oz, 950, true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
+                  }
                 }
               }
             } else if (this._h4_hasExact(tpFw, "PlantSweetPotato") && targetPlant.hp <= 0) {

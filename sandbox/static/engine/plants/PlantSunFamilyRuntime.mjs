@@ -10,9 +10,9 @@ export function installPlantSunFamilyRuntime() {
   _installPlantSunFamilyRuntime_done = true;
 
   const Apk = window.PvZ2Apk;
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, ROWS, COLS, BOARD_TO_PX, PLANT_CELL_Y, clamp,
-  } = window.PvZ2ApkShared;
+  const { ROWS, COLS, PLANT_CELL_Y, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
   class SunflowerProps extends Apk.PropertySheetBase {
     constructor() {

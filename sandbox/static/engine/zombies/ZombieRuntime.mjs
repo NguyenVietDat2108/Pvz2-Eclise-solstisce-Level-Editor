@@ -4,9 +4,9 @@ export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
   _installZombieRuntime_done = true;
 
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, COLS, ROWS, BOARD_TO_PX, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, clamp,
-  } = window.PvZ2ApkShared;
+  const { COLS, ROWS, PLANT_CELL_Y, ZOMBIE_CELL_Y, PAM_SCALE, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
   // A bitten plant plays PlantFramework::vfunc_15 (0x7c8778) "Play_Chomp"; these frameworks override it with
   // "Play_Chomp_Soft" (PlantWallnut 0xe21394, PlantHolonut 0xe4e524, PlantAloe 0xe64954, PlantPeanut 0xecb92c,
@@ -225,11 +225,8 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieFutureJetpack", "Zombie");
     Reg.ensureRegisteredClass("ZombieFutureJetpackProps", "ZombiePropertySheet");
     // ZombieMech::vfunc_191 @ 0xc05aec, ZombieMech::vfunc_192 @ 0xc05af4, ZombieMech::vfunc_193 @ 0xb4dcf4
-    Reg.defineVirtualMethods("ZombieMech", "Zombie", {
-      getSpawnedImpType() { return 0; },
-      isGroundedForShadow() { return false; },
-      isHoldingJuggleProjectiles() { return 0x40000; },
-    });
+    // 0x40000 capability bitmask implemented on ZombieMech.mjs
+    Reg.ensureRegisteredClass("ZombieMech", "Zombie");
     Reg.ensureRegisteredClass("ZombieFutureProtector", "ZombieMech");
     Reg.ensureRegisteredClass("ZombieMechProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieFutureProtectorProps", "ZombieMechProps");
@@ -438,7 +435,56 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieZombossMechIceAgeProps", "ZombieZombossMechProps");
     Reg.ensureRegisteredClass("ZombieZombossMechLostCityProps", "ZombieZombossMechProps");
     Reg.ensureRegisteredClass("ZombieZombossMechPirateProps", "ZombieZombossMechProps");
-    Reg.ensureRegisteredClass("ZombieZombossMech_Beach", "ZombieZombossMech");
+    const _BeachRegCtor = Reg.ensureRegisteredClass("ZombieZombossMech_Beach", "ZombieZombossMech"); // 0xadcdf8
+    const _wireBeachZombossProto = (bp) => {
+      if (!bp || bp._w10BeachZombossWired || typeof bp._h4_stepZombies !== "function") return;
+      bp._w10BeachZombossWired = true;
+      const resolveBeachCtor = () => (Reg?.getClass?.("ZombieZombossMech_Beach")?.ctor || Reg?.getConstructor?.("ZombieZombossMech_Beach") || _BeachRegCtor);
+      const isBeachMech = (board, z) => {
+        if (!z || typeof z !== "object") return false;
+        const Ctor = resolveBeachCtor();
+        if (Ctor && z instanceof Ctor) return true;
+        const zm = board && typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(z) : null;
+        return Boolean((zm && zm.zombieClass === "ZombieZombossMech_Beach") || z.zombieClass === "ZombieZombossMech_Beach");
+      };
+      const origStepZombiesBeach = bp._h4_stepZombies;
+      // onSpawned (0xade440 -> 0xade46c), enterStateZombossIntro (0xadf1fc -> 0xadf320), updateObject (0xadecf8 -> 0xaded1c)
+      bp._h4_stepZombies = function (dt, ...rest) {
+        const cppOn = Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+        if (Array.isArray(this.zombies)) {
+          for (let i = this.zombies.length - 1; i >= 0; i--) {
+            const z = this.zombies[i];
+            if (!isBeachMech(this, z)) continue;
+            if (z.m_board !== this) {
+              Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+            }
+          }
+        }
+        const res = origStepZombiesBeach.call(this, dt, ...rest);
+        if (Array.isArray(this.zombies)) {
+          for (let i = this.zombies.length - 1; i >= 0; i--) {
+            const z = this.zombies[i];
+            if (!isBeachMech(this, z)) continue;
+            if (cppOn && typeof z.cppStep === "function" && !z.m_cleanupDone) {
+              z.cppStep(this, dt);
+            }
+            if (typeof z.cppSyncVisualClipFields === "function" && z.m_animClip) {
+              z.cppSyncVisualClipFields();
+            }
+          }
+        }
+        return res;
+      };
+    };
+    const _pollWireBeach = (tries = 0) => {
+      const Board = window.PvZ2Apk && window.PvZ2Apk.Board;
+      if (Board && Board.prototype && typeof Board.prototype._h4_stepZombies === "function") {
+        _wireBeachZombossProto(Board.prototype);
+      } else if (tries < 200 && typeof setTimeout === "function") {
+        setTimeout(() => _pollWireBeach(tries + 1), 0);
+      }
+    };
+    if (typeof queueMicrotask === "function") queueMicrotask(() => _pollWireBeach(0));
     Reg.ensureRegisteredClass("ZombieZombossMech_Cowboy", "ZombieZombossMech");
     Reg.ensureRegisteredClass("ZombieZombossMech_Dark", "ZombieZombossMech");
     Reg.ensureRegisteredClass("ZombieZombossMech_Dino", "ZombieZombossMech");
@@ -545,9 +591,9 @@ export function installZombieRuntime() {
                 const pr = this.projectiles[this.projectiles.length - 1];
                 if (pr && pr.projClassName === "SandbagProjectile") {
                   const lawnX = Number(this.LAWN_X ?? 457.0);
-                  const lawnY = Number(this.LAWN_Y ?? 101.0);
-                  const cellW = Number(this.CELL_W ?? 98.6);
-                  const cellH = Number(this.CELL_H ?? 115.8);
+                  const lawnY = Number(this.LAWN_Y ?? 107.36);
+                  const cellW = Number(this.CELL_W ?? 98.304);
+                  const cellH = Number(this.CELL_H ?? 116.736);
                   const scaleY = cellH / 76.0;
                   const dstCol = Number.isFinite(Number(pr.targetCol)) ? Number(pr.targetCol) : 4;
                   const dstRow = Number.isFinite(Number(pr.targetRow)) ? Number(pr.targetRow) : Number(z.row || 2);
@@ -715,12 +761,25 @@ export function installZombieRuntime() {
       },
     });
 
-    // ZombieFutureProtector::vfunc_71 (0xb47990): freeze or hypnosis drops non-infinite force-field dome
-    Reg.defineVirtualMethods("ZombieFutureProtector", "Zombie", {
+    // ZombieFutureProtector::vfunc_71 (0xb47714, prev 0xb47990), 0xb47740 & 0xb46b70: EMP, freeze/stun/icetrap (2, 11, 56), or hypnosis drops dome
+    Reg.defineVirtualMethods("ZombieFutureProtector", "ZombieMech", {
       vfunc_71_OnConditionApplied(_board, condEnumVal) {
-        if ((condEnumVal === 1 || condEnumVal === 23 || condEnumVal === 31 || condEnumVal === 57) && this.shieldActive && !this.protectorShieldInfinite) {
-          this.shieldActive = false;
+        const dur = arguments[2];
+        const cLow = String(arguments[3] || "").toLowerCase();
+        if (condEnumVal === 29 || cLow === "empea") {
+          if (typeof this.onHitByEmp === "function") this.onHitByEmp(Number(dur) || 5.0, 0, _board);
+          return true;
         }
+        if (condEnumVal === 23 || cLow === "hypnotized") {
+          this.m_teamFlags = 1;
+          this.hypnotized = true;
+          if (typeof this.onTeamFlagsChanged === "function") this.onTeamFlagsChanged(_board);
+          return true;
+        }
+        const mappedCond = (condEnumVal === 1 || condEnumVal === 2 || cLow === "freeze" || cLow === "frozen") ? 2
+          : ((condEnumVal === 11 || condEnumVal === 31 || cLow === "stun" || cLow === "stunion") ? 11
+          : ((condEnumVal === 56 || condEnumVal === 57 || cLow === "iceblock" || cLow === "icetrap") ? 56 : condEnumVal));
+        if (typeof this.onConditionApplied === "function") this.onConditionApplied(mappedCond, _board);
         return true;
       },
     });
@@ -767,7 +826,14 @@ export function installZombieRuntime() {
     // ZombieDarkWizard::vfunc_71 (0xafd1a8) & vfunc_127 (0xafcfb4): iceblock reverts sheep; melee plant contact zaps into sheep
     Reg.defineVirtualMethods("ZombieDarkWizard", "ZombieWithActions", {
       vfunc_71_OnConditionApplied(board, condEnumVal) {
-        if ((condEnumVal === 23 || condEnumVal === 31 || condEnumVal === 57) && Array.isArray(board.plants)) {
+        if (typeof this.onConditionApplied === "function") {
+          if (board && !this.m_board) {
+            Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
+          }
+          this.onConditionApplied(condEnumVal, board);
+          return true;
+        }
+        if ((condEnumVal === 23 || condEnumVal === 57) && Array.isArray(board.plants)) {
           for (let pi = 0; pi < board.plants.length; pi++) {
             if (board.plants[pi] && board.plants[pi].sheepedBy === this) {
               if (typeof board._revertWizardSheepPlant === "function") board._revertWizardSheepPlant(board.plants[pi]);
@@ -1946,6 +2012,18 @@ export function installZombieRuntime() {
         hasClass("ZombieZombossMech_Modern");
       const isSolsticeBossPhase = /^(?:boss|general)_[a-z0-9]+_phase\d+(?:_thev)?$/i.test(String(zSpec.id || ""));
       const isBoss = Boolean(isZombossMech || isSolsticeBossPhase);
+      if (hasClass("ZombieZombossMech_Beach")) {
+        // onSpawned (0xade440 -> 0xade46c) & enterStateZombossIntro (0xadf1fc -> 0xadf320): ensure Board m_board binding on spawn
+        const regBeach = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
+        const beachCtor = (regBeach?.getClass?.("ZombieZombossMech_Beach")?.ctor || regBeach?.getConstructor?.("ZombieZombossMech_Beach")) || null;
+        if (beachCtor && beachCtor.prototype) {
+          Object.defineProperty(beachCtor.prototype, "_pendingBoard", { value: this, writable: true, enumerable: false, configurable: true });
+        }
+        const bpLive = Object.getPrototypeOf(this);
+        if (bpLive && !bpLive._w10BeachZombossWired && window.PvZ2Apk) {
+          if (!window.PvZ2Apk.Board) window.PvZ2Apk.Board = this.constructor;
+        }
+      }
       const isZoybeanBasic = hasClass("ZombieZoybeanPodBasic");
       const isZoybeanGarg = hasClass("ZombieZoybeanPodGargantuar");
       const isTurkeyBasic = hasClass("ZombieTurkeypultBasic");
@@ -2345,8 +2423,8 @@ export function installZombieRuntime() {
         protectorShieldReactDelay: isProtector ? Number(getProp("ShieldReactivationDelay") ?? -1.0) : -1.0,
         protectorDiesOnLossOfControl: isProtector ? (getProp("ShieldDiesUponLossOfControl") !== false) : true,
         protectorShieldCooldown: 0,
-        _protectorActivatedOnce: isProtector && (((startX - LAWN_X) / CELL_W) <= Number(getProp("ShieldActivationColumn") ?? 15.0)),
-        shieldActive: isProtector && (((startX - LAWN_X) / CELL_W) <= Number(getProp("ShieldActivationColumn") ?? 15.0)),
+        _protectorActivatedOnce: false,
+        shieldActive: false,
         isDarkKing,
         knightHelmHitpoints: Number(getProp("KnightHelmHitpoints") ?? 1600),
         isFisherman,
@@ -2704,7 +2782,7 @@ export function installZombieRuntime() {
       const lowCid = String(zSpec.id || "").toLowerCase();
       const lowType = String(zSpec.typeName || zSpec.id || "").toLowerCase();
       const propSegCount = Number(getProp("SegmentCount") || 0);
-      const isPureZombieCamel = (zSpec.zombieClass === "ZombieCamel" || zSpec.zombieClass === "ZombieLNYDragonWall") && !(propSegCount > 0) && !/^camel_almanac/.test(lowCid) && !/^night_camel/i.test(lowCid);
+      const isPureZombieCamel = (zSpec.zombieClass === "ZombieCamel" || (zSpec.zombieClass === "ZombieLNYDragonWall" && !(propSegCount > 0))) && !/^camel_almanac/.test(lowCid) && !/^night_camel/i.test(lowCid);
       if (isPureZombieCamel && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
         if (Number(getProp("Hitpoints") ?? 1) <= 2 && runtimeArmors.some((a) => a && a.invincible)) {
           z._camelSignLost = true;
@@ -2799,7 +2877,7 @@ export function installZombieRuntime() {
           this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE_BEHIND");
         } else if (isArcade) {
           this._getPam("popanim", "POPANIM_EFFECTS_80S_ARCADE_CABINET");
-          if (typeof z.setupFromProps === "function") z.setupFromProps();
+          if (typeof z.setupFromProps === "function") z.setupFromProps(this);
         }
         if (impType) this._getPam("zombie", impType);
         // ZombieWithPushingAction::vfunc_49 (0xce9da8): sub_ce9e08 (0xce9e08) places the pusher at board x = N*64 + 872
@@ -2822,7 +2900,11 @@ export function installZombieRuntime() {
         for (let bi = 0; bi < nBlocks; bi++) {
           const bc = firstCol + bi;
           if (this.gridItems.some((g) => g.row === r && g.col === bc && this._isPushableBlock(g))) continue;
-          this._spawnTroglobiteBlockAt(z, bc, true);
+          if (isArcade && typeof z.spawnPushedItemAtColumn === "function") {
+            z.spawnPushedItemAtColumn(bc, this);
+          } else {
+            this._spawnTroglobiteBlockAt(z, bc, true);
+          }
         }
         z.blocksRemainingToSpawn = 0;
         if (!isTroglobite) z.x = LAWN_X + (firstCol + nBlocks + 0.5) * CELL_W;
@@ -3366,6 +3448,12 @@ export function installZombieRuntime() {
           (z.isGarg || zChainEat.includes("ZombieGargantuar"))
         );
         if (!isEscapeRootTarget || isGargClubSmash) {
+          if (isEscapeRootTarget && targetPlant.m_framework && typeof targetPlant.m_framework.isPlantIncapacitated === "function" && typeof targetPlant.m_framework.onWeaponProjectileSpawned === "function") {
+            if (targetPlant.m_framework.isPlantIncapacitated(this)) {
+              targetPlant.m_framework.onWeaponProjectileSpawned(z || true, 1, this);
+              return;
+            }
+          }
           if (targetPlant.armed) {
             if (isEscapeRootTarget) {
               targetPlant._erMorphType = "potatomine";
@@ -3773,8 +3861,16 @@ export function installZombieRuntime() {
         cLow = idx.condValueToName.get(0) || "chill";
       }
 
+      // onConditionApplied (0xb6c4fc): allow gummed (58), flag PF carrier (27), clear all other conditions
       if ((z.isHamsterBall || z.isBarrelAir) && !z.ballBroken) {
-        if (condEnumVal !== 58) return;
+        if (typeof z.onConditionApplied !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
+        }
+        if (typeof z.onConditionApplied === "function") {
+          if (z.onConditionApplied(this, condEnumVal, dur, cLow, opts) === false) return;
+        } else if (condEnumVal !== 58) {
+          return;
+        }
       }
 
       const durScale = this._h3_getConditionDurationScale(z, cLow, condEnumVal);
@@ -4488,6 +4584,9 @@ export function installZombieRuntime() {
       if (flagSet.has("hits_only_shield")) {
         dmg = 0;
       }
+      if (z.isProtector && dmg > 0 && dmg >= z.hp && (fireHit || flagSet.has("fire") || flagSet.has("ash") || flagSet.has("lightning") || flagSet.has("electric") || flagSet.has("explosive")) && typeof z.onElementalDamage === "function") {
+        z.onElementalDamage(this);
+      }
 
       if (dmg > 0) {
         z.hp -= dmg;
@@ -4660,7 +4759,8 @@ export function installZombieRuntime() {
             this._playSfx("Stop_MainTheme", zPanCol);
             if (typeof z.stopAmbientLoopAudio === "function") z.stopAmbientLoopAudio();
             if (z.zapDeath && typeof z.playElectrocuteEffect === "function") z.playElectrocuteEffect(this);
-            if (z.ashDeath && typeof z.enterStateAsh === "function") z.enterStateAsh(this);
+            else if (z.ashDeath && typeof z.enterStateAsh === "function") z.enterStateAsh(this);
+            else if (typeof z.enterStateDieForZombie === "function") z.enterStateDieForZombie(this);
             if (typeof z.onDeathCleanup === "function") z.onDeathCleanup(this);
             if (typeof z.onRemovedFromBoardForGameObject === "function") z.onRemovedFromBoardForGameObject(this);
             else this._playSfx("Play_Zomb_Piano_Music_Destroy", zPanCol);
@@ -5244,10 +5344,18 @@ export function installZombieRuntime() {
         }
       }
 
-      if (z.isHamsterBall && !z.ashDeath && !z.hypnotized && z.zombieInsideBall) {
-        const insideId = z.zombieInsideBall.toLowerCase();
-        if (this.zombieMap.has(insideId)) {
-          this.spawnZombie(insideId, zRowSafe, z.x, false);
+      // onDeathCleanup (0xb6d84c) -> sub_b6d908 (0xb6d908): spawn ZombieInsideBallType on zombie team & transfer PF
+      if ((z.isHamsterBall || z.isBarrelAir) && !z.ashDeath) {
+        if (typeof z.onDeathCleanup !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(z, "Zombie", this);
+        }
+        if (typeof z.onDeathCleanup === "function") {
+          z.onDeathCleanup(this, zRowSafe);
+        } else if (!z.hypnotized && z.zombieInsideBall) {
+          const insideId = z.zombieInsideBall.toLowerCase();
+          if (this.zombieMap.has(insideId)) {
+            this.spawnZombie(insideId, zRowSafe, z.x, false);
+          }
         }
       }
 

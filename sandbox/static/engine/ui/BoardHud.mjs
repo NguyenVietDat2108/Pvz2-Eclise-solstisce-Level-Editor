@@ -1472,7 +1472,11 @@ export function installBoardHud() {
       }
       g.fillStyle = st.fill;
       g.fillText(text, ox, oy);
-      const entry = { cv, ox, oy, w: tm.width };
+      const hasInkBounds = Number(tm.actualBoundingBoxRight || 0) > 0;
+      const inkCenter = hasInkBounds
+        ? (Number(tm.actualBoundingBoxRight || 0) - Number(tm.actualBoundingBoxLeft || 0)) * 0.5
+        : tm.width * 0.5;
+      const entry = { cv, ox, oy, w: tm.width, inkCenter };
       if (cache.size > 600) cache.clear();
       cache.set(key, entry);
       return entry;
@@ -1480,7 +1484,8 @@ export function installBoardHud() {
 
     _drawPvzText(ctx, text, x, y, font, st, align = "center") {
       const e = this._pvzTextBitmap(String(text), font, st);
-      const penX = align === "center" ? x - e.w * 0.5 : align === "right" ? x - e.w : x;
+      const centerOff = typeof e.inkCenter === "number" ? e.inkCenter : e.w * 0.5;
+      const penX = align === "center" ? x - centerOff : align === "right" ? x - e.w : x;
       ctx.drawImage(e.cv, Math.round(penX - e.ox), Math.round(y - e.oy));
       return e.w;
     },
@@ -1816,9 +1821,23 @@ export function installBoardHud() {
       ctx.textBaseline = "alphabetic";
     },
 
+    _isDangerRoomEndlessLevel() {
+      const st = this.state || this.editorRef || {};
+      const meta = st.meta || {};
+      if (meta.isEndlessZone || st.isEndlessZone) return true;
+      const mods = Array.isArray(meta.modules) ? meta.modules : (Array.isArray(st.modules) ? st.modules : []);
+      for (let i = 0; i < mods.length; i++) {
+        if (/dangerroom/i.test(String(mods[i] || ""))) return true;
+      }
+      const lvlName = String(meta.name || meta.levelName || st.levelName || "");
+      return /endless\s+zone/i.test(lvlName);
+    },
+
     _getPauseLayout() {
       const hasObj = this._hasSpecialLevelObjectives();
+      const preBattle = this.battlePhase !== "playing";
       if (hasObj) {
+        const btnY = 645.9;
         return {
           hasObj: true,
           box: { x: 278, y: 195, w: 808, h: 505 },
@@ -1827,11 +1846,12 @@ export function installBoardHud() {
           objCard: { x: 301, y: 274, w: 762, h: 186 },
           musicTrack: { x: 619, y: 509, w: 289, h: 32 },
           sfxTrack: { x: 619, y: 563, w: 289, h: 32 },
-          exitRect: { x: 321.9, y: 645.9, w: 205.7, h: 63.2 },
-          restartRect: { x: 594.2, y: 645.9, w: 191.2, h: 63.2 },
-          resumeRect: { x: 852.0, y: 645.4, w: 192.1, h: 63.2 },
+          exitRect: preBattle ? { x: 395.0, y: btnY, w: 184.0, h: 63.2 } : { x: 321.9, y: btnY, w: 205.7, h: 63.2 },
+          restartRect: preBattle ? null : { x: 594.2, y: btnY, w: 191.2, h: 63.2 },
+          resumeRect: preBattle ? { x: 787.0, y: btnY - 0.5, w: 184.0, h: 63.2 } : { x: 852.0, y: btnY - 0.5, w: 192.1, h: 63.2 },
         };
       }
+      const btnY = PAUSE_EXIT_RECT.y;
       return {
         hasObj: false,
         box: PAUSE_BOX,
@@ -1840,10 +1860,114 @@ export function installBoardHud() {
         objCard: null,
         musicTrack: PAUSE_MUSIC_TRACK,
         sfxTrack: PAUSE_SFX_TRACK,
-        exitRect: PAUSE_EXIT_RECT,
-        restartRect: PAUSE_RESTART_RECT,
-        resumeRect: PAUSE_RESUME_RECT,
+        exitRect: preBattle ? { x: 395.0, y: btnY, w: 184.0, h: PAUSE_EXIT_RECT.h } : PAUSE_EXIT_RECT,
+        restartRect: preBattle ? null : PAUSE_RESTART_RECT,
+        resumeRect: preBattle ? { x: 787.0, y: PAUSE_RESUME_RECT.y, w: 184.0, h: PAUSE_RESUME_RECT.h } : PAUSE_RESUME_RECT,
       };
+    },
+
+    // Exact PVZ2UIDialog::sub_7db464 (libPVZ2.so @ 0x7db464) 2-button horizontal layout inside dialog inner width:
+    // s8 = (innerW - (w0 + w1)) / 2; x0 = innerX + 0.5 * s8; x1 = x0 + w0 + s8
+    // Guarantees leftMargin === rightMargin === middleGap / 2 and button-pair midpoint === 683.0.
+    _layoutConfirmDialogButtons(cancelLabel, confirmLabel) {
+      const innerX = 383;
+      const innerW = 600;
+      const btnY = RESTART_CANCEL_RECT.y;
+      const btnH = RESTART_CANCEL_RECT.h;
+      const calcBtnW = (lbl) => {
+        const s = String(lbl || "");
+        if (s.length <= 6) return 128;
+        if (s.length === 7) return 132;
+        return Math.max(132, Math.min(184, Math.round(s.length * 11.6 + 36)));
+      };
+      const w0 = calcBtnW(cancelLabel);
+      const w1 = calcBtnW(confirmLabel);
+      const s8 = (innerW - (w0 + w1)) * 0.5;
+      const x0 = Math.round((innerX + s8 * 0.5) * 2) * 0.5;
+      const x1 = Math.round((x0 + w0 + s8) * 2) * 0.5;
+      return {
+        cancelRect: { x: x0, y: btnY, w: w0, h: btnH },
+        confirmRect: { x: x1, y: btnY, w: w1, h: btnH },
+      };
+    },
+
+    // PauseDialog confirmation popup specs (libPVZ2.so PauseDialog::sub_12db2cc @ 0x12db2cc,
+    // sub_12db668 @ 0x12db668, sub_12db910 @ 0x12db910, sub_12dbe2c @ 0x12dbe2c + PVZ2UIDialog::sub_7db464 @ 0x7db464)
+    _getPauseConfirmSpec() {
+      if (this.restartConfirmOpen) {
+        const btns = this._layoutConfirmDialogButtons("CANCEL", "RESTART");
+        return {
+          kind: "restart",
+          title: "Restart Level?",
+          body: "Are you sure that you want to restart the level?",
+          cancelLabel: "CANCEL",
+          cancelRect: btns.cancelRect,
+          confirmLabel: "RESTART",
+          confirmRect: btns.confirmRect,
+        };
+      }
+      if (this.exitConfirmOpen) {
+        const preBattle = this.battlePhase !== "playing";
+        const isEndless = this._isDangerRoomEndlessLevel();
+        if (isEndless && preBattle) {
+          const btns = this._layoutConfirmDialogButtons("CANCEL", "REROLL");
+          return {
+            kind: "exit",
+            title: "Exit Endless Zone?",
+            body: "Are you sure that you want to leave? Doing so will change the generated level.",
+            cancelLabel: "CANCEL",
+            cancelRect: btns.cancelRect,
+            confirmLabel: "REROLL",
+            confirmRect: btns.confirmRect,
+          };
+        }
+        if (isEndless) {
+          const btns = this._layoutConfirmDialogButtons("CANCEL", "LEAVE");
+          return {
+            kind: "exit",
+            title: "Leave Challenge?",
+            body: "Do you want to return to the world map? Leaving will count as a loss and you will need to restart this level.",
+            cancelLabel: "CANCEL",
+            cancelRect: btns.cancelRect,
+            confirmLabel: "LEAVE",
+            confirmRect: btns.confirmRect,
+          };
+        }
+        const btns = this._layoutConfirmDialogButtons("CANCEL", "EXIT LEVEL");
+        return {
+          kind: "exit",
+          title: "Exit Level?",
+          body: preBattle
+            ? "Are you sure you want to exit the level?"
+            : "Are you sure you want to exit the level?\nDoing so will lose your current progress in this level.",
+          cancelLabel: "CANCEL",
+          cancelRect: btns.cancelRect,
+          confirmLabel: "EXIT LEVEL",
+          confirmRect: btns.confirmRect,
+        };
+      }
+      return null;
+    },
+
+    _wrapConfirmBodyLines(ctx, rawBody, maxW) {
+      const paras = String(rawBody || "").split(/\r?\n/);
+      const out = [];
+      for (let pi = 0; pi < paras.length; pi++) {
+        const words = paras[pi].trim().split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let line = words[0];
+        for (let wi = 1; wi < words.length; wi++) {
+          const cand = `${line} ${words[wi]}`;
+          if (ctx.measureText(cand).width > maxW) {
+            out.push(line);
+            line = words[wi];
+          } else {
+            line = cand;
+          }
+        }
+        out.push(line);
+      }
+      return out;
     },
 
     _renderPauseModal(ctx, W, H) {
@@ -1999,47 +2123,81 @@ export function installBoardHud() {
       drawSlider("Sound FX", pl.sfxTrack, this.sfxVol);
 
       ctx.textBaseline = "alphabetic";
-      const exitLabel = this.battlePhase !== "playing" ? "EXIT TO MAP" : "SAVE AND EXIT";
+      const isPreBattle = this.battlePhase !== "playing";
+      const exitLabel = isPreBattle
+        ? (this._isDangerRoomEndlessLevel() ? "REROLL" : "EXIT TO MAP")
+        : "SAVE AND EXIT";
       this._drawPvz2Button(ctx, pl.exitRect, "slate", exitLabel);
-      this._drawPvz2Button(ctx, pl.restartRect, "slate", "RESTART");
+      if (pl.restartRect) {
+        this._drawPvz2Button(ctx, pl.restartRect, "slate", "RESTART");
+      }
       this._drawPvz2Button(ctx, pl.resumeRect, "green", "RESUME");
 
-      if (this.restartConfirmOpen) {
+      const cSpec = this._getPauseConfirmSpec();
+      if (cSpec) {
+        // Clear underlying Pause button registrations while modal confirmation sub-dialog is open
+        if (Array.isArray(this._uiBtnRects)) this._uiBtnRects.length = 0;
+
         ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
         ctx.fillRect(0, 0, W, H);
         const rx = 378, ry = 209, rw = 610, rh = 308;
+
+        // Rounded clip prevents dark interior fill & DIALOGTEXTURE from poking outside DIALOGBORDER corners
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(rx + 14, ry + 13, rw - 28, rh - 27, 26);
+        ctx.clip();
         ctx.fillStyle = "#33343d";
         ctx.fillRect(rx + 12, ry + 10, rw - 24, rh - 23);
         if (dlgTex) ctx.drawImage(dlgTex, rx + 12, ry + 10, rw - 24, rh - 23);
-        if (dlgBorder) this._draw9Slice(ctx, dlgBorder, rx, ry, rw, rh, 42);
-        else {
+        ctx.restore();
+
+        if (dlgBorder) {
+          this._draw9Slice(ctx, dlgBorder, rx, ry, rw, rh, 42);
+        } else {
           ctx.strokeStyle = "#8e94a4";
           ctx.lineWidth = 6;
-          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.beginPath();
+          ctx.roundRect(rx, ry, rw, rh, 28);
+          ctx.stroke();
         }
 
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.lineJoin = "round";
-        ctx.font = "51px 'PvZCafeteria', sans-serif";
-        ctx.strokeStyle = "#1f1907";
-        ctx.lineWidth = 5;
-        ctx.strokeText("Restart Level?", 683, 260);
-        ctx.fillStyle = "rgb(253, 220, 103)";
-        ctx.fillText("Restart Level?", 683, 260);
+        const confirmTitleStyle = {
+          fill: "rgb(253, 220, 103)",
+          outline: "#141004",
+          outlineW: 2.2,
+          shadow: "rgba(0,0,0,0.55)",
+          sdx: 1.5,
+          sdy: 2.4,
+          sblur: 0,
+        };
+        this._drawPvzText(ctx, cSpec.title, 683, 276, "51px 'PvZCafeteria', sans-serif", confirmTitleStyle);
 
-        ctx.font = "40px 'PvZCafeteria', sans-serif";
-        ctx.strokeStyle = "#111216";
-        ctx.lineWidth = 4;
-        ctx.strokeText("Are you sure that you want to", 683, 354);
-        ctx.strokeText("restart the level?", 683, 392);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText("Are you sure that you want to", 683, 354);
-        ctx.fillText("restart the level?", 683, 392);
+        const bodyFontPx = cSpec.body.length > 95 ? 35 : 38.5;
+        const bodyFont = `${bodyFontPx}px 'PvZCafeteria', sans-serif`;
+        ctx.font = bodyFont;
+        const lines = this._wrapConfirmBodyLines(ctx, cSpec.body, 518);
+        const lineStep = lines.length >= 3 ? 39 : 45;
+        const blockH = (lines.length - 1) * lineStep;
+        // Calibrated across 1-line (00-04-55) and 2-line (15-13-49, 23-15-16) 768p device captures
+        const centerMidY = lines.length === 1 ? 391 : 398.5;
+        const firstBaseY = centerMidY - blockH * 0.5 + bodyFontPx * 0.32;
+        const confirmBodyStyle = {
+          fill: "#ffffff",
+          outline: "#0f1116",
+          outlineW: 1.9,
+          shadow: "rgba(0,0,0,0.50)",
+          sdx: 1.1,
+          sdy: 1.9,
+          sblur: 0,
+        };
+        for (let li = 0; li < lines.length; li++) {
+          this._drawPvzText(ctx, lines[li], 683, firstBaseY + li * lineStep, bodyFont, confirmBodyStyle);
+        }
 
         ctx.textBaseline = "alphabetic";
-        this._drawPvz2Button(ctx, RESTART_CANCEL_RECT, "slate", "CANCEL");
-        this._drawPvz2Button(ctx, RESTART_CONFIRM_RECT, "green", "RESTART");
+        this._drawPvz2Button(ctx, cSpec.cancelRect, "slate", cSpec.cancelLabel);
+        this._drawPvz2Button(ctx, cSpec.confirmRect, "green", cSpec.confirmLabel);
       }
 
       ctx.restore();

@@ -238,7 +238,7 @@ export class ZombiePirateSeagull extends Zombie {
     if (evName === "hit_ground") {
       this.flying = false;
       const board = this.m_board;
-      const col = Math.floor(((Number(this.x || 0) - Number((board && board.LAWN_X) || 457)) / Number((board && board.CELL_W) || 98.6)));
+      const col = Math.floor(((Number(this.x || 0) - Number((board && board.LAWN_X) || 457)) / Number((board && board.CELL_W) || 98.304)));
       const row = Math.round(Number(this.row) || 0);
       const inPitOrWater = Boolean(board && typeof board.isWaterCell === "function" && board.isWaterCell(col, row));
       if (!inPitOrWater && !this.headDropped) {

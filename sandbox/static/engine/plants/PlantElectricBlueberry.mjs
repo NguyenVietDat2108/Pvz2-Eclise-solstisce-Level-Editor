@@ -102,7 +102,7 @@ function cppIsValidBlueberryZombie(self, board, p, z) {
   }
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const rows = Number((shared && shared.ROWS) ?? 5);
   if (z.row < 0 || z.row >= rows || z.x > lawnX + 8.75 * cellW) {
     return false;

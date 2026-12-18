@@ -168,7 +168,7 @@ function cppExecuteStrawburstActionPayload(self, board) {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const lawnY = Number((shared && shared.LAWN_Y) ?? 150.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const cellH = Number((shared && shared.CELL_H) ?? 117.0);
   const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.65);
   const cx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
@@ -320,7 +320,7 @@ export class PlantStrawburst extends PlantFramework {
           const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
           const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
           const lawnY = Number((shared && shared.LAWN_Y) ?? 150.0);
-          const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+          const cellW = Number((shared && shared.CELL_W) ?? 98.304);
           const cellH = Number((shared && shared.CELL_H) ?? 117.0);
           if (Array.isArray(b.splats)) {
             b.splats.push({

@@ -246,7 +246,7 @@ function findGargantuarMeleeTarget(z, boardArg) {
         const pRect = board._getPlantCollisionRectBoard(p);
         if (!board._rectsOverlapStrictBoard(atkRect, pRect)) continue;
       } else {
-        const cellW = Number(board.CELL_W || 98.6);
+        const cellW = Number(board.CELL_W || 98.304);
         const lawnX = Number(board.LAWN_X || 457);
         const px = typeof p.worldX === "number" ? p.worldX : lawnX + (p.col + 0.5) * cellW;
         if (Math.abs(px - z.x) > cellW * 0.55) continue;
@@ -413,8 +413,8 @@ function launchImpProjectileFromGargantuar(z, boardArg) {
 
     if (resolvedImpId && typeof board.spawnZombie === "function") {
       const lawnX = Number(board.LAWN_X || 457.0);
-      const cellW = Number(board.CELL_W || 98.6);
-      const cellH = Number(board.CELL_H || 115.8);
+      const cellW = Number(board.CELL_W || 98.304);
+      const cellH = Number(board.CELL_H || 116.736);
       const cols = Number(board.COLS || 9);
 
       // sub_b546b8 (0xb546b8): m_position + ImpSpawnOffset (+0x260, +0x264, +0x268), preserving team (+0x24), condition 23 (hypnotized), and facing (+0x174)
@@ -686,7 +686,36 @@ export class ZombieGargantuar extends Zombie {
 
   // ZombieGargantuar::vfunc_170 @ 0xb30cc0
   onPopAnimEvent(arg1 = null, arg2 = "", _frameIdx = 0) {
-    // C++ (0xb30cc0): dispatches PopAnim frame events "smash_left", "smash_righ", and "cannon_fire"
+    // Replaced in libSnowie.so by libSnowie sub_89b00 @ 0x89b00: calls libPVZ2 sub_c3e204 @ 0xc3e204(this)
+    // and returns early if dead/dying ((x0 & 1) != 0) before running orig_pvz2_0xb30cc0_ZombieGargantuar_vfunc_170
+    // ("smash_left", "smash_righ", and "cannon_fire").
+    if (typeof this.cppIsDeadOrDying === "function" && this.cppIsDeadOrDying()) return false;
+    if (typeof this.isZombieInBleedOutState === "function" && this.isZombieInBleedOutState()) return false;
+    if (
+      !(Number(this.hp) > 0) ||
+      this.bleedingOut ||
+      this.dyingHeadless ||
+      this.mowedDown ||
+      this._isDyingZombie ||
+      this._gargDeathCleanedUp ||
+      this._ashKill ||
+      this._electrocuteKill ||
+      this._vaporizeImmediate ||
+      this._chompedKill
+    ) {
+      return false;
+    }
+    const cppSt = Number(this.m_cppState ?? -1);
+    if (
+      cppSt === ZOMBIE_STATE.BLEEDING_OUT ||
+      cppSt === ZOMBIE_STATE.DIE ||
+      cppSt === ZOMBIE_STATE.ELECTROCUTE ||
+      cppSt === ZOMBIE_STATE.ASH ||
+      cppSt === ZOMBIE_STATE.MOWED_DOWN
+    ) {
+      return false;
+    }
+
     const isFirstBoard = arg1 && typeof arg1 === "object";
     const board = isFirstBoard ? arg1 : resolveBoard(this, null);
     const cmd = String(isFirstBoard ? arg2 : (arg1 || "")).trim();
@@ -981,3 +1010,4 @@ export class ZombieGargantuar extends Zombie {
     return true;
   }
 }
+

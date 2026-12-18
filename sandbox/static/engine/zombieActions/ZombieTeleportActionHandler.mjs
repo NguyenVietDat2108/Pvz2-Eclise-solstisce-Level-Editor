@@ -38,7 +38,7 @@ export function teleportActionCandidates(definition, zombie) {
   const exclSpec = readTeleportDefField(definition, null, "ZombieTargetExcludeList");
   const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(board && board.LAWN_X) || Number(S.LAWN_X) || 457.0;
-  const cellW = Number(board && board.CELL_W) || Number(S.CELL_W) || 98.6;
+  const cellW = Number(board && board.CELL_W) || Number(S.CELL_W) || 98.304;
 
   // sub_148c8fc @ 0x148c8fc per-zombie eligibility check
   const isEligible = (cand) => {
@@ -158,8 +158,8 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
       this.m_phase = 2;
       if (isCppCore && board) {
         const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-        const lawnY = Number(board.LAWN_Y) || Number(S.LAWN_Y) || 101.0;
-        const cellH = Number(board.CELL_H) || Number(S.CELL_H) || 115.8;
+        const lawnY = Number(board.LAWN_Y) || Number(S.LAWN_Y) || 107.36;
+        const cellH = Number(board.CELL_H) || Number(S.CELL_H) || 116.736;
         for (const tgt of this.m_targets) {
           if (!tgt || !(tgt.hp > 0)) continue;
           tgt._teleportedByMagician = true;
@@ -196,8 +196,8 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
         const failPct = Number(readTeleportDefField(def, this, "TeleportationFailPercentage") ?? 0);
         const tilesAdv = Number(readTeleportDefField(def, this, "TilesToAdvance") ?? 2);
         const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-        const lawnY = Number(board.LAWN_Y) || Number(S.LAWN_Y) || 101.0;
-        const cellH = Number(board.CELL_H) || Number(S.CELL_H) || 115.8;
+        const lawnY = Number(board.LAWN_Y) || Number(S.LAWN_Y) || 107.36;
+        const cellH = Number(board.CELL_H) || Number(S.CELL_H) || 116.736;
         for (const tgt of this.m_targets) {
           if (!tgt || !(tgt.hp > 0)) continue;
           // 0x148ef1c: sub_14a4318(0, 100) < TeleportationFailPercentage (+0x8c) kills teleported zombie

@@ -68,7 +68,7 @@ export class BoardEngine {
 
     // Viewport & Camera properties expected by app.js
     this.LAWN_X = VIEWPORT_SPACE.LAWN_X;
-    this.mowerParkedScreenX = Math.round(VIEWPORT_SPACE.LAWN_X - 49);
+    this.mowerParkedScreenX = Math.round(VIEWPORT_SPACE.MOWER_PARKED_X);
     this._renderOffsetX = 0;
     this.cameraX = 0;
     this.cameraTargetX = 0;

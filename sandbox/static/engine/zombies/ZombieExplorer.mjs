@@ -84,9 +84,9 @@ function burnExplorerPlantGroup(z, board, primaryPlant) {
 
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(b.LAWN_X ?? shared.LAWN_X ?? 457.0);
-  const lawnY = Number(b.LAWN_Y ?? shared.LAWN_Y ?? 101.0);
-  const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.6);
-  const cellH = Number(b.CELL_H ?? shared.CELL_H ?? 115.8);
+  const lawnY = Number(b.LAWN_Y ?? shared.LAWN_Y ?? 107.36);
+  const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.304);
+  const cellH = Number(b.CELL_H ?? shared.CELL_H ?? 116.736);
   const pamScale = Number(b.PAM_SCALE ?? shared.PAM_SCALE ?? 0.5);
 
   let burnedAny = false;

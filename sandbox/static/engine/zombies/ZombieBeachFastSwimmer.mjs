@@ -98,7 +98,7 @@ export class ZombieBeachFastSwimmer extends Zombie {
     const b = board || this.m_board;
     if (!b || !Array.isArray(b.plants)) return false;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 250);
+    const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 457.0);
     const cellW = Math.max(1, Number.isFinite(Number(b.CELL_W)) ? Number(b.CELL_W) : Number(shared.CELL_W || 84));
     const col = Math.floor(((Number(this.x) || 0) - lawnX) / cellW);
     const row = Math.round(typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0));
@@ -117,7 +117,7 @@ export class ZombieBeachFastSwimmer extends Zombie {
     if (this.cppIsOnWaterPlatform(b)) return false;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const cols = Number.isFinite(Number(b.COLS)) ? Number(b.COLS) : Number(shared.COLS || 9);
-    const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 250);
+    const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 457.0);
     const cellW = Math.max(1, Number.isFinite(Number(b.CELL_W)) ? Number(b.CELL_W) : Number(shared.CELL_W || 84));
     if (typeof b.tideCol !== "number" || !(b.tideCol < cols)) return false;
     return Number(this.x) >= lawnX + b.tideCol * cellW + 14;

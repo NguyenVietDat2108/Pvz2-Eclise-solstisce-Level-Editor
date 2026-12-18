@@ -88,7 +88,7 @@ function executeWeightedZombieSpawn(handler) {
   if (!type || count <= 0) return 0;
   const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const off = readSpawnDefField(def, handler, "SpawnOffset") || {};
-  const boardToPx = Number(S.BOARD_TO_PX) || (Number(S.CELL_W || 98.6) / 64.0) || 1;
+  const boardToPx = Number(S.BOARD_TO_PX) || (Number(S.CELL_W || 98.304) / 64.0) || 1;
   const spawnX = z.x + Number(off.x || 0) * boardToPx;
   const isDove = Boolean(readSpawnDefField(def, handler, "IsADove"));
   let spawned = 0;

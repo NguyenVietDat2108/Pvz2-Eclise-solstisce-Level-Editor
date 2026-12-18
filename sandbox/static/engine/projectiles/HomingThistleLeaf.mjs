@@ -53,9 +53,9 @@ export class HomingThistleLeaf extends Projectile {
     // updates velocity via sub_ca327c (0xca327c), and clears dead/phased/allied m_overrideTarget via sub_ee05e8 (0xee05e8)
     const b = board || this.m_board || null;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
     const rows = shared && typeof shared.ROWS === "number" ? shared.ROWS : 5;
     const plantCellY = shared && typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.725;
     const boardToPx = cellW / 64.0;

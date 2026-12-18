@@ -20,9 +20,9 @@ function cppGetPlant(fw) {
 function cppGetViewport(board) {
   const sh = (typeof window !== "undefined" && window.PvZ2ApkShared) || board || {};
   const lawnX = Number(sh.LAWN_X ?? 457.0);
-  const lawnY = Number(sh.LAWN_Y ?? 101.0);
-  const cellW = Number(sh.CELL_W ?? 98.6);
-  const cellH = Number(sh.CELL_H ?? 115.8);
+  const lawnY = Number(sh.LAWN_Y ?? 107.36);
+  const cellW = Number(sh.CELL_W ?? 98.304);
+  const cellH = Number(sh.CELL_H ?? 116.736);
   const rows = Number(sh.ROWS ?? 5);
   const bpx = Number(sh.BOARD_TO_PX || (cellW / 64.0));
   return { lawnX, lawnY, cellW, cellH, rows, bpx };

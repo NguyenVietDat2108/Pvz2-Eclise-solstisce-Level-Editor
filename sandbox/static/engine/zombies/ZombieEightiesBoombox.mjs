@@ -260,14 +260,14 @@ export class ZombieEightiesBoombox extends Zombie {
     const zBoardX = typeof b._screenToBoardX === "function"
       ? b._screenToBoardX(this.x)
       : (typeof this.boardX === "number" ? this.boardX : 200.0 + (((this.x || 0) - lawnX) / cellW) * 64.0);
-    const zBoardY = 160.0 + Number(this.row || 0) * 76.0 + 38.0 - Number(this.z || this.boardZ || 0);
+    const zBoardY = 160.0 + Number(this.row || 0) * 76.0 + 62.0 - Number(this.z || this.boardZ || 0);
     for (const p of b.plants) {
       if (!p || !(p.hp > 0)) continue;
       const pScreenX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
       const pBoardX = typeof b._screenToBoardX === "function"
         ? b._screenToBoardX(pScreenX)
         : (200.0 + ((pScreenX - lawnX) / cellW) * 64.0);
-      const pBoardY = 160.0 + Number(p.row || 0) * 76.0 + 38.0 * (cellH / Math.max(1, cellH));
+      const pBoardY = 160.0 + Number(p.row || 0) * 76.0 + 62.0;
       const dx = pBoardX - zBoardX;
       const dy = pBoardY - zBoardY;
       if (dx * dx + dy * dy <= radiusBoard * radiusBoard) {

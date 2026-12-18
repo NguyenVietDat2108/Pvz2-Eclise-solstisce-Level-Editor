@@ -1,14 +1,21 @@
 /**
  * BoardCoordinates.mjs
- * Exact 4-Space Coordinate Pipeline derived from libPVZ2.so:
- *   1. 600p Board Space (RealObject::m_position = {x, y, z}):
- *        BOARD_LAWN_X = 200.0, BOARD_LAWN_Y = 160.0, BOARD_CELL_W = 64.0, BOARD_CELL_H = 76.0
- *        Ground baseline: boardOriginX(col) = 232.0 + col * 64.0, boardOriginY(row) = 222.0 + row * 76.0
- *        Plant::GetDrawPosition (0xe442dc): plantPivotBoardY(row) = 212.0 + row * 76.0
- *   2. 768p Art Pixel Space (SexyAppBase::Scale @ 0x6d0dc0 = 768 / 600 = 1.28)
+ * Exact 4-Space Isotropic Coordinate Pipeline derived from libPVZ2.so & libSnowie.so:
+ *   1. 600p Board Space (RealObject::m_position = {x, y, z}, Board::Board @ 0xa99d24, rodata 0x1bcbeb0):
+ *        BOARD_LAWN_X = 200.0, BOARD_LAWN_Y = 160.0, BOARD_CELL_W = 64.0, BOARD_CELL_H = 76.0 (576 x 380 BU)
+ *        Ground baseline (Zombie::vfunc_27 @ 0xc4e098): boardOriginX(col) = 232.0 + col * 64.0, boardOriginY(row) = 222.0 + row * 76.0
+ *        Plant::GetDrawPosition (0xe442dc): plantPivotBoardY(row) = 212.0 + row * 76.0 (52.0 / 76.0)
+ *        LawnMower parkedX (0xc68cc8): 168.0 BU (col -0.5); Lose line: 125.0 BU; House doorway: 0.0 BU
+ *   2. 768p Art Pixel Space (SexyAppBase::Scale @ 0x6d0dc0 / 0x6d0dd4 = 768 / 600 = 1.28):
+ *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with lawn top-left at (534.0, 204.8) px
  *   3. 1200p PopAnim Space (solstice-pam/2 matrices: 2.0 PAM units per 600p Board Unit)
- *   4. 1366x768 Widescreen Viewport Screen Space:
- *        LAWN_X = 457.0, LAWN_Y = 101.0, CELL_W = 98.6, CELL_H = 115.8, PAM_SCALE = 0.78
+ *   4. 1366x768 Widescreen Viewport Screen Space (Board::sub_aa0c40 @ 0xaa0c40, sub_aa09e0 @ 0xaa09e0, sub_7bc090 @ 0x7bc090,
+ *      and libSnowie UseLawnZoom hooks sub_80548 @ 0x80548, sub_807e8 @ 0x807e8, sub_af864 @ 0xaf864):
+ *        Camera zoom pivot = (993.0, 692.0); isotropic bpx = 1.28 * zoom (PAM_ANISOTROPIC_X = 1.0):
+ *        - Default (UseLawnZoom = false, zoom = 1.20, 1.536 px/BU):
+ *            LAWN_X = 457.0, LAWN_Y = 107.36, CELL_W = 98.304, CELL_H = 116.736, STAGE_DRAW_X = -183.80, STAGE_DRAW_Y = -138.40
+ *        - Solstice Zoom-Out (UseLawnZoom = true, zoom = 1.15, mX = +317 in 768p, 1.472 px/BU):
+ *            LAWN_X = 510.0, LAWN_Y = 131.72, CELL_W = 94.208, CELL_H = 111.872, STAGE_DRAW_X = -104.10, STAGE_DRAW_Y = -103.80
  */
 
 export const BOARD_SPACE = Object.freeze({
@@ -21,27 +28,136 @@ export const BOARD_SPACE = Object.freeze({
   CELL_ORIGIN_OFFSET_X: 32.0,
   GROUND_BASELINE_OFFSET_Y: 62.0,
   PLANT_DRAW_OFFSET_Y: 52.0,
+  MOWER_PARKED_BOARD_X: 168.0,
   ZOMBIE_HOUSE_BREACH_X: 150.0,
+  ZOMBIE_LOSE_LINE_BOARD_X: 125.0,
+  ZOMBIE_DOORWAY_BOARD_X: 0.0,
   PAM_UNITS_PER_BOARD_UNIT: 2.0,
   SEXY_ART_SCALE: 1.28,
+  STAGE_COMPOSITE_LAWN_X_768: 534.0,
+  STAGE_COMPOSITE_LAWN_Y_768: 204.8,
+  CAMERA_PIVOT_X_768: 993.0,
+  CAMERA_PIVOT_Y_768: 692.0,
+  SNOWIE_ZOOM_OUT_MX_768: 317.0,
 });
 
+export function computeViewportGeometry(useLawnZoom = false) {
+  const isZoomOut = Boolean(useLawnZoom);
+  const zoom = isZoomOut ? 1.15 : 1.20;
+  const pamScale = 0.78;
+  const bpx = BOARD_SPACE.SEXY_ART_SCALE * zoom; // Exact isotropic px/BU: 1.536 (1.20x) or 1.472 (1.15x)
+  const cellW = BOARD_SPACE.CELL_W * bpx;        // 98.304 (1.20x) or 94.208 (1.15x)
+  const cellH = BOARD_SPACE.CELL_H * bpx;        // 116.736 (1.20x) or 111.872 (1.15x)
+  const lawnArtX = BOARD_SPACE.LAWN_X * BOARD_SPACE.SEXY_ART_SCALE + (isZoomOut ? BOARD_SPACE.SNOWIE_ZOOM_OUT_MX_768 : (871.0 / 3.0));
+  const lawnArtY = BOARD_SPACE.LAWN_Y * BOARD_SPACE.SEXY_ART_SCALE;
+  const lawnX = Math.round((BOARD_SPACE.CAMERA_PIVOT_X_768 + zoom * (lawnArtX - BOARD_SPACE.CAMERA_PIVOT_X_768)) * 1000) / 1000;
+  const lawnY = Math.round((BOARD_SPACE.CAMERA_PIVOT_Y_768 + zoom * (lawnArtY - BOARD_SPACE.CAMERA_PIVOT_Y_768)) * 1000) / 1000;
+  const stageDrawX = Math.round((lawnX - BOARD_SPACE.STAGE_COMPOSITE_LAWN_X_768 * zoom) * 1000) / 1000;
+  const stageDrawY = Math.round((lawnY - BOARD_SPACE.STAGE_COMPOSITE_LAWN_Y_768 * zoom) * 1000) / 1000;
+  const loseLineX = Math.round((lawnX + ((BOARD_SPACE.ZOMBIE_LOSE_LINE_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
+  const doorwayWalkX = Math.round((lawnX + ((BOARD_SPACE.ZOMBIE_DOORWAY_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
+  const mowerParkedX = Math.round((lawnX + ((BOARD_SPACE.MOWER_PARKED_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
+  return Object.freeze({
+    USE_LAWN_ZOOM: isZoomOut,
+    STAGE_ZOOM: zoom,
+    VIEWPORT_WIDTH: 1366,
+    VIEWPORT_HEIGHT: 768,
+    LAWN_X: lawnX,
+    LAWN_Y: lawnY,
+    CELL_W: cellW,
+    CELL_H: cellH,
+    STAGE_DRAW_X: stageDrawX,
+    STAGE_DRAW_Y: stageDrawY,
+    LOSE_LINE_X: loseLineX,
+    DOORWAY_WALK_X: doorwayWalkX,
+    MOWER_PARKED_X: mowerParkedX,
+    GRID_COLS: 9,
+    GRID_ROWS: 5,
+    PAM_SCALE: pamScale,
+    GROUND_CELL_RATIO_Y: 62.0 / 76.0,
+    PLANT_CELL_RATIO_Y: 52.0 / 76.0,
+    BOARD_TO_SCREEN_X: bpx,
+    BOARD_TO_SCREEN_Y: bpx,
+    PAM_BASE_SCALE_Y: (cellH / 152.0) / pamScale,
+    PAM_ANISOTROPIC_X: 1.0,
+  });
+}
+
+function _readStoredUseLawnZoom() {
+  try {
+    if (typeof localStorage !== "undefined" && localStorage) {
+      const v = localStorage.getItem("UseLawnZoom");
+      return v === "1" || v === "true";
+    }
+  } catch (_e) {
+    // Headless / sandboxed storage fallback
+  }
+  return false;
+}
+
+let _activeViewport = computeViewportGeometry(_readStoredUseLawnZoom());
+const _viewportListeners = new Set();
+
+export function getViewportUseLawnZoom() {
+  return _activeViewport.USE_LAWN_ZOOM;
+}
+
+export function setViewportUseLawnZoom(useLawnZoom, persist = true) {
+  const nextBool = Boolean(useLawnZoom);
+  if (persist) {
+    try {
+      if (typeof localStorage !== "undefined" && localStorage) {
+        localStorage.setItem("UseLawnZoom", nextBool ? "1" : "0");
+      }
+    } catch (_e) {
+      // Ignore storage write errors
+    }
+  }
+  if (nextBool === _activeViewport.USE_LAWN_ZOOM) {
+    return _activeViewport;
+  }
+  const prev = _activeViewport;
+  _activeViewport = computeViewportGeometry(nextBool);
+  for (const fn of _viewportListeners) {
+    try {
+      fn(_activeViewport, prev);
+    } catch (_err) {
+      // Keep notifying remaining listeners
+    }
+  }
+  return _activeViewport;
+}
+
+export function onViewportSpaceChange(listener) {
+  if (typeof listener === "function") {
+    _viewportListeners.add(listener);
+  }
+  return () => _viewportListeners.delete(listener);
+}
+
 export const VIEWPORT_SPACE = Object.freeze({
-  VIEWPORT_WIDTH: 1366,
-  VIEWPORT_HEIGHT: 768,
-  LAWN_X: 457.0,
-  LAWN_Y: 101.0,
-  CELL_W: 98.6,
-  CELL_H: 115.8,
-  GRID_COLS: 9,
-  GRID_ROWS: 5,
-  PAM_SCALE: 0.78,
-  GROUND_CELL_RATIO_Y: 62.0 / 76.0,
-  PLANT_CELL_RATIO_Y: 52.0 / 76.0,
-  BOARD_TO_SCREEN_X: 98.6 / 64.0,
-  BOARD_TO_SCREEN_Y: 115.8 / 76.0,
-  PAM_BASE_SCALE_Y: (115.8 / 152.0) / 0.78,
-  PAM_ANISOTROPIC_X: (98.6 / 64.0) / (115.8 / 76.0),
+  get USE_LAWN_ZOOM() { return _activeViewport.USE_LAWN_ZOOM; },
+  get STAGE_ZOOM() { return _activeViewport.STAGE_ZOOM; },
+  get VIEWPORT_WIDTH() { return _activeViewport.VIEWPORT_WIDTH; },
+  get VIEWPORT_HEIGHT() { return _activeViewport.VIEWPORT_HEIGHT; },
+  get LAWN_X() { return _activeViewport.LAWN_X; },
+  get LAWN_Y() { return _activeViewport.LAWN_Y; },
+  get CELL_W() { return _activeViewport.CELL_W; },
+  get CELL_H() { return _activeViewport.CELL_H; },
+  get STAGE_DRAW_X() { return _activeViewport.STAGE_DRAW_X; },
+  get STAGE_DRAW_Y() { return _activeViewport.STAGE_DRAW_Y; },
+  get LOSE_LINE_X() { return _activeViewport.LOSE_LINE_X; },
+  get DOORWAY_WALK_X() { return _activeViewport.DOORWAY_WALK_X; },
+  get MOWER_PARKED_X() { return _activeViewport.MOWER_PARKED_X; },
+  get GRID_COLS() { return _activeViewport.GRID_COLS; },
+  get GRID_ROWS() { return _activeViewport.GRID_ROWS; },
+  get PAM_SCALE() { return _activeViewport.PAM_SCALE; },
+  get GROUND_CELL_RATIO_Y() { return _activeViewport.GROUND_CELL_RATIO_Y; },
+  get PLANT_CELL_RATIO_Y() { return _activeViewport.PLANT_CELL_RATIO_Y; },
+  get BOARD_TO_SCREEN_X() { return _activeViewport.BOARD_TO_SCREEN_X; },
+  get BOARD_TO_SCREEN_Y() { return _activeViewport.BOARD_TO_SCREEN_Y; },
+  get PAM_BASE_SCALE_Y() { return _activeViewport.PAM_BASE_SCALE_Y; },
+  get PAM_ANISOTROPIC_X() { return _activeViewport.PAM_ANISOTROPIC_X; },
 });
 
 export function gridToBoardX(column) {

@@ -64,9 +64,9 @@ function cppSetParsnipState(fw, nextState) {
 function cppBoardMetrics(board) {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number(board?.LAWN_X ?? shared?.LAWN_X ?? 457.0);
-  const lawnY = Number(board?.LAWN_Y ?? shared?.LAWN_Y ?? 101.0);
-  const cellW = Number(board?.CELL_W ?? shared?.CELL_W ?? 98.6);
-  const cellH = Number(board?.CELL_H ?? shared?.CELL_H ?? 115.8);
+  const lawnY = Number(board?.LAWN_Y ?? shared?.LAWN_Y ?? 107.36);
+  const cellW = Number(board?.CELL_W ?? shared?.CELL_W ?? 98.304);
+  const cellH = Number(board?.CELL_H ?? shared?.CELL_H ?? 116.736);
   const cols = Number(board?.COLS ?? shared?.COLS ?? 9);
   const rows = Number(board?.ROWS ?? shared?.ROWS ?? 5);
   const plantCellY = Number(board?.PLANT_CELL_Y ?? shared?.PLANT_CELL_Y ?? (62.0 / 76.0));

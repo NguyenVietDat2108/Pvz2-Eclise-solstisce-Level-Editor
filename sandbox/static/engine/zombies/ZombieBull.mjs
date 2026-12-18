@@ -62,7 +62,7 @@ export class ZombieBull extends Zombie {
   cppGetPanColumn() {
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(L.LAWN_X ?? 457);
-    const cellW = Math.max(1, Number(L.CELL_W ?? 98.6));
+    const cellW = Math.max(1, Number(L.CELL_W ?? 98.304));
     return ((Number(this.x) || lawnX) - lawnX) / cellW;
   }
 
@@ -248,7 +248,7 @@ export class ZombieBull extends Zombie {
     if (b.zombieMap && b.zombieMap.has(riderAlias.toLowerCase())) {
       const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
       const lawnX = Number(L.LAWN_X ?? 457);
-      const cellW = Number(L.CELL_W ?? 98.6);
+      const cellW = Number(L.CELL_W ?? 98.304);
       const cellH = Number(L.CELL_H ?? 117.0);
       const cols = Number(L.COLS ?? 9);
       const boardToPx = Number(L.BOARD_TO_PX ?? (cellW / 64.0));

@@ -97,7 +97,7 @@ function cppSpawnSageContextSun(self, board, contextIndex) {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
   const lawnY = Number((shared && shared.LAWN_Y) ?? 150.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const cellH = Number((shared && shared.CELL_H) ?? 117.0);
   const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.65);
   const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
@@ -367,7 +367,7 @@ export class PlantSolarSage extends PlantFramework {
 
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
     const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
     const cx = p.worldX != null ? Number(p.worldX) : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
     const radPx = Math.max(0.5, Number(this.m_normalRadiusCfg.radiusTiles || 1.5)) * cellW;
     const matched = [];
@@ -442,7 +442,7 @@ export class PlantSolarSage extends PlantFramework {
     const ev = String(eventName || "");
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
     const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
     const cx = p.worldX != null ? Number(p.worldX) : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
 
     if (ev === "use_special") {

@@ -113,7 +113,7 @@ export class ZombiePirateBarrelPusher extends Zombie {
       return null;
     }
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const b2p = Number(b.BOARD_TO_PX || S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number(b.BOARD_TO_PX || S.BOARD_TO_PX) || (98.304 / 64.0);
     const dirBp = (this.hypnotized || this.walkingRight) ? 1 : -1;
     const r = Math.round(Number(this.row) || 0);
     const barrelEnt = b.spawnZombie(bTypeRaw, r, Number(this.x || 0) + dirBp * 39.0 * b2p, false, {
@@ -136,7 +136,7 @@ export class ZombiePirateBarrelPusher extends Zombie {
     if (!this.cppHasLiveBarrel(b)) return;
     const br = this._pushedBarrel;
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const b2p = Number((b && b.BOARD_TO_PX) || S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number((b && b.BOARD_TO_PX) || S.BOARD_TO_PX) || (98.304 / 64.0);
     const dirBp = (this.hypnotized || this.walkingRight) ? 1 : -1;
     br.x = Number(this.x || 0) + dirBp * 39.0 * b2p;
     br.row = this.row;

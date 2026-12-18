@@ -89,7 +89,7 @@ export class ZombieFutureJetpack extends Zombie {
       const b = board || this.m_board;
       const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
       const lawnX = Number((b && b.LAWN_X) || S.LAWN_X) || 457;
-      const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+      const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
       const boardX = 200.0 + (Number(this.x || 0) - lawnX) / b2p;
       const boardY = 222.0 + Math.round(Number(this.row) || 0) * 76.0;
       const hr = (this.cppProps() && this.cppProps().HitRect) || this.hitRect || { mX: 3, mY: -35, mWidth: 38, mHeight: 80 };
@@ -166,7 +166,7 @@ export class ZombieFutureJetpack extends Zombie {
     }
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number((b && b.LAWN_X) || S.LAWN_X) || 457;
-    const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
     const boardX = 200.0 + (Number(this.x || 0) - lawnX) / b2p;
     const visRow = typeof this.visualRow === "number" ? this.visualRow : Math.round(Number(this.row) || 0);
     const boardY = 222.0 + visRow * 76.0;
@@ -264,7 +264,7 @@ export class ZombieFutureJetpack extends Zombie {
       if (!this.canTargetPlantHeight(hEnum)) continue;
       const pRect = this.cppGetPlantRectBoard(p, hEnum === 3, b);
       if (!this.cppRectsOverlap(atk, pRect)) continue;
-      const px = typeof p.worldX === "number" ? p.worldX : (Number(b.LAWN_X || 457) + (Number(p.col || 0) + 0.5) * Number(b.CELL_W || 98.6));
+      const px = typeof p.worldX === "number" ? p.worldX : (Number(b.LAWN_X || 457) + (Number(p.col || 0) + 0.5) * Number(b.CELL_W || 98.304));
       const d = Math.abs(Number(this.x || 0) - px);
       if (d < bestDist) {
         bestDist = d;
@@ -329,7 +329,7 @@ export class ZombieFutureJetpack extends Zombie {
       // 0xb43fb4..0xb43ff8: clear flying flag (sub_c4c770(this, 0)), skip water/pit (sub_aada00), drop head if not yet dropped (sub_c49068 -> sub_c47e24)
       this.flying = false;
       const board = this.m_board;
-      const col = Math.floor(((Number(this.x || 0) - Number((board && board.LAWN_X) || 457)) / Number((board && board.CELL_W) || 98.6)));
+      const col = Math.floor(((Number(this.x || 0) - Number((board && board.LAWN_X) || 457)) / Number((board && board.CELL_W) || 98.304)));
       const row = Math.round(Number(this.row) || 0);
       const inPitOrWater = Boolean(board && typeof board.isWaterCell === "function" && board.isWaterCell(col, row));
       if (!inPitOrWater && !this.headDropped) {
@@ -446,7 +446,7 @@ export class ZombieFutureJetpack extends Zombie {
       const dt = Number(this._cppFrameSdt || 0);
       if (dt > 0) {
         const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-        const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+        const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
         const spd = Number(this.speed || this.cppProps().Speed || 0.26);
         const scale = Number(this.scale || 1.0);
         const facing = (this.walkingRight || this.hypnotized) ? -1.0 : 1.0;

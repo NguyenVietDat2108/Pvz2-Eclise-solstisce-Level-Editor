@@ -22,9 +22,9 @@ function cppGetSharedMetrics() {
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   return {
     lawnX: typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0,
-    lawnY: typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0,
-    cellW: typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6,
-    cellH: typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8,
+    lawnY: typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36,
+    cellW: typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304,
+    cellH: typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736,
     plantCellY: typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.78,
     zombieCellY: typeof shared.ZOMBIE_CELL_Y === "number" ? shared.ZOMBIE_CELL_Y : 0.80,
     rows: typeof shared.ROWS === "number" ? shared.ROWS : 5,

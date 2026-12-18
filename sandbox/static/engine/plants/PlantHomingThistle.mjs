@@ -27,7 +27,7 @@ function cppIsValidThistleZombieTarget(board, z) {
   if (z.hypnotized || z._citronTossed || z.isUnderDancerPiano || z._thymeWarp) return false;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
   const lawnX = shared && typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
+  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
   const cols = shared && typeof shared.COLS === "number" ? shared.COLS : 9;
   const rows = shared && typeof shared.ROWS === "number" ? shared.ROWS : 5;
   if (Number(z.row) < 0 || Number(z.row) >= rows) return false;
@@ -67,7 +67,7 @@ function cppSpawnAngledThistleLeaf(fw, board, plant, actionIdx, slotOffset, spec
   const props = cppResolveThistleProps(board, plant, null);
   const slotDeg = Number(props.ThistleUnaimedSlotDegrees ?? 15.0);
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
+  const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
   const boardToPx = cellW / 64.0;
   const angRad = ((Number(slotOffset) * slotDeg) * Math.PI) / 180.0;
   const spdPx = boardSpeed * boardToPx;
@@ -124,9 +124,9 @@ export class PlantHomingThistle extends PlantFramework {
     const props = cppResolveThistleProps(b, p, ctx && ctx.tierProps);
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = shared && typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+    const lawnY = shared && typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+    const cellW = shared && typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+    const cellH = shared && typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
     const plantCellY = shared && typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.725;
     const boardToPx = cellW / 64.0;
     const bpxY = cellH / 76.0;

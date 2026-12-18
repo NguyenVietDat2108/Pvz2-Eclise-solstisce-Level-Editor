@@ -101,7 +101,7 @@ export class ZombieProjectileLaunchActionDefinition extends RtObject {
       } else {
         const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
         const lawnX = Number(b.LAWN_X ?? shared.LAWN_X ?? 457.0);
-        const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.6);
+        const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.304);
         const zCol = Math.floor((Number(zombie.x) - lawnX) / cellW);
         const zRow = Number(zombie.row);
         const exRows = new Set(excludeList.map((p) => Number(p.row)));
@@ -184,7 +184,7 @@ export class ZombieProjectileLaunchActionDefinition extends RtObject {
     const timeUntilHit = Number(this.cppGetActionField("TimeUntilHit", 1.5));
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number((b && b.LAWN_X) ?? shared.LAWN_X ?? 457.0);
-    const cellW = Number((b && b.CELL_W) ?? shared.CELL_W ?? 98.6);
+    const cellW = Number((b && b.CELL_W) ?? shared.CELL_W ?? 98.304);
     const isZombieTarget = Boolean(target && typeof target.zombieClass === "string");
     if (isZombieTarget) {
       const dir = target.walkingRight || target.hypnotized ? 1.0 : -1.0;

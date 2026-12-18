@@ -149,7 +149,7 @@ export class ZombieBeachFisherman extends Zombie {
     }
     if (b && typeof this.x === "number") {
       const lawnX = Number(b.LAWN_X || 457);
-      const cellW = Number(b.CELL_W || 98.6);
+      const cellW = Number(b.CELL_W || 98.304);
       return 200.0 + ((this.x - lawnX) / cellW) * 64.0;
     }
     return Number(this.boardX || 744.0);
@@ -389,7 +389,7 @@ export class ZombieBeachFisherman extends Zombie {
     if (castTarget) {
       // sub_ac8dd8 (0xac8dd8): cache f32_450 (target center X) and f32_454 (target center Y)
       this._fishermanTargetX = 200.0 + (castTarget.col + 0.5) * 64.0;
-      this._fishermanTargetY = 160.0 + castTarget.row * 76.0 + 38.0;
+      this._fishermanTargetY = 160.0 + castTarget.row * 76.0 + 62.0;
       this._fishermanAimPlant = castTarget;
       return this.cppSetState(FISHERMAN_STATE.CAST);
     }
@@ -408,7 +408,7 @@ export class ZombieBeachFisherman extends Zombie {
 
     const lawnX = Number(b.LAWN_X || 457);
     const lawnY = Number(b.LAWN_Y || 185);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const cellH = Number(b.CELL_H || 96.0);
     const plantCellY = Number(b.PLANT_CELL_Y || 0.62);
     const screenX = typeof b._h4_boardToScreenX === "function"
@@ -547,7 +547,7 @@ export class ZombieBeachFisherman extends Zombie {
     if (!hook || !hook.splat || !b) return;
     const lawnX = Number(b.LAWN_X || 457);
     const lawnY = Number(b.LAWN_Y || 185);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const cellH = Number(b.CELL_H || 96.0);
     const plantCellY = Number(b.PLANT_CELL_Y || 0.62);
     if (hook.phase === "latched" && hook.latchedPlant && Array.isArray(b.plants) && b.plants.includes(hook.latchedPlant)) {
@@ -627,7 +627,7 @@ export class ZombieBeachFisherman extends Zombie {
         if (Array.isArray(b.splats)) {
           const lawnX = Number(b.LAWN_X || 457);
           const lawnY = Number(b.LAWN_Y || 185);
-          const cellW = Number(b.CELL_W || 98.6);
+          const cellW = Number(b.CELL_W || 98.304);
           const cellH = Number(b.CELL_H || 96.0);
           const plantCellY = Number(b.PLANT_CELL_Y || 0.62);
           b.splats.push({
@@ -827,7 +827,7 @@ export class ZombieBeachFisherman extends Zombie {
     if (b) {
       const col85X = typeof b._h4_boardToScreenX === "function"
         ? b._h4_boardToScreenX(744.0)
-        : (Number(b.LAWN_X || 457) + 8.5 * Number(b.CELL_W || 98.6));
+        : (Number(b.LAWN_X || 457) + 8.5 * Number(b.CELL_W || 98.304));
       if (fromStreet || customX == null || !(this.x <= col85X)) {
         this.x = col85X;
         this.boardX = 744.0;

@@ -24,10 +24,11 @@ export class ZombieRomanMedusaPetrifyActionHandler extends ZombieActionHandler {
 
   // ZombieRomanMedusaPetrifyActionHandler::vfunc_13 @ 0xbe4534
   onActionAnimEvent(eventName, _arg = "", _frame = 0) {
-    // 0xbe4534..0xbe459c: match 10-byte PopAnim frame command "use_action" (fired at frame 5 of "petrification")
+    // libSnowie sub_9bb04 (inline hook replacing libPVZ2 ZombieRomanMedusaPetrifyActionHandler::vfunc_13 @ 0xbe4534 / sub_be459c @ 0xbe459c):
+    // match 10-byte PopAnim frame command "use_action" (fired at frame 5 of "petrification")
     if (String(eventName || "") !== "use_action") return 0;
 
-    // sub_be459c @ 0xbe459c: resolve owner ZombieRomanMedusa (sub_1485d4c, sub_be14fc)
+    // libSnowie sub_9bb04 (resolving m_zombie +0x18 via 0x5e0af4 & sub_be14fc @ 0xbe14fc; vanilla sub_1485d4c):
     const z = this.m_zombie;
     if (!z) return 0;
     const zChain = Array.isArray(z.classChain) ? z.classChain : [z.zombieClass || ""];
@@ -45,29 +46,50 @@ export class ZombieRomanMedusaPetrifyActionHandler extends ZombieActionHandler {
     const victim = def.cppFindPetrifyTarget(z, board);
     if (!victim) return 0;
 
-    // sub_be481c(z) @ 0xbe481c: read ZombieRomanMedusaProps PetrifiedZombieHealthMultiplier (+0x288 / +0x2a4) & PetrifiedZombieType (+0x290 / +0x2a8)
+    // libSnowie sub_9bb04 + libSnowie sub_c6740 + libSnowie sub_c6744 (vtable patches on ZombieRomanMedusaProps::vfunc_2 @ 0xc1076c / vfunc_3 @ 0xc10830, replacing vanilla sub_be481c @ 0xbe481c):
+    // verify m_propertySheet (+0x440 / +1088) IsKindOf(ZombieRomanMedusaProps) and read shifted fields after ZombieIceAgeTroglobiteProps expansion (libSnowie sub_c1af8 / libSnowie sub_c1afc):
+    // PetrifiedZombieHealthMultiplier at +0x2a4 (shifted +0x1c from vanilla +0x288) & PetrifiedZombieType at +0x2a8 / +680 (shifted +0x1c from vanilla +0x290 / +656)
+    const rawPropsRec = (z.obb && z.obb.props) || null;
+    const propsObjclass = String(
+      (rawPropsRec && rawPropsRec.objclass) ||
+      z.propsClass ||
+      "ZombieRomanMedusaProps"
+    );
+    const propsChain = Array.isArray(z.propsClassChain) && z.propsClassChain.length > 0
+      ? z.propsClassChain
+      : [propsObjclass];
+    if (!propsChain.includes("ZombieRomanMedusaProps") && propsObjclass !== "ZombieRomanMedusaProps") {
+      return 0;
+    }
+
     const zProps =
-      (z.obb && z.obb.props && z.obb.props.objdata) ||
+      (rawPropsRec && rawPropsRec.objdata) ||
       (typeof z.cppProps === "function" ? z.cppProps() : null) ||
       {};
-    const hpMult = Number(zProps.PetrifiedZombieHealthMultiplier ?? z.petrifiedHpMultiplier ?? 1.5);
+    // ZOMBIEPROPERTIES.json ZombieRomanMedusa PetrifiedZombieHealthMultiplier (2) & PetrifiedZombieType ("zombie_statue")
+    const hpMult = Number(zProps.PetrifiedZombieHealthMultiplier ?? z.petrifiedHpMultiplier ?? 2.0);
     const statueType = String(zProps.PetrifiedZombieType || z.petrifiedZombieType || "zombie_statue");
+    if (!statueType) return 0;
 
-    // 0xbe4668: s9 = *(float*)(victim + 0x17c) (Zombie::m_maxHitpoints) -> newHp = hpMult * victimMaxHp
+    // libSnowie sub_9bb04 (vanilla 0xbe4668): *(float*)(props + 0x2a4) * *(float*)(victim + 0x17c) (Zombie::m_maxHitpoints)
+    // -> sub_c42eb0(victim, props + 680, statueHp) @ 0xc42eb0 (spawn helper sub_aae9f0 hooked by libSnowie sub_81b04)
     const victimMaxHp = Math.max(1, Number(victim.maxHp || victim.hp || 190));
     const statueHp = Math.max(1, hpMult * victimMaxHp);
 
-    // sub_c42eb0(victim, statueType, statueHp) @ 0xc42eb0: spawn statue at victim m_position, configure via sub_b80754 @ 0xb80754, and destroy victim via vfunc_36
     const victimX = victim.x;
     const victimRow = victim.row;
     const victimVisRow = victim.visualRow;
 
     const statue = board.spawnZombie(statueType, victimRow, victimX);
     if (statue) {
-      // sub_b80754 @ 0xb80754: sub_10b013c(statue, 2) team 2, sub_c42100(statue, statueHp), sub_c4c880(statue, statueHp)
-      statue.m_teamFlags = 2;
-      statue.hp = statueHp;
-      statue.maxHp = statueHp;
+      // sub_c42eb0 -> sub_b8032c @ 0xb8032c IsKindOf(ZombieStatue) -> sub_b80754 @ 0xb80754:
+      // sub_10b013c(statue, 2) team 2, sub_c42100(statue, statueHp), sub_c4c880(statue, statueHp)
+      const statueChain = Array.isArray(statue.classChain) ? statue.classChain : [statue.zombieClass || ""];
+      if (statue.isStatueObstacle || statueChain.includes("ZombieStatue")) {
+        statue.m_teamFlags = 2;
+        statue.hp = statueHp;
+        statue.maxHp = statueHp;
+      }
       statue.x = victimX;
       if (typeof victimVisRow === "number") statue.visualRow = victimVisRow;
     }

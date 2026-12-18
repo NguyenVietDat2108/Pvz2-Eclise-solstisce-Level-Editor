@@ -137,7 +137,7 @@ export class PlantSpikerock extends PlantSpikeweed {
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
     const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
     const lawnY = Number((shared && shared.LAWN_Y) ?? 150.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
     const cellH = Number((shared && shared.CELL_H) ?? 117.0);
     const cols = Number((shared && shared.COLS) ?? 9);
     const plantCellY = Number((shared && shared.PLANT_CELL_Y) ?? 0.65);

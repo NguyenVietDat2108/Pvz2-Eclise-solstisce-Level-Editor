@@ -1,11 +1,27 @@
 /**
  * ZombiePiano.mjs
- * Pure ES6 implementation of libPVZ2.so ZombiePiano.
+ * Pure ES6 implementation of libPVZ2.so + libSnowie.so ZombiePiano.
  * RTTI Inheritance: ZombiePiano -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x23df668 (204 virtual slots)
+ * Binary VTable: 0x23df668 (204 virtual slots; slot 197 patched by libSnowie sub_c2d14 @ 0xc2d14 -> libSnowie sub_c2dec @ 0xc2dec)
  * Bound Solstice Entities: piano, feastivus_piano, piano_template
  */
 import { Zombie } from "./Zombie.mjs";
+
+// libSnowie sub_c337c @ 0xc337c & sub_c386c @ 0xc386c (ZombiePianoProps::DanceZombies at +0x268 = 616):
+// Default vector<string> initialized by sub_c337c when DanceZombies is omitted in OBB ZombiePianoProps.
+const DEFAULT_DANCE_ZOMBIES = Object.freeze([
+  "cowboy",
+  "cowboy_armor1",
+  "cowboy_armor2",
+  "cowboy_armor4",
+]);
+
+function resolvePianoDanceZombieList(props) {
+  if (props && Array.isArray(props.DanceZombies)) {
+    return props.DanceZombies.map((s) => String(s || "").trim()).filter((s) => s.length >= 0);
+  }
+  return [...DEFAULT_DANCE_ZOMBIES];
+}
 
 export class ZombiePiano extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -37,6 +53,8 @@ export class ZombiePiano extends Zombie {
   constructor(catalogRecord, options = {}) {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombiePiano" });
     this.m_suppressDestroyAudio = false; // u8_448 (+0x448)
+    this.m_danceTypesRegistered = false; // u8_449 (+0x449, added by libSnowie sub_9ee44 @ 0x9ee44, size 1104 = 0x450)
+    this.m_registeredDanceTypes = [];
     this.m_pianoRigPlayState = 0;        // ZombieAnimRig_Piano i32_298 (+0x298)
     this.m_pianoSubRigTime = 0;
     this.m_pianoSubRigDying = false;
@@ -46,6 +64,7 @@ export class ZombiePiano extends Zombie {
     this._pianoShrunkHandled = false;
     this._playedPianistDeathSfx = false;
     this._playedPianoDestroySfx = false;
+    this._pianoEnteredDieState = false;
   }
 
   cppResolvePianoProps(board = null, zProps = null) {
@@ -67,19 +86,27 @@ export class ZombiePiano extends Zombie {
   // ZombiePiano::vfunc_9 @ 0xaed0b0
   onAddedToBoard(board = null) {
     // 0xaed0b0: calls Zombie::vfunc_9 (0xc3d1ec), sets u8_448 = 0, and registers this ZombiePiano
-    // with ZombiePianoSubsystem (sub_c1ae54 @ 0xc1ae54 -> sub_aab864 @ 0xaab864 -> vfunc_15).
+    // with ZombiePianoSubsystem (sub_c1ae54 @ 0xc1ae54 -> sub_aab864 @ 0xaab864 -> vfunc_15 -> 0xc1d1fc,
+    // hooked in libSnowie.so by libSnowie sub_8018c @ 0x8018c which appends ZombiePianoProps::DanceZombies
+    // at +0x268..+0x270 into global list g_pianoDanceZombieTypes and sets u8_449 = 1).
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
     }
     this.m_suppressDestroyAudio = false;
     this._pianoAddedToBoard = true;
     this.m_registeredInPianoSubsystem = true;
+    if (!this.m_danceTypesRegistered) {
+      const props = this.cppResolvePianoProps(board);
+      this.m_registeredDanceTypes = resolvePianoDanceZombieList(props);
+      this.m_danceTypesRegistered = true;
+    }
     return this;
   }
 
   // ZombiePiano::vfunc_12 @ 0xaed2dc
   onRemovedFromBoardForGameObject(board = null) {
-    // 0xaed2dc: calls Zombie::vfunc_12 (0xc40854); if u8_448 == 0, triggers piano destroy audio via sub_a38d18.
+    // 0xaed2dc: calls Zombie::vfunc_12 (0xc40854); if u8_448 == 0, triggers piano destroy audio via sub_a38d18
+    // (with callback helpers sub_9dbce4 / sub_9dbedc / sub_9dbdb8 hooked by libSnowie sub_9d714 / sub_9d540 / sub_9d268).
     const b = board || this.m_board || null;
     this.m_registeredInPianoSubsystem = false;
     if (this.m_suppressDestroyAudio || this.isUnderDancerPiano || this._playedPianoDestroySfx) {
@@ -218,7 +245,7 @@ export class ZombiePiano extends Zombie {
   // ZombiePiano::vfunc_127 @ 0xaed8a0
   updateStateEat(board = null, targetPlant = null, zProps = null) {
     // 0xaed8a0: checks target plant against ZombiePianoProps::PlantsWhichBreakPianoOnCollision (+568, sub_1364888 @ 0x1364888;
-    // OBB list: ["spikeweed", "spikerock", "cactus", "iceweed"]). If matched, kills ZombiePiano (sub_c3e730 @ 0xc3e730)
+    // OBB list: ["spikeweed", "spikerock", "cactus", "iceweed"]). If matched, kills ZombiePiano (sub_c3e730 @ 0xc3e730 -> vfunc_197)
     // and notifies the plant (sub_12796dc @ 0x12796dc); otherwise crushes plant with damage flag 0x80000 (vfunc_193).
     const b = board || this.m_board || null;
     const props = this.cppResolvePianoProps(b, zProps);
@@ -238,6 +265,7 @@ export class ZombiePiano extends Zombie {
         this.exitStateWalk(b);
       }
       this.stopAmbientLoopAudio();
+      this.enterStateDieForZombie(b);
       this.onDeathCleanup(b);
       this.onRemovedFromBoardForGameObject(b);
       return true;
@@ -248,7 +276,7 @@ export class ZombiePiano extends Zombie {
   // ZombiePiano::vfunc_138 @ 0xaed3e8
   enterStateAsh(_board = null) {
     // 0xaed3e8: plays SoundOnAsh (+504, sub_10b0608), triggers secondary piano sub-rig "die" clip via sub_70c488 (0x70c488)
-    // when prior state != 5 (ZS_Electrocute), and invokes Zombie::vfunc_173 (0xc5274c).
+    // when prior state != 5 (ZS_Electrocute), and invokes Zombie::vfunc_173 (0xc5274c, hooked in libSnowie by libSnowie sub_9b2cc @ 0x9b2cc).
     if (!this.zapDeath) {
       this.m_pianoSubRigDying = true;
     }
@@ -309,6 +337,36 @@ export class ZombiePiano extends Zombie {
   isHoldingJuggleProjectiles() {
     // 0xaed198: returns 0x80000 (524288 crush damage bitflag).
     return 0x80000;
+  }
+
+  // Patched slot 197 replacing Zombie::vfunc_197 @ 0xc51a40 via libSnowie sub_c2d14 @ 0xc2d14 -> libSnowie sub_c2dec @ 0xc2dec
+  enterStateDieForZombie(board = null) {
+    // Replaced in libSnowie.so by vtable patch libSnowie sub_c2dec @ 0xc2dec (installed via libSnowie sub_c2d14 @ 0xc2d14 on ZombiePiano slot 197,
+    // paired with ZombiePianoProps patches 0xdb6454 -> libSnowie sub_c30e8 @ 0xc30e8 and 0xdb64f0 -> libSnowie sub_c30ec @ 0xc30ec):
+    // 1) If u8_449 (+0x449, set by libSnowie sub_8018c @ 0x8018c when registering DanceZombies) != 0, iterates ZombiePianoProps::DanceZombies
+    //    (+0x268..+0x270, default ["cowboy","cowboy_armor1","cowboy_armor2","cowboy_armor4"] via sub_c337c @ 0xc337c & sub_c386c @ 0xc386c)
+    //    and removes one matching entry per string from the global ZombiePianoSubsystem dance list (g_pianoDanceZombieTypes).
+    // 2) Tail-calls orig Zombie::vfunc_197 @ 0xc51a40 (sub_c40910 @ 0xc40910, sub_c40ba8 @ 0xc40ba8, rig->vfunc_37 die anim or sub_8aeb28 @ 0x8aeb28).
+    if (this._pianoEnteredDieState) return this;
+    this._pianoEnteredDieState = true;
+    const b = board || this.m_board || null;
+    if (this.m_danceTypesRegistered) {
+      const props = this.cppResolvePianoProps(b);
+      const toRemove = resolvePianoDanceZombieList(props);
+      if (Array.isArray(this.m_registeredDanceTypes) && this.m_registeredDanceTypes.length > 0) {
+        for (let i = 0; i < toRemove.length; i++) {
+          const idx = this.m_registeredDanceTypes.indexOf(toRemove[i]);
+          if (idx !== -1) {
+            this.m_registeredDanceTypes.splice(idx, 1);
+          }
+        }
+      }
+      this.m_danceTypesRegistered = false;
+    }
+    if (this._pianoWalking) {
+      this.exitStateWalk(b);
+    }
+    return this;
   }
 }
 

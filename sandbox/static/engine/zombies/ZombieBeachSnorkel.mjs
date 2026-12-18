@@ -47,7 +47,7 @@ function _canSubmergeAtCurrentPosition(z, board = null) {
   if (z._isAirborne || z.launchArc || Number(z.airDropDuration || 0) > 0) return false;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const cols = Number.isFinite(Number(b.COLS)) ? Number(b.COLS) : Number(shared.COLS || 9);
-  const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 250);
+  const lawnX = Number.isFinite(Number(b.LAWN_X)) ? Number(b.LAWN_X) : Number(shared.LAWN_X || 457.0);
   const cellW = Number.isFinite(Number(b.CELL_W)) ? Number(b.CELL_W) : Number(shared.CELL_W || 84);
   if (typeof b.tideCol !== "number" || !(b.tideCol < cols)) return false;
   const zScreenX = typeof z.x === "number"

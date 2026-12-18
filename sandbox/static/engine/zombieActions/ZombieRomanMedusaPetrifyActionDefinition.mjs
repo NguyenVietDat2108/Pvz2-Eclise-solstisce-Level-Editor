@@ -52,7 +52,7 @@ export class ZombieRomanMedusaPetrifyActionDefinition extends RtObject {
 
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = Number((b && b.LAWN_X) ?? (shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304);
     const zPosX = typeof zombie.posX === "number" ? zombie.posX : 200.0 + ((zombie.x - lawnX) / cellW) * 64.0;
     const zVisRow = typeof zombie.visualRow === "number" ? zombie.visualRow : Number(zombie.row || 0);
     const zPosY = typeof zombie.posY === "number" ? zombie.posY : 222.0 + zVisRow * 76.0;
@@ -152,7 +152,7 @@ export class ZombieRomanMedusaPetrifyActionDefinition extends RtObject {
     // sub_c4d4cc(zombie) @ 0xc4d4cc: uint32_t(gridCol) < 9 (must be inside the 9 lawn columns [200, 776) in 600p Board Space)
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = Number((board && board.LAWN_X) ?? (shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((board && board.CELL_W) ?? (shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((board && board.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304);
     const zPosX = typeof zombie.posX === "number" ? zombie.posX : 200.0 + ((zombie.x - lawnX) / cellW) * 64.0;
     const gridCol = Math.floor((zPosX - 200.0) / 64.0);
     if (!(gridCol >= 0 && gridCol < 9)) return null;

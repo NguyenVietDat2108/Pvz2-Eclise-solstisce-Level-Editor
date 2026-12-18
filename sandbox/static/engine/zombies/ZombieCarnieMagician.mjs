@@ -86,7 +86,7 @@ function tickMagicianActionTimers(magician, board = null) {
   const now = readBoardTime(magician, b);
   const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number((b && b.LAWN_X) ?? S.LAWN_X ?? 457.0);
-  const cellW = Number((b && b.CELL_W) ?? S.CELL_W ?? 98.6);
+  const cellW = Number((b && b.CELL_W) ?? S.CELL_W ?? 98.304);
   const col = Math.floor((Number(magician.x || 0) - lawnX) / cellW);
   const isCppCore = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
 

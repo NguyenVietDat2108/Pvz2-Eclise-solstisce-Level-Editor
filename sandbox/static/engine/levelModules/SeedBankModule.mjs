@@ -1614,7 +1614,14 @@ export function installSeedBankModule() {
         const vOff = Number.isFinite(rawVOff) ? rawVOff : 0.55;
         const rawHOff = Number(selPlant.chooserHorizontalOffset ?? rawTypeOd.SeedChooserBigHorizontalOffset);
         const hOff = Number.isFinite(rawHOff) ? rawHOff : 0.0;
-        const baseMul = clamp((Number.isFinite(rawChooserScale) && rawChooserScale > 0 ? rawChooserScale : 1.25) * 0.78, 0.56, 1.16);
+        // Almanac stage (276x213 grass box): larger portrait, feet on the Level strip, tall rigs overflow upward
+        const isAlmanacStage = Boolean(opts && opts.almanacStage);
+        const scaleBoost = (opts && Number(opts.scaleBoost) > 0) ? Number(opts.scaleBoost) : 1.0;
+        const baseMul = clamp(
+          (Number.isFinite(rawChooserScale) && rawChooserScale > 0 ? rawChooserScale : 1.25) * 0.78 * scaleBoost,
+          0.56,
+          1.34 * scaleBoost
+        );
         const reserveB = Math.max(0, Number(bottomReserve) || 0);
         const availBoxH = Math.max(40, boxRect.h - reserveB);
         const isBigPreview = boxRect.h >= 110;
@@ -1632,10 +1639,12 @@ export function installSeedBankModule() {
           const visMaxY = bnd.maxY;
           const rawW = Math.max(18, visMaxX - visMinX) * PAM_SCALE * baseMul;
           const rawH = Math.max(18, visMaxY - visMinY) * PAM_SCALE * baseMul;
-          const topHeadroom = isBigPreview ? Math.round(availBoxH * 0.16) : 0;
+          const topHeadroom = isBigPreview
+            ? (isAlmanacStage && allowTopOverflow ? Math.round(boxRect.h * 0.48) : Math.round(availBoxH * 0.16))
+            : 0;
           const topPad = isBigPreview ? (allowTopOverflow ? -Math.round(availBoxH * 0.07) : 2) : Math.max(padY, Math.round(availBoxH * 0.08));
           const botPad = reserveB > 0
-            ? Math.max(6, reserveB + 4)
+            ? (isAlmanacStage ? reserveB : Math.max(6, reserveB + 4))
             : (isBigPreview ? Math.max(5, Math.round(availBoxH * 0.05)) : Math.max(padY, Math.round(availBoxH * 0.10)));
           const effPadX = isBigPreview ? Math.min(padX, 6) : padX;
           const maxW = Math.max(24, boxRect.w - effPadX * 2);
@@ -1668,7 +1677,10 @@ export function installSeedBankModule() {
           }
           const minAllowedY = topPad - visMinY * effS;
           const maxAllowedY = boxRect.h - botPad - visMaxY * effS;
-          if (minAllowedY <= maxAllowedY) {
+          if (isAlmanacStage && allowTopOverflow) {
+            // only keep the feet above the Level strip; the head may rise past the box top
+            localPivotY = Math.min(localPivotY, maxAllowedY);
+          } else if (minAllowedY <= maxAllowedY) {
             localPivotY = clamp(localPivotY, minAllowedY, maxAllowedY);
           }
         }
@@ -1821,11 +1833,11 @@ export function installSeedBankModule() {
         tabUpgrades: { x: 251, y: 5, w: 80, h: 105 },
         closeBtn: { x: 1222, y: 24, w: 68, h: 62 },
         dialog: { x: 42, y: 75, w: 1282, h: 696 },
-        leftCard: { x: 73, y: 106, w: 312, h: 361 },
-        previewBox: { x: 82, y: 166, w: 294, h: 218 },
-        costumeBtn: { x: 329, y: 173, w: 40, h: 34 },
-        levelStrip: { x: 82, y: 348, w: 294, h: 36 },
-        switchTierBtn: { x: 85, y: 396, w: 288, h: 60 },
+        leftCard: { x: 68, y: 100, w: 322, h: 374 }, // visible card body: x=73..385 (312px), y=106..467 (361px)
+        previewBox: { x: 91, y: 164, w: 276, h: 213 },
+        costumeBtn: { x: 321, y: 170, w: 40, h: 34 },
+        levelStrip: { x: 91, y: 320, w: 276, h: 34 }, // 23px above the previewBox bottom so the grass shows below it
+        switchTierBtn: { x: 90, y: 390, w: 278, h: 60 },
         statPanel: { x: 405, y: 106, w: 888, h: 361 },
         statScrollTrack: { x: 1262, y: 114, w: 24, h: 345 },
         // Flush edge-to-edge recessed bottom selector tray tucked directly underneath DIALOGBORDER
@@ -1838,13 +1850,13 @@ export function installSeedBankModule() {
         pitchY: 84,
         gridX0: 76,
         gridY0: 491,
-        // Zombie page: left stat band + description (888x361), right name card (312x361, symmetrical with leftCard),
+        // Zombie page: left stat band + description (888x361), right name card (312x361 visible, symmetrical with leftCard),
         // and flush 1-row horizontal zombie packet tray with hollow grey metallic frame rendered above zombie portrait
         zPanel: { x: 73, y: 106, w: 888, h: 361 },
         zBandH: 117,
         zDescTrack: { x: 930, y: 231, w: 24, h: 228 },
-        zCard: { x: 981, y: 106, w: 312, h: 361 },
-        zPreviewBox: { x: 990, y: 166, w: 294, h: 282 },
+        zCard: { x: 976, y: 100, w: 322, h: 374 },
+        zPreviewBox: { x: 999, y: 164, w: 276, h: 273 },
         zCardW: 110,
         zCardH: 154,
         zPitchX: 126,
@@ -1856,6 +1868,39 @@ export function installSeedBankModule() {
         tierGridX0: 84,
         tierGridY0: 520,
       };
+    },
+
+    // IMAGE_UI_CARDS_ALMANAC_{PLANT,ZOMBIE,UPGRADES}_CARD.png are 83x442: transparent margin left / top, 5px shadow
+    // right, 7px shadow bottom, header neck rows 7..146, cream body from row 147. The top 148 rows (neck) and the bottom
+    // 22 rows draw 1:1 and only the body stretches; the 26px side columns keep the rounded corners.
+    _drawAlmanacCard9Slice(ctx, img, x, y, w, h, sl = 26, st = 148, sr = 26, sb = 22) {
+      if (!img || !(img.width > sl + sr) || !(img.height > st + sb)) return false;
+      const iw = img.width;
+      const ih = img.height;
+      const dwL = Math.min(sl, Math.floor(w * 0.45));
+      const dwR = Math.min(sr, Math.floor(w * 0.45));
+      const dhT = Math.min(st, Math.floor(h * 0.65));
+      const dhB = Math.min(sb, Math.floor(h - dhT - 1));
+      const swC = iw - sl - sr;
+      const shC = ih - st - sb;
+      const dwC = Math.max(0, w - dwL - dwR);
+      const dhC = Math.max(0, h - dhT - dhB);
+      const x0 = Math.round(x), x1 = x0 + dwL, x2 = x1 + dwC;
+      const y0 = Math.round(y), y1 = y0 + dhT, y2 = y1 + dhC;
+      ctx.drawImage(img, 0, 0, sl, st, x0, y0, dwL, dhT);
+      if (dwC > 0) ctx.drawImage(img, sl, 0, swC, st, x1, y0, dwC, dhT);
+      ctx.drawImage(img, iw - sr, 0, sr, st, x2, y0, dwR, dhT);
+      if (dhC > 0) {
+        ctx.drawImage(img, 0, st, sl, shC, x0, y1, dwL, dhC);
+        if (dwC > 0) ctx.drawImage(img, sl, st, swC, shC, x1, y1, dwC, dhC);
+        ctx.drawImage(img, iw - sr, st, sr, shC, x2, y1, dwR, dhC);
+      }
+      if (dhB > 0) {
+        ctx.drawImage(img, 0, ih - sb, sl, sb, x0, y2, dwL, dhB);
+        if (dwC > 0) ctx.drawImage(img, sl, ih - sb, swC, sb, x1, y2, dwC, dhB);
+        ctx.drawImage(img, iw - sr, ih - sb, sr, sb, x2, y2, dwR, dhB);
+      }
+      return true;
     },
 
     // Punches out the flat dark interior window ([9..100, 9..144] = 92x136 in both 112x157 PACKETS_ZOMBIES_READY
@@ -3214,17 +3259,14 @@ export function installSeedBankModule() {
         const tstat = this._h1_getTierStat(inspCat, curTier);
         const levelNum = (tstat && typeof tstat.levelIndex === "number") ? (tstat.levelIndex + 1) : curTier;
 
-        // Left Plant Card (authentic 312x361 matching 768p device capture)
-        drawCardDropShadow(lc, 12);
-        const plantCardImg = this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_PLANT_CARD.png")
-          || this._getImg("/api/asset/ui/IMAGE_UI_CARDS_CHOOSER_CHOOSER_PLANT_CARD.png");
-        if (plantCardImg && plantCardImg.height >= 200) {
-          this._drawChooserCardSprite(ctx, plantCardImg, lc.x, lc.y, lc.w, lc.h, 52);
-        } else {
+        // Left Plant Card (authentic 312x361 matching 768p device capture; the sprite carries its own drop shadow)
+        const plantCardImg = this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_PLANT_CARD.png");
+        if (!(plantCardImg && this._drawAlmanacCard9Slice(ctx, plantCardImg, lc.x, lc.y, lc.w, lc.h))) {
+          // fallback on the visible card body (the rect includes the sprite's transparent margin and shadow)
           ctx.fillStyle = "#5f9300";
-          ctx.fillRect(lc.x, lc.y, lc.w, 56);
+          ctx.fillRect(lc.x + 5, lc.y + 6, lc.w - 10, 56);
           ctx.fillStyle = "#e8dfc2";
-          ctx.fillRect(lc.x, lc.y + 56, lc.w, lc.h - 56);
+          ctx.fillRect(lc.x + 5, lc.y + 62, lc.w - 10, lc.h - 69);
         }
 
         const pTitle = (inspCat && (inspCat.name || inspCat.id)) || "";
@@ -3410,15 +3452,12 @@ export function installSeedBankModule() {
         const zCat = (this.zombieMap && this.zombieMap.get(zLow)) || zPool[0] || { id: zLow, name: zLow };
         const zc = lay.zCard;
 
-        // Name card on the right
-        drawCardDropShadow(zc, 12);
+        // Name card on the right (same 83x442 card geometry as the plant card)
         const zCardImg = this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_ZOMBIE_CARD.png")
           || this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_PLANT_CARD.png");
-        if (zCardImg && zCardImg.height >= 200) {
-          this._drawChooserCardSprite(ctx, zCardImg, zc.x, zc.y, zc.w, zc.h, 47);
-        } else {
+        if (!(zCardImg && this._drawAlmanacCard9Slice(ctx, zCardImg, zc.x, zc.y, zc.w, zc.h))) {
           ctx.fillStyle = "#4b5563";
-          ctx.fillRect(zc.x, zc.y, zc.w, zc.h);
+          ctx.fillRect(zc.x + 5, zc.y + 6, zc.w - 10, zc.h - 13);
         }
         const zTitle = this._getAlmanacZombieName(zCat);
         let zTitlePx = 34;
@@ -3688,11 +3727,10 @@ export function installSeedBankModule() {
         }
         drawFlushTrayShellClose(zScroll, maxZombieScroll);
       } else {
-        drawCardDropShadow(lc, 12);
         const upCardImg = this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_UPGRADES_CARD.png")
           || this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_PLANT_CARD.png");
-        if (upCardImg && upCardImg.height >= 200) {
-          this._drawChooserCardSprite(ctx, upCardImg, lc.x, lc.y, lc.w, lc.h, 52);
+        if (upCardImg) {
+          this._drawAlmanacCard9Slice(ctx, upCardImg, lc.x, lc.y, lc.w, lc.h);
         }
         this._drawPvzText(ctx, "Tier System", lc.x + lc.w * 0.5, lc.y + 42, "34px 'PvZCafeteria', sans-serif", PVZ_TXT.title);
         const tierBadge = this._getImg(this._resolveTierBadgeUrl(this.chooserTier || 1));
@@ -3779,13 +3817,15 @@ export function installSeedBankModule() {
         ctx.beginPath();
         ctx.rect(pBox.x - 44, -64, pBox.w + 88, pBox.y + pBox.h + 64);
         ctx.clip();
-        this._drawChooserPlantPreview(ctx, pBox, inspCat, this._modalPreviewCanvas, 14, 8, 0.88, 10, {
+        this._drawChooserPlantPreview(ctx, pBox, inspCat, this._modalPreviewCanvas, 12, 8, 0.95, 43, {
           allowTopOverflow: true,
+          almanacStage: true,
+          scaleBoost: 1.14,
           previewStage: almPreviewStage,
           noStaticWhileLoading: true,
         });
         ctx.restore();
-        this._drawPvzText(ctx, lvlText, pBox.x + pBox.w * 0.5, lay.levelStrip.y + 26, "21px 'PvZCafeteria', sans-serif", PVZ_TXT.level);
+        this._drawPvzText(ctx, lvlText, pBox.x + pBox.w * 0.5, lay.levelStrip.y + 24, "21px 'PvZCafeteria', sans-serif", PVZ_TXT.level);
       }
 
       ctx.restore();

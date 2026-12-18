@@ -208,10 +208,15 @@ export function installBoard() {
       bindTypedCollection("zombies", "Zombie");
       bindTypedCollection("projectiles", "Projectile");
       bindTypedCollection("gridItems", "GridItem");
-      bindTypedCollection("suns", "Collectable");
+      bindTypedCollection("suns", "CollectableSun");
       bindTypedCollection("groundCoins", "Collectable");
       bindTypedCollection("pfOrbs", "Collectable");
       bindTypedCollection("seedDropOrbs", "Collectable");
+      bindTypedCollection("pfDrops", "CollectablePlantfood");
+      // board entities whose C++ classes are ported as modules (engine/boardEntities, BoardEntityRegistry)
+      bindTypedCollection("mowers", "LawnMower");
+      bindTypedCollection("partDrops", "ZombieParticle");
+      bindTypedCollection("activeDinos", "Dinosaur");
     }
 
     constructor(canvas, catalog, hooks = {}) {
@@ -511,6 +516,16 @@ export function installBoard() {
         this.render();
       }
       return vp;
+    }
+
+    // The live stage module takes the level's C++ stage class (LEVELMODULES.json <X>StageProperties -> <X>Stage, e.g.
+    // EgyptStage; StageModuleProperties -> StageModule), so the boardEntities stage modules' ported slots reach it
+    _promoteStageModuleToLevelStage() {
+      const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
+      if (!Reg || typeof Reg.promoteToClass !== "function" || !this.m_stageModule) return;
+      const chain = this.stageInfo && Array.isArray(this.stageInfo.classChain) ? this.stageInfo.classChain : [];
+      const propsCls = chain.find((c) => /Stage(Module)?Properties$/.test(String(c || ""))) || "";
+      Reg.promoteToClass(this.m_stageModule, propsCls ? propsCls.replace(/Properties$/, "") : "StageModule", "StageModule", this);
     }
 
     _screenToBoardY(py) {
@@ -4752,6 +4767,7 @@ export function installBoard() {
       this.swappingEscapeRoot = null;
 
       this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
+      this._promoteStageModuleToLevelStage();
       if (typeof this.state.tideStartingWaveLocation === "number") {
         this.tideCol = COLS - this.state.tideStartingWaveLocation;
       } else {
@@ -5040,6 +5056,7 @@ export function installBoard() {
       this.maxPlantFood = this._plantFoodUnlocked() ? clamp(Math.max(pfCapBase, baseStartPf), 3, 5) : 0;
 
       this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
+      this._promoteStageModuleToLevelStage();
       if (typeof st.tideStartingWaveLocation === "number") {
         this.tideCol = COLS - st.tideStartingWaveLocation;
       } else {

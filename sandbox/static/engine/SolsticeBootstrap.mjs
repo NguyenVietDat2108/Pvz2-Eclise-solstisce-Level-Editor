@@ -31,6 +31,7 @@ import * as GridItemRegistry from "./gridItems/GridItemRegistry.mjs";
 import * as ProjectileRegistry from "./projectiles/ProjectileRegistry.mjs";
 import * as ZombieActionRegistry from "./zombieActions/ZombieActionRegistry.mjs";
 import * as AnimRigRegistry from "./anim/rigs/AnimRigRegistry.mjs";
+import * as BoardEntityRegistry from "./boardEntities/BoardEntityRegistry.mjs";
 import { installCppCores } from "./core/CppCores.mjs";
 
 export function bootSolsticeEngine() {
@@ -61,7 +62,7 @@ export function bootSolsticeEngine() {
   // the board calls them only with ?engine=cpp
   if (g.PvZ2Apk && g.PvZ2Apk.RtClassRegistry) {
     installCppCores(g.PvZ2Apk.RtClassRegistry, [{ classes: ZombieRegistry.CLASS_REGISTRY }, { classes: GridItemRegistry.CLASS_REGISTRY },
-      { classes: AnimRigRegistry.CLASS_REGISTRY }]);
+      { classes: AnimRigRegistry.CLASS_REGISTRY }, { classes: BoardEntityRegistry.CLASS_REGISTRY }]);
   }
 
   g.PvZ2Es6Classes = Object.freeze({
@@ -71,6 +72,7 @@ export function bootSolsticeEngine() {
     projectiles: ProjectileRegistry,
     zombieActions: ZombieActionRegistry,
     animRigs: AnimRigRegistry,
+    boardEntities: BoardEntityRegistry,
   });
 
   g.__SOLSTICE_ENGINE_V209_BOOTED__ = true;

@@ -654,13 +654,48 @@ export function installSexyRtObject() {
       return rawObj;
     }
 
-    if (baseKind === "Collectable") {
-      if (!(rawObj instanceof Collectable)) {
-        Object.setPrototypeOf(rawObj, Collectable.prototype);
+    if (baseKind === "Collectable" || /^Collectable\w+$/.test(String(baseKind))) {
+      // the C++ collectable class: the bound list's class (CollectableSun, CollectablePlantfood) or, on a generic list,
+      // the spec objclass "<X>Type" the board stored on the drop (CollectableCoinType -> CollectableCoin)
+      let colCls = baseKind !== "Collectable" ? baseKind : "";
+      if (!colCls && typeof rawObj.specObjclass === "string" && /Type$/.test(rawObj.specObjclass)) {
+        colCls = rawObj.specObjclass.replace(/Type$/, "");
       }
+      const ColCtor = colCls ? ensureRegisteredClass(colCls, "Collectable", null) : Collectable;
+      if (Object.getPrototypeOf(rawObj) !== ColCtor.prototype) Object.setPrototypeOf(rawObj, ColCtor.prototype);
       return rawObj;
     }
 
+    // board entities kept in typed lists (Board._initApkModulesAndEntityLists): the list's C++ class. A dinosaur takes
+    // its species class from CREATURETYPES.json CreatureClass: the spawn's creatureClass, else the board's
+    // WaveManagerModule._h3_resolveDinoSpec for its dinoType (the Zomboss spawn-dino action stores only the type)
+    if (baseKind === "LawnMower" || baseKind === "ZombieParticle" || baseKind === "Dinosaur") {
+      let entCls = baseKind;
+      if (baseKind === "Dinosaur") {
+        let crCls = typeof rawObj.creatureClass === "string" ? rawObj.creatureClass : "";
+        if (!crCls && rawObj.dinoType && board && typeof board._h3_resolveDinoSpec === "function") {
+          crCls = String((board._h3_resolveDinoSpec(rawObj.dinoType, 0) || {}).creatureClass || "");
+        }
+        if (/^Dinosaur\w+$/.test(crCls)) entCls = crCls;
+      }
+      const EntCtor = ensureRegisteredClass(entCls, entCls === baseKind ? null : "Dinosaur", null);
+      if (EntCtor && Object.getPrototypeOf(rawObj) !== EntCtor.prototype) Object.setPrototypeOf(rawObj, EntCtor.prototype);
+      return rawObj;
+    }
+
+    return rawObj;
+  }
+
+  // Promotes an object created outside the board's typed lists (an effect, cloud, bolt, grid square, rocket ...) to its
+  // registered C++ class at the creation site, so the class module's ported slots reach it
+  function promoteToClass(rawObj, className, parentNameHint, board) {
+    if (!rawObj || typeof rawObj !== "object" || !className) return rawObj;
+    if (!_schemaBootstrapped) bootstrapFromSchema(null);
+    const Ctor = ensureRegisteredClass(className, parentNameHint || null, null);
+    if (Ctor && Object.getPrototypeOf(rawObj) !== Ctor.prototype) Object.setPrototypeOf(rawObj, Ctor.prototype);
+    if (board && !Object.prototype.hasOwnProperty.call(rawObj, "m_board")) {
+      Object.defineProperty(rawObj, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
+    }
     return rawObj;
   }
 
@@ -754,6 +789,7 @@ export function installSexyRtObject() {
       return new Ctor(...args);
     },
     promoteEntity,
+    promoteToClass,
     wrapTypedEntityList,
     countRegisteredClasses() {
       if (!_schemaBootstrapped) bootstrapFromSchema(null);

@@ -1138,6 +1138,7 @@ export function installWaveManagerModule() {
         if (nextStageId && this.stageMap.has(nextStageId)) {
           this.stageId = nextStageId;
           this.stageInfo = this.stageMap.get(this.stageId) || this.stageInfo;
+          this._promoteStageModuleToLevelStage();
           this._getImg(`/api/asset/stage/${this.stageId}.jpg`);
         }
         return;

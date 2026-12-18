@@ -537,8 +537,10 @@ export function installBoard() {
       }
       const halfW = (rawW >= 0 ? rawW : (rawW + 1)) >> 1;
       const s2 = z.walkingRight ? -1.0 : 1.0;
-      // ZombieExplorer::vfunc_88: while the torch is lit the rect moves by the torch end ("torch_end_lit") minus the heel
-      // ("zombie_expl_foot_inner_heel") of the current frame, clamped to -MaxTorchReach, times the facing sign
+      // ZombieExplorer::vfunc_88 (0xb1d7f0): delegate to ZombieExplorer.getAttackRect for lit torch shift ("torch_end_lit" minus "zombie_expl_foot_inner_heel", clamped to -MaxTorchReach)
+      if (!z._inExplorerAttackRect && z.isTorch && typeof z.getAttackRect === "function") {
+        return z.getAttackRect(this);
+      }
       const torchShift = (z.isTorch && !z.torchOut) ? this._h1_explorerTorchShiftBoard(z) : 0;
       const mX = Math.trunc((posX - halfW) + s2 * (rawMx + torchShift));
       const hangOffY = (z.parachutePhase === "hang") ? Number(z.hangingAttackRectOffsetY ?? -30) : 0;

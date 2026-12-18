@@ -77,12 +77,26 @@ export function installZombieActionRuntime() {
     });
     // ZombiePlayAnimationActionHandler::vfunc_16 @ 0x105a990, ZombiePlayAnimationActionHandler::vfunc_17 @ 0x105ac10, ZombiePlayAnimationActionHandler::vfunc_18 @ 0x105ac14
     Reg.ensureRegisteredClass("ZombiePlayAnimationActionHandler", "ZombieActionHandler");
-    // ZombieProjectileActionDefinition::vfunc_15 @ 0x14864b4
-    Reg.defineVirtualMethods("ZombieProjectileActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieProjectileActionHandler"); if (h) h.m_definition = this; return h; },
-    });
-    // ZombieProjectileActionHandler::vfunc_13 @ 0x14872c8, ZombieProjectileActionHandler::vfunc_16 @ 0x1486f48, ZombieProjectileActionHandler::vfunc_17 @ 0x14872c0, ZombieProjectileActionHandler::vfunc_18 @ 0x14872c4
-    Reg.ensureRegisteredClass("ZombieProjectileActionHandler", "ZombieActionHandler");
+    if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2InstallActionCores === "function") {
+      globalThis.__pvz2InstallActionCores(Reg);
+    } else {
+      // ZombieProjectileActionDefinition::vfunc_15 @ 0x14864b4
+      Reg.ensureRegisteredClass("ZombieProjectileActionDefinition", "ZombieActionDefinition");
+      // ZombieProjectileActionHandler::vfunc_13 @ 0x14872c8, ZombieProjectileActionHandler::vfunc_16 @ 0x1486f48, ZombieProjectileActionHandler::vfunc_17 @ 0x14872c0, ZombieProjectileActionHandler::vfunc_18 @ 0x14872c4, ZombieProjectileActionHandler::vfunc_19 @ 0x1487338
+      Reg.ensureRegisteredClass("ZombieProjectileActionHandler", "ZombieActionHandler");
+      // ZombieRomanHealerHealActionDefinition::vfunc_15 @ 0xbdca9c
+      Reg.ensureRegisteredClass("ZombieRomanHealerHealActionDefinition", "ZombieActionDefinition");
+      // ZombieRomanHealerHealActionHandler::vfunc_16 @ 0xbdba74, ZombieRomanHealerHealActionHandler::vfunc_17 @ 0xbdbdcc, ZombieRomanHealerHealActionHandler::vfunc_18 @ 0xbdbdd0
+      Reg.ensureRegisteredClass("ZombieRomanHealerHealActionHandler", "ZombieActionHandler");
+      // ZombieSpawnActionDefinition::vfunc_14 @ 0x1491834, ZombieSpawnActionDefinition::vfunc_15 @ 0x1492028
+      Reg.ensureRegisteredClass("ZombieSpawnActionDefinition", "ZombieActionDefinition");
+      // ZombieSpawnActionHandler::vfunc_13 @ 0x1492f14, ZombieSpawnActionHandler::vfunc_16 @ 0x1492c1c, ZombieSpawnActionHandler::vfunc_18 @ 0x1493668
+      Reg.ensureRegisteredClass("ZombieSpawnActionHandler", "ZombieActionHandler");
+      // ZombieTeleportActionDefinition::vfunc_14 @ 0x148c228, ZombieTeleportActionDefinition::vfunc_15 @ 0x148c72c
+      Reg.ensureRegisteredClass("ZombieTeleportActionDefinition", "ZombieActionDefinition");
+      // ZombieTeleportActionHandler::vfunc_16 @ 0x148d450, ZombieTeleportActionHandler::vfunc_17 @ 0x148d7b0, ZombieTeleportActionHandler::vfunc_18 @ 0x148dc1c
+      Reg.ensureRegisteredClass("ZombieTeleportActionHandler", "ZombieActionHandler");
+    }
     // ZombieProjectileLaunchActionDefinition::vfunc_15 @ 0x1487c28
     Reg.defineVirtualMethods("ZombieProjectileLaunchActionDefinition", "ZombieProjectileActionDefinition", {
       createActionHandler() { const h = Reg.construct("ZombieProjectileLaunchActionHandler"); if (h) h.m_definition = this; return h; },
@@ -94,36 +108,18 @@ export function installZombieActionRuntime() {
     });
     // ZombiePushGriditemActionHandler::vfunc_13 @ 0xcec02c, ZombiePushGriditemActionHandler::vfunc_16 @ 0xcebed0, ZombiePushGriditemActionHandler::vfunc_17 @ 0xcecc30
     Reg.ensureRegisteredClass("ZombiePushGriditemActionHandler", "ZombieActionHandler");
-    // ZombieRomanHealerHealActionDefinition::vfunc_15 @ 0xbdca9c
-    Reg.defineVirtualMethods("ZombieRomanHealerHealActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieRomanHealerHealActionHandler"); if (h) h.m_definition = this; return h; },
-    });
-    // ZombieRomanHealerHealActionHandler::vfunc_16 @ 0xbdba74, ZombieRomanHealerHealActionHandler::vfunc_17 @ 0xbdbdcc, ZombieRomanHealerHealActionHandler::vfunc_18 @ 0xbdbdd0
-    Reg.ensureRegisteredClass("ZombieRomanHealerHealActionHandler", "ZombieActionHandler");
     // ZombieRomanMedusaPetrifyActionDefinition::vfunc_15 @ 0xbe3bc4
     Reg.defineVirtualMethods("ZombieRomanMedusaPetrifyActionDefinition", "ZombieActionDefinition", {
       createActionHandler() { const h = Reg.construct("ZombieRomanMedusaPetrifyActionHandler"); if (h) h.m_definition = this; return h; },
     });
     // ZombieRomanMedusaPetrifyActionHandler::vfunc_13 @ 0xbe4534, ZombieRomanMedusaPetrifyActionHandler::vfunc_16 @ 0xbe4388, ZombieRomanMedusaPetrifyActionHandler::vfunc_17 @ 0xbe4810, ZombieRomanMedusaPetrifyActionHandler::vfunc_18 @ 0xbe4814
     Reg.ensureRegisteredClass("ZombieRomanMedusaPetrifyActionHandler", "ZombieActionHandler");
-    // ZombieSpawnActionDefinition::vfunc_15 @ 0x1492028
-    Reg.defineVirtualMethods("ZombieSpawnActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieSpawnActionHandler"); if (h) h.m_definition = this; return h; },
-    });
-    // ZombieSpawnActionHandler::vfunc_13 @ 0x1492f14, ZombieSpawnActionHandler::vfunc_16 @ 0x1492c1c, ZombieSpawnActionHandler::vfunc_18 @ 0x1493668
-    Reg.ensureRegisteredClass("ZombieSpawnActionHandler", "ZombieActionHandler");
     // ZombieStunActionDefinition::vfunc_15 @ 0x105b180
     Reg.defineVirtualMethods("ZombieStunActionDefinition", "ZombieActionDefinition", {
       createActionHandler() { const h = Reg.construct("ZombieStunActionHandler"); if (h) h.m_definition = this; return h; },
     });
     // ZombieStunActionHandler::vfunc_16 @ 0x105b884, ZombieStunActionHandler::vfunc_17 @ 0x105b9f4
     Reg.ensureRegisteredClass("ZombieStunActionHandler", "ZombieActionHandler");
-    // ZombieTeleportActionDefinition::vfunc_15 @ 0x148c72c
-    Reg.defineVirtualMethods("ZombieTeleportActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieTeleportActionHandler"); if (h) h.m_definition = this; return h; },
-    });
-    // ZombieTeleportActionHandler::vfunc_16 @ 0x148d450, ZombieTeleportActionHandler::vfunc_17 @ 0x148d7b0, ZombieTeleportActionHandler::vfunc_18 @ 0x148dc1c
-    Reg.ensureRegisteredClass("ZombieTeleportActionHandler", "ZombieActionHandler");
     // ZombieTimedActionDefinition::vfunc_15 @ 0x1058bb4
     Reg.defineVirtualMethods("ZombieTimedActionDefinition", "ZombieActionDefinition", {
       createActionHandler() { const h = Reg.construct("ZombieTimedActionHandler"); if (h) h.m_definition = this; return h; },
@@ -1283,14 +1279,29 @@ export function installZombieActionRuntime() {
           startAnim && doneAnim && startAnim !== doneAnim &&
           rigS && zpamS && rigS.hasClip && rigS.hasClip(zpamS, startAnim) && rigS.hasClip(zpamS, doneAnim)
         );
+        if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
+          globalThis.__pvz2PromoteActionDef(def);
+        }
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        if (typeof def.registerActionSymbols === "function" && !def.registerActionSymbols(z)) {
+          actState.cooldown = 1.0;
+          return false;
+        }
+        const spawnHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
+        if (spawnHandler && typeof spawnHandler.startAction === "function") {
+          spawnHandler.startAction();
+        }
         if (hasBothStartAndDone) {
           // ZOMBIEACTIONS.json ZombieRaRefund: SpawnStartAnimation ("throw_start", 34f, 19:spawn_projectile) -> SpawnDoneAnimation ("throw_end", 24f)
+          // ZombieSpawnActionHandler::vfunc_13 @ 0x1492f14 only spawns SpawnZombieType on "use_action"
           const startDur = rigS.getClipDuration(zpamS, startAnim, 34.0 / 30.0);
           const doneDur = rigS.getClipDuration(zpamS, doneAnim, 24.0 / 30.0);
-          const evtFireSec = (rigS.getClipEventTime)
-            ? rigS.getClipEventTime(zpamS, startAnim, ["spawn_projectile", "use_action"], 19.0 / 30.0)
-            : (19.0 / 30.0);
-          const spawnAtSec = clamp(evtFireSec > 0.04 ? evtFireSec : (19.0 / 30.0), 0.05, Math.max(0.08, startDur - 0.04));
+          const useEvtSec = (rigS.getClipEventTime) ? rigS.getClipEventTime(zpamS, startAnim, ["use_action"], -1) : -1;
+          const hasUseAction = useEvtSec >= 0;
+          const rawEvtSec = hasUseAction
+            ? useEvtSec
+            : ((rigS.getClipEventTime) ? rigS.getClipEventTime(zpamS, startAnim, ["spawn_projectile"], 19.0 / 30.0) : (19.0 / 30.0));
+          const spawnAtSec = clamp(rawEvtSec > 0.04 ? rawEvtSec : (19.0 / 30.0), 0.05, Math.max(0.08, startDur - 0.04));
           z.eating = false;
           z._gsActive = false;
           z.smashClip = startAnim;
@@ -1303,16 +1314,28 @@ export function installZombieActionRuntime() {
             fired: false,
             doneStartSec: startDur,
             doneClip: doneAnim,
-            spawnAlias,
-            spawnCount,
+            spawnAlias: "",
+            spawnCount: 0,
             spawnOffX: Number(so.x ?? -20),
             isDoveAction,
           };
+          if (spawnHandler) {
+            z._b06SpawnRunner = {
+              handler: spawnHandler,
+              elapsed: 0,
+              evtSec: spawnAtSec,
+              evtName: hasUseAction ? "use_action" : "spawn_projectile",
+              evtFired: false,
+              totalDur: startDur + doneDur,
+            };
+          }
         } else {
+          let pickAnim = "";
+          let sDur = 0;
           if (startAnim || doneAnim) {
             // ZombieCarnieMagician::vfunc_124 (0xbf7e5c): resolve PAM action_start / action_end when SpawnStartAnimation is absent
-            const pickAnim = (rigS && zpamS && rigS.firstExistingClip && rigS.firstExistingClip(zpamS, [startAnim, doneAnim, "action_start", "action_end", "power"].filter(Boolean))) || startAnim || doneAnim;
-            const sDur = (rigS && zpamS && rigS.getClipDuration) ? rigS.getClipDuration(zpamS, pickAnim, 0.85) : 0.85;
+            pickAnim = (rigS && zpamS && rigS.firstExistingClip && rigS.firstExistingClip(zpamS, [startAnim, doneAnim, "action_start", "action_end", "power"].filter(Boolean))) || startAnim || doneAnim;
+            sDur = (rigS && zpamS && rigS.getClipDuration) ? rigS.getClipDuration(zpamS, pickAnim, 0.85) : 0.85;
             z.eating = false;
             z._gsActive = false;
             z.smashClip = pickAnim;
@@ -1320,7 +1343,26 @@ export function installZombieActionRuntime() {
             z.smashTimer = Math.max(0.45, sDur);
             z.smashElapsed = 0;
           }
-          if (spawnAlias) {
+          const useEvtSec = (pickAnim && rigS && zpamS && rigS.getClipEventTime)
+            ? rigS.getClipEventTime(zpamS, pickAnim, ["use_action"], -1)
+            : -1;
+          if (spawnHandler) {
+            if (useEvtSec >= 0 || (isDoveAction && spawnAlias)) {
+              const totDur = Math.max(0.45, sDur);
+              z._b06SpawnRunner = {
+                handler: spawnHandler,
+                elapsed: 0,
+                evtSec: useEvtSec >= 0 ? useEvtSec : Math.min(0.35, 0.5 * totDur),
+                evtName: "use_action",
+                evtFired: false,
+                totalDur: totDur,
+              };
+            } else {
+              if (!pickAnim && spawnAlias) spawnHandler.onActionAnimEvent("use_action");
+              else spawnHandler.onActionAnimEvent("");
+              spawnHandler.endAction();
+            }
+          } else if (spawnAlias) {
             const dx = Number(so.x ?? -20) * BOARD_TO_PX;
             for (let di = 0; di < spawnCount; di++) {
               const sz = this.spawnZombie(spawnAlias, z.row, clamp(z.x + dx - di * 10, LAWN_X + 20, LAWN_X + COLS * CELL_W + 24), false);
@@ -1405,6 +1447,15 @@ export function installZombieActionRuntime() {
         z.smashClipOffset = 0;
         z.smashElapsed = 0;
         z.smashTimer = upDur + loopDur + downDur;
+        if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
+          globalThis.__pvz2PromoteActionDef(def);
+        }
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        const healHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
+        if (healHandler && typeof healHandler.startAction === "function") {
+          healHandler.startAction(z.smashTimer);
+          z._b06ActiveHandler = healHandler;
+        }
         z._pendingWindupAction = {
           kind: "roman_healer_cast",
           fireSec: upDur,
@@ -1425,6 +1476,14 @@ export function installZombieActionRuntime() {
 
       if (oc === "ZombieTeleportActionDefinition") {
         // ZombieTeleportActionHandler::vfunc_16 (0x148d450) & sub_148f5a8: play RampUpAnimation ("teleport"), spawn POPANIM_EFFECTS_ZMECH_PORT_FX at y - 40 BU, hide target for TimeZombieIsGone (0.5s), advance TilesToAdvance & shift lane
+        if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
+          globalThis.__pvz2PromoteActionDef(def);
+        }
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        if (typeof def.registerActionSymbols === "function" && !def.registerActionSymbols(z)) {
+          actState.cooldown = 1.5;
+          return false;
+        }
         const onlySelf = !!def.getField("DoOnlySelfTeleport");
         const ignoreSelf = !!def.getField("IgnoreSelfWhileTeleportingOther");
         const colMin = Number(def.getField("ColumnMin") ?? 1);
@@ -1435,16 +1494,25 @@ export function installZombieActionRuntime() {
           : (!onlySelf && Number(zPropsTp.TimeBetweenTeleportOther) > 0
               ? Number(zPropsTp.TimeBetweenTeleportOther)
               : Math.max(4.0, this._h3_rollValueRange(def.getField("TimeBeforeWarpStart"), 9.0)));
-        const cands = onlySelf
-          ? ((z.x > LAWN_X + (colMin + 0.25) * CELL_W && !z._warpState) ? [z] : [])
-          : this.zombies.filter((oz) => {
-            if (!oz || oz.hypnotized || oz.hp <= 0 || oz.bleedingOut || oz.mowedDown || oz.isGarg || oz.isBoss || oz.isZombossMech || oz.isGeneralActor || oz._warpState || oz.launchArc) return false;
-            if (ignoreSelf && oz === z) return false;
-            if (oz.x <= LAWN_X + (colMin + 0.5) * CELL_W) return false;
-            if (exclSpec && !this._h3_checkStringRestrictionSet(exclSpec, oz.id, oz.classChain)) return false;
-            return true;
-          });
+        const tpHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
+        if (tpHandler && typeof tpHandler.startAction === "function") {
+          tpHandler.startAction();
+          z._b06TeleportHandler = tpHandler;
+        }
+        const cands = (tpHandler && Array.isArray(tpHandler.m_targets) && tpHandler.m_targets.length)
+          ? tpHandler.m_targets
+          : (onlySelf
+            ? ((z.x > LAWN_X + (colMin + 0.25) * CELL_W && !z._warpState) ? [z] : [])
+            : this.zombies.filter((oz) => {
+              if (!oz || oz.hypnotized || oz.hp <= 0 || oz.bleedingOut || oz.mowedDown || oz.isGarg || oz.isBoss || oz.isZombossMech || oz.isGeneralActor || oz._warpState || oz.launchArc) return false;
+              if (ignoreSelf && oz === z) return false;
+              if (oz.x <= LAWN_X + (colMin + 0.5) * CELL_W) return false;
+              if (exclSpec && !this._h3_checkStringRestrictionSet(exclSpec, oz.id, oz.classChain)) return false;
+              return true;
+            }));
         if (!cands.length) {
+          if (tpHandler && typeof tpHandler.endAction === "function") tpHandler.endAction();
+          z._b06TeleportHandler = null;
           actState.cooldown = 1.5;
           return false;
         }
@@ -1885,7 +1953,21 @@ export function installZombieActionRuntime() {
         } else if (isLobLaunch) {
           targetEntity = this.plants.find((p) => p.row === z.row && this._isPlantTargetable(p)) || this.plants[0] || null;
         }
-        if (!isLobLaunch || targetEntity || z.isGeneralActor) {
+        if (!isLobLaunch) {
+          if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
+            globalThis.__pvz2PromoteActionDef(def);
+          }
+          Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+          const projHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
+          if (projHandler && typeof projHandler.startAction === "function") {
+            projHandler.startAction(actState, targetEntity);
+            if (!projHandler.cppIsDone()) {
+              z._b06ActiveHandler = projHandler;
+            } else if (typeof projHandler.endAction === "function") {
+              projHandler.endAction();
+            }
+          }
+        } else if (targetEntity || z.isGeneralActor) {
           const overrideAnim = def.getField("OverrideProjectileAnimation");
           if (overrideAnim && typeof overrideAnim === "string") {
             z.smashClip = overrideAnim;
@@ -1905,9 +1987,89 @@ export function installZombieActionRuntime() {
     },
 
     _h3_stepZombieActions(z, dt, spdFactor = 1.0) {
-      if (!z || z.hypnotized || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
+      if (!z) return false;
+      const stepDt = dt * spdFactor;
+      if (z._b06ActiveHandler) {
+        const ah = z._b06ActiveHandler;
+        if (typeof ah.updateAction === "function") ah.updateAction(stepDt);
+        if (typeof ah.cppIsDone === "function" && ah.cppIsDone()) {
+          if (typeof ah.endAction === "function") ah.endAction();
+          z._b06ActiveHandler = null;
+        }
+      }
+      if (z._b06SpawnRunner) {
+        const sr = z._b06SpawnRunner;
+        sr.elapsed += stepDt;
+        if (typeof this._h5_stepPamPlaySampleEvents === "function" && z.smashClip) {
+          const srPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
+          if (srPam) this._h5_stepPamPlaySampleEvents(z, srPam, z.smashClip, typeof z.smashElapsed === "number" ? z.smashElapsed : sr.elapsed, z.x);
+        }
+        if (!sr.evtFired && sr.elapsed >= sr.evtSec) {
+          sr.evtFired = true;
+          if (sr.handler && typeof sr.handler.onActionAnimEvent === "function") {
+            sr.handler.onActionAnimEvent(sr.evtName);
+          }
+        }
+        if (sr.elapsed >= sr.totalDur) {
+          if (sr.handler && typeof sr.handler.endAction === "function") sr.handler.endAction();
+          z._b06SpawnRunner = null;
+        }
+      }
+      if (z._b06TeleportHandler) {
+        const th = z._b06TeleportHandler;
+        if (typeof th.updateAction === "function") th.updateAction(stepDt);
+        if (typeof th.cppIsDone === "function" && th.cppIsDone()) {
+          if (typeof th.endAction === "function") th.endAction();
+          z._b06TeleportHandler = null;
+        }
+      }
       // C++ class cores (?engine=cpp): ZombieCarnieMagician starts its own actions (sub_bf7e8c timers)
       if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCarnieMagician")) return false;
+      if (Array.isArray(z.classChain) && z.classChain.includes("ZombieCarnieMagician") && typeof z.setupFromProps === "function") {
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        if (!z._b06MagicianInited) {
+          z._b06MagicianInited = true;
+          z.setupFromProps(this);
+          if (typeof z.isCommandImmune === "function") z.isCommandImmune();
+        }
+        if (typeof z.onConditionApplied === "function") {
+          if (z.hypnotized || (z.activeConditions && (z.activeConditions.shrinking > 0 || z.activeConditions.shrunken > 0 || z.activeConditions.hypnotized > 0))) {
+            z.onConditionApplied(this, z.hypnotized ? 23 : 43, 0, z.hypnotized ? "hypnotized" : "shrinking");
+          } else if (!z._b06CondNotified && ((z.chillTimer || 0) > 0 || (z.freezeTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.activeConditions && Object.values(z.activeConditions).some((v) => Number(v) > 0)))) {
+            z._b06CondNotified = true;
+            z.onConditionApplied(this, 1, Number(z.chillTimer || 1.0), "chill");
+          }
+        }
+        if (Array.isArray(this.plants) && this.plants.length > 0) {
+          for (let pi = 0; pi < this.plants.length; pi++) {
+            const pl = this.plants[pi];
+            if (!pl) continue;
+            if (String(pl.id || "").toLowerCase() === "empeach" && !z._b06EmpNotified && typeof z.onHitByEmp === "function") {
+              z._b06EmpNotified = true;
+              z.onHitByEmp();
+            }
+            if (!(pl.hp > 0)) continue;
+            if (typeof z.isImmuneToPlantEffect === "function") z.isImmuneToPlantEffect(pl, this);
+          }
+        }
+        if (!z._b06EmpNotified && typeof z.onHitByEmp === "function" && Array.isArray(this.splats)) {
+          for (let si = 0; si < this.splats.length; si++) {
+            const sp = this.splats[si];
+            if (sp && String(sp.pam || sp.id || "").toLowerCase().includes("empeach")) {
+              z._b06EmpNotified = true;
+              z.onHitByEmp();
+              break;
+            }
+          }
+        }
+        if (z.hypnotized) return false;
+        if (z.eating && typeof z.updateStateEat === "function") {
+          z.updateStateEat(this);
+        } else if (typeof z.updateStateWalk === "function") {
+          z.updateStateWalk(this);
+        }
+      }
+      if (z.hypnotized || !Array.isArray(z._h3Actions) || !z._h3Actions.length) return false;
       if (z.zombossChargeState) return false;
 
       const phaseMatches = (reqPhase) => {
@@ -2435,9 +2597,10 @@ export function installZombieActionRuntime() {
         }
       }
 
-      // 5b. ZombieImpPorter step-on unoccupied GridItemGoldTile -> start "land" pitching state (0xba55dc / 0xba5da4: tent_intro @ f26 = 0.8667s)
+      // 5b. ZombieImpPorter::vfunc_124 (0xba559c -> ZombieImpPorter::sub_ba55dc @ 0xba55dc) & ZombieImpPorter::vfunc_170 (0xba5da4: tent_intro @ f26 = 0.8667s)
       if (
         z.isImpPorter &&
+        !(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) &&
         !z._pitchedTent &&
         !z.impPorterPitchState &&
         !z.hypnotized &&
@@ -2448,40 +2611,10 @@ export function installZombieActionRuntime() {
         const tentOffBoard = Number(zProps.TentTargetingOffsetX ?? 35);
         const curRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
         const gIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-        let matchedGoldCol = -1;
-        for (let gi = 0; gi < this.gridItems.length; gi++) {
-          const g = this.gridItems[gi];
-          if (!g || g.row !== curRow || g.col < 0 || g.col >= COLS) continue;
-          const gm = (gIdx && gIdx.byId) ? gIdx.byId.get(String(g.id || "").toLowerCase()) : null;
-          const isGold = Boolean((gm && gm.isGoldTile) || g.gridClass === "GridItemGoldTile" || (Array.isArray(g.classChain) && g.classChain.includes("GridItemGoldTile")));
-          if (!isGold) continue;
-          // ZombieImpPorter::sub_ba55dc (0xba55dc): checks GoldTile at (m_position.x + TentTargetingOffsetX (+35 BU)),
-          // while vfunc_170 ("tent_intro") spawns Tent at GetGridCoords(m_position.x); require m_position.x inside the GoldTile cell
-          // so floor((x_board + 35 - 200)/64) == g.col AND floor((x_board - 200)/64) == g.col -> pack and Tent align 100% on g.col
-          const zBoardXImp = typeof this._screenToBoardX === "function"
-            ? this._screenToBoardX(z.x)
-            : (200.0 + ((z.x - LAWN_X) / CELL_W) * 64.0);
-          const goldMaxBoardX = 200.0 + (g.col + 1) * 64.0 - tentOffBoard;
-          const goldMinBoardX = 200.0 + g.col * 64.0 - 4.0;
-          if (zBoardXImp <= goldMaxBoardX && zBoardXImp >= goldMinBoardX) {
-            const hasBlockingItem = this.gridItems.some((og) => {
-              if (!og || og === g || og.col !== g.col || og.row !== curRow) return false;
-              const ogm = (gIdx && gIdx.byId) ? gIdx.byId.get(String(og.id || "").toLowerCase()) : null;
-              const och = (ogm && ogm.classChain) || og.classChain || [];
-              return Boolean(
-                (ogm && (ogm.isTent || ogm.isGravestone || ogm.isArcadeCabinet || ogm.isCrater)) ||
-                och.includes("GridItemTent") ||
-                och.includes("GridItemBackpack") ||
-                och.includes("GridItemSurfboard") ||
-                och.includes("GridItemGravestone")
-              );
-            });
-            if (!hasBlockingItem) {
-              matchedGoldCol = g.col;
-              break;
-            }
-          }
-        }
+        const walkPitchRes = typeof z.updateStateWalk === "function"
+          ? z.updateStateWalk(this, zProps)
+          : -1;
+        const matchedGoldCol = typeof walkPitchRes === "number" ? walkPitchRes : -1;
         if (matchedGoldCol >= 0) {
           z.eating = false;
           z._gsActive = false;
@@ -2827,18 +2960,38 @@ export function installZombieActionRuntime() {
 
       // 8. ZombieIceAgeDodo flight state machine (fly_start -> fly_loop -> fly_end) runs in BoardUpdate._h4_stepZombies (ZombieIceAgeDodo::vfunc_204 @ 0xb8a168)
 
-      // 9. ZombieTreasureYeti walk-in timer -> turn around & escape
-      if (chainSet.has("ZombieTreasureYeti")) {
-        z._yetiElapsed = (z._yetiElapsed || 0) + dt * spdFactor;
-        const walkLimit = Math.max(4.0, Number(zProps.WalkTime ?? 10.0));
-        if (!z._yetiEscaping && z._yetiElapsed >= walkLimit) {
-          z._yetiEscaping = true;
-          z.walkingRight = true;
+      // 9. ZombieTreasureYeti::vfunc_29 (0xb6896c): grid-entry WalkTime countdown, walk_backwards state 16 & off-screen despawn
+      if (chainSet.has("ZombieTreasureYeti") && typeof z.updateObject === "function") {
+        if (z.updateObject(dt, spdFactor, this, zProps)) return true;
+      }
+
+      if (chainSet.has("ZombieImp")) {
+        if (!z._impPropsSetupDone && typeof z.setupFromProps === "function") {
+          z.setupFromProps(this, zProps);
         }
-        if (z._yetiEscaping && z.x > LAWN_X + COLS * CELL_W + 56) {
-          const yIdx = this.zombies.indexOf(z);
-          if (yIdx !== -1) this.zombies.splice(yIdx, 1);
-          return true;
+        if (z.shrunk || z.shrunken || z.shrinking) {
+          z._wasImpShrunk = true;
+        } else if (z._wasImpShrunk) {
+          z._wasImpShrunk = false;
+          if (typeof z.onConditionRemoved === "function" && z.onConditionRemoved(43, this)) return true;
+        }
+        const cppOnImp = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+        if (!cppOnImp) {
+          if (z._impBonkActive) {
+            const st = typeof z.m_cppState === "number" ? z.m_cppState : 1;
+            if (st >= 17) {
+              const sdtImp = dt * (spdFactor || 1);
+              z.eating = false;
+              z.smashTimer = Math.max(Number(z.smashTimer || 0), 0.1);
+              if (typeof z.cppAdvanceAnim === "function") z.cppAdvanceAnim(sdtImp);
+              if (st === 18 && typeof z.updateStateHitHead === "function") z.updateStateHitHead(this);
+              else if (st === 19 && typeof z.updateStateFalling === "function") z.updateStateFalling(sdtImp, this);
+              else if (st === 20 && typeof z.updateStateGettingUp === "function") z.updateStateGettingUp(this);
+              else if (st === 17 && typeof z.updateStateLanding === "function") z.updateStateLanding(this);
+            }
+          } else if (z._impLandingPendingFinish && !(z.smashTimer > 0) && typeof z.finishImpLanding === "function") {
+            z.finishImpLanding(this);
+          }
         }
       }
 

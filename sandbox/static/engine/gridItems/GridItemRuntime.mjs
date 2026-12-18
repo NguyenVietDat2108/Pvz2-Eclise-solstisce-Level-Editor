@@ -1816,9 +1816,19 @@ export function installGridItemRuntime() {
               const offPx = Number(gProps.ZombieSpawnPointOffset ?? -80) * BOARD_TO_PX;
               const sz = this.spawnZombie(zName, g.row, clamp(cx + offPx, LAWN_X + 18, LAWN_X + COLS * CELL_W - 10), false);
               if (sz) {
+                // GridItemTent (0xba7c00 -> sub_b97010): ZombieLostCityBasic enters ZS_LCB_Tent (sub_b9711c)
+                // for the full 41-frame (41/30 s = 1.367 s) "tent" clip until onTentPlayed (0xb97368).
                 const szPam = this._getPam("zombie", sz.id);
-                if (szPam && szPam.clips && szPam.clips.tent) {
-                  sz._tentExitTimer = 37.0 / 30.0;
+                if (typeof sz.cppEnterTentSpawn === "function" && (!szPam || (szPam.clips && szPam.clips.tent))) {
+                  sz.cppEnterTentSpawn(this, szPam);
+                  if (!Array.isArray(g._activeTentSpawns)) g._activeTentSpawns = [];
+                  g._activeTentSpawns.push(sz);
+                } else if (szPam && szPam.clips && szPam.clips.tent) {
+                  const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+                  sz._tentExitTimer =
+                    api && typeof api.getClipDuration === "function"
+                      ? api.getClipDuration(szPam, "tent", 41.0 / 30.0)
+                      : 41.0 / 30.0;
                   sz._tentExitElapsed = 0;
                 } else {
                   sz.riseTimer = 0.25;
@@ -1826,6 +1836,11 @@ export function installGridItemRuntime() {
                 g._tentSpawnedCount = (g._tentSpawnedCount || 0) + 1;
               }
             }
+          }
+          if (Array.isArray(g._activeTentSpawns) && g._activeTentSpawns.length > 0) {
+            g._activeTentSpawns = g._activeTentSpawns.filter(
+              (tz) => tz && typeof tz.cppStepTentSpawn === "function" && tz.cppStepTentSpawn(this)
+            );
           }
         }
 

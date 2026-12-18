@@ -685,9 +685,12 @@ export function installZombieRuntime() {
 
     // ZombieCarnieGrinderhead::vfunc_115 (0xbf3a78) -> sub_bf3c1c (0xbf3c1c): release carnie_monkey on BrickDefault helm break via ZombieCarnieGrinderhead.prototype.onArmorDropped
 
-    // ZombieCarnieMagician::vfunc_71 (0xbf7bd4): resists shrinking/shrunken (43, 44) and hypnotized (23)
+    // ZombieCarnieMagician::vfunc_71 (0xbf7bd4): resists shrinking/shrunken (43, 44) and hypnotized (23). libSnowie hooks
+    // it with sub_7fe90, which skips 0xbf7bd4 while OBB LibProps RemoveMagicianImmunities (LibProperties offset 25) is set
     Reg.defineVirtualMethods("ZombieCarnieMagician", "ZombieWithActions", {
       vfunc_71_OnConditionApplied(_board, condEnumVal, _dur, cLow) {
+        const libCfg = window.PvZ2Apk && window.PvZ2Apk.LibPropertiesConfig;
+        if (libCfg && libCfg.RemoveMagicianImmunities) return true;
         if (condEnumVal === 23 || condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken" || cLow === "hypnotized") {
           return false;
         }

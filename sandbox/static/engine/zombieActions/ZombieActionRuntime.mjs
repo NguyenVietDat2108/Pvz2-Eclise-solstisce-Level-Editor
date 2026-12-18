@@ -411,43 +411,38 @@ export function installZombieActionRuntime() {
         ];
       }
 
-      const beamPam = "POPANIM_EFFECTS_ZOMBIE_HERO_BEAM_IN_OUT";
-      this._getPam("popanim", beamPam);
+      // ZombieHero::vfunc_204 (0xb64520), sub_b6468c (0xb6468c), sub_b6336c (0xb6336c) & sub_9b18d8 (0x9b18d8)
+      if (typeof z.cppSpawnPatternZombies === "function") {
+        const zpam = this._getPam("zombie", z.assetId || z.id);
+        const rigApi = window.SolsticeAnimRig;
+        if (typeof z.smashTimer === "number") {
+          const heroClip = (rigApi && zpam && rigApi.firstExistingClip && rigApi.firstExistingClip(zpam, ["taunt"])) || "taunt";
+          z.smashClip = heroClip;
+          z.smashTimer = rigApi && zpam && rigApi.getClipDuration ? Math.max(0.1, rigApi.getClipDuration(zpam, heroClip, 2.1)) : 2.1;
+          z.smashElapsed = 0;
+        }
+        return z.cppSpawnPatternZombies(this, spawnAlias, pattern);
+      }
       const heroRow = clamp(Math.round(z.visualRow ?? z.row ?? 2), 0, ROWS - 1);
-      const heroY = LAWN_Y + (heroRow + ZOMBIE_CELL_Y) * CELL_H;
-      this.splats.push({ pam: beamPam, clip: "animation", x: z.x, y: heroY - 24, scale: 1.0, elapsed: 0, dur: 0.95 });
-
       const zpam = this._getPam("zombie", z.assetId || z.id);
       const rigApi = window.SolsticeAnimRig;
       if (typeof z.smashTimer === "number") {
-        // ZombieHero spawn behavior clip is "taunt" (ZombieAnimRig_Hero); prevents hero freezing in walk pose during summon
-        const heroClip = (rigApi && zpam && rigApi.firstExistingClip && rigApi.firstExistingClip(zpam, ["taunt", "summon", "special", "cast", "action"])) || "taunt";
+        const heroClip = (rigApi && zpam && rigApi.firstExistingClip && rigApi.firstExistingClip(zpam, ["taunt"])) || "taunt";
         z.smashClip = heroClip;
-        z.smashTimer = rigApi && zpam && rigApi.getClipDuration ? Math.min(1.6, rigApi.getClipDuration(zpam, heroClip, 1.15)) : 1.15;
+        z.smashTimer = rigApi && zpam && rigApi.getClipDuration ? Math.max(0.1, rigApi.getClipDuration(zpam, heroClip, 2.1)) : 2.1;
         z.smashElapsed = 0;
       }
-
       let spawnedCount = 0;
       for (let i = 0; i < offsets.length; i++) {
         const dxBoard = offsets[i][0];
         const dyBoard = offsets[i][1];
         const rowDelta = Math.round(dyBoard / cH);
-        const dstRow = heroRow + rowDelta;
-        if (dstRow < 0 || dstRow >= ROWS) continue;
-        const dstX = clamp(z.x + dxBoard * BOARD_TO_PX, LAWN_X + 20, LAWN_X + COLS * CELL_W - 10);
+        const dstRow = clamp(heroRow + rowDelta, 0, ROWS - 1);
+        const dstX = clamp(z.x + dxBoard * BOARD_TO_PX, LAWN_X - 180 * BOARD_TO_PX, LAWN_X + 600 * BOARD_TO_PX);
         const sz = this.spawnZombie(spawnAlias, dstRow, dstX, false);
         if (sz) {
           sz.riseTimer = 0.45;
           spawnedCount++;
-          this.splats.push({
-            pam: beamPam,
-            clip: "animation",
-            x: dstX,
-            y: LAWN_Y + (dstRow + ZOMBIE_CELL_Y) * CELL_H - 20,
-            scale: 0.95,
-            elapsed: 0,
-            dur: 0.85,
-          });
         }
       }
       return spawnedCount;
@@ -2472,33 +2467,11 @@ export function installZombieActionRuntime() {
 
       if (spdFactor <= 0 || z.hypnotized) return false;
 
-      // 3. ZombieHero (e.g. HeroBehavior == "spawn", HEROTYPES.json + @CurrentLevel + 5 binary ZombieSpawnPattern geometries)
-      if (chainSet.has("ZombieHero") && z.heroBehavior === "spawn") {
-        if (!z._r4HeroSpawner && z.heroBehaviorPropsRef) {
-          z._r4HeroSpawner = this._r4_resolveHeroSpawnerProps(z.heroBehaviorPropsRef);
-        }
-        const sp = z._r4HeroSpawner;
-        if (sp && z.x <= LAWN_X + 8.85 * CELL_W) {
-          const trigMax = Math.max(1, Number(sp.TriggerMax ?? 1));
-          z._r4HeroTriggersDone = z._r4HeroTriggersDone || 0;
-          if (z._r4HeroTriggersDone < trigMax) {
-            const trigAtHp = Number(sp.TriggerAtHP || 0);
-            const trigAtTime = Number(sp.TriggerAtTime ?? 5.0);
-            const trigIv = Number(sp.TriggerInterval ?? 0);
-            if (typeof z._r4HeroTimer !== "number") {
-              z._r4HeroTimer = Math.max(0.25, trigAtTime);
-            }
-            z._r4HeroTimer -= dt * spdFactor;
-            const hpHit = trigAtHp > 0 && z.hp <= trigAtHp && !z._r4HeroHpTriggered;
-            const timeHit = (trigAtTime > 0 || trigIv > 0) && z._r4HeroTimer <= 0;
-            if (hpHit || timeHit) {
-              if (hpHit) z._r4HeroHpTriggered = true;
-              z._r4HeroTriggersDone++;
-              z._r4HeroTimer = trigIv > 0 ? trigIv : 999999;
-              this._r4_executeHeroPatternSpawn(z, sp.ZombieSpawnType, sp.SpawnPattern);
-              return true;
-            }
-          }
+      // 3. ZombieHero::vfunc_29 (0xb631b0), vfunc_204 (0xb64520) & vfunc_206 (0xb6487c): ZS_Hero_CustomBehavior state machine
+      if (chainSet.has("ZombieHero")) {
+        const cppOnHero = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+        if (!cppOnHero && typeof z.updateObject === "function") {
+          return Boolean(z.updateObject(dt, this, spdFactor));
         }
       }
 
@@ -3077,6 +3050,9 @@ export function installZombieActionRuntime() {
       // 12. ZombieRomanBallista::vfunc_205 (0xbe638c), vfunc_210 (0xbe6ca4) & sub_be61f8:
       // roll in playing "walk" to 680 + (0.75 + rand(0..0.1)) * 64 = 728..734.4 BU (col ~8.25), then play load -> fire/fire2 (24fps, use_action @ f18 = 0.75s) lobbing RomanTossedVase (POPANIM_VASEBREAKER_VASE_BROWN, 500 BU apex, 1.0s, 1750 dmg)
       if (chainSet.has("ZombieRomanBallista")) {
+        if (typeof z.cppStepBallistaRuntime === "function") {
+          return z.cppStepBallistaRuntime(dt, spdFactor, this);
+        }
         if (typeof z._ballistaStopScreenX !== "number") {
           const stopBu = 680.0 + (0.75 + Math.random() * 0.10) * 64.0;
           z._ballistaStopScreenX = LAWN_X + ((stopBu - 200.0) / 64.0) * CELL_W;

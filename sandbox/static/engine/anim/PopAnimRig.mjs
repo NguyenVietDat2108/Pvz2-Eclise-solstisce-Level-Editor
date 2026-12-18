@@ -2108,6 +2108,27 @@ export function installPopAnimRig() {
       _addSpritesByName(hiddenSprites, layerMap, "newspaper_dmg2_flame");
     }
     if (rigInfo && (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_Poncho"))) {
+      if (z && typeof z.updateCustomArmorState === "function") {
+        if (!z._ponchoRigInited && typeof z.initObject === "function") {
+          z.initObject(); // ZombiePoncho::vfunc_7 (0xaee274)
+          if (typeof z.setupFromProps === "function") z.setupFromProps(); // ZombiePoncho::vfunc_169 (0xaee448)
+        }
+        const pArmors = typeof z.cppFindPonchoArmors === "function" ? z.cppFindPonchoArmors() : null;
+        const curPonchoTotalArmorHp = (pArmors && pArmors.ponchoAr ? Math.max(0, Number(pArmors.ponchoAr.hp) || 0) : 0) +
+          (pArmors && pArmors.plateAr ? Math.max(0, Number(pArmors.plateAr.hp) || 0) : 0);
+        if (typeof z._prevPonchoArmorHp === "number" && curPonchoTotalArmorHp < z._prevPonchoArmorHp && typeof z.getArmorImpactSound === "function") {
+          z.getArmorImpactSound(null, null); // ZombiePoncho::vfunc_186 (0xaeecb4) sync plate damage index on armor hit
+        }
+        z._prevPonchoArmorHp = curPonchoTotalArmorHp;
+        if (pArmors && pArmors.ponchoAr && (pArmors.ponchoAr.broken || !(Number(pArmors.ponchoAr.hp) > 0)) && !z._ponchoOuterDropped && typeof z.spawnDroppedArmorParticle === "function") {
+          z.spawnDroppedArmorParticle(5); // ZombiePoncho::vfunc_187 (0xaee744) outer poncho drop
+        }
+        if (pArmors && pArmors.plateAr && (pArmors.plateAr.broken || !(Number(pArmors.plateAr.hp) > 0)) && !z._ponchoPlateDropped && typeof z.spawnDroppedArmorParticle === "function") {
+          z.spawnDroppedArmorParticle(6); // ZombiePoncho::vfunc_187 (0xaee744) inner metal plate drop
+        }
+        z.updateCustomArmorState(); // ZombiePoncho::vfunc_53 (0xaeec9c)
+        if (typeof z.getArmorDamageMultiplier === "function") z.getArmorDamageMultiplier(); // ZombiePoncho::vfunc_54 (0xaeee44)
+      }
       const ponchoBaseHide = [
         "poncho",
         "plate",
@@ -2826,8 +2847,8 @@ export function installPopAnimRig() {
     } else if (z.isZcorpChair && z.racerSlammed) {
       _addSpritesByName(hiddenSprites, layerMap, "chair_bottom_2");
     }
-    // ZombieRomanImp sub_be03ac (0xbe03ac): hide impnet_ball & impnet_rope unless carrying an unfired launch net
-    if ((z.isRomanImp || z.zombieClass === "ZombieRomanImp") && (!z._hasRomanNet || z._romanNetThrown)) {
+    // ZombieRomanImp sub_be03ac (0xbe03ac): hide impnet_ball & impnet_rope unless carrying an unfired launch net (u8_455 == 1)
+    if ((z.isRomanImp || z.zombieClass === "ZombieRomanImp") && (z._hideRomanNetLayers || (!z._hasRomanNet && !z.u8_455) || z._romanNetThrown)) {
       _addSpritesByName(hiddenSprites, layerMap, "impnet_ball");
       _addSpritesByName(hiddenSprites, layerMap, "impnet_rope");
     }
@@ -7107,7 +7128,10 @@ export function installPopAnimRig() {
         const tStg = Math.max(1, Math.min(3, Number(z.tigerStage || 1)));
         cands.push(`lvl${tStg}_tiger_attack`, "lvl1_tiger_attack");
       }
-      if (z.isBalloon || (rigInfo && (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_ModernBalloon")))) {
+      if (zChainDie.includes("ZombieModernBalloon") && !zChainDie.includes("ZombieBigHeadBalloon")) {
+        // ZombieAnimRig_ModernBalloon::vfunc_63 (0xbbd228): true death selects die_balloon_zombie / die (die_bug_zombie 57f in Solstice PAM, never 24f pop-only die_bug)
+        cands.push(!z.balloonPopped ? "die_balloon_zombie" : "die", "die_balloon_zombie", "die", "die_bug_zombie");
+      } else if (z.isBalloon || (rigInfo && (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_ModernBalloon")))) {
         const flyingDie = !z.balloonPopped && Boolean(z.flying || z.isSpawnedFlying);
         cands.push("die_balloon_zombie", "die", flyingDie ? "die_bug" : "die_bug_zombie", "die_bug_zombie", "die_bug");
       }

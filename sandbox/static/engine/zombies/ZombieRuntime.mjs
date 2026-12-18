@@ -452,14 +452,191 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieZombossMech_Dino", "ZombieZombossMech");
     Reg.ensureRegisteredClass("ZombieZombossMech_Egypt", "ZombieZombossMech");
     Reg.ensureRegisteredClass("ZombieZombossMech_Eighties", "ZombieZombossMech");
-    Reg.ensureRegisteredClass("ZombieZombossMech_Future", "ZombieZombossMech");
+    const _FutureRegCtor = Reg.ensureRegisteredClass("ZombieZombossMech_Future", "ZombieZombossMech"); // 0xb52844
+    if (typeof queueMicrotask === "function") {
+      queueMicrotask(() => {
+        const Board = window.PvZ2Apk && window.PvZ2Apk.Board;
+        if (!Board || !Board.prototype || Board.prototype._w09FutureZombossWired) return;
+        Board.prototype._w09FutureZombossWired = true;
+        const resolveFutureCtor = () => (Reg?.getClass?.("ZombieZombossMech_Future")?.ctor || Reg?.getConstructor?.("ZombieZombossMech_Future") || _FutureRegCtor);
+        const isFutureMech = (z) => {
+          if (!z || typeof z !== "object") return false;
+          const Ctor = resolveFutureCtor();
+          return Boolean((Ctor && z instanceof Ctor) || z.zombieClass === "ZombieZombossMech_Future");
+        };
+        const bp = Board.prototype;
+        if (typeof bp._applyZombieCondition === "function") {
+          const origCond = bp._applyZombieCondition;
+          bp._applyZombieCondition = function (z, cond, dur, ...rest) {
+            if (isFutureMech(z) && String(cond || "").toLowerCase() === "empea") {
+              const allowed = typeof z.onHitByEmp === "function" ? z.onHitByEmp(this) : true;
+              if (!allowed) return;
+            }
+            return origCond.call(this, z, cond, dur, ...rest);
+          };
+        }
+        if (typeof bp._h4_stepZombies === "function") {
+          const origStepZombies = bp._h4_stepZombies;
+          bp._h4_stepZombies = function (dt, ...rest) {
+            const out = origStepZombies.call(this, dt, ...rest);
+            if (Array.isArray(this.zombies)) {
+              for (let i = 0; i < this.zombies.length; i++) {
+                const z = this.zombies[i];
+                if (isFutureMech(z) && typeof z.cppStep === "function") {
+                  z.cppStep(dt, 1, this);
+                }
+              }
+            }
+            return out;
+          };
+        }
+      });
+    }
     Reg.ensureRegisteredClass("ZombieZombossMech_IceAge", "ZombieZombossMech");
-    Reg.ensureRegisteredClass("ZombieZombossMech_LostCity", "ZombieZombossMech");
+    const _LostCityRegCtor = Reg.ensureRegisteredClass("ZombieZombossMech_LostCity", "ZombieZombossMech"); // 0xbb0ebc
+    if (typeof queueMicrotask === "function") {
+      queueMicrotask(() => {
+        const Board = window.PvZ2Apk && window.PvZ2Apk.Board;
+        if (!Board || !Board.prototype || Board.prototype._w09LostCityZombossWired) return;
+        Board.prototype._w09LostCityZombossWired = true;
+        const resolveLostCityCtor = () => (Reg?.getClass?.("ZombieZombossMech_LostCity")?.ctor || Reg?.getConstructor?.("ZombieZombossMech_LostCity") || _LostCityRegCtor);
+        const isLostCityMech = (z) => {
+          if (!z || typeof z !== "object") return false;
+          const Ctor = resolveLostCityCtor();
+          return Boolean((Ctor && z instanceof Ctor) || z.zombieClass === "ZombieZombossMech_LostCity");
+        };
+        const bp = Board.prototype;
+        if (typeof bp.spawnZombie === "function") {
+          const origSpawn = bp.spawnZombie;
+          bp.spawnZombie = function (...args) {
+            const z = origSpawn.apply(this, args);
+            if (isLostCityMech(z) && typeof z.setupFromProps === "function") {
+              z.setupFromProps(this);
+            }
+            return z;
+          };
+        }
+        if (typeof bp.spawnPlant === "function") {
+          const origSpawnPlant = bp.spawnPlant;
+          bp.spawnPlant = function (plantId, col, row, ...rest) {
+            if (Array.isArray(this.zombies)) {
+              for (let i = 0; i < this.zombies.length; i++) {
+                const z = this.zombies[i];
+                if (isLostCityMech(z) && typeof z.updateZombossFootprintRect === "function") {
+                  z.updateZombossFootprintRect({ col, row }, plantId, []);
+                }
+              }
+            }
+            return origSpawnPlant.call(this, plantId, col, row, ...rest);
+          };
+        }
+        if (typeof bp._h3_stepZombieActions === "function") {
+          const origActions = bp._h3_stepZombieActions;
+          bp._h3_stepZombieActions = function (z, dt, spdFactor, ...rest) {
+            if (isLostCityMech(z) && typeof z.m_zombossState === "number" && z.m_zombossState !== 21) {
+              return false;
+            }
+            return origActions.call(this, z, dt, spdFactor, ...rest);
+          };
+        }
+        if (typeof bp._r4_executeSingleActionState === "function") {
+          const origExec = bp._r4_executeSingleActionState;
+          bp._r4_executeSingleActionState = function (z, actState, ...rest) {
+            const prevProjLen = Array.isArray(this.projectiles) ? this.projectiles.length : 0;
+            const ok = origExec.call(this, z, actState, ...rest);
+            if (ok && isLostCityMech(z) && actState && actState.def && actState.def.objclass === "ZombossDropSandbagActionDefinition") {
+              z.m_zombossState = 17;
+              z.m_cppState = 17;
+              z.m_lostCityJumpPhase = "";
+              if (typeof z.cppSetAuthoritativeClip === "function") z.cppSetAuthoritativeClip(this, "sandbag_drop", "once");
+              if (Array.isArray(this.projectiles) && this.projectiles.length > prevProjLen) {
+                const pr = this.projectiles[this.projectiles.length - 1];
+                if (pr && pr.projClassName === "SandbagProjectile") {
+                  const lawnX = Number(this.LAWN_X ?? 457.0);
+                  const lawnY = Number(this.LAWN_Y ?? 101.0);
+                  const cellW = Number(this.CELL_W ?? 98.6);
+                  const cellH = Number(this.CELL_H ?? 115.8);
+                  const scaleY = cellH / 76.0;
+                  const dstCol = Number.isFinite(Number(pr.targetCol)) ? Number(pr.targetCol) : 4;
+                  const dstRow = Number.isFinite(Number(pr.targetRow)) ? Number(pr.targetRow) : Number(z.row || 2);
+                  pr.lob = false;
+                  pr.x = lawnX + (dstCol + 0.5) * cellW;
+                  pr.groundY = lawnY + (dstRow + 0.5) * cellH;
+                  pr.zHeight = 100.0 * scaleY; // ZOMBIEACTIONS.json ZombossLostCityTriggerTrapTier1 ProjectileOffset
+                  pr.zHeightPx = pr.zHeight;
+                  pr.y = pr.groundY - pr.zHeight;
+                  pr.vz = -110.0 * scaleY; // PROJECTILETYPES.json LostCitySandbagProjectile InitialVelocity
+                  pr.az = -140.0 * scaleY; // PROJECTILETYPES.json LostCitySandbagProjectile InitialAcceleration
+                  pr._lostCityZombossOwner = z;
+                }
+              }
+            }
+            return ok;
+          };
+        }
+        if (typeof bp._h4_spawnProjectileImpactSplat === "function") {
+          const origSplat = bp._h4_spawnProjectileImpactSplat;
+          bp._h4_spawnProjectileImpactSplat = function (pr, ix, iy, hitEntity, ...rest) {
+            const out = origSplat.call(this, pr, ix, iy, hitEntity, ...rest);
+            const owner = pr && pr._lostCityZombossOwner;
+            if (owner && isLostCityMech(owner) && typeof owner.onZombossPhaseTransitionStart === "function") {
+              owner.onZombossPhaseTransitionStart({ col: pr.targetCol, row: pr.targetRow, x: ix, y: iy }, this);
+            }
+            return out;
+          };
+        }
+        if (typeof bp._h4_stepZombies === "function") {
+          const origStepZombies = bp._h4_stepZombies;
+          bp._h4_stepZombies = function (dt, ...rest) {
+            const out = origStepZombies.call(this, dt, ...rest);
+            if (Array.isArray(this.zombies)) {
+              const snap = this.zombies.slice();
+              for (let i = 0; i < snap.length; i++) {
+                const z = snap[i];
+                if (isLostCityMech(z) && typeof z.cppStep === "function") {
+                  z.cppStep(dt, 1, this);
+                }
+              }
+            }
+            return out;
+          };
+        }
+        if (typeof bp._damageZombie === "function") {
+          const origDamage = bp._damageZombie;
+          bp._damageZombie = function (z, amount, ...rest) {
+            if (!isLostCityMech(z)) return origDamage.call(this, z, amount, ...rest);
+            if (z.m_zombossState === 24 || z.m_zombossState === 25 || Number(z.i32_448) === 24) return 0; // 0xb5f030 / 0xb5f3c8
+            const prevStage = Number(z.zombossStageIdx || 0);
+            const hadSimStepped = Number(this.time || 0) > 0;
+            const res = origDamage.call(this, z, amount, ...rest);
+            const nextStage = Number(z.zombossStageIdx || 0);
+            if (nextStage > prevStage && z.hp > 0) {
+              if (typeof z.cppEnterStageChange === "function") z.cppEnterStageChange(this);
+            } else if (z.hp <= 0 && hadSimStepped) {
+              if (Array.isArray(this.dyingZombies)) {
+                for (let i = this.dyingZombies.length - 1; i >= 0; i--) {
+                  if (this.dyingZombies[i] && this.dyingZombies[i].id === z.id) {
+                    this.dyingZombies.splice(i, 1);
+                    break;
+                  }
+                }
+              }
+              z.hp = 1;
+              z.bleedingOut = false;
+              z.dyingHeadless = false;
+              if (Array.isArray(this.zombies) && !this.zombies.includes(z)) {
+                this.zombies.push(z);
+              }
+              if (typeof z.cppStartRetreatJump === "function") z.cppStartRetreatJump(24, this);
+            }
+            return res;
+          };
+        }
+      });
+    }
     Reg.ensureRegisteredClass("ZombieZombossMech_Pirate", "ZombieZombossMech");
-    // ZombieZoybeanPodBasic::vfunc_67 @ 0xc092d8
-    Reg.defineVirtualMethods("ZombieZoybeanPodBasic", "ZombieBasic", {
-      isPlantTeamZomboid() { return true; },
-    });
+    // ZombieZoybeanPodBasic::vfunc_67 @ 0xc092d8 (delegates to ZombieZoybeanPodBasic.mjs core installed via installCppCores)
+    Reg.ensureRegisteredClass("ZombieZoybeanPodBasic", "ZombieBasic");
     // ZombieZoybeanPodGargantuar::vfunc_67 @ 0xc0967c
     Reg.defineVirtualMethods("ZombieZoybeanPodGargantuar", "ZombieGargantuar", {
       isPlantTeamZomboid() { return true; },

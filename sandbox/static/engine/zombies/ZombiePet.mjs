@@ -5,8 +5,8 @@
  * Binary VTable: 0x23f8748 (204 virtual slots)
  * Bound Solstice Entities: dummy, pet, lostcity_armor2_hatstand
  */
-import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { Zombie } from "./Zombie.mjs";
+import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombiePet extends Zombie {
   static binaryMetadata = Object.freeze({
@@ -18,10 +18,7 @@ export class ZombiePet extends Zombie {
     referencedClipsAndEvents: [],
   });
 
-  constructor(...args) {
-    super(...args);
+  constructor(catalogRecord, options = {}) {
+    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombiePet" });
   }
 }
-
-RtClassRegistry.registerOopClass("ZombiePet", ZombiePet, "Zombie", ZombiePet.binaryMetadata);
-export default ZombiePet;

@@ -5,8 +5,8 @@
  * Binary VTable: 0x2408b18 (213 virtual slots)
  * Bound Solstice Entities: lostcity_relichunter, lostcity_relichunter_template
  */
-import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { ZombieSwashbuckler } from "./ZombieSwashbuckler.mjs";
+import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieLostCityRelicHunter extends ZombieSwashbuckler {
   static binaryMetadata = Object.freeze({
@@ -18,10 +18,7 @@ export class ZombieLostCityRelicHunter extends ZombieSwashbuckler {
     referencedClipsAndEvents: [],
   });
 
-  constructor(...args) {
-    super(...args);
+  constructor(catalogRecord, options = {}) {
+    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieLostCityRelicHunter" });
   }
 }
-
-RtClassRegistry.registerOopClass("ZombieLostCityRelicHunter", ZombieLostCityRelicHunter, "ZombieSwashbuckler", ZombieLostCityRelicHunter.binaryMetadata);
-export default ZombieLostCityRelicHunter;

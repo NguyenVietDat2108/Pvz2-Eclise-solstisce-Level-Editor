@@ -455,7 +455,7 @@ export function installPopAnimRig() {
     const byEntityKey = new Map();
     const byAliasLower = new Map();
     const byPopAnim = new Map();
-    const groundTrackNames = new Set(["ground_swatch", "ground_swatch_plane", "_ground"]);
+    const groundTrackNames = new Set(["ground_swatch", "ground_swatch_plane"]);
 
     const classNames = Object.keys(classesObj);
     for (let i = 0; i < classNames.length; i++) {
@@ -754,7 +754,6 @@ export function installPopAnimRig() {
       _addSpritesByName(hiddenSprites, layerMap, "ground_swatch");
       _addSpritesByName(hiddenSprites, layerMap, "ground_swatch_plane");
     }
-    _addSpritesByName(hiddenSprites, layerMap, "_ground");
     const ld = (pam && pam.layerData) || null;
     if (ld && Array.isArray(ld.groundTrack)) {
       for (let i = 0; i < ld.groundTrack.length; i++) {
@@ -6325,6 +6324,22 @@ export function installPopAnimRig() {
     return { cycle, val };
   }
 
+  // ZombieWithPushingActionAnimRig (BoardUpdate z.trogPushState): while the push action waits ("walkloop") the walk clip
+  // keeps looping where it was; onAnimContinued (0xced8dc) then plays "push" once (ZombieAnimRig::vfunc_39 0x8dcedc,
+  // one-shot sub_9dbdb8) and its end (onAnimationDone) returns the zombie to walking
+  function selectPushActionClip(z, zpam) {
+    const ps = z && z.trogPushState;
+    if (!ps) return null;
+    if (ps.phase === "push") {
+      const pushKey = _findActualClipKey(zpam, "push");
+      return pushKey ? { clip: pushKey, t: ps.elapsed || 0, forceOneShot: true } : null;
+    }
+    if (z._gsActive && z.walkClipName && typeof z.walkAnimTime === "number" && hasClip(zpam, z.walkClipName)) {
+      return { clip: z.walkClipName, t: z.walkAnimTime, forceLoop: true };
+    }
+    return null;
+  }
+
   function stepZombieRootMotion(sim, z, zpam, targetPxPerSec, dt, pamScale) {
     const walkDir = (z.hypnotized || z.walkingRight) ? 1.0 : -1.0;
     const isFlying = !!(z.flying || z.isSpawnedFlying);
@@ -6645,7 +6660,8 @@ export function installPopAnimRig() {
         return { clip: _findActualClipKey(zpam, z.smashClip) || z.smashClip, t: Math.max(0, (z.smashElapsed || 0) - (z.smashClipOffset || 0)), forceOneShot: true };
       }
       if (z.trogPushState) {
-        return { clip: firstExistingClip(zpam, ["push", "carry", "walk"]) || "push", t: z.trogPushState.elapsed || 0, forceLoop: true };
+        const trogSel = selectPushActionClip(z, zpam);
+        if (trogSel) return trogSel;
       }
       if (z.cowboyDanceState) {
         const dc = z.cowboyDanceState.phase === "start" ? "dance start" : z.cowboyDanceState.phase === "loop" ? "dance loop" : "dance stop";
@@ -6829,8 +6845,8 @@ export function installPopAnimRig() {
       }
     }
     if (z.trogPushState) {
-      const pushClip = firstExistingClip(zpam, ["push", "carry", "walk"]) || "push";
-      return { clip: pushClip, t: z.trogPushState.elapsed || 0, forceLoop: true };
+      const trogSel = selectPushActionClip(z, zpam);
+      if (trogSel) return trogSel;
     }
     if (z.cowboyDanceState) {
       const ph = z.cowboyDanceState.phase;

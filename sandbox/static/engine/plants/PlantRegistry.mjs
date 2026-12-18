@@ -1,7 +1,7 @@
 /**
  * PlantRegistry.mjs
- * Live Pure ES6 class registry binding all 187 PvZ2 / ECLISE Solstice
- * PlantFramework RTTI classes directly into SexyRtObject's RtClassRegistry.
+ * Static ES6 class registry mapping every PlantFramework RTTI class name from
+ * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (187 classes).
  */
 import { HollyBarrierLeaf } from "./HollyBarrierLeaf.mjs";
 import { PlantAilmint } from "./PlantAilmint.mjs";
@@ -191,199 +191,7 @@ import { PlantWitchHazel } from "./PlantWitchHazel.mjs";
 import { PlantXShot } from "./PlantXShot.mjs";
 import { PlantZoybeanPod } from "./PlantZoybeanPod.mjs";
 
-export {
-  BlueberryZapCloud,
-  HollyBarrierLeaf,
-  PlantAilmint,
-  PlantAkee,
-  PlantAloe,
-  PlantAppeasemint,
-  PlantAppleMortar,
-  PlantArmamint,
-  PlantArmamintPeashooter,
-  PlantBanana,
-  PlantBlastberry,
-  PlantBlockoli,
-  PlantBloomerang,
-  PlantBloomingHearts,
-  PlantBlover,
-  PlantBoingsetta,
-  PlantBombardmint,
-  PlantBombegranate,
-  PlantBonkchoy,
-  PlantBoomFlower,
-  PlantBowlingBulb,
-  PlantBrambleBush,
-  PlantBurnade,
-  PlantButtercup,
-  PlantCabbagepult,
-  PlantCactus,
-  PlantCaulipower,
-  PlantCeleryStalker,
-  PlantChardGuard,
-  PlantCherryBomb,
-  PlantChilibean,
-  PlantChomper,
-  PlantCitron,
-  PlantCoconutCannon,
-  PlantConcealmint,
-  PlantContainmint,
-  PlantCrimsonpea,
-  PlantDandelion,
-  PlantDartichoke,
-  PlantDraftodil,
-  PlantDusklobber,
-  PlantEMPea,
-  PlantElectricBlueberry,
-  PlantElectricCurrant,
-  PlantElectricPeashooter,
-  PlantElectricitea,
-  PlantEmpowermint,
-  PlantEnchantmint,
-  PlantEndurian,
-  PlantEnforcemint,
-  PlantEnlightenmint,
-  PlantEscapeRoot,
-  PlantExplodeONut,
-  PlantExplodeOVine,
-  PlantFilamint,
-  PlantFirePeashooter,
-  PlantFlowerPot,
-  PlantFramework,
-  PlantFumeshroom,
-  PlantGarlic,
-  PlantGhostPepper,
-  PlantGloomVine,
-  PlantGoldLeaf,
-  PlantGoldbloom,
-  PlantGorse,
-  PlantGrapeshot,
-  PlantGraveBuster,
-  PlantGrimrose,
-  PlantGuacodile,
-  PlantGumnut,
-  PlantHeadbutterLettuce,
-  PlantHeathSeeker,
-  PlantHocusCrocus,
-  PlantHollyKnight,
-  PlantHolonut,
-  PlantHomingThistle,
-  PlantHotDate,
-  PlantHotPotato,
-  PlantHurrikale,
-  PlantHypnoShroom,
-  PlantIceBloom,
-  PlantIceburg,
-  PlantIceweed,
-  PlantImitater,
-  PlantImpPear,
-  PlantInferno,
-  PlantIntensiveCarrot,
-  PlantJackOLantern,
-  PlantJalapeno,
-  PlantKernelpult,
-  PlantKiwiBeast,
-  PlantLaserBean,
-  PlantLavaGuava,
-  PlantLightningReed,
-  PlantLilyPad,
-  PlantMagnetShroom,
-  PlantMagnifyingGrass,
-  PlantMarigold,
-  PlantMelonpult,
-  PlantMiniPeashooter,
-  PlantMissileToe,
-  PlantMoonFlower,
-  PlantMurkadamia,
-  PlantNightshade,
-  PlantNoctarine,
-  PlantNoctarineCloud,
-  PlantOlivePit,
-  PlantParsnip,
-  PlantPeanut,
-  PlantPeapod,
-  PlantPeashooter,
-  PlantPeppermint,
-  PlantPepperpult,
-  PlantPerfumeShroom,
-  PlantPhatBeet,
-  PlantPlaceableDino,
-  PlantPlaceableGridItem,
-  PlantPlaceableZombie,
-  PlantPlantern,
-  PlantPoisonPeashooter,
-  PlantPokra,
-  PlantPotatomine,
-  PlantPowerLily,
-  PlantPowerPlant,
-  PlantPowerVine,
-  PlantPrimalPeashooter,
-  PlantPrimalWallnut,
-  PlantPropertySheet,
-  PlantPuffball,
-  PlantPuffshroom,
-  PlantPumpkin,
-  PlantPvine,
-  PlantPyreVine,
-  PlantRedStinger,
-  PlantReincarnation,
-  PlantReinforcemint,
-  PlantRepeater,
-  PlantSapfling,
-  PlantShadowPeashooter,
-  PlantShadowShroom,
-  PlantShineVine,
-  PlantShrinkingViolet,
-  PlantSkyshooter,
-  PlantSnapPea,
-  PlantSnapdragon,
-  PlantSnowPea,
-  PlantSolarSage,
-  PlantSolarTomato,
-  PlantSpearmint,
-  PlantSpikerock,
-  PlantSpikeweed,
-  PlantSplitpea,
-  PlantSporeshroom,
-  PlantSpringbean,
-  PlantSprout,
-  PlantSquash,
-  PlantStallia,
-  PlantStarFruit,
-  PlantStatefulFramework,
-  PlantStickybombRice,
-  PlantStrawburst,
-  PlantStunion,
-  PlantSunBean,
-  PlantSunGun,
-  PlantSunflower,
-  PlantSunpod,
-  PlantSunshroom,
-  PlantSweetPotato,
-  PlantTallnut,
-  PlantTangleKelp,
-  PlantTeleportatoMine,
-  PlantThreepeater,
-  PlantThymeWarp,
-  PlantTigerGrass,
-  PlantToadstool,
-  PlantTorchwood,
-  PlantTumbleweed,
-  PlantTurkeypult,
-  PlantTwinSunflower,
-  PlantUltomato,
-  PlantUmbrellaLeaf,
-  PlantWallnut,
-  PlantWasabiWhip,
-  PlantWinterMelon,
-  PlantWintermint,
-  PlantWitchHazel,
-  PlantXShot,
-  PlantZoybeanPod
-};
-
 export const CLASS_REGISTRY = Object.freeze({
-  BlueberryZapCloud,
   HollyBarrierLeaf,
   PlantAilmint,
   PlantAkee,
@@ -570,21 +378,26 @@ export const CLASS_REGISTRY = Object.freeze({
   PlantWintermint,
   PlantWitchHazel,
   PlantXShot,
-  PlantZoybeanPod
+  PlantZoybeanPod,
 });
 
-export function resolvePlantFrameworkClass(frameworkName) {
-  return RtClassRegistry_resolve(frameworkName);
-}
+const LOWERCASE_LOOKUP = new Map(
+  Object.entries(CLASS_REGISTRY).map(([name, Ctor]) => [name.toLowerCase(), Ctor])
+);
 
-import { RtClassRegistry } from "../core/SexyRtObject.mjs";
-import { BlueberryZapCloud } from "./BlueberryZapCloud.mjs";
-function RtClassRegistry_resolve(frameworkName) {
-  return RtClassRegistry.getConstructor(frameworkName || "PlantFramework") || PlantFramework;
+export function resolvePlantFrameworkClass(frameworkName) {
+  if (!frameworkName) return PlantFramework;
+  return (
+    CLASS_REGISTRY[frameworkName] ||
+    LOWERCASE_LOOKUP.get(String(frameworkName).toLowerCase()) ||
+    PlantFramework
+  );
 }
 
 export function createPlantFrameworkInstance(frameworkName, plantEntity) {
   const Ctor = resolvePlantFrameworkClass(frameworkName);
-  if (Ctor === PlantPropertySheet) return new PlantFramework(plantEntity);
-  return new Ctor(plantEntity);
+  if (Ctor === PlantPropertySheet) {
+    return new PlantFramework(plantEntity, "PlantFramework");
+  }
+  return new Ctor(plantEntity, Ctor.name);
 }

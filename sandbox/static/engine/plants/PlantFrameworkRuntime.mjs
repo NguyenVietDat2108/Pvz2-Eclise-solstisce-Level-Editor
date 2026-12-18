@@ -10187,7 +10187,7 @@ export function installPlantFrameworkRuntime() {
       }
       if (this._h2_hasItem(fwChain, "PlantElectricBlueberry")) {
         return this.zombies.some((z) => {
-          if (!targetableZ(z) || z._thymeWarp || z.isGumObstacle || z.isPetActor || z.x > LAWN_X + 8.75 * CELL_W) return false;
+          if (!targetableZ(z) || z._thymeWarp || z.isGumObstacle || (typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(this) : z.isPetActor) || z.x > LAWN_X + 8.75 * CELL_W) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
           return this._h2_isZombieAllowedForPlant(z, p);
         });
       }
@@ -12447,7 +12447,7 @@ export function installPlantFrameworkRuntime() {
         : (pcat ? this._h2_resolvePlantTierProfile(pcat, tierNum) : prof);
       const useTp = (useProf && useProf.tierProps) || tierProps || {};
       const cands = this.zombies.filter((z) => {
-        if (!z || z.isUnderDancerPiano || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isGumObstacle || z.isPetActor) return false;
+        if (!z || z.isUnderDancerPiano || z.hypnotized || z._thymeWarp || z.bleedingOut || z.mowedDown || z.isGumObstacle || (typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(this) : z.isPetActor)) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (z.hp <= 0 || z.row < 0 || z.row >= ROWS || z.x > LAWN_X + 8.75 * CELL_W) return false;
         if (excludeSet && excludeSet.has(z)) return false;
         return p ? this._h2_isZombieAllowedForPlant(z, p) : true;

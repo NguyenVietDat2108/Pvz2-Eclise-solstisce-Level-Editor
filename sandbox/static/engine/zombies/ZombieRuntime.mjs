@@ -63,8 +63,8 @@ export function installZombieRuntime() {
     });
     // ZombieModernBalloon::vfunc_189 @ 0xbbcaf0, ZombieModernBalloon::vfunc_190 @ 0xbbcbe0
     Reg.defineVirtualMethods("ZombieModernBalloon", "Zombie", {
-      getShockEffectPam() { return (this.flying || this.balloonHasBalloon) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_SHOCK" : "POPANIM_EFFECTS_ZOMBIE_SHOCK"; },
-      getAshEffectPam() { return (this.flying || this.balloonHasBalloon) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_ASH" : "POPANIM_EFFECTS_ZOMBIE_ASH"; },
+      getShockEffectPam() { return (!this.balloonPopped && (this.flying || this.balloonHasBalloon !== false)) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_SHOCK" : "POPANIM_EFFECTS_ZOMBIE_SHOCK"; },
+      getAshEffectPam() { return (!this.balloonPopped && (this.flying || this.balloonHasBalloon !== false)) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_ASH" : "POPANIM_EFFECTS_ZOMBIE_ASH"; },
     });
     // ZombieBigHeadBalloon::vfunc_189 @ 0xc065d0, ZombieBigHeadBalloon::vfunc_190 @ 0xc06628
     Reg.defineVirtualMethods("ZombieBigHeadBalloon", "ZombieModernBalloon", {
@@ -1351,9 +1351,9 @@ export function installZombieRuntime() {
         runtimeArmors.push(rtAr);
       }
 
+      // ZombieLNYDragonWall inherits ZombieCamel::vfunc_49 (0xb162a8) -> ZombieCamel::vfunc_205 (0xb170d0) sign armor
       if (
         runtimeArmors.length === 0 &&
-        !chainSet.has("ZombieLNYDragonWall") &&
         (chainSet.has("ZombieCamel") || chainSet.has("ZombieCamelTouch") || chainSet.has("ZombieRomanShield") || zSpec.animRigClass === "ZombieAnimRig_CamelAlmanac") &&
         !(zSpec.animRigClass === "ZombieAnimRig_Camel" && Number(zSpec.getProp("Hitpoints") ?? 1) <= 2 && !Array.isArray(zSpec.getProp("ZombieSegmentTypes")))
       ) {
@@ -1439,9 +1439,15 @@ export function installZombieRuntime() {
         const plateEntry = catalogArmorMap.PonchoPlateDefault ||
           Object.values(catalogArmorMap).find((ca) => ca && Array.isArray(ca.flags) && ca.flags.includes("metallic") && ca.flags.includes("body") && !ca.flags.includes("helm")) ||
           null;
+        const ponchoRc = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && window.PvZ2Apk.RtClassRegistry.getClass("ZombiePoncho");
+        const ponchoProto = ponchoRc && ponchoRc.ctor && ponchoRc.ctor.prototype;
+        // ZombiePoncho::vfunc_169 (0xaee448): equip PonchoDefault and roll PlateProbability (+0x238) via MT19937 sub_14ceebc
+        const ponchoSetup = (ponchoProto && typeof ponchoProto.setupFromProps === "function")
+          ? ponchoProto.setupFromProps.call({ armors: [], cppFindPonchoArmors: ponchoProto.cppFindPonchoArmors, cppGetPonchoProps: ponchoProto.cppGetPonchoProps, updateCustomArmorState: ponchoProto.updateCustomArmorState }, zSpec.getProp, ponchoEntry, plateEntry)
+          : null;
         const plateProb = Number(zSpec.getProp("PlateProbability") ?? 0.5);
-        const ponchoHp = Math.max(0, Number(zSpec.getProp("PonchoHealth") ?? (ponchoEntry && ponchoEntry.hp != null ? ponchoEntry.hp : 60)));
-        const plateHp = Math.max(200, Number(zSpec.getProp("PlateHealth") ?? (plateEntry && plateEntry.hp != null ? plateEntry.hp : 1100)));
+        const ponchoHp = ponchoSetup ? ponchoSetup.ponchoHp : Math.max(0, Number(zSpec.getProp("PonchoHealth") ?? (ponchoEntry && ponchoEntry.hp != null ? ponchoEntry.hp : 60)));
+        const plateHp = ponchoSetup ? ponchoSetup.plateHp : Math.max(0, Number(zSpec.getProp("PlateHealth") ?? (plateEntry && plateEntry.hp != null ? plateEntry.hp : 1100)));
         if (ponchoHp > 0) {
           const ponchoAr = {
             id: ponchoEntry ? (ponchoEntry.id || "PonchoDefault") : "PonchoDefault",
@@ -1463,7 +1469,8 @@ export function installZombieRuntime() {
             isTopOverheadShield: false,
             shield: false,
             broken: false,
-            impactSoundEvent: String((ponchoEntry && (ponchoEntry.impactSoundEvent || ponchoEntry.ImpactSoundEvent || (ponchoEntry.obb && ponchoEntry.obb.objdata && ponchoEntry.obb.objdata.ImpactSoundEvent))) || ""),
+            // ZombiePoncho::vfunc_186 (0xaeecb4): outer cloth poncho (i32_7c == 5) plays Play_PonchoZombie_ImpactPoncho
+            impactSoundEvent: String((ponchoProto && typeof ponchoProto.getArmorImpactSound === "function" && ponchoProto.getArmorImpactSound.call({ m_customArmorType: 5 })) || (ponchoEntry && (ponchoEntry.impactSoundEvent || ponchoEntry.ImpactSoundEvent || (ponchoEntry.obb && ponchoEntry.obb.objdata && ponchoEntry.obb.objdata.ImpactSoundEvent))) || ""),
             dropSoundEvent: String((ponchoEntry && (ponchoEntry.dropSoundEvent || ponchoEntry.DropSoundEvent || (ponchoEntry.obb && ponchoEntry.obb.objdata && ponchoEntry.obb.objdata.DropSoundEvent))) || ""),
             layers: ponchoEntry && Array.isArray(ponchoEntry.layers) && ponchoEntry.layers.length ? ponchoEntry.layers.slice() : ["poncho"],
             layerHealth: ponchoEntry && Array.isArray(ponchoEntry.layerHealth) ? ponchoEntry.layerHealth.slice() : [],
@@ -1473,7 +1480,8 @@ export function installZombieRuntime() {
           this._h3_syncArmorDamageLayer(ponchoAr);
           runtimeArmors.push(ponchoAr);
         }
-        if (Math.random() < plateProb) {
+        // sub_14ceebc (0x14ceebc) MT19937 uniform [0,1) vs ZOMBIEPROPERTIES.json ZombiePonchoDefault PlateProbability
+        if (ponchoSetup ? ponchoSetup.equipPlate : (Math.random() < plateProb)) {
           const plateAr = {
             id: plateEntry ? (plateEntry.id || "PonchoPlateDefault") : "PonchoPlateDefault",
             objclass: "ArmorPropertySheet",
@@ -1494,7 +1502,8 @@ export function installZombieRuntime() {
             isTopOverheadShield: false,
             shield: false,
             broken: false,
-            impactSoundEvent: String((plateEntry && (plateEntry.impactSoundEvent || plateEntry.ImpactSoundEvent || (plateEntry.obb && plateEntry.obb.objdata && plateEntry.obb.objdata.ImpactSoundEvent))) || ""),
+            // ZombiePoncho::vfunc_186 (0xaeecb4): inner metal plate (i32_7c == 6) plays Play_Zomb_WildWest_Poncho_Impact_Metal
+            impactSoundEvent: String((ponchoProto && typeof ponchoProto.getArmorImpactSound === "function" && ponchoProto.getArmorImpactSound.call({ m_customArmorType: 6, m_helmDamageIndex: 1, updateCustomArmorState: () => 1 })) || (plateEntry && (plateEntry.impactSoundEvent || plateEntry.ImpactSoundEvent || (plateEntry.obb && plateEntry.obb.objdata && plateEntry.obb.objdata.ImpactSoundEvent))) || ""),
             dropSoundEvent: String((plateEntry && (plateEntry.dropSoundEvent || plateEntry.DropSoundEvent || (plateEntry.obb && plateEntry.obb.objdata && plateEntry.obb.objdata.DropSoundEvent))) || ""),
             layers: plateEntry && Array.isArray(plateEntry.layers) && plateEntry.layers.length
               ? plateEntry.layers.slice()
@@ -1774,6 +1783,15 @@ export function installZombieRuntime() {
       const isCarnieMonkey = hasClass("ZombieCarnieMonkey");
       const isGumObstacle = hasClass("ZombieGum");
       const isStatueObstacle = hasClass("ZombieStatue");
+      if (isStatueObstacle) {
+        const stP = (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieStatue")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieStatue"))?.prototype || null;
+        if (stP) {
+          const stInit = { m_board: this };
+          if (typeof stP.getGroundBaselineOrVisible === "function") stP.getGroundBaselineOrVisible.call(stInit);
+          if (typeof stP.onSpawned === "function") stP.onSpawned.call(stInit, this);
+          if (typeof stP.onConditionApplied === "function") stP.onConditionApplied.call(stInit, 57);
+        }
+      }
       const isFastSwimmer = hasClass("ZombieBeachFastSwimmer");
       const isSwashbuckler = hasClass("ZombieSwashbuckler");
       const isRomanImp = hasClass("ZombieRomanImp");
@@ -1785,7 +1803,9 @@ export function installZombieRuntime() {
       const isLostCityBasic = hasClass("ZombieLostCityBasic");
       const isLostCityGarg = hasClass("ZombieLostCityGargantuar");
       const isDinoBasic = hasClass("ZombieDinoBasic");
-      const isPetActor = hasClass("ZombiePet");
+      const petHitRect = hasClass("ZombiePet") ? getProp("HitRect") : null;
+      // ZombiePet::vfunc_0 (0xb65250) / sub_b65310 adds 0 gameplay overrides over Zombie::vfunc_20 (0xc4d9ac); only zero-HitRect/zero-ArtScale dummy (ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect/ArtScale) is non-targetable
+      const isPetActor = hasClass("ZombiePet") && (Number(getProp("ArtScale") ?? 1) === 0 || Boolean(petHitRect && Number(petHitRect.mHeight ?? 95) <= 0));
 
       const iceblocksToPush = Number(getProp("NumberOfIceblocksToSpawnWith") ?? (isArcade ? 1 : 0));
       const rawImpType = String(getProp("ImpType") || getProp("SpawnImpType") || "");
@@ -1836,6 +1856,15 @@ export function installZombieRuntime() {
       const baseHp = stage0Hp > 0 ? stage0Hp : Number(getProp("Hitpoints") ?? 270);
       const isZeroHpEntity = baseHp <= 0;
       const isEnlightenedSpirit = hasClass("ZombieSolarSageEnlightened");
+      if (isEnlightenedSpirit) {
+        const sseP = (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieSolarSageEnlightened")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieSolarSageEnlightened"))?.prototype || null;
+        if (sseP) {
+          const sseInit = { m_board: this };
+          if (typeof sseP.getGroundBaselineOrVisible === "function") sseP.getGroundBaselineOrVisible.call(sseInit);
+          if (typeof sseP.setupFromProps === "function") sseP.setupFromProps.call(sseInit, this);
+          if (typeof sseP.onSpawned === "function") sseP.onSpawned.call(sseInit, this);
+        }
+      }
       const baseSpd = (isGumObstacle || isStatueObstacle) ? 0 : Number(getProp("Speed") ?? 0.16);
       const baseEatDps = (isGumObstacle || isStatueObstacle)
         ? 0
@@ -2233,7 +2262,21 @@ export function installZombieRuntime() {
         jamActive: Boolean(jamStyle && this.activeJam && this.activeJam !== "none" && this.activeJam !== "jam_none" && this.activeJam === jamStyle),
         isStationaryActor: isDarkKing || isFisherman || isZombossMech || isGumObstacle || isStatueObstacle || (String(getProp("CollidePlants") || "").toLowerCase() === "ignore" && useSpd === 0),
         stationaryIdleClip: "idle",
-        _hasRomanNet: Boolean(isRomanImp && specOverrides && (specOverrides.launchArc || specOverrides._hasRomanNet)),
+        ...(() => {
+          if (!isRomanImp) return { _hasRomanNet: false, u8_455: 0, _hideRomanNetLayers: false };
+          const thrownWithNet = Boolean(specOverrides && (specOverrides.launchArc || specOverrides._hasRomanNet));
+          if (!thrownWithNet) return { _hasRomanNet: false, u8_455: 0, _hideRomanNetLayers: true };
+          const riP = (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieRomanImp")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieRomanImp"))?.prototype || null;
+          const riInit = { m_board: this, u8_455: 0, _hasRomanNet: false, _romanNetThrown: false, _hideRomanNetLayers: true };
+          if (riP && typeof riP.enableRomanShieldRig === "function") riP.enableRomanShieldRig.call(riInit, this);
+          if (riP && typeof riP.onImpThrownStart === "function") riP.onImpThrownStart.call(riInit, this);
+          return {
+            _hasRomanNet: Boolean(riInit._hasRomanNet || riInit.u8_455),
+            u8_455: riInit.u8_455 ? 1 : 0,
+            _romanNetThrown: false,
+            _hideRomanNetLayers: Boolean(riInit._hideRomanNetLayers),
+          };
+        })(),
         specialTimer: (isCannon || isPirateCaptain || isDiscoMech || isDarkKing || isFisherman || isCrystalSkull || isBreakdancer)
           ? Number(
             getProp("InitialShotCooldown") ??
@@ -2507,7 +2550,16 @@ export function installZombieRuntime() {
           z.assetId = baseSpawnId;
         }
         const explicitSegType = resolveZombieKey(getProp("SegmentZombieType"));
-        const dragonSegId = hasClass("ZombieLNYDragonWall") ? resolveZombieKey("lunar_camel_segment") : "";
+        // ZombieLNYDragonWall::vfunc_206 (0xc02d54): follower segment ZombieType ("lunar_camel_segment")
+        const lnyCls = hasClass("ZombieLNYDragonWall") && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry
+          ? window.PvZ2Apk.RtClassRegistry.getClass("ZombieLNYDragonWall")
+          : null;
+        const lnySegFn = (typeof z.getCamelSegmentTypeName === "function" && z.getCamelSegmentTypeName)
+          || (lnyCls && lnyCls.ctor && lnyCls.ctor.prototype && lnyCls.ctor.prototype.getCamelSegmentTypeName)
+          || null;
+        const dragonSegId = hasClass("ZombieLNYDragonWall")
+          ? resolveZombieKey(typeof lnySegFn === "function" ? lnySegFn.call(z, 2) : "lunar_camel_segment")
+          : "";
         const isRomanTriad = hasClass("ZombieRomanShield") && extraSegs >= 2;
         const train = [z];
         for (let k = 1; k <= extraSegs; k++) {
@@ -3986,20 +4038,24 @@ export function installZombieRuntime() {
               }
             }
             if (z.isBalloon && !ar.helm && !z.balloonPopped) {
-              // ZombieModernBalloon::vfunc_184 (0xbbbaf0): pop balloon, play fly_end (16f), and transition to ground locomotion
+              // ZombieModernBalloon::vfunc_115 (0xbbbab0), ZombieModernBalloon::vfunc_184 (0xbbbaf0) & vfunc_213 (0xbbc754) -> sub_bbc8b4 (0xbbc8b4): enter ZS_BALLOON_Pop ("die_balloon" / Solstice 24f "die_bug" with Play_Zomb_Modern_Balloon_Pop) before ground walk
               z.balloonPopped = true;
               z.flying = false;
               z._gsActive = false;
               if (z.hp > 0) {
                 const bPam = this._getPam("zombie", z.assetId || z.id);
                 const bRig = window.SolsticeAnimRig;
+                const isExactModernBalloon = Array.isArray(z.classChain) && z.classChain.includes("ZombieModernBalloon") && !z.classChain.includes("ZombieBigHeadBalloon");
                 const popClipB = (bPam && bRig && bRig.hasClip && bRig.hasClip(bPam, "die_balloon"))
                   ? "die_balloon"
-                  : ((bPam && bRig && bRig.hasClip && bRig.hasClip(bPam, "fly_end")) ? "fly_end" : "");
+                  : (isExactModernBalloon && bPam && bRig && bRig.hasClip && bRig.hasClip(bPam, "die_bug"))
+                    ? "die_bug"
+                    : ((bPam && bRig && bRig.hasClip && bRig.hasClip(bPam, "fly_end")) ? "fly_end" : "");
                 if (popClipB) {
+                  const fallbackDurB = popClipB === "die_bug" ? (24.0 / 30.0) : (16.0 / 30.0);
                   z.smashClip = popClipB;
                   z.smashClipOffset = 0;
-                  z.smashTimer = bRig.getClipDuration(bPam, popClipB, 16.0 / 30.0);
+                  z.smashTimer = bRig.getClipDuration(bPam, popClipB, fallbackDurB);
                   z.smashElapsed = 0;
                 }
               }
@@ -4100,7 +4156,12 @@ export function installZombieRuntime() {
         dmg = 0;
       }
 
-      if (dmg > 0) z.hp -= dmg;
+      if (dmg > 0) {
+        z.hp -= dmg;
+        if (z.isStatueObstacle && typeof z.applyDamage === "function") {
+          z.applyDamage(this, dmg);
+        }
+      }
       // Zombie body damage (sub_c450bc @ 0xc450bc): SoundOnTakeDamage (props +0x198) unless the damage has no_sound
       if (dmg > 0 && z.soundOnTakeDamage && !flagSet.has("no_sound") && typeof this._playSfx === "function") {
         this._playSfx(z.soundOnTakeDamage, (z.x - LAWN_X) / CELL_W);

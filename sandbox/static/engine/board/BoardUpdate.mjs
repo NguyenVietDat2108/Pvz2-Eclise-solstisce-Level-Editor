@@ -969,7 +969,7 @@ export function installBoardUpdate() {
         ) {
           continue;
         }
-        if (nz.isPetActor && nz.invincible && (nz.artScale ?? 1) === 0) continue;
+        if (typeof nz.cppIsZeroHitRectDummy === "function" ? nz.cppIsZeroHitRectDummy(this) : (nz.isPetActor && nz.invincible)) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (nz.x >= refX - overlapSlackPx && nz.x <= refX + searchRad) {
           cands.push(nz);
         }
@@ -1904,6 +1904,7 @@ export function installBoardUpdate() {
     _h4_isValidSpringbeanTarget(p, z, isStrong = false) {
       if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano) return false;
       if (z.flying || z.isSpawnedFlying || (z.isStiltwalker && !z.stiltsLost) || z.isBoss || z.isZombossMech || z.isGeneralActor) return false;
+      if (z.isStatueObstacle && typeof z.canBePlantTossed === "function" && !z.canBePlantTossed()) return false;
       if (z.isGumObstacle || z.isStatueObstacle || z.isStationaryActor) return false;
       if (isStrong ? (z.canBePlantTossedStrong === false) : (z.canBePlantTossedWeak === false)) return false;
       if (z.launchArc || z.row < 0 || z.row >= ROWS) return false;
@@ -5594,7 +5595,23 @@ export function installBoardUpdate() {
 
       // Only the ZombieRa class claims sun (up to MaxClaimedSunCurrency). The mod's "ra" is a ZombieCarnieMagician whose
       // ZombieRaRefund actions spawn ra_projectile; it does not steal sun (user-confirmed 2026-12-11)
-      const activeRa = this.zombies.find((z) => Boolean(z && z.isRa && z.hp > 0 && !z.hypnotized && z.x < LAWN_X + 8.6 * CELL_W));
+      for (const z of this.zombies) {
+        if (z && z.isRa && typeof z.cppStepRaSubsystem === "function") z.cppStepRaSubsystem(dt, this);
+      }
+      if (this._raSubsystemTracked && this._raSubsystemTracked.size > 0) {
+        for (const z of Array.from(this._raSubsystemTracked)) {
+          if (!this.zombies.includes(z) && typeof z.cppStepRaSubsystem === "function") z.cppStepRaSubsystem(dt, this);
+        }
+      }
+      // ZombieRa::vfunc_109 @ 0xb20850 (canStealResource) & ZombieRa::vfunc_110 @ 0xb20800 (canAbsorbSunBeam)
+      const activeRa = this.zombies.find((z) => Boolean(
+        z && z.isRa && (typeof z.cppCanPullOrClaimSun === "function"
+          ? z.cppCanPullOrClaimSun(this)
+          : (typeof z.canStealResource === "function" ? z.canStealResource(this) : (z.hp > 0 && !z.hypnotized && z.x < LAWN_X + 8.6 * CELL_W)))
+      ));
+      if (activeRa && typeof activeRa.cppClaimAvailableSuns === "function") {
+        activeRa.cppClaimAvailableSuns(this);
+      }
         if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
           for (const z of this.zombies) {
             if (z && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCrystalSkull") && typeof z.cppUpdateSunSteal === "function") {
@@ -11688,7 +11705,7 @@ export function installBoardUpdate() {
               ? (Math.max(0.5, Math.abs(Number(z.protectorShieldSizeX ?? 3)) - 0.5) * CELL_W)
               : 0;
             if ((z.x - protectorLeadPx) > maxZombieRightX && !pr.lob) continue;
-            if (z.isPetActor && z.invincible && (z.artScale ?? 1) === 0 && !pr.friendlyFireZombies) continue;
+            if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(this) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
             if (this._h4_shouldSnowieIgnoreEntity(pr, "Zombie", z.id || z.typeName)) continue;
 
             const isActiveProtectorRowCover = Boolean(
@@ -11867,7 +11884,8 @@ export function installBoardUpdate() {
                 continue;
               }
               const ownerMeta = this._h4_getPlantMeta(pr.ownerPlant);
-              if (z.isBalloon && !z.balloonPopped && ownerMeta && this._h4_hasExact(ownerMeta.frameworkChain, "PlantCactus")) {
+              // ZombieModernBalloon::vfunc_115 (0xbbbab0) & vfunc_184 (0xbbbaf0): balloon pops only when BalloonTutorial/BalloonDefault armor HP reaches 0
+              if (z.isBalloon && !(this._h4_hasExact(zChain, "ZombieModernBalloon") && !this._h4_hasExact(zChain, "ZombieBigHeadBalloon")) && !z.balloonPopped && ownerMeta && this._h4_hasExact(ownerMeta.frameworkChain, "PlantCactus")) {
                 z.balloonPopped = true;
                 z.flying = false;
               }
@@ -12229,11 +12247,15 @@ export function installBoardUpdate() {
               );
               const kbChance = Number(pr.knockbackChance !== undefined ? pr.knockbackChance : (pFields.KnockbackChance || 0));
               const shouldKb = Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
+              if (z.isStatueObstacle && typeof z.applyDamage === "function") {
+                z.applyDamage(this, Number(pr.dmg || 0));
+              }
+              const statueBlocksToss = z.isStatueObstacle && (typeof z.canBePlantTossed === "function" ? !z.canBePlantTossed() : true);
               const canTargetKb = Boolean(
                 !blockedByShovel &&
                 z.canBePlantTossedWeak !== false &&
                 !z.isGumObstacle &&
-                !z.isStatueObstacle &&
+                !statueBlocksToss &&
                 (z.gumHp || 0) <= 0 &&
                 !(z.isStiltwalker && !z.stiltsLost) &&
                 !z.isZombossMech &&
@@ -12943,7 +12965,11 @@ export function installBoardUpdate() {
       if (z._camelTrain) this._camelLeaveTrain(z);
       const rigType = this._h4_hasExact(zChain, "ZombieRomanShield")
         ? "roman"
-        : (this._h4_hasExact(zChain, "ZombieLNYDragonWall") ? "lunar" : "mummy");
+        : (this._h4_hasExact(zChain, "ZombieLNYDragonWall")
+          ? ((typeof z.getBaseMummyTypeName === "function" && this._getPam("zombie", z.getBaseMummyTypeName())),
+            (typeof z.getUnarmoredZombieTypeName === "function" ? z.getUnarmoredZombieTypeName() : "lunar"))
+          : "mummy");
+      // ZombieLNYDragonWall::vfunc_207 (0xc02d8c) & vfunc_208 (0xc02db4): re-rig & base PopAnim type "lunar"
       if (this.zombieMap && this.zombieMap.has(rigType)) {
         const rigSpec = this.zombieMap.get(rigType);
         z._rigTypeId = rigType;
@@ -13600,7 +13626,11 @@ export function installBoardUpdate() {
               }
               const landPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
               const landRig = window.SolsticeAnimRig;
-              const isRomanImpLand = Boolean((z.isRomanImp || this._h4_hasExact(zChain, "ZombieRomanImp")) && !z._romanNetThrown);
+              const isRomanImpEntity = Boolean(z.isRomanImp || this._h4_hasExact(zChain, "ZombieRomanImp"));
+              const isRomanImpLand = Boolean(isRomanImpEntity && (z._hasRomanNet || z.u8_455) && !z._romanNetThrown);
+              if (isRomanImpEntity && !isRomanImpLand && typeof z.onImpLandedHook === "function") {
+                z.onImpLandedHook(this);
+              }
               const isRacerRiderLand = Boolean(z.zombieClass === "ZombieZcorpRacerZombie" || this._h4_hasExact(zChain, "ZombieZcorpRacerZombie"));
               // ZOMBIE_TUTORIAL_IMP.PAM / ZOMBIE_EGYPT_IMP.PAM ("land" f285..314, "fly" f315): land[0..2] is an authored pre-impact sky drop while land[3..4] (0.10s) is true ground contact
               const flyClipMeta = (landPam && landRig && landRig.resolveClip) ? landRig.resolveClip(landPam, "fly") : null;
@@ -14527,7 +14557,7 @@ export function installBoardUpdate() {
 
           const enemyZ = this.zombies.find((oz) => {
             if (!oz || oz === z || oz.hypnotized || oz.ignoreHypnoCollision || oz.bleedingOut || oz.mowedDown || oz.isUnderDancerPiano || oz.hp <= 0) return false;
-            if (oz.isPetActor && oz.invincible && (oz.artScale ?? 1) === 0) return false;
+            if (typeof oz.cppIsZeroHitRectDummy === "function" ? oz.cppIsZeroHitRectDummy(this) : (oz.isPetActor && oz.invincible)) return false; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
             const ozTop = oz.row;
             const ozBot = oz.isZombossMech ? clamp(ozTop + Math.max(1, oz.zombossRowSpan || 2) - 1, ozTop, ROWS - 1) : ozTop;
             if (z.row < ozTop || z.row > ozBot) return false;
@@ -16270,9 +16300,9 @@ export function installBoardUpdate() {
               const maxColB = clamp(zColB + rightOff, minColB, COLS - 2);
               const laneTargets = this.plants.filter((p) => p && p.hp > 0 && p.row === z.row && !p.isPad && p.col >= minColB && p.col <= maxColB && this._isPlantTargetable(p));
               const defGridX = Number(zProps.VaseDefaultGridX ?? 3) + (Math.random() > Number(zProps.ChanceImpFallsInWater ?? 0.0) ? 0 : 1);
-              const dstColB = laneTargets.length
-                ? laneTargets[Math.floor(Math.random() * laneTargets.length)].col
-                : clamp(defGridX, 0, COLS - 2);
+              const dstColB = typeof z._cppResolvedVaseCol === "number"
+                ? clamp(z._cppResolvedVaseCol, 0, COLS - 2)
+                : (laneTargets.length ? laneTargets[0].col : clamp(defGridX, 0, COLS - 2));
               const entriesB = (zProps.ZombieSpawnData && Array.isArray(zProps.ZombieSpawnData.Entries)) ? zProps.ZombieSpawnData.Entries : [];
               let pickedZB = "roman";
               if (entriesB.length) {
@@ -16320,16 +16350,20 @@ export function installBoardUpdate() {
               });
             } else if (pwa.kind === "roman_imp_land_net") {
               // ZombieRomanImp::vfunc_226 (0xbe04b0): suspend plant on landing cell for NetSuspendSeconds (10s) and hide impnet_ball / impnet_rope
-              z._romanNetThrown = true;
-              const impCol = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-              const netSec = clamp(Number(zProps.NetSuspendSeconds ?? 10.0), 1.0, 15.0);
-              const cellP = this.plants.filter((p) => p && p.hp > 0 && p.col === impCol && p.row === z.row && !p.isPad && !p.invulnerable && !p.isMint);
-              if (cellP.length) {
-                this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
-                for (let ni = 0; ni < cellP.length; ni++) {
-                  cellP[ni].stunTimer = Math.max(cellP[ni].stunTimer || 0, netSec);
-                  cellP[ni]._romanNetRem = Math.max(cellP[ni]._romanNetRem || 0, netSec);
-                  cellP[ni]._romanNetElapsed = 0;
+              if (typeof z.onImpLandedHook === "function") {
+                z.onImpLandedHook(this);
+              } else {
+                z._romanNetThrown = true;
+                const impCol = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
+                const netSec = clamp(Number(zProps.NetSuspendSeconds ?? 10.0), 1.0, 15.0);
+                const cellP = this.plants.filter((p) => p && p.hp > 0 && p.col === impCol && p.row === z.row && !p.isPad && !p.invulnerable && !p.isMint);
+                if (cellP.length) {
+                  this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_ROMAN_IMP_NET_EFFECT");
+                  for (let ni = 0; ni < cellP.length; ni++) {
+                    cellP[ni].stunTimer = Math.max(cellP[ni].stunTimer || 0, netSec);
+                    cellP[ni]._romanNetRem = Math.max(cellP[ni]._romanNetRem || 0, netSec);
+                    cellP[ni]._romanNetElapsed = 0;
+                  }
                 }
               }
             } else if (pwa.kind === "zcorp_imp_smash") {

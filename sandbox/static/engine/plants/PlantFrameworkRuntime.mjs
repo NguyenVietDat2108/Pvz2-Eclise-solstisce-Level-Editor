@@ -11,7 +11,284 @@ export function installPlantFrameworkRuntime() {
 
 
   // ==========================================================================
-  // All 187 PlantFramework subclasses register their vtables directly in engine/plants/*.mjs
+  // 1:1 libPVZ2.so C++ PlantFramework Subclass VTable Definitions (0x239bda0)
+  // ==========================================================================
+  (function registerCppPlantFrameworkVTables() {
+    const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
+    if (!Reg || typeof Reg.defineVirtualMethods !== "function") return;
+
+    // PlantIntensiveCarrot::vfunc_7 (0xe44f78) & PlantFramework::vfunc_10: requires a revivable dead plant record on (col, row)
+    Reg.defineVirtualMethods("PlantIntensiveCarrot", "PlantFramework", {
+      vfunc_10_CanPlantAt(board, col, row) {
+        return Boolean(board._w6b_findRevivableDeadRecord(col, row));
+      },
+    });
+
+    // PlantGraveBuster::vfunc_10 (0xe2b25c): requires gravestone / CanBeEatenByGravebuster === true and !== false (rejects egg & sheepforce)
+    Reg.defineVirtualMethods("PlantGraveBuster", "PlantFramework", {
+      vfunc_10_CanPlantAt(board, col, row, gridIdx) {
+        return board.gridItems.some((g) => {
+          if (g.col !== col || g.row !== row) return false;
+          const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+          return Boolean(gm && (gm.isGravestone || gm.props.CanBeEatenByGravebuster === true) && gm.props.CanBeEatenByGravebuster !== false);
+        });
+      },
+    });
+
+    // PlantHotPotato::vfunc_7 (0xe6e238) & PlantFramework::vfunc_10: requires iceblock / octopus / zombie-cond target or frosted plant on (col, row)
+    Reg.defineVirtualMethods("PlantHotPotato", "PlantFramework", {
+      vfunc_10_CanPlantAt(board, col, row, gridIdx) {
+        return (
+          board.gridItems.some((g) => {
+            if (g.col !== col || g.row !== row) return false;
+            const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+            return Boolean(gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget));
+          }) ||
+          board.plants.some((tp) => tp.col === col && tp.row === row && (tp.frostStage || 0) > 0)
+        );
+      },
+    });
+
+    // PlantFramework::vfunc_80 (0x7c9f74): tall plant height blocking low fliers
+    Reg.defineVirtualMethods("PlantTallnut", "PlantWallnut", {
+      vfunc_80_GetHeight() {
+        return "tall";
+      },
+    });
+
+    // Ground/low plants (PlantSpikeweed, PlantSpikerock, PlantIceweed)
+    for (const groundCls of ["PlantSpikeweed", "PlantSpikerock", "PlantIceweed"]) {
+      Reg.defineVirtualMethods(groundCls, "PlantFramework", {
+        vfunc_80_GetHeight(board) {
+          const p = this.m_plant;
+          const props = (board && p && typeof board._h4_getPlantTierProps === "function" ? board._h4_getPlantTierProps(p) : null) || {};
+          return String(props.Height || "ground").toLowerCase();
+        },
+      });
+    }
+
+    // PlantMagnetShroom::vfunc_121 (0xe174ec -> sub_e19f3c @ 0xe19f3c) & vfunc_36: exact metal armor / 13-byte eighties_punk attraction
+    Reg.defineVirtualMethods("PlantMagnetShroom", "PlantFramework", {
+      vfunc_121_CanAttractTarget(board, z) {
+        return Boolean(board && z && typeof board._isMetalArmorZombie === "function" && board._isMetalArmorZombie(z));
+      },
+      vfunc_36_UpdateAbility(board, _dt, pProps) {
+        const p = this.m_plant;
+        if (!p || (p.reloadTimer || 0) > 0) return false;
+        const mx = LAWN_X + (p.col + 0.5) * CELL_W;
+        const halfRangeY = Math.max(2, Math.floor(Number(pProps.GridSquareRangeHeight || 5) * 0.5));
+        const halfRangeX = Math.max(3, Number(pProps.GridSquareRangeWidth || 7) * 0.65);
+        const targetZ = board.zombies.find(
+          (z) => z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized && Math.abs(z.row - p.row) <= halfRangeY && Math.abs(z.x - mx) <= CELL_W * halfRangeX && this.vfunc_121_CanAttractTarget(board, z)
+        );
+        if (targetZ) {
+          board._triggerPlantAttackAnim(p, 0.85, "special");
+          board._stripZombieMetalArmor(targetZ, p);
+          p.reloadTimer = Math.max(6.0, Number(p.restCooldown || pProps.DestroyPulledObjectsTime || 15.0));
+          return true;
+        }
+        return false;
+      },
+    });
+
+    // PlantEMPea::vfunc_86 (0xe4c568 -> sub_e4c5d4 @ 0xe4c5d4): applies Condition 29 ("empea") polymorphically via z.vfunc_69_IsAffectedByEMP
+    Reg.defineVirtualMethods("PlantEMPea", "PlantFramework", {
+      vfunc_86_OnAnimEvent(board, cmdName, pProps) {
+        if (cmdName !== "detonate") return false;
+        const p = this.m_plant;
+        if (!p || !board) return false;
+        const empProps = pProps || {};
+        const empDur = Math.max(4.0, Number(empProps.StunDuration || p.stunDuration || 5.0));
+        const empRad = Math.max(1.5, Number(empProps.ExplodeRadius || p.explodeRadius || 2.5));
+        const rawAff = Array.isArray(empProps.AffectedZombieTypes) && empProps.AffectedZombieTypes.length
+          ? empProps.AffectedZombieTypes
+          : [
+              "future_imp", "future_jetpack", "future_jetpack_disco", "future_jetpack_veteran",
+              "future_protector", "iz_shield", "future_protector_veteran", "mech_cone", "mech_cone_veteran",
+              "football_mech", "disco_mech", "future_gargantuar", "future_gargantuar_s18",
+              "zombossmech_future", "general_zmech_phase1", "general_zmech_phase2", "general_zmech_phase3",
+            ];
+        const affSet = new Set(rawAff.map((t) => String(t || "").toLowerCase()));
+        for (const z of board.zombies) {
+          if (!z || z.hypnotized || z.hp <= 0) continue;
+          const zTypeLow = String(z.typeName || "").toLowerCase();
+          const zIdLow = String(z.id || "").toLowerCase();
+          const isEmpAffected = typeof z.vfunc_69_IsAffectedByEMP === "function"
+            ? z.vfunc_69_IsAffectedByEMP(board, affSet)
+            : (affSet.has(zTypeLow) || affSet.has(zIdLow));
+          if (!isEmpAffected) continue;
+          const zc = (z.x - LAWN_X) / CELL_W;
+          if (Math.abs(z.row - p.row) <= Math.ceil(empRad) && Math.abs(zc - (p.col + 0.5)) <= empRad + 1.0) {
+            if (z.zombossChargeState) z.zombossChargeState = null;
+            if (z.isProtector && z.shieldActive && z.protectorDiesOnLossOfControl && !z.protectorShieldInfinite) {
+              z.shieldActive = false;
+              const reactEmp = Number(z.protectorShieldReactDelay ?? -1);
+              z.protectorShieldCooldown = reactEmp > 0 ? reactEmp : 0;
+              const prPamEmp = board._getPam("zombie", z.assetId || z.id);
+              const prRigEmp = window.SolsticeAnimRig;
+              if (prPamEmp && prRigEmp && prRigEmp.hasClip && prRigEmp.hasClip(prPamEmp, "shield_end")) {
+                z.smashClip = "shield_end";
+                z.smashClipOffset = 0;
+                z.smashTimer = prRigEmp.getClipDuration(prPamEmp, "shield_end", 28.0 / 30.0);
+                z.smashElapsed = 0;
+              }
+            }
+            board._applyZombieCondition(z, "empea", empDur);
+          }
+        }
+        return true;
+      },
+    });
+
+    // PlantChardGuard::vfunc_86 (0xe75f60): CanBePlantTossedStrong leaf-toss eligibility
+    Reg.defineVirtualMethods("PlantChardGuard", "PlantWallnut", {
+      vfunc_122_CanTossZombie(board, z) {
+        return Boolean(board && this.m_plant && board._h4_isValidSpringbeanTarget(this.m_plant, z, true));
+      },
+    });
+
+    // PlantSpringbean::vfunc_36 (0xeb2eb8): 6-state [10..16] crouch, contact bounce, sleep & wake state machine
+    Reg.defineVirtualMethods("PlantSpringbean", "PlantFramework", {
+      vfunc_36_UpdateAbility(board, dt, pProps, chillRate) {
+        const p = this.m_plant;
+        if (!p || (p.pfTimer || 0) > 0) return false;
+        const pamSb = board._getPam("plant", p.id);
+        const rigSb = window.SolsticeAnimRig;
+        if (typeof p._sbState !== "number" || p._sbState < 10 || p._sbState > 16) {
+          p._sbState = 10;
+          p._sbPhaseElapsed = 0;
+          p._sbPhaseRem = 0;
+          p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
+          p._sbIdleElapsed = 0;
+        }
+        if (p._sbState === 16) {
+          p._sbState = 10;
+          p._sbPhaseElapsed = 0;
+          p._sbPhaseRem = 0;
+          p.reloadTimer = 0;
+        }
+        const stepDt = dt * (chillRate ?? 1.0);
+        if (p._sbState === 10) {
+          p.reloadTimer = 0;
+          const idleDurSb = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, p._sbIdleClip || "idle", 1.3333) : 1.3333;
+          p._sbIdleElapsed = (p._sbIdleElapsed || 0) + stepDt;
+          if (p._sbIdleElapsed >= idleDurSb) {
+            p._sbIdleElapsed -= idleDurSb;
+            p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
+          }
+          if (board._h4_hasSpringbeanTriggerTarget(p, pProps)) {
+            const crouchDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "attack", 1.0) : 1.0;
+            p._sbState = 11;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = crouchDur;
+          }
+        } else if (p._sbState === 11) {
+          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
+          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
+          if (p._sbPhaseRem <= 0) {
+            p._sbState = 12;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = 0;
+          }
+        }
+        if (p._sbState === 12) {
+          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
+          const contactList = board._h4_findSpringbeanContactZombies(p);
+          if (contactList.length > 0) {
+            const bounceClipDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "attack2", 2.1667) : 2.1667;
+            let fireEvtSb = 0.10;
+            if (rigSb && pamSb && typeof rigSb.getClipCommandEvents === "function") {
+              const evsSb = rigSb.getClipCommandEvents(pamSb, "attack2", p) || [];
+              const actEvSb = evsSb.find((e) => e && (String(e.cmd || "").toLowerCase() === "use_action" || String(e.cmd || "").toLowerCase() === "use_special"));
+              if (actEvSb && Number(actEvSb.timeSec) >= 0 && Number(actEvSb.timeSec) <= 0.45) fireEvtSb = Number(actEvSb.timeSec);
+            }
+            p._sbState = 13;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = bounceClipDur;
+            p._sbBounceEvtSec = fireEvtSb;
+            p._sbInvulnSec = Math.max(0.32, fireEvtSb + 0.18);
+            if (fireEvtSb <= 0.02) {
+              p._sbBounceFired = true;
+              for (let ci = 0; ci < contactList.length; ci++) board._h4_bounceZombieWithSpringbean(p, contactList[ci], pProps, false);
+            } else {
+              p._sbBounceFired = false;
+            }
+          } else if (!board._h4_hasSpringbeanTriggerTarget(p, pProps)) {
+            const standUpDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "recover2", 0.8333) : 0.8333;
+            p._sbState = 15;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = standUpDur;
+          }
+        } else if (p._sbState === 13) {
+          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
+          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
+          if (!p._sbBounceFired && p._sbPhaseElapsed >= (p._sbBounceEvtSec || 0)) {
+            p._sbBounceFired = true;
+            const contactNow = board._h4_findSpringbeanContactZombies(p);
+            for (let ci = 0; ci < contactNow.length; ci++) board._h4_bounceZombieWithSpringbean(p, contactNow[ci], pProps, false);
+          }
+          if (p._sbPhaseRem <= 0) {
+            const pcatSb = p.plantCat || (board.plantMap && board.plantMap.get(String(p.id || "").toLowerCase()));
+            const profSb = (pcatSb && typeof board._h2_resolvePlantTierProfile === "function") ? board._h2_resolvePlantTierProfile(pcatSb, p.tier || 1) : null;
+            const sleepDur = Math.max(0.5, Number((profSb && profSb.suffixStats && profSb.suffixStats.AttackRecoveryTime) ?? p.restCooldown ?? pProps.AttackRecoveryTime ?? 12.0));
+            p._sbState = 14;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = sleepDur;
+            p.reloadTimer = sleepDur;
+          }
+        } else if (p._sbState === 14) {
+          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
+          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
+          p.reloadTimer = Math.max(0, p._sbPhaseRem);
+          if (p._sbPhaseRem <= 0) {
+            p.reloadTimer = 0;
+            const wakeDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "recover2", 0.8333) : 0.8333;
+            p._sbState = 15;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = wakeDur;
+          }
+        } else if (p._sbState === 15) {
+          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
+          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
+          if (p._sbPhaseRem <= 0) {
+            p._sbState = 10;
+            p._sbPhaseElapsed = 0;
+            p._sbPhaseRem = 0;
+            p._sbIdleElapsed = 0;
+            p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
+          }
+        }
+        return true;
+      },
+    });
+
+    // PlantJalapeno (0xec6cc0): lane fire detonation carries bypass_armor and no_death_spawns (suppressing PirateBarrel imps, Bug riders & WeaselHoarder)
+    // sub_1272260 (0x1272260) & Zombie::vfunc_35 (0xc43b90): Burns sets 0xA10 (hits_shield_and_body | fire | ash_death) + 0x100 (no_death_spawns)
+    Reg.defineVirtualMethods("PlantJalapeno", "PlantFramework", {
+      vfunc_GetInstantDamageFlags(baseFlags) {
+        const out = Array.isArray(baseFlags) ? [...baseFlags] : [];
+        for (const req of ["fire", "ash_death", "hits_shield_and_body", "no_death_spawns"]) {
+          if (!out.some((f) => String(f || "").toLowerCase() === req)) out.push(req);
+        }
+        return out;
+      },
+    });
+
+    // Preload & tag concrete zombie-interaction PlantFramework subclasses on RtClassRegistry
+    Reg.defineVirtualMethods("PlantSporeshroom", "PlantCabbagepult", {
+      vfunc_7_Init(board) {
+        board._getPam("popanim", "POPANIM_EFFECTS_T_SPORESHROOM_PROJECTILE");
+        const mwPam = board._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
+        const plPam = board._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
+        if (mwPam && typeof board._isPamAtlasReady === "function") board._isPamAtlasReady(mwPam);
+        if (plPam && typeof board._isPamAtlasReady === "function") board._isPamAtlasReady(plPam);
+      },
+    });
+    for (const interCls of ["PlantHypnoShroom", "PlantShrinkingViolet", "PlantCaulipower", "PlantDraftodil", "PlantTorchwood", "PlantGarlic", "PlantButtercup"]) {
+      Reg.ensureRegisteredClass(interCls, "PlantFramework", null);
+    }
+  })();
+
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.PlantFramework, "apk_classes/plants/PlantFramework.js", {
     _h2_hasItem(arr, val) {
       if (!Array.isArray(arr)) return false;
@@ -2483,6 +2760,7 @@ export function installPlantFrameworkRuntime() {
         _celeryRetractRem: 0,
         _celeryDmgAcc: 0,
         _celeryAttacking: false,
+        hiding: this._h2_hasItem(fwChain, "PlantCeleryStalker"),
         boingTimer: this._h2_hasItem(fwChain, "PlantBoingsetta")
           ? Math.max(3.0, Number((prof.primaryAction && prof.primaryAction.CooldownTimeMax) || 25.0))
           : 0,
@@ -2560,7 +2838,9 @@ export function installPlantFrameworkRuntime() {
         projSpeed: prof.projBoardSpeed * BOARD_TO_PX,
         projBoardSpeed: prof.projBoardSpeed,
         pfDamage: prof.pfDamage,
+        explodeDamage: prof.explodeDamage,
         eatenDamage: Number(prof.eatenExplodeDamage || 0),
+        attackClipKey: isInstant ? this._h2_resolveInstantClipKey(pcat, fwChain, prof.tier) : null,
         waveDamage: prof.waveDamage,
         rushDamage: prof.rushDamage,
         restCooldown: prof.restCooldown,
@@ -2577,6 +2857,7 @@ export function installPlantFrameworkRuntime() {
         burpingTimeSeconds: prof.burpTimeSeconds,
         chewDamage: prof.chewDamage,
         chewExclude: prof.chewExclude,
+        explodeRadius: prof.explodeRadius,
         explodeType: prof.explodeType,
         shieldHealth: prof.shieldHealth,
         plantSmashDamage: Number(tierProps.SmashDamage || 0),
@@ -4306,9 +4587,4761 @@ export function installPlantFrameworkRuntime() {
       const cx = LAWN_X + (p.col + 0.5) * CELL_W;
       const cy = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + 0.45) * CELL_H;
 
-      const fwInst = p.m_framework || (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && window.PvZ2Apk.RtClassRegistry.promoteEntity(p, 'Plant', this).m_framework);
-      if (fwInst && typeof fwInst.vfunc_41_ActivatePlantFood === 'function') {
-        return fwInst.vfunc_41_ActivatePlantFood(this, { p, fromPowerTile, pam, rigApi, pfDurClip, pcat, prof, fwChain, tierProps, cx, cy });
+      if (prof && prof.duplicatorProps && Number(prof.duplicatorProps.NumberOfDuplicates || 0) > 0) {
+        const isPotatoDup = this._h2_hasItem(fwChain, "PlantPotatomine") || this._h2_hasItem(fwChain, "PlantTeleportatoMine");
+        const isChiliDup = this._h2_hasItem(fwChain, "PlantChilibean");
+        if (isPotatoDup) {
+          p.armed = true;
+          p.armTimer = 0;
+          p._potatomineRecoverTimer = 0;
+          p._mineSwellState = null;
+        }
+        let dupEvtDelay = 0;
+        if (pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off && rigApi && rigApi.getClipDuration) {
+          const onDurPm = rigApi.getClipDuration(pam, "plantfood_on", 18.0 / 30.0);
+          const midDurPm = rigApi.getClipDuration(pam, "plantfood", 15.0 / 30.0);
+          const offDurPm = rigApi.getClipDuration(pam, "plantfood_off", 13.0 / 30.0);
+          const playCntPm = Math.max(1, Number(tierProps.PlantFoodPlayCount || 1));
+          p._pfClipSeq = [
+            { clip: "plantfood_on", dur: onDurPm, loop: false },
+            { clip: "plantfood", dur: playCntPm * midDurPm, loop: playCntPm > 1, oneLoopDur: midDurPm },
+            { clip: "plantfood_off", dur: offDurPm, loop: false },
+          ];
+          p.pfTimer = onDurPm + playCntPm * midDurPm + offDurPm;
+          const midActPm = rigApi.getClipEventTime ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 3.0 / 30.0) : (3.0 / 30.0);
+          dupEvtDelay = onDurPm + midActPm;
+        } else if (isChiliDup) {
+          const pfDurCb = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, "plantfood", 89.0 / 30.0)
+            : (89.0 / 30.0);
+          p._pfClipSeq = [{ clip: "plantfood", dur: pfDurCb, loop: false }];
+          p.pfTimer = pfDurCb;
+          dupEvtDelay = (rigApi && pam && rigApi.getClipEventTime)
+            ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 59.0 / 30.0)
+            : (59.0 / 30.0);
+        }
+        const dupCnt = Math.max(1, Number(prof.duplicatorProps.NumberOfDuplicates || 2));
+        const dupRanges = Array.isArray(prof.duplicatorProps.PlantingRanges) && prof.duplicatorProps.PlantingRanges.length
+          ? prof.duplicatorProps.PlantingRanges
+          : null;
+        const launchDuplicatesNow = () => {
+          if (!this.plants.includes(p)) return;
+          const preferredCells = [];
+          const fallbackCells = [];
+          for (let cc = 0; cc < COLS; cc++) {
+            for (let rr = 0; rr < ROWS; rr++) {
+              if (cc === p.col && rr === p.row) continue;
+              if (!this.canPlacePlant(p.id, cc, rr, p.tier || 1)) continue;
+              const inPrefRange = dupRanges
+                ? dupRanges.some((rg) => cc >= Number(rg.leftColumn ?? 0) && cc <= Number(rg.rightColumn ?? (COLS - 1)))
+                : (cc > p.col);
+              if (inPrefRange) preferredCells.push([cc, rr]);
+              else fallbackCells.push([cc, rr]);
+            }
+          }
+          for (let si = preferredCells.length - 1; si > 0; si--) {
+            const sj = Math.floor(Math.random() * (si + 1));
+            const tmp = preferredCells[si];
+            preferredCells[si] = preferredCells[sj];
+            preferredCells[sj] = tmp;
+          }
+          for (let si = fallbackCells.length - 1; si > 0; si--) {
+            const sj = Math.floor(Math.random() * (si + 1));
+            const tmp = fallbackCells[si];
+            fallbackCells[si] = fallbackCells[sj];
+            fallbackCells[sj] = tmp;
+          }
+          const openCells = [...preferredCells, ...fallbackCells];
+          const srcFootX = LAWN_X + (p.col + 0.5) * CELL_W;
+          const srcFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+          const lowDupId = String(p.id || "").toLowerCase();
+          const isPrimalPotatoDup = isPotatoDup && (lowDupId === "primalpotatomine" || lowDupId === "custom_primalpotatomine");
+          const hasPrimalRoundSpudClip = Boolean(isPrimalPotatoDup && pam && pam.clips && pam.clips.plantfood3);
+          const hasPf3AirClip = Boolean(
+            pam && pam.clips && pam.clips.plantfood3 &&
+            Number(pam.clips.plantfood3.frameCount || 0) > 4 &&
+            !isPrimalPotatoDup
+          );
+          const emergeClipKey = (isChiliDup && pam && pam.clips && pam.clips.plantfood4)
+            ? "plantfood4"
+            : ((isPotatoDup && pam && pam.clips && pam.clips.plantfood2) ? "plantfood2" : "recover");
+          const emergeDurClone = (rigApi && pam && pam.clips && pam.clips[emergeClipKey] && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, emergeClipKey, isChiliDup ? (30.0 / 30.0) : (14.0 / 30.0))
+            : (isChiliDup ? (30.0 / 30.0) : (14.0 / 30.0));
+
+          for (let di = 0; di < dupCnt && di < openCells.length; di++) {
+            const [dc, dr] = openCells[di];
+            const dstFootX = LAWN_X + (dc + 0.5) * CELL_W;
+            const dstFootY = LAWN_Y + (dr + PLANT_CELL_Y) * CELL_H;
+            const flightDur = clamp(0.86 + Math.hypot(dc - p.col, dr - p.row) * 0.03, 0.90, 1.08);
+            const apexBoard = clamp(172.0 + Math.abs(dc - p.col) * 7.5, 180.0, 232.0);
+            const apexPx = apexBoard * (CELL_H / 76.0);
+            if (isChiliDup) {
+              this.splats.push({
+                plantPamId: p.id,
+                costumeTag: p.costumeTag || 0,
+                _allowPfSprites: true,
+                clip: "plantfood2",
+                clipSeq: [
+                  { clip: "plantfood2", dur: flightDur * 0.54 },
+                  { clip: "plantfood3", dur: flightDur * 0.46 },
+                ],
+                x: srcFootX,
+                y: srcFootY,
+                _parabolicArc: { startX: srcFootX, startY: srcFootY, endX: dstFootX, endY: dstFootY, apexPx, dur: flightDur },
+                scale: Number(p.baseScale || 1.0),
+                elapsed: 0,
+                dur: flightDur,
+                _fixedDuration: true,
+              });
+            } else if (hasPrimalRoundSpudClip) {
+              // POPANIM_PLANT_PRIMAL_POTATOMINE:plantfood3 (f203..204) is the round dirtless/eyeless spud ball;
+              // spin smoothly around its visual center during parabolic flight, then land into plantfood2 smoke puff!
+              const spinDir = dstFootX >= srcFootX ? 1.0 : -1.0;
+              const centerLiftPx = 18.0;
+              this.splats.push({
+                plantPamId: p.id,
+                costumeTag: p.costumeTag || 0,
+                _allowPfSprites: true,
+                _centerSpinPivot: true,
+                spinSpeed: spinDir * 14.5,
+                clip: "plantfood3",
+                loop: true,
+                x: srcFootX,
+                y: srcFootY - centerLiftPx,
+                _parabolicArc: {
+                  startX: srcFootX,
+                  startY: srcFootY - centerLiftPx,
+                  endX: dstFootX,
+                  endY: dstFootY - centerLiftPx,
+                  apexPx,
+                  dur: flightDur,
+                },
+                scale: Number(p.baseScale || 1.0),
+                elapsed: 0,
+                dur: flightDur,
+                _fixedDuration: true,
+              });
+            } else {
+              this.splats.push({
+                plantPamId: p.id,
+                costumeTag: p.costumeTag || 0,
+                _allowPfSprites: true,
+                _hideRockDirtLayers: !hasPf3AirClip,
+                clip: hasPf3AirClip ? "plantfood3" : "idle",
+                loop: true,
+                x: srcFootX,
+                y: srcFootY,
+                _parabolicArc: { startX: srcFootX, startY: srcFootY, endX: dstFootX, endY: dstFootY, apexPx, dur: flightDur },
+                scale: Number(p.baseScale || 1.0),
+                elapsed: 0,
+                dur: flightDur,
+                _fixedDuration: true,
+              });
+            }
+            this.pendingAmbushActions.push({
+              rem: flightDur,
+              fn: () => {
+                if (!this.canPlacePlant(p.id, dc, dr, p.tier || 1)) return;
+                if (isPrimalPotatoDup) this._suppressPlantingSplatOnce = true;
+                const didSpawnClone = this.spawnPlant(p.id, dc, dr, p.tier || 1, false, false, true, false, Boolean(p.isImitated));
+                this._suppressPlantingSplatOnce = false;
+                if (didSpawnClone) {
+                  const spawned = this.plants.find((sp) => sp.col === dc && sp.row === dr && sp.id === p.id);
+                  if (spawned) {
+                    spawned.armed = true;
+                    spawned.armTimer = 0;
+                    spawned.spawnAnimTimer = 0;
+                    spawned._ccSkipBlendOnce = true;
+                    if (emergeClipKey && emergeDurClone > 0) {
+                      spawned._spawnCustomClip = {
+                        clip: emergeClipKey,
+                        dur: emergeDurClone,
+                        timer: emergeDurClone,
+                        elapsed: 0,
+                      };
+                    }
+                  }
+                }
+              },
+            });
+          }
+        };
+        if (dupEvtDelay > 0.05) {
+          this.pendingAmbushActions.push({ rem: dupEvtDelay, fn: launchDuplicatesNow });
+        } else {
+          launchDuplicatesNow();
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBrambleBush")) {
+        p.hp = p.maxHp;
+        p.brambleTrapsRem = Math.max(1, Number(tierProps.TrapNumber || 3));
+        const stDurBb = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 13.0 / 30.0)
+          : 0;
+        const oneLoopBb = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 16.0 / 30.0)
+          : (16.0 / 30.0);
+        const endDurBb = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 16.0 / 30.0)
+          : 0;
+        const pfDurBb = Math.max(1.0, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 4.0));
+        if (stDurBb > 0 && endDurBb > 0) {
+          p._pfClipSeq = [
+            { clip: "plantfood_start", dur: stDurBb, loop: false },
+            { clip: "plantfood_loop", dur: pfDurBb, loop: true, oneLoopDur: oneLoopBb },
+            { clip: "plantfood_end", dur: endDurBb, loop: false },
+          ];
+          p.pfTimer = stDurBb + pfDurBb + endDurBb;
+        } else {
+          p.pfTimer = pfDurBb;
+          p.pfAnimClip = (pam && pam.clips && pam.clips.plantfood_loop) ? "plantfood_loop" : "plantfood";
+        }
+        p.pfElapsed = 0;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBurnade")) {
+        p.hp = p.maxHp;
+        p.burnadeUsesRem = Math.max(1, Number(tierProps.MaxUsesAfterPlantfood || 3));
+        p._burnadeAttacking = false;
+        p._burnadeAtkTimer = 0;
+        const pfDurBn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 1.5) : 1.5;
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurBn, loop: false }];
+        p.pfTimer = pfDurBn;
+        p.pfElapsed = 0;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantButtercup")) {
+        p.hp = p.maxHp;
+        const bpxYBc = CELL_H / 76.0;
+        const bcFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfDurBc = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 2.0333) : 2.0333;
+        const fireAtBc = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 43.0 / 30.0)
+          : (43.0 / 30.0);
+        const pfActBc = (p.actions && p.actions[1]) || null;
+        const pfSpecBc = (pfActBc && pfActBc.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDmgBc = Number((pfActBc && (pfActBc.DamagePF ?? pfActBc.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 200));
+        const pfSoBc = (pfActBc && pfActBc.SpawnOffset)
+          ? [Number(pfActBc.SpawnOffset.x ?? 0), Number(pfActBc.SpawnOffset.y ?? -40)]
+          : ((pfSpecBc && pfSpecBc.spawnOffset) || [0, -40]);
+        const startZBc = Math.max(0, -pfSoBc[1]) * bpxYBc;
+        p.pfTimer = pfDurBc;
+        p.pfAnimClip = "plantfood";
+        this.pendingAmbushActions.push({
+          rem: fireAtBc > 0 ? fireAtBc : (43.0 / 30.0),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p) || !pfSpecBc) return;
+            const shotSpecBc = Object.assign({}, pfSpecBc, {
+              baseDamage: pfDmgBc,
+              _zHeight: startZBc,
+              _launchProps: p.pfLaunchProps || (prof && prof.pfLaunchProps),
+              _isPfShot: true,
+            });
+            const minR = Math.max(0, p.row - 1);
+            const nextRowBc = p.row + 1;
+            const maxR = nextRowBc < ROWS ? nextRowBc : (ROWS - 1);
+            const targetCells = [{ col: p.col, row: p.row }];
+            for (let cc = p.col + 1; cc < COLS; cc++) {
+              for (let rr = minR; rr <= maxR; rr++) {
+                targetCells.push({ col: cc, row: rr });
+              }
+            }
+            for (let ti = 0; ti < targetCells.length; ti++) {
+              const tc = targetCells[ti];
+              const cellX = LAWN_X + (tc.col + 0.5) * CELL_W;
+              const cellZ = this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z.isUnderDancerPiano && z.row === tc.row && Math.abs(z.x - cellX) <= CELL_W * 0.55) || null;
+              const tgtObj = cellZ || { isGridTarget: true, x: cellX, row: tc.row, speed: 0, eating: true };
+              const prBc = this._makeProjectileFromPlant(p, cx + pfSoBc[0] * BOARD_TO_PX, bcFootY, tc.row, 300, 0, 1.0, shotSpecBc, tgtObj);
+              prBc.dmg = pfDmgBc;
+              this.projectiles.push(prBc);
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantLilyPad")) {
+        p.hp = p.maxHp;
+        const pfDurLp = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 65.0 / 30.0)
+          : (65.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurLp, loop: false }];
+        p.pfTimer = pfDurLp;
+        p.pfElapsed = 0;
+        p._lilyPfGlowDur = 1.45;
+        p.pfAnimClip = null;
+        p.pfAnimTime = undefined;
+        // Real PvZ2 PlantLilyPad PF: parent Lily Pad glows brightly while vibrating and materializing
+        // up to 4 orthogonal cross Lily Pads at 18f (0.60s), with zero surfer water-splash foam!
+        this.pendingAmbushActions.push({
+          rem: 18.0 / 30.0,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            const parentOnWater = p.col >= this.tideCol;
+            const crossDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            for (let di = 0; di < crossDirs.length; di++) {
+              const nc = p.col + crossDirs[di][0];
+              const nr = p.row + crossDirs[di][1];
+              if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+              if (parentOnWater && nc < this.tideCol) continue;
+              const existingPad = this.plants.find((op) => op && op.col === nc && op.row === nr && op.isPad);
+              if (existingPad) {
+                existingPad.hp = existingPad.maxHp;
+                existingPad._pfSpawnGlowDur = 0.42;
+                existingPad._pfSpawnGlowElapsed = 0;
+                existingPad._skipSpawnTimerTickOnce = true;
+                continue;
+              }
+              if (!this.canPlacePlant(p.id, nc, nr, p.tier || 1)) continue;
+              this._suppressPlantingSplatOnce = true;
+              const spawnedOk = this.spawnPlant(p.id, nc, nr, p.tier || 1, false, false, false, false, Boolean(p.isImitated));
+              this._suppressPlantingSplatOnce = false;
+              if (spawnedOk) {
+                const newPad = this.plants.find((op) => op && op.col === nc && op.row === nr && op.isPad);
+                if (newPad) {
+                  newPad._emergeScaleDur = 0.34;
+                  newPad._emergeScaleElapsed = 0;
+                  newPad._pfSpawnGlowDur = 0.42;
+                  newPad._pfSpawnGlowElapsed = 0;
+                  newPad._skipSpawnTimerTickOnce = true;
+                  newPad._ccSkipBlendOnce = true;
+                }
+              }
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantGarlic")) {
+        p.hp = p.maxHp;
+        const isGarlimite = String(p.id || "").toLowerCase() === "ailmint" || Boolean(pam && pam.clips && pam.clips.plantfood4);
+        const pfDurGa = isGarlimite
+          ? (156.0 / 30.0)
+          : ((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 3.0) : 3.0);
+        const pamEvtGa = (rigApi && pam && typeof rigApi.getClipEventTime === "function")
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], -1)
+          : -1;
+        const gasDelayGa = isGarlimite
+          ? (pamEvtGa > 0 ? pamEvtGa : (59.0 / 30.0))
+          : (pamEvtGa > 0 ? pamEvtGa : Math.max(0.05, Number(tierProps.PlantFoodGasEffectDelay ?? 1.0)));
+        if (isGarlimite) {
+          p._garlimitePfSeq = [
+            { clip: "plantfood", dur: 89.0 / 30.0 },
+            { clip: "plantfood2", dur: 20.0 / 30.0 },
+            { clip: "plantfood3", dur: 17.0 / 30.0 },
+            { clip: "plantfood4", dur: 30.0 / 30.0 },
+          ];
+          p.pfAnimClip = null;
+        } else {
+          p._garlimitePfSeq = null;
+          p.pfAnimClip = "plantfood";
+        }
+        p.pfTimer = Math.max(pfDurGa, gasDelayGa + 0.35);
+        this.pendingAmbushActions.push({
+          rem: gasDelayGa,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            this._getPam("popanim", "POPANIM_EFFECTS_GARLIC_PROJECTILE");
+            this._getPam("popanim", "POPANIM_EFFECTS_GARLIC_STINK_LINES");
+            const bpxYGaPf = CELL_H / 76.0;
+            const startColGa = p.col;
+            const mouthXGa = LAWN_X + (startColGa + 0.62) * CELL_W;
+            const lawnRightGa = LAWN_X + COLS * CELL_W;
+            const laneSmokeYGa = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H - 6.0 * bpxYGaPf;
+            const spanPxGa = Math.max(CELL_W * 0.6, lawnRightGa - mouthXGa);
+            const stepPxGa = CELL_W * 1.18;
+            const segCountGa = Math.max(1, Math.ceil(spanPxGa / stepPxGa));
+            for (let si = 0; si < segCountGa; si++) {
+              const distGa = Math.min(spanPxGa - 18.0, si * stepPxGa);
+              this.splats.push({
+                pam: "POPANIM_EFFECTS_GARLIC_PROJECTILE",
+                clip: "animation",
+                x: Math.max(LAWN_X + (startColGa + 0.52) * CELL_W, mouthXGa + distGa),
+                y: laneSmokeYGa,
+                vx: 118.0,
+                maxRightX: lawnRightGa + 24.0,
+                delay: (si * stepPxGa) / 360.0,
+                scale: 0.88,
+                alpha: 0.82,
+                pamAnchor: [152.0, 238.0],
+                pamAnchorInPamUnits: true,
+                _cleanGarlicStream: true,
+                elapsed: 0,
+                dur: 76.0 / 30.0,
+                _fixedDuration: true,
+              });
+            }
+            const pfAff = tierProps.ZombiesAffectedByPlantfood || null;
+            const fromPf = tierProps.FromPlantfood || {};
+            if (typeof this._playSfx === "function") {
+              this._playSfx(fromPf.SoundOfRegret || "Play_Plant_Garlic_Bite_Move_Zombie");
+            }
+            const pfStunGa = Math.max(0, Number(fromPf.StunDuration ?? (isGarlimite ? 2.0 : 30.0)));
+            const regretDurGa = Math.max(0.45, Number(fromPf.RegretfulDuration ?? tierProps.RegretfulDuration ?? 1.2));
+            const stunTokGa = this._h2_condName(2);
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const gz = this.zombies[zi];
+              if (!gz || gz.hp <= 0 || gz.hypnotized || gz.isUnderDancerPiano || gz.flying || gz.row !== p.row) continue;
+              if (gz.x < cx - 20 * BOARD_TO_PX) continue;
+              if (pfAff && !this._h2_evalListSpec(pfAff, [gz.id, gz.typeName], gz.classChain)) continue;
+              this.splats.push({
+                pam: "POPANIM_EFFECTS_GARLIC_STINK_LINES",
+                clip: "stink",
+                x: gz.x - 12 * BOARD_TO_PX,
+                y: LAWN_Y + (((typeof gz.visualRow === "number" ? gz.visualRow : gz.row) + ZOMBIE_CELL_Y) * CELL_H) - 56 * bpxYGaPf,
+                scale: 1.0,
+                elapsed: 0,
+                dur: Math.min(3.9, Math.max(1.6, pfStunGa + regretDurGa)),
+              });
+              if (stunTokGa && pfStunGa > 0) {
+                this._applyZombieCondition(gz, stunTokGa, pfStunGa, { stunGasFx: true });
+              }
+              gz.eating = false;
+              gz._garlicRegret = {
+                rem: regretDurGa,
+                elapsed: 0,
+                stunDur: 0,
+                laneChangeDur: Math.max(0.1, Number(fromPf.LaneChangeDuration ?? 0.5)),
+                indiffDur: Math.max(0.8, Number(fromPf.IndifferenceDuration ?? 1.5)),
+                soundUp: fromPf.SoundOnMoveUp || "Play_Plant_Garlic_Bite_Move_Zombie_Up",
+                soundDown: fromPf.SoundOnMoveDown || "Play_Plant_Garlic_Bite_Move_Zombie_Down",
+              };
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantIceburg")) {
+        const pfDurIb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 1.5) : 1.5;
+        const freezeAtIb = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["freeze", "use_action"], 22.0 / 30.0)
+          : (22.0 / 30.0);
+        const pfActIb = (p.actions && p.actions[1]) || null;
+        const frzDurIb = Math.max(0, Number((pfActIb && pfActIb.FreezeDuration) ?? 15.0));
+        const chlDurIb = Math.max(0, Number((pfActIb && pfActIb.ChillDuration) ?? 20.0));
+        const pfDmgIb = Math.max(0, Number((pfActIb && (pfActIb.DamagePF ?? pfActIb.Damage)) ?? 0));
+        const frzTokIb = this._h2_condName(1);
+        const chlTokIb = this._h2_condName(0);
+        p._iceburgAttacking = false;
+        p.pfTimer = pfDurIb;
+        p.pfAnimClip = "plantfood";
+        this.pendingAmbushActions.push({
+          rem: freezeAtIb > 0 ? freezeAtIb : (22.0 / 30.0),
+          fn: () => {
+            this.iceFlashTimer = 0.45;
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const iz = this.zombies[zi];
+              if (!iz || iz.hp <= 0 || iz.hypnotized || iz.isUnderDancerPiano) continue;
+              if (pfDmgIb > 0) {
+                this._damageZombie(iz, pfDmgIb, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+              }
+              if (frzTokIb && frzDurIb > 0 && !iz.flying) {
+                this._applyZombieCondition(iz, frzTokIb, frzDurIb);
+              }
+              if (chlTokIb && chlDurIb > 0) {
+                this._applyZombieCondition(iz, chlTokIb, chlDurIb);
+              }
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantShrinkingViolet")) {
+        const pfDurSv = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 5.9) : 5.9;
+        const fireAtSv = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 77.0 / 30.0)
+          : (77.0 / 30.0);
+        const shrinkMultSv = Number((prof && prof.suffixStats && prof.suffixStats.DamageMultiplier) ?? tierProps.DamageMultiplier ?? 2.0);
+        const unshrinkSv = tierProps.UnshrinkableZombies || null;
+        const shrinkTokSv = this._h2_condName(43);
+        p._violetAttacking = false;
+        p.pfTimer = pfDurSv;
+        p.pfAnimClip = "plantfood";
+        this.pendingAmbushActions.push({
+          rem: fireAtSv > 0 ? fireAtSv : (77.0 / 30.0),
+          fn: () => {
+            this._getPam("popanim", "POPANIM_EFFECTS_SHRINKING_VIOLET_ZOMBIE_EFFECT");
+            for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+              const sz = this.zombies[zi];
+              if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano) continue;
+              if (unshrinkSv && this._h2_evalListSpec(unshrinkSv, [sz.id, sz.typeName], sz.classChain)) continue;
+              if (shrinkTokSv) {
+                this._applyZombieCondition(sz, shrinkTokSv, 999999, { damageMultiplier: shrinkMultSv });
+              }
+              if (sz.isImp) {
+                this._damageZombie(sz, sz.hp + 999, true, [], false, { damageFlags: ["bypass_shield"] });
+              }
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantShadowShroom")) {
+        const pfDurSs = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 2.2) : 2.2;
+        const fireAtSs = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 31.0 / 30.0)
+          : (31.0 / 30.0);
+        const pDpsSs = Number((prof && prof.suffixStats && prof.suffixStats.PoisonDPS) ?? tierProps.PoisonDPS ?? 30);
+        const pDurSs = Number((prof && prof.suffixStats && prof.suffixStats.PoisonDuration) ?? tierProps.PoisonDuration ?? 30);
+        const noPoisonArr = Array.isArray(tierProps.CannotBePoisoned) ? tierProps.CannotBePoisoned : [];
+        const poisonTokSs = this._h2_condName(45);
+        p.pfTimer = pfDurSs;
+        p.pfAnimClip = "plantfood";
+        this.pendingAmbushActions.push({
+          rem: fireAtSs > 0 ? fireAtSs : (31.0 / 30.0),
+          fn: () => {
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const pz = this.zombies[zi];
+              if (!pz || pz.hp <= 0 || pz.hypnotized || pz.isUnderDancerPiano) continue;
+              const zLowId = String(pz.id || "").toLowerCase();
+              const zLowType = String(pz.typeName || "").toLowerCase();
+              if (noPoisonArr.some((ex) => {
+                const exLow = String(ex || "").toLowerCase();
+                return exLow === zLowId || exLow === zLowType;
+              })) {
+                continue;
+              }
+              if ((pz.poisonTimer || 0) > 0 && (pz.poisonDps || pDpsSs) > 0) {
+                const remBurst = (pz.poisonDps || pDpsSs) * pz.poisonTimer;
+                if (remBurst > 0) {
+                  this._damageZombie(pz, remBurst, true, [], false, { damageFlags: ["bypass_shield", "no_flash"] });
+                }
+              }
+              if (pz.hp > 0 && poisonTokSs) {
+                this._applyZombieCondition(pz, poisonTokSs, pDurSs, { poisonDps: pDpsSs, contagionFx: true });
+              }
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantStrawburst")) {
+        p.strawburstStage = 3;
+        p.strawburstTimer = 0;
+        p.reloadTimer = 0;
+        p.reloadElapsed = 0;
+        const onDurSb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 14.0 / 30.0) : (14.0 / 30.0);
+        const midDurSb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 69.0 / 30.0) : (69.0 / 30.0);
+        const offDurSb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 24.0 / 30.0) : (24.0 / 30.0);
+        p._threePhasePfSeq = { onDur: onDurSb, offDur: offDurSb };
+        p.pfTimer = onDurSb + midDurSb + offDurSb;
+        p.pfElapsed = 0;
+        const sbPfDmg = Math.max(800, Number(tierProps.ActionDamageStage3 || p.pfDamage || 900));
+        const impactAtSb = onDurSb + Math.min(1.1, midDurSb * 0.5);
+        this.pendingAmbushActions.push({
+          rem: impactAtSb,
+          fn: () => {
+            this._getPam("popanim", "POPANIM_EFFECTS_STRAWBURST_BIG_BERRY");
+            this.splats.push({
+              pam: "POPANIM_EFFECTS_STRAWBURST_BIG_BERRY",
+              clip: "animation",
+              x: LAWN_X + 4.5 * CELL_W,
+              y: LAWN_Y + 2.5 * CELL_H,
+              scale: 1.0,
+              elapsed: 0,
+              dur: 1.4,
+            });
+            for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+              const bz = this.zombies[zi];
+              if (!bz || bz.hp <= 0 || bz.hypnotized || bz.isUnderDancerPiano) continue;
+              this._damageZombie(bz, sbPfDmg, true, [], false, { damageFlags: ["catapult", "lobbed", "bypass_shield", "plantfood_effect"] });
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPowerVine")) {
+        const playCntPv = p.networkLinked
+          ? Math.max(1, Number(tierProps.NetworkedPlantFoodPlayCount || 3))
+          : Math.max(1, Number(tierProps.PlantFoodPlayCount || 1));
+        const oneClipPv = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 25.0 / 30.0) : (25.0 / 30.0);
+        const fireAtPv = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_special", "use_action"], 13.0 / 30.0)
+          : (13.0 / 30.0);
+        const pfActPv = (p.actions && p.actions[1]) || null;
+        const pfSpecPv = (pfActPv && pfActPv.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDmgPv = Number((pfActPv && (pfActPv.DamagePF ?? pfActPv.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 100));
+        const rotStepDeg = Number(tierProps.PFRotationAngleDegrees ?? 5.0);
+        const offSpec = tierProps.PFProjectileRotationOffset || { Min: -5, Max: 5 };
+        const minOff = Math.round(Number(offSpec.Min ?? -5));
+        const maxOff = Math.round(Number(offSpec.Max ?? 5));
+        const bpxYPv = CELL_H / 76.0;
+        const pvFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfSoPv = (pfActPv && pfActPv.SpawnOffset)
+          ? [Number(pfActPv.SpawnOffset.x ?? 10), Number(pfActPv.SpawnOffset.y ?? -10)]
+          : ((pfSpecPv && pfSpecPv.spawnOffset) || [10, -10]);
+        const empRadPx = Math.max(64, Number(tierProps.EmpBurstActivationRadius ?? 200) * BOARD_TO_PX);
+        const empStunSec = Math.max(0, Number(tierProps.EmpBurstStunTime ?? 5.0));
+        const empList = tierProps.PFEmpBurstIncludeList || null;
+        const stunTokPv = this._h2_condName(2);
+        p.pfTimer = playCntPv * oneClipPv;
+        p.pfAnimClip = "plantfood";
+        if (stunTokPv && empStunSec > 0) {
+          for (let zi = 0; zi < this.zombies.length; zi++) {
+            const mz = this.zombies[zi];
+            if (!mz || mz.hp <= 0 || mz.hypnotized || mz.isUnderDancerPiano) continue;
+            const zy = LAWN_Y + (mz.row + 0.5) * CELL_H;
+            if (Math.hypot(mz.x - cx, zy - cy) <= empRadPx) {
+              if (!empList || this._h2_evalListSpec(empList, [mz.id, mz.typeName], mz.classChain)) {
+                this._applyZombieCondition(mz, stunTokPv, empStunSec);
+              }
+            }
+          }
+        }
+        for (let li = 0; li < playCntPv; li++) {
+          this.pendingAmbushActions.push({
+            rem: li * oneClipPv + (fireAtPv > 0 ? fireAtPv : (13.0 / 30.0)),
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p) || !pfSpecPv) return;
+              const spdBoard = Number(pfSpecPv.speed || 750);
+              const shotSpecPv = Object.assign({}, pfSpecPv, { baseDamage: pfDmgPv, _isPfShot: true });
+              for (let oi = minOff; oi <= maxOff; oi++) {
+                const rad = (oi * rotStepDeg * Math.PI) / 180.0;
+                const vxPv = Math.cos(rad) * spdBoard * BOARD_TO_PX;
+                const vyPv = Math.sin(rad) * spdBoard * bpxYPv;
+                const prPv = this._makeProjectileFromPlant(p, cx + pfSoPv[0] * BOARD_TO_PX, pvFootY + pfSoPv[1] * bpxYPv, p.row, vxPv, vyPv, 1.0, shotSpecPv);
+                prPv.dmg = pfDmgPv;
+                prPv.multiRowDiag = oi !== 0;
+                prPv.groundY = pvFootY;
+                prPv.zHeightPx = Math.max(0, -pfSoPv[1] * bpxYPv);
+                prPv.rotateToVel = true;
+                prPv.rot = Math.atan2(vyPv, vxPv);
+                this.projectiles.push(prPv);
+              }
+            },
+          });
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPvine")) {
+        const pfDurPv = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 2.0));
+        const pfCntPv = Math.max(1, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 60)));
+        const stDurPv = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 4.0 / 30.0)
+          : 0;
+        const lpDurPv = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 3.0 / 30.0)
+          : (3.0 / 30.0);
+        const enDurPv = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 21.0 / 30.0)
+          : 0;
+        if (stDurPv > 0 && enDurPv > 0) {
+          p._pfClipSeq = [
+            { clip: "plantfood_start", dur: stDurPv, loop: false },
+            { clip: "plantfood_loop", dur: pfDurPv, loop: true, oneLoopDur: lpDurPv },
+            { clip: "plantfood_end", dur: enDurPv, loop: false },
+          ];
+          p.pfTimer = stDurPv + pfDurPv + enDurPv;
+        } else {
+          p.pfTimer = pfDurPv;
+          p.pfAnimClip = (pam && pam.clips && pam.clips.plantfood_loop) ? "plantfood_loop" : "plantfood";
+        }
+        p.pfElapsed = 0;
+        p.pfDurationActual = pfDurPv;
+        p.pfProjectileCount = pfCntPv;
+        p.pfStreamRem = pfCntPv;
+        p.pfStreamDur = pfDurPv;
+        p.pfStreamTimer = -stDurPv;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPepperpult") || this._h2_hasItem(fwChain, "PlantSapfling") || this._h2_hasItem(fwChain, "PlantTurkeypult")) {
+        const bpxYLob = CELL_H / 76.0;
+        const lobFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfActLob = (p.actions && p.actions[1]) || null;
+        const pfSpecLob = (pfActLob && pfActLob.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoLob = (pfActLob && pfActLob.SpawnOffset)
+          ? [Number(pfActLob.SpawnOffset.x ?? 0), Number(pfActLob.SpawnOffset.y ?? -40)]
+          : ((pfSpecLob && pfSpecLob.spawnOffset) || [0, -40]);
+        const sxLob = cx + pfSoLob[0] * BOARD_TO_PX;
+        const startZLob = Math.max(0, -pfSoLob[1]) * bpxYLob;
+        if (this._h2_hasItem(fwChain, "PlantPepperpult") && prof && prof.warmingPf) {
+          // The Plantfood-context ComponentWarmingRadius starts its own burst clock at PulseInitialDelay; the per-frame
+          // warming tick in BoardUpdate fires it (only when frosted plants / warmable ice are in range)
+          p._warmPulseTimer = Math.max(0.05, Number(prof.warmingPf.PulseInitialDelay ?? 0.5));
+        }
+        const totalCntLob = Math.max(
+          1,
+          Math.round(Number(tierProps.PlantfoodProjectilesToFire || tierProps.PlantfoodPineconeCount || tierProps.PlantfoodTurkeysToLaunch || 6))
+        );
+        const hasStartLoopEnd = Boolean(pam && pam.clips && pam.clips.plantfood_start && pam.clips.plantfood_loop);
+        let fireDelayBase = 0.4;
+        if (hasStartLoopEnd && rigApi) {
+          const stDurL = rigApi.getClipDuration(pam, "plantfood_start", 0.8);
+          const lpDurL = Math.max(0.1, rigApi.getClipDuration(pam, "plantfood_loop", 0.35));
+          const enDurL = rigApi.getClipDuration(pam, "plantfood_end", 0.9);
+          const loopsL = this._h2_hasItem(fwChain, "PlantTurkeypult") ? totalCntLob : Math.max(1, Math.min(6, Math.ceil(totalCntLob / 4)));
+          const loopTotalDurL = loopsL * lpDurL;
+          p.pfTimer = stDurL + loopTotalDurL + enDurL;
+          p.pfAnimClip = "plantfood_start";
+          p.pfAnimTime = 0;
+          p.lobStartLoopEndPfState = {
+            startDur: stDurL,
+            oneLoopDur: lpDurL,
+            loopTotalDur: loopTotalDurL,
+            endDur: enDurL,
+            elapsed: 0,
+          };
+          fireDelayBase = stDurL;
+        } else if (rigApi && pam) {
+          const pfClipDurLob = rigApi.getClipDuration(pam, "plantfood", this._h2_hasItem(fwChain, "PlantPepperpult") ? (109.0 / 30.0) : 2.5);
+          p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDurLob, loop: false }];
+          p.pfTimer = pfClipDurLob;
+          p.pfElapsed = 0;
+          fireDelayBase = rigApi.getClipEventTime ? (rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 0.6) || 0.6) : 0.6;
+        }
+        const pfSplashLob = (prof && prof.floatStats && typeof prof.floatStats.ActionSplashDamagePF === "number")
+          ? Number(prof.floatStats.ActionSplashDamagePF)
+          : ((pfActLob && typeof (pfActLob.SplashDamagePF ?? pfActLob.SplashDamage) === "number")
+              ? Number(pfActLob.SplashDamagePF ?? pfActLob.SplashDamage)
+              : (pfSpecLob && typeof pfSpecLob.splashDamage === "number" ? pfSpecLob.splashDamage : undefined));
+        const pfBaseDmgLob = (pfActLob && typeof (pfActLob.DamagePF ?? pfActLob.Damage) === "number")
+          ? Number(pfActLob.DamagePF ?? pfActLob.Damage)
+          : (pfSpecLob && typeof pfSpecLob.baseDamage === "number" ? pfSpecLob.baseDamage : 0);
+        const isPepperPf = this._h2_hasItem(fwChain, "PlantPepperpult");
+        const pepperFireSlots = [35.0 / 30.0, 50.0 / 30.0, 67.0 / 30.0, 72.0 / 30.0];
+        for (let k = 0; k < totalCntLob; k++) {
+          const stepDelayL = isPepperPf
+            ? (k < pepperFireSlots.length ? pepperFireSlots[k] : (67.0 / 30.0 + (k - 2) * 0.12))
+            : (fireDelayBase + k * (this._h2_hasItem(fwChain, "PlantSapfling") ? 0.05 : 0.14));
+          this.pendingAmbushActions.push({
+            rem: stepDelayL,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p) || !pfSpecLob) return;
+              const isSapPf = this._h2_hasItem(fwChain, "PlantSapfling");
+              const sapExclSpec = isSapPf ? (tierProps.TargetableZombieTypes || null) : null;
+              const liveZ = this.zombies.filter((z) => {
+                if (!z || z.hp <= 0 || z.isUnderDancerPiano || z.hypnotized || z.bleedingOut || z.row < 0 || z.row >= ROWS) return false;
+                if (isSapPf && (z.flying || z.isSpawnedFlying || z.isGumObstacle || z.isStatueObstacle)) return false;
+                if (sapExclSpec && !this._h2_evalListSpec(sapExclSpec, [z.id, z.typeName], z.classChain)) return false;
+                return true;
+              });
+              const liveG = isSapPf
+                ? []
+                : this.gridItems
+                    .filter((g) => g && g.destructible && g.hp > 0)
+                    .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
+              const sapLawnGrid = [];
+              if (isSapPf) {
+                for (let gc = 1; gc < COLS; gc++) {
+                  for (let gr = 0; gr < ROWS; gr++) {
+                    sapLawnGrid.push({ isGridTarget: true, x: LAWN_X + (gc + 0.5) * CELL_W, row: gr, speed: 0, eating: true });
+                  }
+                }
+              }
+              const poolL = isSapPf
+                ? (k < liveZ.length ? [liveZ[k]] : sapLawnGrid)
+                : [...liveZ, ...liveG];
+              const nextColPp = p.col + 1;
+              const clampedNextCol = nextColPp < COLS ? nextColPp : (COLS - 1);
+              const minForwardCol = this._h2_hasItem(fwChain, "PlantPepperpult") ? clampedNextCol : 1;
+              const fallbackCol = minForwardCol + (k % Math.max(1, COLS - minForwardCol));
+              const tgtL = poolL.length
+                ? poolL[k % poolL.length]
+                : { isGridTarget: true, x: LAWN_X + (fallbackCol + 0.5) * CELL_W, row: k % ROWS, speed: 0, eating: true };
+              const pepperLpOverride = isPepperPf
+                ? { lobHeight: 560, lobHeightVar: 0.06, timeOfFlight: 1.55, timeOfFlightVar: 0.06, fireOnlyForward: false, _isHighMortarPf: true }
+                : (p.pfLaunchProps || (prof && prof.pfLaunchProps));
+              const shotSpecL = Object.assign({}, pfSpecLob, {
+                baseDamage: pfBaseDmgLob,
+                _zHeight: isPepperPf ? Math.max(startZLob, 68.0 * bpxYLob) : startZLob,
+                _launchProps: pepperLpOverride,
+                _isPfShot: true,
+              });
+              if (typeof pfSplashLob === "number") shotSpecL.splashDamage = pfSplashLob;
+              const prL = this._makeProjectileFromPlant(p, sxLob, lobFootY, tgtL.row, 300, 0, 1.0, shotSpecL, tgtL);
+              this.projectiles.push(prL);
+            },
+          });
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantTwinSunflower")) {
+        if (window.PvZ2Apk && window.PvZ2Apk.PlantTwinSunflower) {
+          window.PvZ2Apk.PlantTwinSunflower.activatePlantFood(this, p, prof, cx, cy);
+        }
+        return;
+      }
+      if (this._h2_hasItem(fwChain, "PlantSunBean")) {
+        if (window.PvZ2Apk && window.PvZ2Apk.PlantSunBean) {
+          window.PvZ2Apk.PlantSunBean.activatePlantFood(this, p, prof, cx);
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantAloe")) {
+        const pfAddPct = Math.max(0, Number(prof.suffixStats.PFTargetHPHealPercent ?? tierProps.PFTargetHPHealPercent ?? 1.0));
+        const pfTotalMult = 1.0 + pfAddPct;
+        const unheal = tierProps.UnhealablePlants || null;
+        const sDurA = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_start", 39.0 / 30.0) : (39.0 / 30.0);
+        const lDurA = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 60.0 / 30.0) : (60.0 / 30.0);
+        const eDurA = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 39.0 / 30.0) : (39.0 / 30.0);
+        const loopActAt = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_loop", ["use_action"], 1.0 / 30.0)
+          : (1.0 / 30.0);
+        p._aloePfSeq = { startDur: sDurA, loopDur: lDurA, endDur: eDurA };
+        p.pfElapsed = 0;
+        p.pfTimer = sDurA + lDurA + eDurA;
+        p.pfAnimClip = null;
+        p.pfShineTimer = Math.max(p.pfShineTimer || 0, 0.85);
+        if (typeof this._playSfx === "function") {
+          this._playSfx("Play_Plant_Aloe_Plantfood_Start");
+        }
+        this._getPam("popanim", "POPANIM_EFFECTS_ALOE_HEAL_EFFECT");
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, sDurA + Math.max(0, loopActAt)),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            if (typeof this._playSfx === "function") {
+              this._playSfx("Play_Plant_Aloe_Heal_Effect");
+            }
+            const bpxYAloe = CELL_H / 76.0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const tc = p.col + dc;
+                const tr = p.row + dr;
+                if (tc < 0 || tc >= COLS || tr < 0 || tr >= ROWS) continue;
+                const ox = LAWN_X + (tc + 0.5) * CELL_W;
+                const oy = LAWN_Y + (tr + PLANT_CELL_Y) * CELL_H - 14.0 * bpxYAloe;
+                this.splats.push({
+                  pam: "POPANIM_EFFECTS_ALOE_HEAL_EFFECT",
+                  clip: "animation2",
+                  x: ox,
+                  y: oy,
+                  scale: 1.0,
+                  elapsed: 0,
+                  dur: 74.0 / 30.0,
+                });
+              }
+            }
+            for (const op of this.plants) {
+              if (!op || op.hp <= 0 || op.isMint || op.isInstant || (op.frostStage || 0) >= 3) continue;
+              if (Math.abs(op.col - p.col) > 1 || Math.abs(op.row - p.row) > 1) continue;
+              if (unheal && this._h2_evalListSpec(unheal, [op.id], op.frameworkChain)) continue;
+              const curMax = Math.max(op.overrideMinMaxHp || 0, op.baseMaxHp || op.maxHp || 300);
+              const targetHp = Math.round(curMax * pfTotalMult);
+              const newHp = Math.max(op.hp, targetHp);
+              op.hp = newHp;
+              op.overrideMinMaxHp = Math.max(op.overrideMinMaxHp || 0, newHp);
+              op.maxHp = Math.max(op.baseMaxHp || op.maxHp || 300, op.overrideMinMaxHp);
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBoingsetta")) {
+        this._h2_triggerBoingsettaPulse(p, prof, true);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantCactus")) {
+        p.hp = Math.max(p.hp, p.maxHp || 300);
+        p.cactusPfBoosted = true;
+        p.pfArmor = true;
+        const pfDurCac = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 26.0 / 30.0)
+          : (26.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurCac, loop: false }];
+        p.pfTimer = pfDurCac;
+        p.pfElapsed = 0;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantImitater") && (p.imitaterMorphRem || 0) > 0) {
+        p.imitaterPfQueued = true;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantElectricCurrant")) {
+        p.hp = Math.max(p.hp, p.maxHp || 300);
+        p.currantPowered = true;
+        p.pfArmor = true;
+        const stDurEc = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 15.0 / 30.0)
+          : (15.0 / 30.0);
+        const lpDurEc = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 24.0 / 30.0)
+          : (24.0 / 30.0);
+        p._pfClipSeq = [
+          { clip: "plantfood_start", dur: stDurEc, loop: false },
+          { clip: "plantfood_loop", dur: lpDurEc, loop: true, oneLoopDur: lpDurEc },
+        ];
+        p.pfTimer = stDurEc + lpDurEc;
+        p.pfElapsed = 0;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantChomper")) {
+        const onDurCh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 30.0 / 30.0) : (30.0 / 30.0);
+        const loopDurCh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 29.0 / 30.0) : (29.0 / 30.0);
+        const offDurCh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 59.0 / 30.0) : (59.0 / 30.0);
+        const burpClipDurCh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_burp", 31.0 / 30.0) : (31.0 / 30.0);
+        const burpEndDurCh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_burp_end", 21.0 / 30.0) : (21.0 / 30.0);
+        const suctDur = onDurCh + loopDurCh;
+        const swallowAndBurpDur = offDurCh + burpClipDurCh + burpEndDurCh;
+        p._chomperState = null;
+        p.chewTimer = 0;
+        p.burpTimer = 0;
+        p.pendingShotTimer = -1;
+        p._pfClipSeq = [
+          { clip: "plantfood_on", dur: onDurCh, loop: false },
+          { clip: "plantfood", dur: loopDurCh, loop: true, oneLoopDur: loopDurCh },
+          { clip: "plantfood_off", dur: offDurCh, loop: false },
+          { clip: "plantfood_burp", dur: burpClipDurCh, loop: false },
+          { clip: "plantfood_burp_end", dur: burpEndDurCh, loop: false },
+        ];
+        p.pfTimer = suctDur + swallowAndBurpDur;
+        p.pfElapsed = 0;
+        p.chomperPfState = {
+          phase: "suction",
+          rem: suctDur,
+          offDur: offDurCh,
+          burpDur: burpClipDurCh,
+          burpEndDur: burpEndDurCh,
+          maxTargets: Math.max(1, Number(tierProps.NumberOfPlantfoodTargets ?? 8)),
+          gobbled: 0,
+          bittenSet: new Set(),
+        };
+        this._w6b_stepChomperPf(p, prof, tierProps, 0);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantToadstool")) {
+        this._w6b_triggerToadstoolPf(p, prof, tierProps);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantGrimrose")) {
+        const maxPfKills = Math.max(1, Number(tierProps.MaxPlantfoodKills ?? 6));
+        const stDurGr = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 24.0 / 30.0)
+          : (24.0 / 30.0);
+        const oneLoopGr = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 5.0 / 30.0)
+          : (5.0 / 30.0);
+        const enDurGr = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 30.0 / 30.0)
+          : (30.0 / 30.0);
+        const loopSpanGr = Math.max(0.8, Number(tierProps.PlantFoodDurationSeconds ?? 2.0) - stDurGr);
+        p.grimroseDragState = null;
+        p.hiding = false;
+        p._pfClipSeq = [
+          { clip: "plantfood_start", dur: stDurGr, loop: false },
+          { clip: "plantfood_loop", dur: loopSpanGr, loop: true, oneLoopDur: oneLoopGr },
+          { clip: "plantfood_end", dur: enDurGr, loop: false },
+        ];
+        p.pfTimer = stDurGr + loopSpanGr + enDurGr;
+        p.pfElapsed = 0;
+        p.grimrosePfState = {
+          remainingKills: maxPfKills,
+          stepTimer: stDurGr,
+          hitSet: new Set(),
+        };
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantElectricPeashooter")) {
+        const pfDurEp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 79.0 / 30.0) : (79.0 / 30.0);
+        const fireAtEp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 40.0 / 30.0)
+          : (40.0 / 30.0);
+        const orbCnt = Math.max(1, Number(prof.suffixStats.PFProjectileSpawnCount ?? tierProps.PFProjectileSpawnCount ?? 1));
+        const rawSubCnt = Math.max(6, Number(prof.suffixStats.PFSubProjectileSpawnCount ?? tierProps.PFSubProjectileSpawnCount ?? 18));
+        const subBurstCnt = Math.min(24, rawSubCnt);
+        const orbAct = (p.actions && p.actions[1]) || null;
+        const subAct = (p.actions && p.actions[2]) || null;
+        const orbSpec = (orbAct && orbAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const subSpec = (subAct && subAct.projSpec) || orbSpec;
+        const orbDmg = Number(tierProps.ActionDamagePlantfoodProjectile || (orbAct && (orbAct.DamagePF ?? orbAct.Damage)) || (orbSpec && orbSpec.baseDamage) || 400);
+        const subDmg = Number(tierProps.ActionDamagePlantfoodSubProjectile || (subAct && (subAct.DamagePF ?? subAct.Damage)) || (subSpec && subSpec.baseDamage) || 20);
+        const orbSpd = ((orbSpec && orbSpec.speed) || 340) * BOARD_TO_PX;
+        const subSpd = Number(tierProps.ActionXVelocityPFSub || (subSpec && subSpec.speed) || 180) * BOARD_TO_PX;
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurEp, loop: false }];
+        p.pfTimer = pfDurEp;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, fireAtEp),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            for (let oi = 0; oi < orbCnt; oi++) {
+              const orbCustom = orbSpec ? Object.assign({}, orbSpec, { baseDamage: orbDmg, pierces: true, _isPfShot: true }) : null;
+              const pr = this._makeProjectileFromPlant(p, cx + (30 + oi * 22) * BOARD_TO_PX, cy - 12, p.row, orbSpd, 0, 1.0, orbCustom);
+              pr.dmg = orbDmg;
+              pr.pierce = true;
+              pr.diesOnImpact = false;
+              pr.electricArc = true;
+              this.projectiles.push(pr);
+              const subCustom = subSpec ? Object.assign({}, subSpec, { baseDamage: subDmg, pierces: true, _isPfShot: true }) : null;
+              for (let wave = 0; wave < 2; wave++) {
+                const waveDelay = 0.22 + wave * 0.45;
+                this.pendingAmbushActions.push({
+                  rem: waveDelay,
+                  fn: () => {
+                    if (!this.projectiles.includes(pr)) return;
+                    for (let si = 0; si < subBurstCnt; si++) {
+                      const ang = (si * Math.PI * 2) / subBurstCnt;
+                      const spr = this._makeProjectileFromPlant(p, pr.x, pr.y, p.row, Math.cos(ang) * subSpd, Math.sin(ang) * subSpd, 1.0, subCustom);
+                      spr.dmg = subDmg;
+                      spr.multiRowDiag = true;
+                      spr.pierce = true;
+                      this.projectiles.push(spr);
+                    }
+                  },
+                });
+              }
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPoisonPeashooter")) {
+        const pfDurPo = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 69.0 / 30.0) : (69.0 / 30.0);
+        const fireAtPo = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["plantfood_start", "use_action", "use_special"], 35.0 / 30.0)
+          : (35.0 / 30.0);
+        const pfSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDps = Math.max(20, Number(tierProps.PlantfoodPoisonDPS || 50));
+        const pfDur = Math.max(3, Number(tierProps.PlantfoodPoisonAndSlowDuration || 5));
+        const kbPx = Math.max(12, Number(tierProps.PlantfoodKnockBackDistance || 20) * BOARD_TO_PX);
+        const kbTime = Math.max(0.3, Number(tierProps.PlantfoodKnockBackTime || 1.0));
+        const kbHeightPx = Math.max(16, Number(tierProps.PlantfoodKnockBackHeight || 50) * (CELL_H / 76.0));
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurPo, loop: false }];
+        p.pfTimer = pfDurPo;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, fireAtPo),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const customPo = pfSpec ? Object.assign({}, pfSpec, { pierces: true, _isPfShot: true }) : null;
+            const pr = this._makeProjectileFromPlant(p, cx + 32 * BOARD_TO_PX, cy - 14, p.row, 420, 0, 1.0, customPo);
+            pr.pierce = true;
+            pr.diesOnImpact = false;
+            this.projectiles.push(pr);
+            const poisonToken = this._h2_condName(45) || "poisoned";
+            const stallToken = this._h2_condName(35) || this._h2_condName(0);
+            for (const z of this.zombies) {
+              if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano || z.row !== p.row || z.x < cx - 12) continue;
+              if (!z.isZombossMech && !z.isGeneralActor && !(z.isStiltwalker && !z.stiltsLost)) {
+                z.launchArc = {
+                  startX: z.x,
+                  endX: Math.min(LAWN_X + (COLS - 0.15) * CELL_W, z.x + kbPx),
+                  apexPx: kbHeightPx,
+                  parabolic: true,
+                  elapsed: 0,
+                  dur: kbTime,
+                };
+              }
+              this._applyZombieCondition(z, poisonToken, pfDur, { poisonDps: pfDps });
+              if (stallToken) this._applyZombieCondition(z, stallToken, pfDur);
+              z._poisonStacks = Math.max(3, z._poisonStacks || 1);
+              z._poisonDpsPerStack = Math.max(z._poisonDpsPerStack || 0, pfDps);
+              z._poisonRem = Math.max(z._poisonRem || 0, pfDur);
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantLavaGuava")) {
+        const onDurLg = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 93.0 / 30.0)
+          : (93.0 / 30.0);
+        const midDurLg = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 52.0 / 30.0)
+          : (52.0 / 30.0);
+        const offDurLg = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 21.0 / 30.0)
+          : (21.0 / 30.0);
+        const eruptAtLg = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_on", ["use_action", "use_special"], 54.0 / 30.0)
+          : (54.0 / 30.0);
+        p._threePhasePfSeq = { onDur: onDurLg, offDur: offDurLg };
+        p.pfTimer = onDurLg + midDurLg + offDurLg;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, eruptAtLg),
+          fn: () => {
+            if (this.plants.includes(p)) this._h2_eruptLavaGuava(p, prof, true);
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSolarSage")) {
+        this._h2_triggerSolarSage(p, prof, true);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSpikeweed") || this._h2_hasItem(fwChain, "PlantSpikerock")) {
+        const isRock = this._h2_hasItem(fwChain, "PlantSpikerock");
+        for (let oi = 0; oi < this.plants.length; oi++) {
+          const op = this.plants[oi];
+          if (!op || op === p || op.row !== p.row) continue;
+          const oFw = op.frameworkChain || [];
+          const opIsRock = this._h2_hasItem(oFw, "PlantSpikerock");
+          if ((isRock && opIsRock) || (!isRock && !opIsRock && this._h2_hasItem(oFw, "PlantSpikeweed"))) {
+            op.spikePfRem = 0;
+            op.pfTimer = 0;
+            op.fireTimer = 0.1;
+          }
+        }
+        const pfDur = Math.max(1.0, Number(tierProps.PlantFoodDurationSeconds ?? (isRock ? 30 : 15)));
+        p.spikePfRem = pfDur;
+        p.pfTimer = pfDur;
+        p.spikePfTickTimer = 0;
+        p.fireTimer = 9999;
+        this._w6b_stepSpikeweedPf(p, tierProps, 1.0 / 60.0);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSweetPotato")) {
+        p.hp = Math.max(p.hp, p.maxHp);
+        p.pfTimer = Math.max(4.0, Number(tierProps.PlantFoodDurationSeconds || 8.0));
+        this._h2_stepSweetPotatoAttract(p, prof, true);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantShadowPeashooter")) {
+        const pfDurSp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 78.0 / 30.0) : (78.0 / 30.0);
+        const launchAtSp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["plantfood_move", "use_action", "use_special"], 44.0 / 30.0)
+          : (44.0 / 30.0);
+        const travelSp = Math.max(0.45, Number(tierProps.PlantFoodBombTravelTime || 0.75));
+        const bombIdx = p.tier >= 3 ? 4 : p.tier === 2 ? 3 : 2;
+        const bAct = (p.actions && p.actions[bombIdx]) || (p.actions && p.actions[2]) || null;
+        const bSpec = (bAct && bAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const bDmg = Math.max(400, Number((bAct && bAct.Damage) || (bSpec && bSpec.baseDamage) || 500));
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurSp, loop: false }];
+        p.pfTimer = pfDurSp;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, launchAtSp),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const tgt = this.zombies.filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0).sort((a, b) => a.x - b.x)[0] || null;
+            const dstObj = tgt || { isGridTarget: true, x: LAWN_X + 5.5 * CELL_W, row: p.row, speed: 0, eating: true };
+            if (bSpec) {
+              const spFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+              const shotSpecSp = Object.assign({}, bSpec, {
+                baseDamage: bDmg,
+                splashDamage: bDmg,
+                _forceLob: true,
+                _zHeight: 36 * (CELL_H / 76.0),
+                _launchProps: { lobHeight: 380, timeOfFlight: travelSp, fireOnlyForward: false },
+                _isPfShot: true,
+              });
+              const bpr = this._makeProjectileFromPlant(p, cx + 24 * BOARD_TO_PX, spFootY, dstObj.row, 380, 0, 1.0, shotSpecSp, dstObj);
+              bpr.dmg = bDmg;
+              bpr.splash = bDmg;
+              bpr.splashRadius = 2.5;
+              bpr.rawSplashR = 2.5;
+              bpr.splashRadiusTiles = 2.5;
+              this.projectiles.push(bpr);
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantNightshade")) {
+        p.nightshadeLeaves = 3;
+        const pfDurNs = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 47.0 / 30.0) : (47.0 / 30.0);
+        const fireAtNs = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 30.0 / 30.0)
+          : (30.0 / 30.0);
+        const pfActNs = (p.actions && p.actions[1]) || null;
+        const pfSpec = (pfActNs && pfActNs.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDmgNs = Number(tierProps.ActionDamagePlantfood || (pfActNs && (pfActNs.DamagePF ?? pfActNs.Damage)) || p.pfDamage || (pfSpec && pfSpec.baseDamage) || 1200);
+        const pfSpd = Number(tierProps.ActionXVelocityPlantfood || (pfSpec && pfSpec.speed) || 400) * BOARD_TO_PX;
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurNs, loop: false }];
+        p.pfTimer = pfDurNs;
+        p.pfElapsed = 0;
+        for (let li = 0; li < 3; li++) {
+          this.pendingAmbushActions.push({
+            rem: Math.max(0.05, fireAtNs + li * 0.08),
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              const customNs = pfSpec ? Object.assign({}, pfSpec, { baseDamage: pfDmgNs, pierces: true, _isPfShot: true }) : null;
+              const lpr = this._makeProjectileFromPlant(p, cx + 24 * BOARD_TO_PX, cy - 14, p.row, pfSpd, 0, 1.0, customNs);
+              lpr.dmg = pfDmgNs;
+              lpr.pierce = true;
+              lpr.diesOnImpact = false;
+              this.projectiles.push(lpr);
+            },
+          });
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantExplodeOVine")) {
+        const shieldAdd = Number((prof && prof.shieldHealth) || 1500);
+        p.hp = p.maxHp;
+        p.pfArmorMaxHp = shieldAdd;
+        p.pfArmorHp = shieldAdd;
+        p.pfArmor = true;
+        p.pfHelmet = true;
+        const onDurEv = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 41.0 / 30.0)
+          : (41.0 / 30.0);
+        const midDurEv = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 5.0 / 30.0)
+          : (5.0 / 30.0);
+        const offDurEv = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 45.0 / 30.0)
+          : (45.0 / 30.0);
+        const offEvtEv = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_off", ["use_action", "use_special"], 15.0 / 30.0)
+          : (15.0 / 30.0);
+        p._threePhasePfSeq = { onDur: onDurEv, offDur: offDurEv };
+        p.pfTimer = onDurEv + midDurEv + offDurEv;
+        p.pfElapsed = 0;
+        const pfExp = Number(tierProps.PFExplosionDamage || p.explodeDamage || 1800);
+        this.pendingAmbushActions.push({
+          rem: onDurEv + midDurEv + offEvtEv,
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            this._executeInstantPlant({ ...p, dmg: pfExp, explodeDamage: pfExp });
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantShineVine")) {
+        if (window.PvZ2Apk && window.PvZ2Apk.PlantShineVine) {
+          window.PvZ2Apk.PlantShineVine.activatePlantFood(this, p, prof, cx, cy, fromPowerTile);
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBloomerang")) {
+        const waveCount = Math.max(1, Math.round(Number((prof && prof.suffixStats.PlantfoodProjectileCount) ?? tierProps.PlantFoodProjectileCount ?? 40)));
+        const bSpec = p.projectileSpec;
+        const baseSpd = Math.max(240, ((bSpec && bSpec.speed) ? bSpec.speed * BOARD_TO_PX : p.projSpeed) || 400 * BOARD_TO_PX);
+        const slowRadPx = Number(tierProps.BoomerangSlowdownRadius ?? 75) * BOARD_TO_PX;
+        const pauseDur = Number(tierProps.BoomerangPauseDuration ?? 0.25);
+        const minSpdPct = Number(tierProps.BoomerangMinSpeedPercentage ?? 0.1);
+        let startDelay = 0.07;
+        if (rigApi && pam && pam.clips) {
+          const pfClipName = rigApi.firstExistingClip ? rigApi.firstExistingClip(pam, ["plantfood", "special"]) : null;
+          if (pfClipName) {
+            const pamD = rigApi.getClipFireDelay ? rigApi.getClipFireDelay(pam, pfClipName, 0, p) : 0;
+            startDelay = pamD > 0 ? pamD : 0.7;
+          }
+        }
+        const hasOnOffBl = Boolean(pam && pam.clips && (pam.clips.plantfoodON || pam.clips.plantfood_on) && (pam.clips.plantfoodOFF || pam.clips.plantfood_off));
+        const onClipBl = (pam && pam.clips && pam.clips.plantfoodON) ? "plantfoodON" : "plantfood_on";
+        const offClipBl = (pam && pam.clips && pam.clips.plantfoodOFF) ? "plantfoodOFF" : "plantfood_off";
+        const onDurBl = (hasOnOffBl && rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, onClipBl, 18.0 / 30.0) : 0;
+        const offDurBl = (hasOnOffBl && rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, offClipBl, 11.0 / 30.0) : 0;
+        // PlantBloomerang::vfunc_41 (0xe28360) arms the first volley 0.7 s after the PF starts; vfunc_38 (0xe283e0) then
+        // throws one volley every 0.07 s until PlantFoodProjectileCount volleys are out
+        startDelay = 0.7;
+        const totalBlDur = Math.max(1.8, startDelay + waveCount * 0.07 + Math.max(0.35, offDurBl));
+        p.pfTimer = totalBlDur;
+        p.pfElapsed = 0;
+        if (hasOnOffBl) {
+          const midClipBl = (pam && pam.clips && pam.clips.plantfood_idle) ? "plantfood_idle" : "plantfood";
+          p._threePhasePfSeq = { onClip: onClipBl, midClip: midClipBl, offClip: offClipBl, onDur: onDurBl, offDur: offDurBl };
+        }
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        const bpxY = CELL_H / 76.0;
+        const blFootX = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+        const blFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const pfSpecBase = Object.assign({}, bSpec || {}, {
+          _isW6bPfBoomerang: true,
+          _pfSlowRadPx: slowRadPx,
+          _pfPauseDur: pauseDur,
+          _pfMinSpdPct: minSpdPct,
+          _pfOriginX: blFootX,
+          _pfOriginY: blFootY,
+        });
+        // vfunc_38 rodata 0x1bc2740.. / 0x1bf7980..: each volley is four boomerangs, right / up a row / left / down a row,
+        // spawned at (+10, 0) / (0, -20) / (-40, 0) / (0, +20) BU from the plant
+        const cardinals = [
+          [1, 0, 10, 0],
+          [0, -1, 0, -20],
+          [-1, 0, -40, 0],
+          [0, 1, 0, 20],
+        ];
+        // PlantBloomerang sub_e27f9c (0xe27f9c, PF branch): s = sin(10 * k) with k a global counter bumped per boomerang;
+        // a sideways throw moves 10 * s * dirX BU in depth and 15 * s * dirX BU in height (on screen the two nearly
+        // cancel, so the row stream stays a straight line), an up/down throw moves 15 * s * dirY BU along x; the speed
+        // is then scaled by U(0.7, 1.3)
+        if (typeof this._bloomerangPfShotCounter !== "number") this._bloomerangPfShotCounter = 0;
+        for (let r = 0; r < waveCount; r++) {
+          for (let di = 0; di < 4; di++) {
+            const [dxSign, dySign, baseOffX, baseOffY] = cardinals[di];
+            const spdScale = 0.7 + Math.random() * 0.6;
+            const shotSpd = baseSpd * spdScale;
+            const sJit = Math.sin(this._bloomerangPfShotCounter * 10.0);
+            this._bloomerangPfShotCounter++;
+            const depthBu = 10.0 * sJit * dxSign;
+            const liftBu = 32.0 + 15.0 * sJit * dxSign;
+            const sideBu = 15.0 * sJit * dySign;
+            p.pendingBurstQueue.push({
+              delay: startDelay + r * 0.07,
+              dx: (baseOffX + sideBu) * BOARD_TO_PX,
+              dy: (-liftBu + baseOffY + depthBu) * bpxY,
+              groundDy: (baseOffY + depthBu) * bpxY,
+              zHeightPx: liftBu * bpxY,
+              row: p.row,
+              vx: dxSign * shotSpd,
+              vy: dySign * shotSpd,
+              customSpec: pfSpecBase,
+              multiRowDiag: true,
+            });
+          }
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBowlingBulb")) {
+        p.bulbAmmo = [true, true, true];
+        p._bulbReloadTimer = 0;
+        const onDurBb = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 37.0 / 30.0)
+          : (37.0 / 30.0);
+        const throwClipsBb = ["plantfood1", "plantfood2", "plantfood3"].map((ck) =>
+          (pam && pam.clips && pam.clips[ck]) ? ck : ((pam && pam.clips && pam.clips.plantfood1) ? "plantfood1" : "special")
+        );
+        const seqBb = [{ clip: "plantfood_on", dur: onDurBb, loop: false }];
+        let accBb = onDurBb;
+        // PlantFoodPlayCount 0 (Plant sub_1277aec): the PF state lasts plantfood_on + PlantFoodDurationSeconds, spent in the
+        // PlantAnimRig_BowlingBulb vtable[58] plantfood_idle loop, before the refilled PF bulbs are thrown (plantfood1..3)
+        const idleDurBb = Math.max(0, Number(tierProps.PlantFoodDurationSeconds ?? 0.5));
+        if (idleDurBb > 0 && pam && pam.clips && pam.clips.plantfood_idle) {
+          const idleLoopBb = (rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_idle", 60.0 / 30.0) : (60.0 / 30.0);
+          seqBb.push({ clip: "plantfood_idle", dur: idleDurBb, loop: true, oneLoopDur: idleLoopBb });
+          accBb += idleDurBb;
+        }
+        const pfActBb = (p.actions && p.actions[1]) || null;
+        const pfSpec = (pfActBb && pfActBb.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSpd = ((pfSpec && pfSpec.speed) || 375) * BOARD_TO_PX;
+        const pfDmgBb = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionDamagePF) ??
+          (pfActBb && (pfActBb.DamagePF ?? pfActBb.Damage)) ??
+          (p.pfDamage > 0 ? p.pfDamage : ((pfSpec && pfSpec.baseDamage) || 300))
+        );
+        const pfSplashBb = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionSplashDamagePF) ??
+          (pfActBb && (pfActBb.SplashDamagePF ?? pfActBb.SplashDamage)) ??
+          ((pfSpec && pfSpec.splashDamage) || 100)
+        );
+        for (let k = 0; k < 3; k++) {
+          const cKeyBb = throwClipsBb[k];
+          const cDurBb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, cKeyBb, 24.0 / 30.0) : (24.0 / 30.0);
+          const cEvtBb = (rigApi && pam && rigApi.getClipEventTime)
+            ? rigApi.getClipEventTime(pam, cKeyBb, ["use_special", "use_action"], 7.0 / 30.0)
+            : (7.0 / 30.0);
+          const fireAtBb = accBb + cEvtBb;
+          seqBb.push({ clip: cKeyBb, dur: cDurBb, loop: false });
+          accBb += cDurBb;
+          const soBb = (pfActBb && pfActBb.SpawnOffset)
+            ? [Number(pfActBb.SpawnOffset.x ?? 10), Number(pfActBb.SpawnOffset.y ?? -23)]
+            : [10, -23];
+          const footYBb = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+          this.pendingAmbushActions.push({
+            rem: fireAtBb,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              const customBb = pfSpec ? Object.assign({}, pfSpec, { baseDamage: pfDmgBb, splashDamage: pfSplashBb, _isPfShot: true }) : null;
+              const bpr = this._makeProjectileFromPlant(
+                p,
+                cx + soBb[0] * BOARD_TO_PX,
+                footYBb + soBb[1] * (CELL_H / 76.0),
+                p.row,
+                pfSpd,
+                0,
+                1.0,
+                customBb
+              );
+              bpr.bowlingBounce = true;
+              bpr.bounces = 99;
+              bpr.dmg = pfDmgBb;
+              bpr.splash = pfSplashBb;
+              const spRadBb = Number((pfSpec && pfSpec.splashRadius) || 1.1);
+              bpr.splashRadius = spRadBb;
+              bpr.rawSplashR = spRadBb;
+              bpr.splashRadiusTiles = spRadBb;
+              this.projectiles.push(bpr);
+            },
+          });
+        }
+        p._pfClipSeq = seqBb;
+        p.pfTimer = accBb;
+        p.pfElapsed = 0;
+        p.fireTimer = 0.15;
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantLightningReed")) {
+        const pfDurLr = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 30.0 / 30.0) : (30.0 / 30.0);
+        const fireAtLr = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 4.0 / 30.0)
+          : (4.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurLr, loop: false }];
+        p.pfTimer = pfDurLr;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.02, fireAtLr),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            p.reedCloudRem = Math.max(6.0, Number(tierProps.PlantFoodCloudDuration || 15.0));
+            p.reedCloudTick = 0;
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantCeleryStalker")) {
+        const onDurCs = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 14.0 / 30.0)
+          : (14.0 / 30.0);
+        const midDurCs = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 7.0 / 30.0)
+          : (7.0 / 30.0);
+        const offDurCs = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 16.0 / 30.0)
+          : (16.0 / 30.0);
+        p._threePhasePfSeq = { onDur: onDurCs, offDur: offDurCs };
+        p.pfTimer = onDurCs + 2.0 * midDurCs + offDurCs;
+        p.pfElapsed = 0;
+        const spawnCnt = Math.max(1, Number((prof && prof.suffixStats.PlantFoodPlantsToSpawn) ?? tierProps.PlantFoodPlantsToSpawn ?? 3));
+        const doSpawnCeleryClones = () => {
+          if (!this.plants.includes(p)) return;
+          const openCells = [];
+          for (let cc = 1; cc < COLS - 1; cc++) {
+            for (let rr = 0; rr < ROWS; rr++) {
+              if ((cc !== p.col || rr !== p.row) && this.canPlacePlant(p.id, cc, rr, p.tier || 1)) openCells.push([cc, rr]);
+            }
+          }
+          for (let si = 0; si < spawnCnt && openCells.length > 0; si++) {
+            const pickIdx = Math.floor(Math.random() * openCells.length);
+            const [sc, sr] = openCells.splice(pickIdx, 1)[0];
+            this.spawnPlant(p.id, sc, sr, p.tier || 1, false, false, true, false, false);
+          }
+        };
+        this.pendingAmbushActions.push({ rem: onDurCs, fn: doSpawnCeleryClones });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantDandelion")) {
+        const bpxYD = CELL_H / 76.0;
+        const dFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const onDurDa = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 58.0 / 30.0)
+          : (58.0 / 30.0);
+        const midDurDa = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 51.0 / 30.0)
+          : (51.0 / 30.0);
+        const endClipDa = (pam && pam.clips && pam.clips.plantfood_end) ? "plantfood_end" : "plantfood_off";
+        const endDurDa = (rigApi && pam && pam.clips && pam.clips[endClipDa] && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, endClipDa, 11.0 / 30.0)
+          : (11.0 / 30.0);
+        const fireStartDa = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_on", ["use_action", "use_special"], 42.0 / 30.0)
+          : (42.0 / 30.0);
+        p._pfClipSeq = [
+          { clip: "plantfood_on", dur: onDurDa, loop: false },
+          { clip: "plantfood", dur: midDurDa, loop: true, oneLoopDur: midDurDa },
+          { clip: endClipDa, dur: endDurDa, loop: false },
+        ];
+        p.pfTimer = onDurDa + midDurDa + endDurDa;
+        p.pfElapsed = 0;
+        const pfActDa = (p.actions && p.actions[1]) || null;
+        const pfSpec = (pfActDa && pfActDa.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDmgDa = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionDamagePlantfood) ??
+          tierProps.ActionDamagePlantfood ??
+          (pfActDa && (pfActDa.DamagePF ?? pfActDa.Damage)) ??
+          (pfSpec && pfSpec.baseDamage) ??
+          20
+        );
+        const count = Math.min(180, Math.max(8, Math.round(Number(tierProps.PlantfoodProjectilesToFire || 16))));
+        const spanDa = Math.max(0.4, (onDurDa + midDurDa) - fireStartDa);
+        for (let k = 0; k < count; k++) {
+          const delayDa = fireStartDa + (k * spanDa) / count;
+          this.pendingAmbushActions.push({
+            rem: delayDa,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              const rr = (k + Math.floor(k / ROWS)) % ROWS;
+              const dstX = LAWN_X + (1.6 + ((k * 1.63) % 7.1)) * CELL_W;
+              const shotSpecD = Object.assign({}, pfSpec || {}, {
+                baseDamage: pfDmgDa,
+                splashDamage: pfDmgDa,
+                _forceLob: true,
+                _zHeight: 34 * bpxYD,
+                _launchProps: { lobHeight: 340, timeOfFlight: 1.05 + (k % 6) * 0.12, fireOnlyForward: false },
+                _isPfShot: true,
+              });
+              const dpr = this._makeProjectileFromPlant(p, cx + 16 * BOARD_TO_PX, dFootY, rr, 260, 0, 1.0, shotSpecD, {
+                isGridTarget: true,
+                x: dstX,
+                row: rr,
+                speed: 0,
+                eating: true,
+              });
+              dpr.dmg = pfDmgDa;
+              this.projectiles.push(dpr);
+            },
+          });
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantReincarnation")) {
+        p.reincarnationStage = 3;
+        p.reincarnationPetalsRem = Math.max(1, Number(tierProps.PetalAmount || 12));
+        p.reincarnationTransitionRem = 0;
+        p.reincarnationTransitionElapsed = 0;
+        p.reincarnationTransitionClip = "";
+        p.pendingShotTimer = -1;
+        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+        const rFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfPuffAct = (p.actions && p.actions[5]) || (p.actions && p.actions[3]) || (p.actions && p.actions[1]) || null;
+        if (pfPuffAct && pfPuffAct.projSpec) {
+          this._h2_fireReincarnationPuff(p, pfPuffAct, cx, rFootY);
+        } else {
+          const stunTok = this._h2_condName(2) || "stun";
+          const stDur = Number((pfPuffAct && pfPuffAct.StunDuration) || 5.0);
+          for (const z of this.zombies) {
+            if (!z || z.hypnotized || z.isUnderDancerPiano || z.row !== p.row || z.x < cx - 16) continue;
+            this._applyZombieCondition(z, stunTok, stDur);
+          }
+        }
+        const petalAct4 = (p.actions && p.actions[4]) || (p.actions && p.actions[2]) || (p.actions && p.actions[0]) || null;
+        const petalSpec4 = (petalAct4 && petalAct4.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfDurR = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 2.0));
+        const pfCntR = Math.max(0, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 0)));
+        p.pfTimer = pfDurR;
+        if (petalSpec4 && pfCntR > 0) {
+          const bpxYR = CELL_H / 76.0;
+          const pScaleR = Number(p.baseScale || 1.0);
+          const so4 = (petalAct4 && petalAct4.SpawnOffset)
+            ? [Number(petalAct4.SpawnOffset.x ?? 0), Number(petalAct4.SpawnOffset.y ?? -20)]
+            : ((petalSpec4 && petalSpec4.spawnOffset) || [0, -20]);
+          const sxR = cx + so4[0] * pScaleR * BOARD_TO_PX;
+          const syR = rFootY + so4[1] * pScaleR * bpxYR;
+          const pfDmgR = (typeof p.pfDamage === "number" && p.pfDamage > 0) ? p.pfDamage : petalSpec4.baseDamage;
+          const pfPetalCustom = Object.assign({}, petalSpec4, { baseDamage: pfDmgR, _isPfShot: true });
+          const pfBaseSpdR = (pfPetalCustom.speed || 0) * BOARD_TO_PX;
+          for (let k = 0; k < pfCntR; k++) {
+            this.pendingAmbushActions.push({
+              rem: (k * pfDurR) / pfCntR,
+              fn: () => {
+                if (!this._h2_hasItem(this.plants, p)) return;
+                const dPr = this._makeProjectileFromPlant(p, sxR, syR, p.row, pfBaseSpdR, 0, 1.0, pfPetalCustom);
+                this.projectiles.push(dPr);
+              },
+            });
+          }
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantElectricitea")) {
+        const stDurEt = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 9.0 / 30.0)
+          : (9.0 / 30.0);
+        const lpDurEt = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 10.0 / 30.0)
+          : (10.0 / 30.0);
+        const enDurEt = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 36.0 / 30.0)
+          : (36.0 / 30.0);
+        const playCntEt = Math.max(1, Number(tierProps.PlantFoodPlayCount || 5));
+        const loopSpanEt = Math.max(playCntEt * lpDurEt, Number(tierProps.PlantFoodDurationSeconds || 0) > 0 ? Number(tierProps.PlantFoodDurationSeconds) - stDurEt - enDurEt : 0, lpDurEt);
+        p._pfClipSeq = [
+          { clip: "plantfood_start", dur: stDurEt, loop: false },
+          { clip: "plantfood_loop", dur: loopSpanEt, loop: true, oneLoopDur: lpDurEt },
+          { clip: "plantfood_end", dur: enDurEt, loop: false },
+        ];
+        p.pfTimer = stDurEt + loopSpanEt + enDurEt;
+        p.pfElapsed = 0;
+        const pfDmgTotalEt = Number((p.actions && p.actions[2] && p.actions[2].Damage) || 950);
+        const perPulseEt = pfDmgTotalEt / playCntEt;
+        const lFlag = this._h2_condName(5) || "lightning";
+        this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK");
+        for (let pi = 0; pi < playCntEt; pi++) {
+          this.pendingAmbushActions.push({
+            rem: stDurEt + (pi * loopSpanEt) / playCntEt,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              for (const z of this.zombies) {
+                if (!z || z.hypnotized || z.isUnderDancerPiano || z.hp <= 0) continue;
+                if (Math.abs(z.row - p.row) <= 2) {
+                  this._damageZombie(z, perPulseEt, true, [], false, { damageFlags: [lFlag, "bypass_shield", "plantfood_effect"] });
+                  this.splats.push({ pam: "POPANIM_EFFECTS_ELECTRICI_TEA_CLOUD_ATTACK", clip: "animation", x: z.x, y: LAWN_Y + (z.row + 0.5) * CELL_H, scale: 0.9, elapsed: 0, dur: 0.55 });
+                }
+              }
+            },
+          });
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSnapPea")) {
+        const maxEat = Math.max(1, Number(tierProps.PlantfoodTargetCount || 5));
+        const headSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || (p.actions && p.actions[1] && p.actions[1].projSpec) || p.projectileSpec;
+        const burStartDur = (rigApi && pam && pam.clips && pam.clips.burrow_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "burrow_start", 32.0 / 30.0)
+          : (32.0 / 30.0);
+        const burLoopDur = (rigApi && pam && pam.clips && pam.clips.burrow_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "burrow_loop", 5.0 / 30.0)
+          : (5.0 / 30.0);
+        const burRetDur = (rigApi && pam && pam.clips && pam.clips.burrow_return_chewing && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "burrow_return_chewing", 35.0 / 30.0)
+          : (35.0 / 30.0);
+        const hfStartDur = (rigApi && pam && pam.clips && pam.clips.head_fire_pf_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "head_fire_pf_start", 21.0 / 30.0)
+          : (21.0 / 30.0);
+        const hfLoopDur = (rigApi && pam && pam.clips && pam.clips.head_fire_pf_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "head_fire_pf_loop", 11.0 / 30.0)
+          : (11.0 / 30.0);
+        const hfFireEvt = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "head_fire_pf_loop", ["fire_action", "use_action"], 5.0 / 30.0)
+          : (5.0 / 30.0);
+        const hfEndDur = (rigApi && pam && pam.clips && pam.clips.head_fire_pf_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "head_fire_pf_end", 26.0 / 30.0)
+          : (26.0 / 30.0);
+        const candsNow = this.zombies
+          .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.isGarg && !z.flying && z.hp > 0)
+          .sort((a, b) => a.x - b.x);
+        const eatCount = Math.max(1, Math.min(maxEat, candsNow.length || 1));
+        p._pfClipSeq = [
+          { clip: "burrow_start", dur: burStartDur, loop: false },
+          { clip: "burrow_loop", dur: burLoopDur * 2, loop: true, oneLoopDur: burLoopDur },
+          { clip: "burrow_return_chewing", dur: burRetDur, loop: false },
+          { clip: "head_fire_pf_start", dur: hfStartDur, loop: false },
+          { clip: "head_fire_pf_loop", dur: hfLoopDur * eatCount, loop: true, oneLoopDur: hfLoopDur },
+          { clip: "head_fire_pf_end", dur: hfEndDur, loop: false },
+        ];
+        p.pfTimer = burStartDur + burLoopDur * 2 + burRetDur + hfStartDur + hfLoopDur * eatCount + hfEndDur;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: burStartDur + burLoopDur,
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const liveCands = this.zombies
+              .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.isGarg && !z.flying && z.hp > 0)
+              .sort((a, b) => a.x - b.x);
+            let eatenActual = 0;
+            for (let ki = 0; ki < maxEat && ki < liveCands.length; ki++) {
+              const ez = liveCands[ki];
+              this._dropZombieLootAndScoreOnce(ez);
+              const zIdx = this.zombies.indexOf(ez);
+              if (zIdx !== -1) {
+                this.zombies.splice(zIdx, 1);
+                eatenActual++;
+              }
+            }
+            const spitCount = Math.max(eatenActual, 0);
+            const spitBaseT = burLoopDur + burRetDur + hfStartDur;
+            for (let si = 0; si < spitCount; si++) {
+              this.pendingAmbushActions.push({
+                rem: spitBaseT + si * hfLoopDur + hfFireEvt,
+                fn: () => {
+                  if (!this.plants.includes(p) || !headSpec) return;
+                  const hpr = this._makeProjectileFromPlant(p, cx + 28 * BOARD_TO_PX, cy - 18, p.row, 480, 0, 1.0, Object.assign({}, headSpec, { _isPfShot: true }));
+                  this.projectiles.push(hpr);
+                },
+              });
+            }
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantInferno")) {
+        const pfDurInf = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 75.0 / 30.0) : (75.0 / 30.0);
+        const fireAtInf = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_special", "use_action"], 47.0 / 30.0)
+          : (47.0 / 30.0);
+        const pfSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSpd = ((pfSpec && pfSpec.speed) || 260) * BOARD_TO_PX;
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurInf, loop: false }];
+        p.pfTimer = pfDurInf;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, fireAtInf),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const ipr = this._makeProjectileFromPlant(p, cx + 32 * BOARD_TO_PX, cy - 16, p.row, pfSpd, 0, 1.0, pfSpec);
+            ipr.pierce = true;
+            ipr.diesOnImpact = false;
+            ipr.maxLifetime = Number(tierProps.PFTornadoDuration || 3.05);
+            this.projectiles.push(ipr);
+          },
+        });
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSprout") && Array.isArray(tierProps.PlantWeights) && tierProps.PlantWeights.length) {
+        const spawnType = this._h2_pickSproutGerminationPlant(p, tierProps);
+        const pIdx = this.plants.indexOf(p);
+        if (pIdx !== -1) this.plants.splice(pIdx, 1);
+        if (spawnType && this.plantMap.has(spawnType.toLowerCase())) {
+          this.spawnPlant(spawnType, p.col, p.row, p.tier || 1, false, false, false, false);
+        } else {
+          this._spawnPfDrop(cx, cy - 8);
+        }
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSunshroom") || (prof && prof.growthStages)) {
+        if (window.PvZ2Apk && window.PvZ2Apk.PlantSunshroom) {
+          window.PvZ2Apk.PlantSunshroom.activatePlantFood(this, p, prof, cx, cy);
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantMarigold")) {
+        const pfDurMg = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 79.0 / 30.0)
+          : (79.0 / 30.0);
+        const fireAtMg = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 35.0 / 30.0)
+          : (35.0 / 30.0);
+        if (pam && pam.clips && pam.clips.plantfood) {
+          p._pfClipSeq = [{ clip: "plantfood", dur: pfDurMg, loop: false }];
+          p.pfTimer = pfDurMg;
+          p.pfElapsed = 0;
+        }
+        const rawCoinSpec = tierProps.PlantFoodCoinsToSpawn;
+        const coinCount = rawCoinSpec !== undefined && rawCoinSpec !== null
+          ? Math.max(0, Math.round(Number(rawCoinSpec)))
+          : 5;
+        if (coinCount > 0) {
+          const collIdx = typeof this._h2_ensureCollectableIndex === "function" ? this._h2_ensureCollectableIndex() : null;
+          const coinVal = collIdx ? collIdx.highCoin.coinValue : 100;
+          this.pendingAmbushActions.push({
+            rem: Math.max(0.02, fireAtMg),
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              for (let i = 0; i < coinCount; i++) {
+                this._spawnLawnCoin(cx + (i - (coinCount - 1) * 0.5) * 20, cy - 10, coinVal, i * 0.08);
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantSunflower") || (prof && prof.sunPowerNormal && prof.sunPowerNormal.Amount > 0)) {
+        if (window.PvZ2Apk && window.PvZ2Apk.PlantSunflower) {
+          window.PvZ2Apk.PlantSunflower.activatePlantFood(this, p, prof, cx, cy);
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantHolonut")) {
+        p.hp = p.maxHp;
+        p.downed = false;
+        p.regenTimer = 0;
+        p._holonutDieTimer = 0;
+        p._holonutDieElapsed = 0;
+        p._holonutRecoverTimer = 0;
+        p._holonutRecoverElapsed = 0;
+        const pfDurHn = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 38.0 / 30.0)
+          : (38.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurHn, loop: false }];
+        p.pfTimer = pfDurHn;
+        p.pfElapsed = 0;
+        let shieldGridId = "";
+        if (this.gridMap) {
+          if (this.gridMap.has("holoshield")) {
+            const hc = this.gridMap.get("holoshield");
+            shieldGridId = (hc && hc.id) || "holoshield";
+          } else {
+            this.gridMap.forEach((gCat, gKey) => {
+              if (!shieldGridId && gCat && this._h2_hasItem(gCat.classChain || [], "GridItemInfinutShieldSegment")) {
+                shieldGridId = gCat.id || gKey;
+              }
+            });
+            this.gridMap.forEach((gCat, gKey) => {
+              if (!shieldGridId && gCat && (gCat.gridClass === "GridItemPlantShield" || this._h2_hasItem(gCat.classChain || [], "GridItemPlantShield"))) {
+                shieldGridId = gCat.id || gKey;
+              }
+            });
+          }
+        }
+        if (shieldGridId) {
+          this._getPam("popanim", "POPANIM_EFFECTS_INFINUT_PLANTFOOD_SHIELD");
+          const shieldCat = this.gridMap ? this.gridMap.get(String(shieldGridId).toLowerCase()) : null;
+          const shieldMaxHp = Math.max(1000, Number((shieldCat && shieldCat.hp) || 20000));
+          const linkedPool = {
+            hp: shieldMaxHp,
+            maxHp: shieldMaxHp,
+            col: p.col,
+            createdAtAnimTime: this.animTime || 0,
+            segments: [],
+          };
+          for (let rr = 0; rr < ROWS; rr++) {
+            for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+              const eg = this.gridItems[gi];
+              if (!eg || eg.col !== p.col || eg.row !== rr) continue;
+              const egCat = this.gridMap.get(String(eg.id || "").toLowerCase());
+              if (
+                String(eg.id || "").toLowerCase() === "holoshield" ||
+                (egCat && (egCat.gridClass === "GridItemPlantShield" || this._h2_hasItem(egCat.classChain || [], "GridItemPlantShield") || this._h2_hasItem(egCat.classChain || [], "GridItemInfinutShieldSegment")))
+              ) {
+                this.gridItems.splice(gi, 1);
+              }
+            }
+            const seg = this.spawnGridItem(shieldGridId, p.col, rr);
+            const spawnedSeg = seg || this.gridItems.find((gg) => gg && gg.col === p.col && gg.row === rr && String(gg.id || "").toLowerCase() === String(shieldGridId).toLowerCase());
+            if (spawnedSeg) {
+              spawnedSeg.hp = shieldMaxHp;
+              spawnedSeg.maxHp = shieldMaxHp;
+              spawnedSeg.spawnElapsed = 0;
+              spawnedSeg.animOffset = 0;
+              spawnedSeg._linkedShieldPool = linkedPool;
+              linkedPool.segments.push(spawnedSeg);
+            }
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantChardGuard")) {
+        p.hp = p.maxHp;
+        p.leaves = 3 * Math.max(1, Number((prof && prof.suffixStats.PushesPerLeaf) ?? tierProps.PushesPerLeaf ?? 1));
+        const cgAct = (p.actions && p.actions[1]) || null;
+        const cgDmg = Number((cgAct && (cgAct.DamagePF ?? cgAct.Damage)) ?? p.pfDamage ?? 900);
+        const cgRect = (cgAct && cgAct.RectTriggerRange) || { mX: -40, mY: -125, mWidth: 190, mHeight: 220 };
+        const minCgX = cx + Number(cgRect.mX ?? -40) * BOARD_TO_PX;
+        const maxCgX = minCgX + Number(cgRect.mWidth ?? 190) * BOARD_TO_PX;
+        const rowSpanCg = Number(cgRect.mHeight ?? 220) > 110 ? 1 : 0;
+        const kbOffBoard = Number(tierProps.PFKnockbackOffset || 600);
+        const kbHeightBoardCg = Number(tierProps.PFKnockbackHeight || 220);
+        const kbDur = Math.max(0.2, Number(tierProps.PFKnockbackTime || 1.0));
+        const kbHeightPx = (0.25 * kbHeightBoardCg * kbDur) * (CELL_H / 76.0);
+        for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+          const z = this.zombies[zi];
+          if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown) continue;
+          if (Math.abs(z.row - p.row) <= rowSpanCg && z.x >= minCgX - 10 && z.x <= maxCgX + 10) {
+            if (cgDmg > 0) {
+              this._damageZombie(z, cgDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+            }
+            if (z.hp > 0 && z.canBePlantTossedStrong !== false && !(z.isStiltwalker && !z.stiltsLost) && !z.isZombossMech && !z.isGeneralActor) {
+              const dstX = Math.min(LAWN_X + (COLS - 0.15) * CELL_W, z.x + kbOffBoard * BOARD_TO_PX);
+              z.launchArc = {
+                startX: z.x,
+                endX: dstX,
+                cTosserHeightBoard: kbHeightBoardCg,
+                apexPx: kbHeightPx,
+                elapsed: 0,
+                dur: kbDur,
+              };
+            }
+          }
+        }
+      } else if (
+        this._h2_hasItem(fwChain, "PlantWallnut") ||
+        this._h2_hasItem(fwChain, "PlantPrimalWallnut") ||
+        this._h2_hasItem(fwChain, "PlantTallnut") ||
+        this._h2_hasItem(fwChain, "PlantEndurian") ||
+        this._h2_hasItem(fwChain, "PlantExplodeONut") ||
+        this._h2_hasItem(fwChain, "PlantBlockoli")
+      ) {
+        p.hp = p.maxHp;
+        const shieldHp = Math.max(1, Number((prof && prof.shieldHealth) || tierProps.PlantFoodShieldHitpoints || p.maxHp || 4000));
+        p.pfArmorMaxHp = shieldHp;
+        p.pfArmorHp = shieldHp;
+        p.pfArmor = true;
+        p.pfHelmet = true;
+        if (
+          !this._h2_hasItem(fwChain, "PlantBlockoli") &&
+          pam && pam.clips && pam.clips.plantfood_on && rigApi && rigApi.getClipDuration
+        ) {
+          // PlantAnimRig_Wallnut (0xe21aa4), PlantAnimRig_ExplodeONut (0xf2f74c), PlantAnimRig_Tallnut, PlantAnimRig_Endurian
+          // override slot 49 (StartPlantFoodAnim) to play ONLY one-shot "plantfood_on", transitioning directly into armored idle!
+          // ("plantfood_off" is strictly armor-break removal and lacks wallnut_plantfood_armor_* layers).
+          const onDurW = rigApi.getClipDuration(pam, "plantfood_on", 20.0 / 30.0);
+          p._threePhasePfSeq = null;
+          p._pfClipSeq = [{ clip: "plantfood_on", dur: onDurW, loop: false }];
+          p.pfTimer = onDurW;
+          p.pfElapsed = 0;
+          p._armorBreakOffTimer = 0;
+        } else if (pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off && rigApi && rigApi.getClipDuration) {
+          const onDurW = rigApi.getClipDuration(pam, "plantfood_on", 20.0 / 30.0);
+          const midDurW = rigApi.getClipDuration(pam, "plantfood", 5.0 / 30.0);
+          const offDurW = rigApi.getClipDuration(pam, "plantfood_off", 8.0 / 30.0);
+          p._threePhasePfSeq = { onDur: onDurW, offDur: offDurW };
+          p.pfTimer = onDurW + midDurW + offDurW;
+          p.pfElapsed = 0;
+        } else if (this._h2_hasItem(fwChain, "PlantEndurian") && pam && pam.clips && pam.clips.plantfood_on) {
+          const onDurE = (rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 17.0 / 30.0) : (17.0 / 30.0);
+          p._pfClipSeq = [{ clip: "plantfood_on", dur: onDurE, loop: false }];
+          p.pfTimer = onDurE;
+          p.pfElapsed = 0;
+        } else if (!pam || !pam.clips || !pam.clips.plantfood) {
+          p.pfTimer = 1.10;
+          p.pfElapsed = 0;
+        }
+        if (this._h2_hasItem(fwChain, "PlantBlockoli")) {
+          const stDurBl = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, "plantfood_start", 22.0 / 30.0)
+            : (22.0 / 30.0);
+          const lpDurBl = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, "plantfood_loop", 27.0 / 30.0)
+            : (27.0 / 30.0);
+          const shEndClipBl = (pam && pam.clips && pam.clips.plantfood_shield_end) ? "plantfood_shield_end" : "plantfood_end";
+          const enDurBl = (rigApi && pam && pam.clips && pam.clips[shEndClipBl] && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, shEndClipBl, 15.0 / 30.0)
+            : (15.0 / 30.0);
+          if (pam && pam.clips && pam.clips.plantfood_start && pam.clips.plantfood_loop) {
+            const seqBl = [
+              { clip: "plantfood_start", dur: stDurBl, loop: false },
+              { clip: "plantfood_loop", dur: lpDurBl, loop: false },
+            ];
+            if (pam.clips[shEndClipBl]) seqBl.push({ clip: shEndClipBl, dur: enDurBl, loop: false });
+            p._pfClipSeq = seqBl;
+            p.pfTimer = seqBl.reduce((s, x) => s + x.dur, 0);
+            p.pfElapsed = 0;
+          }
+          const stDurB = Number((prof && prof.suffixStats.ShieldSmashStunDuration) ?? tierProps.ShieldSmashStunDuration ?? 3.0);
+          const smDmgB = Number((p.actions && p.actions[1] && p.actions[1].Damage) || (p.actions && p.actions[0] && p.actions[0].Damage) || 190);
+          const stunTokB = this._h2_condName(2);
+          const headStunTokB = this._h2_condName(67);
+          this.pendingAmbushActions.push({
+            rem: stDurBl,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              for (let bi = 0; bi < this.zombies.length; bi++) {
+                const bz = this.zombies[bi];
+                if (!bz || bz.hypnotized || bz.isUnderDancerPiano || bz.hp <= 0) continue;
+                if (Math.abs(bz.row - p.row) <= 1 && bz.x >= cx - 20 && bz.x <= cx + CELL_W * 1.75) {
+                  this._damageZombie(bz, smDmgB, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+                  if (stunTokB) this._applyZombieCondition(bz, stunTokB, stDurB);
+                  if (headStunTokB) this._applyZombieCondition(bz, headStunTokB, stDurB);
+                }
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantHypnoShroom")) {
+        p.pfHypnoGarg = true;
+        p.hp = Math.max(p.hp, p.maxHp || 300);
+        const onDurHy = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 38.0 / 30.0)
+          : (38.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood_on", dur: onDurHy, loop: false }];
+        p.pfTimer = onDurHy;
+        p.pfElapsed = 0;
+      } else if (this._h2_hasItem(fwChain, "PlantSpringbean")) {
+        const pfDurSb = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 3.1667)
+          : 3.1667;
+        let pfImpactSec = 1.9333;
+        if (rigApi && pam && typeof rigApi.getClipCommandEvents === "function") {
+          const evsSb = rigApi.getClipCommandEvents(pam, "plantfood", p) || [];
+          const impEv = evsSb.find((e) => e && String(e.cmd || "").toLowerCase() === "plantfood_impact");
+          if (impEv && Number(impEv.timeSec) > 0) pfImpactSec = Number(impEv.timeSec);
+        }
+        p.reloadTimer = 0;
+        p._sbState = 16;
+        p._sbPhaseElapsed = 0;
+        p._sbPhaseRem = pfDurSb;
+        p.pfTimer = pfDurSb;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: pfImpactSec,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            this.shakeTimer = Math.max(this.shakeTimer || 0, 0.28);
+            const zSnapshot = this.zombies.slice();
+            for (let zi = 0; zi < zSnapshot.length; zi++) {
+              const z = zSnapshot[zi];
+              const validSb = typeof this._h4_isValidSpringbeanTarget === "function"
+                ? this._h4_isValidSpringbeanTarget(p, z, true)
+                : Boolean(z && z.hp > 0 && z.canBePlantTossedStrong !== false && !z.bleedingOut && !z.mowedDown && !z.hypnotized && !z.isUnderDancerPiano && !z.flying && !z.isSpawnedFlying && !(z.isStiltwalker && !z.stiltsLost));
+              if (!validSb) continue;
+              if (typeof this._h4_bounceZombieWithSpringbean === "function") {
+                this._h4_bounceZombieWithSpringbean(p, z, tierProps, true);
+              }
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantCitron")) {
+        const gSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const bpxYC = CELL_H / 76.0;
+        const cFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        if (gSpec && gSpec.pam) this._getPam("popanim", gSpec.pam);
+        if (gSpec && gSpec.impactPam) this._getPam("popanim", gSpec.impactPam);
+        p.pendingShotTimer = -1;
+        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+        this._getPam("popanim", "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE");
+        this.splats.push({ pam: "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE", clip: "Citron_Plantfood_Lightning_Charge", x: cx, y: cFootY - 28 * bpxYC, scale: 1.0, elapsed: 0, dur: 30.0 / 30.0 });
+        const pfClipDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 41.0 / 30.0) : (41.0 / 30.0);
+        const fireEvtC = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 24.0 / 30.0)
+          : (24.0 / 30.0);
+        p.pfTimer = pfClipDurC;
+        p.pfAnimClip = "plantfood";
+        p.pfAnimTime = 0;
+        p.reloadTimer = 0;
+        p.citronPfState = {
+          elapsed: 0,
+          totalDur: pfClipDurC,
+          fireAt: fireEvtC > 0 ? fireEvtC : (24.0 / 30.0),
+          fired: false,
+        };
+      } else if (this._h2_hasItem(fwChain, "PlantCoconutCannon")) {
+        p.reloadTimer = 0;
+        p.reloadElapsed = 0;
+        this._fireCoconutCannon(p, true);
+      } else if (this._h2_hasItem(fwChain, "PlantHollyKnight")) {
+        p.reloadTimer = 0;
+        p.reloadElapsed = 0;
+        p.hollyCharges = p.hollyMaxCharges || 3;
+        p.hollyRechargeTimer = 0;
+        const pfDurHk = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 86.0 / 30.0)
+          : (86.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurHk, loop: false }];
+        p.pfTimer = pfDurHk;
+        p.pfElapsed = 0;
+        const count = Math.max(1, Number((prof && prof.suffixStats.NumPlantFoodRockets) ?? tierProps.NumPlantfoodRockets ?? 2));
+        const hkFireSlots = [22.0 / 30.0, 32.0 / 30.0, 41.0 / 30.0];
+        const liveTargets = this.zombies.filter((z) => !z.isUnderDancerPiano && !z.hypnotized && z.hp > 0 && z.row >= 0 && z.row < ROWS);
+        for (let k = 0; k < count; k++) {
+          const tgt = liveTargets.length ? liveTargets[k % liveTargets.length] : null;
+          const tx = tgt ? tgt.x : LAWN_X + (4.5 + (k % 3) * 1.0) * CELL_W;
+          const tr = tgt ? tgt.row : clamp(p.row + (k === 0 ? 0 : (k % 2 === 1 ? -1 : 1)), 0, ROWS - 1);
+          const fireAtHk = hkFireSlots[Math.min(hkFireSlots.length - 1, k)] + (k >= hkFireSlots.length ? (k - hkFireSlots.length + 1) * 0.25 : 0);
+          this.pendingAmbushActions.push({
+            rem: fireAtHk,
+            fn: () => this._launchArtilleryStrike(p, tx, LAWN_Y + (tr + ZOMBIE_CELL_Y) * CELL_H - 18, tr, true),
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantBanana") || this._h2_hasItem(fwChain, "PlantMissileToe")) {
+        const isBananaFw = this._h2_hasItem(fwChain, "PlantBanana");
+        const wasReloadingPrePf = (p.reloadTimer || 0) > 0;
+        const savedReloadTimer = p.reloadTimer || 0;
+        const savedReloadElapsed = p.reloadElapsed || 0;
+        if (this.aimingArtilleryPlant === p) this.aimingArtilleryPlant = null;
+        p.isAiming = false;
+        p.attackAnimTimer = 0;
+
+        const count = Math.max(
+          1,
+          Math.round(Number(
+            (prof && prof.floatStats && prof.floatStats.MissileToe_NumPlantFoodRockets) ??
+            (prof && prof.suffixStats && prof.suffixStats.NumPlantFoodRockets) ??
+            tierProps.NumPlantfoodRockets ??
+            (isBananaFw ? 4 : 12)
+          ))
+        );
+
+        let pfClipDurArt = isBananaFw ? (85.0 / 30.0) : (99.0 / 30.0);
+        if (isBananaFw) {
+          // PAM_POPANIM_PLANT_BANANA plantfood (85f): fires 4 shots at [14, 21, 30, 37]f and regrows smiling banana at 51f.
+          // If empty/reloading before PF, end clip at 49f before the regrow smile and restore reloadTimer so it never smiles then unsmiles.
+          pfClipDurArt = wasReloadingPrePf ? (49.0 / 30.0) : ((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 85.0 / 30.0) : (85.0 / 30.0));
+        } else {
+          // PAM_POPANIM_PLANT_MISSILE_TOE plantfood (99f): frames 0..66 hold ammo (shots at 32f..63f), frames 67..98 transition to empty pose.
+          // Preserve pre-PF ammo state: stop at 66f if armed before PF, or play full 99f and restore reloadTimer if empty before PF.
+          pfClipDurArt = wasReloadingPrePf
+            ? ((rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 99.0 / 30.0) : (99.0 / 30.0))
+            : (66.0 / 30.0);
+        }
+
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDurArt, loop: false }];
+        p.pfTimer = pfClipDurArt;
+        p.pfElapsed = 0;
+        if (wasReloadingPrePf) {
+          p.reloadTimer = savedReloadTimer;
+          p.reloadElapsed = savedReloadElapsed;
+        } else {
+          p.reloadTimer = 0;
+          p.reloadElapsed = 0;
+        }
+
+        const liveTargets = [
+          ...this.zombies.filter((z) => !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS),
+          ...this.gridItems.filter((g) => g && g.destructible && g.hp > 0).map((g) => ({ x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row })),
+        ];
+        const usedCells = new Set();
+        const chosenCells = [];
+        for (let ti = 0; ti < liveTargets.length && chosenCells.length < count; ti++) {
+          const lt = liveTargets[ti];
+          const tc = clamp(Math.floor((lt.x - LAWN_X) / CELL_W), 0, COLS - 1);
+          const tr = clamp(lt.row, 0, ROWS - 1);
+          const key = `${tc},${tr}`;
+          if (!usedCells.has(key)) {
+            usedCells.add(key);
+            chosenCells.push({ x: LAWN_X + (tc + 0.5) * CELL_W, row: tr });
+          }
+        }
+        const allGridCells = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 1; c < COLS; c++) {
+            const key = `${c},${r}`;
+            if (!usedCells.has(key)) allGridCells.push({ c, r });
+          }
+        }
+        while (chosenCells.length < count && allGridCells.length > 0) {
+          const pickIdx = Math.floor(Math.random() * allGridCells.length);
+          const cell = allGridCells.splice(pickIdx, 1)[0];
+          chosenCells.push({ x: LAWN_X + (cell.c + 0.5) * CELL_W, row: cell.r });
+        }
+        const bananaFireFrames = [14.0 / 30.0, 21.0 / 30.0, 30.0 / 30.0, 37.0 / 30.0];
+        // PlantMissileToe::vfunc_41 (0xf36f8c) hands rocket k to MissileToeLauncherSubSystem at
+        // now + PlantfoodFireTime * (k + 1), so the PlantFood strikes keep raining well after the plantfood clip
+        const mtPfFireTime = Math.max(0.05, Number(tierProps.PlantfoodFireTime ?? 0.5));
+        for (let k = 0; k < count; k++) {
+          const dst = chosenCells[k] || { x: LAWN_X + (2.5 + (k % 5)) * CELL_W, row: k % ROWS };
+          const fireAt = isBananaFw
+            ? (k < bananaFireFrames.length ? bananaFireFrames[k] : (37.0 / 30.0 + (k - 3) * 0.22))
+            : mtPfFireTime * (k + 1);
+          this.pendingAmbushActions.push({
+            rem: fireAt,
+            fn: () => this._launchArtilleryStrike(p, dst.x, LAWN_Y + (dst.row + (62.0 / 76.0)) * CELL_H, dst.row, true),
+          });
+        }
+
+      } else if (this._h2_hasItem(fwChain, "PlantWitchHazel")) {
+        const isDarkWizPf = (z) => Boolean(z.isWizard || this._h2_hasItem(z.classChain || [], "ZombieDarkWizard"));
+        const cands = this.zombies
+          .filter((z) => !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row >= 0 && z.row < ROWS && z.x < LAWN_X + 8.85 * CELL_W)
+          .sort((a, b) => {
+            const wa = isDarkWizPf(a) ? 1 : 0;
+            const wb = isDarkWizPf(b) ? 1 : 0;
+            if (wa !== wb) return wb - wa;
+            return Math.hypot(a.x - cx, (a.row - p.row) * CELL_H) - Math.hypot(b.x - cx, (b.row - p.row) * CELL_H);
+          });
+        if (cands.length) {
+          this._castWitchHazelOnZombie(p, cands[0], true);
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantCaulipower")) {
+        const playCntC = Math.max(1, Number(tierProps.PlantFoodPlayCount ?? 9));
+        const pfTargetsPerBounce = Math.max(1, Number(tierProps.PlantFoodTargets ?? 1));
+        const pushDistPx = Math.max(32, Number(tierProps.PlantFoodPushBackDistance ?? 320)) * BOARD_TO_PX;
+        const pushHeightPx = Math.max(24, Number(tierProps.PlantFoodPushBackHeight ?? 200)) * (CELL_H / 76.0);
+        const pushDur = Math.max(0.25, Number(tierProps.PlantFoodPushBackTime ?? 1.0));
+        const startDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_start", 10.0 / 30.0) : (10.0 / 30.0);
+        const loopDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 13.0 / 30.0) : (13.0 / 30.0);
+        const endDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 10.0 / 30.0) : (10.0 / 30.0);
+        const totalPfDurC = startDurC + playCntC * loopDurC + endDurC;
+        p.pfTimer = totalPfDurC;
+        p.pfElapsed = 0;
+        p._cauliPfSeq = { playCount: playCntC };
+        for (let bi = 0; bi < playCntC; bi++) {
+          this.pendingAmbushActions.push({
+            rem: startDurC + bi * loopDurC + (1.0 / 30.0),
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              const pushCands = this.zombies
+                .filter((z) => {
+                  if (!z || z.hp <= 0 || z.hypnotized || z._thymeWarp || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown || z.row < 0 || z.row >= ROWS) return false;
+                  if (z.isZombossMech || z.isGeneralActor || z.isGumObstacle || z.isStatueObstacle || z.isCannon || z.isPetActor) return false;
+                  if (!this._h2_isZombieAllowedForPlant(z, p)) return false;
+                  const zOd = z.obb && z.obb.props && z.obb.props.objdata;
+                  if (zOd && zOd.CanBePlantTossedStrong === false) return false;
+                  return z.x <= LAWN_X + 8.95 * CELL_W;
+                })
+                .sort((a, b) => {
+                  const aBusy = a.launchArc ? 1 : 0;
+                  const bBusy = b.launchArc ? 1 : 0;
+                  if (aBusy !== bBusy) return aBusy - bBusy;
+                  return a.x - b.x;
+                });
+              for (let ti = 0; ti < pushCands.length && ti < pfTargetsPerBounce; ti++) {
+                const tz = pushCands[ti];
+                tz.eating = false;
+                tz._gsActive = false;
+                tz.launchArc = {
+                  startX: tz.x,
+                  endX: Math.min(LAWN_X + 8.85 * CELL_W, tz.x + pushDistPx),
+                  apexPx: pushHeightPx,
+                  parabolic: true,
+                  elapsed: 0,
+                  dur: pushDur,
+                };
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantElectricBlueberry")) {
+        const pfDurEb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 1.50) : 1.50;
+        const pfEvtEb = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 16.0 / 30.0)
+          : (16.0 / 30.0);
+        p.pfTimer = pfDurEb;
+        p.pfElapsed = 0;
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, pfEvtEb),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            this._spawnBlueberryCloud(p, null, true);
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantGumnut")) {
+        const pfDurGm = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 2.40)
+          : 2.40;
+        const pfFireEvtGm = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 1.7333)
+          : 1.7333;
+        p.pfTimer = pfDurGm;
+        p.pfElapsed = 0;
+        const gumCount = Math.max(1, Number((prof && prof.suffixStats && prof.suffixStats.PFZombiesGummed) ?? tierProps.PFZombiesGummed ?? 5));
+        const pfActGm = (p.actions && p.actions[1]) || null;
+        const pfSpecGm = (pfActGm && pfActGm.projSpec) || p.pfProjectileSpec || this._h2_buildProjectileSpec("GumnutPlantfood");
+        const pfSoGm = (pfActGm && pfActGm.SpawnOffset)
+          ? [Number(pfActGm.SpawnOffset.x ?? 15), Number(pfActGm.SpawnOffset.y ?? -200)]
+          : [15, -200];
+        const lobHGm = Number(tierProps.ProjectileLobHeight ?? 500);
+        const lobTGm = Math.max(0.35, Number(tierProps.ProjectileTimeOfFlight ?? 1.0));
+        this._getPam("zombie", "gum");
+        this._getPam("popanim", "POPANIM_ZOMBIE_GUMNUT_GUM_BLOCK_ZOMBIE");
+        this._getPam("popanim", "POPANIM_EFFECTS_GUMNUT_PROJECTILE_HIT");
+        const bpxYGm = CELL_H / 76.0;
+        const gmFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, pfFireEvtGm),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            const cands = typeof this._h4_rankGumnutCandidates === "function"
+              ? this._h4_rankGumnutCandidates(
+                  p,
+                  this.zombies.filter((z) => z && !z.isUnderDancerPiano && !z.hypnotized && !z.flying && !z.isSpawnedFlying && !z.isGumObstacle && !z.isStatueObstacle && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + 8.85 * CELL_W),
+                  tierProps
+                )
+              : this.zombies.filter((z) => z && !z.isUnderDancerPiano && !z.hypnotized && !z.flying && z.hp > 0 && z.x <= LAWN_X + 8.85 * CELL_W);
+            const sxGm = cx + pfSoGm[0] * BOARD_TO_PX;
+            const startZGm = Math.max(0, -pfSoGm[1]) * bpxYGm;
+            for (let ti = 0; ti < cands.length && ti < gumCount; ti++) {
+              const tgtZ = cands[ti];
+              const gumHpVal = typeof this._h4_computeGumnutBarrierHp === "function"
+                ? this._h4_computeGumnutBarrierHp(p, tgtZ, tierProps, prof)
+                : Math.max(190, Number(tgtZ.maxHp || 190));
+              if (pfSpecGm) {
+                const shotSpecGm = Object.assign({}, pfSpecGm, {
+                  _zHeight: startZGm,
+                  _launchProps: { lobHeight: lobHGm, lobHeightVar: 0, timeOfFlight: lobTGm, timeOfFlightVar: 0, fireOnlyForward: false },
+                  _isPfShot: true,
+                });
+                const prGm = this._makeProjectileFromPlant(p, sxGm, gmFootY, tgtZ.row, 300, 0, 1.0, shotSpecGm, tgtZ);
+                prGm.gumShot = true;
+                prGm.gumHpVal = gumHpVal;
+                prGm.targetZombieGum = tgtZ;
+                this.projectiles.push(prGm);
+              } else {
+                this._applyZombieCondition(tgtZ, "gummed", gumHpVal);
+              }
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantMagnetShroom")) {
+        p.reloadTimer = 0;
+        let pulled = 0;
+        for (const z of this.zombies) {
+          if (!z.hypnotized && this._isMetalArmorZombie(z)) {
+            this._stripZombieMetalArmor(z);
+            pulled++;
+          }
+        }
+        const pfProjAlias = this._h2_parseRtidAlias(tierProps.PlantFoodProjectileType);
+        const pfMagSpec = pfProjAlias ? this._h2_buildProjectileSpec(pfProjAlias) : null;
+        if (pulled > 0) {
+          const maxThrows = Math.min(Number(tierProps.MaxPlantFoodObjects || 8), pulled * 2);
+          for (let k = 0; k < maxThrows; k++) {
+            const pr = this._makeProjectileFromPlant(p, cx + 24 + k * 14, cy - 8, p.row, 620, 0, 1.0, pfMagSpec);
+            pr.dmg = (pfMagSpec && pfMagSpec.baseDamage > 0) ? pfMagSpec.baseDamage : 350;
+            this.projectiles.push(pr);
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantTorchwood")) {
+        p.hp = p.maxHp;
+        p.pfTorchBoosted = true;
+        const isT2Tw = Number(p.tier || 1) === 2 && Boolean(pam && pam.clips && pam.clips.plantfood_on_t2);
+        const onClipTw = isT2Tw ? "plantfood_on_t2" : "plantfood_on";
+        const loopClipTw = (isT2Tw && pam && pam.clips && pam.clips.plantfood_t2) ? "plantfood_t2" : "plantfood";
+        const onDurTw = (rigApi && pam && pam.clips && pam.clips[onClipTw] && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, onClipTw, 20.0 / 30.0)
+          : (20.0 / 30.0);
+        const oneLoopTw = (rigApi && pam && pam.clips && pam.clips[loopClipTw] && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, loopClipTw, 21.0 / 30.0)
+          : (21.0 / 30.0);
+        p._pfClipSeq = [
+          { clip: onClipTw, dur: onDurTw, loop: false },
+          { clip: loopClipTw, dur: oneLoopTw, loop: true, oneLoopDur: oneLoopTw },
+        ];
+        p.pfTimer = onDurTw + oneLoopTw;
+        p.pfElapsed = 0;
+        const warmSpecTw = tierProps.PlantfoodWarmingRadius || null;
+        const warmPamTw = (warmSpecTw && warmSpecTw.PopAnimEffectName) || "POPANIM_EFFECTS_FROSTBITE_HEAT_PLANT";
+        this._getPam("popanim", warmPamTw);
+        const twFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        this.splats.push({
+          pam: warmPamTw,
+          clip: "animation",
+          x: cx,
+          y: twFootY,
+          scale: 1.0,
+          elapsed: 0,
+          dur: 1.0,
+        });
+        const warmRadTw = Number((warmSpecTw && warmSpecTw.RadiusInGridSquareWidths) || 1.5);
+        const warmGridDmgTw = Number((warmSpecTw && warmSpecTw.GridItemDamageProps && warmSpecTw.GridItemDamageProps.BaseDamage) || 100);
+        for (const tp of this.plants) {
+          if (tp && Math.hypot(tp.col - p.col, tp.row - p.row) <= warmRadTw + 0.15 && (tp.frostStage || 0) > 0) {
+            tp.frostStage = 0;
+            tp.thawProgress = 0;
+            tp.encasedIceRef = null;
+          }
+        }
+        for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+          const gTw = this.gridItems[gi];
+          if (!gTw || !gTw.destructible || gTw.hp <= 0) continue;
+          if (Math.hypot(gTw.col - p.col, gTw.row - p.row) <= warmRadTw + 0.15) {
+            const gmTw = typeof this._h4_getGridMeta === "function" ? this._h4_getGridMeta(gTw) : null;
+            if (gmTw && (gmTw.isFreezeEncase || gmTw.isZombieCondTarget)) {
+              gTw.hp -= warmGridDmgTw;
+              if (gTw.hp <= 0 && typeof this._shatterIceBlockItem === "function") this._shatterIceBlockItem(gi, true);
+            }
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantBonkchoy") || this._h2_hasItem(fwChain, "PlantWasabiWhip") || this._h2_hasItem(fwChain, "PlantHeadbutterLettuce")) {
+        const pfActM = (p.actions && p.actions[1]) || null;
+        const playCntM = Math.max(1, Number(tierProps.PlantFoodPlayCount || 9));
+        const tickIvM = Math.max(0.05, Number((pfActM && (pfActM.CooldownTimeMax || pfActM.CooldownTimeMin)) || 0.1));
+        const tickDmgM = Number((pfActM && (pfActM.DamagePF ?? pfActM.Damage)) ?? p.pfDamage ?? 60);
+        const rrM = (pfActM && pfActM.RectTriggerRange) || { mX: -96, mY: -114, mWidth: 187, mHeight: 223 };
+        const minMX = cx + Number(rrM.mX ?? -96) * BOARD_TO_PX;
+        const maxMX = minMX + Number(rrM.mWidth ?? 187) * BOARD_TO_PX;
+        const rowSpanM = Number(rrM.mHeight ?? 223) > 110 ? 1 : 0;
+        const isWasabiM = this._h2_hasItem(fwChain, "PlantWasabiWhip");
+        const isHeadbutterM = this._h2_hasItem(fwChain, "PlantHeadbutterLettuce");
+        const isBonkM = this._h2_hasItem(fwChain, "PlantBonkchoy");
+        const onDurM = (isBonkM && rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 1.0) : 0;
+        const offDurM = (isBonkM && rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 10.0 / 30.0) : 0;
+        const totalDurM = isBonkM
+          ? (onDurM + playCntM * (10.0 / 30.0) + offDurM)
+          : Math.max(1.2, Math.min(3.0, playCntM * (isWasabiM ? tickIvM : 0.25)));
+        p.pfTimer = totalDurM;
+        p.pfElapsed = 0;
+        if (isBonkM) {
+          p._threePhasePfSeq = { onDur: onDurM, offDur: offDurM };
+        }
+        const totalTicksM = Math.max(1, Math.round(totalDurM / tickIvM));
+        const mFlags = isWasabiM ? ["fire", "ash_death", "bypass_shield", "plantfood_effect"] : ["bypass_shield", "plantfood_effect"];
+        const butterCondM = this._h2_condName(3);
+        for (let ti = 0; ti < totalTicksM; ti++) {
+          this.pendingAmbushActions.push({
+            rem: ti * tickIvM,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const mz = this.zombies[zi];
+                if (!mz || mz.hp <= 0 || mz.hypnotized || mz.isUnderDancerPiano || mz.bleedingOut || mz.mowedDown) continue;
+                if (Math.abs(mz.row - p.row) <= rowSpanM && mz.x >= minMX - 10 && mz.x <= maxMX + 10) {
+                  this._damageZombie(mz, tickDmgM, true, [], isWasabiM, { damageFlags: mFlags });
+                  if (isHeadbutterM && butterCondM && Math.random() < Number(tierProps.ButterChance || 0.35)) {
+                    this._applyZombieCondition(mz, butterCondM, Number(tierProps.ButterDuration || 4.0));
+                  }
+                }
+              }
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const mg = this.gridItems[gi];
+                if (!mg || !mg.destructible || mg.hp <= 0 || Math.abs(mg.row - p.row) > rowSpanM) continue;
+                const mgx = mg.worldX ?? (LAWN_X + (mg.col + 0.5) * CELL_W);
+                if (mgx >= minMX - 10 && mgx <= maxMX + 10) {
+                  mg.hp -= tickDmgM;
+                  if (mg.hp <= 0) {
+                    this._recordDestroyedGridItem(mg.id);
+                    this.gridItems.splice(gi, 1);
+                  }
+                }
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantSnowPea")) {
+        const bpxYS = CELL_H / 76.0;
+        const sFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const chillActS = (p.actions && p.actions[1]) || null;
+        const chillDurS = Math.max(3.0, Number((chillActS && chillActS.ChillDuration) || 20.0));
+        const chillCondS = this._h2_condName(0);
+        if (chillCondS) {
+          for (let zi = 0; zi < this.zombies.length; zi++) {
+            const sz = this.zombies[zi];
+            if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano || sz._thymeWarp) continue;
+            if (sz.row === p.row && sz.x >= cx - 10) {
+              this._applyZombieCondition(sz, chillCondS, chillDurS);
+            }
+          }
+        }
+        // PlantSnowPea::vfunc_41 (0xec79e4): a single POPANIM_EFFECTS_SNOWPEA_PLANTFOOD effect at plant (x - 110, y - 115) BU
+        // plays plantfood_on and stays alive (sub_ac5370(fx, 1)) on its last frame, the frost patches left along the lane,
+        // until vfunc_42 (0xec83ac) plays plantfood_off and releases it; the engine never spawns the _SLOW effect
+        this._getPam("popanim", "POPANIM_EFFECTS_SNOWPEA_PLANTFOOD");
+        const onDurS = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 33.0 / 30.0) : (33.0 / 30.0);
+        const oneLoopS = (rigApi && pam && rigApi.getClipDuration) ? Math.max(0.1, rigApi.getClipDuration(pam, "plantfood", 13.0 / 30.0)) : (13.0 / 30.0);
+        const offDurS = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 9.0 / 30.0) : (9.0 / 30.0);
+        const pfDurS = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 3.0));
+        // m_plant +0x18/+0x1c is the logical grid origin (gridY * 76 + 222), 10 BU below the plant draw baseline
+        const fxOriginX = cx - 110.0 * BOARD_TO_PX;
+        const fxOriginY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + 62.0 / 76.0) * CELL_H - 115.0 * bpxYS;
+        const snowFxPam = this._getPam("popanim", "POPANIM_EFFECTS_SNOWPEA_PLANTFOOD");
+        const fxOffDurS = (rigApi && snowFxPam && rigApi.getClipDuration) ? rigApi.getClipDuration(snowFxPam, "plantfood_off", 9.0 / 30.0) : (9.0 / 30.0);
+        this.splats.push({
+          pam: "POPANIM_EFFECTS_SNOWPEA_PLANTFOOD",
+          clip: "plantfood_on",
+          pamAnchor: [0, 0],
+          pamAnchorInPamUnits: true,
+          x: fxOriginX,
+          y: fxOriginY,
+          scale: 1.0,
+          elapsed: 0,
+          clampToEnd: true,
+          dur: onDurS + pfDurS,
+          _fixedDuration: true,
+        });
+        this.pendingAmbushActions.push({
+          rem: onDurS + pfDurS,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            this.splats.push({
+              pam: "POPANIM_EFFECTS_SNOWPEA_PLANTFOOD",
+              clip: "plantfood_off",
+              pamAnchor: [0, 0],
+              pamAnchorInPamUnits: true,
+              x: fxOriginX,
+              y: fxOriginY,
+              scale: 1.0,
+              elapsed: 0,
+              clampToEnd: true,
+              dur: fxOffDurS,
+              _fixedDuration: true,
+            });
+          },
+        });
+        // PlantSnowPea::vfunc_98 (onPlantfoodStartedCallback, after plantfood_on) -> sub_7d7c80: PlantFoodProjectileCount
+        // Actions[3] shots (SnowPeaPFDefault, vfunc_38 passes Actions + 360) spread over PlantFoodDurationSeconds; the
+        // sub_7d7d1c stream sends shot k at (k + 1) / rate, moved 5 * sin(10 * k) BU in depth at U(1.0, 1.7) x speed
+        const pfCntS = Math.max(1, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 3)));
+        const pfActS = (p.actions && p.actions[3]) || (p.actions && p.actions[1]) || null;
+        const pfSpecS = (pfActS && pfActS.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoS = (pfActS && pfActS.SpawnOffset)
+          ? [Number(pfActS.SpawnOffset.x ?? 35), Number(pfActS.SpawnOffset.y ?? -32)]
+          : ((pfSpecS && pfSpecS.spawnOffset) || [35, -32]);
+        const pfSpdS = ((pfSpecS && pfSpecS.speed) ? pfSpecS.speed * BOARD_TO_PX : p.projSpeed) || 520 * BOARD_TO_PX;
+        const pfDmgS = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionDamagePF) ??
+          (pfActS && (pfActS.DamagePF ?? pfActS.Damage)) ??
+          (p.pfDamage > 0 ? p.pfDamage : (pfSpecS ? pfSpecS.baseDamage : 10))
+        );
+        const customSpecS = pfSpecS ? Object.assign({}, pfSpecS, { baseDamage: pfDmgS, _isPfShot: true }) : null;
+        p.pfTimer = onDurS + pfDurS + offDurS;
+        p.pfAnimClip = "plantfood_on";
+        p.pfAnimTime = 0;
+        p.snowPeaPfState = {
+          onDur: onDurS,
+          loopDur: pfDurS,
+          oneLoopDur: oneLoopS,
+          offDur: offDurS,
+          elapsed: 0,
+          chillCond: chillCondS,
+          chillDur: chillDurS,
+        };
+        p.pfStreamRem = 0;
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        for (let k = 0; k < pfCntS; k++) {
+          const depthOffBuS = Math.sin(k * 10.0) * 5.0;
+          p.pendingBurstQueue.push({
+            delay: onDurS + ((k + 1) * pfDurS) / pfCntS,
+            dx: pfSoS[0] * BOARD_TO_PX,
+            dy: (pfSoS[1] + depthOffBuS) * bpxYS,
+            groundDy: depthOffBuS * bpxYS,
+            row: p.row,
+            vx: pfSpdS * (1.0 + Math.random() * 0.7),
+            vy: 0,
+            pierce: Boolean(customSpecS && (customSpecS.pierces || customSpecS.diesOnImpact === false)),
+            customSpec: customSpecS,
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantFirePeashooter")) {
+        // Plant::StartPlantFood (sub_1277aec) with no PlantFoodPlayCount holds the PF for the plantfood intro plus
+        // PlantFoodDurationSeconds: plantfood -> plantfood_loop for the whole duration -> plantfood_end (rig vtable 57/58/59)
+        const startDurF = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 21.0 / 30.0) : (21.0 / 30.0);
+        const startFireAtF = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 17.0 / 30.0)
+          : (17.0 / 30.0);
+        const loopDurF = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 4.0));
+        const endDurF = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 17.0 / 30.0) : (17.0 / 30.0);
+        const pfEndAtF = startDurF + loopDurF;
+        const maxAheadCols = Math.max(1, COLS - 1 - p.col);
+        const numTilesF = Math.max(1, Math.min(maxAheadCols, Number(tierProps.FlameThrowerLengthInNumTiles || 7)));
+        const oneLoopClipDurF = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 21.0 / 30.0) : (21.0 / 30.0);
+        const pfActF = (p.actions && p.actions[1]) || null;
+        const tickIvF = Math.max(0.05, Number((pfActF && (pfActF.CooldownTimeMax || pfActF.CooldownTimeMin)) || 0.05));
+        const tickDmgF = Number((pfActF && (pfActF.DamagePF ?? pfActF.Damage)) ?? p.pfDamage ?? 225);
+        p._pfClipSeq = [
+          { clip: "plantfood", dur: startDurF, loop: false },
+          { clip: "plantfood_loop", dur: loopDurF, loop: true, oneLoopDur: oneLoopClipDurF },
+          { clip: "plantfood_end", dur: endDurF, loop: false },
+        ];
+        p.pfTimer = pfEndAtF + endDurF;
+        // use_action (vfunc_86 -> sub_ec1e20 / sub_ec24e0 / sub_ec27ec): min(8 - gridX, FlameThrowerLengthInNumTiles)
+        // EffectAnimRig_FirePeashooterFireSquare effects at board ((gridX + 1 + k) * 64 + 232 - 98, gridY * 76 + 222 - 120),
+        // activated 0.098 s apart (PlantAnimRig_FirePeashooter +0x424). Each plays idle, then idle2 over and over
+        // (onFireSequenceContinued); at the PF end vfunc_54 switches them, again 0.098 s apart, to idle3 and
+        // onFireSequenceEnded removes them
+        const fxPamF = this._getPam("popanim", "POPANIM_EFFECTS_FIREPEASHOOTER_FIRE");
+        const igniteDurF = (rigApi && fxPamF && rigApi.getClipDuration) ? rigApi.getClipDuration(fxPamF, "idle", 20.0 / 30.0) : (20.0 / 30.0);
+        const burnOutDurF = (rigApi && fxPamF && rigApi.getClipDuration) ? rigApi.getClipDuration(fxPamF, "idle3", 20.0 / 30.0) : (20.0 / 30.0);
+        const squareStaggerF = 0.098;
+        const bpxYF = CELL_H / 76.0;
+        const fRowF = ((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row);
+        const fGroundY = LAWN_Y + (fRowF + 62.0 / 76.0) * CELL_H;
+        for (let k = 0; k < numTilesF; k++) {
+          const tileX = LAWN_X + (p.col + 1 + k + 0.5) * CELL_W;
+          const onAtF = startFireAtF + k * squareStaggerF;
+          const burnDurF = Math.max(0.05, pfEndAtF + k * squareStaggerF - onAtF - igniteDurF);
+          this.pendingAmbushActions.push({
+            rem: onAtF,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              this.splats.push({
+                pam: "POPANIM_EFFECTS_FIREPEASHOOTER_FIRE",
+                clip: "idle",
+                clipSeq: [
+                  { clip: "idle", dur: igniteDurF },
+                  { clip: "idle2", dur: burnDurF, loop: true },
+                  { clip: "idle3", dur: burnOutDurF },
+                ],
+                pamAnchor: [0, 0],
+                pamAnchorInPamUnits: true,
+                x: tileX - 98.0 * BOARD_TO_PX,
+                y: fGroundY - 120.0 * bpxYF,
+                scale: 1.0,
+                elapsed: 0,
+                dur: igniteDurF + burnDurF + burnOutDurF,
+                _fixedDuration: true,
+              });
+            },
+          });
+        }
+        // vfunc_38 / sub_ec180c: 0.05 s (Actions[1] cooldown) after use_action and every 0.05 s until the PF ends, Actions[1]
+        // damage hits the plant's lane from the plant center to the right edge of the last fire tile
+        const totalFlameTicks = Math.max(1, Math.floor((pfEndAtF - startFireAtF) / tickIvF - 1e-6));
+        const maxFlameX = LAWN_X + (p.col + numTilesF + 1.0) * CELL_W;
+        for (let ti = 1; ti <= totalFlameTicks; ti++) {
+          this.pendingAmbushActions.push({
+            rem: startFireAtF + ti * tickIvF,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const fz = this.zombies[zi];
+                if (!fz || fz.hp <= 0 || fz.hypnotized || fz.isUnderDancerPiano || fz.bleedingOut || fz.mowedDown) continue;
+                if (fz.row === p.row && fz.x >= cx - 10 && fz.x <= maxFlameX) {
+                  this._damageZombie(fz, tickDmgF, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield", "plantfood_effect"] });
+                }
+              }
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const fg = this.gridItems[gi];
+                if (!fg || !fg.destructible || fg.hp <= 0 || fg.row !== p.row) continue;
+                if (fg.col >= p.col && fg.col <= p.col + numTilesF) {
+                  fg.hp -= tickDmgF;
+                  if (fg.hp <= 0) {
+                    const gridIdxF = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
+                    const gmF = gridIdxF && gridIdxF.byId.get(String(fg.id || "").toLowerCase());
+                    if (gmF && (gmF.isFreezeEncase || gmF.isZombieCondTarget)) this._shatterIceBlockItem(gi, true);
+                    else {
+                      this._recordDestroyedGridItem(fg.id);
+                      this.gridItems.splice(gi, 1);
+                    }
+                  }
+                }
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantGuacodile") || this._h2_hasItem(fwChain, "PlantParsnip")) {
+        const isGuacPf = this._h2_hasItem(fwChain, "PlantGuacodile");
+        const pfActG = (p.actions && p.actions[1]) || null;
+        const pfSpecG = (pfActG && pfActG.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const rrG = (pfActG && pfActG.RectTriggerRange) || { mX: -40, mY: -50, mWidth: 120, mHeight: 60 };
+        const minGX = cx + Number(rrG.mX ?? -40) * BOARD_TO_PX;
+        const maxGX = minGX + Number(rrG.mWidth ?? 120) * BOARD_TO_PX;
+        for (let zi = 0; zi < this.zombies.length; zi++) {
+          const gz = this.zombies[zi];
+          if (!gz || gz.hp <= 0 || gz.hypnotized || gz.isUnderDancerPiano || gz.flying || gz.row !== p.row) continue;
+          if (gz.x >= minGX - 10 && gz.x <= maxGX + 10 && !(gz.isStiltwalker && !gz.stiltsLost) && !gz.isZombossMech) {
+            if (!gz.launchArc) {
+              // Smooth ZombieToss parabolic pushback for both PlantGuacodile and PlantParsnip (zero 1-frame teleport)
+              gz.eating = false;
+              gz.launchArc = isGuacPf
+                ? {
+                    startX: gz.x,
+                    endX: Math.min(LAWN_X + (COLS - 0.15) * CELL_W, Math.max(gz.x + 110.0 * BOARD_TO_PX, cx + 135.0 * BOARD_TO_PX)),
+                    apexPx: 92.0 * (CELL_H / 76.0),
+                    parabolic: true,
+                    elapsed: 0,
+                    dur: 0.62,
+                  }
+                : {
+                    startX: gz.x,
+                    endX: Math.min(LAWN_X + (COLS - 0.15) * CELL_W, cx + 128.0 * BOARD_TO_PX),
+                    apexPx: 150.0 * (CELL_H / 76.0),
+                    parabolic: true,
+                    elapsed: 0,
+                    dur: 1.0,
+                  };
+            }
+          }
+        }
+        const playCntG = Math.max(1, Number(tierProps.PlantFoodPlayCount || (isGuacPf ? 4 : 1)));
+        const popClipG = (!isGuacPf && pam && pam.clips && pam.clips.plantfood_pop) ? "plantfood_pop" : "plantfood";
+        const oneClipG = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, popClipG, isGuacPf ? 56.0 / 30.0 : 20.0 / 30.0)
+          : (isGuacPf ? 56.0 / 30.0 : 20.0 / 30.0);
+        const fireEvtG = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, popClipG, ["use_action", "use_special"], isGuacPf ? 38.0 / 30.0 : 15.0 / 30.0)
+          : (isGuacPf ? 38.0 / 30.0 : 15.0 / 30.0);
+        const endDurG = (!isGuacPf && rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 22.0 / 30.0)
+          : 0;
+        const bpxYG = CELL_H / 76.0;
+        const gFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const pfSoG = (pfActG && pfActG.SpawnOffset)
+          ? [Number(pfActG.SpawnOffset.x ?? 0), Number(pfActG.SpawnOffset.y ?? -35)]
+          : ((pfSpecG && pfSpecG.spawnOffset) || [0, -35]);
+        const rushSpdG = ((pfSpecG && pfSpecG.speed) || 200) * BOARD_TO_PX;
+        // PlantAnimRig_Parsnip PF clips: drop (vtable 57 intro) -> plantfood_pop x PlantFoodPlayCount -> plantfood_end; the
+        // pop's use_action (PlantParsnip::vfunc_86, state 12/13) fires the Actions[1] ParsnipDefault runner
+        const dropDurG = (!isGuacPf && rigApi && pam && pam.clips && pam.clips.drop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "drop", 21.0 / 30.0)
+          : 0;
+        if (!isGuacPf && endDurG > 0) {
+          p._pfClipSeq = [
+            ...(dropDurG > 0 ? [{ clip: "drop", dur: dropDurG, loop: false }] : []),
+            { clip: popClipG, dur: oneClipG, loop: false },
+            { clip: "plantfood_end", dur: endDurG, loop: false },
+          ];
+          p.pfTimer = dropDurG + oneClipG + endDurG;
+        } else {
+          p._pfClipSeq = [
+            { clip: popClipG, dur: playCntG * oneClipG, loop: true, oneLoopDur: oneClipG },
+          ];
+          p.pfTimer = playCntG * oneClipG;
+        }
+        for (let li = 0; li < playCntG; li++) {
+          this.pendingAmbushActions.push({
+            rem: dropDurG + li * oneClipG + fireEvtG,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p) || !pfSpecG) return;
+              const customG = Object.assign({}, pfSpecG, { pierces: true, _isPfShot: true });
+              // POPANIM_PLANT_GUACODILE:plantfood frame 37 lands the mini-Guacodile at m4=306.6 while special2_projectile
+              // frame 0 starts at m4=147.1 (delta = +159.5 PAM units = +79.75 BU), so spawning 1 runner at cx + 80 BU
+              // per use_action x PlantFoodPlayCount (4) aligns frame 37 -> frame 38 to the sub-pixel with zero backward jump!
+              const spawnOffXBu = isGuacPf ? 79.75 : pfSoG[0];
+              const prRun = this._makeProjectileFromPlant(p, cx + spawnOffXBu * BOARD_TO_PX, gFootY, p.row, rushSpdG, 0, 1.0, customG);
+              prRun.pierce = true;
+              prRun.lob = false;
+              prRun.plantPamId = isGuacPf ? "guacodile" : "parsnip";
+              prRun.pamId = null;
+              prRun.clipName = isGuacPf ? "special2_projectile" : "plantfood_run";
+              prRun.groundY = gFootY;
+              prRun.y = gFootY;
+              prRun.zHeightPx = 0;
+              if (isGuacPf) {
+                const pfChompDmg = Number((pfSpecG && (pfSpecG.damagePerChomp || pfSpecG.baseDamage)) || (pfActG && (pfActG.DamagePF ?? pfActG.Damage)) || 150);
+                prRun.chompsPerSec = Number((pfSpecG && pfSpecG.chompsPerSecond) || 5.0);
+                prRun.chompDamage = pfChompDmg;
+                prRun.dmg = pfChompDmg;
+                prRun.collisionRect = { mX: -20, mY: -15, mWidth: 65, mHeight: 60 };
+                prRun.damageFlags = ["bypass_shield", "hits_submerged"];
+                prRun.collisionFlags = ["griditems", "ground_zombies", "off_ground_zombies"];
+              }
+              this.projectiles.push(prRun);
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantGhostPepper")) {
+        p.timedLifetimeRem = Math.max(p.timedLifetimeRem || 0, Number(tierProps.Lifetime || 30.0));
+        const pfActGp = (p.actions && p.actions[1]) || null;
+        const playCntGp = Math.max(1, Number(tierProps.PlantFoodPlayCount || 3));
+        const stDurGp = (rigApi && pam && pam.clips && pam.clips.plantfood_start && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 24.0 / 30.0)
+          : (24.0 / 30.0);
+        const oneLoopGp = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 30.0 / 30.0)
+          : (30.0 / 30.0);
+        const enDurGp = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 33.0 / 30.0)
+          : (33.0 / 30.0);
+        const startAtGp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_start", ["use_action"], 12.0 / 30.0)
+          : (12.0 / 30.0);
+        const loopDurGp = playCntGp * oneLoopGp;
+        const tickIvGp = Math.max(0.05, Number((pfActGp && (pfActGp.CooldownTimeMax || pfActGp.CooldownTimeMin)) || 0.2));
+        const tickDmgGp = Number((pfActGp && (pfActGp.DamagePF ?? pfActGp.Damage)) ?? p.pfDamage ?? 160);
+        const rrGp = (pfActGp && pfActGp.RectTriggerRange) || { mX: -85, mY: -115, mWidth: 245, mHeight: 205 };
+        const minGpX = cx + Number(rrGp.mX ?? -85) * BOARD_TO_PX;
+        const maxGpX = minGpX + Number(rrGp.mWidth ?? 245) * BOARD_TO_PX;
+        const rowSpanGp = Number(rrGp.mHeight ?? 205) > 110 ? 1 : 0;
+        p._pfClipSeq = [
+          { clip: "plantfood_start", dur: stDurGp, loop: false },
+          { clip: "plantfood_loop", dur: loopDurGp, loop: true, oneLoopDur: oneLoopGp },
+          { clip: "plantfood_end", dur: enDurGp, loop: false },
+        ];
+        p.pfTimer = stDurGp + loopDurGp + enDurGp;
+        p.pfElapsed = 0;
+        const activeSpanGp = (stDurGp - startAtGp) + loopDurGp;
+        const ticksGp = Math.max(1, Math.round(activeSpanGp / tickIvGp));
+        for (let ti = 0; ti < ticksGp; ti++) {
+          this.pendingAmbushActions.push({
+            rem: startAtGp + ti * tickIvGp,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const gz = this.zombies[zi];
+                if (!gz || gz.hp <= 0 || gz.hypnotized || gz.isUnderDancerPiano || gz.bleedingOut || gz.mowedDown) continue;
+                if (Math.abs(gz.row - p.row) <= rowSpanGp && gz.x >= minGpX - 10 && gz.x <= maxGpX + 10) {
+                  this._damageZombie(gz, tickDmgGp, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+                }
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantKiwiBeast")) {
+        const startKiwi = Math.max(1, Math.min(3, Number(p.kiwiStage || 1)));
+        p.growAnimTimer = 0;
+        p.growAnimElapsed = 0;
+        const seqKw = [];
+        let growPrefixKw = 0;
+        if (startKiwi === 1 && pam && pam.clips && pam.clips.growth_stage1) {
+          const g1Kw = (rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "growth_stage1", 24.0 / 30.0) : (24.0 / 30.0);
+          seqKw.push({ clip: "growth_stage1", dur: g1Kw, loop: false });
+          growPrefixKw += g1Kw;
+          this.pendingAmbushActions.push({
+            rem: g1Kw,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              p.kiwiStage = Math.max(p.kiwiStage || 1, 2);
+              p._ccSkipBlendOnce = true;
+            },
+          });
+        }
+        if (startKiwi <= 2 && pam && pam.clips && pam.clips.growth_stage2) {
+          const g2Kw = (rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "growth_stage2", 24.0 / 30.0) : (24.0 / 30.0);
+          seqKw.push({ clip: "growth_stage2", dur: g2Kw, loop: false });
+          growPrefixKw += g2Kw;
+          this.pendingAmbushActions.push({
+            rem: growPrefixKw,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              p.kiwiStage = 3;
+              p._ccSkipBlendOnce = true;
+            },
+          });
+        } else {
+          p.kiwiStage = 3;
+        }
+        p._ccSkipBlendOnce = true;
+        const pfDurKw = (rigApi && pam && pam.clips && pam.clips.plantfood_stage3 && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_stage3", 87.0 / 30.0)
+          : (87.0 / 30.0);
+        seqKw.push({ clip: "plantfood_stage3", dur: pfDurKw, loop: false });
+        p._pfClipSeq = seqKw;
+        p.pfTimer = growPrefixKw + pfDurKw;
+        p.pfElapsed = 0;
+        const pfRadSpec = tierProps.PlantfoodDamageRadius || (prof && prof.dmgRadiusPfInner) || null;
+        const radTilesK = Number((pfRadSpec && pfRadSpec.RadiusInGridSquareWidths) || 2.5);
+        const pfDmgK = Number(tierProps.KiwiBeast_PlantfoodDamage || (pfRadSpec && pfRadSpec.DamageProps && pfRadSpec.DamageProps.BaseDamage) || p.pfDamage || 350);
+        const pfPamK = String((pfRadSpec && pfRadSpec.PopAnimEffectName) || "POPANIM_EFFECTS_KIWIBEAST_PF_PULSE");
+        this._getPam("popanim", pfPamK);
+        const pulseTimesKw = [15.0 / 30.0, 36.0 / 30.0, 66.0 / 30.0];
+        for (let pi = 0; pi < pulseTimesKw.length; pi++) {
+          this.pendingAmbushActions.push({
+            rem: growPrefixKw + pulseTimesKw[pi],
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              this.splats.push({ pam: pfPamK, clip: "animation", x: cx, y: cy + 12, scale: 1.0, elapsed: 0, dur: 0.95 });
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const kz = this.zombies[zi];
+                if (!kz || kz.hp <= 0 || kz.hypnotized || kz.isUnderDancerPiano) continue;
+                if (Math.abs(kz.row - p.row) <= Math.ceil(radTilesK) && Math.abs(kz.x - cx) <= CELL_W * radTilesK) {
+                  this._damageZombie(kz, pfDmgK, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+                }
+              }
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const kg = this.gridItems[gi];
+                if (!kg || !kg.destructible || kg.hp <= 0) continue;
+                const kgx = kg.worldX ?? (LAWN_X + (kg.col + 0.5) * CELL_W);
+                if (Math.abs(kg.row - p.row) <= Math.ceil(radTilesK) && Math.abs(kgx - cx) <= CELL_W * radTilesK) {
+                  kg.hp -= pfDmgK;
+                  if (kg.hp <= 0) {
+                    this._recordDestroyedGridItem(kg.id);
+                    this.gridItems.splice(gi, 1);
+                  }
+                }
+              }
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantStallia")) {
+        const pfDurSt = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 1.30)
+          : 1.30;
+        let pfFreezeSec = 0.40;
+        if (rigApi && pam && typeof rigApi.getClipCommandEvents === "function") {
+          const evsSt = rigApi.getClipCommandEvents(pam, "plantfood", p) || [];
+          const frEv = evsSt.find((e) => e && String(e.cmd || "").toLowerCase() === "freeze");
+          if (frEv && Number(frEv.timeSec) > 0) pfFreezeSec = Number(frEv.timeSec);
+        }
+        p.pfTimer = pfDurSt;
+        p.pfElapsed = 0;
+        const bpxYSt = CELL_H / 76.0;
+        const stFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const stFxPam = this._getPam("popanim", "POPANIM_EFFECTS_STALLIA_PF_EFFECT");
+        const stFxDur = (rigApi && stFxPam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(stFxPam, "animation", 1.3333)
+          : 1.3333;
+        this.splats.push({
+          pam: "POPANIM_EFFECTS_STALLIA_PF_EFFECT",
+          clip: "animation",
+          x: cx,
+          y: stFootY - 50.0 * bpxYSt,
+          scale: 1.0,
+          elapsed: 0,
+          dur: stFxDur,
+        });
+        const stallCondSt = this._h2_condName(35) || this._h2_condName(0);
+        const stallDurSt = Math.max(5.0, Number((prof && prof.suffixStats && prof.suffixStats.PlantfoodStallDuration) ?? tierProps.PlantfoodStallDuration ?? 30.0));
+        const pfActSt = (p.actions && p.actions[1]) || null;
+        const pfDmgSt = Number((pfActSt && (pfActSt.DamagePF ?? pfActSt.Damage)) || 0);
+        this.pendingAmbushActions.push({
+          rem: pfFreezeSec,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const sz = this.zombies[zi];
+              if (!sz || sz.hp <= 0 || sz.bleedingOut || sz.mowedDown || sz.hypnotized || sz.isUnderDancerPiano) continue;
+              if (pfDmgSt > 0) this._damageZombie(sz, pfDmgSt, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+              if (stallCondSt) this._applyZombieCondition(sz, stallCondSt, stallDurSt);
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantStunion")) {
+        const onDurSu = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 0.8667)
+          : 0.8667;
+        const midDurSu = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 1.9333)
+          : 1.9333;
+        const offDurSu = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 0.6667)
+          : 0.6667;
+        const pfMidEvtSu = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 0.10)
+          : 0.10;
+        const pfEvtSu = onDurSu + pfMidEvtSu;
+        p.pfTimer = onDurSu + midDurSu + offDurSu;
+        p.pfElapsed = 0;
+        p.pfAnimClip = (pam && pam.clips && pam.clips.plantfood_on) ? "plantfood_on" : "plantfood";
+        p.pfAnimTime = 0;
+        p.stunionPfState = {
+          onDur: onDurSu,
+          midDur: midDurSu,
+          offDur: offDurSu,
+          elapsed: 0,
+        };
+        const pfActSu = (p.actions && p.actions[1]) || null;
+        const stunCondSu = this._h2_condName(2) || "stun";
+        const poisonCondSu = this._h2_condName(45) || "poisoned";
+        const stunDurSu = Math.max(1.0, Number((pfActSu && pfActSu.StunDuration) ?? p.stunDuration ?? 20.0));
+        const poisonDpsSu = Number((prof && prof.suffixStats && prof.suffixStats.PoisonDPS) ?? tierProps.PoisonDPS ?? 0);
+        const rrSu = (pfActSu && pfActSu.RectTriggerRange) || { mX: -30, mY: -120, mWidth: 120, mHeight: 210 };
+        const pfSpecSu = (pfActSu && pfActSu.projSpec) || p.pfProjectileSpec || this._h2_buildProjectileSpec("StunionPlantfood");
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, pfEvtSu),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            const posXSu = p.worldX != null ? this._screenToBoardX(p.worldX) : (232.0 + Number(p.col || 0) * 64.0);
+            const effRowSu = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
+            const posYSu = 222.0 + effRowSu * 76.0;
+            const trigBoardSu = {
+              mX: Math.trunc(posXSu + Number(rrSu.mX ?? -30)),
+              mY: Math.trunc(posYSu + Number(rrSu.mY ?? -120)),
+              mWidth: Number(rrSu.mWidth ?? 120) | 0,
+              mHeight: Number(rrSu.mHeight ?? 210) | 0,
+            };
+            const rowSpanSu = Number(rrSu.mHeight ?? 210) > 100 ? 1 : 0;
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const sz = this.zombies[zi];
+              if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano || sz.bleedingOut || sz.mowedDown) continue;
+              if (sz.flying || sz.isSpawnedFlying || Math.abs(sz.row - p.row) > rowSpanSu) continue;
+              const zHitSu = typeof this._getZombieCollisionRectBoard === "function" ? this._getZombieCollisionRectBoard(sz) : null;
+              if (zHitSu && !this._rectsOverlapStrictBoard(trigBoardSu, zHitSu)) continue;
+              if (stunCondSu) this._applyZombieCondition(sz, stunCondSu, stunDurSu, { stunGasFx: true });
+              if (poisonDpsSu > 0 && poisonCondSu) {
+                this._applyZombieCondition(sz, poisonCondSu, stunDurSu, { poisonDps: poisonDpsSu });
+              }
+            }
+            if (pfSpecSu) {
+              const suSpdBoard = Math.max(40, Number(pfSpecSu.speed || 100));
+              const suDistTiles = Math.max(1, Number((prof && prof.suffixStats && prof.suffixStats.PlantfoodProjectileDistance) ?? tierProps.PlantfoodProjectileDistance ?? 4));
+              const bpxYSu = CELL_H / 76.0;
+              const suFootY = LAWN_Y + (effRowSu + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+              const suPr = this._makeProjectileFromPlant(
+                p,
+                cx + 20 * BOARD_TO_PX,
+                suFootY - 30 * bpxYSu,
+                p.row,
+                suSpdBoard * BOARD_TO_PX,
+                0,
+                1.0,
+                Object.assign({}, pfSpecSu, { pierces: true, diesOnImpact: false, _isPfShot: true })
+              );
+              suPr.pierce = true;
+              suPr.diesOnImpact = false;
+              suPr.groundY = suFootY;
+              suPr.zHeightPx = 30 * bpxYSu;
+              suPr.maxLifetime = (suDistTiles * 64.0) / suSpdBoard;
+              suPr.stunDur = stunDurSu;
+              suPr.overrideStunCond = stunCondSu;
+              suPr.stunionPoisonDps = poisonDpsSu;
+              suPr.clipName = "attack";
+              this.projectiles.push(suPr);
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantTangleKelp")) {
+        if (p._kelpAttackState) {
+          if (p._kelpAttackState.target) p._kelpAttackState.target._kelpGrabbedBy = null;
+          delete p.worldX;
+          p._kelpAttackState = null;
+        }
+        p.hp = p.maxHp;
+        const onDurTk = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 60.0 / 30.0)
+          : (60.0 / 30.0);
+        const midDurTk = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 63.0 / 30.0)
+          : (63.0 / 30.0);
+        const offDurTk = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 20.0 / 30.0)
+          : (20.0 / 30.0);
+        const grabAtTk = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood_on", ["use_action"], 46.0 / 30.0)
+          : (46.0 / 30.0);
+        const atkDurTk = (rigApi && pam && pam.clips && pam.clips.attack && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "attack", 74.0 / 30.0)
+          : (74.0 / 30.0);
+        const atkActionTk = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "attack", ["use_action"], 40.0 / 30.0)
+          : (40.0 / 30.0);
+        p._pfClipSeq = [
+          { clip: "plantfood_on", dur: onDurTk, loop: false },
+          { clip: "plantfood", dur: midDurTk, loop: true, oneLoopDur: midDurTk },
+          { clip: "plantfood_off", dur: offDurTk, loop: false },
+        ];
+        p.pfTimer = onDurTk + midDurTk + offDurTk;
+        p.pfElapsed = 0;
+        const maxKillsTk = Math.max(1, Number(tierProps.MaxPlantfoodWaterKills ?? tierProps.MinPlantfoodWaterKills ?? 6));
+        const tkDmg = Math.max(600, Number((p.actions && p.actions[0] && p.actions[0].Damage) || p.dmg || 1800));
+        this._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
+        this._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
+        // POPANIM_PLANT_TANGLEKELP:plantfood_on fires use_action @ 46f (1.5333s) while :attack drags its victim under @ 40f (1.3333s);
+        // launching the kelp tentacle 'attack' splats at (46f - 40f) = 6f (0.20s) wraps tentacles around up to 6 zombies and drowns them right at 46f!
+        const eruptStartTk = Math.max(0.06, grabAtTk - atkActionTk);
+        this.pendingAmbushActions.push({
+          rem: eruptStartTk,
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const candsTk = this.zombies
+              .filter((z) => z && z.hp > 0 && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && !z.flying && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.35) * CELL_W)
+              .sort((a, b) => a.x - b.x)
+              .slice(0, maxKillsTk);
+            for (let ki = 0; ki < candsTk.length; ki++) {
+              const kz = candsTk[ki];
+              const lockX = kz.x;
+              const kzPlantY = LAWN_Y + (kz.row + PLANT_CELL_Y) * CELL_H;
+              const kzFootY = LAWN_Y + (kz.row + ZOMBIE_CELL_Y) * CELL_H;
+              if (!kz.isGarg && !kz.isZombossMech && !kz.isGeneralActor) {
+                kz.eating = false;
+                kz.stunTimer = Math.max(kz.stunTimer || 0, atkActionTk + 0.15);
+              }
+              this.splats.push({
+                plantPamId: "tanglekelp",
+                costumeTag: p.costumeTag || 0,
+                clip: "attack",
+                x: lockX,
+                y: kzPlantY,
+                scale: 1.0,
+                elapsed: 0,
+                dur: atkDurTk,
+                _fixedDuration: true,
+              });
+              this.splats.push({
+                pam: "POPANIM_EFFECTS_PLANT_DROWNING",
+                clip: "animation",
+                x: lockX,
+                y: kzFootY,
+                scale: 0.94,
+                elapsed: 0,
+                dur: 68.0 / 30.0,
+                _fixedDuration: true,
+              });
+              this.pendingAmbushActions.push({
+                rem: Math.max(0.05, grabAtTk - eruptStartTk),
+                fn: () => {
+                  if (!kz || kz.hp <= 0 || !this.zombies.includes(kz)) return;
+                  this.splats.push({
+                    pam: "POPANIM_EFFECTS_WATER_SPLASH",
+                    clip: "water_splash_01",
+                    x: kz.x,
+                    y: kzFootY + 4,
+                    scale: 0.95,
+                    elapsed: 0,
+                    dur: 0.65,
+                  });
+                  if (kz.isGarg || kz.isZombossMech || kz.isGeneralActor) {
+                    this._damageZombie(kz, tkDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+                  } else {
+                    kz._kelpGrabbedBy = null;
+                    this._dropZombieLootAndScoreOnce(kz);
+                    const ziTk = this.zombies.indexOf(kz);
+                    if (ziTk !== -1) this.zombies.splice(ziTk, 1);
+                  }
+                },
+              });
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantEscapeRoot")) {
+        // PlantAnimRig_EscapeRoot slot 57 (0xf27294): plays "pf_burrow" when above ground (m_submerged == 0)
+        // and "plant_active_burrow" only when still submerged (m_submerged != 0), preventing armed Escape Root from shrinking into a sprout!
+        const wasSubmergedEr = !p.armed || Boolean(p._erArmState && p._erArmState.phase !== "done");
+        p.armed = true;
+        p.armTimer = 0;
+        p._erArmState = null;
+        const entryClipEr = wasSubmergedEr ? "plant_active_burrow" : "pf_burrow";
+        const entryDurEr = (rigApi && pam && pam.clips && pam.clips[entryClipEr] && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, entryClipEr, wasSubmergedEr ? (17.0 / 30.0) : (2.0 / 30.0))
+          : (wasSubmergedEr ? (17.0 / 30.0) : (2.0 / 30.0));
+        const waitUnderDurEr = 0.52;
+        const recDurEr = (rigApi && pam && pam.clips && pam.clips.recover && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "recover", 35.0 / 30.0)
+          : (35.0 / 30.0);
+        p._pfClipSeq = [
+          { clip: entryClipEr, dur: entryDurEr, loop: false },
+          { clip: "burrow_idle", dur: waitUnderDurEr, loop: true, oneLoopDur: 2.0 / 30.0 },
+          { clip: "recover", dur: recDurEr, loop: false },
+        ];
+        p.pfTimer = entryDurEr + waitUnderDurEr + recDurEr;
+        p.pfElapsed = 0;
+        this._getPam("plant", "potatomine");
+        this._getPam("popanim", "POPANIM_EFFECTS_ESCAPEROOT_EXPLOSION_POTATOMINE");
+        const maxClonesEr = Math.max(1, Number(tierProps.PlantfoodAttackCount || 4));
+        this.pendingAmbushActions.push({
+          rem: entryDurEr,
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            const liveErZ = this.zombies
+              .filter((z) => z && z.hp > 0 && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && !z.flying && z.row >= 0 && z.row < ROWS)
+              .sort((a, b) => Math.hypot(a.x - cx, (a.row - p.row) * CELL_H) - Math.hypot(b.x - cx, (b.row - p.row) * CELL_H));
+            const usedErCells = new Set([`${p.col},${p.row}`]);
+            let spawnedEr = 0;
+            for (let zi = 0; zi < liveErZ.length && spawnedEr < maxClonesEr; zi++) {
+              const ez = liveErZ[zi];
+              const ec = clamp(Math.floor((ez.x - LAWN_X) / CELL_W), 0, COLS - 1);
+              const er = clamp(ez.row, 0, ROWS - 1);
+              const eKey = `${ec},${er}`;
+              if (usedErCells.has(eKey)) continue;
+              usedErCells.add(eKey);
+              spawnedEr++;
+              const exClone = LAWN_X + (ec + 0.5) * CELL_W;
+              const eyClone = LAWN_Y + (er + PLANT_CELL_Y) * CELL_H;
+              const emergeDurEr = 11.0 / 30.0;
+              const holdArmedEr = 4.0 / 30.0;
+              // ExplodingPlantWeights = [{ PlantTypeName: "potatomine", Weight: 1 }]: emerge visibly as Potato Mine (plantfood2 -> idle) then detonate!
+              this.splats.push({
+                plantPamId: "potatomine",
+                _allowPfSprites: true,
+                clip: "plantfood2",
+                clipSeq: [
+                  { clip: "plantfood2", dur: emergeDurEr },
+                  { clip: "idle", dur: holdArmedEr, loop: true },
+                ],
+                x: exClone,
+                y: eyClone,
+                scale: 1.0,
+                elapsed: 0,
+                dur: emergeDurEr + holdArmedEr,
+                _fixedDuration: true,
+              });
+              this.pendingAmbushActions.push({
+                rem: emergeDurEr + holdArmedEr * 0.8,
+                fn: () => {
+                  this._detonatePotatoMine({ ...p, _erMorphType: "potatomine", col: ec, row: er }, -1);
+                },
+              });
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter")) {
+        const onDurPp = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 0)
+          : 0;
+        const pfClipPp = (rigApi && pam && rigApi.firstExistingClip)
+          ? (rigApi.firstExistingClip(pam, ["plantfood", "special"]) || "plantfood")
+          : "plantfood";
+        const oneLoopPp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, pfClipPp, 28.0 / 30.0) : (28.0 / 30.0);
+        const offDurPp = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 0)
+          : 0;
+        const rawPfSecPp = Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 0);
+        const playCntPp = Math.max(1, Number(tierProps.PlantFoodPlayCount || 1));
+        const totalLoopPp = rawPfSecPp > 0 ? rawPfSecPp : (playCntPp * oneLoopPp);
+        const rawEvtsPp = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, pfClipPp, p) : [];
+        const loopFireOffsets = [];
+        for (let ei = 0; ei < rawEvtsPp.length; ei++) {
+          const ev = rawEvtsPp[ei];
+          const cLow = String((ev && ev.cmd) || "").toLowerCase();
+          if (cLow === "use_action" || cLow === "use_attack") {
+            loopFireOffsets.push(Math.max(0, Number(ev.timeSec || 0)));
+          }
+        }
+        if (loopFireOffsets.length === 0) {
+          loopFireOffsets.push(oneLoopPp * 0.6);
+        }
+        const pfActPp = (p.actions && p.actions[1]) || null;
+        const pfSpecPp = (pfActPp && pfActPp.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoPp = (pfActPp && pfActPp.SpawnOffset)
+          ? [Number(pfActPp.SpawnOffset.x ?? 21), Number(pfActPp.SpawnOffset.y ?? -50)]
+          : ((pfSpecPp && pfSpecPp.spawnOffset) || [21, -50]);
+        const bpxYPp = CELL_H / 76.0;
+        const ppFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pTrigPp = String((prof && prof.primaryAction && prof.primaryAction.TriggerType) || "").toLowerCase();
+        p.pfTimer = onDurPp + totalLoopPp + offDurPp;
+        p.pfStreamRem = 0;
+        p.primalPfState = {
+          onDur: onDurPp,
+          pfClip: pfClipPp,
+          oneLoopDur: Math.max(0.1, oneLoopPp),
+          totalLoopDur: totalLoopPp,
+          offDur: offDurPp,
+          elapsed: 0,
+        };
+        const maxLoopsPp = Math.ceil(totalLoopPp / Math.max(0.08, oneLoopPp)) + 1;
+        for (let li = 0; li < maxLoopsPp; li++) {
+          for (let oi = 0; oi < loopFireOffsets.length; oi++) {
+            const relLoopT = li * oneLoopPp + loopFireOffsets[oi];
+            if (relLoopT > totalLoopPp + 1e-5) continue;
+            const fireDelayPp = onDurPp + relLoopT;
+            this.pendingAmbushActions.push({
+              rem: fireDelayPp,
+              fn: () => {
+                if (!this._h2_hasItem(this.plants, p) || !pfSpecPp) return;
+                const pfDmgPp = Number((pfActPp && (pfActPp.DamagePF ?? pfActPp.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : (pfSpecPp.baseDamage || 0)));
+                const pfSplashPp = (pfActPp && typeof (pfActPp.SplashDamagePF ?? pfActPp.SplashDamage) === "number")
+                  ? Number(pfActPp.SplashDamagePF ?? pfActPp.SplashDamage)
+                  : pfSpecPp.splashDamage;
+                const customPp = Object.assign({}, pfSpecPp, {
+                  baseDamage: pfDmgPp > 0 ? pfDmgPp : pfSpecPp.baseDamage,
+                  splashDamage: pfSplashPp,
+                  _isPfShot: true,
+                });
+                const baseSpdPp = ((customPp.speed || 450) * BOARD_TO_PX);
+                let vyBoardPp = 0;
+                const yVelSpecPp = customPp.initVelSpec && customPp.initVelSpec[1];
+                if (yVelSpecPp && (Number(yVelSpecPp.Min || 0) !== 0 || Number(yVelSpecPp.Max || 0) !== 0)) {
+                  const vMinY = Number(yVelSpecPp.Min || 0);
+                  const vMaxY = Number(yVelSpecPp.Max ?? vMinY);
+                  vyBoardPp = loopFireOffsets.length > 1
+                    ? (vMinY + ((oi + 0.5) / loopFireOffsets.length) * (vMaxY - vMinY) + (Math.random() - 0.5) * 14.0)
+                    : (vMinY + Math.random() * (vMaxY - vMinY));
+                }
+                const vyPxPp = vyBoardPp * bpxYPp;
+                const prPp = this._makeProjectileFromPlant(p, cx + pfSoPp[0] * BOARD_TO_PX, ppFootY + pfSoPp[1] * bpxYPp, p.row, baseSpdPp, vyPxPp, 1.0, customPp);
+                if (Math.abs(vyBoardPp) > 0.5) {
+                  prPp.multiRowDiag = true;
+                  prPp.groundY = ppFootY;
+                  prPp.zHeightPx = Math.max(0, -pfSoPp[1] * bpxYPp);
+                }
+                if (p.pfDamage > 0 && !(customPp.baseDamage > 0)) prPp.dmg = p.pfDamage;
+                this.projectiles.push(prPp);
+              },
+            });
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantBloomingHearts")) {
+        const bpxYBh = CELL_H / 76.0;
+        const bhFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfDurBh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 2.0) : 2.0;
+        const fireAtBh = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 16.0 / 30.0)
+          : (16.0 / 30.0);
+        const maxHeartsBh = Math.max(1, Math.round(Number((prof && prof.suffixStats.PlantfoodProjectilesToFire) ?? tierProps.PlantfoodProjectilesToFire ?? 4)));
+        const pfActBh = (p.actions && p.actions[1]) || null;
+        const pfSpecBh = (pfActBh && pfActBh.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoBh = (pfActBh && pfActBh.SpawnOffset)
+          ? [Number(pfActBh.SpawnOffset.x ?? 0), Number(pfActBh.SpawnOffset.y ?? -40)]
+          : ((pfSpecBh && pfSpecBh.spawnOffset) || [0, -40]);
+        const startZBh = Math.max(0, -pfSoBh[1]) * bpxYBh;
+        const pfLpBh = Object.assign({}, p.pfLaunchProps || (prof && prof.pfLaunchProps) || { lobHeight: 500, lobHeightVar: 1.0, timeOfFlight: 1.2, timeOfFlightVar: 0.15 }, {
+          fireOnlyForward: false,
+        });
+        p.pfTimer = pfDurBh;
+        p.pfAnimClip = "plantfood";
+        this.pendingAmbushActions.push({
+          rem: fireAtBh > 0 ? fireAtBh : (16.0 / 30.0),
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p) || !pfSpecBh) return;
+            const zPool = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+            const gPool = this.gridItems
+              .filter((g) => g && g.destructible && g.hp > 0)
+              .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
+            const pool = [...zPool, ...gPool];
+            for (let si = pool.length - 1; si > 0; si--) {
+              const sj = Math.floor(Math.random() * (si + 1));
+              const tmp = pool[si];
+              pool[si] = pool[sj];
+              pool[sj] = tmp;
+            }
+            const fireCountBh = Math.min(maxHeartsBh, pool.length);
+            const pfDmgBh = Number((pfActBh && (pfActBh.DamagePF ?? pfActBh.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : ((pfSpecBh && pfSpecBh.baseDamage) || 160)));
+            for (let k = 0; k < fireCountBh; k++) {
+              const tgt = pool[k];
+              const shotSpecBh = Object.assign({}, pfSpecBh, {
+                baseDamage: pfDmgBh,
+                _zHeight: startZBh,
+                _launchProps: pfLpBh,
+                _isPfShot: true,
+              });
+              const prBh = this._makeProjectileFromPlant(p, cx + pfSoBh[0] * BOARD_TO_PX, bhFootY, tgt.row, 300, 0, 1.0, shotSpecBh, tgt);
+              this.projectiles.push(prBh);
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantKernelpult")) {
+        const bpxYK = CELL_H / 76.0;
+        const pfDurK = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 47.0 / 30.0)
+          : (47.0 / 30.0);
+        const fireAtK = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 18.0 / 30.0)
+          : (18.0 / 30.0);
+        const missileSpd = Math.max(250, Number(tierProps.ButterStormMissileSpeed ?? 700));
+        const pfActK = (p.actions && p.actions[2]) || (p.actions && p.actions[1]) || null;
+        const pfSpecK = (pfActK && pfActK.projSpec) || p.pfProjectileSpec || this._h2_buildProjectileSpec("ButterPFDefault") || p.projectileSpec;
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurK, loop: false }];
+        p.pfTimer = pfDurK;
+        p.pfElapsed = 0;
+
+        // Kernelpult PlantFood is a butter storm (KernelpultProps): at use_action the plant throws ButterPFDefault straight
+        // up off the board (InitialVelocity x 290..310, z 500..700 BU/s), then after ButterStormDelay one butter per target
+        // plus AdditionalButterStormMissiles fall from above at ButterStormMissileSpeed, spread over ButterStormDuration
+        const stormDelayK = Math.max(0, Number(tierProps.ButterStormDelay ?? 1.0));
+        const stormDurK = Math.max(0, Number(tierProps.ButterStormDuration ?? 3.0));
+        const stormExtraK = Math.max(0, Math.round(Number(tierProps.AdditionalButterStormMissiles ?? 5)));
+        const kFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const kSo = (p.actions && p.actions[0] && p.actions[0].SpawnOffset) || { x: 0, y: -60 };
+        const dropOneButter = (tgtK) => {
+          if (!pfSpecK) return;
+          const dropHeightBoard = 520.0;
+          const flightK = dropHeightBoard / missileSpd;
+          const tRowK = clamp(tgtK.row ?? p.row, 0, ROWS - 1);
+          const tFootYK = LAWN_Y + (tRowK + PLANT_CELL_Y) * CELL_H;
+          const leadK = (!tgtK.isGridTarget && typeof this._estimateZombieLeadSpeedPx === "function") ? this._estimateZombieLeadSpeedPx(tgtK) : 0;
+          const dropX = clamp((tgtK.x || cx) - leadK * flightK * 0.5, LAWN_X + 16, LAWN_X + (COLS - 0.1) * CELL_W);
+          const shotSpecK = Object.assign({}, pfSpecK, {
+            _skyDropAtTarget: true,
+            _scaleMult: Math.max(1.75 / Math.max(0.5, Number(pfSpecK.scale || 1.0)), 1.35),
+            _zHeight: dropHeightBoard * bpxYK,
+            _launchProps: { lobHeight: dropHeightBoard, lobHeightVar: 0, timeOfFlight: flightK, timeOfFlightVar: 0, fireOnlyForward: false, isVerticalDrop: true },
+            _isPfShot: true,
+          });
+          this.projectiles.push(this._makeProjectileFromPlant(p, dropX, tFootYK, tRowK, 10, 0, 1.0, shotSpecK, tgtK));
+        };
+
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, fireAtK),
+          fn: () => {
+            if (!this.plants.includes(p) || !pfSpecK) return;
+            const upSpec = Object.assign({}, pfSpecK, {
+              _scaleMult: Math.max(1.75 / Math.max(0.5, Number(pfSpecK.scale || 1.0)), 1.35),
+              _noAutoScatter: true,
+              _isPfShot: true,
+            });
+            const startZK = Math.max(0, -Number(kSo.y ?? -60)) * bpxYK;
+            const upPr = this._makeProjectileFromPlant(
+              p,
+              (p.worldX ?? cx) + Number(kSo.x || 0) * BOARD_TO_PX,
+              kFootY - startZK,
+              p.row,
+              (290 + Math.random() * 20) * BOARD_TO_PX,
+              0,
+              1.0,
+              upSpec
+            );
+            // ButterPFDefault InitialVelocity z 500..700 / InitialAcceleration z -10 BU/s: it leaves through the top
+            upPr._isBallisticArc = true;
+            upPr.lob = false;
+            upPr.vy = 0;
+            upPr.vz = (500 + Math.random() * 200) * bpxYK;
+            upPr.ax = 0;
+            upPr.ay = 0;
+            upPr.az = -10 * bpxYK;
+            upPr.groundY = kFootY;
+            upPr.zHeight = startZK;
+            upPr.zHeightPx = startZK;
+            upPr.y = kFootY - startZK;
+            upPr.collisionFlags = [];
+            upPr._hasExplicitCFlags = true;
+            upPr.dmg = 0;
+            upPr.splash = 0;
+            this.projectiles.push(upPr);
+
+            this.pendingAmbushActions.push({
+              rem: stormDelayK,
+              fn: () => {
+                if (!this.plants.includes(p)) return;
+                const zPoolK = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+                const gPoolK = this.gridItems
+                  .filter((g) => g && g.destructible && g.hp > 0)
+                  .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
+                const targetsK = [...zPoolK, ...gPoolK];
+                for (let si = targetsK.length - 1; si > 0; si--) {
+                  const sj = Math.floor(Math.random() * (si + 1));
+                  const tmp = targetsK[si];
+                  targetsK[si] = targetsK[sj];
+                  targetsK[sj] = tmp;
+                }
+                const poolCountK = targetsK.length;
+                for (let e = 0; e < stormExtraK; e++) {
+                  targetsK.push(poolCountK > 0
+                    ? targetsK[Math.floor(Math.random() * poolCountK)]
+                    : {
+                        isGridTarget: true,
+                        x: LAWN_X + (1 + Math.floor(Math.random() * (COLS - 1)) + 0.5) * CELL_W,
+                        row: Math.floor(Math.random() * ROWS),
+                        speed: 0,
+                        eating: true,
+                      });
+                }
+                const totalK = targetsK.length;
+                for (let k = 0; k < totalK; k++) {
+                  const tgtK = targetsK[k];
+                  const atK = totalK > 1 ? (k * stormDurK) / totalK : 0;
+                  if (atK <= 0.005) dropOneButter(tgtK);
+                  else this.pendingAmbushActions.push({ rem: atK, fn: () => { if (this.plants.includes(p)) dropOneButter(tgtK); } });
+                }
+              },
+            });
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantAkee")) {
+        const bpxYA = CELL_H / 76.0;
+        const aFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfActA = (p.actions && p.actions[1]) || null;
+        const pfSpecA = (pfActA && pfActA.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoA = (pfActA && pfActA.SpawnOffset)
+          ? [Number(pfActA.SpawnOffset.x ?? 15), Number(pfActA.SpawnOffset.y ?? -60)]
+          : ((pfSpecA && pfSpecA.spawnOffset) || [15, -60]);
+        const startZA = Math.max(0, -pfSoA[1]) * bpxYA;
+        const playCntA = Math.max(1, Math.round(Number((prof && prof.suffixStats.PlantFoodPlayCount) ?? tierProps.PlantFoodPlayCount ?? 2)));
+        const pfBouncesA = Math.max(1, Math.round(Number((prof && prof.suffixStats.PFProjectileBounceCount) ?? tierProps.PFProjectileBounceCount ?? 3)));
+        const oneClipA = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 3.50) : 3.50;
+        const useSpecSecA = (rigApi && pam && rigApi.getClipEventTime)
+          ? (rigApi.getClipEventTime(pam, "plantfood", ["use_special", "use_action"], 51.0 / 30.0) || (51.0 / 30.0))
+          : (51.0 / 30.0);
+        const pfBaseDmgA = Number((pfActA && (pfActA.DamagePF ?? pfActA.Damage)) ?? (pfSpecA && pfSpecA.baseDamage) ?? 400);
+        const pfSplashDmgA = Number((pfActA && (pfActA.SplashDamagePF ?? pfActA.SplashDamage)) ?? (pfSpecA && pfSpecA.splashDamage) ?? 200);
+        p.pfTimer = playCntA * oneClipA;
+        p.pfAnimClip = "plantfood";
+        p.pfAnimTime = 0;
+        p.akeePfState = {
+          oneClipDur: oneClipA,
+          totalDur: playCntA * oneClipA,
+          elapsed: 0,
+        };
+        const fireAkeeVolley = () => {
+          if (!this._h2_hasItem(this.plants, p) || !pfSpecA) return;
+          let launchedAny = false;
+          for (let rr = 0; rr < ROWS; rr++) {
+            const laneZ = this.zombies
+              .filter((z) => z && z.hp > 0 && !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row === rr && z.x >= LAWN_X)
+              .sort((a, b) => a.x - b.x)[0];
+            const laneG = !laneZ
+              ? this.gridItems
+                .filter((g) => g && g.destructible && g.hp > 0 && g.row === rr)
+                .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))
+                .sort((a, b) => a.x - b.x)[0]
+              : null;
+            const rowTgt = laneZ || laneG;
+            if (!rowTgt) continue;
+            launchedAny = true;
+            const shotSpecA = Object.assign({}, pfSpecA, {
+              baseDamage: pfBaseDmgA,
+              splashDamage: pfSplashDmgA,
+              _bounces: pfBouncesA,
+              _zHeight: startZA,
+              _launchProps: Object.assign({}, p.pfLaunchProps || { lobHeight: 350, timeOfFlight: 1.0 }, { fireOnlyForward: false }),
+              _isPfShot: true,
+            });
+            const prA = this._makeProjectileFromPlant(p, cx + pfSoA[0] * BOARD_TO_PX, aFootY, rr, 300, 0, 1.0, shotSpecA, rowTgt);
+            prA.akeeBounce = true;
+            prA.bounces = pfBouncesA;
+            prA.shakeBoardOnSplash = false;
+            this.projectiles.push(prA);
+          }
+          if (!launchedAny) {
+            const fbTgt = { isGridTarget: true, x: LAWN_X + 5.5 * CELL_W, row: p.row, speed: 0, eating: true };
+            const shotSpecA = Object.assign({}, pfSpecA, {
+              baseDamage: pfBaseDmgA,
+              splashDamage: pfSplashDmgA,
+              _bounces: pfBouncesA,
+              _zHeight: startZA,
+              _isPfShot: true,
+            });
+            const prA = this._makeProjectileFromPlant(p, cx + pfSoA[0] * BOARD_TO_PX, aFootY, p.row, 300, 0, 1.0, shotSpecA, fbTgt);
+            prA.akeeBounce = true;
+            prA.bounces = pfBouncesA;
+            prA.shakeBoardOnSplash = false;
+            this.projectiles.push(prA);
+          }
+        };
+        for (let v = 0; v < playCntA; v++) {
+          this.pendingAmbushActions.push({ rem: v * oneClipA + useSpecSecA, fn: fireAkeeVolley });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantPokra")) {
+        p._pokraState = null;
+        p.reloadTimer = 0;
+        const pfActPk = (p.actions && p.actions[1]) || null;
+        const wSpec = (pfActPk && pfActPk.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const volleyCnt = Math.max(1, Math.round(Number((prof && prof.suffixStats.PlantFoodPlayCount) ?? tierProps.PlantFoodPlayCount ?? 6)));
+        const pfRatePk = Math.max(0.25, Number(tierProps.PlantfoodProjectileAttackRateOverrideValue || 1.25));
+        const rawClipPk = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 43.0 / 30.0) : (43.0 / 30.0);
+        const rawFirePk = (rigApi && pam && rigApi.getClipEventTime)
+          ? (rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 17.0 / 30.0) || (17.0 / 30.0))
+          : (17.0 / 30.0);
+        const oneLoopPk = rawClipPk / pfRatePk;
+        const fireOffPk = rawFirePk / pfRatePk;
+        const pfDmgPk = Number((pfActPk && (pfActPk.DamagePF ?? pfActPk.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : ((wSpec && wSpec.baseDamage) ?? 270)));
+        const pfSpdBoardPk = Number((pfActPk && pfActPk.XVelocity) ?? (wSpec && wSpec.speed) ?? 533);
+        const pfSoPk = (pfActPk && pfActPk.SpawnOffset)
+          ? [Number(pfActPk.SpawnOffset.x ?? 35), Number(pfActPk.SpawnOffset.y ?? -10)]
+          : ((wSpec && wSpec.spawnOffset) || [35, -10]);
+        p.pfTimer = volleyCnt * oneLoopPk;
+        p.pfAnimClip = "plantfood";
+        p.pfAnimTime = 0;
+        p.pokraPfState = {
+          loopsTotal: volleyCnt,
+          loopsFired: 0,
+          rate: pfRatePk,
+          oneLoopDur: oneLoopPk,
+          fireOffset: fireOffPk,
+          elapsed: 0,
+          spec: wSpec ? Object.assign({}, wSpec, { baseDamage: pfDmgPk, speed: pfSpdBoardPk, _isPfShot: true }) : null,
+          dmg: pfDmgPk,
+          vxPx: pfSpdBoardPk * BOARD_TO_PX,
+          soX: pfSoPk[0],
+          soY: pfSoPk[1],
+        };
+      } else if (this._h2_hasItem(fwChain, "PlantSquash")) {
+        this._startSquashAttack(p, true);
+      } else if (this._h2_hasItem(fwChain, "PlantPhatBeet")) {
+        const innerSpec = prof && prof.dmgRadiusPfInner;
+        const outerSpec = prof && prof.dmgRadiusPfOuter;
+        const pfPam = (innerSpec && innerSpec.PopAnimEffectName) || "POPANIM_EFFECTS_PHATBEETS_PF_PULSE";
+        const pfHitPam = (innerSpec && innerSpec.PopAnimHitEffectName) || "POPANIM_EFFECTS_PHATBEETS_TILE_HIT";
+        const innerDmg = Number((innerSpec && innerSpec.DamageProps && innerSpec.DamageProps.BaseDamage) ?? 700);
+        const outerDmg = Number((outerSpec && outerSpec.DamageProps && outerSpec.DamageProps.BaseDamage) ?? 170);
+        const innerRad = Number((innerSpec && innerSpec.RadiusInGridSquareWidths) || 1.6);
+        this._getPam("popanim", pfPam);
+        this._getPam("popanim", pfHitPam);
+        const pfTotalDurPb = (rigApi && pam && typeof rigApi.getClipDuration === "function")
+          ? rigApi.getClipDuration(pam, "plantfood", 60.0 / 30.0)
+          : (60.0 / 30.0);
+        const pfSlamAtPb = (rigApi && pam && typeof rigApi.getClipEventTime === "function")
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "PlantFood_Impact"], 36.0 / 30.0)
+          : (36.0 / 30.0);
+        p.pfTimer = Math.max(p.pfTimer || 0, pfTotalDurPb);
+        const pbFlags = (innerSpec && innerSpec.DamageProps && Array.isArray(innerSpec.DamageProps.DamageFlags))
+          ? [...innerSpec.DamageProps.DamageFlags]
+          : ["plantfood_effect"];
+        if (!this._h2_hasItemCI(pbFlags, "bypass_shield")) pbFlags.push("bypass_shield");
+        const firePhatPfBlast = () => {
+          if (!this.plants.includes(p)) return;
+          const pCxNow = LAWN_X + (p.col + 0.5) * CELL_W;
+          const pCyNow = LAWN_Y + (p.row + 0.5) * CELL_H;
+          this.splats.push({
+            pam: pfPam,
+            clip: "animation",
+            x: pCxNow,
+            y: pCyNow - 2,
+            scale: 1.02,
+            pamAnchor: [205.5, 192.0],
+            pamAnchorInPamUnits: true,
+            elapsed: 0,
+            dur: 30.0 / 30.0,
+            _fixedDuration: true,
+          });
+          for (const z of this.zombies.slice()) {
+            if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano) continue;
+            const zVisR = typeof z.visualRow === "number" ? z.visualRow : z.row;
+            const near = Math.abs(zVisR - p.row) <= 1.25 && Math.abs(z.x - pCxNow) <= CELL_W * innerRad;
+            this.splats.push({
+              pam: pfHitPam,
+              clip: "animation",
+              x: z.x,
+              y: LAWN_Y + (zVisR + ZOMBIE_CELL_Y) * CELL_H,
+              scale: 1.0,
+              pamAnchor: [198.5, 240.0],
+              pamAnchorInPamUnits: true,
+              elapsed: 0,
+              dur: 27.0 / 30.0,
+            });
+            this._damageZombie(z, near ? innerDmg : outerDmg, true, [], false, { damageFlags: pbFlags });
+          }
+        };
+        if (pfSlamAtPb > 0.02 && Array.isArray(this.pendingAmbushActions)) {
+          this.pendingAmbushActions.push({ rem: pfSlamAtPb, fn: firePhatPfBlast });
+        } else {
+          firePhatPfBlast();
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantSnapdragon") && prof && prof.linearBurstPf) {
+        const pfDurSn = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 2.70)
+          : 2.70;
+        let pfUseActSec = 0.8333;
+        if (rigApi && pam && typeof rigApi.getClipCommandEvents === "function") {
+          const evsSn = rigApi.getClipCommandEvents(pam, "plantfood", p) || [];
+          const actEv = evsSn.find((e) => e && String(e.cmd || "").toLowerCase() === "use_action");
+          if (actEv && Number(actEv.timeSec) > 0) pfUseActSec = Number(actEv.timeSec);
+        }
+        p.pfTimer = pfDurSn;
+        p.pfElapsed = 0;
+        const exPamSn = String(tierProps.PlantfoodExplosionPAM || "POPANIM_EFFECTS_SNAPDRAGON_PLANTFOOD_FIREBALLS");
+        this._getPam("popanim", exPamSn);
+        this.pendingAmbushActions.push({
+          rem: pfUseActSec,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            // PlantSnapdragon sub_ead6b4 (use_action while in PlantFood): PlantfoodExplosionPAM placed in the plant's own
+            // PAM frame (plant position minus the rig origin, layer 414000), i.e. the fireballs burst from the mouth of
+            // the hovering plant; the Plantfood LinearBurst power then sets the 3x3 squares on fire after its delay
+            const exPamObj = this._getPam("popanim", exPamSn);
+            const plantAnc = (pam && Array.isArray(pam.anchor)) ? [pam.anchor[0], pam.anchor[1]] : null;
+            if (plantAnc) {
+              const exClip = (exPamObj && rigApi && rigApi.hasClip && rigApi.hasClip(exPamObj, "plantfood")) ? "plantfood" : "animation";
+              this.splats.push({
+                pam: exPamSn,
+                clip: exClip,
+                x: p.worldX ?? cx,
+                y: LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H,
+                scale: Number(p.baseScale || 1.0),
+                pamAnchor: plantAnc,
+                pamAnchorInPamUnits: true,
+                elapsed: 0,
+                clampToEnd: true,
+                dur: exPamObj && rigApi && rigApi.getClipDuration ? rigApi.getClipDuration(exPamObj, exClip, 35.0 / 24.0) : 35.0 / 24.0,
+                _fixedDuration: true,
+              });
+            }
+            this._h2_triggerLinearBurst(p, prof, prof.linearBurstPf, true);
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantHomingThistle")) {
+        const pfActT = (p.actions && p.actions[1]) || null;
+        const pfSpec = (pfActT && pfActT.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSpd = ((pfSpec && pfSpec.speed) || 500) * BOARD_TO_PX;
+        const liveTargets = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+        for (let si = liveTargets.length - 1; si > 0; si--) {
+          const sj = Math.floor(Math.random() * (si + 1));
+          const tmp = liveTargets[si];
+          liveTargets[si] = liveTargets[sj];
+          liveTargets[sj] = tmp;
+        }
+        const numTargetsT = liveTargets.length;
+        const loopCountT = numTargetsT === 0 ? 0 : (Math.floor(numTargetsT / 5) + 1);
+        const slotDeg = Number(tierProps.ThistleUnaimedSlotDegrees || 15.0);
+        const startDurT = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 25.0 / 30.0) : (25.0 / 30.0);
+        const oneLoopDurT = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_loop", 8.0 / 30.0) : (8.0 / 30.0);
+        const endDurT = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_end", 28.0 / 30.0) : (28.0 / 30.0);
+        const bpxYT = CELL_H / 76.0;
+        const so = (pfActT && pfActT.SpawnOffset)
+          ? [Number(pfActT.SpawnOffset.x ?? 35), Number(pfActT.SpawnOffset.y ?? -25)]
+          : ((pfSpec && pfSpec.spawnOffset) || [35, -25]);
+        const sx = cx + so[0] * BOARD_TO_PX;
+        const sy = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H + so[1] * bpxYT;
+        const pfLeafDmg = Number((pfActT && (pfActT.DamagePF ?? pfActT.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : ((pfSpec && pfSpec.baseDamage) || 600)));
+        p.pfTimer = startDurT + loopCountT * oneLoopDurT + endDurT;
+        p.pfAnimClip = "plantfood";
+        p.pfAnimTime = 0;
+        p.thistlePfState = {
+          startDur: startDurT,
+          oneLoopDur: oneLoopDurT,
+          loopTotalDur: loopCountT * oneLoopDurT,
+          endDur: endDurT,
+          elapsed: 0,
+        };
+        const leafCustomSpec = pfSpec ? Object.assign({}, pfSpec, { baseDamage: pfLeafDmg, _isPfShot: true }) : null;
+        for (let li = 0; li < loopCountT; li++) {
+          for (let si = 0; si < 4; si++) {
+            const globalIdx = li * 4 + si;
+            const idxInCycle = globalIdx % 8;
+            const deg = (-4 + idxInCycle) * slotDeg;
+            const ang = (deg * Math.PI) / 180.0;
+            const fireDelayT = startDurT + li * oneLoopDurT + (si * 2.0) / 30.0;
+            const lockedTgt = liveTargets[globalIdx % liveTargets.length] || null;
+            this.pendingAmbushActions.push({
+              rem: fireDelayT,
+              fn: () => {
+                if (!this._h2_hasItem(this.plants, p) || !leafCustomSpec) return;
+                const chosenTgt = (lockedTgt && lockedTgt.hp > 0 && !lockedTgt._citronTossed && !lockedTgt.hypnotized && this._h2_hasItem(this.zombies, lockedTgt))
+                  ? lockedTgt
+                  : this._findThistleTarget(p, sx, false);
+                const pr = this._makeProjectileFromPlant(p, sx, sy, p.row, Math.cos(ang) * pfSpd, Math.sin(ang) * pfSpd, 1.0, leafCustomSpec);
+                const pfFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+                pr.groundY = pfFootY;
+                pr.zHeight = Math.max(0, pfFootY - sy);
+                pr.zHeightPx = pr.zHeight;
+                pr.dmg = pfLeafDmg;
+                pr.isHomingLeaf = true;
+                pr.homingAngle = ang;
+                pr.rot = ang;
+                pr.homingSpeed = pfSpd;
+                pr.homingBoardSpeed = Number((pfSpec && pfSpec.speed) || 500);
+                pr.maxLifetime = (pfSpec && pfSpec.lifetime) || 60.0;
+                pr.homingTarget = chosenTgt;
+                this.projectiles.push(pr);
+              },
+            });
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantDartichoke")) {
+        const pfSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSpd = ((pfSpec && pfSpec.speed) || 500) * BOARD_TO_PX;
+        const stDurDa = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 17.0 / 30.0)
+          : (17.0 / 30.0);
+        const lpDurDa = (rigApi && pam && pam.clips && pam.clips.plantfood_loop && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_loop", 15.0 / 30.0)
+          : (15.0 / 30.0);
+        const enDurDa = (rigApi && pam && pam.clips && pam.clips.plantfood_end && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_end", 49.0 / 30.0)
+          : (49.0 / 30.0);
+        const loopCountDa = Math.max(2, Math.round((Number(tierProps.PlantFoodDurationSeconds || 3.0) - stDurDa - enDurDa) / Math.max(0.1, lpDurDa)) || 2);
+        p._pfClipSeq = [
+          { clip: "plantfood", dur: stDurDa, loop: false },
+          { clip: "plantfood_loop", dur: loopCountDa * lpDurDa, loop: true, oneLoopDur: lpDurDa },
+          { clip: "plantfood_end", dur: enDurDa, loop: false },
+        ];
+        p.pfTimer = stDurDa + loopCountDa * lpDurDa + enDurDa;
+        p.pfElapsed = 0;
+        const slotDeg = Number(tierProps.ThistleUnaimedSlotDegrees || 15.0);
+        const bpxYT = CELL_H / 76.0;
+        const so = (pfSpec && pfSpec.spawnOffset) || [35, -32];
+        const sx = cx + so[0] * BOARD_TO_PX;
+        const pfFootYD = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+        const sy = pfFootYD + so[1] * bpxYT;
+        const pfLeafDmg = p.pfDamage > 0 ? p.pfDamage : Number((pfSpec && pfSpec.baseDamage) || 600);
+        const dartPfSpec = pfSpec ? Object.assign({}, pfSpec, { baseDamage: pfLeafDmg, _isPfShot: true }) : null;
+        const loopFramesDa = [2, 4, 6, 8, 10];
+        let globalDartIdx = 0;
+        for (let li = 0; li < loopCountDa; li++) {
+          for (let fi = 0; fi < loopFramesDa.length; fi++) {
+            const dartIdx = globalDartIdx++;
+            const fireDelayDa = stDurDa + li * lpDurDa + (loopFramesDa[fi] / 30.0);
+            this.pendingAmbushActions.push({
+              rem: fireDelayDa,
+              fn: () => {
+                if (!this.plants.includes(p)) return;
+                const liveNow = this.zombies
+                  .filter((z) => z && z.hp > 0 && !z._citronTossed && !z.hypnotized && !z.isUnderDancerPiano && z.row >= 0 && z.row < ROWS)
+                  .sort((a, b) => a.x - b.x);
+                const deg = ((dartIdx % 5) - 2) * slotDeg;
+                const ang = (deg * Math.PI) / 180.0;
+                const pr = this._makeProjectileFromPlant(p, sx, sy, p.row, Math.cos(ang) * pfSpd, Math.sin(ang) * pfSpd, 1.0, dartPfSpec);
+                pr.groundY = pfFootYD;
+                pr.zHeight = Math.max(0, pfFootYD - sy);
+                pr.zHeightPx = pr.zHeight;
+                pr.dmg = pfLeafDmg;
+                pr.isHomingLeaf = true;
+                pr.homingAngle = ang;
+                pr.rot = ang;
+                pr.homingSpeed = pfSpd;
+                pr.homingBoardSpeed = Number((pfSpec && pfSpec.speed) || 500);
+                pr.maxLifetime = (pfSpec && pfSpec.lifetime) || 60.0;
+                pr.homingTarget = liveNow.length ? liveNow[dartIdx % liveNow.length] : null;
+                this.projectiles.push(pr);
+              },
+            });
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantXShot")) {
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+        } else {
+          const pfDur = Math.max(1.0, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 2.0));
+          const shotTotal = Math.max(1, Number((prof && prof.suffixStats.PlantFoodProjectileCount) ?? p.pfProjectileCount ?? tierProps.PlantFoodProjectileCount ?? 4));
+          const wobbleDeg = Number(tierProps.PlantFoodAngleVarianceInDegrees ?? 5.0);
+          const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+          const giantAct = (prof && prof.actions && prof.actions[4]) || (p.actions && p.actions[4]) || null;
+          const giantSpecBase = (giantAct && giantAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+          const quads = this._h2_getXShotQuadrantSpecs(p, cx, footY, prof);
+          const bpxY = CELL_H / 76.0;
+          const pfBoardSpeed = 223.6068;
+          const useSpecialDelay = 0.16;
+          p.pfTimer = useSpecialDelay + pfDur;
+          if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+          for (let k = 0; k < shotTotal; k++) {
+            const delaySec = useSpecialDelay + (k * pfDur) / shotTotal;
+            const wobRad = (Math.sin(k * 10.0) * wobbleDeg * Math.PI) / 180.0;
+            for (let qi = 0; qi < quads.length; qi++) {
+              const qs = quads[qi];
+              const pfAng = qs.angleRad + wobRad;
+              const speedScale = 1.0 + Math.random() * 0.7;
+              const bvx = Math.cos(pfAng) * pfBoardSpeed * speedScale;
+              const bvy = -Math.sin(pfAng) * pfBoardSpeed * speedScale;
+              const vx = bvx * BOARD_TO_PX;
+              const vy = bvy * bpxY;
+              const pfSo = (giantAct && giantAct.SpawnOffset) || { x: 0, y: -10 };
+              const pfSx = cx + Number(pfSo.x ?? 0) * BOARD_TO_PX;
+              const pfGroundY = footY + Number(pfSo.y ?? -10) * bpxY;
+              const shotSpec = giantSpecBase
+                ? Object.assign({}, giantSpecBase, {
+                  pierces: true,
+                  _groundY: pfGroundY,
+                  _zHeight: qs.zHeight,
+                  _scaleMult: 1.0,
+                  _isPfShot: true,
+                })
+                : null;
+              p.pendingBurstQueue.push({
+                delay: delaySec,
+                dx: pfSx - cx,
+                dy: (pfGroundY - qs.zHeight) - footY,
+                groundDy: pfGroundY - footY,
+                zHeightPx: qs.zHeight,
+                row: p.row,
+                vx,
+                vy,
+                pierce: true,
+                customSpec: shotSpec,
+                multiRowDiag: true,
+                muzzlePam: "POPANIM_EFFECTS_T_ROTORUTABAGA_MUZZLE_BURST",
+                muzzleRot: Math.atan2(vy, vx) - 2.3561945,
+              });
+            }
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantStarFruit")) {
+        const pfDur = Math.max(1.0, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+        const shotTotal = Math.max(1, Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 20));
+        const pfAct = (prof && prof.actions && prof.actions[1]) || (p.actions && p.actions[1]) || null;
+        const pfStarSpecBase = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const rays = this._h2_getStarFruitRaySpecs(p, cx, footY, prof, pfStarSpecBase, true);
+        const bpxY = CELL_H / 76.0;
+        const pfVelOvr = Number((pfAct && pfAct.XVelocityOverride) || 0);
+        const hasSf3 = Boolean(pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off);
+        const onDurSf = (hasSf3 && rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 12.0 / 30.0) : 0;
+        const offDurSf = (hasSf3 && rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 9.0 / 30.0) : 0;
+        if (hasSf3) {
+          p._threePhasePfSeq = { onDur: onDurSf, offDur: offDurSf };
+        }
+        p.pfTimer = onDurSf + pfDur + offDurSf;
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        for (let k = 0; k < shotTotal; k++) {
+          const dSec = onDurSf + (k * pfDur) / shotTotal;
+          const posWobble = Math.sin(k * 10.0) * 5.0;
+          const wobPxX = posWobble * BOARD_TO_PX;
+          const wobPxY = posWobble * bpxY;
+          for (let ri = 0; ri < rays.length; ri++) {
+            const rs = rays[ri];
+            const baseMag = Math.hypot(rs.bvx, rs.bvy) || 225.0;
+            const vScale = pfVelOvr !== 0 ? (Math.abs(pfVelOvr) / baseMag) : 1.0;
+            const adjGroundY = rs.groundY + wobPxY;
+            const adjZ = Math.max(0, rs.zHeight);
+            const shotSpec = pfStarSpecBase
+              ? Object.assign({}, pfStarSpecBase, {
+                _groundY: adjGroundY,
+                _zHeight: 0,
+                _scaleMult: 1.0 + Math.random() * 0.7,
+                _isPfShot: true,
+              })
+              : null;
+            p.pendingBurstQueue.push({
+              delay: dSec,
+              dx: (rs.sx - cx) + wobPxX,
+              dy: (adjGroundY - adjZ) - footY,
+              groundDy: adjGroundY - footY,
+              zHeightPx: adjZ,
+              row: p.row,
+              vx: rs.bvx * vScale * BOARD_TO_PX,
+              vy: rs.bvy * vScale * bpxY,
+              customSpec: shotSpec,
+              multiRowDiag: true,
+            });
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantSplitpea")) {
+        const pfDur = Math.max(1.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+        const fwdCnt = Math.max(10, Number(p.pfProjectileCount || tierProps.PlantFoodForwardProjectileCount || 200));
+        const bwdCnt = Math.max(10, Number(p.pfBackwardCount || tierProps.PlantFoodBackwardProjectileCount || 100));
+        const fwdActSp = (p.actions && p.actions[3]) || (p.actions && p.actions[0]) || null;
+        const bwdActSp = (p.actions && p.actions[4]) || (p.actions && p.actions[1]) || null;
+        const giantActSp = (p.actions && p.actions[2]) || null;
+        const fwdDmgSp = Number((prof && prof.floatStats && prof.floatStats.ActionDamagePF) ?? (fwdActSp && (fwdActSp.DamagePF ?? fwdActSp.Damage)) ?? p.dmg ?? 20);
+        const bwdDmgSp = Number((prof && prof.floatStats && prof.floatStats.ActionDamagePFReverse) ?? (bwdActSp && (bwdActSp.DamagePF ?? bwdActSp.Damage)) ?? p.dmg ?? 40);
+        const fwdBaseSpec = (fwdActSp && fwdActSp.projSpec) || p.projectileSpec;
+        const bwdBaseSpec = (bwdActSp && bwdActSp.projSpec) || p.projectileSpec;
+        const fwdSpec = fwdBaseSpec ? Object.assign({}, fwdBaseSpec, { baseDamage: fwdDmgSp, _isPfShot: true }) : null;
+        const bwdSpec = bwdBaseSpec ? Object.assign({}, bwdBaseSpec, { baseDamage: bwdDmgSp, _isPfShot: true }) : null;
+        const giantRearSpec = (giantActSp && giantActSp.projSpec) || null;
+        const baseSpd = p.projSpeed || 480;
+        const bpxYSp = CELL_H / 76.0;
+        const oneLoopSp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 14.0 / 30.0) : (14.0 / 30.0);
+        // PlantSplitpea::vfunc_42 (0xe01198): when the PF ends the plant plays attack3 (state 10) and its use_action2
+        // (sub_e01d7c) fires Actions[2], the rear GiantPeaDefault, before onAnimStoppedCallback returns it to idle
+        const att3DurSp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "attack3", 30.0 / 30.0) : (30.0 / 30.0);
+        const att3FireSp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "attack3", ["use_action2"], 14.0 / 30.0)
+          : (14.0 / 30.0);
+        p.pfHelmet = true;
+        p._pfClipSeq = [
+          { clip: "plantfood", dur: pfDur, loop: true, oneLoopDur: oneLoopSp },
+          { clip: "attack3", dur: att3DurSp, loop: false },
+        ];
+        p.pfTimer = pfDur + att3DurSp;
+        p.pfElapsed = 0;
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        // PlantSplitpea::vfunc_41 (0xe00cb4) starts two sub_7d7c80 streams over PlantFoodDurationSeconds: the Forward count
+        // (vfunc_38 fires Actions + 360 = Actions[3]) and the Backward count mirrored by sub_7d7d08 (Actions + 480 =
+        // Actions[4]); sub_7d7d1c sends shot k at (k + 1) / rate, 5 * sin(10 * k) BU deep, at U(1.0, 1.7) x speed
+        const fwdSoSp = (fwdActSp && fwdActSp.SpawnOffset) ? [Number(fwdActSp.SpawnOffset.x ?? 35), Number(fwdActSp.SpawnOffset.y ?? -32)] : [35, -32];
+        const bwdSoSp = (bwdActSp && bwdActSp.SpawnOffset) ? [Number(bwdActSp.SpawnOffset.x ?? -35), Number(bwdActSp.SpawnOffset.y ?? -32)] : [-35, -32];
+        for (let k = 0; k < fwdCnt; k++) {
+          const depthBu = Math.sin(k * 10.0) * 5.0;
+          p.pendingBurstQueue.push({
+            delay: ((k + 1) * pfDur) / fwdCnt,
+            dx: fwdSoSp[0] * BOARD_TO_PX,
+            dy: (fwdSoSp[1] + depthBu) * bpxYSp,
+            groundDy: depthBu * bpxYSp,
+            row: p.row,
+            vx: baseSpd * (1.0 + Math.random() * 0.7),
+            vy: 0,
+            customSpec: fwdSpec,
+          });
+        }
+        for (let k = 0; k < bwdCnt; k++) {
+          const depthBu = Math.sin(k * 10.0) * 5.0;
+          p.pendingBurstQueue.push({
+            delay: ((k + 1) * pfDur) / bwdCnt,
+            dx: bwdSoSp[0] * BOARD_TO_PX,
+            dy: (bwdSoSp[1] + depthBu) * bpxYSp,
+            groundDy: depthBu * bpxYSp,
+            row: p.row,
+            vx: -Math.abs(baseSpd * (1.0 + Math.random() * 0.7)),
+            vy: 0,
+            mirrored: true,
+            customSpec: bwdSpec,
+          });
+        }
+        if (giantRearSpec) {
+          const gSo = (giantActSp && giantActSp.SpawnOffset)
+            ? [Number(giantActSp.SpawnOffset.x ?? -25), Number(giantActSp.SpawnOffset.y ?? -32)]
+            : (Array.isArray(giantRearSpec.spawnOffset) ? giantRearSpec.spawnOffset : [-25, -32]);
+          const gDmgSp = Number((giantActSp && (giantActSp.DamagePF ?? giantActSp.Damage)) ?? giantRearSpec.baseDamage ?? 900);
+          p.pendingBurstQueue.push({
+            delay: pfDur + att3FireSp,
+            dx: Number(gSo[0] ?? -25) * BOARD_TO_PX,
+            dy: Number(gSo[1] ?? -32) * bpxYSp,
+            row: p.row,
+            vx: -(Math.abs(giantRearSpec.speed || 400) * BOARD_TO_PX),
+            vy: 0,
+            mirrored: true,
+            customSpec: Object.assign({}, giantRearSpec, { baseDamage: gDmgSp, _isPfShot: true }),
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantThreepeater")) {
+        const pfDur = Math.max(1.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+        const bpxY = CELL_H / 76.0;
+        const sweepBoardSpd = 333.0;
+        const centerVx = p.projSpeed || 480;
+        const stepDt = 0.06;
+        const totalSteps = Math.max(12, Math.floor(pfDur / stepDt));
+        const pfPeaSpec = p.projectileSpec
+          ? Object.assign({}, p.projectileSpec, { _isPfShot: true })
+          : null;
+        const peaSo = (p.projectileSpec && p.projectileSpec.spawnOffset) || [20, -25];
+        const peaDx = Number(peaSo[0] ?? 20) * BOARD_TO_PX;
+        const peaDy = Number(peaSo[1] ?? -25) * bpxY;
+        p.pfTimer = pfDur;
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        let shotAngleCounter = 0;
+        for (let s = 0; s < totalSteps; s++) {
+          shotAngleCounter += shotAngleCounter > 154 ? -155 : 5;
+          const deg = shotAngleCounter > 80 ? (160 - shotAngleCounter) : shotAngleCounter;
+          const rad = (deg * Math.PI) / 180.0;
+          const dSec = (s + 1) * stepDt;
+          const diagVx = Math.cos(rad) * sweepBoardSpd * BOARD_TO_PX;
+          const diagVy = Math.sin(rad) * sweepBoardSpd * bpxY;
+          p.pendingBurstQueue.push({
+            delay: dSec,
+            dx: peaDx,
+            dy: peaDy,
+            groundDy: 0,
+            row: p.row,
+            vx: centerVx,
+            vy: 0,
+            rotateToVel: true,
+            customSpec: pfPeaSpec,
+            multiRowDiag: false,
+          });
+          p.pendingBurstQueue.push({
+            delay: dSec,
+            dx: peaDx,
+            dy: peaDy,
+            groundDy: 0,
+            row: p.row,
+            vx: diagVx,
+            vy: -diagVy,
+            rotateToVel: true,
+            customSpec: pfPeaSpec,
+            multiRowDiag: true,
+          });
+          p.pendingBurstQueue.push({
+            delay: dSec,
+            dx: peaDx,
+            dy: peaDy,
+            groundDy: 0,
+            row: p.row,
+            vx: diagVx,
+            vy: diagVy,
+            rotateToVel: true,
+            customSpec: pfPeaSpec,
+            multiRowDiag: true,
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantFumeshroom")) {
+        this._getPam("popanim", "POPANIM_EFFECTS_FUMESHROOM_BUBBLES");
+        this._getPam("popanim", "POPANIM_EFFECTS_FUMESHROOM_BUBBLES_HIT");
+        const pfClipDurF = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 160.0 / 30.0)
+          : (160.0 / 30.0);
+        const fireAtF = (rigApi && pam && rigApi.getClipEventTime)
+          ? (rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 41.0 / 30.0) || (41.0 / 30.0))
+          : (41.0 / 30.0);
+        const pfActFm = (p.actions && p.actions[1]) || null;
+        const pfTotalDmgF = Number((pfActFm && (pfActFm.DamagePF ?? pfActFm.Damage)) ?? (prof && prof.pfDamage) ?? p.pfDamage ?? 1600);
+        const pushSpdTilesF = Math.max(0.5, Number(tierProps.PlantFoodPushSpeed || 2.0));
+        p.pfTimer = pfClipDurF;
+        p.pfAnimClip = "plantfood";
+        p.pfAnimTime = 0;
+        p.fumeshroomPfState = {
+          elapsed: 0,
+          fireAt: fireAtF,
+          streamDur: Math.max(0.5, pfClipDurF - fireAtF),
+          totalDur: pfClipDurF,
+          emittedBeam: false,
+          totalDamage: pfTotalDmgF,
+          pushSpeedTiles: pushSpdTilesF,
+          hitFxAcc: 0,
+        };
+      } else if (this._h2_hasItem(fwChain, "PlantStickybombRice")) {
+        const bpxYSb = CELL_H / 76.0;
+        const sbFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfActSb = (p.actions && p.actions[1]) || null;
+        const pfSpecSb = (pfActSb && pfActSb.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSoSb = (pfActSb && pfActSb.SpawnOffset)
+          ? [Number(pfActSb.SpawnOffset.x ?? 40), Number(pfActSb.SpawnOffset.y ?? -70)]
+          : ((pfSpecSb && pfSpecSb.spawnOffset) || [40, -70]);
+        const startZSb = Math.max(0, -pfSoSb[1]) * bpxYSb;
+        const pfClipDurSb = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_start", 93.0 / 30.0)
+          : (93.0 / 30.0);
+        const fireAtSb = (rigApi && pam && rigApi.getClipEventTime)
+          ? (rigApi.getClipEventTime(pam, "plantfood_start", ["use_action", "use_special"], 27.0 / 30.0) || (27.0 / 30.0))
+          : (27.0 / 30.0);
+        p.pfTimer = pfClipDurSb;
+        p.pfAnimClip = "plantfood_start";
+        p.pfAnimTime = undefined;
+        this.pendingAmbushActions.push({
+          rem: fireAtSb,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p) || !pfSpecSb) return;
+            const liveZ = this.zombies.filter((z) => z && z.hp > 0 && !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS);
+            const targetsSb = [...liveZ];
+            let extraIdx = 0;
+            while (targetsSb.length < 6 && extraIdx < 12) {
+              const gc = clamp(1 + ((p.col + extraIdx * 2) % Math.max(1, COLS - 1)), 0, COLS - 1);
+              const gr = (p.row + extraIdx) % ROWS;
+              targetsSb.push({ isGridTarget: true, x: LAWN_X + (gc + 0.5) * CELL_W, row: gr, speed: 0, eating: true });
+              extraIdx++;
+            }
+            for (let ti = 0; ti < targetsSb.length; ti++) {
+              const tgt = targetsSb[ti];
+              const isBack = tgt.x < cx;
+              const sxSb = cx + (isBack ? -Math.abs(pfSoSb[0]) : Math.abs(pfSoSb[0])) * BOARD_TO_PX;
+              const shotSpecSb = Object.assign({}, pfSpecSb, {
+                baseDamage: 0,
+                _zHeight: startZSb,
+                _launchProps: Object.assign({}, p.pfLaunchProps || { lobHeight: 200, timeOfFlight: 0.7 }, { fireOnlyForward: false }),
+                _isPfShot: true,
+              });
+              const prSb = this._makeProjectileFromPlant(p, sxSb, sbFootY, tgt.row, 300, 0, 1.0, shotSpecSb, tgt);
+              this.projectiles.push(prSb);
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantLaserBean")) {
+        const pfActLb = (p.actions && p.actions[1]) || null;
+        const pfSpec = p.pfProjectileSpec || p.projectileSpec;
+        const onDurLb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 25.0 / 30.0) : (25.0 / 30.0);
+        const beamDurLb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 55.0 / 30.0) : (55.0 / 30.0);
+        const offDurLb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 25.0 / 30.0) : (25.0 / 30.0);
+        p.pfTimer = onDurLb + beamDurLb + offDurLb;
+        p.pfElapsed = 0;
+        p._threePhasePfSeq = { onDur: onDurLb, offDur: offDurLb };
+        const pfBeamDmg = Number((pfActLb && (pfActLb.DamagePF ?? pfActLb.Damage)) ?? p.pfDamage ?? (pfSpec && pfSpec.baseDamage) ?? 1800);
+        // PlantLaserBean::vfunc_18 (0xe46e48): libPVZ2.so never spawns POPANIM_EFFECTS_LASERBEAN_LASER_HIT (which contains fiery cannon_smoke_cloud sprites)
+        this.pendingAmbushActions.push({
+          rem: onDurLb,
+          fn: () => {
+            if (!this._h2_hasItem(this.plants, p)) return;
+            const lbFootX = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+            const maxReach = LAWN_X + COLS * CELL_W + 220;
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const z = this.zombies[zi];
+              if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano || z._thymeWarp || z.bleedingOut || z.mowedDown) continue;
+              if (z.row === p.row && z.x >= lbFootX - 10 && z.x <= maxReach) {
+                this._damageZombie(z, pfBeamDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+              }
+            }
+            const gridIdxLb = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
+            for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+              const g = this.gridItems[gi];
+              if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+              const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+              if (gx >= lbFootX - 10 && gx <= maxReach) {
+                g.hp -= pfBeamDmg;
+                if (g.hp <= 0) {
+                  const gm = gridIdxLb && gridIdxLb.byId.get(String(g.id || "").toLowerCase());
+                  if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) this._shatterIceBlockItem(gi, false);
+                  else {
+                    this._recordDestroyedGridItem(g.id);
+                    this.gridItems.splice(gi, 1);
+                  }
+                }
+              }
+            }
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
+        this._h2_resolveRedStingerZoneAction(p, prof);
+        const maxLocR = (pam && pam.clips && pam.clips.plantfood3) ? 2 : 1;
+        const locStateR = clamp(Number(p.redStingerLocState ?? p.locZone ?? (p.col <= 1 ? 0 : 1)), 0, maxLocR);
+        const stNumR = locStateR + 1;
+        const startClipR = `plantfood${stNumR}`;
+        const loopClipR = `loop_plantfood${stNumR}`;
+        const endClipR = `end_plantfood${stNumR}`;
+        const startDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, startClipR, 68.0 / 30.0) : (68.0 / 30.0);
+        const startEvtsR = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, startClipR, p) : [];
+        const loopEvtsR = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, loopClipR, p) : [];
+        const hasLaserEvtR = startEvtsR.some((ev) => String((ev && ev.cmd) || "").toLowerCase() === "fire_laser") ||
+          loopEvtsR.some((ev) => String((ev && ev.cmd) || "").toLowerCase() === "use_special");
+        const loopProjEvtsR = loopEvtsR.filter((ev) => {
+          const cLow = String((ev && ev.cmd) || "").toLowerCase();
+          return cLow === "use_attack" || cLow === "use_action";
+        });
+        const isLaserModeR = hasLaserEvtR || loopProjEvtsR.length === 0;
+        const fireLaserAtR = isLaserModeR
+          ? ((rigApi && pam && rigApi.getClipEventTime)
+            ? rigApi.getClipEventTime(pam, startClipR, ["fire_laser", "use_action", "use_special"], 50.0 / 30.0)
+            : (50.0 / 30.0))
+          : startDurR;
+        const loopClipDurR = Math.max(0.08, (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, loopClipR, 19.0 / 30.0) : (19.0 / 30.0));
+        const endDurR = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, endClipR, 19.0 / 30.0) : (19.0 / 30.0);
+        const beamDurR = Math.max(0.25, Number((prof && prof.floatStats && prof.floatStats.PlantFoodDurationSeconds) ?? p.pfDuration ?? tierProps.PlantFoodDurationSeconds ?? 24.0));
+        const pfActR = (p.actions && p.actions[2]) || null;
+        const pulseDmg = Number((pfActR && (pfActR.DamagePF ?? pfActR.Damage)) ?? p.pfDamage ?? 40);
+        p.pendingShotTimer = -1;
+        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+        p.redStingerBeamPulses = null;
+        p.pfTimer = fireLaserAtR + beamDurR + endDurR;
+        p.pfAnimClip = startClipR;
+        p.pfAnimTime = 0;
+        p.redStingerPfState = {
+          elapsed: 0,
+          isLaserMode: isLaserModeR,
+          startClip: startClipR,
+          loopClip: loopClipR,
+          endClip: endClipR,
+          startDur: startDurR,
+          fireLaserAt: fireLaserAtR > 0 ? fireLaserAtR : startDurR,
+          loopClipDur: loopClipDurR,
+          beamDur: beamDurR,
+          endDur: endDurR,
+          pulseDmg,
+          beamStarted: false,
+          pulseAcc: 0,
+        };
+        if (!isLaserModeR && loopProjEvtsR.length > 0) {
+          const maxLoopsR = Math.ceil(beamDurR / loopClipDurR) + 1;
+          for (let li = 0; li < maxLoopsR; li++) {
+            for (let ei = 0; ei < loopProjEvtsR.length; ei++) {
+              const evR = loopProjEvtsR[ei];
+              const relT = li * loopClipDurR + Math.max(0, Number(evR.timeSec || 0));
+              if (relT > beamDurR + 1e-5) continue;
+              const cmdLowR = String(evR.cmd || "").toLowerCase();
+              this.pendingAmbushActions.push({
+                rem: startDurR + relT,
+                fn: () => {
+                  if (!this._h2_hasItem(this.plants, p)) return;
+                  p._activeActionEvt = { cmd: cmdLowR, headIdx: ei };
+                  this._firePlantAttack(p);
+                  p._activeActionEvt = null;
+                },
+              });
+            }
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantRepeater")) {
+        // PlantRepeater::UpdatePlantFood (libPVZ2.so): stream PlantFoodProjectileCount (200) normal RepeaDefault peas
+        // over PlantFoodDurationSeconds (6.0s) in looping 'plantfood' (12f), then transition to 'plantfood2' (73f = 2.433s)
+        // and fire 1 GiantPeaDefault (actions[1]) at use_action@55f (1.833s into plantfood2).
+        const streamDurRp = Math.max(1.0, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+        const streamCntRp = Math.max(20, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 200)));
+        const loopOneRp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 12.0 / 30.0) : (12.0 / 30.0);
+        const hasPf2Rp = Boolean(pam && pam.clips && pam.clips.plantfood2);
+        const pf2DurRp = (hasPf2Rp && rigApi && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood2", 73.0 / 30.0) : 0;
+        const pf2FireAtRp = (hasPf2Rp && rigApi && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood2", ["use_action", "shoot"], 55.0 / 30.0)
+          : (55.0 / 30.0);
+        const pfStreamActRp = (p.actions && p.actions[2] && p.actions[2].projSpec) ? p.actions[2] : ((p.actions && p.actions[0]) || null);
+        const normSpecBaseRp = (pfStreamActRp && pfStreamActRp.projSpec) || p.projectileSpec;
+        const pfPeaDmgRp = Number((pfStreamActRp && (pfStreamActRp.DamagePF ?? pfStreamActRp.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : 20));
+        const normSpecRp = normSpecBaseRp ? Object.assign({}, normSpecBaseRp, { baseDamage: pfPeaDmgRp, _isPfShot: true }) : { baseDamage: pfPeaDmgRp, _isPfShot: true };
+        const giantActRp = (p.actions && p.actions[1]) || null;
+        const giantSpecRp = (giantActRp && giantActRp.projSpec) || p.pfProjectileSpec || normSpecBaseRp;
+        const bpxYRp = CELL_H / 76.0;
+        const rpFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const normSoRp = (pfStreamActRp && pfStreamActRp.SpawnOffset)
+          ? [Number(pfStreamActRp.SpawnOffset.x ?? 12), Number(pfStreamActRp.SpawnOffset.y ?? -32)]
+          : [12, -32];
+        const normSpdRp = ((normSpecBaseRp && normSpecBaseRp.speed) ? normSpecBaseRp.speed * BOARD_TO_PX : p.projSpeed) || 460;
+        p.pfHelmet = true;
+        p._pfClipSeq = hasPf2Rp
+          ? [
+              { clip: "plantfood", dur: streamDurRp, loop: true, oneLoopDur: loopOneRp },
+              { clip: "plantfood2", dur: pf2DurRp, loop: false },
+            ]
+          : [{ clip: "plantfood", dur: streamDurRp, loop: true, oneLoopDur: loopOneRp }];
+        p.pfTimer = streamDurRp + pf2DurRp;
+        p.pfElapsed = 0;
+        p.pfStreamRem = 0;
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        for (let k = 0; k < streamCntRp; k++) {
+          const depthOffBu = Math.sin(k * 10.0) * 5.0;
+          const spdMult = 1.0 + Math.random() * 0.7;
+          p.pendingBurstQueue.push({
+            delay: (k * streamDurRp) / streamCntRp,
+            dx: normSoRp[0] * BOARD_TO_PX,
+            dy: (normSoRp[1] + depthOffBu) * bpxYRp,
+            groundDy: depthOffBu * bpxYRp,
+            row: p.row,
+            vx: normSpdRp * spdMult,
+            vy: 0,
+            customSpec: normSpecRp,
+          });
+        }
+        if (hasPf2Rp && giantSpecRp) {
+          this.pendingAmbushActions.push({
+            rem: streamDurRp,
+            fn: () => { if (this.plants.includes(p)) p._repeaterGiantPhase = true; },
+          });
+          this.pendingAmbushActions.push({
+            rem: streamDurRp + pf2FireAtRp,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              const gSo = (giantActRp && giantActRp.SpawnOffset)
+                ? [Number(giantActRp.SpawnOffset.x ?? 55), Number(giantActRp.SpawnOffset.y ?? -32)]
+                : ((giantSpecRp && giantSpecRp.spawnOffset) || [55, -32]);
+              const gSx = cx + gSo[0] * BOARD_TO_PX;
+              const gSy = rpFootY + gSo[1] * bpxYRp;
+              const gSpd = ((giantSpecRp && giantSpecRp.speed) ? giantSpecRp.speed * BOARD_TO_PX : normSpdRp);
+              const gDmg = Number((giantActRp && (giantActRp.DamagePF ?? giantActRp.Damage)) ?? (giantSpecRp.baseDamage || 600));
+              const gPr = this._makeProjectileFromPlant(p, gSx, gSy, p.row, gSpd, 0, 1.0, Object.assign({}, giantSpecRp, { baseDamage: gDmg, _isPfShot: true }));
+              gPr.groundY = rpFootY;
+              gPr.zHeight = Math.max(0, rpFootY - gSy);
+              gPr.zHeightPx = gPr.zHeight;
+              gPr.dmg = gDmg;
+              gPr.isPfShot = true;
+              this.projectiles.push(gPr);
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantPeapod") || this._h2_hasItem(fwChain, "PlantSunpod")) {
+        const pfActP = (p.actions && p.actions[1]) || null;
+        const pfSpec = (pfActP && pfActP.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const bpxYP = CELL_H / 76.0;
+        const pFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const onDurP = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 1.5) : 1.5;
+        const loopDurP = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 158.0 / 30.0) : (158.0 / 30.0);
+        const offDurP = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 0.8) : 0.8;
+        const rawEvtsP = (rigApi && pam && rigApi.getClipCommandEvents) ? rigApi.getClipCommandEvents(pam, "plantfood", p) : [];
+        const shotTimesP = [];
+        for (let ei = 0; ei < rawEvtsP.length; ei++) {
+          const ev = rawEvtsP[ei];
+          const cLow = String((ev && ev.cmd) || "").toLowerCase();
+          if (cLow === "use_action" || cLow === "use_attack") {
+            shotTimesP.push(Math.max(0, Number(ev.timeSec || 0)));
+          }
+        }
+        const useShotTimesP = shotTimesP.length > 0 ? shotTimesP : [15 / 30, 47 / 30, 79 / 30, 111 / 30, 143 / 30];
+        const pfSoP = (pfActP && pfActP.SpawnOffset)
+          ? [Number(pfActP.SpawnOffset.x ?? 35), Number(pfActP.SpawnOffset.y ?? -32)]
+          : ((pfSpec && pfSpec.spawnOffset) || [35, -32]);
+        const pfScaleP = Number(p.baseScale || 1.0);
+        const pfSpawnXP = cx + pfSoP[0] * pfScaleP * BOARD_TO_PX;
+        // PlantPeapod::vfunc_18 @ 0xe04bfc & PlantSunpod::vfunc_18 @ 0xe6c838: m_position.z += -15.0f -> screenY += +15.0f
+        const pfSpawnYP = pFootY + (pfSoP[1] + 15.0) * pfScaleP * bpxYP;
+        const gSpd = ((pfSpec && pfSpec.speed) || 450) * BOARD_TO_PX;
+        const giantDmg = Number((pfActP && (pfActP.DamagePF ?? pfActP.Damage)) ?? (p.pfDamage > 0 ? p.pfDamage : ((pfSpec && pfSpec.baseDamage) || 300)));
+        const giantCustomSpec = pfSpec ? Object.assign({}, pfSpec, { baseDamage: giantDmg, _isPfShot: true }) : { baseDamage: giantDmg, _isPfShot: true };
+        p.pendingShotTimer = -1;
+        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+        p.pfTimer = onDurP + loopDurP + offDurP;
+        p.pfAnimClip = "plantfood_on";
+        p.pfAnimTime = 0;
+        p.peapodPfState = {
+          onDur: onDurP,
+          loopDur: loopDurP,
+          offDur: offDurP,
+          elapsed: 0,
+        };
+        for (let k = 0; k < useShotTimesP.length; k++) {
+          const fireDelayP = onDurP + useShotTimesP[k];
+          this.pendingAmbushActions.push({
+            rem: fireDelayP,
+            fn: () => {
+              if (!this._h2_hasItem(this.plants, p)) return;
+              const gPr = this._makeProjectileFromPlant(p, pfSpawnXP, pfSpawnYP, p.row, gSpd, 0, 1.0, giantCustomSpec);
+              gPr.groundY = pFootY;
+              gPr.zHeight = Math.max(0, pFootY - pfSpawnYP);
+              gPr.zHeightPx = gPr.zHeight;
+              gPr.dmg = giantDmg;
+              gPr.knockback = true;
+              gPr._overrideKnockbackBoard = 192;
+              gPr.isPfShot = true;
+              this.projectiles.push(gPr);
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantMagnifyingGrass")) {
+        const beamDurMg = Math.max(1.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 3.0));
+        const onDurMg = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_on", 11.0 / 30.0)
+          : 0;
+        const offDurMg = (rigApi && pam && pam.clips && pam.clips.plantfood_off && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood_off", 11.0 / 30.0)
+          : 0;
+        if (onDurMg > 0 && offDurMg > 0) {
+          p._threePhasePfSeq = { onDur: onDurMg, offDur: offDurMg };
+          p.pfTimer = onDurMg + beamDurMg + offDurMg;
+        } else {
+          p.pfTimer = beamDurMg;
+        }
+        p.pfElapsed = 0;
+        this._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_BEAM");
+        this._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_HIT");
+        const beamDps = Number((prof && prof.suffixStats && prof.suffixStats.PlantFoodBeamDPS) ?? tierProps.PlantFoodBeamDPS ?? 1200);
+        const tickIvMg = 0.15;
+        const ticksMg = Math.max(1, Math.round(beamDurMg / tickIvMg));
+        for (let ti = 0; ti < ticksMg; ti++) {
+          this.pendingAmbushActions.push({
+            rem: onDurMg + ti * tickIvMg,
+            fn: () => {
+              if (!this.plants.includes(p)) return;
+              const tz = this.zombies
+                .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS)
+                .sort((a, b) => a.x - b.x)[0];
+              if (!tz) return;
+              const zy = LAWN_Y + (tz.row + ZOMBIE_CELL_Y) * CELL_H - 42;
+              const ang = Math.atan2(zy - (cy - 16), tz.x - (cx + 15 * BOARD_TO_PX));
+              this.splats.push({ pam: "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_BEAM", clip: "animation", x: cx + 15 * BOARD_TO_PX, y: cy - 16, rot: ang, scale: 1.0, elapsed: 0, dur: tickIvMg + 0.05 });
+              this.splats.push({ pam: "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_HIT", clip: "animation", x: tz.x, y: zy, scale: 1.0, elapsed: 0, dur: 0.25 });
+              this._damageZombie(tz, beamDps * tickIvMg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+            },
+          });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantPuffshroom")) {
+        const pfDur = Math.max(1.2, Number(tierProps.PlantFoodDurationSeconds ?? p.pfDuration ?? 12.0));
+        const pfCnt = Math.max(12, Number(tierProps.PlantFoodProjectileCount ?? p.pfProjectileCount ?? 160));
+        const propBase = Math.max(0, Number(tierProps.PlantfoodPropagationDelayBaseSeconds ?? 0.1));
+        const propPerTile = Math.max(0, Number(tierProps.PlantfoodPropagationDelayPerTileDistanceSeconds ?? 0.2));
+        const resetDecayAll = tierProps.PlantfoodResetsDecayForAllPuffshrooms !== false;
+        const onDurPf = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 20.0 / 30.0) : (20.0 / 30.0);
+        const offDurPf = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 23.0 / 30.0) : (23.0 / 30.0);
+        const triggerOnePuffPf = (op) => {
+          if (!op || !this._h2_hasItem(this.plants, op) || op.hp <= 0) return;
+          if (resetDecayAll) {
+            const fullLife = Math.max(50, Number(op.puffLifespanMax || op.puffLifespanRem || 60));
+            op.puffLifespanRem = fullLife;
+            op._puffVanishing = false;
+            op._puffVanishElapsed = 0;
+            op.zoyStage = 1;
+          }
+          op.pfTimer = pfDur;
+          op.pfElapsed = 0;
+          op.pfProjectileCount = pfCnt;
+          op.pfStreamRem = pfCnt;
+          op.pfStreamDur = Math.max(0.5, pfDur - onDurPf - offDurPf);
+          op.pfStreamTimer = -onDurPf;
+          op._threePhasePfSeq = { onDur: onDurPf, offDur: offDurPf };
+        };
+        triggerOnePuffPf(p);
+        for (const op of this.plants) {
+          if (!op || op === p || !this._h2_hasItem(op.frameworkChain || [], "PlantPuffshroom") || op.hp <= 0) continue;
+          const tileDist = Math.hypot((op.col || 0) - (p.col || 0), (op.row || 0) - (p.row || 0));
+          const delaySec = propBase + propPerTile * tileDist;
+          if (delaySec <= 0.001) {
+            triggerOnePuffPf(op);
+          } else {
+            this.pendingAmbushActions.push({
+              rem: delaySec,
+              fn: () => triggerOnePuffPf(op),
+            });
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantImpPear")) {
+        const maxImp = Math.max(3, Number(tierProps.PFZombiesImped || 5));
+        const impType = String(tierProps.ImpType || "");
+        const exclSpec = tierProps.ZombiePFExcludelist || null;
+        const cands = this.zombies.filter((z) => {
+          if (z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.hp <= 0 || z.row < 0 || z.row >= ROWS) return false;
+          if (exclSpec && this._h2_evalListSpec(exclSpec, [z.id, z.typeName], z.classChain)) return false;
+          return true;
+        });
+        for (let k = 0; k < cands.length && k < maxImp; k++) {
+          const tz = cands[k];
+          if (tz.isImp) {
+            this._damageZombie(tz, tz.hp + 999, true, [], false, { damageFlags: ["bypass_shield"] });
+          } else if (tz.isGarg) {
+            this._damageZombie(tz, 600, true, [], false, { damageFlags: ["bypass_shield"] });
+          } else {
+            const zIdx = this.zombies.indexOf(tz);
+            const zx = tz.x;
+            const zr = tz.row;
+            if (zIdx !== -1) this.zombies.splice(zIdx, 1);
+            if (impType && this.zombieMap && this.zombieMap.has(impType.toLowerCase())) {
+              this.spawnZombie(impType, zr, zx, false);
+            }
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantZoybeanPod")) {
+        const pfZid = String(
+          (prof && prof.stringSuffixStats && prof.stringSuffixStats.PlantFoodZombieToSpawn) ||
+          tierProps.PlantFoodZombieToSpawn ||
+          tierProps.ZombieTypeToSpawn ||
+          ""
+        );
+        if (pfZid && this.zombieMap && this.zombieMap.has(pfZid.toLowerCase())) {
+          const zSpawn = this.spawnZombie(pfZid, p.row, cx + 9.0 * BOARD_TO_PX, false);
+          if (zSpawn) {
+            zSpawn.hypnotized = true;
+            zSpawn.walkingRight = true;
+            zSpawn.canTriggerWin = false;
+          }
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantPeanut")) {
+        const baseMax = Number(p.baseMaxHp || (prof && prof.hp) || p.maxHp || 4000);
+        p.maxHp = baseMax;
+        p.hp = baseMax;
+        const shieldHp = Math.max(1, Number((prof && prof.suffixStats.PlantFoodShieldHitpoints) ?? tierProps.PlantFoodShieldHitpoints ?? 4000));
+        p.pfArmorMaxHp = shieldHp;
+        p.pfArmorHp = shieldHp;
+        p.pfArmor = true;
+        p.pfHelmet = true;
+        const pfCnt = Math.max(1, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 300)));
+        const loopDurPn = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+        const onDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 18.0 / 30.0) : (18.0 / 30.0);
+        const offDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 17.0 / 30.0) : (17.0 / 30.0);
+        p.pendingShotTimer = -1;
+        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+        p.pfTimer = onDurPn + loopDurPn + offDurPn;
+        p.pfDurationActual = p.pfTimer;
+        p.pfStreamRem = 0;
+        p.peanutPfShotsRem = 0;
+        p.pfAnimClip = "plantfood_on";
+        p.pfAnimTime = 0;
+        p.peanutPfState = {
+          phase: "on",
+          phaseRem: onDurPn,
+          loopDur: loopDurPn,
+          offDur: offDurPn,
+          totalShots: pfCnt,
+          shotsFired: 0,
+          shotInterval: loopDurPn / pfCnt,
+          shotAcc: 0,
+        };
+      } else if (this._h2_hasItem(fwChain, "PlantUltomato")) {
+        const pfDurUlt = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 69.0 / 30.0)
+          : (69.0 / 30.0);
+        const detAtUlt = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 25.0 / 30.0)
+          : (25.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfDurUlt, loop: false }];
+        p.pfTimer = pfDurUlt;
+        p.pfElapsed = 0;
+        const ultPfDmg = Number((p.actions && p.actions[1] && p.actions[1].Damage) || p.pfDamage || 2700);
+        this.pendingAmbushActions.push({
+          rem: Math.max(0.05, detAtUlt),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            this._getPam("popanim", "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_TOP");
+            this.splats.push({ pam: "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_TOP", clip: "explosion", x: cx, y: cy, scale: 1.6, elapsed: 0, dur: 1.8 });
+            for (const z of this.zombies) {
+              if (z && !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0) {
+                this._damageZombie(z, ultPfDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield", "plantfood_effect"] });
+              }
+            }
+            p.pfTimer = 0;
+            p._pfClipSeq = null;
+            p.hp = 0;
+            const selfIdx = this.plants.indexOf(p);
+            if (selfIdx !== -1) this.plants.splice(selfIdx, 1);
+          },
+        });
+      } else if (this._h2_hasItem(fwChain, "PlantArmamintPeashooter")) {
+        const bpxYWs = CELL_H / 76.0;
+        const wsFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const shotCnt = Math.max(10, Number(tierProps.NumberOfPlantFoodShots || 25));
+        const liveTargets = this.zombies.filter((z) => z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && z.row >= 0 && z.row < ROWS);
+        for (let k = 0; k < shotCnt; k++) {
+          const tgt = liveTargets.length
+            ? liveTargets[k % liveTargets.length]
+            : { isGridTarget: true, x: LAWN_X + (2.5 + (k % 6)) * CELL_W, row: k % ROWS, speed: 0, eating: true };
+          const shotSpecWs = Object.assign({}, pfSpec || {}, {
+            _zHeight: 40 * bpxYWs,
+            _launchProps: {
+              lobHeight: 420,
+              timeOfFlight: 1.15 + (k % 8) * 0.07,
+              fireOnlyForward: false,
+            },
+            _isPfShot: true,
+          });
+          const spr = this._makeProjectileFromPlant(p, cx + 18, wsFootY, tgt.row, 320, 0, 1.0, shotSpecWs, tgt);
+          this.projectiles.push(spr);
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantCabbagepult")) {
+        const bpxY = CELL_H / 76.0;
+        const pfAct = (prof && prof.actions && prof.actions[1]) || (p.actions && p.actions[1]) || null;
+        const basePfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSo = (pfAct && pfAct.SpawnOffset)
+          ? [Number(pfAct.SpawnOffset.x ?? 0), Number(pfAct.SpawnOffset.y ?? -40)]
+          : ((basePfSpec && basePfSpec.spawnOffset) || [0, -40]);
+        // POPANIM_PLANT_CABBAGEPULT:plantfood (60f = 2.00s) swells closed during f0..15 and fires use_action at f16 (0.5333s) when its mouth opens wide!
+        const pfClipDurCp = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 60.0 / 30.0)
+          : (60.0 / 30.0);
+        const fireDelayCp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 16.0 / 30.0)
+          : (16.0 / 30.0);
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDurCp, loop: false }];
+        p.pfTimer = pfClipDurCp;
+        p.pfElapsed = 0;
+        const launchMegaCabbageVolley = () => {
+          if (!this.plants.includes(p)) return;
+          const liveCx = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+          const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+          const sx = liveCx + pfSo[0] * BOARD_TO_PX;
+          const startZPx = Math.max(0, -pfSo[1]) * bpxY;
+          const zTargets = this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+          const gTargets = this.gridItems
+            .filter((g) => g && g.destructible && g.hp > 0)
+            .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
+          const allTargets = [...zTargets, ...gTargets];
+          if (allTargets.length > 0) {
+            for (let k = 0; k < allTargets.length; k++) {
+              const tgt = allTargets[k];
+              const shotSpec = Object.assign({}, basePfSpec, {
+                baseDamage: p.pfDamage > 0 ? p.pfDamage : Number((basePfSpec && basePfSpec.baseDamage) || 400),
+                _zHeight: startZPx,
+                _overrideTargetZ: tgt.isGridTarget ? 25.0 : 50.0,
+                _launchProps: p.pfLaunchProps || (prof && prof.pfLaunchProps),
+                _isPfShot: true,
+              });
+              const pr = this._makeProjectileFromPlant(p, sx, footY, tgt.row, 300, 0, 1.0, shotSpec, tgt);
+              this.projectiles.push(pr);
+            }
+          } else {
+            for (let r = 0; r < ROWS; r++) {
+              const fbTgt = { isGridTarget: true, x: LAWN_X + (4.5 + (r % 3)) * CELL_W, row: r, speed: 0, eating: true };
+              const shotSpec = Object.assign({}, basePfSpec, {
+                baseDamage: p.pfDamage > 0 ? p.pfDamage : Number((basePfSpec && basePfSpec.baseDamage) || 400),
+                _zHeight: startZPx,
+                _overrideTargetZ: 0.0,
+                _launchProps: p.pfLaunchProps || (prof && prof.pfLaunchProps),
+                _isPfShot: true,
+              });
+              this.projectiles.push(this._makeProjectileFromPlant(p, sx, footY, r, 300, 0, 1.0, shotSpec, fbTgt));
+            }
+          }
+        };
+        if (fireDelayCp > 0.02) {
+          this.pendingAmbushActions.push({ rem: fireDelayCp, fn: launchMegaCabbageVolley });
+        } else {
+          launchMegaCabbageVolley();
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantSporeshroom")) {
+        const bpxY = CELL_H / 76.0;
+        const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfAct = (prof && prof.actions && prof.actions[1]) || (p.actions && p.actions[1]) || null;
+        const basePfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSo = (pfAct && pfAct.SpawnOffset)
+          ? [Number(pfAct.SpawnOffset.x ?? 15), Number(pfAct.SpawnOffset.y ?? -35)]
+          : ((basePfSpec && basePfSpec.spawnOffset) || [15, -35]);
+        const sx = cx + pfSo[0] * BOARD_TO_PX;
+        const startZPx = Math.max(0, -pfSo[1]) * bpxY;
+        const pfLp = Object.assign({}, p.pfLaunchProps || (prof && prof.pfLaunchProps) || { lobHeight: 300, lobHeightVar: 0.4, timeOfFlight: 1.2, timeOfFlightVar: 0.1 }, {
+          fireOnlyForward: false,
+        });
+        // PAM_POPANIM_PLANT_SPORESHROOM plantfood (82f = 2.7333s) has 3 distinct use_action swings at frames [29, 42, 55] (repeated 5x in PAM events).
+        const pfClipDurSp = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", 82.0 / 30.0)
+          : (82.0 / 30.0);
+        const rawSpEvts = (rigApi && pam && typeof rigApi.getClipCommandEvents === "function")
+          ? (rigApi.getClipCommandEvents(pam, "plantfood", p) || [])
+              .filter((e) => String((e && e.cmd) || "").toLowerCase() === "use_action")
+              .map((e) => Math.max(0, Number(e.timeSec || 0)))
+              .sort((a, b) => a - b)
+          : [];
+        const dedupSpTimes = [];
+        for (let ei = 0; ei < rawSpEvts.length; ei++) {
+          if (dedupSpTimes.length === 0 || Math.abs(rawSpEvts[ei] - dedupSpTimes[dedupSpTimes.length - 1]) > 0.03) {
+            dedupSpTimes.push(rawSpEvts[ei]);
+          }
+        }
+        const sporeFireTimes = dedupSpTimes.length >= 3 ? [dedupSpTimes[0], dedupSpTimes[1], dedupSpTimes[2]] : [29.0 / 30.0, 42.0 / 30.0, 55.0 / 30.0];
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDurSp, loop: false }];
+        p.pfTimer = pfClipDurSp;
+        p.pfElapsed = 0;
+
+        const pfDmgSp = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionDamagePlantfood) ??
+          (pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ??
+          (p.pfDamage > 0 ? p.pfDamage : Number((basePfSpec && basePfSpec.baseDamage) || 240))
+        );
+        const pickedSet = new Set();
+        const launchMegaSpore = (idx) => {
+          if (!this.plants.includes(p)) return;
+          const liveZ = this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+          const liveG = this.gridItems
+            .filter((g) => g && g.destructible && g.hp > 0)
+            .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
+          const pool = [...liveZ, ...liveG];
+          const freshPool = pool.filter((cand) => !pickedSet.has(cand.ref || cand));
+          const usePool = freshPool.length > 0 ? freshPool : pool;
+          let tgt = null;
+          if (usePool.length > 0) {
+            tgt = usePool[Math.floor(Math.random() * usePool.length)];
+            pickedSet.add(tgt.ref || tgt);
+          } else {
+            const rc = clamp(2 + ((idx * 2) % (COLS - 2)), 0, COLS - 1);
+            const rr = (p.row + idx) % ROWS;
+            tgt = { isGridTarget: true, x: LAWN_X + (rc + 0.5) * CELL_W, row: rr, speed: 0, eating: true };
+          }
+          const shotSpec = Object.assign({}, basePfSpec, {
+            baseDamage: pfDmgSp,
+            _zHeight: startZPx,
+            _launchProps: pfLp,
+            _isPfShot: true,
+          });
+          this.projectiles.push(this._makeProjectileFromPlant(p, sx, footY, tgt.row, 300, 0, 1.0, shotSpec, tgt));
+        };
+        for (let k = 0; k < sporeFireTimes.length; k++) {
+          this.pendingAmbushActions.push({ rem: Math.max(0.02, sporeFireTimes[k]), fn: () => launchMegaSpore(k) });
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantMelonpult") || this._h2_hasItem(fwChain, "PlantWinterMelon")) {
+        const isWinterMelonPf = this._h2_hasItem(fwChain, "PlantWinterMelon");
+        const bpxY = CELL_H / 76.0;
+        const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfAct = (prof && prof.actions && prof.actions[1]) || (p.actions && p.actions[1]) || null;
+        const basePfSpec = (pfAct && pfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+        const pfSo = (pfAct && pfAct.SpawnOffset)
+          ? [Number(pfAct.SpawnOffset.x ?? -10), Number(pfAct.SpawnOffset.y ?? -60)]
+          : ((basePfSpec && basePfSpec.spawnOffset) || [-10, -60]);
+        const sx = cx + pfSo[0] * BOARD_TO_PX;
+        const startZPx = Math.max(0, -pfSo[1]) * bpxY;
+        const pfSplash = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionSplashDamagePF) ??
+          (pfAct && (pfAct.SplashDamagePF ?? pfAct.SplashDamage)) ??
+          (basePfSpec && basePfSpec.splashDamage) ??
+          p.splash ??
+          50
+        );
+        const pfDmg = Number(
+          (prof && prof.floatStats && prof.floatStats.ActionDamagePF) ??
+          (pfAct && (pfAct.DamagePF ?? pfAct.Damage)) ??
+          p.pfDamage ??
+          (basePfSpec && basePfSpec.baseDamage) ??
+          200
+        );
+        const baseLpM = p.pfLaunchProps || (prof && prof.pfLaunchProps) || { lobHeight: 560, lobHeightVar: 0.08, timeOfFlight: 2.0, timeOfFlightVar: 0.08, fireOnlyForward: false };
+        const pfLp = Object.assign({}, baseLpM, {
+          lobHeight: Math.max(540, Number(baseLpM.lobHeight || 560)),
+          timeOfFlight: Math.max(1.85, Number(baseLpM.timeOfFlight || 2.0)),
+          fireOnlyForward: false,
+          _isHighMortarPf: true,
+        });
+        const rawEvtsMelon = (rigApi && pam && typeof rigApi.getClipCommandEvents === "function")
+          ? (rigApi.getClipCommandEvents(pam, "plantfood", p) || [])
+              .filter((e) => {
+                const cmdL = String((e && e.cmd) || "").toLowerCase();
+                return cmdL === "use_action" || cmdL === "use_special" || cmdL === "fire";
+              })
+              .map((e) => Math.max(0, Number(e.timeSec || 0)))
+              .sort((a, b) => a - b)
+          : [];
+        const dedupMelonTimes = [];
+        for (let ei = 0; ei < rawEvtsMelon.length; ei++) {
+          if (dedupMelonTimes.length === 0 || Math.abs(rawEvtsMelon[ei] - dedupMelonTimes[dedupMelonTimes.length - 1]) > 0.03) {
+            dedupMelonTimes.push(rawEvtsMelon[ei]);
+          }
+        }
+        const volleyTimes = dedupMelonTimes.length > 0 ? dedupMelonTimes : [30.0 / 30.0, 46.0 / 30.0, 56.0 / 30.0, 65.0 / 30.0];
+        const totalVolleys = volleyTimes.length;
+        const pfClipDurM = (rigApi && pam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(pam, "plantfood", isWinterMelonPf ? (88.0 / 30.0) : (87.0 / 30.0))
+          : (isWinterMelonPf ? (88.0 / 30.0) : (87.0 / 30.0));
+        p._pfClipSeq = [{ clip: "plantfood", dur: pfClipDurM, loop: false }];
+        p.pfTimer = pfClipDurM;
+        p.pfElapsed = 0;
+
+        // PvZ2 PlantMelonpult mortar barrage: launch at every zombie/destructible obstacle on the board AND at least 5 giant melons per mortar blast (20 total)
+        // arcing high above the top of the screen and raining down onto targets with 3x3 splash damage.
+        const minPerVolley = 5;
+        const hitTargets = new Set();
+        const fireMelonVolley = (volleyIdx) => {
+          if (!this.plants.includes(p)) return;
+          const remVolleys = Math.max(1, totalVolleys - volleyIdx);
+          const unhitTargets = [
+            ...this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W && !hitTargets.has(z)),
+            ...this.gridItems
+              .filter((g) => g && g.destructible && g.hp > 0 && !hitTargets.has(g))
+              .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true })),
+          ];
+          const quota = Math.max(minPerVolley, Math.ceil(unhitTargets.length / remVolleys));
+          for (let q = 0; q < quota; q++) {
+            let tgt = null;
+            if (unhitTargets.length > 0) {
+              const pickIdx = Math.floor(Math.random() * unhitTargets.length);
+              tgt = unhitTargets.splice(pickIdx, 1)[0];
+              hitTargets.add(tgt.ref || tgt);
+            } else {
+              const randCol = 1 + ((volleyIdx * 3 + q * 2) % (COLS - 1));
+              const randRow = (q + volleyIdx) % ROWS;
+              tgt = { isGridTarget: true, x: LAWN_X + (randCol + 0.5) * CELL_W, row: randRow, speed: 0, eating: true };
+            }
+            const shotSpec = Object.assign({}, basePfSpec, {
+              baseDamage: pfDmg,
+              splashDamage: pfSplash,
+              _zHeight: startZPx,
+              _launchProps: Object.assign({}, pfLp, { timeOfFlight: pfLp.timeOfFlight + (q % 4) * 0.06 }),
+              _isPfShot: true,
+            });
+            const prM = this._makeProjectileFromPlant(p, sx, footY, tgt.row, 300, 0, 1.0, shotSpec, tgt);
+            prM.dmg = pfDmg;
+            prM.splash = pfSplash;
+            const mRad = Number((basePfSpec && basePfSpec.splashRadius) || 2.1);
+            prM.splashRadius = mRad;
+            prM.rawSplashR = mRad;
+            prM.splashRadiusTiles = mRad;
+            // MegaMelonDefault / WinterMegaMelonDefault carry ShakeBoardOnSplash in the OBB, but the user confirmed the real
+            // game does not shake the screen for either melon Plant Food
+            prM.shakeBoardOnSplash = false;
+            this.projectiles.push(prM);
+          }
+        };
+        for (let v = 0; v < totalVolleys; v++) {
+          const vDelay = volleyTimes[v];
+          if (vDelay <= 0.02) fireMelonVolley(v);
+          else this.pendingAmbushActions.push({ rem: vDelay, fn: () => fireMelonVolley(v) });
+        }
+      } else if (this._h2_isLobberFramework(fwChain, p.projectileSpec) && !(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 0) > 20 && Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 0) > 0)) {
+        const bpxY = CELL_H / 76.0;
+        const footY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
+        const pfSpec = p.pfProjectileSpec || p.projectileSpec;
+        const pfSo = (pfSpec && pfSpec.spawnOffset) || [15, -60];
+        const sx = cx + pfSo[0] * BOARD_TO_PX;
+        const startZPx = Math.max(0, -pfSo[1]) * bpxY;
+        const targets = [
+          ...this.zombies.filter((z) => z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && z.row >= 0 && z.row < ROWS),
+          ...this.gridItems
+            .filter((g) => g.destructible)
+            .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true })),
+        ];
+        const rawPfLobCnt = Number(tierProps.PlantfoodProjectilesToFire || tierProps.PlantfoodPineconeCount || tierProps.PlantfoodTurkeysToLaunch || 0);
+        const count = rawPfLobCnt > 0 ? Math.round(rawPfLobCnt) : Math.max(5, Math.min(14, targets.length || 6));
+        const savedButter = p.nextIsButter;
+        if (this._h2_hasItem(fwChain, "PlantKernelpult")) p.nextIsButter = true;
+        for (let k = 0; k < count; k++) {
+          const tgt = targets.length
+            ? targets[k % targets.length]
+            : { isGridTarget: true, x: LAWN_X + (3.5 + (k % 5)) * CELL_W, row: k % ROWS, speed: 0, eating: true };
+          const lobPfMult = (pfSpec && pfSpec !== p.projectileSpec && (pfSpec.baseDamage > 0 || pfSpec.splashDamage > 0)) ? 1.0 : 2.5;
+          const shotSpec = pfSpec
+            ? Object.assign({}, pfSpec, {
+              _zHeight: startZPx,
+              _launchProps: Object.assign({}, p.pfLaunchProps || { lobHeight: 500, timeOfFlight: 1.35 }, {
+                timeOfFlight: ((p.pfLaunchProps && p.pfLaunchProps.timeOfFlight) || 1.35) + (k % 4) * 0.06,
+              }),
+              _isPfShot: true,
+            })
+            : null;
+          const pr = this._makeProjectileFromPlant(p, sx, footY, tgt.row, 300, 0, lobPfMult, shotSpec, tgt);
+          this.projectiles.push(pr);
+        }
+        p.nextIsButter = savedButter;
+      } else {
+        const hasProj = Boolean(p.projectileSpec);
+        const pfCount = Number(p.pfProjectileCount || (hasProj && p.pfDuration > 0 ? 60 : 0));
+        const pfDur = Number(p.pfDuration || (pfCount > 0 ? 3.0 : 0));
+        if (pfCount > 0 && pfDur > 0) {
+          p.pfTimer = pfDur;
+          p.pfDurationActual = pfDur;
+          p.pfStreamRem = pfCount;
+          p.pfStreamDur = pfDur;
+          p.pfStreamTimer = 0;
+          p.pfHelmet = Boolean(
+            this._h2_hasItem(fwChain, "PlantPeashooter") ||
+            this._h2_hasItem(fwChain, "PlantRepeater")
+          );
+        } else if (hasProj) {
+          const pfUseSpec = p.pfProjectileSpec || p.projectileSpec;
+          const baseSpd = ((pfUseSpec && pfUseSpec.speed) ? pfUseSpec.speed * BOARD_TO_PX : p.projSpeed) || 440;
+          if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+          for (let k = 0; k < 6; k++) {
+            p.pendingBurstQueue.push({
+              delay: k * 0.14,
+              dx: 28 * BOARD_TO_PX,
+              dy: -32 * BOARD_TO_PX,
+              row: p.row,
+              vx: baseSpd,
+              vy: 0,
+              dmgMult: (pfUseSpec && pfUseSpec !== p.projectileSpec && pfUseSpec.baseDamage > 0) ? 1.0 : 1.5,
+              customSpec: pfUseSpec,
+            });
+          }
+        }
       }
     },
 
@@ -5481,11 +10514,1367 @@ export function installPlantFrameworkRuntime() {
       const py = useBasketRel ? footY : (footY + Number(so[1] || 0) * plantScale * bpxYAttack);
       const projSpd = p.projSpeed || ((spec && spec.speed) ? spec.speed * BOARD_TO_PX : 460);
 
-      const fwInst = p.m_framework || (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && window.PvZ2Apk.RtClassRegistry.promoteEntity(p, 'Plant', this).m_framework);
-      if (fwInst && typeof fwInst.vfunc_38_FireAttack === 'function') {
-        return fwInst.vfunc_38_FireAttack(this, { p, effRowPos, footX, footY, spec, fwChain, cactusPfAct, so, pcat, prof, tierProps, gridIdx, bpxYAttack, plantScale, useBasketRel, px, py, projSpd });
+      if (this._h2_hasItem(fwChain, "PlantSquash")) {
+        return this._startSquashAttack(p, false);
       }
-      return false;
+
+      if (this._h2_hasItem(fwChain, "PlantCaulipower")) {
+        let pickZ = p._lockedCauliTarget || null;
+        p._lockedCauliTarget = null;
+        if (!this._isValidCaulipowerTarget(p, pickZ, tierProps)) {
+          pickZ = this._pickWeightedCaulipowerTarget(p, prof, tierProps);
+        }
+        if (!pickZ) {
+          p.fireTimer = Math.min(Number(p.fireTimer || 0.25), 0.25);
+          return false;
+        }
+        const cpBaseSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec || this._h2_buildProjectileSpec("CaulipowerProjectileDefault");
+        if (cpBaseSpec && cpBaseSpec.pam) this._getPam("popanim", cpBaseSpec.pam);
+        if (cpBaseSpec && cpBaseSpec.impactPam) this._getPam("popanim", cpBaseSpec.impactPam);
+        this._getPam("popanim", "POPANIM_EFFECTS_HYPNO_ZOMBIE_EFFECT");
+        const cpSx = footX;
+        const cpSy = footY - 60.0 * bpxYAttack;
+        const cpGroundStart = footY;
+        const cpZHeightPx = footY - cpSy;
+        const cpSpec = Object.assign({}, cpBaseSpec, { _groundY: cpGroundStart, _zHeight: cpZHeightPx, _noAutoScatter: true });
+        const cpSpd = ((cpBaseSpec && cpBaseSpec.speed) || 250) * BOARD_TO_PX;
+        const tgtVisRow = typeof pickZ.visualRow === "number" ? pickZ.visualRow : pickZ.row;
+        const tgtHitY = LAWN_Y + (tgtVisRow + ZOMBIE_CELL_Y) * CELL_H - 42;
+        const dxCp = pickZ.x - cpSx;
+        const dyCp = tgtHitY - cpSy;
+        const distCp = Math.max(1.0, Math.hypot(dxCp, dyCp));
+        const prCp = this._makeProjectileFromPlant(p, cpSx, cpSy, pickZ.row, (dxCp / distCp) * cpSpd, (dyCp / distCp) * cpSpd, 1.0, cpSpec, pickZ);
+        prCp.y = cpSy;
+        prCp.groundY = cpSy + (LAWN_Y + (tgtVisRow + PLANT_CELL_Y) * CELL_H - tgtHitY);
+        prCp.zHeight = 0;
+        prCp.zHeightPx = 0;
+        prCp.vz = 0;
+        prCp.az = 0;
+        prCp.lob = false;
+        prCp.multiRowDiag = true;
+        prCp.hypno = true;
+        prCp.pamId = (cpBaseSpec && cpBaseSpec.pam) || "POPANIM_EFFECTS_CAULIPOWER_PROJECTILE";
+        prCp.attachedPam = prCp.pamId;
+        prCp.clipName = "animation";
+        prCp.impactPam = (cpBaseSpec && cpBaseSpec.impactPam) || "POPANIM_EFFECTS_CAULIPOWER_PROJECTILE";
+        prCp.impactClip = "animation2";
+        prCp._caulipowerTarget = pickZ;
+        prCp._caulipowerOriginX = cpSx;
+        prCp._caulipowerOriginY = cpSy;
+        prCp._caulipowerSpeedPx = cpSpd;
+        prCp._caulipowerHealPct = typeof p.healPct === "number" ? p.healPct : 1.0;
+        this.projectiles.push(prCp);
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantElectricBlueberry")) {
+        let pickZ = p._lockedBlueberryTarget || null;
+        p._lockedBlueberryTarget = null;
+        if (!pickZ || pickZ.hp <= 0 || pickZ.hypnotized || pickZ._thymeWarp || pickZ.bleedingOut || pickZ.mowedDown || pickZ.isUnderDancerPiano || !this.zombies.includes(pickZ)) {
+          pickZ = this._pickWeightedBlueberryTarget(p, prof, tierProps);
+        }
+        if (!pickZ) {
+          p.fireTimer = Math.min(Number(p.fireTimer || 0.25), 0.25);
+          return false;
+        }
+        this._spawnBlueberryCloud(p, pickZ, false);
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantWitchHazel")) {
+        const exclTgt = tierProps.ZombieTargetingExcludelist || null;
+        const minWx = LAWN_X + p.col * CELL_W;
+        const isDarkWiz = (z) => Boolean(z.isWizard || this._h2_hasItem(z.classChain || [], "ZombieDarkWizard"));
+        const cands = this.zombies
+          .filter((z) => {
+            if (z.isUnderDancerPiano || z.hypnotized || z.bleedingOut || z.mowedDown || z.hp <= 0) return false;
+            if (Math.abs(z.row - p.row) > 1 || z.x < minWx || z.x > LAWN_X + 8.95 * CELL_W) return false;
+            if (exclTgt && this._h2_evalListSpec(exclTgt, [z.id, z.typeName], z.classChain)) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            const wa = isDarkWiz(a) ? 1 : 0;
+            const wb = isDarkWiz(b) ? 1 : 0;
+            if (wa !== wb) return wb - wa;
+            return Math.hypot(a.x - footX, (a.row - p.row) * CELL_H) - Math.hypot(b.x - footX, (b.row - p.row) * CELL_H);
+          });
+        if (!cands.length) return false;
+        this._castWitchHazelOnZombie(p, cands[0], false);
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantCitron")) {
+        const cAct0 = (p.actions && p.actions[0]) || null;
+        const cSpec = (cAct0 && cAct0.projSpec) || p.projectileSpec;
+        if (cSpec && cSpec.pam) this._getPam("popanim", cSpec.pam);
+        if (cSpec && cSpec.impactPam) this._getPam("popanim", cSpec.impactPam);
+        const cSo = (cAct0 && cAct0.SpawnOffset)
+          ? [Number(cAct0.SpawnOffset.x ?? 20), Number(cAct0.SpawnOffset.y ?? -20)]
+          : ((cSpec && cSpec.spawnOffset) || [20, -20]);
+        const cSx = footX + cSo[0] * BOARD_TO_PX;
+        const cSy = footY + cSo[1] * bpxYAttack;
+        const pr = this._makeProjectileFromPlant(p, cSx, cSy, p.row, projSpd || 420, 0, 1.0, cSpec);
+        pr.dmg = (typeof p.dmg === "number" && p.dmg > 0) ? p.dmg : Number((cSpec && cSpec.baseDamage) ?? 0);
+        pr.splash = Number(p.splash ?? (cSpec && cSpec.splashDamage) ?? 0);
+        if (p.stunDuration > 0) pr.stunDur = p.stunDuration;
+        this.projectiles.push(pr);
+        p.citronState = "recovery";
+        p.citronPhaseTimer = Number(p.citronRecoveryTime || (43.0 / 30.0));
+        p.citronPhaseElapsed = 0;
+        p.reloadTimer = 0;
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantGumnut")) {
+        const tgt = this.zombies
+          .filter((z) => !z.hypnotized && !z.flying && (z.gumHp || 0) <= 0 && z.row === p.row && z.x > footX && z.x <= footX + CELL_W * 3.8)
+          .sort((a, b) => a.x - b.x)[0];
+        if (!tgt) return false;
+        const nextGum = Math.max(tgt.gumHp || 0, p.gumHp || 3000);
+        tgt.gumHp = nextGum;
+        tgt.maxGumHp = Math.max(tgt.maxGumHp || 0, nextGum);
+        tgt.gumTimer = 999;
+        if (!tgt.isGumObstacle && !tgt.bleedingOut && !tgt.dyingHeadless && !tgt.isGarg) {
+          tgt.eating = true;
+          if (typeof tgt.eatAnimTime !== "number") tgt.eatAnimTime = 0;
+        }
+        this.zombieConditionsApplied++;
+        if (tierProps.IsConsumable) {
+          const selfIdx = this.plants.indexOf(p);
+          if (selfIdx !== -1) this.plants.splice(selfIdx, 1);
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantCeleryStalker")) {
+        const behindTargets = this.zombies.filter((z) => !z.hypnotized && !z.flying && !z.bleedingOut && z.row === p.row && (footX - z.x) >= 12 && (footX - z.x) <= 132);
+        if (!behindTargets.length) return false;
+        const celFlags = (p.actionDamageFlags && p.actionDamageFlags.length) ? [...p.actionDamageFlags] : ["bypass_shield"];
+        for (const t of behindTargets) {
+          this._damageZombie(t, Number(p.dmg ?? 30), true, [], false, { damageFlags: celFlags });
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantParsnip")) {
+        const act0Pn = (p.actions && p.actions[0] && p.actions[0].RectTriggerRange) || { mX: -32, mWidth: 140 };
+        const leftBuPn = Number(act0Pn.mX ?? -32);
+        const rightBuPn = leftBuPn + Number(act0Pn.mWidth ?? 140);
+        const minPnX = footX + leftBuPn * BOARD_TO_PX;
+        const maxPnX = footX + rightBuPn * BOARD_TO_PX;
+        const snipDmg = Number(p.dmg ?? (prof && prof.damage) ?? 80);
+        let hitAnyPn = false;
+        for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+          const tz = this.zombies[zi];
+          if (!tz || tz.hp <= 0 || tz.hypnotized || tz.bleedingOut || tz.mowedDown || tz.isUnderDancerPiano || tz.flying) continue;
+          if (tz.row === p.row && tz.x >= minPnX && tz.x <= maxPnX) {
+            this._damageZombie(tz, snipDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+            hitAnyPn = true;
+          }
+        }
+        for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+          const g = this.gridItems[gi];
+          if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+          const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+          if (gx >= minPnX && gx <= maxPnX) {
+            g.hp -= snipDmg;
+            hitAnyPn = true;
+            if (g.hp <= 0) {
+              if (typeof this._h4_destroyGridItemWithEffects === "function") {
+                this._h4_destroyGridItemWithEffects(gi, false);
+              } else {
+                this._recordDestroyedGridItem(g.id);
+                this.gridItems.splice(gi, 1);
+              }
+            }
+          }
+        }
+        return hitAnyPn;
+      }
+
+      if (
+        this._h2_hasItem(fwChain, "PlantChomper") ||
+        this._h2_hasItem(fwChain, "PlantToadstool") ||
+        this._h2_hasItem(fwChain, "PlantSnapPea") ||
+        this._h2_hasItem(fwChain, "PlantBonkchoy") ||
+        this._h2_hasItem(fwChain, "PlantWasabiWhip") ||
+        this._h2_hasItem(fwChain, "PlantPokra") ||
+        this._h2_hasItem(fwChain, "PlantHeadbutterLettuce")
+      ) {
+        const isChomperFw = this._h2_hasItem(fwChain, "PlantChomper");
+        const isToadstoolFw = this._h2_hasItem(fwChain, "PlantToadstool");
+        const isChomperLike = isChomperFw || isToadstoolFw || this._h2_hasItem(fwChain, "PlantSnapPea");
+        const isWhip = this._h2_hasItem(fwChain, "PlantWasabiWhip") || this._h2_hasItem(fwChain, "PlantHeadbutterLettuce");
+        const isTongue = isToadstoolFw || this._h2_hasItem(fwChain, "PlantSnapPea");
+        const isBonkFw = this._h2_hasItem(fwChain, "PlantBonkchoy");
+        const bonkRectA = isBonkFw && p.actions && p.actions[0] && p.actions[0].RectTriggerRange;
+        let range = bonkRectA
+          ? Math.max(40, (Number(bonkRectA.mX ?? -130) + Number(bonkRectA.mWidth ?? 260)) * BOARD_TO_PX)
+          : (isTongue ? CELL_W * 3.2 : (isWhip ? CELL_W * 2.1 : CELL_W * 1.6));
+        let leftR = bonkRectA
+          ? Math.abs(Math.min(0, Number(bonkRectA.mX ?? -130))) * BOARD_TO_PX
+          : (isWhip ? CELL_W * 2.1 : (isBonkFw ? 130 * BOARD_TO_PX : 25));
+        if (isChomperFw) {
+          const actRect = (p.actions && p.actions[0] && p.actions[0].RectTriggerRange) || null;
+          leftR = actRect ? Math.abs(Math.min(0, Number(actRect.mX || -30))) * BOARD_TO_PX : 30 * BOARD_TO_PX;
+          range = actRect ? Math.max(40, Number(actRect.mX || -30) + Number(actRect.mWidth || 130)) * BOARD_TO_PX : 100 * BOARD_TO_PX;
+        } else if (isToadstoolFw) {
+          leftR = 30 * BOARD_TO_PX;
+          range = Math.min(COLS - p.col, Number(tierProps.NormalTongueRange ?? 3.5)) * CELL_W;
+        }
+        const targets = this.zombies.filter((z) => {
+          if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) return false;
+          if (z.row !== p.row || z.x < footX - leftR || z.x > footX + range) return false;
+          if (isChomperFw && z.flying) return false;
+          if (isToadstoolFw && z.flying && this._w6b_isZombieInChewExclude(z, p.chewExclude)) return false;
+          return true;
+        });
+
+        if (isChomperLike) {
+          if (!targets.length) {
+            let giIdx = -1;
+            let bestGiDist = Infinity;
+            for (let gi = 0; gi < this.gridItems.length; gi++) {
+              const gCand = this.gridItems[gi];
+              if (!gCand || gCand.row !== p.row) continue;
+              const ok = typeof this._h4_isBiteableObstacleGridItem === "function"
+                ? this._h4_isBiteableObstacleGridItem(gCand)
+                : Boolean(gCand.destructible && gCand.hp > 0);
+              if (!ok) continue;
+              const gx = gCand.worldX ?? (LAWN_X + (gCand.col + 0.5) * CELL_W);
+              if (gx >= footX - leftR && gx <= footX + range) {
+                const d = Math.abs(gx - footX);
+                if (d < bestGiDist) {
+                  bestGiDist = d;
+                  giIdx = gi;
+                }
+              }
+            }
+            if (giIdx === -1) return false;
+            const g = this.gridItems[giIdx];
+            const giDmg = isToadstoolFw
+              ? Number(tierProps.NormalTongueSlapDamage ?? p.chewDamage ?? 30)
+              : Number(p.chewDamage || 200);
+            g.hp -= giDmg;
+            if (g.hp <= 0) {
+              if (typeof this._h4_destroyGridItemWithEffects === "function") {
+                this._h4_destroyGridItemWithEffects(giIdx, false);
+              } else {
+                const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+                if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) this._shatterIceBlockItem(giIdx, false);
+                else {
+                  this._recordDestroyedGridItem(g.id);
+                  this.gridItems.splice(giIdx, 1);
+                }
+              }
+            }
+            return true;
+          }
+          targets.sort((a, b) => Math.abs(a.x - footX) - Math.abs(b.x - footX));
+          const chTgt = targets[0];
+          const excl = this._w6b_isZombieInChewExclude(chTgt, p.chewExclude);
+          if (excl) {
+            const biteDmg = isToadstoolFw
+              ? Number(tierProps.NormalTongueSlapDamage ?? p.chewDamage ?? 30)
+              : Number(p.chewDamage ?? (prof && prof.chewDamage) ?? 200);
+            this._damageZombie(chTgt, biteDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+          } else {
+            this._dropZombieLootAndScoreOnce(chTgt);
+            const ziCh = this.zombies.indexOf(chTgt);
+            if (ziCh !== -1) this.zombies.splice(ziCh, 1);
+            if (isToadstoolFw) {
+              const useChewSec = Number(tierProps.NormalChewTimeSeconds ?? p.chewTimeSeconds ?? 0);
+              const sunGain = Number(
+                (prof && prof.suffixStats.NormalAmountOfSunProducedPerZombie) ??
+                tierProps.NormalAmountOfSunProducedPerZombie ??
+                50
+              );
+              if (useChewSec > 0) {
+                p.chewTimer = useChewSec;
+                p.chewingRem = useChewSec;
+                p.burpTimeSeconds = Number(tierProps.BurpingTimeSeconds ?? 0.5);
+                p.burpingTimeSeconds = p.burpTimeSeconds;
+                p.toadstoolPendingSun = (p.toadstoolPendingSun || 0) + Math.max(0, sunGain);
+              } else {
+                p.chewTimer = 0;
+                p.chewingRem = 0;
+                p.burpTimer = 0;
+                if (sunGain > 0) {
+                  this._spawnSunOrb(footX, footY - 24, sunGain, null, false);
+                }
+              }
+            } else if (isChomperFw) {
+              const gobbleCap = Math.max(1, Number(tierProps.GobbleCapacity ?? 1));
+              p.chomperGobbled = (p.chomperGobbled || 0) + 1;
+              if (p.chomperGobbled >= gobbleCap) {
+                p.chomperGobbled = 0;
+                const useChewSec = Number(p.chewTimeSeconds ?? (prof && prof.chewTimeSeconds) ?? 30.0);
+                p.chewTimer = useChewSec;
+                p.chewingRem = useChewSec;
+                p.burpTimeSeconds = Number(p.burpTimeSeconds ?? (prof && prof.burpTimeSeconds) ?? 1.5);
+                p.burpingTimeSeconds = p.burpTimeSeconds;
+              }
+            } else {
+              const useChewSec = Number(p.chewTimeSeconds ?? (prof && prof.chewTimeSeconds) ?? 30.0);
+              p.chewTimer = useChewSec;
+              p.chewingRem = useChewSec;
+              p.burpTimeSeconds = Number(p.burpTimeSeconds ?? (prof && prof.burpTimeSeconds) ?? 1.5);
+              p.burpingTimeSeconds = p.burpTimeSeconds;
+              if (this._h2_hasItem(fwChain, "PlantSnapPea")) {
+                p.snapPeaPendingSpit = true;
+              }
+            }
+          }
+          return true;
+        }
+
+        if (isBonkFw && typeof this._classifyBonkChoyTargets === "function") {
+          const cls = this._classifyBonkChoyTargets(p);
+          const lockedFlip = (p._bonkLockedFlipX === -1 || p._bonkLockedFlipX === 1) ? p._bonkLockedFlipX : null;
+          let sideFlip = lockedFlip;
+          let sideZombies = [];
+          if (sideFlip === 1) {
+            sideZombies = cls.frontZombies.slice();
+          } else if (sideFlip === -1) {
+            sideZombies = cls.backZombies.slice();
+          } else if (cls.frontZombies.length > 0) {
+            sideFlip = 1;
+            sideZombies = cls.frontZombies.slice();
+          } else if (cls.backZombies.length > 0) {
+            sideFlip = -1;
+            sideZombies = cls.backZombies.slice();
+          }
+
+          // Grace check: if locked target stepped slightly across range edge during 4-frame wind-up, still connect on that locked side
+          const lockedT = p._bonkLockedTarget;
+          p._bonkLockedTarget = null;
+          if (
+            lockedT &&
+            !sideZombies.includes(lockedT) &&
+            lockedT.hp > 0 &&
+            !lockedT.hypnotized &&
+            !lockedT.bleedingOut &&
+            !lockedT.mowedDown &&
+            !lockedT.isUnderDancerPiano &&
+            lockedT.row === p.row &&
+            this.zombies.includes(lockedT)
+          ) {
+            const zBx = typeof this._h4_screenToBoardX === "function"
+              ? this._h4_screenToBoardX(lockedT.x)
+              : (200.0 + ((lockedT.x - LAWN_X) / CELL_W) * 64.0);
+            const onLockedSide = sideFlip === -1 ? (zBx < cls.posX + 6.0 && zBx >= cls.posX - cls.leftBU - 18.0) : (zBx >= cls.posX - 6.0 && zBx <= cls.posX + cls.rightBU + 18.0);
+            if (onLockedSide) {
+              sideZombies.unshift(lockedT);
+            }
+          } else if (lockedT && sideZombies.includes(lockedT) && sideZombies[0] !== lockedT) {
+            const lIdx = sideZombies.indexOf(lockedT);
+            if (lIdx > 0) {
+              sideZombies.splice(lIdx, 1);
+              sideZombies.unshift(lockedT);
+            }
+          }
+
+          if (!sideZombies.length) {
+            const sideGIs = sideFlip === -1
+              ? cls.backGridItems
+              : sideFlip === 1
+                ? cls.frontGridItems
+                : (cls.frontGridItems.length > 0 ? cls.frontGridItems : cls.backGridItems);
+            if (!sideGIs.length) {
+              p._bonkPreselected = false;
+              return false;
+            }
+            const bestG = sideGIs[0];
+            const finalGiDir = sideFlip || (bestG.isFront ? 1 : -1);
+            if (p._lastBonkDir !== undefined && p._lastBonkDir !== finalGiDir) p._ccSkipBlendOnce = true;
+            p._lastBonkDir = finalGiDir;
+            p._bonkLockedFlipX = finalGiDir;
+            p._meleeFlipX = 1;
+            p._meleeFlipHoldTimer = 0;
+            if (!p._bonkPreselected) {
+              p.attackClipKey = finalGiDir === -1 ? "attack2" : "attack";
+            }
+            p._bonkPreselected = false;
+            bestG.g.hp -= Number(p.dmg || 15);
+            if (bestG.g.hp <= 0) {
+              const giRealIdx = this.gridItems.indexOf(bestG.g);
+              const gm = gridIdx && gridIdx.byId.get(String(bestG.g.id || "").toLowerCase());
+              if (giRealIdx !== -1) {
+                if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) this._shatterIceBlockItem(giRealIdx, false);
+                else {
+                  this._recordDestroyedGridItem(bestG.g.id);
+                  this.gridItems.splice(giRealIdx, 1);
+                }
+              }
+            }
+            return true;
+          }
+
+          const finalFlip = sideFlip || 1;
+          if (p._lastBonkDir !== undefined && p._lastBonkDir !== finalFlip) p._ccSkipBlendOnce = true;
+          p._lastBonkDir = finalFlip;
+          p._bonkLockedFlipX = finalFlip;
+          p._meleeFlipX = 1;
+          p._meleeFlipHoldTimer = 0;
+          const primaryT = sideZombies[0];
+          if (!p._bonkPreselected) {
+            const isFinisher = this._isBonkKillingBlowOnNormalZombie(p, primaryT);
+            p.attackClipKey = isFinisher
+              ? (finalFlip === -1 ? "attack5" : "attack4")
+              : (finalFlip === -1 ? "attack2" : "attack");
+          }
+          p._bonkPreselected = false;
+          targets.length = 0;
+          for (let ti = 0; ti < sideZombies.length; ti++) targets.push(sideZombies[ti]);
+        } else if (!targets.length) {
+          return false;
+        }
+        const isPokra = this._h2_hasItem(fwChain, "PlantPokra");
+        const isWasabi = this._h2_hasItem(fwChain, "PlantWasabiWhip");
+        const maxHit = isPokra ? 4 : Math.max(1, Number(tierProps.TargetCount || 1));
+        const stallCond = this._h2_condName(35) || this._h2_condName(0);
+        const pinCond = this._h2_condName(3);
+        const strikeSlowDur = Number((prof && prof.suffixStats.StrikeSlowDuration) ?? tierProps.StrikeSlowDuration ?? 5.0);
+        const hitCondSpecs = isPokra && stallCond ? [{ cond: stallCond, min: strikeSlowDur, max: strikeSlowDur, value: null }] : [];
+        const meleeFlags = isWasabi ? ["fire", "ash_death", "bypass_shield"] : ["bypass_shield"];
+
+        for (let ti = 0; ti < targets.length && ti < maxHit; ti++) {
+          const t = targets[ti];
+          this._damageZombie(t, p.dmg, true, [], isWasabi, { damageFlags: meleeFlags, condSpecs: hitCondSpecs });
+          if (this._h2_hasItem(fwChain, "PlantHeadbutterLettuce") && pinCond && Math.random() < Number(tierProps.ButterChance || 0.35)) {
+            this._applyZombieCondition(t, pinCond, Number(tierProps.ButterDuration || 4.0));
+          }
+        }
+
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantLaserBean") || this._h2_hasItem(fwChain, "PlantFumeshroom")) {
+        const isFume = this._h2_hasItem(fwChain, "PlantFumeshroom");
+        const minReach = isFume ? (LAWN_X + p.col * CELL_W) : (footX - 8);
+        const maxReach = isFume
+          ? Math.min(LAWN_X + COLS * CELL_W + 24, LAWN_X + (p.col + 5) * CELL_W)
+          : (LAWN_X + COLS * CELL_W + 160);
+        // Laser Bean authors its beam directly inside PAM_POPANIM_PLANT_LASERBEAN (attack / plantfood), so only Fume-shroom spawns an external bubble beam splat.
+        const beamPamId = isFume ? "POPANIM_EFFECTS_FUMESHROOM_BUBBLES" : "";
+        if (beamPamId) {
+          this._getPam("popanim", beamPamId);
+          const beamX = isFume ? (footX - 85.0 * BOARD_TO_PX) : (footX - 100.0 * BOARD_TO_PX);
+          const beamY = isFume ? (footY - 115.0 * bpxYAttack) : (footY - 105.0 * bpxYAttack);
+          this.splats.push({
+            pam: beamPamId,
+            clip: isFume ? "special" : this._h2_pickPamClipVariant(spec && spec.clips, p.tier || 1, "animation"),
+            pamAnchor: (spec && spec.pamAnchor) || [0, 0],
+            pamAnchorInPamUnits: !(spec && spec.pamAnchor),
+            scale: (spec && spec.scale) || 1.0,
+            x: beamX,
+            y: beamY,
+            elapsed: 0,
+            dur: isFume ? (36.0 / 30.0) : 0.42,
+          });
+        }
+        // PlantLaserBean::vfunc_18 (0xe46e48): Laser Bean never spawns POPANIM_EFFECTS_LASERBEAN_LASER_HIT in libPVZ2.so; only Fume-shroom spawns POPANIM_EFFECTS_FUMESHROOM_BUBBLES_HIT
+        const hitPamId = isFume ? "POPANIM_EFFECTS_FUMESHROOM_BUBBLES_HIT" : ((spec && spec.impactPam) || "");
+        if (hitPamId) this._getPam("popanim", hitPamId);
+        const beamFlags = (p.actionDamageFlags && p.actionDamageFlags.length) ? [...p.actionDamageFlags] : ["bypass_shield"];
+        if (!this._h2_hasItemCI(beamFlags, "bypass_shield")) beamFlags.push("bypass_shield");
+        const beamCondSpecs = (spec && Array.isArray(spec.conditionSpecs)) ? spec.conditionSpecs : [];
+        const hitTorsoY = footY - 32.0 * bpxYAttack;
+        for (const z of this.zombies) {
+          if (!z.hypnotized && !z.isUnderDancerPiano && !z._thymeWarp && z.row === p.row && z.x >= minReach && z.x <= maxReach) {
+            this._damageZombie(z, Number(p.dmg ?? 0), true, p.conditions || [], false, { damageFlags: beamFlags, condSpecs: beamCondSpecs });
+            if (hitPamId) {
+              const zHalfW = z.hitRect && z.hitRect.mWidth ? Math.max(16, z.hitRect.mWidth * 0.5 * BOARD_TO_PX) : 22;
+              this.splats.push({ pam: hitPamId, clip: "animation", x: z.x - zHalfW * 0.4, y: hitTorsoY, elapsed: 0, dur: isFume ? (14.0 / 30.0) : 0.28 });
+            }
+          }
+        }
+        for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+          const g = this.gridItems[gi];
+          const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+          if (g.destructible && g.hp > 0 && g.row === p.row && gx >= minReach && gx <= maxReach) {
+            g.hp -= (p.dmg || 0);
+            if (g.hp <= 0) {
+              const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+              if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) this._shatterIceBlockItem(gi, false);
+              else {
+                this._recordDestroyedGridItem(g.id);
+                this.gridItems.splice(gi, 1);
+              }
+            }
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantUltomato")) {
+        const stage = clamp(p.heads || 1, 1, 3);
+        const laserPam = "POPANIM_EFFECTS_ULTOMATO_PROJECTILE_LASER";
+        const hitPam = "POPANIM_EFFECTS_ULTOMATO_HIT_FX";
+        this._getPam("popanim", laserPam);
+        this._getPam("popanim", hitPam);
+        const beamClip = stage >= 3 ? "animation3" : stage === 2 ? "animation2" : "animation1";
+        const targetZ = this.zombies
+          .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row && z.x > footX - 8)
+          .sort((a, b) => a.x - b.x)[0];
+        if (!targetZ) return false;
+        const up1 = Number(tierProps.BeamDPSUpgrade1 || 450);
+        const up2 = Number(tierProps.BeamDPSUpgrade2 || 900);
+        const beamDmg = stage >= 3 ? up2 : stage === 2 ? up1 : Math.max(250, p.dmg || 300);
+        this.splats.push({ pam: laserPam, clip: beamClip, x: px, y: py, scale: 1.0, elapsed: 0, dur: 0.55 });
+        this.splats.push({ pam: hitPam, clip: "animation", x: targetZ.x, y: py, scale: 1.0, elapsed: 0, dur: 0.42 });
+        this._damageZombie(targetZ, beamDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantShadowPeashooter") && p.shadowPowered) {
+        const shPam = "POPANIM_EFFECTS_SHADOWPEASHOOTER_PROJECTILE";
+        const shHitPam = "POPANIM_EFFECTS_SHADOWPEASHOOTER_PROJECTILE_HIT";
+        this._getPam("popanim", shPam);
+        this._getPam("popanim", shHitPam);
+        this.splats.push({
+          pam: shPam,
+          clip: "animation1",
+          pamAnchor: [0, 0],
+          pamAnchorInPamUnits: true,
+          x: footX + 16.0 * BOARD_TO_PX,
+          y: footY - 130.0 * bpxYAttack,
+          scale: 1.0,
+          elapsed: 0,
+          dur: 0.48,
+        });
+        const stallCond = this._h2_condName(35) || this._h2_condName(0);
+        const slowDur = Number(tierProps.PoweredAttackSlowDuration || 4.0);
+        const beamDmg = Math.max(35, Number((p.actions && p.actions[1] && p.actions[1].Damage) || p.dmg || 50));
+        const shHitY = footY - 26.0 * bpxYAttack;
+        for (const z of this.zombies) {
+          if (!z.hypnotized && !z.isUnderDancerPiano && z.row === p.row && z.x >= footX - 8) {
+            this._damageZombie(z, beamDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+            if (stallCond && slowDur > 0) this._applyZombieCondition(z, stallCond, slowDur);
+            this.splats.push({ pam: shHitPam, clip: "animation", x: z.x - 10, y: shHitY, scale: 0.95, elapsed: 0, dur: 0.30 });
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantTigerGrass")) {
+        const tSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || spec;
+        const tpr = this._makeProjectileFromPlant(p, footX + 24, footY - 22, p.row, Math.max(340, projSpd), 0, 1.0, tSpec);
+        tpr.maxLifetime = 0.85;
+        tpr.pierce = false;
+        this.projectiles.push(tpr);
+        return true;
+      }
+
+      if (this._h2_hasItem(p.classChain || [], "HollyBarrierLeafProps") || p.animRigClass === "PlantAnimRig_HollyBarrierLeaf") {
+        const act0 = p.actions && p.actions[0];
+        if (!act0) return false;
+        const stDur = Number(act0.StunDuration || 0);
+        const hDmg = Number(act0.Damage || 0);
+        const stunTok = this._h2_condName(2);
+        const targetableZ = (z) => !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && z.hp > 0;
+        let hitAny = false;
+        for (const z of this.zombies) {
+          if (!targetableZ(z) || z.row !== p.row) continue;
+          if (z.x >= footX - CELL_W * 0.65 && z.x <= footX + CELL_W * 1.85) {
+            if (hDmg > 0) this._damageZombie(z, hDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+            if (stunTok && stDur > 0) this._applyZombieCondition(z, stunTok, stDur);
+            hitAny = true;
+          }
+        }
+        return hitAny;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
+        const isUseActionCmd = Boolean(p._activeActionEvt && p._activeActionEvt.cmd === "use_action");
+        const pActsRs = (prof && prof.actions) || p.actions || [];
+        const zAct = (isUseActionCmd && pActsRs[0] && pActsRs[0].projSpec)
+          ? pActsRs[0]
+          : this._h2_resolveRedStingerZoneAction(p, prof);
+        if (!zAct || !zAct.projSpec) return false;
+        const rSpec = zAct.projSpec;
+        const rSo = rSpec.spawnOffset || [14, -20];
+        const rawSpawnX = footX + rSo[0] * BOARD_TO_PX;
+        const clampedX = rSpec.speed < 0
+          ? clamp(rawSpawnX, LAWN_X + 24, LAWN_X + COLS * CELL_W + 12)
+          : clamp(rawSpawnX, LAWN_X - 28, LAWN_X + COLS * CELL_W - 12);
+        const rSpawnY = footY + rSo[1] * bpxYAttack;
+        const rVx = (rSpec.speed || 320) * BOARD_TO_PX;
+        const pvineHost = !p.isVine && this.plants.find((vp) => vp.isVine && vp.col === p.col && vp.row === p.row && this._h2_hasItem(vp.frameworkChain || [], "PlantPvine"));
+        let rVineMult = 1.0;
+        if (pvineHost) {
+          const pvCat = this.plantMap.get(String(pvineHost.id || "").toLowerCase());
+          const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
+          rVineMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
+        }
+        const locSt = Number(p.redStingerLocState ?? p.locZone ?? 0);
+        const leftMaxCol = (prof && Array.isArray(prof.locationData) && prof.locationData[0] && prof.locationData[0].RightmostColumn !== undefined)
+          ? Number(prof.locationData[0].RightmostColumn)
+          : 2;
+        let shotCnt = 1;
+        if (rSpec.speed > 0 && !p._activeActionEvt) {
+          if (leftMaxCol === 1) {
+            shotCnt = locSt === 1 ? 2 : 1;
+          } else if (prof && prof.actions && prof.actions[0] && prof.actions[1] && prof.actions[0]._projAlias === prof.actions[1]._projAlias) {
+            shotCnt = locSt === 0 ? 2 : 1;
+          }
+        }
+        const zDmg = Number(zAct.Damage ?? (rSpec && rSpec.baseDamage) ?? p.dmg ?? 30);
+        const zShotSpec = Object.assign({}, rSpec, { baseDamage: zDmg });
+        const cdMin = Number(zAct.CooldownTimeMin ?? 0);
+        const cdMax = Number(zAct.CooldownTimeMax ?? cdMin);
+        if (cdMin > 0 && cdMin < 90000) {
+          p.fireIntervalMin = cdMin;
+          p.fireIntervalMax = cdMax > 0 ? cdMax : cdMin;
+          p.fireInterval = Math.max(0.2, (cdMin + (cdMax > 0 ? cdMax : cdMin)) * 0.5);
+        }
+        const pr0 = this._makeProjectileFromPlant(p, clampedX, rSpawnY, p.row, rVx, 0, rVineMult, zShotSpec);
+        this.projectiles.push(pr0);
+        if (shotCnt > 1) {
+          if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+          p.pendingBurstQueue.push({
+            delay: 9.0 / 30.0,
+            dx: clampedX - footX,
+            dy: rSpawnY - footY,
+            row: p.row,
+            vx: rVx,
+            vy: 0,
+            dmgMult: rVineMult,
+            customSpec: zShotSpec,
+          });
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantNightshade")) {
+        if (!p.shadowPowered && (p.nightshadeLeaves || 0) <= 0) {
+          const slapDmg = Number((prof && prof.suffixStats.MeleeDamage) ?? tierProps.MeleeDamage ?? (p.actions && p.actions[2] && p.actions[2].Damage) ?? p.dmg ?? 100);
+          const hitList = this.zombies.filter((z) => !z.hypnotized && !z.bleedingOut && z.row === p.row && z.x >= footX - 18 && z.x <= footX + CELL_W * 1.55);
+          if (!hitList.length) return false;
+          for (const tz of hitList) {
+            this._damageZombie(tz, slapDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+          }
+          return true;
+        }
+        const leafAct = p.shadowPowered
+          ? ((p.actions && p.actions[3] && p.actions[3].projSpec ? p.actions[3] : null) || (p.actions && p.actions[0]))
+          : (p.actions && p.actions[0]);
+        const leafSpec = (leafAct && leafAct.projSpec) || spec;
+        const lSpd = ((leafSpec && leafSpec.speed) || 450) * BOARD_TO_PX;
+        const lpr = this._makeProjectileFromPlant(p, px, py, p.row, lSpd, 0, 1.0, leafSpec);
+        if (p.shadowPowered) lpr.pierce = true;
+        else p.nightshadeLeaves = Math.max(0, (p.nightshadeLeaves || 3) - 1);
+        this.projectiles.push(lpr);
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSnapdragon")) {
+        const lbNorm = prof && prof.linearBurstNormal;
+        if (lbNorm) {
+          this._h2_triggerLinearBurst(p, prof, lbNorm, false);
+        }
+        return true;
+      }
+
+      if (
+        this._h2_hasItem(fwChain, "PlantPhatBeet") ||
+        this._h2_hasItem(fwChain, "PlantGhostPepper") ||
+        this._h2_hasItem(fwChain, "PlantKiwiBeast") ||
+        this._h2_hasItem(fwChain, "PlantElectricitea")
+      ) {
+        const isPhat = this._h2_hasItem(fwChain, "PlantPhatBeet");
+        const isGhost = this._h2_hasItem(fwChain, "PlantGhostPepper");
+        const isKiwi = this._h2_hasItem(fwChain, "PlantKiwiBeast");
+        const isTea = this._h2_hasItem(fwChain, "PlantElectricitea");
+        const kiwiMul = isKiwi ? Math.max(1, p.kiwiStage || 1) : 1;
+        const radTilesAoe = isPhat ? 1.6 : (1.5 * kiwiMul);
+        const leftSpan = CELL_W * radTilesAoe;
+        const rightSpan = CELL_W * radTilesAoe;
+        const rowSpan = kiwiMul >= 3 ? 2 : 1;
+        const inRange = this.zombies.filter(
+          (z) => z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized && !z.isUnderDancerPiano && Math.abs(z.row - p.row) <= rowSpan && z.x >= footX - leftSpan && z.x <= footX + rightSpan
+        );
+
+        let pulseDmg = p.dmg || 0;
+        let isFireAoe = Boolean(tierProps.IsHotPlant);
+        let aoeFlags = (p.actionDamageFlags && p.actionDamageFlags.length) ? [...p.actionDamageFlags] : ["bypass_shield"];
+        const extraConds = [];
+
+        if (isPhat || isKiwi) {
+          p.phatThumps = (p.phatThumps || 0) + 1;
+          const ratioMin = Number(tierProps.PowerfulAttackRatioMin || 5);
+          const isPowerful = ratioMin < 100 && p.phatThumps % Math.max(3, ratioMin) === 0;
+          if (isPowerful && p.waveDamage > 0) pulseDmg = p.waveDamage;
+          if (isKiwi) pulseDmg = Math.max(25, pulseDmg * kiwiMul);
+          const drUse = isPowerful && prof && prof.dmgRadiusPowerful ? prof.dmgRadiusPowerful : (prof && prof.dmgRadiusNormal);
+          const pbPam = (drUse && drUse.PopAnimEffectName) || (isPowerful ? "POPANIM_EFFECTS_PHATBEETS_ATTACK_PULSE" : "POPANIM_EFFECTS_PHATBEETS_IDLE_PULSE");
+          const isAtkPulsePam = String(pbPam).toUpperCase().includes("ATTACK_PULSE");
+          const pbPulseAnchor = isPhat ? (isAtkPulsePam ? [197.4, 199.6] : [189.1, 191.6]) : null;
+          const pbPulseDur = isAtkPulsePam ? (22.0 / 30.0) : (20.0 / 30.0);
+          const pbPulseScale = isPhat
+            ? (isAtkPulsePam ? 1.00 : 0.98)
+            : ((isPowerful ? 1.06 : 0.92) * (0.85 + kiwiMul * 0.2));
+          const pbPulseY = isPhat ? (LAWN_Y + (p.row + 0.5) * CELL_H - 2) : (footY - 16);
+          this._getPam("popanim", pbPam);
+          this.splats.push({
+            pam: pbPam,
+            clip: "animation",
+            x: footX,
+            y: pbPulseY,
+            scale: pbPulseScale,
+            pamAnchor: pbPulseAnchor,
+            pamAnchorInPamUnits: Boolean(pbPulseAnchor),
+            elapsed: 0,
+            dur: pbPulseDur,
+          });
+          if (isPhat && inRange.length > 0) {
+            const pbHitPam = (drUse && drUse.PopAnimHitEffectName)
+              || ((p.tier || 1) >= 3 ? "POPANIM_EFFECTS_PHATBEETS_TILE_HIT" : "POPANIM_EFFECTS_PHATBEETS_TILE_HIT_SMALL");
+            this._getPam("popanim", pbHitPam);
+            for (let pi = 0; pi < inRange.length; pi++) {
+              const pz = inRange[pi];
+              const pzRow = typeof pz.visualRow === "number" ? pz.visualRow : pz.row;
+              this.splats.push({
+                pam: pbHitPam,
+                clip: "animation",
+                x: pz.x,
+                y: LAWN_Y + (pzRow + ZOMBIE_CELL_Y) * CELL_H,
+                scale: 1.0,
+                pamAnchor: [198.5, 240.0],
+                pamAnchorInPamUnits: true,
+                elapsed: 0,
+                dur: 27.0 / 30.0,
+              });
+            }
+          }
+        } else if (isTea) {
+          const boltPam = "POPANIM_EFFECTS_ELECTRICI_TEA_BOLT";
+          const hitPam = "POPANIM_EFFECTS_LIGHTNINGREED_HIT";
+          this._getPam("popanim", boltPam);
+          this._getPam("popanim", hitPam);
+          const lightningFlag = this._h2_condName(5) || "lightning";
+          if (!this._h2_hasItemCI(aoeFlags, lightningFlag)) aoeFlags.push(lightningFlag);
+          for (let ti = 0; ti < inRange.length; ti++) {
+            const tz = inRange[ti];
+            const zy = LAWN_Y + (tz.row + ZOMBIE_CELL_Y) * CELL_H - 42;
+            this.splats.push({ pam: boltPam, clip: "idle", x: tz.x, y: zy, scale: 0.92, elapsed: 0, dur: 0.34 });
+            this.splats.push({ pam: hitPam, clip: "animation", x: tz.x, y: zy, scale: 0.92, elapsed: 0, dur: 0.28 });
+          }
+        }
+
+        if (isFireAoe) {
+          if (!this._h2_hasItemCI(aoeFlags, "fire")) aoeFlags.push("fire");
+          if (!this._h2_hasItemCI(aoeFlags, "ash_death")) aoeFlags.push("ash_death");
+        }
+        for (const z of inRange) {
+          this._damageZombie(z, pulseDmg, true, [], isFireAoe, { damageFlags: aoeFlags });
+          for (let ci = 0; ci < extraConds.length; ci++) {
+            const cc = extraConds[ci];
+            const cdur = this._h2_sampleRange(cc.Duration, 6);
+            if (cdur > 0) this._applyZombieCondition(z, cc.Condition, cdur);
+          }
+        }
+        if (isPhat && pulseDmg > 0) {
+          for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+            const g = this.gridItems[gi];
+            if (!g || !g.destructible || g.hp <= 0 || Math.abs(g.row - p.row) > rowSpan) continue;
+            const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
+            if (gx >= footX - leftSpan && gx <= footX + rightSpan) {
+              g.hp -= pulseDmg;
+              if (g.hp <= 0) {
+                if (typeof this._h4_destroyGridItemWithEffects === "function") {
+                  this._h4_destroyGridItemWithEffects(gi, false);
+                } else {
+                  this._recordDestroyedGridItem(g.id);
+                  this.gridItems.splice(gi, 1);
+                }
+              }
+            }
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantXShot")) {
+        if (p.m_framework && typeof p.m_framework.fire === "function") {
+          return p.m_framework.fire(this, 0);
+        }
+        const quads = this._h2_getXShotQuadrantSpecs(p, footX, footY, prof);
+        let firedAnyQuad = false;
+        const bpxY = CELL_H / 76.0;
+        const muzzlePam = "POPANIM_EFFECTS_T_ROTORUTABAGA_MUZZLE_BURST";
+        this._getPam("popanim", muzzlePam);
+        const clusterSteps = [0, 18.0, 36.0];
+        for (let qi = 0; qi < quads.length; qi++) {
+          const qs = quads[qi];
+          if (!this._h2_rayHitsBoardTarget(qs.sx, qs.groundY, qs.vx, qs.vy, qs.collisionFlags)) {
+            continue;
+          }
+          firedAnyQuad = true;
+          const mRot = Math.atan2(qs.vy, qs.vx) - Math.PI * 0.75;
+          this.splats.push({
+            pam: muzzlePam,
+            clip: "animation",
+            pamAnchor: null,
+            pamAnchorInPamUnits: false,
+            x: qs.sx,
+            y: qs.groundY - qs.zHeight,
+            rot: mRot,
+            scale: 1.0,
+            elapsed: 0,
+            dur: 0.24,
+          });
+          for (let ci = 0; ci < clusterSteps.length; ci++) {
+            const offB = clusterSteps[ci];
+            const oxPx = qs.dirX * offB * BOARD_TO_PX;
+            const oyPx = qs.dirY * offB * bpxY;
+            const cSpec = qs.spec
+              ? Object.assign({}, qs.spec, {
+                _groundY: qs.groundY + oyPx,
+                _zHeight: qs.zHeight,
+              })
+              : null;
+            const pShot = this._makeProjectileFromPlant(p, qs.sx + oxPx, qs.groundY + oyPx - qs.zHeight, p.row, qs.vx, qs.vy, 1.0, cSpec);
+            pShot.y = qs.groundY + oyPx - qs.zHeight;
+            pShot.startY = pShot.y;
+            pShot.groundY = qs.groundY + oyPx;
+            pShot.zHeight = qs.zHeight;
+            pShot.zHeightPx = qs.zHeight;
+            pShot.multiRowDiag = true;
+            this.projectiles.push(pShot);
+          }
+        }
+        return firedAnyQuad;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantStarFruit")) {
+        if (!this._h2_canStarFruitAcquireTarget(p, footX, footY, prof)) return false;
+        const rays = this._h2_getStarFruitRaySpecs(p, footX, footY, prof, null, false);
+        for (let ri = 0; ri < rays.length; ri++) {
+          const rs = rays[ri];
+          const rSpec = rs.spec
+            ? Object.assign({}, rs.spec, {
+              _groundY: rs.groundY,
+              _zHeight: 0,
+            })
+            : null;
+          const spr = this._makeProjectileFromPlant(p, rs.sx, rs.sy, p.row, rs.vx, rs.vy, 1.0, rSpec);
+          spr.multiRowDiag = true;
+          spr.zHeightPx = rs.zHeight;
+          this.projectiles.push(spr);
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantArmamintPeashooter")) {
+        const liveTargets = this.zombies
+          .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + 8.85 * CELL_W)
+          .sort((a, b) => a.x - b.x);
+        if (!liveTargets.length) return false;
+        const shotCnt = Math.max(1, Number(tierProps.NumberOfShots || 5));
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        for (let s = 0; s < shotCnt; s++) {
+          const tgt = liveTargets[s % liveTargets.length];
+          if (s === 0) {
+            this.projectiles.push(this._makeProjectileFromPlant(p, px, py, tgt.row, projSpd, 0, 1.0, null, tgt));
+          } else {
+            p.pendingBurstQueue.push({
+              delay: s * 0.12,
+              dx: px - footX,
+              dy: py - footY,
+              row: tgt.row,
+              vx: projSpd,
+              vy: 0,
+              targetZ: tgt,
+            });
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantHollyKnight")) {
+        return false;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantStickybombRice")) {
+        const lockedTgt = p._stickybombLockedTarget;
+        const lockedValid = lockedTgt && (
+          lockedTgt.isGridTarget
+            ? this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === lockedTgt.row && Math.abs((g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) - lockedTgt.x) < 8)
+            : (lockedTgt.hp > 0 && !lockedTgt.hypnotized && !lockedTgt.bleedingOut && !lockedTgt.mowedDown && !lockedTgt.isUnderDancerPiano && !lockedTgt._thymeWarp && this._h2_hasItem(this.zombies, lockedTgt))
+        );
+        const sbTgt = lockedValid ? lockedTgt : this._h2_pickStickybombTarget(p, footX);
+        p._stickybombLockedTarget = null;
+        if (!sbTgt) return false;
+        const isBackSb = sbTgt.x < footX;
+        const sxSb = footX + (isBackSb ? -Math.abs(Number(so[0] || 40)) : Math.abs(Number(so[0] || 40))) * plantScale * BOARD_TO_PX;
+        const startZSb = Math.max(0, -Number(so[1] ?? -70)) * plantScale * bpxYAttack;
+        const shotSpecSb = spec
+          ? Object.assign({}, spec, {
+            baseDamage: 0,
+            _zHeight: startZSb,
+            _launchProps: Object.assign({}, p.normalLaunchProps || { lobHeight: 200, timeOfFlight: 0.7 }, { fireOnlyForward: false }),
+          })
+          : null;
+        const prSb = this._makeProjectileFromPlant(p, sxSb, footY, sbTgt.row, projSpd, 0, 1.0, shotSpecSb, sbTgt);
+        this.projectiles.push(prSb);
+        return true;
+      }
+
+      if (
+        this._h2_hasItem(fwChain, "PlantThreepeater") ||
+        this._h2_hasItem(fwChain, "PlantAppleMortar") ||
+        this._h2_hasItem(fwChain, "PlantDandelion")
+      ) {
+        const isThreepeater = this._h2_hasItem(fwChain, "PlantThreepeater");
+        const isDandelion = this._h2_hasItem(fwChain, "PlantDandelion");
+        const bpxY = CELL_H / 76.0;
+        for (const dr of [-1, 0, 1]) {
+          const rr = p.row + dr;
+          if (rr < 0 || rr >= ROWS) continue;
+          const rTarget = useBasketRel
+            ? (
+              this.zombies.filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === rr && z.x > footX - 36).sort((a, b) => a.x - b.x)[0] ||
+              this.gridItems.filter((g) => g.destructible && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX).map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))[0] ||
+              null
+            )
+            : null;
+          if (useBasketRel && this._h2_hasItem(fwChain, "PlantStickybombRice") && !rTarget) continue;
+          const targetLaneY = LAWN_Y + (rr + PLANT_CELL_Y) * CELL_H + so[1] * bpxY;
+          if ((isThreepeater || isDandelion) && dr !== 0) {
+            const initOffBoard = isThreepeater ? 25.0 : 12.0;
+            const initOffY = dr * initOffBoard * bpxY;
+            const remDy = dr * (76.0 - initOffBoard) * bpxY;
+            const curveDur = isThreepeater ? (350.0 / 850.0) : 0.48;
+            const curveVy = (2.0 * remDy) / curveDur;
+            const tpr = this._makeProjectileFromPlant(p, px, py + initOffY, rr, projSpd, curveVy, 1.0, null, null);
+            tpr.groundY = footY + initOffY;
+            tpr.zHeightPx = Math.max(0, tpr.groundY - tpr.y);
+            tpr._threepeaterDecel = -curveVy / curveDur;
+            tpr.targetLaneY = targetLaneY;
+            if (isThreepeater) {
+              tpr.rotateToVel = true;
+              tpr.rot = Math.atan2(curveVy, projSpd);
+            }
+            this.projectiles.push(tpr);
+          } else {
+            const spawnY = useBasketRel ? footY : targetLaneY;
+            const lpr = this._makeProjectileFromPlant(p, px, spawnY, rr, projSpd, 0, 1.0, null, rTarget);
+            this.projectiles.push(lpr);
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantSplitpea")) {
+        const hasAnyLaneTarget = (
+          this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row) ||
+          this.gridItems.some((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+        );
+        if (!hasAnyLaneTarget) return false;
+        const front = true;
+        const back = true;
+        if (front) {
+          this.projectiles.push(this._makeProjectileFromPlant(p, px, py, p.row, projSpd, 0));
+        }
+        if (back) {
+          const backAct = p.actions && p.actions[1];
+          const backSpec = (backAct && backAct.projSpec) || spec;
+          const backSo = (backSpec && backSpec.spawnOffset) || [-35, -32];
+          const backDx = backSo[0] * BOARD_TO_PX;
+          const backDy = backSo[1] * (CELL_H / 76.0);
+          const backSpd = ((backSpec && backSpec.speed) ? backSpec.speed * BOARD_TO_PX : projSpd);
+          const backPr = this._makeProjectileFromPlant(p, footX + backDx, footY + backDy, p.row, -backSpd, 0, 1.0, backSpec);
+          backPr.mirrored = true;
+          if (backSpec && backSpec.baseDamage > 0) backPr.dmg = backSpec.baseDamage;
+          this.projectiles.push(backPr);
+          if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+          p.pendingBurstQueue.push({
+            delay: 0.15,
+            dx: backDx,
+            dy: backDy,
+            row: p.row,
+            vx: -backSpd,
+            vy: 0,
+            mirrored: true,
+            customSpec: backSpec,
+          });
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantHomingThistle") || this._h2_hasItem(fwChain, "PlantDartichoke")) {
+        if (spec && spec.className === "DusklobberProjectile") {
+          const rowOffsets = p.shadowPowered ? [-1, 0, 1] : [0];
+          let launchedDusk = false;
+          for (let ri = 0; ri < rowOffsets.length; ri++) {
+            const rr = p.row + rowOffsets[ri];
+            if (rr < 0 || rr >= ROWS) continue;
+            const rTgt = this.zombies
+              .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === rr && z.x > footX - 36)
+              .sort((a, b) => a.x - b.x)[0] ||
+              this.gridItems
+                .filter((g) => g.destructible && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+                .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))[0] ||
+              null;
+            const dPr = this._makeProjectileFromPlant(p, px, py, rr, projSpd, 0, 1.0, spec, rTgt);
+            this.projectiles.push(dPr);
+            launchedDusk = true;
+          }
+          return launchedDusk;
+        }
+        const onlyRow = this._h2_hasItem(fwChain, "PlantDartichoke");
+        const t = this._findThistleTarget(p, footX, onlyRow);
+        if (!t) return false;
+        let useLeafSpec = spec;
+        if (onlyRow && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
+          if (Math.random() < Number(tierProps.DartichokeNormalBoostChance || 0.3)) {
+            useLeafSpec = p.actions[2].projSpec;
+          }
+        }
+        const initLeafAng = 0;
+        const leafBoardSpd = Number((useLeafSpec && useLeafSpec.speed) || p.projBoardSpeed || 333);
+        const pr = this._makeProjectileFromPlant(p, px, py, p.row, Math.cos(initLeafAng) * projSpd, Math.sin(initLeafAng) * projSpd, 1.0, useLeafSpec);
+        pr.groundY = footY;
+        pr.zHeight = Math.max(0, footY - py);
+        pr.zHeightPx = pr.zHeight;
+        pr.homingTarget = t;
+        pr.homingAngle = initLeafAng;
+        pr.rot = initLeafAng;
+        pr.homingSpeed = projSpd;
+        pr.homingBoardSpeed = leafBoardSpd;
+        this.projectiles.push(pr);
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantLightningReed")) {
+        const inRange = this.zombies
+          .filter((z) => !z.hypnotized && !z.bleedingOut && z.hp > 0 && Math.abs(z.row - p.row) <= 1 && z.x > footX - 10)
+          .sort((a, b) => a.x - b.x);
+        if (!inRange.length) return false;
+        const mainZ = inRange[0];
+        if (spec && spec.pam) {
+          this._getPam("popanim", spec.pam);
+          this.splats.push({ pam: spec.pam, clip: "animation", x: mainZ.x, y: LAWN_Y + (mainZ.row + ZOMBIE_CELL_Y) * CELL_H - 44, elapsed: 0, dur: 0.32 });
+        }
+        const chainCap = Math.max(1, (p.bounces || 3) + 1);
+        const lightningFlag = this._h2_condName(5) || "lightning";
+        for (let zi = 0; zi < inRange.length && zi < chainCap; zi++) {
+          const z = inRange[zi];
+          this._damageZombie(z, p.dmg, true, [], false, { damageFlags: [lightningFlag] });
+          if (spec && spec.impactPam) {
+            this._getPam("popanim", spec.impactPam);
+            this.splats.push({ pam: spec.impactPam, clip: "animation", x: z.x, y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H - 44, elapsed: 0, dur: 0.28 });
+          }
+        }
+        return true;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantBowlingBulb")) {
+        if (!Array.isArray(p.bulbAmmo)) p.bulbAmmo = [true, true, true];
+        let fireSlot = (typeof p._nextBulbSlot === "number" && p.bulbAmmo[p._nextBulbSlot]) ? p._nextBulbSlot : -1;
+        p._nextBulbSlot = -1;
+        if (fireSlot === -1) {
+          if (p.bulbAmmo[0]) fireSlot = 0;
+          else if (p.bulbAmmo[1]) fireSlot = 1;
+          else if (p.bulbAmmo[2]) fireSlot = 2;
+        }
+        if (fireSlot === -1) return false;
+        p.bulbAmmo[fireSlot] = false;
+        const bulbActionIndices = [0, 2, 3];
+        const actSlot = bulbActionIndices[fireSlot];
+        const actObjB = p.actions && p.actions[actSlot];
+        const bSpec = (actObjB && actObjB.projSpec) || spec;
+        const soB = (actObjB && actObjB.SpawnOffset)
+          ? [Number(actObjB.SpawnOffset.x ?? 10), Number(actObjB.SpawnOffset.y ?? -16)]
+          : [10, fireSlot === 0 ? -16 : (fireSlot === 1 ? -20 : -25)];
+        const bPx = footX + soB[0] * plantScale * BOARD_TO_PX;
+        const bPy = footY + soB[1] * plantScale * bpxYAttack;
+        const rawBuSpd = Number((actObjB && actObjB.XVelocity) || (prof && prof.floatStats && prof.floatStats.ActionXVelocity) || (bSpec && bSpec.speed) || 375);
+        const bulbSpd = rawBuSpd * BOARD_TO_PX;
+        const pr = this._makeProjectileFromPlant(p, bPx, bPy, p.row, bulbSpd, 0, 1.0, bSpec);
+        const slotDmg = Number((actObjB && actObjB.Damage) || (bSpec && bSpec.baseDamage) || (fireSlot === 0 ? 40 : (fireSlot === 1 ? 80 : 120)));
+        if (slotDmg > 0) pr.dmg = slotDmg;
+        this.projectiles.push(pr);
+        return true;
+      }
+
+      const minAimX = useBasketRel ? (footX - 36) : (footX - 10);
+      const isSapShot = this._h2_hasItem(fwChain, "PlantSapfling");
+      let laneTargetZ = null;
+      if (isSapShot) {
+        const exclSap = tierProps.TargetableZombieTypes || null;
+        const sapCands = this.zombies
+          .filter((z) => {
+            if (!z || z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown || z.hp <= 0) return false;
+            if (z.flying || z.isSpawnedFlying || z.isGumObstacle || z.isStatueObstacle) return false;
+            if (z.row !== p.row || z.x <= minAimX || z.x > LAWN_X + 8.95 * CELL_W) return false;
+            if (exclSap && !this._h2_evalListSpec(exclSap, [z.id, z.typeName], z.classChain)) return false;
+            return true;
+          })
+          .sort((a, b) => a.x - b.x);
+        const unsappedCand = sapCands.find((z) => {
+          const zc = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
+          return !this.gridItems.some((g) => {
+            if (!g || g.col !== zc || g.row !== p.row) return false;
+            const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
+            return Boolean(gm && gm.isSap);
+          });
+        });
+        laneTargetZ = unsappedCand || sapCands[0] || null;
+        if (!laneTargetZ) return false;
+      } else {
+        laneTargetZ = this.zombies
+          .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === p.row && z.x > minAimX)
+          .sort((a, b) => a.x - b.x)[0] || null;
+      }
+      let targetObj = laneTargetZ;
+      if (!targetObj && !isSapShot) {
+        const gi = this.gridItems
+          .filter((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+          .sort((a, b) => (a.worldX ?? (LAWN_X + (a.col + 0.5) * CELL_W)) - (b.worldX ?? (LAWN_X + (b.col + 0.5) * CELL_W)))[0];
+        if (gi) {
+          targetObj = { isGridTarget: true, x: gi.worldX ?? (LAWN_X + (gi.col + 0.5) * CELL_W), row: p.row, speed: 0, eating: true, chillTimer: 0 };
+        }
+      }
+
+      let customShotSpec = null;
+      if (this._h2_hasItem(fwChain, "PlantCactus") && p.cactusPfBoosted && Array.isArray(p.actions) && p.actions[1] && p.actions[1].projSpec) {
+        customShotSpec = p.actions[1].projSpec;
+      } else if (this._h2_hasItem(fwChain, "PlantSnowPea") && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
+        const freezeChance = Number((prof && prof.suffixStats.PercentChanceOfFreezingPea) ?? tierProps.PercentChanceOfFreezingPea ?? 0);
+        if (freezeChance > 0 && Math.random() * 100 < freezeChance) {
+          customShotSpec = p.actions[2].projSpec;
+        }
+      } else if (this._h2_hasItem(fwChain, "PlantFirePeashooter") && Array.isArray(p.actions) && p.actions[2] && p.actions[2].projSpec) {
+        const plasmaChance = Number((prof && prof.suffixStats.PercentChanceOfPlasmaPea) ?? tierProps.PercentChanceOfPlasmaPea ?? 0);
+        if (plasmaChance > 0 && Math.random() * 100 < plasmaChance) {
+          customShotSpec = p.actions[2].projSpec;
+        }
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantReincarnation")) {
+        const maxPetals = Math.max(1, Number(tierProps.PetalAmount || 12));
+        if (typeof p.reincarnationPetalsRem !== "number" || p.reincarnationPetalsRem <= 0) {
+          p.reincarnationPetalsRem = maxPetals;
+        }
+        const curStage = clamp(Number(p.reincarnationStage || 1), 1, 3);
+        const stgActIdx = (curStage * 2) - 2;
+        const stgAct = (p.actions && p.actions[stgActIdx]) || null;
+        const petalSpec = (stgAct && stgAct.projSpec) || spec;
+        const isMultiPetalBallistic = Boolean(
+          petalSpec &&
+          petalSpec.initVelSpec &&
+          (Math.abs(Number(petalSpec.accZ || 0)) > 1 || Math.abs(Number(petalSpec.velZ || 0)) > 1)
+        );
+        if (isMultiPetalBallistic) {
+          const soR = (stgAct && stgAct.SpawnOffset)
+            ? [Number(stgAct.SpawnOffset.x ?? 0), Number(stgAct.SpawnOffset.y ?? -20)]
+            : ((petalSpec && petalSpec.spawnOffset) || [0, -20]);
+          const sxR = footX + soR[0] * plantScale * BOARD_TO_PX;
+          const syR = footY + soR[1] * plantScale * bpxYAttack;
+          const volleyCount = p._activeActionEvt ? 1 : (curStage >= 3 ? 16 : 8);
+          const basePetalSpd = (petalSpec.speed || 0) * BOARD_TO_PX;
+          for (let vk = 0; vk < volleyCount; vk++) {
+            const pPr = this._makeProjectileFromPlant(p, sxR, syR, p.row, basePetalSpd, 0, 1.0, petalSpec);
+            this.projectiles.push(pPr);
+          }
+          p.reincarnationShots = (p.reincarnationShots || 0) + volleyCount;
+          p.reincarnationPetalsRem -= volleyCount;
+          const queueDone = !Array.isArray(p._pendingActionQueue) || p._pendingActionQueue.length === 0;
+          if (p.reincarnationPetalsRem <= 0 && queueDone) {
+            const puffIdx = (curStage * 2) - 1;
+            const puffAct = p.actions && p.actions[puffIdx];
+            if (puffAct && puffAct.projSpec) {
+              this._h2_fireReincarnationPuff(p, puffAct, footX, footY);
+            } else {
+              const stunCond = this._h2_condName(2);
+              const stDur = Number((puffAct && puffAct.StunDuration) || (curStage >= 3 ? 3.5 : 2.2));
+              for (const z of this.zombies) {
+                if (!z.hypnotized && !z.isUnderDancerPiano && z.row === p.row && z.x >= footX - 10) {
+                  if (stunCond) this._applyZombieCondition(z, stunCond, stDur);
+                }
+              }
+            }
+            const transClip = `transition${curStage + 1}`;
+            const pamR = this._getPam("plant", p.id);
+            const rigR = window.SolsticeAnimRig;
+            const transDur = (rigR && pamR && rigR.getClipDuration)
+              ? rigR.getClipDuration(pamR, transClip, 28.0 / 30.0)
+              : (28.0 / 30.0);
+            const recTime = Math.max(0, Number(tierProps.RecoveryTime ?? 0.5));
+            p.reincarnationTransitionClip = transClip;
+            p.reincarnationTransitionElapsed = 0;
+            p.reincarnationTransitionRem = transDur + recTime;
+            p.reincarnationStage = curStage <= 2 ? (curStage + 1) : 3;
+            p.reincarnationPetalsRem = maxPetals;
+          }
+          return true;
+        }
+        p.reincarnationShots = (p.reincarnationShots || 0) + 1;
+        p.reincarnationPetalsRem -= 1;
+        if (p.reincarnationPetalsRem <= 0) {
+          const prevStage = curStage;
+          p.reincarnationStage = curStage <= 2 ? (curStage + 1) : 3;
+          p.reincarnationPetalsRem = maxPetals;
+          const puffIdx = (prevStage * 2) - 1;
+          const puffAct = p.actions && p.actions[puffIdx];
+          if (puffAct && puffAct.projSpec) {
+            this._h2_fireReincarnationPuff(p, puffAct, footX, footY);
+          } else {
+            const stunCond = this._h2_condName(2);
+            const stDur = Number((puffAct && puffAct.StunDuration) || (p.reincarnationStage >= 3 ? 3.5 : 2.2));
+            for (const z of this.zombies) {
+              if (!z.hypnotized && !z.isUnderDancerPiano && z.row === p.row && z.x >= footX - 10) {
+                if (stunCond) this._applyZombieCondition(z, stunCond, stDur);
+              }
+            }
+          }
+        }
+        if (stgAct && stgAct.projSpec) {
+          customShotSpec = stgAct.projSpec;
+        }
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter") && prof && prof.primaryAction) {
+        const pTrig = String(prof.primaryAction.TriggerType || "").toLowerCase();
+        if (pTrig === "board" && spec) {
+          const gpr = this._makeProjectileFromPlant(p, px, py, p.row, projSpd || 0, 0, 1.0, spec);
+          this.projectiles.push(gpr);
+          return true;
+        }
+        if (pTrig === "rect_grid" && prof.primaryAction.RectTriggerRange) {
+          if (spec && spec.velZ > 0 && spec.initVelSpec) {
+            const bpxYW = CELL_H / 76.0;
+            const kin = this._sampleProjKinematics(spec);
+            const startZPx = Math.max(0, -(so[1] || -50)) * bpxYW;
+            const arcSpec = Object.assign({}, spec, { _zHeight: startZPx, _groundY: footY, _noAutoScatter: true });
+            const wpr = this._makeProjectileFromPlant(p, px, footY - startZPx, p.row, kin.vx * BOARD_TO_PX, kin.vy * bpxYW, 1.0, arcSpec);
+            wpr.lob = false;
+            wpr._isBallisticArc = true;
+            wpr._hasExplicitCFlags = true;
+            wpr.vx = kin.vx * BOARD_TO_PX;
+            wpr.vy = kin.vy * bpxYW;
+            wpr.vz = kin.vz * bpxYW;
+            wpr.ax = kin.ax * BOARD_TO_PX;
+            wpr.ay = kin.ay * bpxYW;
+            wpr.az = kin.az * bpxYW;
+            wpr.zHeight = startZPx;
+            wpr.zHeightPx = startZPx;
+            wpr.groundY = footY;
+            wpr.y = footY - startZPx;
+            if (wpr.rotateToVel) wpr.rot = Math.atan2(-wpr.vz, wpr.vx);
+            this.projectiles.push(wpr);
+            return true;
+          }
+          const rr = prof.primaryAction.RectTriggerRange;
+          const minC = p.col + Number(rr.mX || 0);
+          const maxC = minC + Number(rr.mWidth || 1);
+          const rectTgt = this.zombies
+            .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0 && z.row === p.row && ((z.x - LAWN_X) / CELL_W) >= minC - 0.2 && ((z.x - LAWN_X) / CELL_W) <= maxC + 0.2)
+            .sort((a, b) => a.x - b.x)[0] || targetObj;
+          const wpr = this._makeProjectileFromPlant(p, px, py, p.row, Math.abs(projSpd || 360), 0, 1.0, spec, rectTgt);
+          wpr.lob = true;
+          const dstX = rectTgt ? rectTgt.x : LAWN_X + ((minC + maxC) * 0.5) * CELL_W;
+          wpr.lobEndX = clamp(dstX, LAWN_X + 16, LAWN_X + COLS * CELL_W - 10);
+          wpr.lobEndY = LAWN_Y + (p.row + ZOMBIE_CELL_Y) * CELL_H - 38;
+          wpr.flightTime = 0.88;
+          wpr.peakH = 110;
+          wpr.vx = (wpr.lobEndX - px) / 0.88;
+          this.projectiles.push(wpr);
+          return true;
+        }
+      }
+
+      let shots = p.heads || 1;
+      const isPeanutShot = this._h2_hasItem(fwChain, "PlantPeanut");
+      const isPeapodShot = this._h2_hasItem(fwChain, "PlantPeapod") || this._h2_hasItem(fwChain, "PlantSunpod");
+      if (this._h2_hasItem(fwChain, "PlantRepeater") && !(customShotSpec && customShotSpec._isPfShot)) shots = 2;
+      else if (isPeanutShot) shots = 1;
+      else if (p._activeActionEvt) shots = 1;
+
+      // PlantPeapod::vfunc_86 @ 0xe04a44 & PlantSunpod::vfunc_86 @ 0xe6c680:
+      // rodata 0x1c05b28 adds dx to m_position.x (+0x18), rodata 0x1c05b3c adds dz to m_position.z (+0x20, upward altitude)
+      const peapodHeadDx = [-20, -35, -5, -20, -20];
+      const peapodHeadDz = [-25, -20, -20, -10, 10];
+      let usePx = px;
+      let usePy = py;
+      if (isPeanutShot) {
+        const twoHeads = p.hp > p.maxHp * 0.5;
+        p.peanutActiveHeads = twoHeads ? 2 : 1;
+        const shootBottom = p._peanutNextShotBottom !== undefined
+          ? Boolean(p._peanutNextShotBottom)
+          : (!twoHeads || Boolean(p._peanutBottomToggle));
+        if (p._peanutNextShotBottom === undefined) {
+          p._peanutBottomToggle = twoHeads ? !p._peanutBottomToggle : true;
+        }
+        p._peanutNextShotBottom = undefined;
+        const basePnX = Number((so && so[0]) ?? 23.0);
+        const basePnY = Number((so && so[1]) ?? -37.0);
+        if (shootBottom) {
+          usePx = footX + basePnX * BOARD_TO_PX;
+          usePy = footY + (basePnY + 20.0) * (CELL_H / 76.0);
+        } else {
+          usePx = footX + basePnX * BOARD_TO_PX;
+          usePy = footY + basePnY * (CELL_H / 76.0);
+        }
+      } else if (isPeapodShot) {
+        const activeHeadIdx = p._activeActionEvt ? clamp(Number(p._activeActionEvt.headIdx || 0), 0, 4) : 0;
+        usePx = px + peapodHeadDx[activeHeadIdx] * plantScale * BOARD_TO_PX;
+        usePy = py - peapodHeadDz[activeHeadIdx] * plantScale * (CELL_H / 76.0);
+      }
+
+      const baseSpd = (customShotSpec && customShotSpec.speed ? customShotSpec.speed * BOARD_TO_PX : projSpd) || 460;
+      const pvineHost = !p.isVine && this.plants.find((vp) => vp.isVine && vp.col === p.col && vp.row === p.row && this._h2_hasItem(vp.frameworkChain || [], "PlantPvine"));
+      let vineDmgMult = 1.0;
+      if (pvineHost) {
+        const pvCat = this.plantMap.get(String(pvineHost.id || "").toLowerCase());
+        const pvOd = (pvCat && pvCat.obb && pvCat.obb.props && pvCat.obb.props.objdata) || {};
+        vineDmgMult = Number((pvOd.BoostRadius && pvOd.BoostRadius.AdditionalValue) || 1.5);
+      }
+
+      const firstPr = this._makeProjectileFromPlant(p, usePx, usePy, p.row, baseSpd, 0, vineDmgMult, customShotSpec, targetObj);
+      if (isPeapodShot && !firstPr.lob) {
+        firstPr.groundY = footY;
+        firstPr.zHeight = Math.max(0, footY - usePy);
+        firstPr.zHeightPx = firstPr.zHeight;
+      }
+      if (customShotSpec && customShotSpec.baseDamage > 0) {
+        firstPr.dmg = customShotSpec.baseDamage * vineDmgMult;
+      }
+      if (this._h2_hasItem(fwChain, "PlantPuffshroom")) {
+        const pAct0 = p.actions && p.actions[0] && p.actions[0].RectTriggerRange;
+        const reachPx = Number((pAct0 && pAct0.mWidth) ?? 226) * BOARD_TO_PX;
+        firstPr.maxLifetime = Math.max(0.40, reachPx / Math.max(180, baseSpd));
+      }
+      this.projectiles.push(firstPr);
+
+      if (shots > 1 && !useBasketRel) {
+        if (!p.pendingBurstQueue) p.pendingBurstQueue = [];
+        const bpxYHead = CELL_H / 76.0;
+        for (let s = 1; s < shots; s++) {
+          const hIdx = isPeapodShot ? clamp(s, 0, 4) : 0;
+          const burstDx = isPeapodShot ? ((so[0] + peapodHeadDx[hIdx]) * plantScale * BOARD_TO_PX) : (so[0] * plantScale * BOARD_TO_PX);
+          const burstDy = isPeapodShot ? ((so[1] - peapodHeadDz[hIdx]) * plantScale * bpxYHead) : (so[1] * plantScale * bpxYHead);
+          p.pendingBurstQueue.push({
+            delay: isPeapodShot ? (s * (1.0 / 30.0)) : (s * 0.15),
+            dx: burstDx,
+            dy: burstDy,
+            row: p.row,
+            vx: baseSpd,
+            vy: 0,
+            dmgMult: vineDmgMult,
+            customSpec: customShotSpec,
+          });
+        }
+      } else if (shots > 1) {
+        for (let s = 1; s < shots; s++) {
+          const extraPr = this._makeProjectileFromPlant(p, px, py, p.row, baseSpd, 0, vineDmgMult, customShotSpec, targetObj);
+          if (extraPr.lob) extraPr.flightTime += s * 0.08;
+          this.projectiles.push(extraPr);
+        }
+      }
+      return true;
     },
 
     _startPlantLaneRush(p) {
@@ -7348,10 +13737,809 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        const fwInst = p.m_framework || (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && window.PvZ2Apk.RtClassRegistry.promoteEntity(p, 'Plant', this).m_framework);
-        if (fwInst && typeof fwInst.vfunc_20_Update === 'function') {
-          const stepRes = fwInst.vfunc_20_Update(this, dt, { p, pcat, prof, tierProps, fwChain, footX, footY, mintDmgMult, mintRateMult });
-          if (stepRes === 'continue') continue;
+        if (this._h2_hasItem(fwChain, "PlantPeanut")) {
+          if ((p.pfArmorHp || 0) > 0) {
+            p.pfArmor = true;
+            p.pfHelmet = true;
+          }
+          if (p.peanutPfState) {
+            const stPn = p.peanutPfState;
+            const chillMulPn = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+            let remStep = dt * chillMulPn;
+            const pfActPn = (p.actions && p.actions[1]) || null;
+            const pfSpecPn = (pfActPn && pfActPn.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+            const pfSoPn = (pfActPn && pfActPn.SpawnOffset)
+              ? [Number(pfActPn.SpawnOffset.x ?? 5), Number(pfActPn.SpawnOffset.y ?? -37)]
+              : ((pfSpecPn && pfSpecPn.spawnOffset) || [5, -37]);
+            const pfDmgVal = Number(
+              (pfActPn && (pfActPn.DamagePF ?? pfActPn.Damage)) ??
+              (prof && prof.pfDamage) ??
+              p.pfDamage ??
+              (pfSpecPn && pfSpecPn.baseDamage) ??
+              20
+            );
+            const bpxYPn = CELL_H / 76.0;
+            const pfBaseSpd = ((pfSpecPn && pfSpecPn.speed) ? pfSpecPn.speed * BOARD_TO_PX : p.projSpeed) || (333.0 * BOARD_TO_PX);
+            const emitOnePeanutPfShot = () => {
+              const shotIdx = stPn.shotsFired++;
+              const wobY = Math.sin(shotIdx * 10.0) * 5.0;
+              const velScale = 1.0 + Math.random() * 0.7;
+              const sxPn = footX + pfSoPn[0] * BOARD_TO_PX;
+              const syPn = footY + (pfSoPn[1] + wobY) * bpxYPn;
+              const customPn = pfSpecPn ? Object.assign({}, pfSpecPn, { _isPfShot: true }) : null;
+              const pPr = this._makeProjectileFromPlant(p, sxPn, syPn, p.row, pfBaseSpd * velScale, 0, 1.0, customPn);
+              if (pPr._isBallisticArc || pPr.multiRowDiag || (pPr.vz || 0) !== 0) {
+                pPr.vx *= velScale;
+              }
+              pPr.dmg = pfDmgVal;
+              this.projectiles.push(pPr);
+            };
+            if (stPn.phase === "on") {
+              p.pfAnimClip = "plantfood_on";
+              if (remStep < stPn.phaseRem) {
+                stPn.phaseRem -= remStep;
+                p.pfAnimTime = (p.pfAnimTime || 0) + remStep;
+                remStep = 0;
+              } else {
+                remStep -= stPn.phaseRem;
+                stPn.phase = "loop";
+                stPn.phaseRem = stPn.loopDur;
+                p.pfAnimClip = "plantfood";
+                p.pfAnimTime = 0;
+              }
+            }
+            if (stPn.phase === "loop" && remStep > 0) {
+              p.pfAnimClip = "plantfood";
+              const useLoopStep = Math.min(remStep, stPn.phaseRem);
+              stPn.phaseRem -= useLoopStep;
+              remStep -= useLoopStep;
+              p.pfAnimTime = (p.pfAnimTime || 0) + useLoopStep;
+              stPn.shotAcc += useLoopStep;
+              const ivPn = Math.max(0.002, stPn.shotInterval || 0.02);
+              while (stPn.shotsFired < stPn.totalShots && stPn.shotAcc >= ivPn) {
+                stPn.shotAcc -= ivPn;
+                emitOnePeanutPfShot();
+              }
+              if (stPn.phaseRem <= 1e-6) {
+                while (stPn.shotsFired < stPn.totalShots) {
+                  emitOnePeanutPfShot();
+                }
+                stPn.phase = "off";
+                stPn.phaseRem = stPn.offDur;
+                p.pfAnimClip = "plantfood_off";
+                p.pfAnimTime = 0;
+              }
+            }
+            if (stPn.phase === "off" && remStep > 0) {
+              p.pfAnimClip = "plantfood_off";
+              stPn.phaseRem -= remStep;
+              p.pfAnimTime = (p.pfAnimTime || 0) + remStep;
+              if (stPn.phaseRem <= 1e-6) {
+                p.peanutPfState = null;
+                p.pfAnimClip = null;
+                p.pfAnimTime = undefined;
+              }
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantCitron")) {
+          const chillMulC = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+          if (p.citronPfState) {
+            const stC = p.citronPfState;
+            stC.elapsed += dt;
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = stC.elapsed;
+            if (!stC.fired && stC.elapsed >= stC.fireAt) {
+              stC.fired = true;
+              const cPfAct = (p.actions && p.actions[1]) || null;
+              const gSpec = (cPfAct && cPfAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
+              const bpxYC = CELL_H / 76.0;
+              const soOrb = (cPfAct && cPfAct.SpawnOffset)
+                ? [Number(cPfAct.SpawnOffset.x ?? 20), Number(cPfAct.SpawnOffset.y ?? -20)]
+                : ((gSpec && gSpec.spawnOffset) || [20, -20]);
+              const orbSpd = ((gSpec && gSpec.speed) || 210) * BOARD_TO_PX;
+              const orbCustom = gSpec ? Object.assign({}, gSpec, { _isPfShot: true }) : null;
+              const pr = this._makeProjectileFromPlant(p, footX + soOrb[0] * BOARD_TO_PX, footY + soOrb[1] * bpxYC, p.row, orbSpd, 0, 1.0, orbCustom);
+              pr.dmg = Number((cPfAct && (cPfAct.Damage ?? cPfAct.DamagePF)) ?? (p.pfDamage > 0 ? p.pfDamage : ((gSpec && gSpec.baseDamage) ?? 3000)));
+              pr.pierce = true;
+              pr.citronPfOrb = true;
+              this.projectiles.push(pr);
+            }
+            if (stC.elapsed >= stC.totalDur) {
+              p.citronPfState = null;
+              p.pfAnimClip = null;
+              p.pfAnimTime = undefined;
+              p.citronState = "recovery";
+              p.citronPhaseTimer = Number(p.citronRecoveryTime || (43.0 / 30.0));
+              p.citronPhaseElapsed = 0;
+            }
+          } else if ((p.pfTimer || 0) <= 0 && (p.attackAnimTimer || 0) <= 0) {
+            if (p.citronState === "recovery") {
+              p.citronPhaseElapsed = (p.citronPhaseElapsed || 0) + dt * chillMulC;
+              p.citronPhaseTimer = Math.max(0, (p.citronPhaseTimer || 0) - dt * chillMulC);
+              if (p.citronPhaseTimer <= 0) {
+                p.citronState = "charging";
+                p.citronPhaseElapsed = 0;
+                p.citronPhaseTimer = Number(p.citronChargeTime || 8.75);
+              }
+            } else if (p.citronState === "charging") {
+              p.citronPhaseElapsed = (p.citronPhaseElapsed || 0) + dt * chillMulC;
+              p.citronPhaseTimer = Math.max(0, (p.citronPhaseTimer || 0) - dt * chillMulC);
+              if (p.citronPhaseTimer <= 0) {
+                p.citronState = "charged";
+                p.citronPhaseElapsed = 0;
+                p.citronPhaseTimer = 0;
+                p.fireTimer = 0;
+              }
+            }
+          }
+        }
+
+        if ((this._h2_hasItem(fwChain, "PlantPeapod") || this._h2_hasItem(fwChain, "PlantSunpod")) && p.peapodPfState) {
+          const stPp = p.peapodPfState;
+          stPp.elapsed += dt;
+          if (stPp.elapsed < stPp.onDur) {
+            p.pfAnimClip = "plantfood_on";
+            p.pfAnimTime = stPp.elapsed;
+          } else if (stPp.elapsed < stPp.onDur + stPp.loopDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = stPp.elapsed - stPp.onDur;
+          } else if (stPp.elapsed < stPp.onDur + stPp.loopDur + stPp.offDur) {
+            p.pfAnimClip = "plantfood_off";
+            p.pfAnimTime = stPp.elapsed - (stPp.onDur + stPp.loopDur);
+          } else {
+            p.peapodPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter") && p.primalPfState) {
+          const stPr = p.primalPfState;
+          stPr.elapsed += dt;
+          if (stPr.onDur > 0 && stPr.elapsed < stPr.onDur) {
+            p.pfAnimClip = "plantfood_on";
+            p.pfAnimTime = stPr.elapsed;
+          } else if (stPr.elapsed < stPr.onDur + stPr.totalLoopDur) {
+            p.pfAnimClip = stPr.pfClip;
+            p.pfAnimTime = (stPr.elapsed - stPr.onDur) % stPr.oneLoopDur;
+          } else if (stPr.offDur > 0 && stPr.elapsed < stPr.onDur + stPr.totalLoopDur + stPr.offDur) {
+            p.pfAnimClip = "plantfood_off";
+            p.pfAnimTime = stPr.elapsed - (stPr.onDur + stPr.totalLoopDur);
+          } else {
+            p.primalPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.snowPeaPfState) {
+          const stSp = p.snowPeaPfState;
+          stSp.elapsed += dt;
+          if (stSp.elapsed < stSp.onDur) {
+            p.pfAnimClip = "plantfood_on";
+            p.pfAnimTime = stSp.elapsed;
+          } else if (stSp.elapsed < stSp.onDur + stSp.loopDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = (stSp.elapsed - stSp.onDur) % stSp.oneLoopDur;
+            if (stSp.chillCond) {
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const sz = this.zombies[zi];
+                if (!sz || sz.hp <= 0 || sz.hypnotized || sz.isUnderDancerPiano || sz._thymeWarp) continue;
+                if (sz.row === p.row && sz.x >= footX - 10) {
+                  this._applyZombieCondition(sz, stSp.chillCond, stSp.chillDur);
+                }
+              }
+            }
+          } else if (stSp.elapsed < stSp.onDur + stSp.loopDur + stSp.offDur) {
+            p.pfAnimClip = "plantfood_off";
+            p.pfAnimTime = stSp.elapsed - (stSp.onDur + stSp.loopDur);
+          } else {
+            p.snowPeaPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.akeePfState) {
+          const stAk = p.akeePfState;
+          stAk.elapsed += dt;
+          if (stAk.elapsed < stAk.totalDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = stAk.elapsed % stAk.oneClipDur;
+          } else {
+            p.akeePfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.pokraPfState) {
+          const stPkPf = p.pokraPfState;
+          stPkPf.elapsed += dt;
+          if (stPkPf.elapsed < stPkPf.loopsTotal * stPkPf.oneLoopDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = (stPkPf.elapsed % stPkPf.oneLoopDur) * stPkPf.rate;
+            while (
+              stPkPf.loopsFired < stPkPf.loopsTotal &&
+              stPkPf.elapsed >= stPkPf.loopsFired * stPkPf.oneLoopDur + stPkPf.fireOffset
+            ) {
+              stPkPf.loopsFired++;
+              if (stPkPf.spec) {
+                const bpxYPk = CELL_H / 76.0;
+                const prPk = this._makeProjectileFromPlant(
+                  p,
+                  footX + stPkPf.soX * BOARD_TO_PX,
+                  footY + stPkPf.soY * bpxYPk,
+                  p.row,
+                  stPkPf.vxPx,
+                  0,
+                  1.0,
+                  stPkPf.spec
+                );
+                prPk.dmg = stPkPf.dmg;
+                prPk.pierce = true;
+                this.projectiles.push(prPk);
+              }
+            }
+          } else {
+            p.pokraPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.fumeshroomPfState) {
+          const stFm = p.fumeshroomPfState;
+          const prevElFm = stFm.elapsed;
+          stFm.elapsed += dt;
+          p.pfAnimClip = "plantfood";
+          p.pfAnimTime = Math.min(stFm.totalDur, stFm.elapsed);
+          const bpxYFm = CELL_H / 76.0;
+          if (!stFm.emittedBeam && stFm.elapsed >= stFm.fireAt) {
+            stFm.emittedBeam = true;
+            this.splats.push({
+              pam: "POPANIM_EFFECTS_FUMESHROOM_BUBBLES",
+              clip: "plantfood",
+              pamAnchor: [0, 0],
+              pamAnchorInPamUnits: true,
+              x: footX - 85.0 * BOARD_TO_PX,
+              y: footY - 115.0 * bpxYFm,
+              scale: 1.0,
+              elapsed: 0,
+              dur: 126.0 / 30.0,
+            });
+          }
+          if (stFm.elapsed > stFm.fireAt) {
+            const streamStart = Math.max(stFm.fireAt, prevElFm);
+            const streamEnd = Math.min(stFm.totalDur, stFm.elapsed);
+            const streamDt = Math.max(0, streamEnd - streamStart);
+            if (streamDt > 0) {
+              const dpsFm = stFm.totalDamage / Math.max(0.2, stFm.streamDur);
+              const sliceDmg = dpsFm * streamDt;
+              const maxLawnRightX = LAWN_X + (COLS - 0.12) * CELL_W;
+              const maxReachFm = LAWN_X + COLS * CELL_W + 32;
+              stFm.hitFxAcc += streamDt;
+              const emitHitSplat = stFm.hitFxAcc >= 0.22;
+              if (emitHitSplat) stFm.hitFxAcc = 0;
+              for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
+                const fz = this.zombies[zi];
+                if (!fz || fz.hp <= 0 || fz.hypnotized || fz.isUnderDancerPiano || fz._thymeWarp || fz.mowedDown) continue;
+                if (fz.row !== p.row || fz.x < footX - 10 || fz.x > maxReachFm) continue;
+                this._damageZombie(fz, sliceDmg, false, [], false, { damageFlags: ["bypass_shield"], noFlash: !emitHitSplat });
+                if (emitHitSplat) {
+                  this.splats.push({
+                    pam: "POPANIM_EFFECTS_FUMESHROOM_BUBBLES_HIT",
+                    clip: "animation",
+                    x: fz.x,
+                    y: footY - 32.0 * bpxYFm,
+                    elapsed: 0,
+                    dur: 14.0 / 30.0,
+                  });
+                }
+                if (fz.hp > 0 && !fz.isStationaryActor && !fz.isZombossMech && !fz.isGeneralActor && !fz.isGumObstacle && !fz.isStatueObstacle && !(fz.isStiltwalker && !fz.stiltsLost)) {
+                  fz.eating = false;
+                  fz.x = Math.min(Math.max(fz.x, maxLawnRightX), fz.x + stFm.pushSpeedTiles * CELL_W * streamDt);
+                  if (typeof this._checkZombieWaterDropDrown === "function" && this._checkZombieWaterDropDrown(fz)) {
+                    this._dropZombieLootAndScoreOnce(fz);
+                    this.zombies.splice(zi, 1);
+                  }
+                }
+              }
+              const gridIdxFm = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const g = this.gridItems[gi];
+                const gx = g && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W));
+                if (g && g.destructible && g.hp > 0 && g.row === p.row && gx >= footX - 8 && gx <= maxReachFm) {
+                  g.hp -= sliceDmg;
+                  if (g.hp <= 0) {
+                    const gm = gridIdxFm && gridIdxFm.byId.get(String(g.id || "").toLowerCase());
+                    if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) this._shatterIceBlockItem(gi, false);
+                    else {
+                      this._recordDestroyedGridItem(g.id);
+                      this.gridItems.splice(gi, 1);
+                    }
+                  }
+                }
+              }
+            }
+          }
+          if (stFm.elapsed >= stFm.totalDur) {
+            p.fumeshroomPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.lobStartLoopEndPfState) {
+          const stLob = p.lobStartLoopEndPfState;
+          stLob.elapsed += dt;
+          if (stLob.elapsed < stLob.startDur) {
+            p.pfAnimClip = "plantfood_start";
+            p.pfAnimTime = stLob.elapsed;
+          } else if (stLob.elapsed < stLob.startDur + stLob.loopTotalDur) {
+            p.pfAnimClip = "plantfood_loop";
+            p.pfAnimTime = (stLob.elapsed - stLob.startDur) % Math.max(0.05, stLob.oneLoopDur);
+          } else if (stLob.elapsed < stLob.startDur + stLob.loopTotalDur + stLob.endDur) {
+            p.pfAnimClip = "plantfood_end";
+            p.pfAnimTime = stLob.elapsed - (stLob.startDur + stLob.loopTotalDur);
+          } else {
+            p.lobStartLoopEndPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (p.stunionPfState) {
+          const stSu = p.stunionPfState;
+          stSu.elapsed += dt;
+          if (stSu.onDur > 0 && stSu.elapsed < stSu.onDur) {
+            p.pfAnimClip = "plantfood_on";
+            p.pfAnimTime = stSu.elapsed;
+          } else if (stSu.elapsed < stSu.onDur + stSu.midDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = stSu.elapsed - stSu.onDur;
+          } else if (stSu.offDur > 0 && stSu.elapsed < stSu.onDur + stSu.midDur + stSu.offDur) {
+            p.pfAnimClip = "plantfood_off";
+            p.pfAnimTime = stSu.elapsed - (stSu.onDur + stSu.midDur);
+          } else {
+            p.stunionPfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantHomingThistle") && p.thistlePfState) {
+          const stTh = p.thistlePfState;
+          stTh.elapsed += dt;
+          if (stTh.elapsed < stTh.startDur) {
+            p.pfAnimClip = "plantfood";
+            p.pfAnimTime = stTh.elapsed;
+          } else if (stTh.elapsed < stTh.startDur + stTh.loopTotalDur) {
+            p.pfAnimClip = "plantfood_loop";
+            p.pfAnimTime = (stTh.elapsed - stTh.startDur) % Math.max(0.05, stTh.oneLoopDur);
+          } else if (stTh.elapsed < stTh.startDur + stTh.loopTotalDur + stTh.endDur) {
+            p.pfAnimClip = "plantfood_end";
+            p.pfAnimTime = stTh.elapsed - (stTh.startDur + stTh.loopTotalDur);
+          } else {
+            p.thistlePfState = null;
+            p.pfAnimClip = null;
+            p.pfAnimTime = undefined;
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
+          if (p._prevRedStingerCol === undefined) {
+            p._prevRedStingerCol = p.col;
+          } else if (p._prevRedStingerCol !== p.col) {
+            p._prevRedStingerCol = p.col;
+            this._h2_resolveRedStingerZoneAction(p, prof);
+            const locList = (prof && prof.locationData) || [];
+            const locIdx = clamp(Number(p.redStingerLocState ?? 0), 0, Math.max(0, locList.length - 1));
+            const newMax = Number((locList[locIdx] && (locList[locIdx].Hitpoints ?? locList[locIdx].MaxHealth)) || (prof && prof.hp) || p.maxHp || 300);
+            if (newMax > 0 && p.maxHp > 0) {
+              p.hp = Math.min(newMax, (p.hp / p.maxHp) * newMax);
+              p.maxHp = newMax;
+            }
+          }
+          if (p.redStingerPfState) {
+            const stRs = p.redStingerPfState;
+            stRs.elapsed += dt;
+            const beamEndT = stRs.fireLaserAt + stRs.beamDur;
+            const applyRsBeamPulse = (remSlowSec) => {
+              const sapCondRs = this._h2_condName(32) || this._h2_condName(0);
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const lz = this.zombies[zi];
+                if (!lz || lz._citronTossed || lz.hypnotized || lz.isUnderDancerPiano || lz.hp <= 0) continue;
+                if (lz.row === p.row && lz.x >= footX - 10) {
+                  this._damageZombie(lz, stRs.pulseDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
+                  if (sapCondRs && remSlowSec > 0) {
+                    this._applyZombieCondition(lz, sapCondRs, remSlowSec);
+                  }
+                }
+              }
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const g = this.gridItems[gi];
+                if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row || g.col < p.col) continue;
+                g.hp -= stRs.pulseDmg;
+                if (g.hp <= 0) {
+                  this._recordDestroyedGridItem(g.id);
+                  this.gridItems.splice(gi, 1);
+                }
+              }
+            };
+            if (stRs.isLaserMode !== false) {
+              if (!stRs.beamStarted && stRs.elapsed >= stRs.fireLaserAt) {
+                stRs.beamStarted = true;
+                stRs.pulseAcc = 0;
+                const bpxYRs = CELL_H / 76.0;
+                this._getPam("popanim", "POPANIM_EFFECTS_REDSTINGER_BEAM");
+                this.splats.push({
+                  pam: "POPANIM_EFFECTS_REDSTINGER_BEAM",
+                  clip: "laser_beam",
+                  pamAnchor: [0, 0],
+                  pamAnchorInPamUnits: true,
+                  loop: true,
+                  x: footX - 100 * BOARD_TO_PX,
+                  y: footY - 115 * bpxYRs,
+                  scale: 1.0,
+                  elapsed: 0,
+                  dur: stRs.beamDur,
+                });
+                applyRsBeamPulse(stRs.beamDur);
+              } else if (stRs.beamStarted && stRs.elapsed < beamEndT) {
+                stRs.pulseAcc += dt;
+                while (stRs.pulseAcc >= stRs.loopClipDur) {
+                  stRs.pulseAcc -= stRs.loopClipDur;
+                  applyRsBeamPulse(stRs.beamDur);
+                }
+              }
+            }
+            if (stRs.elapsed < stRs.startDur) {
+              p.pfAnimClip = stRs.startClip;
+              p.pfAnimTime = stRs.elapsed;
+            } else if (stRs.elapsed < beamEndT) {
+              p.pfAnimClip = stRs.loopClip;
+              p.pfAnimTime = (stRs.elapsed - stRs.startDur) % stRs.loopClipDur;
+            } else if (stRs.elapsed < beamEndT + stRs.endDur) {
+              p.pfAnimClip = stRs.endClip;
+              p.pfAnimTime = stRs.elapsed - beamEndT;
+            } else {
+              p.redStingerPfState = null;
+              p.pfAnimClip = null;
+              p.pfAnimTime = undefined;
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantChomper") && p.chomperPfState) {
+          this._w6b_stepChomperPf(p, prof, tierProps, dt);
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantToadstool")) {
+          if ((p.chewTimer || 0) <= 0) {
+            if ((p.toadstoolPendingSun || 0) > 0) {
+              const sAmt = p.toadstoolPendingSun;
+              p.toadstoolPendingSun = 0;
+              this._spawnSunOrb(footX, footY - 24, sAmt, null, false);
+            }
+            if ((p.toadstoolPendingPfSun || 0) > 0) {
+              const pfSun = p.toadstoolPendingPfSun;
+              p.toadstoolPendingPfSun = 0;
+              this._spawnSunOrb(footX, footY - 24, pfSun, null, false);
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantGrimrose")) {
+          if (this._w6b_stepGrimrose(p, prof, tierProps, dt)) {
+            continue;
+          }
+        }
+
+        if ((this._h2_hasItem(fwChain, "PlantSpikeweed") || this._h2_hasItem(fwChain, "PlantSpikerock")) && (p.spikePfRem || 0) > 0) {
+          this._w6b_stepSpikeweedPf(p, tierProps, dt);
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantTeleportatoMine") && p.armed) {
+          if (this._w6b_stepTeleportatoMine(p, prof, tierProps, dt)) {
+            continue;
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantBowlingBulb") && Array.isArray(p.bulbAmmo)) {
+          if ((p._bulbReloadTimer || 0) > 0) {
+            p._bulbReloadElapsed = (p._bulbReloadElapsed || 0) + dt;
+            p._bulbReloadTimer = Math.max(0, p._bulbReloadTimer - dt);
+            if (p._bulbReloadTimer <= 0) p._bulbReloadClip = "";
+          } else if (!p.bulbAmmo[0] || !p.bulbAmmo[1] || !p.bulbAmmo[2]) {
+            const minCloseX = LAWN_X + p.col * CELL_W - 10;
+            const maxCloseX = LAWN_X + (p.col + 3) * CELL_W;
+            const hasCloseEnemy = (
+              this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === p.row && z.x >= minCloseX && z.x <= maxCloseX) ||
+              this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && g.col >= p.col && g.col < p.col + 3)
+            );
+            if (!hasCloseEnemy || (!p.bulbAmmo[0] && !p.bulbAmmo[1] && !p.bulbAmmo[2])) {
+              p.bulbRegenTimer = (typeof p.bulbRegenTimer === "number" ? p.bulbRegenTimer : Number(tierProps.AmmoRefreshTime || 2.7)) - dt;
+              if (p.bulbRegenTimer <= 0) {
+                p.bulbRegenTimer = Math.max(0.8, Number(tierProps.AmmoRefreshTime || 2.7));
+                const order = (p.bulbRegenOrder === "lms" || p.bulbRegenOrder === "lsm") ? [2, 1, 0] : [0, 1, 2];
+                for (let oi = 0; oi < order.length; oi++) {
+                  const slot = order[oi];
+                  if (!p.bulbAmmo[slot]) {
+                    p.bulbAmmo[slot] = true;
+                    p._bulbReloadClip = slot === 0 ? "reload" : (slot === 1 ? "reload2" : "reload3");
+                    p._bulbReloadTimer = (slot === 0 ? 25.0 : (slot === 1 ? 24.0 : 26.0)) / 30.0;
+                    p._bulbReloadElapsed = 0;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantSnapPea") && p.snapPeaPendingSpit && (p.chewTimer || 0) <= 0 && (p.burpTimer || 0) <= 0) {
+          p.snapPeaPendingSpit = false;
+          const headSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.projectileSpec;
+          if (headSpec) {
+            const hSpd = ((headSpec.speed || 420) * BOARD_TO_PX);
+            const hpr = this._makeProjectileFromPlant(p, footX + 28, footY - 32, p.row, hSpd, 0, 1.0, headSpec);
+            this.projectiles.push(hpr);
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantLightningReed") && (p.reedCloudRem || 0) > 0) {
+          p.reedCloudRem -= dt;
+          p.reedCloudTick = (p.reedCloudTick || 0) - dt;
+          if (p.reedCloudTick <= 0) {
+            p.reedCloudTick = Math.max(0.1, Number(tierProps.PlantFoodAttackCooldown || 0.2));
+            const liveZ = this.zombies.filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0);
+            if (liveZ.length > 0) {
+              const tz = liveZ[Math.floor(Math.random() * liveZ.length)];
+              const zapDmg = Math.max(15, Number(tierProps.PlantFoodLightningBoltDamage || 20));
+              const lFlag = this._h2_condName(5) || "lightning";
+              this._damageZombie(tz, zapDmg, true, [], false, { damageFlags: [lFlag, "bypass_shield"] });
+              this._getPam("popanim", "POPANIM_EFFECTS_LIGHTNINGREED_HIT");
+              this.splats.push({ pam: "POPANIM_EFFECTS_LIGHTNINGREED_HIT", clip: "animation", x: tz.x, y: LAWN_Y + (tz.row + 0.5) * CELL_H, scale: 0.9, elapsed: 0, dur: 0.22 });
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantBlockoli")) {
+          p.blockoliSmashTimer = (p.blockoliSmashTimer || 8.0) - dt;
+          if (p.blockoliSmashTimer <= 0) {
+            const nearZ = this.zombies.filter((z) => !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0 && Math.abs(z.row - p.row) <= 1 && z.x >= footX - 20 && z.x <= footX + CELL_W * 1.6);
+            if (nearZ.length > 0) {
+              p.blockoliSmashTimer = Math.max(3.0, Number((prof && prof.suffixStats.ShieldSmashCooldown) ?? tierProps.ShieldSmashCooldown ?? 13.0));
+              const stDur = Number((prof && prof.suffixStats.ShieldSmashStunDuration) ?? tierProps.ShieldSmashStunDuration ?? 3.0);
+              const smDmg = Number((p.actions && p.actions[0] && p.actions[0].Damage) || 95);
+              const stunTok = this._h2_condName(2) || "stun";
+              const headStunTok = this._h2_condName(67) || "67";
+              this._triggerPlantAttackAnim(p, 0.75, "attack");
+              for (let bi = 0; bi < nearZ.length; bi++) {
+                this._damageZombie(nearZ[bi], smDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+                this._applyZombieCondition(nearZ[bi], stunTok, stDur);
+                this._applyZombieCondition(nearZ[bi], headStunTok, stDur);
+              }
+            } else {
+              p.blockoliSmashTimer = 0.4;
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantOlivePit") && (p.oliveCapacityRem || 0) > 0 && (p.chewTimer || 0) <= 0) {
+          const pitTgt = this.zombies.find((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.flying && !z.isGarg && z.hp > 0 && z.row === p.row && Math.abs(z.x - footX) <= CELL_W * 0.45);
+          if (pitTgt) {
+            p.oliveCapacityRem--;
+            this._dropZombieLootAndScoreOnce(pitTgt);
+            const zIdx = this.zombies.indexOf(pitTgt);
+            if (zIdx !== -1) this.zombies.splice(zIdx, 1);
+            if (p.oliveCapacityRem <= 0) {
+              p.chewTimer = Math.max(5.0, Number((prof && prof.suffixStats.ChewTime) ?? tierProps.ChewTime ?? 16.0));
+              p.oliveCapacityRem = Math.max(1, Number((prof && prof.suffixStats.PitCapacity) ?? tierProps.PitCapacity ?? 2));
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantAloe") && (p.pfTimer || 0) <= 0) {
+          const chillAloe = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+          const stepAloe = dt * chillAloe;
+          if ((p._aloeChargeAnimTimer || 0) > 0) {
+            p._aloeChargeAnimElapsed = (p._aloeChargeAnimElapsed || 0) + stepAloe;
+            p._aloeChargeAnimTimer = Math.max(0, p._aloeChargeAnimTimer - stepAloe);
+          }
+          const unheal = tierProps.UnhealablePlants || null;
+          const trigPct = Number(tierProps.TargetHPTriggerPercent ?? 0.75);
+          const healAmt = Number((prof && prof.suffixStats.TargetHPHealAmount) ?? tierProps.TargetHPHealAmount ?? 400);
+          const healCd = Math.max(0.1, Number((prof && prof.suffixStats.HealCooldown) ?? tierProps.HealCooldown ?? 3.5));
+          const findEligibleFront = () => this.plants.find((op) => {
+            if (!op || op === p || op.hp <= 0 || op.isMint || op.isInstant || (op.frostStage || 0) >= 3) return false;
+            if (op.col !== p.col + 1 || op.row !== p.row) return false;
+            if (unheal && this._h2_evalListSpec(unheal, [op.id], op.frameworkChain)) return false;
+            const curMax = Math.max(op.overrideMinMaxHp || 0, op.baseMaxHp || op.maxHp || 300);
+            return op.hp <= curMax * trigPct;
+          });
+
+          if (!p.aloeState) p.aloeState = "ready";
+          if (p.aloeState === "attack") {
+            p.isCoolingDown = false;
+            p._aloeAttackRem = (p._aloeAttackRem || 0) - stepAloe;
+            if (!p._aloeHealedThisSwing && p._aloeAttackRem <= (p._aloeHealAtRem || 0)) {
+              p._aloeHealedThisSwing = true;
+              const frontNow = findEligibleFront() || this.plants.find((op) => {
+                if (!op || op === p || op.hp <= 0 || op.isMint || op.isInstant || (op.frostStage || 0) >= 3) return false;
+                if (op.col !== p.col + 1 || op.row !== p.row) return false;
+                if (unheal && this._h2_evalListSpec(unheal, [op.id], op.frameworkChain)) return false;
+                return true;
+              });
+              if (frontNow) {
+                const curMax = Math.max(frontNow.overrideMinMaxHp || 0, frontNow.baseMaxHp || frontNow.maxHp || 300);
+                frontNow.hp = Math.min(curMax, frontNow.hp + healAmt);
+                if (typeof this._playSfx === "function") {
+                  this._playSfx("Play_Plant_Aloe_Heal_Effect");
+                }
+                this._getPam("popanim", "POPANIM_EFFECTS_ALOE_HEAL_EFFECT");
+                const bpxYAloe = CELL_H / 76.0;
+                this.splats.push({
+                  pam: "POPANIM_EFFECTS_ALOE_HEAL_EFFECT",
+                  clip: "animation",
+                  x: LAWN_X + (frontNow.col + 0.5) * CELL_W,
+                  y: LAWN_Y + (frontNow.row + PLANT_CELL_Y) * CELL_H - 14.0 * bpxYAloe,
+                  scale: 1.0,
+                  elapsed: 0,
+                  dur: 74.0 / 30.0,
+                });
+              }
+            }
+            if (p._aloeAttackRem <= 0) {
+              p.aloeState = "cooldown";
+              p.isCoolingDown = true;
+              p.aloeHealTimer = healCd;
+            }
+          } else if (p.aloeState === "cooldown") {
+            p.isCoolingDown = true;
+            p.aloeHealTimer = (typeof p.aloeHealTimer === "number" ? p.aloeHealTimer : healCd) - stepAloe;
+            if (p.aloeHealTimer <= 0) {
+              p.aloeHealTimer = 0;
+              p.isCoolingDown = false;
+              p.aloeState = "charging";
+              p._aloeChargeAnimTimer = 45.0 / 30.0;
+              p._aloeChargeAnimElapsed = 0;
+              if (typeof this._playSfx === "function") {
+                this._playSfx("Play_Plant_Aloe_Charged");
+              }
+            }
+          } else if (p.aloeState === "charging") {
+            p.isCoolingDown = false;
+            if ((p._aloeChargeAnimTimer || 0) <= 0) {
+              p.aloeState = "ready";
+            }
+          } else {
+            p.isCoolingDown = false;
+            if ((p._aloeChargeAnimTimer || 0) <= 0) {
+              const frontPlant = findEligibleFront();
+              if (frontPlant) {
+                const atkDurA = 38.0 / 30.0;
+                const actAtA = 13.0 / 30.0;
+                p.aloeState = "attack";
+                p._aloeAttackRem = atkDurA;
+                p._aloeHealAtRem = Math.max(0, atkDurA - actAtA);
+                p._aloeHealedThisSwing = false;
+                this._triggerPlantAttackAnim(p, atkDurA, "attack");
+              }
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantBoingsetta")) {
+          p.boingTimer = (p.boingTimer || 20.0) - dt;
+          if (p.boingTimer <= 0) {
+            const hasRowTarget = this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0 && z.row === p.row);
+            if (hasRowTarget) {
+              this._triggerPlantAttackAnim(p, 0.75, "attack");
+              this._h2_triggerBoingsettaPulse(p, prof, false);
+              p.boingTimer = Math.max(4.0, Number((prof && prof.primaryAction && prof.primaryAction.CooldownTimeMax) || 25.0));
+            } else {
+              p.boingTimer = 0.5;
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantSweetPotato")) {
+          p.attractTimer = (p.attractTimer || 0) - dt;
+          if (p.attractTimer <= 0) {
+            p.attractTimer = Math.max(0.25, Number(tierProps.TimeBetweenLaneChanges || 0.5));
+            this._h2_stepSweetPotatoAttract(p, prof, (p.pfTimer || 0) > 0);
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantElectricCurrant")) {
+          p._fenceAcc = -1e9;
+          this._w6b_stepElectricCurrant(p, prof, dt);
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantCactus")) {
+          const noCower = tierProps.ZombiesWhichDoNotCauseCower || null;
+          const duckRect = p.cactusDucked ? (tierProps.StayDuckedRange || tierProps.DuckAndCoverRange) : tierProps.DuckAndCoverRange;
+          const duckW = Number((duckRect && duckRect.mWidth) ?? 105);
+          if (duckRect && duckW <= 0) {
+            p.cactusDucked = false;
+            p.hiding = false;
+          } else {
+            const dMinX = footX + Number((duckRect && duckRect.mX) ?? -60) * BOARD_TO_PX;
+            const dMaxX = dMinX + duckW * BOARD_TO_PX;
+            const nearGroundZ = this.zombies.filter((z) => {
+              if (!z || z.hypnotized || z.isUnderDancerPiano || z.flying || z.hp <= 0 || z.row !== p.row) return false;
+              if (z.x < dMinX || z.x > dMaxX) return false;
+              if (noCower && this._h2_evalListSpec(noCower, [z.id, z.typeName], z.classChain)) return false;
+              return true;
+            });
+            p.cactusDucked = nearGroundZ.length > 0;
+            p.hiding = p.cactusDucked;
+            const spkDmg = Number(p.cactusPfBoosted ? ((prof && prof.suffixStats.PFSpikeDamage) ?? tierProps.PFSpikeDamage ?? 25) : ((prof && prof.suffixStats.SpikeDamage) ?? tierProps.SpikeDamage ?? 0));
+            if (p.cactusDucked && spkDmg > 0) {
+              p.cactusSpikeTimer = (p.cactusSpikeTimer || 0) - dt;
+              if (p.cactusSpikeTimer <= 0) {
+                p.cactusSpikeTimer = Math.max(0.2, Number(p.cactusPfBoosted ? (tierProps.PFSpikeCooldown || 0.25) : (tierProps.SpikeCooldown || 0.5)));
+                for (let zi = 0; zi < nearGroundZ.length; zi++) {
+                  this._damageZombie(nearGroundZ[zi], spkDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+                }
+              }
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantLavaGuava") && p.lavaArmed) {
+          const nearZ = this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.flying && z.hp > 0 && z.row === p.row && Math.abs(z.x - footX) <= CELL_W * 0.85);
+          if (nearZ) {
+            p.lavaArmed = false;
+            this._h2_eruptLavaGuava(p, prof, false);
+            continue;
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantSolarSage")) {
+          const canIllum = !(window.PvZ2Apk && window.PvZ2Apk.PlantSolarSage) ||
+            window.PvZ2Apk.PlantSolarSage.canProximityIlluminate(tierProps);
+          if (canIllum) {
+            const rPx = Math.max(CELL_W * 0.8, Number(tierProps.InfectivityRange || 0.65) * CELL_W * 1.3);
+            const nearZ = this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z._solarIlluminated && z.hp > 0 && z.row === p.row && Math.abs(z.x - footX) <= rPx);
+            if (nearZ) {
+              this._h2_triggerSolarSage(p, prof, false);
+              continue;
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantShadowPeashooter") && p.shadowPowered && (p.shadowSwallowsRem || 0) > 0) {
+          const swExcl = tierProps.ZombieSwallowExcludeList || null;
+          const swTgt = this.zombies.find((z) => {
+            if (!z || z.hypnotized || z.isUnderDancerPiano || z.flying || z.isGarg || z.hp <= 0 || z.row !== p.row) return false;
+            if (Math.abs(z.x - footX) > CELL_W * 0.55) return false;
+            if (Array.isArray(swExcl) && (this._h2_hasItemCI(swExcl, z.id) || this._h2_hasItemCI(swExcl, z.typeName))) return false;
+            return true;
+          });
+          if (swTgt) {
+            p.shadowSwallowsRem--;
+            this._dropZombieLootAndScoreOnce(swTgt);
+            const zIdx = this.zombies.indexOf(swTgt);
+            if (zIdx !== -1) this.zombies.splice(zIdx, 1);
+            if (p.shadowSwallowsRem <= 0) {
+              const pIdx = this.plants.indexOf(p);
+              if (pIdx !== -1) this.plants.splice(pIdx, 1);
+              continue;
+            }
+          }
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantZoybeanPod") && tierProps.ZombieTypeToSpawn) {
+          this._w6b_stepZoybeanPod(p, prof, tierProps, dt, footX);
+        }
+
+        if (this._h2_hasItem(fwChain, "PlantShineVine") && window.PvZ2Apk && window.PvZ2Apk.PlantShineVine) {
+          window.PvZ2Apk.PlantShineVine.stepFlashAttack(this, p, prof, dt, footX, footY, mintRateMult);
         }
       }
 

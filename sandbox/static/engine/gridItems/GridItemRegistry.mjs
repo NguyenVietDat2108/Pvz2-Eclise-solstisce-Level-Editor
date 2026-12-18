@@ -1,9 +1,8 @@
 /**
  * GridItemRegistry.mjs
- * Live Pure ES6 class registry binding all 62 PvZ2 / ECLISE Solstice
- * GridItem RTTI classes directly into SexyRtObject's RtClassRegistry.
+ * Static ES6 class registry mapping every GridItem RTTI class name from
+ * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (60 classes).
  */
-import { RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { GridItem } from "./GridItem.mjs";
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
 import { GridItemBackpack } from "./GridItemBackpack.mjs";
@@ -20,8 +19,6 @@ import { GridItemDusklobberFlower } from "./GridItemDusklobberFlower.mjs";
 import { GridItemEightiesArcadeCabinet } from "./GridItemEightiesArcadeCabinet.mjs";
 import { GridItemEntityTargeting } from "./GridItemEntityTargeting.mjs";
 import { GridItemFlowerPot } from "./GridItemFlowerPot.mjs";
-import { GridItemFutureClone } from "./GridItemFutureClone.mjs";
-import { GridItemFutureShift } from "./GridItemFutureShift.mjs";
 import { GridItemGoldTile } from "./GridItemGoldTile.mjs";
 import { GridItemGravestone } from "./GridItemGravestone.mjs";
 import { GridItemGravestonePlantOnDestruction } from "./GridItemGravestonePlantOnDestruction.mjs";
@@ -67,71 +64,6 @@ import { PoisonGridItem } from "./PoisonGridItem.mjs";
 import { Sauced_GridItemPlantConditionTarget } from "./Sauced_GridItemPlantConditionTarget.mjs";
 import { ZombossIceAgeGlacierBlock } from "./ZombossIceAgeGlacierBlock.mjs";
 
-export {
-  GridItem,
-  GridItemAnimation,
-  GridItemBackpack,
-  GridItemBoardEntityConditionTarget,
-  GridItemBoardRegion,
-  GridItemBombegranateSeeds,
-  GridItemBoostTile,
-  GridItemBreakableTarget,
-  GridItemButter,
-  GridItemCrater,
-  GridItemCraterTimed,
-  GridItemDestroyable,
-  GridItemDusklobberFlower,
-  GridItemEightiesArcadeCabinet,
-  GridItemEntityTargeting,
-  GridItemFlowerPot,
-  GridItemFutureClone,
-  GridItemFutureShift,
-  GridItemGoldTile,
-  GridItemGravestone,
-  GridItemGravestonePlantOnDestruction,
-  GridItemGravestonePlantfoodOnDestruction,
-  GridItemGravestoneShortcut,
-  GridItemGravestoneSunOnDestruction,
-  GridItemGravestoneZombieOnDestruction,
-  GridItemGravestoneZombieTimeSpawner,
-  GridItemGridRegionAreaOfEffectTrap,
-  GridItemInfinutShieldSegment,
-  GridItemJammable,
-  GridItemLava,
-  GridItemLilyPad,
-  GridItemLinkedPlantShield,
-  GridItemOil,
-  GridItemPlank,
-  GridItemPlantConditionTarget,
-  GridItemPlantShield,
-  GridItemPortal,
-  GridItemPowerTile,
-  GridItemProjectileTrap,
-  GridItemProtectorShield,
-  GridItemProtectorShieldSegment,
-  GridItemPuddle,
-  GridItemRailcart,
-  GridItemSacrificeTile,
-  GridItemSap,
-  GridItemScoreTile,
-  GridItemSliderTile,
-  GridItemSpeaker,
-  GridItemSpeakerZomboss,
-  GridItemSurfboard,
-  GridItemTent,
-  GridItemTriggerTile,
-  GridItemVase,
-  GridItemWhackPuddle,
-  GridItemWisp,
-  GridItemZombieConditionTarget,
-  GridItemZombiePortal,
-  GridItemZombiePotion,
-  GridItem_HealerStaff,
-  PoisonGridItem,
-  Sauced_GridItemPlantConditionTarget,
-  ZombossIceAgeGlacierBlock
-};
-
 export const CLASS_REGISTRY = Object.freeze({
   GridItem,
   GridItemAnimation,
@@ -149,8 +81,6 @@ export const CLASS_REGISTRY = Object.freeze({
   GridItemEightiesArcadeCabinet,
   GridItemEntityTargeting,
   GridItemFlowerPot,
-  GridItemFutureClone,
-  GridItemFutureShift,
   GridItemGoldTile,
   GridItemGravestone,
   GridItemGravestonePlantOnDestruction,
@@ -194,16 +124,24 @@ export const CLASS_REGISTRY = Object.freeze({
   GridItem_HealerStaff,
   PoisonGridItem,
   Sauced_GridItemPlantConditionTarget,
-  ZombossIceAgeGlacierBlock
+  ZombossIceAgeGlacierBlock,
 });
 
+const LOWERCASE_GRID_LOOKUP = new Map(
+  Object.entries(CLASS_REGISTRY).map(([name, Ctor]) => [name.toLowerCase(), Ctor])
+);
+
 export function resolveGridItemClass(gridClassName) {
-  return RtClassRegistry.getConstructor(gridClassName || "GridItem") || GridItem;
+  if (!gridClassName) return GridItem;
+  return (
+    CLASS_REGISTRY[gridClassName] ||
+    LOWERCASE_GRID_LOOKUP.get(String(gridClassName).toLowerCase()) ||
+    GridItem
+  );
 }
 
-export function createGridItemInstance(catalogRecord, board = null) {
+export function createGridItemInstance(catalogRecord, options = {}) {
   const className = (catalogRecord && catalogRecord.gridClass) || "GridItem";
   const Ctor = resolveGridItemClass(className);
-  const inst = Object.assign(new Ctor(), catalogRecord || {});
-  return RtClassRegistry.promoteEntity(inst, "GridItem", board);
+  return new Ctor(catalogRecord, options);
 }

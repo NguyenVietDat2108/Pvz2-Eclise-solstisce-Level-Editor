@@ -1,9 +1,8 @@
 /**
  * ProjectileRegistry.mjs
- * Live Pure ES6 class registry binding all 75 PvZ2 / ECLISE Solstice
- * Projectile RTTI classes directly into SexyRtObject's RtClassRegistry.
+ * Static ES6 class registry mapping every Projectile RTTI class name from
+ * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (75 classes).
  */
-import { RtClassRegistry } from "../core/SexyRtObject.mjs";
 import { AkeeProjectile } from "./AkeeProjectile.mjs";
 import { AppeasemintChildProjectile } from "./AppeasemintChildProjectile.mjs";
 import { AppeasemintProjectile } from "./AppeasemintProjectile.mjs";
@@ -80,84 +79,6 @@ import { TurkeypultProjectile } from "./TurkeypultProjectile.mjs";
 import { XShotProjectile } from "./XShotProjectile.mjs";
 import { ZombieParticleProjectile } from "./ZombieParticleProjectile.mjs";
 
-export {
-  AkeeProjectile,
-  AppeasemintChildProjectile,
-  AppeasemintProjectile,
-  AppleMortarProjectile,
-  BlastberryMainProjectile,
-  BlastberrySecondaryProjectile,
-  BloomerangProjectile,
-  BloomingHeartsProjectile,
-  BoomFlowerPlantfoodProjectile,
-  BoomFlowerProjectile,
-  BoulderProjectile,
-  BouncingAndRollingProjectile,
-  BowlingBulbProjectile,
-  ButtercupProjectile,
-  CactusProjectile,
-  CaulipowerProjectile,
-  CoconutCannonProjectile,
-  DandelionProjectile,
-  DartichokeLeaf,
-  DusklobberPlantfoodProjectile,
-  DusklobberPlantfoodProjectileBomb,
-  DusklobberProjectile,
-  ElectricPeaPlantfoodProjectile,
-  ElectricPeaPlantfoodSubProjectile,
-  ElectricPeaProjectile,
-  FishHookProjectile,
-  GiantPlasmaProjectile,
-  GrapeshotProjectile,
-  GuacodileProjectile,
-  GumnutPlantfoodProjectile,
-  HeathSeekerProjectile,
-  HelpdeskLaptopProjectile,
-  HollyKnightLeaf,
-  HomingThistleLeaf,
-  HunterSnowballProjectile,
-  IceweedPFProjectile,
-  InfernoPFProjectile,
-  InfernoProjectile,
-  ParsnipProjectile,
-  PennyPerkShockwaveProjectile,
-  PepperpultPlantfoodProjectile,
-  PepperpultProjectile,
-  PlantDraftodilProjectile,
-  PlantPoisonPeashooterPlantFoodProjectile,
-  PlantPoisonPeashooterProjectile,
-  PlantShadowPeashooterBomb,
-  PokraProjectile,
-  PowerDrinkProjectile,
-  PrimalPeashooterProjectile,
-  Projectile,
-  RangedPlantProjectile,
-  ReincarnationPuffProjectile,
-  RomanBallistaProjectile,
-  SandbagProjectile,
-  SapflingProjectile,
-  SauceProjectile,
-  ShockWaveProjectile,
-  SnapPeaMedusaProjectile,
-  SnowPeaFreezingProjectile,
-  SnowPeaProjectile,
-  SnowballProjectile,
-  SnowieProjectile,
-  SpeakerProjectile,
-  SporeshroomProjectile,
-  SquidProjectile,
-  StickybombRiceProjectile,
-  StrawburstProjectile,
-  StunionGasProjectile,
-  ThreepeaterProjectile,
-  TigerGrassProjectile,
-  TombraiserProjectile,
-  TumbleweedProjectile,
-  TurkeypultProjectile,
-  XShotProjectile,
-  ZombieParticleProjectile
-};
-
 export const CLASS_REGISTRY = Object.freeze({
   AkeeProjectile,
   AppeasemintChildProjectile,
@@ -233,16 +154,28 @@ export const CLASS_REGISTRY = Object.freeze({
   TumbleweedProjectile,
   TurkeypultProjectile,
   XShotProjectile,
-  ZombieParticleProjectile
+  ZombieParticleProjectile,
 });
 
+import { resolveProjectileSpecFromRtid } from "./Projectile.mjs";
+
+const LOWERCASE_PROJ_LOOKUP = new Map(
+  Object.entries(CLASS_REGISTRY).map(([name, Ctor]) => [name.toLowerCase(), Ctor])
+);
+
 export function resolveProjectileClass(projectileClassName) {
-  return RtClassRegistry.getConstructor(projectileClassName || "Projectile") || Projectile;
+  if (!projectileClassName) return Projectile;
+  return (
+    CLASS_REGISTRY[projectileClassName] ||
+    LOWERCASE_PROJ_LOOKUP.get(String(projectileClassName).toLowerCase()) ||
+    Projectile
+  );
 }
 
-export function createProjectileInstance(projectileSpec, board = null) {
-  const className = (projectileSpec && (projectileSpec.className || projectileSpec.projClassName)) || "Projectile";
+export function createProjectileInstance(projectileSpec, options = {}) {
+  const className = (projectileSpec && projectileSpec.className) || "Projectile";
   const Ctor = resolveProjectileClass(className);
-  const inst = Object.assign(new Ctor(), projectileSpec || {});
-  return RtClassRegistry.promoteEntity(inst, "Projectile", board);
+  return new Ctor(projectileSpec, options);
 }
+
+export { resolveProjectileSpecFromRtid };

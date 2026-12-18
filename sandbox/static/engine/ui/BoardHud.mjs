@@ -1355,6 +1355,7 @@ export function installBoardHud() {
           es.phaseT,
           HUD_VIEW_ZOMBIES_RECT.x + 35,
           HUD_VIEW_ZOMBIES_RECT.y + 35,
+          // user-confirmed 2026-12-18: the view-zombies (eye) preview icon scale (was 1.05, drawn too large)
           0.78,
           1.0,
           null,

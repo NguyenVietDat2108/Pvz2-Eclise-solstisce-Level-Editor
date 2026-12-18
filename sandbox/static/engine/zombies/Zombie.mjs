@@ -2,414 +2,866 @@
  * Zombie.mjs
  * Pure ES6 base class of libPVZ2.so Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject.
  *
- * Binary-verified core pipelines:
- *   - Locomotion & root-motion walking (Zombie::vfunc_124 @ 0xc506b4):
- *       Computes condition/enrage/water/jam/vehicle speed multipliers, advances GroundTrack / linear X,
- *       enforces right-walk exit/turnaround bounds, locks pushed pirate barrels at -39.0 BU (sub_bc4dc0),
- *       and checks plankless water drowning (_checkZombieWaterDropDrown).
+ * Binary-verified pipelines:
  *   - Damage routing (Zombie::vfunc_35 @ 0xc43b90):
  *       Protector/Shield -> Armor list (Armor::vfunc_13 @ 0x11519a0) -> Body HP -> Bleed-out / Death.
- *   - Action & CustomDamageSteps tick (ZombieWithActions / Zombie::vfunc_29).
+ *   - 4-Space elevation regimes (Zombie::vfunc_27 @ 0xc4e098):
+ *       Regime A (PAM-Authored hover/flight: Bug, Balloon, Jetpack, Seagull, Dodo): boardZ == 0 always!
+ *       Regime B (Dynamic 3D m_position.z > 0: Bot Swarm 600*(1-u^2), Parrot, LostPilot, thrown Imps).
+ *   - Virtual subclass hooks overridden by all 131 concrete Zombie*.mjs subclasses:
+ *       onSpawn(board), updateSpecialBehavior(dt, speedMul, board), modifyIncomingDamage(damageInfo, board),
+ *       onStartDeath(mode, suppressSpawns, board), onEatingTarget(plantTarget, shieldTarget, dt, speedMul, board).
  */
-import { Zombie, RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
+import { getClipDurationSeconds, selectZombieDeathClip } from "../anim/PopAnimRig.mjs";
+import {
+  BOARD_SPACE,
+  boxesOverlap600p,
+  computeZombieBox600p,
+  gridToBoardX,
+  gridToBoardY,
+} from "../core/BoardCoordinates.mjs";
+import { BoardEntity } from "../core/BoardEntity.mjs";
+import {
+  ConditionTracker,
+  DamageFlags,
+  DamageInfo,
+  ZombieCondition,
+} from "../core/CombatTypes.mjs";
+import { instantiateZombieActions } from "../zombieActions/ZombieActionRegistry.mjs";
+import { ZOMBIE_STATE, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
+import { EntityArmor } from "./EntityArmor.mjs";
 
-class _ProtoCarrier {
-  canTargetPlantHeight(plantHeight) { return Number(plantHeight) > 0; }
-  canDropHead() { return !this.skipHeadDropState; }
-  getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_SHOCK"; }
-  getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_ASH"; }
-  getArmDropFraction(board) {
-    const b = board || this.m_board;
+export class Zombie extends BoardEntity {
+  static binaryMetadata = Object.freeze({
+    sourceBinary: "libPVZ2.so",
+    vtableAddress: "0x2417b08",
+    rttiChain: ["Zombie", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
+  });
+
+  constructor(catalogRecord, {
+    row = 2,
+    boardX = null,
+    boardZ = 0,
+    catalog = null,
+    isStreetPreview = false,
+    hasPlantFood = false,
+    classNameOverride = null,
+  } = {}) {
+    const zombieClass = classNameOverride || (catalogRecord && catalogRecord.zombieClass) || "Zombie";
+    const spawnBoardX = Number.isFinite(boardX) ? boardX : gridToBoardX(8) + 52;
+    super(zombieClass, {
+      col: 8,
+      row,
+      boardX: spawnBoardX,
+      boardY: gridToBoardY(row),
+      boardZ,
+    });
+
+    this.catalogRecord = catalogRecord || {};
+    this.id = (catalogRecord && catalogRecord.id) || "tutorial";
+    this.name = (catalogRecord && catalogRecord.name) || this.id;
+    this.zombieClass = zombieClass;
+    this.classChain = Array.isArray(catalogRecord && catalogRecord.classChain)
+      ? catalogRecord.classChain
+      : [zombieClass, "Zombie", "BoardEntity"];
+    this.animRigClass = (catalogRecord && catalogRecord.animRigClass) || "ZombieAnimRig";
+    this.popAnim = (catalogRecord && catalogRecord.popAnim) || "";
+
+    const rawObbProps = (catalogRecord && catalogRecord.obb && catalogRecord.obb.props && catalogRecord.obb.props.objdata) || {};
+    this.rawProps = rawObbProps;
+
+    this.maxHp = Math.max(1, Number((catalogRecord && catalogRecord.hp) || rawObbProps.Hitpoints || 190));
+    this.hp = this.maxHp;
+    const rawSpeed = Number((catalogRecord && catalogRecord.speed) ?? rawObbProps.Speed);
+    this.baseSpeedBoardPerSec =
+      Number.isFinite(rawSpeed) && rawSpeed > 0
+        ? rawSpeed < 4.0
+          ? rawSpeed * 100.0
+          : rawSpeed
+        : 18.5;
+    this.eatDps = Number.isFinite(Number((catalogRecord && catalogRecord.eatDps) ?? rawObbProps.EatDPS))
+      ? Number((catalogRecord && catalogRecord.eatDps) ?? rawObbProps.EatDPS)
+      : 100.0;
+    this.artScale = Number((catalogRecord && catalogRecord.artScale) || 1.0);
+    this.scale = this.artScale;
+
+    this.artCenter = rawObbProps.ArtCenter || { x: 90, y: 125 };
+    this.shadowOffset = rawObbProps.ShadowOffset || { x: 0, y: 0, z: 1.2 };
+    this.hitRectSpec = (catalogRecord && catalogRecord.hitRect) || rawObbProps.HitRect || { mX: 0, mY: 0, mWidth: 36, mHeight: 95 };
+    this.attackRectSpec = (catalogRecord && catalogRecord.attackRect) || rawObbProps.AttackRect || { mX: 15, mY: 0, mWidth: 20, mHeight: 95 };
+
+    this.isGarg = Boolean(catalogRecord && catalogRecord.isGarg) || this.classChain.includes("ZombieGargantuar");
+    this.isImp = Boolean(catalogRecord && catalogRecord.isImp) || this.classChain.includes("ZombieImp");
+    this.isBoss =
+      this.classChain.some((c) => /Zomboss|General|CakeTank/i.test(c)) ||
+      /^boss_/i.test(this.id) ||
+      this.maxHp >= 12000;
+    this.isAlliedZomboid = Boolean(catalogRecord && catalogRecord.isAlliedZomboid) || /zoybean|turkeypult|tigergrass_tiger/i.test(this.id + zombieClass);
+    this.isBasicZombie = Boolean(
+      catalogRecord &&
+        (catalogRecord.isBasicZombie ||
+          (catalogRecord.obb && catalogRecord.obb.type && catalogRecord.obb.type.objdata && catalogRecord.obb.type.objdata.IsBasicZombie))
+    );
+
+    // Regime A PAM-Authored flying zombies keep boardZ == 0!
+    this.isSpawnedFlying =
+      Boolean(catalogRecord && catalogRecord.isSpawnedFlying) ||
+      /Bug|Balloon|Jetpack|Seagull|Dodo/i.test(zombieClass);
+    this.isFlying = this.isSpawnedFlying;
+    this.isLostCityBug = zombieClass === "ZombieLostCityBug";
+    this.isHangingPilot = false;
+    this.isStreetPreview = Boolean(isStreetPreview);
+    this.hasPf = Boolean(hasPlantFood);
+
+    this.walkingRight = this.isAlliedZomboid;
+    this.isEating = false;
+    this.isInWater = false;
+    this.walkAnimClock = Math.random() * 0.6;
+    this.eatAnimClock = 0;
+    this.eatSoundTimer = 0.25;
+    this.immuneToHypnosis = this.isBoss;
+    this.immuneToShrink = this.isBoss;
+    this.immuneToPetrify = this.isBoss;
+
+    this.armDropFraction = Number((catalogRecord && catalogRecord.armDropFraction) ?? rawObbProps.ArmDropFraction);
+    if (!Number.isFinite(this.armDropFraction)) {
+      this.armDropFraction = this.isLostCityBug || this.isGarg || this.isImp ? -1 : 0.5;
+    }
+    this.armDropped = false;
+    this.headDropped = false;
+    this.isDying = false;
+    this.deathMode = "normal";
+    this.dieClipName = "";
+    this.dieElapsed = 0;
+    this.dieDuration = 1.25;
+
+    this.conditions = new ConditionTracker();
+    if (this.isAlliedZomboid) {
+      this.conditions.applyCondition(ZombieCondition.HYPNOTIZED, 999999);
+    }
+    this.actionHandlers = instantiateZombieActions(catalogRecord, catalog);
+
+    // Build armors from OBB ArmorTypes + code-equipped Poncho plate
+    this.armors = [];
+    if (catalog && catalog.armorMap && Array.isArray(catalogRecord && catalogRecord.armors)) {
+      for (const armorRef of catalogRecord.armors) {
+        const armorId = typeof armorRef === "string" ? armorRef : armorRef && armorRef.id;
+        const spec = armorId && catalog.armorMap[armorId];
+        if (spec) {
+          this.armors.push(new EntityArmor(spec));
+        }
+      }
+    }
+    if (zombieClass === "ZombiePoncho" && catalog && catalog.armorMap) {
+      const plateProb = Number(rawObbProps.PlateProbability ?? 0.5);
+      if (Math.random() < plateProb && catalog.armorMap.PonchoPlateDefault) {
+        this.armors.push(new EntityArmor(catalog.armorMap.PonchoPlateDefault));
+      }
+    }
+
+    // Subclass state flags
+    this.hasBoard = zombieClass === "ZombieBeachSurfer";
+    this.isRollingBarrel = zombieClass === "ZombiePirateBarrel";
+    this.isChargingBull = zombieClass === "ZombieBull" || zombieClass === "ZombieBullVeteran";
+    this.bullHasBucked = false;
+    this.hasShovel = zombieClass === "ZombieExcavator";
+    this.shovelRectSpec = rawObbProps.ShovelRect || { mX: 24, mY: 0, mWidth: 28, mHeight: 85 };
+
+    // ZombieFutureProtector projected force-field
+    this.isFutureProtector = zombieClass === "ZombieFutureProtector";
+    this.protectorShieldMaxHp = Number(rawObbProps.ShieldHP ?? 900);
+    this.protectorShieldHp = this.protectorShieldMaxHp;
+    this.protectorShieldSizeX = Math.abs(Number(rawObbProps.ShieldSizeX ?? 3.0));
+    this.protectorShieldSizeY = Math.max(1, Math.round(Math.abs(Number(rawObbProps.ShieldSizeY ?? 3))));
+    this.protectorShieldActive = false;
+    this.protectorReactivateTimer = 0;
+
+    this.impThrowsRemaining = this.isGarg ? (this.id.includes("future") ? 2 : this.id.includes("iceage") ? 3 : 1) : 0;
+    this.gargSmashCooldown = 0;
+    this.airDropDuration = 0;
+    this.airDropElapsed = 0;
+    this.launchArc = null;
+    this.activeActionClip = "";
+    this.activeActionTime = 0;
+    this.pendingWindupEvent = null;
+    this._spawnInitialized = false;
+
+    this.soundOnDeath = rawObbProps.SoundOnDeath || "Play_Zomb_Death";
+    this.soundOnTakeDamage = rawObbProps.SoundOnTakeDamage || "Play_Zomb_Hit";
+    this.soundOnEat = rawObbProps.SoundOnEat || "";
+    this.soundOnAsh = rawObbProps.SoundOnAsh || "Play_Zomb_Ash";
+    this.soundOnElectrocute = rawObbProps.SoundOnElectrocute || "Play_LightningReed_Electrocute_PF";
+  }
+
+  get armorHp() {
+    let sum = 0;
+    for (const ar of this.armors) {
+      if (ar && !ar.broken && !ar.isPassDamageCover && ar.hp > 0) {
+        sum += ar.hp;
+      }
+    }
+    return sum;
+  }
+
+  get isHypnotized() {
+    return this.isAlliedZomboid || this.conditions.hasCondition(ZombieCondition.HYPNOTIZED);
+  }
+
+  get isShrunk() {
+    return !this.immuneToShrink && this.conditions.hasCondition(ZombieCondition.SHRUNK);
+  }
+
+  get shrinkScale() {
+    return this.isShrunk ? 0.5 : 1.0;
+  }
+
+  get facingRight() {
+    return Boolean(this.walkingRight || this.isHypnotized);
+  }
+
+  onSpawn(_board) {}
+
+  updateSpecialBehavior(_dt, _speedMul, _board) {
+    return false;
+  }
+
+  modifyIncomingDamage(damageInfo, _board) {
+    return damageInfo;
+  }
+
+  onStartDeath(_mode, _suppressSpawns, _board) {}
+
+  onDyingTick(_dt, _board) {}
+
+  onEatingTarget(_plantTarget, _shieldTarget, _dt, _speedMul, _board) {
+    return false;
+  }
+
+  getHitRect600p() {
+    const extraLiftY =
+      this.isFlying && (this.zombieClass === "ZombieFutureJetpack" || this.zombieClass === "ZombieIceAgeDodo")
+        ? -80
+        : 0;
+    const rect = computeZombieBox600p(
+      this.boardX,
+      this.boardY,
+      this.boardZ,
+      this.hitRectSpec,
+      this.facingRight,
+      this.shrinkScale,
+      0,
+      extraLiftY
+    );
+    if (extraLiftY < 0) {
+      rect.mHeight -= extraLiftY;
+    }
+    return rect;
+  }
+
+  getAttackRect600p() {
+    const spec = this.hasShovel ? this.shovelRectSpec : this.attackRectSpec;
+    const extraLiftY = this.isHangingPilot ? -30 : 0;
+    return computeZombieBox600p(
+      this.boardX,
+      this.boardY,
+      this.boardZ,
+      spec,
+      this.facingRight,
+      this.shrinkScale,
+      0,
+      extraLiftY
+    );
+  }
+
+  doesProtectorShieldCover(boardX, row) {
+    if (!this.isFutureProtector || !this.protectorShieldActive) return false;
+    const halfRows = Math.floor((this.protectorShieldSizeY - 1) / 2);
+    if (Math.abs(row - this.row) > halfRows) return false;
+    const minX = this.boardX - (this.protectorShieldSizeX - 0.5) * BOARD_SPACE.CELL_W;
+    const maxX = this.boardX + 32.0;
+    return boardX >= minX && boardX <= maxX;
+  }
+
+  damageProtectorShield(amount, board) {
+    if (!this.protectorShieldActive || this.protectorShieldMaxHp < 0) return;
+    this.protectorShieldHp -= amount;
+    if (this.protectorShieldHp <= 0) {
+      this.protectorShieldHp = 0;
+      this.protectorShieldActive = false;
+      this.protectorReactivateTimer = Number(this.rawProps.ShieldReactivationDelay ?? 5.0);
+      if (board) board._playSfx("Play_Zomb_Future_Protector_Shield_Down");
+    }
+  }
+
+  startAirDrop600p(durationSec = 1.5) {
+    this.airDropDuration = Math.max(0.25, durationSec);
+    this.airDropElapsed = 0;
+    this.boardZ = 600.0;
+  }
+
+  startBallisticArc(targetBoardX, apexBoard = 180.0, flightTime = 1.0) {
+    this.launchArc = {
+      startX: this.boardX,
+      targetX: targetBoardX,
+      apexBoard,
+      duration: Math.max(0.2, flightTime),
+      elapsed: 0,
+    };
+  }
+
+  startSyncedWindupAction(clipName, triggerTimeSec, callback) {
+    this.activeActionClip = clipName;
+    this.activeActionTime = 0;
+    this.pendingWindupEvent = {
+      triggerTimeSec,
+      fired: false,
+      callback,
+    };
+  }
+
+  takeDamage(rawDamageInfo, board = null) {
+    if (this.isDead || this.isDying || this.invincible) return;
+    const normalizedInfo =
+      typeof rawDamageInfo === "number" ? new DamageInfo({ amount: rawDamageInfo }) : rawDamageInfo;
+    const damageInfo = this.modifyIncomingDamage(normalizedInfo, board);
+    if (!damageInfo) return;
+
+    let remaining = Math.max(0, Number(damageInfo.amount) || 0);
+    const flags = Number(damageInfo.flags) || 0;
+
+    if ((flags & DamageFlags.FIRE) !== 0) {
+      this.conditions.clearFrostConditions();
+    }
+    if (Array.isArray(damageInfo.conditions)) {
+      for (const c of damageInfo.conditions) {
+        if (!c || !c.condition) continue;
+        if (c.condition === ZombieCondition.HYPNOTIZED && this.immuneToHypnosis) continue;
+        if (c.condition === ZombieCondition.SHRUNK && this.immuneToShrink) continue;
+        this.conditions.applyCondition(c.condition, c.duration || 5.0, c.payload);
+      }
+    }
+
+    // Sun Bean sun drop on damage
+    if (board && remaining > 0 && this.conditions.hasCondition(ZombieCondition.SUNBEAN)) {
+      const sunDrop = Math.min(50, Math.max(5, Math.round(remaining / 10) * 5));
+      board.spawnSunCollectable(this.boardX, this.boardY - 30, sunDrop >= 40 ? 50 : 25, true);
+    }
+
+    const orderedArmors = [
+      ...this.armors.filter((a) => a.isShield),
+      ...this.armors.filter((a) => !a.isShield),
+    ];
+    for (const armor of orderedArmors) {
+      if (remaining <= 0) break;
+      remaining = armor.absorbDamage(remaining, flags, board, this);
+    }
+
+    if ((flags & DamageFlags.HITS_ONLY_SHIELD) !== 0) return;
+
+    if (remaining > 0) {
+      const effectiveBodyDmg = this.isShrunk ? remaining * 2.0 : remaining;
+      this.hp -= effectiveBodyDmg;
+      this.hitFlashTimer = 0.11;
+
+      if (board && (flags & DamageFlags.NO_SOUND) === 0 && this.soundOnTakeDamage) {
+        board._playSfx(this.soundOnTakeDamage);
+      }
+
+      if (
+        !this.armDropped &&
+        this.armDropFraction > 0 &&
+        this.hp > 0 &&
+        this.hp / this.maxHp <= this.armDropFraction
+      ) {
+        this.armDropped = true;
+        if (board) {
+          board._playSfx("Play_limbs_pop");
+          board.spawnDroppedZombiePart(this, "arm", "zombie_outerarm_lower");
+        }
+      }
+
+      if (this.isGarg && this.impThrowsRemaining > 0 && this.hp > 0 && this.hp / this.maxHp <= 0.5 && this.boardX > 460 && board) {
+        this.impThrowsRemaining--;
+        const impId = this.id.includes("future")
+          ? "future_imp"
+          : this.id.includes("iceage")
+            ? "iceage_imp"
+            : this.id.includes("egypt")
+              ? "mummy_imp"
+              : "tutorial_imp";
+        const landedX = gridToBoardX(this.id.includes("future") ? 3 : 2);
+        const imp = board.spawnZombieById(impId, this.row, this.boardX - 18);
+        if (imp) {
+          imp.startBallisticArc(landedX, 240.0, 1.35);
+          board._playSfx("Play_Zomb_Gargantuar_Imp_Throw");
+        }
+      }
+
+      if (this.hp <= 0) {
+        this.hp = 0;
+        const mode =
+          (flags & (DamageFlags.ASH_DEATH | DamageFlags.FIRE)) !== 0 && remaining >= 400
+            ? "ash"
+            : (flags & DamageFlags.LIGHTNING) !== 0
+              ? "electrocute"
+              : (flags & DamageFlags.MOWER) !== 0
+                ? "mowed"
+                : "normal";
+        this.enterDeathSequence(mode, board, (flags & DamageFlags.NO_DEATH_SPAWNS) !== 0);
+      }
+    }
+  }
+
+  enterDeathSequence(mode = "normal", board = null, suppressSpawns = false) {
+    if (this.isDying || this.isDead) return;
+    this.isDying = true;
+    this.deathMode = mode;
+    this.dieElapsed = 0;
+    this._suppressDeathSpawns = suppressSpawns;
+
+    if (board) {
+      board.revertSheepOwnedByWizard(this.uid);
+      if (this.hasPf) {
+        this.hasPf = false;
+        board.spawnPlantFoodCollectable(this.boardX, this.boardY - 24);
+      }
+
+      const pamDoc = board._getPam("zombie", this.id);
+      this.dieClipName = selectZombieDeathClip(this, pamDoc) || "die";
+      this.dieDuration = pamDoc ? Math.max(0.7, getClipDurationSeconds(pamDoc, this.dieClipName)) : 1.2;
+
+      if (mode === "ash") {
+        board._playSfx(this.soundOnAsh);
+      } else if (mode === "electrocute") {
+        board._playSfx(this.soundOnElectrocute);
+      } else {
+        if (!this.isLostCityBug && !this.headDropped && !this.rawProps.SkipHeadDropState) {
+          this.headDropped = true;
+          board._playSfx("Play_limbs_pop");
+          board.spawnDroppedZombiePart(this, "head", "zombie_head");
+        }
+        board._playSfx(this.soundOnDeath);
+      }
+
+      if (!suppressSpawns) {
+        this.onStartDeath(mode, suppressSpawns, board);
+      }
+      if (board.challengeModule) {
+        board.challengeModule.notifyZombieKilled(this, board);
+      }
+    }
+  }
+
+  update(dt, board) {
+    if (this.isDead) return;
+    this.stepCommonTimers(dt);
+    if (this.isStreetPreview) return;
+
+    if (!this._spawnInitialized && board) {
+      this._spawnInitialized = true;
+      this.onSpawn(board);
+    }
+
+    if (this.isDying) {
+      this.dieElapsed += dt;
+      this.onDyingTick(dt, board);
+      if (this.isDead) return;
+      if (this.dieElapsed >= this.dieDuration + 0.35) {
+        this.isDead = true;
+      }
+      return;
+    }
+
+    this.conditions.step(dt);
+    if (this.conditions.hasCondition(ZombieCondition.POISON)) {
+      this.takeDamage(
+        new DamageInfo({
+          amount: 35 * dt,
+          flags: DamageFlags.BYPASS_SHIELD | DamageFlags.NO_FLASH | DamageFlags.NO_SOUND,
+        }),
+        board
+      );
+      if (this.isDying) return;
+    }
+
+    if (this.airDropDuration > 0) {
+      this.airDropElapsed += dt;
+      const u = Math.min(1.0, this.airDropElapsed / this.airDropDuration);
+      this.boardZ = 600.0 * (1.0 - u * u);
+      if (u >= 1.0) {
+        this.boardZ = 0;
+        this.airDropDuration = 0;
+        if (board) board._playSfx("Play_Zomb_Future_BugBot_Land");
+      }
+      return;
+    }
+
+    if (this.launchArc) {
+      this.launchArc.elapsed += dt;
+      const u = Math.min(1.0, this.launchArc.elapsed / this.launchArc.duration);
+      this.boardX = this.launchArc.startX + (this.launchArc.targetX - this.launchArc.startX) * u;
+      this.boardZ = 4.0 * this.launchArc.apexBoard * u * (1.0 - u);
+      this.col = Math.max(0, Math.min(8, Math.floor((this.boardX - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W)));
+      if (u >= 1.0) {
+        this.boardZ = 0;
+        this.launchArc = null;
+      }
+      return;
+    }
+
+    const speedMul = this.conditions.computeMovementSpeedMultiplier();
+    if (speedMul <= 0) {
+      if (this.isFutureProtector && this.conditions.hasCondition(ZombieCondition.EMP_STUN)) {
+        this.protectorShieldActive = false;
+      }
+      return;
+    }
+
+    if (this.activeActionClip) {
+      this.activeActionTime += dt * speedMul;
+      if (this.pendingWindupEvent && !this.pendingWindupEvent.fired && this.activeActionTime >= this.pendingWindupEvent.triggerTimeSec) {
+        this.pendingWindupEvent.fired = true;
+        this.pendingWindupEvent.callback();
+      }
+      const pamDoc = board ? board._getPam("zombie", this.id) : null;
+      const clipDur = pamDoc ? getClipDurationSeconds(pamDoc, this.activeActionClip) : 1.4;
+      if (this.activeActionTime >= clipDur) {
+        this.activeActionClip = "";
+        this.activeActionTime = 0;
+        this.pendingWindupEvent = null;
+      }
+      return;
+    }
+
+    if (this.updateSpecialBehavior(dt, speedMul, board)) {
+      return;
+    }
+
+    for (const handler of this.actionHandlers) {
+      handler.step(dt * speedMul, this, board);
+      if (this.activeActionClip) return;
+    }
+
+    const atkBox = this.getAttackRect600p();
+
+    if (this.isHypnotized && board) {
+      const enemyZombie = board.zombies.find(
+        (other) =>
+          other !== this &&
+          !other.isDead &&
+          !other.isDying &&
+          !other.isHypnotized &&
+          other.row === this.row &&
+          boxesOverlap600p(atkBox, other.getHitRect600p())
+      );
+      if (enemyZombie) {
+        this.isEating = true;
+        this.eatAnimClock += dt * speedMul;
+        enemyZombie.takeDamage(
+          new DamageInfo({ amount: this.eatDps * dt * speedMul, flags: DamageFlags.EATING | DamageFlags.NO_SOUND }),
+          board
+        );
+        return;
+      }
+    } else if (!this.isFlying && board) {
+      const shieldTarget = board.gridItems.find(
+        (g) => !g.isDead && g.isHoloShield && g.row === this.row && boxesOverlap600p(atkBox, g.getHitRect600p())
+      );
+      const plantTarget = shieldTarget
+        ? null
+        : board.findFrontAttackablePlant(this.row, atkBox, this.isGarg);
+
+      if (shieldTarget || plantTarget) {
+        if (this.onEatingTarget(plantTarget, shieldTarget, dt, speedMul, board)) {
+          return;
+        }
+
+        if (this.isGarg) {
+          this.isEating = true;
+          this.eatAnimClock += dt * speedMul;
+          this.gargSmashCooldown += dt * speedMul;
+          if (this.gargSmashCooldown >= 1.2667) {
+            this.gargSmashCooldown = 0;
+            if (shieldTarget) {
+              shieldTarget.takeDamage(2500, DamageFlags.CRUSHING, board);
+            } else if (plantTarget) {
+              plantTarget.onGargantuarSmash(board);
+            }
+            board._playSfx("Play_Zomb_Gargantuar_Smash");
+          }
+          return;
+        }
+
+        this.isEating = true;
+        this.eatAnimClock += dt * speedMul;
+        this.eatSoundTimer -= dt * speedMul;
+        if (this.eatSoundTimer <= 0) {
+          this.eatSoundTimer = 1.0;
+          if (this.soundOnEat) board._playSfx(this.soundOnEat);
+          const chompCue =
+            plantTarget && /wallnut|tallnut|pumpkin|endurian/i.test(plantTarget.id)
+              ? "Play_Chomp_Soft"
+              : "Play_Chomp";
+          board._playSfx(chompCue);
+        }
+
+        const effectiveEatDmg = this.eatDps * dt * speedMul * (this.isShrunk ? 0.5 : 1.0);
+        if (shieldTarget) {
+          shieldTarget.takeDamage(effectiveEatDmg, DamageFlags.EATING, board);
+        } else if (plantTarget) {
+          plantTarget.onChewedByZombie(effectiveEatDmg, this, board);
+        }
+        return;
+      }
+    }
+
+    this.isEating = false;
+    this.walkAnimClock += dt * speedMul;
+    this.isInWater = board ? board.isWaterCell(this.col, this.row) : false;
+
+    const dir = this.facingRight ? 1.0 : -1.0;
+    const surfMul = this.hasBoard && this.isInWater ? 3.0 : 1.0;
+    const bullMul = this.isChargingBull && !this.bullHasBucked ? 2.6 : 1.0;
+    this.boardX += dir * this.baseSpeedBoardPerSec * speedMul * surfMul * bullMul * dt;
+    this.col = Math.max(0, Math.min(8, Math.floor((this.boardX - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W)));
+
+    if (this.facingRight && this.boardX > 920) {
+      this.isDead = true;
+      return;
+    }
+
+    if (!this.facingRight && board) {
+      board.checkMowerOrHouseBreach(this);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // C++ core framework. core/CppCores.mjs installCppCores copies every cpp* and vfunc_N method of these class modules
+  // onto the live classes (board.zombies entries carry the C++ class prototype). Runs only with ?engine=cpp.
+  // ---------------------------------------------------------------------------------------------------------------
+
+  cppChain() {
+    return Array.isArray(this.classChain) && this.classChain.length ? this.classChain : [this.zombieClass || "Zombie", "Zombie"];
+  }
+
+  // true when a class of this zombie's chain (other than the Zombie base) has ported vfunc_N methods
+  cppHasCore() {
+    const set = window.PvZ2Apk && window.PvZ2Apk.cppCoreClasses;
+    if (!set) return false;
+    const chain = this.cppChain();
+    for (let i = 0; i < chain.length; i++) {
+      if (chain[i] !== "Zombie" && set.has(chain[i])) return true;
+    }
+    return false;
+  }
+
+  cppIsCoreClass(className) {
+    const set = window.PvZ2Apk && window.PvZ2Apk.cppCoreClasses;
+    return Boolean(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && set && set.has(className) && this.cppChain().includes(className));
+  }
+
+  // virtual call by slot number; undefined when no class of the chain has ported that slot yet
+  cppCall(slot, ...args) {
+    const fn = this["vfunc_" + slot];
+    return typeof fn === "function" ? fn.apply(this, args) : undefined;
+  }
+
+  // TimeMgr m_curTime: the board's simulation clock (not scaled by chill, like the engine timers)
+  cppTime() {
+    const b = this.m_board;
+    return Number((b && b.time) || 0);
+  }
+
+  // ZombiePropertySheet of this zombie (zombie +0x440 weak pointer)
+  cppProps() {
+    const b = this.m_board;
     const zm = b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
-    const props = (zm && zm.props) || (this.obb && this.obb.props && this.obb.props.objdata) || {};
-    return Number(props.ArmDropFraction ?? 0.5);
-  }
-  isCommandImmune() { return false; }
-  isImpOrSmallClass() { return false; }
-
-  // === V216_ZOMBIE_BASE_METHODS_START ===
-  // vfunc_7 @ 0xc3c6d8: Zombie::InitEntity
-  initEntity(board = null) {
-    if (board) this.m_board = board;
-    if (this.m_conditionFlags === undefined) this.m_conditionFlags = 0;
-    return this;
+    return (zm && zm.props) || {};
   }
 
-  // vfunc_49 @ 0xc3d1f0: Zombie::OnSpawned
-  onSpawned(board = null, _zSpec = null, _fromStreet = true, _customX = null, _specOverrides = null) {
-    if (board) this.m_board = board;
+  cppZombieMeta() {
+    const b = this.m_board;
+    return b && typeof b._h4_getZombieMeta === "function" ? b._h4_getZombieMeta(this) : null;
+  }
+
+  // sub_c3e44c: the zombie has condition <cond> active
+  cppHasCondition(cond) {
+    const b = this.m_board;
+    return Boolean(b && typeof b._r4_hasZombieConditionEnum === "function" && b._r4_hasZombieConditionEnum(this, cond));
+  }
+
+  cppState() {
+    return typeof this.m_cppState === "number" ? this.m_cppState : ZOMBIE_STATE.WALK;
+  }
+
+  // sub_c3d428 (0xc3d428) -> sub_c4fcf8 (0xc4fcf8) -> sub_c4fe2c (0xc4fe2c): leaving a state calls its exit delegate
+  // with the next state, the new entry is copied, then its enter delegate runs with the previous state; asking for
+  // the current state again only re-runs exit + enter when the force flag is set. The zombie's state clock
+  // (+0x160) restarts on every transition.
+  cppSetState(id, force = false) {
+    const table = stateTableForChain(this.cppChain());
+    const cur = this.cppState();
+    if (cur === id) {
+      if (!force) return false;
+      const e = table.get(cur);
+      if (e && e.exit != null) this.cppCall(e.exit, cur);
+      if (e && e.enter != null) this.cppCall(e.enter, cur);
+      this.m_cppStateTime = 0;
+      return true;
+    }
+    const oldE = table.get(cur);
+    if (oldE && oldE.exit != null) this.cppCall(oldE.exit, id);
+    this.m_cppState = id;
+    this.m_cppStateTime = 0;
+    const newE = table.get(id);
+    if (newE && newE.enter != null) this.cppCall(newE.enter, cur);
     return true;
   }
 
-  // vfunc_44 @ 0xc4d804: Zombie::GetRenderOrder
-  getRenderOrder(board = null) {
-    if (((this.i32_170 | 0) & (1 << 7)) !== 0) {
-      return 1000002;
+  // ZombieAnimRig playback owned by the core: the renderer shows m_animRig's authoritative clip
+  // (anim/PopAnimRig.mjs selectZombieClipAndTime branch 1); frame events go to vfunc_170, onDone runs at the end of a
+  // one-shot clip like the Sexy::Delegate callbacks the engine passes to the rig ("onAnimationDone", ...)
+  cppPlayAnim(clip, mode = "once", onDone = null) {
+    const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
+    if (rig) rig.playAnim(clip, mode, 0, true);
+    this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
+  }
+
+  cppStopAnim() {
+    if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") this.m_animRig.releaseAuthoritative();
+    this._cppAnim = null;
+  }
+
+  cppPam() {
+    const b = this.m_board;
+    return b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
+  }
+
+  cppAdvanceAnim(dt) {
+    const a = this._cppAnim;
+    if (!a) return;
+    const api = window.SolsticeAnimRig;
+    const pam = this.cppPam();
+    const clipObj = api && pam ? api.resolveClip(pam, a.clip) : null;
+    const fps = (clipObj && clipObj.fps) || (pam && pam.fps) || 30;
+    const dur = api && pam ? api.getClipDuration(pam, a.clip, 0) : 0;
+    const prev = a.t;
+    let next = prev + dt;
+    if (clipObj && Array.isArray(clipObj.events)) {
+      for (const ev of clipObj.events) {
+        const d = decodePamEvent(ev, fps);
+        if (!d || !d.cmd) continue;
+        const key = d.frame + ":" + d.cmd + ":" + d.arg;
+        if (a.fired.has(key) || prev > d.t + 1e-6 || next < d.t - 1e-6) continue;
+        a.fired.add(key);
+        // PlaySample is played by the renderer for the drawn clip (BoardRender _h5_stepPamPlaySampleEvents)
+        if (d.cmd !== "PlaySample") this.cppCall(170, d.cmd, d.arg, d.frame);
+      }
     }
-    const b = board || this.m_board;
-    const posY = typeof this.posY === "number" ? this.posY : (160.0 + (Number(this.row) || 0) * 76.0 + 62.0);
-    let rowIdx = Math.floor((posY - 160.0) / 76.0);
-    if (rowIdx === -1 && posY > 450.0) {
-      rowIdx = (b && typeof b.rows === "number" ? b.rows : 5);
+    if (dur > 0 && next >= dur) {
+      if (a.mode === "loop") {
+        next %= dur;
+        a.fired.clear();
+      } else {
+        next = dur;
+        if (!a.done) {
+          a.done = true;
+          if (typeof a.onDone === "function") a.onDone.call(this);
+        }
+      }
     }
-    const rowBaseline = rowIdx * 76.0 + 212.0;
-    const subLayer = Math.trunc(this.i32_1dc || 0);
-    if (posY < rowBaseline) {
-      return 401000 + Math.max(0, rowIdx) * 10000 + (subLayer - Math.trunc(rowBaseline - posY));
+    a.t = next;
+    const rig = this.m_animRig;
+    if (rig && rig.m_curClip === a.clip && rig.m_authoritative) rig.m_curTime = next;
+  }
+
+  // Zombie::vfunc_29 (0xc3d7a0) per-frame part that runs the current state's update delegate. Base walk / eat stay
+  // with the old runtime: the state follows its eating flag while it is 1 or 2. true = the core owned this frame.
+  cppStep(dt, spdFactor, board) {
+    if (!this.cppHasCore()) return false;
+    if (board && !this.m_board) {
+      Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
     }
-    const layerBase = ((this.u8_24 | 0) & 1) === 0 ? 407000 : 409000;
-    return layerBase + Math.max(0, rowIdx) * 10000 + (subLayer + Math.trunc(posY - rowBaseline));
-  }
-
-  // vfunc_88 @ 0xc4de78: Zombie::GetAttackRect (600p board space)
-  getAttackRect(board = null) {
-    const b = board || this.m_board;
-    if (b && typeof b._getZombieAttackRectBoard === "function") {
-      return b._getZombieAttackRectBoard(this);
+    if (!this._cppInited) {
+      this._cppInited = true;
+      this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
+      this.m_cppStateTime = 0;
+      this.cppCall(169);
     }
-    const posX = typeof this.posX === "number" ? this.posX : 500.0;
-    const posY = typeof this.posY === "number" ? this.posY : (160.0 + (Number(this.row) || 0) * 76.0 + 62.0);
-    return { mX: posX - 30.0, mY: posY - 40.0, mWidth: 44.0, mHeight: 50.0 };
-  }
-
-  // vfunc_87 @ 0xc4db44: Zombie::FindEatTarget
-  findEatTarget(board = null) {
-    const b = board || this.m_board;
-    const atk = this.getAttackRect(b);
-    if (!b || !Array.isArray(b.plants) || !atk) return null;
-    for (let i = 0; i < b.plants.length; i++) {
-      const p = b.plants[i];
-      if (!p || p.hp <= 0 || p.row !== this.row) continue;
-      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) continue;
-      const pBx = 200.0 + p.col * 64.0 + 32.0;
-      if (pBx + 20 >= atk.mX && pBx - 20 <= atk.mX + atk.mWidth) return p;
-    }
-    return null;
-  }
-
-  // RMethod @ 0xc40744: Zombie::GetHitpoints
-  getHitpoints() {
-    return Number(this.hp ?? this.m_health ?? 0);
-  }
-
-  // sub_c36fe4 @ 0xc36fe4: Zombie::GetRTClass
-  getZombieRtClass() {
-    return "Zombie";
-  }
-
-  // sub_c3d428 @ 0xc3d428: Zombie::SetState(stateId)
-  transitionZombieState(targetOrState, maybeState = undefined) {
-    const isTargetObj = targetOrState && typeof targetOrState === "object";
-    const ent = isTargetObj ? targetOrState : this;
-    const st = Number(isTargetObj ? maybeState : targetOrState) | 0;
-    ent.m_state = st;
-    ent.zombieState = st;
-    return st;
-  }
-
-  // sub_c3e43c @ 0xc3e43c: check current zombie state machine ID (+0xb0)
-  isInZombieState(stateId) {
-    return (this.m_stateId ?? this.m_state ?? 1) === (stateId | 0);
-  }
-
-  // sub_c4d588 @ 0xc4d588: check zombie targetable bit ((u8_171 >> 2) & 1)
-  isZombieTargetableFlagSet() {
-    return !this.dying && !this.dead && !this._untargetable;
-  }
-
-  // sub_c4bbb4 @ 0xc4bbb4: toggle zombie invulnerable/untargetable state during flight/submerge
-  setZombieInvulnerableOrHidden(hidden) {
-    this._untargetable = Boolean(hidden);
-    if (hidden) this.eating = false;
-    return this._untargetable;
-  }
-
-  // sub_c4c770 @ 0xc4c770: toggle elevated/flying bit (0x40) on i32_170
-  setZombieElevatedOrFlyingFlag(elevated) {
-    const on = Boolean(elevated);
-    this.i32_170 = on ? ((this.i32_170 | 0) | 64) : ((this.i32_170 | 0) & ~64);
-    return on;
-  }
-
-  // sub_c4ff3c @ 0xc4ff3c: base no-op state update tick
-  updateZombieIdleNoop() {
-    return;
-  }
-
-  // sub_c3e204 @ 0xc3e204: Zombie::IsDyingOrDead
-  isZombieDyingOrDead(zHint = null) {
-    const z = (zHint && typeof zHint === "object") ? zHint : this;
-    return Boolean(!z || (typeof z.hp === "number" && z.hp <= 0) || z.bleedingOut || z.mowedDown || z.zombieState === 4);
-  }
-
-  // sub_c40cb8 @ 0xc40cb8: Zombie::GetConditionTracker (+0x230)
-  getZombieConditionTracker(zHint = null) {
-    const z = (zHint && typeof zHint === "object") ? zHint : this;
-    if (!z._conditionTrackerMap) z._conditionTrackerMap = new Map();
-    return z._conditionTrackerMap;
-  }
-
-  // sub_c3e44c @ 0xc3e44c: ZombieConditionTracker::HasCondition(condId)
-  hasZombieConditionFlag(zOrCond, maybeCond = undefined) {
-    const isObj = zOrCond && typeof zOrCond === "object";
-    const z = isObj ? zOrCond : this;
-    const cid = Number(isObj ? maybeCond : zOrCond) | 0;
-    if (cid === 1) return (z.chillTimer || 0) > 0 || Boolean(z._conditionTrackerMap?.has(1));
-    if (cid === 2) return (z.freezeTimer || 0) > 0 || Boolean(z._conditionTrackerMap?.has(2));
-    if (cid === 3 || cid === 4) return (z.stunTimer || 0) > 0 || (z.butterTimer || 0) > 0 || Boolean(z._conditionTrackerMap?.has(cid));
-    if (cid === 23) return Boolean(z.hypnotized || z._conditionTrackerMap?.has(23));
-    if (cid === 43 || cid === 44) return Boolean(z.shrunk || z._conditionTrackerMap?.has(cid));
-    return Boolean(z._conditionTrackerMap?.has(cid));
-  }
-
-  // sub_c40cc0 @ 0xc40cc0: Zombie::ApplyCondition
-  applyZombieCondition(targetOrCond, condOrSrc = 0, srcOrDur = null, durOrParam = 0, maybeParam = 0) {
-    const isObj = targetOrCond && typeof targetOrCond === "object";
-    const z = isObj ? targetOrCond : this;
-    const cid = Number(isObj ? condOrSrc : targetOrCond) | 0;
-    const dur = Number(isObj ? durOrParam : srcOrDur) || 0;
-    if (z.conditions instanceof Map) {
-      z.conditions.set(cid, { duration: dur, param: Number(maybeParam) || 0, source: isObj ? srcOrDur : condOrSrc });
-    }
-    const tracker = this.getZombieConditionTracker(z);
-    tracker.set(cid, { duration: dur, param: Number(maybeParam) || 0 });
-    z.appliedConditionId = cid;
-    const b = this.getActiveBoard(z.m_board);
-    if (b && typeof b._applyZombieCondition === "function" && z instanceof Zombie) {
-      const condNameMap = { 1: "chill", 2: "freeze", 3: "stun", 4: "butter", 23: "hypnotized", 43: "shrunk", 45: "poison", 60: "gummed" };
-      if (condNameMap[cid]) b._applyZombieCondition(z, condNameMap[cid], dur);
-    }
-    return 1;
-  }
-
-  // sub_c420d0 @ 0xc420d0: Zombie::RemoveCondition
-  removeZombieCondition(targetOrCond, maybeCond = undefined) {
-    const isObj = targetOrCond && typeof targetOrCond === "object";
-    const z = isObj ? targetOrCond : this;
-    const cid = Number(isObj ? maybeCond : targetOrCond) | 0;
-    if (z.conditions instanceof Map) z.conditions.delete(cid);
-    if (z._conditionTrackerMap instanceof Map) z._conditionTrackerMap.delete(cid);
-    if (cid === 1) z.chillTimer = 0;
-    if (cid === 2) z.freezeTimer = 0;
-    if (cid === 3) z.stunTimer = 0;
-    if (cid === 4) z.butterTimer = 0;
-    return 1;
-  }
-  // === V216_ZOMBIE_BASE_METHODS_END ===
-
-  // Zombie::vfunc_124 @ 0xc506b4: standard lane locomotion & root-motion walking step
-  vfunc_124_BaseWalk(board, dt, spdFactor = 1.0, zProps = null, walkCtx = null) {
-    const b = board || this.m_board;
-    if (!b || !(dt > 0)) return false;
-    const { LAWN_X, CELL_W, COLS, BOARD_TO_PX, PAM_SCALE } = getApkShared();
-    const z = this;
-    const props = zProps || (z.obb && z.obb.props && z.obb.props.objdata) || {};
-    const zChain = Array.isArray(z.classChain) ? z.classChain : [];
-    const ctx = walkCtx || {};
-    const targetPlant = ctx.targetPlant || null;
-    const isAirBarrelMode = Boolean(ctx.isAirBarrelMode ?? z.isBarrelAir);
-    const isBallMode = Boolean(ctx.isBallMode ?? (z.isHamsterBall && !z.ballBroken));
-    const isStandaloneBarrelPre = Boolean(ctx.isStandaloneBarrelPre ?? z.isStandaloneBarrel);
-    const isBreakdancerZ = Boolean(ctx.isBreakdancerZ ?? (z.isBreakdancer || b._h4_hasExact(zChain, "ZombieEightiesBreakDancer")));
-    const isBullEntity = Boolean(ctx.isBullEntity ?? (z.isBull || b._h4_hasExact(zChain, "ZombieBull")));
-    const isBullVetEntity = Boolean(ctx.isBullVetEntity ?? b._h4_hasExact(zChain, "ZombieBullVeteran"));
-
-    const hasRollingSpeed =
-      (isAirBarrelMode && !z.barrelStopped && !z.barrelImpacted) ||
-      (isBallMode && !z.ballBroken) ||
-      ((z.isZcorpChair || b._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed) ||
-      (z.speed > 0 && !z.barrelStopped);
-    if (targetPlant || !hasRollingSpeed || z.isStationaryActor || z._cannonRollIn) {
+    // dying belongs to the old runtime (bleed-out, die clip, removal): a class state is left through its exit delegate
+    // (e.g. ZombieWithActions::vfunc_209 ends the running action) and the core animation is released
+    if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) {
+      if (this.cppState() >= ZOMBIE_STATE.FIRST_CLASS_STATE) this.cppSetState(ZOMBIE_STATE.WALK);
+      if (this._cppAnim) this.cppStopAnim();
       return false;
     }
-
-    let spdMult = spdFactor;
-    if ((z.isPoleVaulter || b._h4_hasExact(zChain, "ZombiePoleVaulter")) && !z.vaulted) spdMult *= 1.85;
-    if ((z.isAllStar || b._h4_hasExact(zChain, "ZombieModernAllStar") || b._h4_hasExact(zChain, "ZombieBigHeadAllStar")) && !z.tackled) spdMult *= 2.25;
-    if ((z.isNewspaper || b._h4_hasExact(zChain, "ZombieModernNewspaper") || b._h4_hasExact(zChain, "ZombieBigHeadNewspaper")) && z.enraged) {
-      spdMult *= Number(z.enragedSpeedScale || props.EnragedSpeedScale || 4.0);
+    if (this.cppState() === ZOMBIE_STATE.WALK || this.cppState() === ZOMBIE_STATE.EAT) {
+      this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
     }
-    if ((z.isFastSwimmer || b._h4_hasExact(zChain, "ZombieBeachFastSwimmer")) && b.tideCol < COLS && z.x >= LAWN_X + b.tideCol * CELL_W) {
-      spdMult *= Math.max(1, Number(z.swimSpeedMultiplier || props.SwimSpeedMultiplier || 5));
-    }
-    if (z.isSnorkel || b._h4_hasExact(zChain, "ZombieBeachSnorkel")) {
-      const wantSubmerged = Boolean(!z.eating && typeof b.tideCol === "number" && b.tideCol < COLS && z.x >= LAWN_X + b.tideCol * CELL_W + 14);
-      const curSub = typeof z._snorkelSubmergeRatio === "number" ? z._snorkelSubmergeRatio : (wantSubmerged ? 1.0 : 0.0);
-      const targetSub = wantSubmerged ? 1.0 : 0.0;
-      const stepSub = dt / 0.5;
-      z._snorkelSubmergeRatio = Math.abs(targetSub - curSub) <= stepSub ? targetSub : (curSub + Math.sign(targetSub - curSub) * stepSub);
-    }
-    if (z.isSurfer || b._h4_hasExact(zChain, "ZombieBeachSurfer")) {
-      const inOpenSurfWater = !z.droppedSurfboard && typeof b.tideCol === "number" && b.tideCol < COLS && z.x >= LAWN_X + b.tideCol * CELL_W + 14;
-      if (z._isSurfingWater && !inOpenSurfWater && !z.droppedSurfboard) {
-        const sfPam = b._getPam("zombie", z.assetId || z.id);
-        const sfRig = window.SolsticeAnimRig;
-        z._isSurfingWater = false;
-        z._gsActive = false;
-        if (typeof b._playSfx === "function") b._playSfx("Play_Zomb_Beach_Surfer_Surf_Transition_Start");
-        z.smashClip = "surf_transition";
-        z.smashClipOffset = 0;
-        z.smashTimer = (sfRig && sfPam && sfRig.getClipDuration) ? sfRig.getClipDuration(sfPam, "surf_transition", 85.0 / 30.0) : (85.0 / 30.0);
-        z.smashElapsed = 0;
-      } else {
-        z._isSurfingWater = inOpenSurfWater;
-      }
-      if (inOpenSurfWater) spdMult *= Math.max(1, Number(props.SurfSpeedMultiplier || 3));
-    }
-    if (isBreakdancerZ && z.jamActive) spdMult *= Math.max(1, Number(props.JamWalkSpeedMult || 1.5));
-    if (z._jesterSpinState) spdMult *= Math.max(0, Number(props.MoveSpeedMultiplierWhileJuggling ?? 1.0));
-
-    let pxPerSec = (z.speed || 0) * CELL_W * spdMult;
-    if (isBullEntity && z._bullCharging) {
-      pxPerSec = Number(props.BullRunSpeed || (isBullVetEntity ? 2.0 : 1.0)) * CELL_W * spdFactor;
-    }
-    if (isBallMode && !z.ballBroken) {
-      const ballSpd = z.barrelImpacted
-        ? Number(z.speed || props.Speed || 0.7)
-        : Number(z.speedBeforeImpact || props.SpeedBeforeImpact || z.speed || 0.65);
-      pxPerSec = ballSpd * CELL_W * spdMult;
-    } else if (isAirBarrelMode) {
-      const airSpd = Number(z.speedBeforeImpact || props.SpeedBeforeImpact || z.speed || 1.05);
-      pxPerSec = (z.barrelStopped || z.barrelImpacted) ? 0 : airSpd * CELL_W * spdMult;
-    } else if ((z.isZcorpChair || b._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed) {
-      pxPerSec = Number(z.racerSpeed || props.RacerSpeed || 1.0) * CELL_W * spdMult;
-    }
-
-    if (z._kelpGrabbedBy && z._kelpGrabbedBy._kelpAttackState && z._kelpGrabbedBy._kelpAttackState.phase === "grab") {
-      z.x = z._kelpGrabbedBy._kelpAttackState.targetX;
-      z._gsActive = false;
-      pxPerSec = 0;
-    }
-    if (isStandaloneBarrelPre && z._barrelPushed && !z._barrelGrindingPlant) {
-      z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
-    }
-    if (z.isBarrelRoller && z._pushedBarrel) {
-      if (z._pushedBarrel.hp <= 0 || !b.zombies.includes(z._pushedBarrel)) {
-        z._pushedBarrel = null;
-        z.barrelBroken = true;
-        z._barrelPusherWaiting = false;
-      } else if (z._pushedBarrel._barrelGrindingPlant) {
-        pxPerSec = 0;
-        z._gsActive = false;
-        z._barrelPusherWaiting = true;
-      } else {
-        z._barrelPusherWaiting = false;
-      }
-    }
-    if (z._camelTrain && z.hypnotized) b._camelLeaveTrain(z);
-    if (z._camelSurpriseTimer > 0) {
-      z._camelSurpriseTimer = Math.max(0, z._camelSurpriseTimer - dt);
-      pxPerSec = 0;
-      z._gsActive = false;
-    }
-    if (z._camelTrain && !z.walkingRight && pxPerSec > 0) {
-      if (b._stepCamelSpacingWait(z, props)) {
-        if (!z._camelWaiting) b._camelEnterWait(z, props);
-        z._camelWaiting = true;
-        z._camelWaitAt = b.animTime;
-        pxPerSec = 0;
-        z._gsActive = false;
-      } else {
-        if (z._camelWaiting || !z._gsActive) {
-          z._camelWalkSyncPending = true;
-          z._camelWalkSyncUntil = b.animTime + 0.25;
-        }
-        z._camelWaiting = false;
-        if (z._camelWalkSyncPending) b._camelSyncWalkCycle(z, props);
-      }
-    }
-
-    if (pxPerSec > 0 && !(isStandaloneBarrelPre && z._barrelPushed && z._barrelPusher && z._barrelPusher.hp > 0 && b.zombies.includes(z._barrelPusher))) {
-      const rigApi = window.SolsticeAnimRig;
-      if (rigApi && rigApi.stepZombieRootMotion && !(isBallMode || isAirBarrelMode || isStandaloneBarrelPre)) {
-        rigApi.stepZombieRootMotion(b, z, b._getPam("zombie", b._zombiePamId(z)), pxPerSec, dt, PAM_SCALE);
-      } else {
-        z.x += (z.walkingRight ? 1 : -1) * pxPerSec * dt;
-      }
-      if (z.walkingRight) {
-        const isProsWalkRight = Boolean(!z.hypnotized && (z.isProspector || b._h4_hasExact(zChain, "ZombieProspector")));
-        const prosExitX = typeof b._boardToScreenX === "function" ? b._boardToScreenX(826.0) : (LAWN_X + (COLS + 0.78) * CELL_W);
-        if (isProsWalkRight) {
-          if (z.x >= prosExitX) {
-            const zIdx = typeof ctx.zombieIdx === "number" ? ctx.zombieIdx : b.zombies.indexOf(z);
-            if (zIdx >= 0 && b.zombies[zIdx] === z) b.zombies.splice(zIdx, 1);
-            return "spliced";
-          }
-        } else if (z._pteroCarried || z.isAlliedZomboid) {
-          if (z.x > LAWN_X + COLS * CELL_W + 80) {
-            const zIdx = typeof ctx.zombieIdx === "number" ? ctx.zombieIdx : b.zombies.indexOf(z);
-            if (zIdx >= 0 && b.zombies[zIdx] === z) b.zombies.splice(zIdx, 1);
-            return "spliced";
-          }
-        } else if (z.x >= LAWN_X + COLS * CELL_W - 14) {
-          z.walkingRight = false;
-          z._gsActive = false;
-        }
-      }
-      if (z.isBarrelRoller && z._pushedBarrel && z._pushedBarrel.hp > 0 && b.zombies.includes(z._pushedBarrel)) {
-        const dirBp = (z.hypnotized || z.walkingRight) ? 1 : -1;
-        z._pushedBarrel.x = z.x + dirBp * 39.0 * BOARD_TO_PX;
-        z._pushedBarrel.row = z.row;
-        z._pushedBarrel.visualRow = z.visualRow;
-        z._pushedBarrel._barrelPushed = true;
-      }
-      if (!z.flying && b._checkZombieWaterDropDrown(z)) {
-        b._dropZombieLootAndScoreOnce(z);
-        const zIdx = typeof ctx.zombieIdx === "number" ? ctx.zombieIdx : b.zombies.indexOf(z);
-        if (zIdx >= 0 && b.zombies[zIdx] === z) b.zombies.splice(zIdx, 1);
-        return "spliced";
-      }
-    }
-    return true;
+    const sdt = dt * spdFactor;
+    this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
+    if (typeof this.vfunc_29 === "function") this.vfunc_29(sdt);
+    this.cppAdvanceAnim(sdt);
+    const e = stateTableForChain(this.cppChain()).get(this.cppState());
+    if (e && e.update != null) this.cppCall(e.update);
+    return this.cppOwnsFrame();
   }
 
-  vfunc_124_UpdateWalking(board, dt, spdFactor = 1.0, zProps = null, walkCtx = null) {
-    return this.vfunc_124_BaseWalk(board, dt, spdFactor, zProps, walkCtx);
+  // Whether the old runtime's walk / bite / ability code must skip this zombie this frame. Default: the zombie is in a
+  // class state (>= 16) or plays a one-shot core animation. Classes whose states still walk or bite in the engine
+  // (zombie flags +0x170 bit 0, sub_c4c7b8) override this.
+  cppOwnsFrame() {
+    return this.cppState() >= ZOMBIE_STATE.FIRST_CLASS_STATE || Boolean(this._cppAnim && !this._cppAnim.done && this._cppAnim.mode === "once");
   }
 
-  vfunc_29_UpdateSpecial(board, dt, spdFactor, _zProps) {
-    const b = board || this.m_board;
-    if (!b) return false;
-    const z = this;
-    if (spdFactor <= 0 || z.hypnotized) return false;
-    if (Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
-      const hpRatio = z.maxHp > 0 ? (z.hp / z.maxHp) : 1.0;
-      if (!z._r4TriggeredDamageSteps) z._r4TriggeredDamageSteps = new Set();
-      for (let si = 0; si < z.customDamageSteps.length; si++) {
-        const step = z.customDamageSteps[si];
-        if (!step || z._r4TriggeredDamageSteps.has(si)) continue;
-        const maxPct = Number(step.MaxDamagePercent);
-        if (Number.isFinite(maxPct) && hpRatio <= maxPct && step.ActionOnStart) {
-          z._r4TriggeredDamageSteps.add(si);
-          const stepDef = b._h3_resolveActionDef(step.ActionOnStart);
-          if (stepDef) {
-            const projF = stepDef.getField("Projectile") || stepDef.getField("ProjectileTypeToSpawn");
-            const prevPh = z.actionPhase;
-            b._r4_executeSingleActionState(z, {
-              def: stepDef,
-              projDef: projF ? b._h3_resolveProjectileDef(projF) : null,
-              cooldown: 0,
-            });
-            if (z._destroyedByActionPhase || z.actionPhase === "Dying" || (z.actionPhase !== prevPh && typeof z._deferredPhaseAdvance === "function")) {
-              break;
-            }
-          }
-        }
-      }
-    }
-    return b._h3_stepZombieActions(z, dt, spdFactor);
+  // Eat decision hook (the old runtime found <target> overlapping the attack rect this frame). Classes that override
+  // the walk / eat updates (vfunc_124 / vfunc_127) take the target here; false = the old runtime bites it.
+  cppOnEatTarget(_target, _board) {
+    return false;
+  }
+
+  // vfunc_108 bridge: the plant the old runtime found in this zombie's attack rect on its last eat check
+  cppEatTarget() {
+    const t = this._cppLiveEatTarget;
+    return t && t.hp > 0 ? t : null;
+  }
+
+  // sub_c41478 @ 0xc41478 (plant target of ranged zombie abilities): the plant in the attack rect when there is one
+  // (vfunc_108 is a PlantGroup); otherwise every targetable plant on the board (Zombie::vfunc_119 @ 0xbfe688 returns an
+  // empty rect -> sub_86e940 whole-board search) that is not in <exclude> and is ahead of the zombie (plant x <= zombie
+  // x) or overlaps its attack rect, sorted by EntityFinder::BoardEntitySorter_Closest_WeightNewRows::vfunc_2 @
+  // 0x871234 from the zombie's grid cell: rows holding no excluded entity first (sub_8710cc), then the smaller row
+  // distance, then the smaller column distance.
+  cppFindPlantTarget(exclude = []) {
+    const eat = this.cppEatTarget();
+    if (eat) return eat;
+    const b = this.m_board;
+    if (!b || !Array.isArray(b.plants)) return null;
+    const lawnX = Number(b.LAWN_X);
+    const cellW = Number(b.CELL_W);
+    const ex = new Set(exclude);
+    const exRows = new Set(exclude.filter(Boolean).map((p) => p.row));
+    const zCol = Math.floor((this.x - lawnX) / cellW);
+    const zRow = Number(this.row);
+    const atk = typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
+    const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (p.col + 0.5) * cellW);
+    const cands = b.plants.filter((p) => {
+      if (!p || !(p.hp > 0) || ex.has(p)) return false;
+      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
+      if (plantX(p) <= this.x) return true;
+      return Boolean(atk && typeof b._getPlantCollisionRectBoard === "function" && typeof b._rectsOverlapStrictBoard === "function"
+        && b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p)));
+    });
+    cands.sort((a, c) => {
+      const aNew = !exRows.has(a.row);
+      const cNew = !exRows.has(c.row);
+      if (aNew !== cNew) return aNew ? -1 : 1;
+      const dr = Math.abs(a.row - zRow) - Math.abs(c.row - zRow);
+      if (dr !== 0) return dr;
+      return Math.abs(a.col - zCol) - Math.abs(c.col - zCol);
+    });
+    return cands[0] || null;
   }
 }
 
-for (const k of Object.getOwnPropertyNames(_ProtoCarrier.prototype)) {
-  if (k === "constructor") continue;
-  Object.defineProperty(Zombie.prototype, k, Object.getOwnPropertyDescriptor(_ProtoCarrier.prototype, k));
-}
-RtClassRegistry.registerOopClass("Zombie", Zombie, "BoardEntity", {
-  sourceBinary: "libPVZ2.so",
-  vtableAddress: "0x241d430",
-  rttiChain: ["Zombie", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
-});
-
-export { Zombie };
-export default Zombie;
+export { BOARD_SPACE, boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY };

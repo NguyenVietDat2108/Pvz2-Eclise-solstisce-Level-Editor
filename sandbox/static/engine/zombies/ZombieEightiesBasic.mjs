@@ -5,8 +5,8 @@
  * Binary VTable: 0x23eb5c8 (206 virtual slots)
  * Bound Solstice Entities: eighties, eighties_armor1, eighties_armor2, eighties_flag, eighties_speed, eighties_speed_armor1, eighties_speed_armor2, eighties_template, eighties_armor1_template, eighties_armor2_template
  */
-import { RtClassRegistry, getApkShared } from "../core/SexyRtObject.mjs";
 import { ZombieBasic } from "./ZombieBasic.mjs";
+import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 
 export class ZombieEightiesBasic extends ZombieBasic {
   static binaryMetadata = Object.freeze({
@@ -18,10 +18,7 @@ export class ZombieEightiesBasic extends ZombieBasic {
     referencedClipsAndEvents: [],
   });
 
-  constructor(...args) {
-    super(...args);
+  constructor(catalogRecord, options = {}) {
+    super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieEightiesBasic" });
   }
 }
-
-RtClassRegistry.registerOopClass("ZombieEightiesBasic", ZombieEightiesBasic, "ZombieBasic", ZombieEightiesBasic.binaryMetadata);
-export default ZombieEightiesBasic;

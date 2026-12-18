@@ -224,7 +224,8 @@ export class ZombieRomanHealer extends ZombieWithActions {
 
   // ZombieRomanHealer::vfunc_199 @ 0xc0f91c
   isCommandImmune(board = null) {
-    // 0xc0f91c: returns 1 in libPVZ2.so unless Solstice libProps RemoveHealerImmunities disables healer immunity
+    // 0xc0f91c: returns 1 in libPVZ2.so; libSnowie hooks it with sub_7fed4, which returns LibProps
+    // RemoveHealerImmunities (LibProperties offset 26) == 0
     const winCfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
     const b = board || (this && this.m_board) || null;
     const catProps = (b && b.catalog && b.catalog.solsticeRules && b.catalog.solsticeRules.libProps) || null;

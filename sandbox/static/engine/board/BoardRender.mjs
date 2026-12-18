@@ -183,6 +183,9 @@ export function installBoardRender() {
     },
 
     _h5_resolveMultiCamelRoles(zOrCat) {
+      const tOd = (zOrCat && zOrCat.obb && zOrCat.obb.type && zOrCat.obb.type.objdata) || {};
+      const tName = String((zOrCat && (zOrCat.typeName || zOrCat.id)) || tOd.TypeName || "").toLowerCase();
+      if (tName === "roman_shield_pair") return ["head", "tail"];
       const pOd = (zOrCat && zOrCat.obb && zOrCat.obb.props && zOrCat.obb.props.objdata) || {};
       const segTypes = Array.isArray(pOd.ZombieSegmentTypes) ? pOd.ZombieSegmentTypes : [];
       // ZombieCamelProps.ZombieSegmentTypes lists follower segments behind the head segment
@@ -7076,7 +7079,7 @@ export function installBoardRender() {
           );
         }
       }
-      if ((z.gumHp || 0) > 0 && !z.isGumObstacle) {
+      if ((z.gumHp || 0) > 0 && !z.isGumObstacle && !(z._gumEntity && Array.isArray(this.zombies) && this.zombies.includes(z._gumEntity))) {
         // ZombieGum (POPANIM_ZOMBIE_GUMNUT_GUM_BLOCK_ZOMBIE) anchored under zombie's exact feet (z.x, baseFootY) with ArtCenter [70, 125] -> [140, 250]
         const gumPam = this._getPam("zombie", "gum") || this._getPam("popanim", "POPANIM_ZOMBIE_GUMNUT_GUM_BLOCK_ZOMBIE");
         const gumMax = Math.max(1, Number(z.maxGumHp || z.gumHp || 3000));

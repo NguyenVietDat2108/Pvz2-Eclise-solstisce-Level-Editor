@@ -120,6 +120,40 @@ export function installPlantFrameworkRuntime() {
           const zc = (z.x - LAWN_X) / CELL_W;
           if (Math.abs(z.row - p.row) <= Math.ceil(empRad) && Math.abs(zc - (p.col + 0.5)) <= empRad + 1.0) {
             if (z.zombossChargeState) z.zombossChargeState = null;
+            // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
+            const isZombieMech = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
+            if (isZombieMech && !(z.isProtector && typeof z.onHitByEmp === "function")) {
+              if (z.classChain[0] === "ZombieMech" && typeof z.onHitByEmp === "function") {
+                z.onHitByEmp(empDur, 0, board);
+              } else {
+                const wasEmpDeactivated = Boolean(z._empDeactivated);
+                z._empDeactivated = true;
+                if (!wasEmpDeactivated) {
+                  if (z.m_stunDamageEffect && Array.isArray(board.splats)) {
+                    const oldIdx = board.splats.indexOf(z.m_stunDamageEffect);
+                    if (oldIdx !== -1) board.splats.splice(oldIdx, 1);
+                  }
+                  board._getPam("popanim", "POPANIM_EFFECTS_EMPEACH_DAMAGE");
+                  if (Array.isArray(board.splats)) {
+                    const visRowEmp = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
+                    const empFx = {
+                      pam: "POPANIM_EFFECTS_EMPEACH_DAMAGE",
+                      clip: "animation",
+                      x: z.x,
+                      y: LAWN_Y + (visRowEmp + 0.82) * CELL_H - 25.0 * (CELL_H / 76.0),
+                      scale: 1.0,
+                      elapsed: 0,
+                      dur: empDur + (48.0 / 30.0),
+                    };
+                    board.splats.push(empFx);
+                    z.m_stunDamageEffect = empFx;
+                  }
+                  if (z.soundOnDeactivate && typeof board._playSfx === "function") {
+                    board._playSfx(z.soundOnDeactivate, zc);
+                  }
+                }
+              }
+            }
             if (z.isProtector && z.shieldActive && z.protectorDiesOnLossOfControl && !z.protectorShieldInfinite) {
               z.shieldActive = false;
               const reactEmp = Number(z.protectorShieldReactDelay ?? -1);
@@ -3527,10 +3561,29 @@ export function installPlantFrameworkRuntime() {
             const zCh = z.classChain || [];
             const isMechZ = this._h2_hasItem(zCh, "ZombieMech") || this._h2_hasItem(zCh, "ZombieZombossMech") || this._h2_hasItem(zCh, "ZombieFutureJetpack") || this._h2_hasItem(zCh, "ZombieDiscoMech");
             if (stunCond) this._applyZombieCondition(z, stunCond, isMechZ ? empStun : empStun * 0.5);
-            // ZombieMech::vfunc_204 (EMP hit) plays SoundOnDeactivate; vfunc_206 plays SoundOnActivate when it wears off
-            if (z.soundOnDeactivate && !z._empDeactivated && typeof this._playSfx === "function") {
+            // ZombieMech::vfunc_204 (0xb4d85c, EMP hit) attaches POPANIM_EFFECTS_EMPEACH_DAMAGE & plays SoundOnDeactivate; vfunc_206 (0xb4dbe8) plays SoundOnActivate after stun_end
+            if (this._h2_hasItem(zCh, "ZombieMech") && zCh[0] === "ZombieMech" && typeof z.onHitByEmp === "function") {
+              z.onHitByEmp(isMechZ ? empStun : empStun * 0.5, 0, this);
+            } else if (!z._empDeactivated && (z.soundOnDeactivate || this._h2_hasItem(zCh, "ZombieMech"))) {
               z._empDeactivated = true;
-              this._playSfx(z.soundOnDeactivate, (z.x - LAWN_X) / CELL_W);
+              if (this._h2_hasItem(zCh, "ZombieMech") && Array.isArray(this.splats)) {
+                this._getPam("popanim", "POPANIM_EFFECTS_EMPEACH_DAMAGE");
+                const visRowPf = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
+                const empFxPf = {
+                  pam: "POPANIM_EFFECTS_EMPEACH_DAMAGE",
+                  clip: "animation",
+                  x: z.x,
+                  y: LAWN_Y + (visRowPf + 0.82) * CELL_H - 25.0 * (CELL_H / 76.0),
+                  scale: 1.0,
+                  elapsed: 0,
+                  dur: (isMechZ ? empStun : empStun * 0.5) + (48.0 / 30.0),
+                };
+                this.splats.push(empFxPf);
+                z.m_stunDamageEffect = empFxPf;
+              }
+              if (z.soundOnDeactivate && typeof this._playSfx === "function") {
+                this._playSfx(z.soundOnDeactivate, (z.x - LAWN_X) / CELL_W);
+              }
             }
           }
         }

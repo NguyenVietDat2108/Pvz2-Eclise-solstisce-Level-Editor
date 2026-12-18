@@ -6574,6 +6574,8 @@ export function installBoardRender() {
         !isPreviewZombies &&
         !forceIdle &&
         z.jamActive &&
+        !z.risingFromGrave &&
+        !z.m_isStreetZombie &&
         !z.hypnotized &&
         !z.bleedingOut &&
         !z.mowedDown &&
@@ -6703,6 +6705,7 @@ export function installBoardRender() {
       // ZombieBeachFisherman::vfunc_27 (0xac86a4): render taut fishing line from rod tip to active POPANIM_EFFECTS_ZOMBIE_FISHERMAN_HOOK
       // Live PopAnim "line_tag" rod-tip eyelet -> right eyelet ring of POPANIM_EFFECTS_ZOMBIE_FISHERMAN_HOOK
       if (!isPreviewZombies && z.fishermanHookState) {
+        if (typeof z.drawBody === "function") z.drawBody(ctx);
         let rodX = z.x - 42 * zScale * zFlipX;
         let rodY = footY - 82 * zScale;
         if (zpam && Array.isArray(zpam.sprites) && Array.isArray(zpam.images)) {

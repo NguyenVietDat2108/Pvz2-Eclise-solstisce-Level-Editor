@@ -2579,6 +2579,11 @@ export function installBoardUpdate() {
       }
 
       if (this._h4_hasExact(fwChain, "PlantStarFruit") && typeof this._h2_getStarFruitRaySpecs === "function") {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantStarFruit" && p.m_framework && typeof p.m_framework.findWeaponTargets === "function" && typeof p.m_framework.executeWeaponActions === "function") {
+          const zTarget = p.m_framework.findWeaponTargets(this, p, footX, footY, prof);
+          const gTarget = p.m_framework.executeWeaponActions(this, p, footX, footY, prof);
+          return Boolean(zTarget || gTarget);
+        }
         const fireH = Number((prof && prof.fireHeight) ?? p.fireHeight ?? 0);
         const rays = this._h2_getStarFruitRaySpecs(p, footX, footY, prof, null);
         for (let ri = 0; ri < rays.length; ri++) {
@@ -2667,6 +2672,9 @@ export function installBoardUpdate() {
       }
 
       if (this._h4_hasExact(fwChain, "PlantStarFruit") && typeof this._h2_getStarFruitRaySpecs === "function") {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantStarFruit" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+          return Boolean(p.m_framework.onPlantDying(this, p, footX, footY, prof));
+        }
         const fireH = Number((prof && prof.fireHeight) ?? p.fireHeight ?? 0);
         const zLiftPx = fireH * bpxY;
         const rays = this._h2_getStarFruitRaySpecs(p, footX, footY, prof, null);
@@ -2911,6 +2919,23 @@ export function installBoardUpdate() {
           grown.spawnAnimClip = "grow";
           grown.spawnAnimElapsed = 0;
           grown.spawnAnimTimer = growDur;
+          if (grown.m_framework && typeof grown.m_framework.syncPlantAnimRigClips === "function") {
+            const boardSelf = this;
+            let spGrowRem = growDur;
+            Object.defineProperty(grown, "spawnAnimTimer", {
+              configurable: true,
+              enumerable: true,
+              get() { return spGrowRem; },
+              set(v) {
+                const prev = spGrowRem;
+                spGrowRem = Number(v || 0);
+                if (prev > 0 && spGrowRem <= 0 && grown.spawnAnimClip === "grow" && grown.m_framework && typeof grown.m_framework.syncPlantAnimRigClips === "function") {
+                  // PlantSporeshroom::vfunc_96 (0xe41ee8): transition sprouted Sporeshroom from "grow" to idle
+                  grown.m_framework.syncPlantAnimRigClips("grow", boardSelf);
+                }
+              },
+            });
+          }
         }
       }
       return okSpawn;
@@ -6919,8 +6944,12 @@ export function installBoardUpdate() {
           continue;
         }
 
-        // PlantGraveBuster consumption & tier-resolved PowerPropsDamageRadius detonation
+        // PlantGraveBuster consumption & tier-resolved PowerPropsDamageRadius detonation (PlantGraveBuster::vfunc_36 @ 0xe2a5e0)
         if (this._h4_hasExact(fwChain, "PlantGraveBuster")) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantGraveBuster" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, 1.0);
+            continue;
+          }
           p.actionElapsed = (p.actionElapsed || 0) + dt;
           const pcatGb = this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
           const profGb = (pcatGb && typeof this._h2_resolvePlantTierProfile === "function")
@@ -7392,9 +7421,13 @@ export function installBoardUpdate() {
           p._erSelectElapsed = (p._erSelectElapsed || 0) + dt;
         }
 
-        // PlantSquash 1:1 libPVZ2.so (0xecc4f8, slot 96 0xecf6c0):
+        // PlantSquash 1:1 libPVZ2.so (0xecc4f8, slot 36 0xecf324, slot 96 0xecf6c0):
         // windup (turn OR size_up) -> crouch_launch (jump_up 0..13f on ground) -> jump_up (13..23f arc + apex)
         // -> slam_down (jump_down paused@2f in air) -> impact (unpause jump_down 2..23f on ground + slot 96 completion)
+        if (Array.isArray(p.frameworkChain) && p.frameworkChain[0] === "PlantSquash" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+          p.m_framework.updatePlantAbility(this, dt, pProps, pChillRate, p);
+          continue;
+        }
         if (p.squashState && p.squashData) {
           const sd = p.squashData;
           p.squashElapsed = (p.squashElapsed || 0) + dt;
@@ -7995,7 +8028,9 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantPuffshroom")) {
-          if (p._puffVanishing) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantPuffshroom" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            // Handled via PlantPuffshroom::vfunc_36 @ 0xe0dd04 (at polymorphic updatePlantAbility hook)
+          } else if (p._puffVanishing) {
             p._puffVanishElapsed = (p._puffVanishElapsed || 0) + dt;
             if (p._puffVanishElapsed >= (p._puffVanishDur || (24.0 / 30.0))) {
               this._getPam("popanim", "POPANIM_EFFECTS_MUSHROOM_EXPIRATION");
@@ -8012,7 +8047,7 @@ export function installBoardUpdate() {
             }
             continue;
           }
-          if ((p.pfTimer || 0) <= 0 && (p.puffLifespanRem || 0) > 0) {
+          if (!(Array.isArray(fwChain) && fwChain[0] === "PlantPuffshroom" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.pfTimer || 0) <= 0 && (p.puffLifespanRem || 0) > 0) {
             p.puffLifespanRem -= dt * chillRate;
             const maxLifePf = Math.max(1.0, Number(p.puffLifespanMax || 60.0));
             const lifeRatio = clamp(p.puffLifespanRem / maxLifePf, 0, 1);
@@ -8204,6 +8239,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantIceburg") && (p.pfTimer || 0) <= 0) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantIceburg" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            // PlantIceburg::vfunc_36 (0xe28d50): C++ state machine (state 4 armed -> state 2 attack@f17 freeze -> sub_1273244 remove)
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           if (p._iceburgTriggered) {
             p._iceburgRem -= dt;
             if (!p._iceburgFired && p._iceburgRem <= p._iceburgFireAtRem) {
@@ -10210,7 +10250,10 @@ export function installBoardUpdate() {
               let desiredClip = "attack";
               let bonkPlan = null;
               if (this._h4_hasExact(fwChain, "PlantBonkchoy") && typeof this._pickBonkChoyActionPlan === "function") {
-                bonkPlan = this._pickBonkChoyActionPlan(p);
+                // PlantBonkchoy::vfunc_36 (0xe2c534) & PlantAnimRig_Bonkchoy::vfunc_68 (0xe2e81c)
+                bonkPlan = (Array.isArray(fwChain) && fwChain[0] === "PlantBonkchoy" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function")
+                  ? p.m_framework.updatePlantAbility(this, 0, pProps, chillRate, "pickPlan")
+                  : this._pickBonkChoyActionPlan(p);
                 if (!bonkPlan) {
                   p.fireTimer = 0.08;
                   continue;
@@ -10267,9 +10310,14 @@ export function installBoardUpdate() {
                 if (typeof this._playSfx === "function") this._playSfx("Play_Plant_Chomper_Attack_Start");
                 p.fireTimer = (22.0 / 30.0) + (24.0 / 30.0) + Math.max(0.1, sampledInterval);
               } else if (this._h4_hasExact(fwChain, "PlantKernelpult")) {
-                const bChance = typeof pProps.ButterChance === "number" ? pProps.ButterChance : 0.25;
-                p.nextIsButter = Math.random() < bChance;
-                desiredClip = p.nextIsButter ? "attack2" : "attack";
+                if (Array.isArray(fwChain) && fwChain[0] === "PlantKernelpult" && p.m_framework && typeof p.m_framework.removePlantEntity === "function") {
+                  // PlantKernelpult::vfunc_59 (0xea93f4): plays Play_Plant_KernelPult_Attack, rolls ButterChance via sub_14ceebc, selects attack2 vs attack
+                  desiredClip = p.m_framework.removePlantEntity(this, pProps);
+                } else {
+                  const bChance = typeof pProps.ButterChance === "number" ? pProps.ButterChance : 0.25;
+                  p.nextIsButter = Math.random() < bChance;
+                  desiredClip = p.nextIsButter ? "attack2" : "attack";
+                }
               } else if (this._h4_hasExact(fwChain, "PlantRedStinger")) {
                 desiredClip = (p.redStingerLocState ?? p.locZone) === 1 ? "attack2" : "attack1";
               } else if (this._h4_hasExact(fwChain, "PlantPeapod") || this._h4_hasExact(fwChain, "PlantSunpod")) {

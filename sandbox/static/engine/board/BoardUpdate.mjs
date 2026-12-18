@@ -1334,6 +1334,12 @@ export function installBoardUpdate() {
 
       const isPotatoMinePlant = this._h4_hasExact(fwChain, "PlantPotatomine");
       if (isPotatoMinePlant && (p.armed || p._mineSwellState)) {
+        if (p.armed && !p._mineSwellState && p.m_framework && typeof p.m_framework.onWeaponProjectileSpawned === "function") {
+          // 0xe23b1c: armed PlantPotatomine detonates immediately on heavy smash/crush (arg2 >= 1)
+          if (p.m_framework.onWeaponProjectileSpawned(attackerZ, 1, this)) {
+            return true;
+          }
+        }
         if (!p._mineSwellState) {
           this._h4_startPotatoMineSwell(p);
         }
@@ -1426,10 +1432,21 @@ export function installBoardUpdate() {
         ((this._h4_hasExact(fwChain, "PlantPrimalWallnut") || this._h4_hasExact(fwChain, "PlantTallnut")) ? 3000 : 0)
       );
       if (crushCap > 0) {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalWallnut" && p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          // 0xe1d470: sub_143b3ac (0x143b3ac) sacrifices active PF Shield first; else sub_e1d548 (0xe1d548) applies PrimalWallnutProps::SmashDamage (+0x1c4)
+          if (p.m_framework.isPlantIncapacitated(attackerZ, rawCrushDmg, this, pProps)) {
+            if (attackerZ && attackerZ.eating) attackerZ.eating = false;
+            return false;
+          }
+          if (p.hp <= 0) {
+            // Fall through to plant squish removal when unshielded HP <= SmashDamage
+            rawCrushDmg = crushCap + 999999;
+          }
+        }
         const useRaw = Number(rawCrushDmg) > 0 ? Number(rawCrushDmg) : crushCap;
         const appliedCrush = Math.min(useRaw, crushCap);
         const curArmor = Math.max(0, Number(p.pfArmorHp || 0));
-        if (curArmor + p.hp > appliedCrush) {
+        if (!(Array.isArray(fwChain) && fwChain[0] === "PlantPrimalWallnut" && p.hp <= 0) && curArmor + p.hp > appliedCrush) {
           let remCrush = appliedCrush;
           const hpDesc = Object.getOwnPropertyDescriptor(p, "hp");
           const hasHpSetter = Boolean(hpDesc && typeof hpDesc.set === "function");
@@ -6126,7 +6143,11 @@ export function installBoardUpdate() {
                 const cpFw = (cpm && cpm.frameworkChain) || [];
                 const isMinePlant = this._h4_hasExact(cpFw, "PlantPotatomine") || this._h4_hasExact(cpFw, "PlantTeleportatoMine");
                 if (isMinePlant && cp.armed) {
-                  this._detonatePotatoMine(cp);
+                  if (this._h4_hasExact(cpFw, "PlantPotatomine") && cp.m_framework && typeof cp.m_framework.onWeaponProjectileSpawned === "function") {
+                    cp.m_framework.onWeaponProjectileSpawned(g, 1, this);
+                  } else {
+                    this._detonatePotatoMine(cp);
+                  }
                   this._shatterIceBlockItem(i, false);
                   blockDestroyedByMine = true;
                   break;
@@ -8384,62 +8405,19 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantShrinkingViolet") && (p.pfTimer || 0) <= 0) {
-          if (p._svTriggered) {
-            p._svRem -= dt;
-            if (!p._svFired && p._svRem <= p._svFireAtRem) {
-              p._svFired = true;
-              const svX = LAWN_X + (p.col + 0.5) * CELL_W;
-              const svY = LAWN_Y + (p.row + 0.5) * CELL_H;
-              const actSv = (p.actions && p.actions[0]) || {};
-              const pcatSv2 = p.plantCat || (this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null);
-              const profSv = (pcatSv2 && typeof this._h2_resolvePlantTierProfile === "function")
-                ? this._h2_resolvePlantTierProfile(pcatSv2, p.tier || 1)
-                : null;
-              const expRadSv = Math.max(0.8, Number((profSv && profSv.explodeRadius) ?? actSv.ExplodeRadius ?? p.explodeRadius ?? 2.0));
-              const halfTilesSv = Math.max(0, Math.floor(expRadSv * 0.5));
-              const unshrinkSpec = pProps.UnshrinkableZombies || null;
-              const shrinkDmgMult = Number((profSv && profSv.suffixStats && profSv.suffixStats.DamageMultiplier) ?? pProps.DamageMultiplier ?? 2.0);
-              const shrinkTok = typeof this._h2_condName === "function" ? this._h2_condName(43) : "shrunken";
-              this._getPam("popanim", "POPANIM_EFFECTS_SHRINKING_VIOLET_ZOMBIE_EFFECT");
-              for (const z of this.zombies.slice()) {
-                if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown) continue;
-                const zRowSv = typeof z.visualRow === "number" ? z.visualRow : z.row;
-                const zColSv = (z.x - LAWN_X) / CELL_W;
-                if (Math.abs(Math.round(zRowSv) - p.row) > halfTilesSv || Math.abs(zColSv - (p.col + 0.5)) > (halfTilesSv + 0.65)) continue;
-                const zmSv = this._h4_getZombieMeta(z);
-                if (unshrinkSpec && this._h4_evalRestrictionSet(unshrinkSpec, [z.id, z.typeName], (zmSv && zmSv.classChain) || [])) continue;
-                this._applyZombieCondition(z, shrinkTok, z.isImp ? 1.15 : 999999, { damageMultiplier: shrinkDmgMult });
-                if (z.isImp && typeof z.onConditionRemoved !== "function") {
-                  this._damageZombie(z, z.hp + 999, true, [], false, { damageFlags: ["bypass_shield"] });
-                }
-              }
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (!p._svFwInited) {
+              p._svFwInited = true;
+              if (typeof p.m_framework.initPlantFramework === "function") p.m_framework.initPlantFramework();
+              if (typeof p.m_framework.getRenderSortOffset === "function") p._svSortOffset = p.m_framework.getRenderSortOffset();
+              if (typeof p.m_framework.getPlantArmingTimeScale === "function") p._svArmTimeScale = p.m_framework.getPlantArmingTimeScale();
+              if (typeof p.m_framework.isPlantPerformingSpecial === "function") p._svSpecial = p.m_framework.isPlantPerformingSpecial();
             }
-            if (p._svRem <= 0) {
-              this.plants.splice(i, 1);
+            if (typeof p.m_framework.isPlantUntargetableLow === "function") {
+              p.invulnerable = Boolean(p.m_framework.isPlantUntargetableLow());
             }
-            continue;
-          } else {
-            const svX = LAWN_X + (p.col + 0.5) * CELL_W;
-            const actSv = (p.actions && p.actions[0]) || {};
-            const rSv = actSv.RectTriggerRange || { mX: -42, mWidth: 70 };
-            const minXSv = svX + Number(rSv.mX ?? -42) * BOARD_TO_PX;
-            const maxXSv = minXSv + Number(rSv.mWidth ?? 70) * BOARD_TO_PX;
-            const trigZ = this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z.flying && !z.isSpawnedFlying && !z.bleedingOut && !z.mowedDown && z.row === p.row && z.x >= minXSv && z.x <= maxXSv);
-            if (trigZ) {
-              const pamSv = this._getPam("plant", p.id);
-              const rigSv = window.SolsticeAnimRig;
-              const durSv = (rigSv && pamSv && rigSv.getClipDuration) ? rigSv.getClipDuration(pamSv, "attack", 6.4) : 6.4;
-              let evtSecSv = 3.0667;
-              if (rigSv && pamSv && typeof rigSv.getClipCommandEvents === "function") {
-                const evsSv = rigSv.getClipCommandEvents(pamSv, "attack", p) || [];
-                const hitEv = evsSv.find((e) => e && String(e.cmd || "").toLowerCase() === "use_action");
-                if (hitEv) evtSecSv = Number(hitEv.timeSec || 3.0667);
-              }
-              p._svTriggered = true;
-              p._svFired = false;
-              p._svRem = Math.max(0.2, durSv);
-              p._svFireAtRem = Math.max(0, durSv - evtSecSv);
-              this._triggerPlantAttackAnim(p, durSv, "attack");
+            const svRes = p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            if (svRes) {
               continue;
             }
           }
@@ -9324,6 +9302,9 @@ export function installBoardUpdate() {
             // POPANIM_PLANT_PRIMAL_POTATOMINE idle frames 0..18 flash the 4 red spikes while frames 19..29 are unlit rest!
             p._justArmedIdleOffset = 19.0 / 30.0;
           }
+          if (this._h4_hasExact(fwChain, "PlantPotatomine") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, i);
+          }
           continue;
         }
 
@@ -9375,6 +9356,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantPotatomine")) {
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (p.m_framework.updatePlantAbility(this, dt, i) === "handled") {
+              continue;
+            }
+          }
           const actPm = (p.actions && p.actions[0]) || {};
           const rrPm = actPm.RectTriggerRange || { mX: -30, mY: -40, mWidth: 45, mHeight: 50 };
           const posXPm = 232.0 + p.col * 64.0;
@@ -10450,18 +10436,18 @@ export function installBoardUpdate() {
               } else if (this._h4_hasExact(fwChain, "PlantCactus") && p.cactusPfBoosted) {
                 desiredClip = "attack_plantfood";
               } else if (this._h4_hasExact(fwChain, "PlantPeanut")) {
-                const hpFracP = p.maxHp > 0 ? (p.hp / p.maxHp) : 1.0;
-                const dmgStgP = hpFracP > 0.75 ? 0 : hpFracP > 0.50 ? 1 : hpFracP > 0.25 ? 2 : 3;
-                const twoHeads = dmgStgP < 2;
-                p.peanutDamageStage = dmgStgP;
-                p.peanutActiveHeads = twoHeads ? 2 : 1;
-                const degRates = [
-                  Number(pProps.FirstDegradeRate || 0),
-                  Number(pProps.SecondDegradeRate || 0),
-                  Number(pProps.ThirdDegradeRate || 0),
-                  Number(pProps.FourthDegradeRate || 0),
-                ];
-                const degMult = degRates[dmgStgP] > 0 ? degRates[dmgStgP] : (twoHeads ? 1.0 : 2.0);
+                const degMult = (p.m_framework && typeof p.m_framework.getPlantReloadProgress === "function")
+                  ? p.m_framework.getPlantReloadProgress(pProps, this)
+                  : (() => {
+                      const hpFracP = p.maxHp > 0 ? (p.hp / p.maxHp) : 1.0;
+                      const dmgStgP0 = hpFracP > 0.75 ? 0 : hpFracP > 0.50 ? 1 : hpFracP > 0.25 ? 2 : 3;
+                      const twoHeads0 = dmgStgP0 < 2;
+                      p.peanutDamageStage = dmgStgP0;
+                      p.peanutActiveHeads = twoHeads0 ? 2 : 1;
+                      return twoHeads0 ? 1.0 : 2.0;
+                    })();
+                const dmgStgP = Number(p.peanutDamageStage || 0);
+                const twoHeads = (p.peanutActiveHeads ?? 2) >= 2;
                 p.fireInterval = (p.baseFireInterval || 0.7) * degMult;
                 const baseSampledP = (fMax > fMin && fMin > 0)
                   ? (fMin + Math.random() * (fMax - fMin))
@@ -12658,11 +12644,26 @@ export function installBoardUpdate() {
                 pr.projClassName === "PrimalPeashooterProjectile" ||
                 pr.projObjClass === "PrimalPeashooterProjectileProps"
               );
-              const kbChance = Number(pr.knockbackChance !== undefined ? pr.knockbackChance : (pFields.KnockbackChance || 0));
-              const shouldKb = Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
               if (z.isStatueObstacle && typeof z.applyDamage === "function") {
                 z.applyDamage(this, Number(pr.dmg || 0));
               }
+              let handledByPrimalProjCore = false;
+              if (isPrimalPeaProj) {
+                // PrimalPeashooterProjectile::vfunc_41 (0xe1c5dc -> sub_e1c608 @ 0xe1c608) & vfunc_49 (0xe1c6f8)
+                if (typeof pr.onGroundOrTargetImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+                  pr.projClassName = "PrimalPeashooterProjectile";
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                }
+                if (typeof pr.onGroundOrTargetImpact === "function") {
+                  pr.onGroundOrTargetImpact(this, z, { hitImpactX, hitImpactY, pFields, blockedByShovel });
+                  if (!pr.pierce && typeof pr.onProjectileDestroyed === "function") {
+                    pr.onProjectileDestroyed(this, null);
+                  }
+                  handledByPrimalProjCore = true;
+                }
+              }
+              const kbChance = Number(pr.knockbackChance !== undefined ? pr.knockbackChance : (pFields.KnockbackChance || 0));
+              const shouldKb = !handledByPrimalProjCore && Boolean(pr.knockback || (kbChance > 0 && Math.random() < kbChance));
               const statueBlocksToss = z.isStatueObstacle && (typeof z.canBePlantTossed === "function" ? !z.canBePlantTossed() : true);
               const canTargetKb = Boolean(
                 !blockedByShovel &&
@@ -12676,7 +12677,7 @@ export function installBoardUpdate() {
               );
               const didPrimalKb = Boolean(isPrimalPeaProj && shouldKb && canTargetKb);
 
-              if (!blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
+              if (!handledByPrimalProjCore && !blockedByShovel && pr.stunDur && pr.stunDur > 0 && !didPrimalKb) {
                 const stunOpts = isPrimalPeaProj
                   ? { noStunFx: true }
                   : (pr.projClassName === "StunionGasProjectile" ? { stunGasFx: true } : null);
@@ -12981,8 +12982,20 @@ export function installBoardUpdate() {
         if (!consumed && pr.lob && hitGroundLob) {
           const groundFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["catapult", "lobbed"];
           if (pr.projClassName === "PlantShadowPeashooterBomb") {
-            const sbSplash = { ...pr, splash: Math.max(pr.splash || 0, pr.dmg || 500), splashRadius: Math.max(pr.splashRadius || 0, 2.5) };
-            this._h4_applySplashDamage(sbSplash, pr.row, null, groundFlags);
+            // PlantShadowPeashooterBomb::vfunc_36 @ 0xf6e3d0 -> sub_f6e49c: tier 3 (u8_17c) deals full-board damage; tier 1/2 uses ExplodeRadius 2.1
+            const sbDmg = Math.max(pr.splash || 0, pr.dmg || 500);
+            if (pr._shadowBombFullBoard) {
+              this._shadowBombFlashTimer = 0.20;
+              for (let sbi = this.zombies.length - 1; sbi >= 0; sbi--) {
+                const sbz = this.zombies[sbi];
+                if (sbz && sbz.hp > 0 && !sbz.hypnotized && !sbz.isUnderDancerPiano && !sbz.bleedingOut && !sbz.mowedDown) {
+                  this._damageZombie(sbz, sbDmg, true, [], false, { damageFlags: groundFlags });
+                }
+              }
+            } else {
+              const sbSplash = { ...pr, splash: sbDmg, splashRadius: Number(pr.splashRadius || 2.1) };
+              this._h4_applySplashDamage(sbSplash, pr.row, null, groundFlags);
+            }
           } else if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
             if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {
               // ButtercupProjectile::onFlightComplete (0x1006ac8): spawns/refreshes GridItemButter ("butter" / "plantfoodbutter") and resets PlantButtercup callback (0x10048ec)
@@ -18096,6 +18109,8 @@ export function installBoardUpdate() {
             if (bypassesGroundPlants && !blocksAirborne && !isParrotZ) continue;
             // PlantHolonut::vfunc_61 @ 0xe4d9e0: downed projector (state 10) cannot be targeted or damaged by zombies
             if (this._h4_hasExact(cpFw, "PlantHolonut") && ((cp.m_framework && Array.isArray(cpFw) && cpFw[0] === "PlantHolonut" && typeof cp.m_framework.canBeDamagedByZombies === "function") ? !cp.m_framework.canBeDamagedByZombies() : (cp.hp <= 1))) continue;
+            // PlantShadowPeashooter::vfunc_60 @ 0xf6a740, vfunc_61 @ 0xf6a710 & vfunc_87 @ 0xf6a720
+            if (this._h4_hasExact(cpFw, "PlantShadowPeashooter") && cp.m_framework && typeof cp.m_framework.canBeDamagedByZombies === "function" && (!cp.m_framework.canBeTargetedByZombieEat() || cp.m_framework.isPlantUntargetableLow() || !cp.m_framework.canBeDamagedByZombies())) continue;
             const pRectBoard = this._getPlantCollisionRectBoard(cp);
             if (blocksAirborne && z.flying) {
               const tallTop = Math.trunc(222.0 + Number(cp.row || 0) * 76.0 - 115.0);
@@ -18105,7 +18120,8 @@ export function installBoardUpdate() {
               }
             }
             if (this._h4_hasExact(cpFw, "PlantPotatomine") && (cp.armed || cp._mineSwellState)) {
-              if (!cp._mineSwellState && !this._isZombieOffGround(z)) {
+              const canTargetPm = !cp.m_framework || typeof cp.m_framework.canBeTargetedByZombieEat !== "function" || cp.m_framework.canBeTargetedByZombieEat();
+              if (canTargetPm && !cp._mineSwellState && !this._isZombieOffGround(z)) {
                 const cpAct0 = (cp.actions && cp.actions[0] && cp.actions[0].RectTriggerRange) || { mX: -30, mY: -40, mWidth: 45, mHeight: 50 };
                 const trRectB = {
                   mX: Math.trunc(232.0 + cp.col * 64.0 + Number(cpAct0.mX ?? -30)),
@@ -18117,7 +18133,11 @@ export function installBoardUpdate() {
                   this._rectsOverlapStrictBoard(trRectB, this._getZombieCollisionRectBoard(z)) ||
                   this._rectsOverlapStrictBoard(zAtkBoard, pRectBoard)
                 ) {
-                  this._h4_startPotatoMineSwell(cp);
+                  if (cp.m_framework && typeof cp.m_framework.isPlantIncapacitated === "function") {
+                    cp.m_framework.isPlantIncapacitated(this);
+                  } else {
+                    this._h4_startPotatoMineSwell(cp);
+                  }
                 }
               }
               continue;

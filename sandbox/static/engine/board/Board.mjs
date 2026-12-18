@@ -5209,7 +5209,7 @@ export function installBoard() {
           for (let pi = 0; pi < this.plants.length; pi++) {
             const pl = this.plants[pi];
             if ((pl.frostStage || 0) < 3) {
-              const pr = (pl.frostStage || 0) === 2 ? 0.48 : (pl.frostStage || 0) === 1 ? 0.68 : 1.0;
+              const pr = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
               pl.animClock = (typeof pl.animClock === "number" ? pl.animClock : (pl.animOffset || 0)) + dtIdle * pr;
             }
           }

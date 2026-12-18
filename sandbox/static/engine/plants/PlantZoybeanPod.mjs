@@ -311,7 +311,7 @@ export class PlantZoybeanPod extends PlantFramework {
 
     const effRate = (typeof chillRate === "number" && chillRate > 0)
       ? chillRate
-      : (p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0);
+      : 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
     const stepDt = dt * effRate;
     this.m_phaseElapsed += stepDt;
     p.zoyPhaseElapsed = this.m_phaseElapsed;

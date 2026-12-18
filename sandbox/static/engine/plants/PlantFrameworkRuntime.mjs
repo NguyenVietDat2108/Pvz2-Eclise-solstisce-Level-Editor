@@ -14911,7 +14911,7 @@ export function installPlantFrameworkRuntime() {
           }
           if (p.peanutPfState) {
             const stPn = p.peanutPfState;
-            const chillMulPn = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+            const chillMulPn = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
             let remStep = dt * chillMulPn;
             const pfActPn = (p.actions && p.actions[1]) || null;
             const pfSpecPn = (pfActPn && pfActPn.projSpec) || p.pfProjectileSpec || p.projectileSpec;
@@ -14991,7 +14991,7 @@ export function installPlantFrameworkRuntime() {
         }
 
         if (!(Array.isArray(fwChain) && fwChain[0] === "PlantCitron" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && this._h2_hasItem(fwChain, "PlantCitron")) {
-          const chillMulC = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+          const chillMulC = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           if (p.citronPfState) {
             const stC = p.citronPfState;
             stC.elapsed += dt;
@@ -15474,7 +15474,7 @@ export function installPlantFrameworkRuntime() {
         }
 
         if (this._h2_hasItem(fwChain, "PlantAloe") && (p.pfTimer || 0) <= 0 && !(Array.isArray(fwChain) && fwChain[0] === "PlantAloe" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function")) {
-          const chillAloe = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+          const chillAloe = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           const stepAloe = dt * chillAloe;
           if ((p._aloeChargeAnimTimer || 0) > 0) {
             p._aloeChargeAnimElapsed = (p._aloeChargeAnimElapsed || 0) + stepAloe;
@@ -15583,7 +15583,7 @@ export function installPlantFrameworkRuntime() {
         }
 
         if (this._h2_hasItem(fwChain, "PlantUltomato") && p.m_framework && typeof p.m_framework.onPlantStateReset === "function") {
-          const chillMulUlt = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+          const chillMulUlt = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           if (p.m_framework.onPlantStateReset(this, dt, tierProps, chillMulUlt)) {
             continue;
           }
@@ -15633,7 +15633,7 @@ export function installPlantFrameworkRuntime() {
           // PlantLavaGuava::vfunc_7 @ 0xeec778, vfunc_36 @ 0xeecaec, vfunc_38 @ 0xeedb48, vfunc_81 @ 0xeecc9c & vfunc_86 @ 0xeecf48
           if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
             p.lavaArmed = false;
-            const chillLg = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+            const chillLg = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
             p.m_framework.updatePlantAbility(this, dt * chillLg, tierProps);
             continue;
           }
@@ -15671,7 +15671,7 @@ export function installPlantFrameworkRuntime() {
           if (!p._kiwiInitDone && typeof p.m_framework.initPlantFramework === "function") {
             p.m_framework.initPlantFramework(this, prof, tierProps);
           }
-          const chillKw = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+          const chillKw = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           p.m_framework.updatePlantAbility(this, dt * chillKw, tierProps);
         }
 
@@ -16700,7 +16700,7 @@ export function installPlantFrameworkRuntime() {
         p.zoyPhaseElapsed = 0;
       }
 
-      const chillMul = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+      const chillMul = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
       const stepDt = dt * chillMul;
       p.zoyPhaseTimer -= stepDt;
       p.zoyPhaseElapsed = (p.zoyPhaseElapsed || 0) + stepDt;

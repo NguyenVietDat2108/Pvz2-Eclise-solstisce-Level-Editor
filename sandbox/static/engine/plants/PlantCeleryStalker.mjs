@@ -361,7 +361,7 @@ export class PlantCeleryStalker extends PlantFramework {
 
     const stepDt = dt * (Number.isFinite(chillRate) && chillRate > 0
       ? chillRate
-      : ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0)));
+      : 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */);
     const curTime = Number((b.time ?? b.animTime) || 0.0);
     const rawProps = cppResolveCeleryProps(b, p, pProps);
     const retractDelay = Math.max(0.5, Number(rawProps.RetractionDelay ?? 3.0));

@@ -6779,7 +6779,7 @@ export function installBoardUpdate() {
 
         // PlantCeleryStalker C++ 4-state machine (hidden -> rising -> active -> lowering)
         if (this._h4_hasExact(fwChain, "PlantCeleryStalker") && !(Array.isArray(fwChain) && fwChain[0] === "PlantCeleryStalker" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.pfTimer || 0) <= 0 && (p.frostStage || 0) < 3) {
-          const stepCel = dt * ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0));
+          const stepCel = dt * 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           const posXCel = 232.0 + p.col * 64.0;
           const actCel = (p.actions && p.actions[0]) || {};
           const rrCel = actCel.RectTriggerRange || { mX: -92, mY: -50, mWidth: 61, mHeight: 60 };
@@ -6875,7 +6875,7 @@ export function installBoardUpdate() {
 
         // PlantEndurian 3-phase attack_start (14f) -> attack_loop (18f) -> attack_end (16f) + 0.6s AoE spike pulse (PlantEndurian::vfunc_36 @ 0xe8240c)
         if (this._h4_hasExact(fwChain, "PlantEndurian") && !(Array.isArray(fwChain) && fwChain[0] === "PlantEndurian" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.frostStage || 0) < 3) {
-          const stepEnd = dt * ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0));
+          const stepEnd = dt * 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
           if ((p._endurianAttackRem || 0) > 0) {
             p._endurianAttackRem = Math.max(0, p._endurianAttackRem - stepEnd);
           }
@@ -8072,7 +8072,7 @@ export function installBoardUpdate() {
           p.thawProgress = 0;
         }
 
-        const chillRate = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
+        const chillRate = 1.0 /* PlantConditionTracker::vfunc_3 (0x129bff4): frost stages 1-2 do not slow plants (user-confirmed 2026-12-18) */;
 
         if (p._pendingActionQueue && p._pendingActionQueue.length > 0) {
           for (let qi = 0; qi < p._pendingActionQueue.length; qi++) {
@@ -11848,7 +11848,10 @@ export function installBoardUpdate() {
                   }
                 }
               }
-              if (pr.snowball || this._h4_hasCI(eFlags, "heals_iceblocks")) {
+              // HunterSnowballProjectile::vfunc_35 (0xb8d1c4) handles a planttarget_iceblock only when the projectile
+              // collides with grid items; the mod's HunterSnowballDefault CollisionFlags are ["normal_plants", "tall_plants"]
+              // (PROJECTILETYPES.json), so its snowballs pass the ice block (user-confirmed 2026-12-18)
+              if ((pr.snowball || this._h4_hasCI(eFlags, "heals_iceblocks")) && this._h4_hasCI(pr.collisionFlags || [], "griditems")) {
                 // HunterSnowballProjectile::vfunc_35 (0xb8d1c4): absorb snowball on existing iceblock and heal +50 HP
                 if (typeof pr.vfunc_35_OnImpact === "function" && pr.vfunc_35_OnImpact(this, prRow, caches)) {
                   this.projectiles.splice(i, 1);
@@ -11871,6 +11874,8 @@ export function installBoardUpdate() {
               const hitP = this.plants.find((p) => {
                 if (!p || p.row !== prRow || p.instantFuse > 0 || p.isPad || p.invulnerable || p.hiding || p.downed || pr.hitSet.has(p)) return false;
                 if (this._h4_shouldSnowieIgnoreEntity(pr, "Plant", p.id)) return false;
+                // a frozen-solid plant sits inside its ice block: hunter snowballs fly on to the next plant (user-confirmed 2026-12-18)
+                if ((pr.snowball || this._h4_hasCI(eFlags, "frost_whole_stage")) && this._isPlantFrozenSolid(p)) return false;
                 const pmHit = this._h4_getPlantMeta(p);
                 const fwHit = (pmHit && pmHit.frameworkChain) || p.frameworkChain || [];
                 const isLowP = this._h4_hasExact(fwHit, "PlantSpikeweed") || this._h4_hasExact(fwHit, "PlantIceweed");
@@ -17183,6 +17188,10 @@ export function installBoardUpdate() {
               lob: false,
               enemyShot: true,
               snowball: true,
+              // PROJECTILETYPES.json HunterSnowballDefault CollisionFlags ["normal_plants", "tall_plants"]: no grid items, so
+              // the snowball never meets a planttarget_iceblock (without them the default mask hit the ice block)
+              collisionFlags: Array.isArray(pf.CollisionFlags) ? [...pf.CollisionFlags] : null,
+              _hasExplicitCFlags: Array.isArray(pf.CollisionFlags),
               damageFlags: Array.isArray(pf.DamageFlags) ? [...pf.DamageFlags] : ["frost_whole_stage", "heals_iceblocks", "shooter"],
               healAmount: Number(pf.HealAmount || 50),
               noPeaFallback: true,

@@ -1268,6 +1268,13 @@ export function installProjectileRuntime() {
         pr.zHeightPx = initZPx;
         const ovrZ = (customSpec && typeof customSpec._overrideTargetZ === "number") ? customSpec._overrideTargetZ : null;
         this._h2_initTrue3DLobTrajectory(pr, p, useLp, targetZ, ovrZ, row);
+        if (this._h2_hasItem(fwChain, "PlantWinterMelon") && p && p.m_framework && typeof p.m_framework.computeMelonSplashDamage === "function") {
+          const isPfWinterShot = Boolean(customSpec && ((customSpec._isPfShot) || (customSpec === p.pfProjectileSpec)));
+          p.m_framework.computeMelonSplashDamage(this, pr, isPfWinterShot, null);
+          if (!isPfWinterShot && typeof p.m_framework.getMelonNormalLaunchSound === "function") {
+            p.m_framework.getMelonNormalLaunchSound(this);
+          }
+        }
       }
 
       if (!pr.lob && effVx > 0 && Array.isArray(this.plants) && this.plants.length > 0) {

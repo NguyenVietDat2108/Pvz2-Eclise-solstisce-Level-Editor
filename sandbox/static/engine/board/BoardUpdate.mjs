@@ -929,6 +929,14 @@ export function installBoardUpdate() {
     // AkeeProjectile (0xe7fbe4): retarget nearest unhit zombie or destructible GridItem in m_rowBeingFiredAt
     // within m_targetingRadius, including overlapping/adjacent targets at the impact site (not in m_targetsAlreadyHit).
     _h4_bounceAkeeProjectile(pr, pFields, row, refX, hitEntity) {
+      // AkeeProjectile::vfunc_35 @ 0xe81894, AkeeProjectile::vfunc_39 @ 0xe81864, & AkeeProjectile::vfunc_50 @ 0xe81e3c
+      if (pr && typeof pr.onTargetImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+        pr.projClassName = "AkeeProjectile";
+        window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+      }
+      if (pr && typeof pr.onTargetImpact === "function") {
+        return Boolean(pr.onTargetImpact(this, hitEntity, pFields, row, refX));
+      }
       const mult = typeof pFields.PropertyReductionMultiplierPerBounce === "number"
         ? pFields.PropertyReductionMultiplierPerBounce
         : 0.85;
@@ -1311,7 +1319,11 @@ export function installBoardUpdate() {
         return false;
       }
       if (this._h4_hasExact(fwChain, "PlantGumnut")) {
-        if (!p._gumnutTriggered && (p.pfTimer || 0) <= 0) {
+        // PlantGumnut::vfunc_40 @ 0xfab058 & PlantGumnut::vfunc_87 @ 0xfab044
+        const canTrigGm = (p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function")
+          ? Boolean(p.m_framework.isInstantOrSingleUsePlant() && !p.m_framework.isPlantUntargetableLow())
+          : (!p._gumnutTriggered && (p.pfTimer || 0) <= 0);
+        if (canTrigGm) {
           this._h4_triggerGumnutAttack(p);
         }
         return false;
@@ -8647,6 +8659,12 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantGumnut") && (p.pfTimer || 0) <= 0) {
+          // PlantGumnut::vfunc_36 @ 0xfab09c & PlantGumnut::vfunc_16 @ 0xfab5c8: proximity gum trigger & consumable teardown
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            if (p.m_framework.updatePlantAbility(this, dt, pProps, chillRate)) {
+              continue;
+            }
+          }
           const stepDtGm = dt * chillRate;
           const pamGm = this._getPam("plant", p.id);
           const rigGm = window.SolsticeAnimRig;
@@ -8846,6 +8864,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantThymeWarp") && p._thymeWarpState) {
+          // PlantThymeWarp::vfunc_36 @ 0xe367d0 & PlantThymeWarp::vfunc_96 @ 0xe38e34
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps);
+            continue;
+          }
           const stTw = p._thymeWarpState;
           stTw.elapsed += dt;
           if (!stTw.triggered && stTw.elapsed >= stTw.startDelay) {
@@ -10366,7 +10389,22 @@ export function installBoardUpdate() {
                 : Number(p.fireInterval || 1.5);
               p.fireTimer = Math.max(0.15, sampledInterval);
               if (this._h4_hasExact(fwChain, "PlantPhatBeet")) {
-                p.fireTimer = (27.0 / 30.0) + Math.max(0.05, Number(p.fireInterval || 0.1));
+                const pbAtkDur = 27.0 / 30.0;
+                p.fireTimer = pbAtkDur + Math.max(0.05, Number(p.fireInterval || 0.1));
+                if (p.m_framework && typeof p.m_framework.triggerArmedMineExplosion === "function") {
+                  // PlantPhatBeet::vfunc_78 @ 0xe30f04 -> sub_e30db4 @ 0xe30db4 & PlantPhatBeet::vfunc_96 @ 0xe31930
+                  p.m_framework.triggerArmedMineExplosion(this, pProps);
+                  if (Array.isArray(this.pendingAmbushActions) && typeof p.m_framework.syncPlantAnimRigClips === "function") {
+                    this.pendingAmbushActions.push({
+                      rem: pbAtkDur,
+                      fn: () => {
+                        if (this.plants.includes(p) && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
+                          p.m_framework.syncPlantAnimRigClips("attack", this);
+                        }
+                      },
+                    });
+                  }
+                }
               } else if (this._h4_hasExact(fwChain, "PlantParsnip")) {
                 p.fireTimer = 38.0 / 30.0;
               } else if (this._h4_hasExact(fwChain, "PlantGuacodile")) {
@@ -10465,12 +10503,21 @@ export function installBoardUpdate() {
                   p.m_framework.onPlantAnimEvent("PlaySample", "Play_Plant_DarkAges_FumeShroom_Attack", pProps);
                 }
               } else if (this._h4_hasExact(fwChain, "PlantStickybombRice")) {
-                const footXSb = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-                const sbTgt = typeof this._h2_pickStickybombTarget === "function"
-                  ? this._h2_pickStickybombTarget(p, footXSb)
-                  : null;
-                p._stickybombLockedTarget = sbTgt;
-                desiredClip = (sbTgt && sbTgt.x < footXSb) ? "attack2" : "attack";
+                if (p.m_framework && typeof p.m_framework.updatePlantExpiration === "function") {
+                  // PlantStickybombRice::vfunc_33 @ 0xfce678 -> sub_fce6c4 @ 0xfce6c4 & sub_fce7a4 @ 0xfce7a4
+                  if (!p.m_framework.updatePlantExpiration(this)) {
+                    p.fireTimer = 0.14;
+                    continue;
+                  }
+                  desiredClip = p._stickybombDesiredClip || "attack";
+                } else {
+                  const footXSb = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+                  const sbTgt = typeof this._h2_pickStickybombTarget === "function"
+                    ? this._h2_pickStickybombTarget(p, footXSb)
+                    : null;
+                  p._stickybombLockedTarget = sbTgt;
+                  desiredClip = (sbTgt && sbTgt.x < footXSb) ? "attack2" : "attack";
+                }
               }
               const fDelay = this._triggerPlantAttackAnim(p, 0.72, desiredClip);
               if (
@@ -12919,6 +12966,16 @@ export function installBoardUpdate() {
           }
           if (pr.projClassName === "StickybombRiceProjectile") {
             this._h4_armStickybombEffect(pr, null, pr.x, pr.row);
+          }
+          if (pr.akeeBounce || pr.projClassName === "AkeeProjectile") {
+            // AkeeProjectile::vfunc_36 @ 0xe81b08: destroys AkeeProjectile upon ground landing completion
+            if (typeof pr.onFlightComplete !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              pr.projClassName = "AkeeProjectile";
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            if (typeof pr.onFlightComplete === "function") {
+              pr.onFlightComplete(this);
+            }
           }
           this._h4_spawnProjectileImpactSplat(pr, pr.x, pr.y, null);
           consumed = true;

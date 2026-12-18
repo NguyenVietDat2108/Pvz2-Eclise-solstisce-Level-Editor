@@ -3217,6 +3217,10 @@ export function installZombieRuntime() {
       if (targetIsPlant && target) {
         const pcat = this.plantMap.get(String(target.id || "").toLowerCase()) || null;
         const fwChain = (pcat && pcat.frameworkChain) || [];
+        if (fwChain.includes("PlantPeanut") && target.m_framework && typeof target.m_framework.playBeingEatenSound === "function") {
+          target.m_framework.playBeingEatenSound(this, pan);
+          return;
+        }
         chomp = fwChain.some((c) => SOFT_CHOMP_FRAMEWORKS.has(c)) ? "Play_Chomp_Soft" : "Play_Chomp";
       }
       this._playSfx(chomp, pan);
@@ -3271,6 +3275,16 @@ export function installZombieRuntime() {
         if ((targetPlant.pfTimer || 0) <= 0 && (!z || (!z.flying && !z.isSpawnedFlying)) && typeof this._h4_triggerGumnutAttack === "function") {
           this._h4_triggerGumnutAttack(targetPlant);
           return;
+        }
+      }
+      if (pFwChain.includes("PlantShrinkingViolet")) {
+        if (targetPlant.m_framework && typeof targetPlant.m_framework.isPlantUntargetableLow === "function" && targetPlant.m_framework.isPlantUntargetableLow()) {
+          return;
+        }
+        if ((targetPlant.pfTimer || 0) <= 0 && targetPlant.m_framework && typeof targetPlant.m_framework.onWeaponProjectileSpawned === "function") {
+          if (targetPlant.m_framework.onWeaponProjectileSpawned(z || true, Math.max(1, Math.round(dmg || 1)), this)) {
+            return;
+          }
         }
       }
 

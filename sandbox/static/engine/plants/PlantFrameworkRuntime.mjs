@@ -1478,6 +1478,36 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(fwChain, "PlantBlockoli") ||
         String(tierProps.Height || "").toLowerCase() === "tall"
       );
+      if (this._h2_hasItem(fwChain, "PlantPrimalWallnut") && !this._cppPrimalWallnutSmashHooked) {
+        // PlantPrimalWallnut::vfunc_81 @ 0xe1d470: route ZombieGargantuar::vfunc_170 (0xb30cc0 -> board._damagePlant) to _squishPlant strictly for PlantPrimalWallnut
+        Object.defineProperty(this, "_cppPrimalWallnutSmashHooked", { value: true, configurable: true, enumerable: false, writable: true });
+        const prevBoardDamagePlant = typeof this._damagePlant === "function" ? this._damagePlant : null;
+        this._damagePlant = function cppPrimalWallnutDamagePlantHook(targetPlant, smashAmount, attackerZ) {
+          const tpm = targetPlant && typeof this._h4_getPlantMeta === "function" ? this._h4_getPlantMeta(targetPlant) : null;
+          const tFw = (tpm && tpm.frameworkChain) || (targetPlant && targetPlant.frameworkChain) || [];
+          if (targetPlant && Array.isArray(tFw) && tFw[0] === "PlantPrimalWallnut" && typeof this._squishPlant === "function") {
+            return this._squishPlant(targetPlant, attackerZ || null, smashAmount);
+          }
+          if (prevBoardDamagePlant) {
+            return prevBoardDamagePlant.call(this, targetPlant, smashAmount, attackerZ);
+          }
+          if (!targetPlant) return false;
+          if ((targetPlant.pfArmorHp || 0) > 0) {
+            const absorbed = Math.min(targetPlant.pfArmorHp, smashAmount);
+            targetPlant.pfArmorHp = Math.max(0, targetPlant.pfArmorHp - absorbed);
+            if (targetPlant.pfArmorHp <= 0) {
+              targetPlant.pfArmor = false;
+              targetPlant.pfHelmet = false;
+            }
+          }
+          targetPlant.hp = Math.max(0, Number(targetPlant.hp || 0) - smashAmount);
+          if (targetPlant.hp <= 0 && Array.isArray(this.plants)) {
+            const idx = this.plants.indexOf(targetPlant);
+            if (idx !== -1) this.plants.splice(idx, 1);
+          }
+          return true;
+        };
+      }
       const maxInstantCrushDamage = this._h2_hasItem(fwChain, "PlantPrimalWallnut")
         ? Number(tierProps.SmashDamage > 0 ? tierProps.SmashDamage : 3000)
         : 0;
@@ -1496,7 +1526,8 @@ export function installPlantFrameworkRuntime() {
         !transformBasic &&
         (tierProps.IsZenGardenTreasurePlant || (primaryAction && typeof primaryAction.Damage === "number" && primaryAction.Damage >= 500 && !primaryAction._projAlias))
       );
-      const empRadius = this._h2_hasItem(fwChain, "PlantKiwiBeast")
+      // PLANTTYPES.json empea & kiwibeast both bind PlantKiwiBeast (KiwibeastZenDefault / KiwiBeastDefault), never EMPeach
+      const empRadius = (this._h2_hasItem(fwChain, "PlantKiwiBeast") && tierProps.IsInstant === true)
         ? Number(suffixStats.ActivationRadius ?? 0)
         : 0;
       const bulbRegenOrder = String(stringSuffixStats.RegenOrder || tierProps.RegenOrder || "sml").toLowerCase();
@@ -2339,6 +2370,12 @@ export function installPlantFrameworkRuntime() {
             carrotHealthMult: healthMult,
           };
           this.plants.push(carrotActor);
+          if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+            window.PvZ2Apk.RtClassRegistry.promoteEntity(carrotActor, "PlantFramework", this);
+            if (carrotActor.m_framework && typeof carrotActor.m_framework.initPlantFramework === "function") {
+              carrotActor.m_framework.initPlantFramework(this, prof, tierProps);
+            }
+          }
           if (this.mode === "battle") {
             const carrotInWater = col >= this.tideCol && !this.plants.some((p) => p.col === col && p.row === row && p.isPad);
             this._h2_emitBoardPlantingEffect(col, row, fwChain, tierProps, false, false, carrotInWater, false, carrotActor);
@@ -2764,7 +2801,7 @@ export function installPlantFrameworkRuntime() {
         suppressMintAura,
         _thymeWarpState: initThymeWarpState,
         _powerLilyState: this._h2_hasItem(fwChain, "PlantPowerLily")
-          ? { elapsed: 0, dur: 81.0 / 30.0, spawnAt: 18.0 / 30.0, spawnedPf: false }
+          ? { elapsed: 0, dur: 84.0 / 30.0, spawnAt: 18.0 / 30.0, spawnedPf: false }
           : null,
         invulnerable: isPowerMint || isThymeWarpPlant || isZoyPlacer || this._h2_hasItem(fwChain, "PlantHurrikale") || this._h2_hasItem(fwChain, "PlantPowerLily") || (!isPreplaced && this._h2_hasItem(fwChain, "PlantImitater")),
         mintFramework,
@@ -3184,7 +3221,59 @@ export function installPlantFrameworkRuntime() {
         plant.baseMaxHp = plant.maxHp;
         plant.baseFireInterval = plant.fireInterval;
         let peanutHpVal = plant.hp;
+        let peanutArmorVal = Number(plant.pfArmorHp || 0);
+        let inPeanutArmorSync = false;
+        let peanutInited = false;
+        let absorbSyncSmashHpWrite = false;
+        let absorbSmashBoardTime = -1;
+        const ensurePeanutFwInit = () => {
+          if (!peanutInited && plant.m_framework && typeof plant.m_framework.initPlantFramework === "function") {
+            peanutInited = true;
+            inPeanutArmorSync = true;
+            try {
+              plant.m_framework.initPlantFramework(simSelf, tierProps);
+            } finally {
+              inPeanutArmorSync = false;
+            }
+          }
+        };
+        Object.defineProperty(plant, "pfArmorHp", {
+          configurable: true,
+          enumerable: true,
+          get() {
+            return peanutArmorVal;
+          },
+          set(v) {
+            const numA = Math.max(0, Number(v || 0));
+            if (!inPeanutArmorSync && numA < peanutArmorVal && peanutArmorVal > 0 && plant.m_framework && typeof plant.m_framework.isPlantPerformingSpecial === "function") {
+              // 0xecb9fc -> 0xecb9d0 -> 0xecb2d4: sacrifice active PF helmet to absorb smash/crush without body HP loss
+              inPeanutArmorSync = true;
+              let absorbedSmash = 0;
+              try {
+                absorbedSmash = Number(plant.m_framework.isPlantPerformingSpecial(simSelf, tierProps) || 0);
+              } finally {
+                inPeanutArmorSync = false;
+              }
+              if (absorbedSmash) {
+                absorbSyncSmashHpWrite = true;
+                absorbSmashBoardTime = typeof simSelf.time === "number" ? simSelf.time : -1;
+                if (typeof queueMicrotask === "function") {
+                  queueMicrotask(() => {
+                    absorbSyncSmashHpWrite = false;
+                  });
+                }
+                return;
+              }
+            }
+            peanutArmorVal = numA;
+          },
+        });
         const syncPeanutHeadState = () => {
+          ensurePeanutFwInit();
+          if (plant.m_framework && typeof plant.m_framework.getPlantReloadProgress === "function") {
+            plant.m_framework.getPlantReloadProgress(tierProps, simSelf);
+            return;
+          }
           const frac = plant.maxHp > 0 ? (peanutHpVal / plant.maxHp) : 1.0;
           const stg = frac > 0.75 ? 0 : frac > 0.50 ? 1 : frac > 0.25 ? 2 : 3;
           const twoHeads = stg < 2;
@@ -3199,7 +3288,6 @@ export function installPlantFrameworkRuntime() {
           const degM = degArr[stg] > 0 ? degArr[stg] : (twoHeads ? 1.0 : 2.0);
           plant.fireInterval = (plant.baseFireInterval || 0.7) * degM;
         };
-        syncPeanutHeadState();
         Object.defineProperty(plant, "hp", {
           configurable: true,
           enumerable: true,
@@ -3207,14 +3295,31 @@ export function installPlantFrameworkRuntime() {
             return peanutHpVal;
           },
           set(v) {
+            ensurePeanutFwInit();
             const numV = Number(v);
+            if (absorbSyncSmashHpWrite) {
+              absorbSyncSmashHpWrite = false;
+              const curTime = typeof simSelf.time === "number" ? simSelf.time : -1;
+              if (numV < peanutHpVal && (absorbSmashBoardTime < 0 || curTime === absorbSmashBoardTime)) {
+                return;
+              }
+            }
             if (numV < peanutHpVal && (plant.pfArmorHp || 0) > 0) {
               if (numV === 0 && Array.isArray(simSelf.squishedPlants) && simSelf.squishedPlants.length > 0) {
                 const lastSq = simSelf.squishedPlants[simSelf.squishedPlants.length - 1];
                 if (lastSq && lastSq.id === plant.id && lastSq.col === plant.col && lastSq.row === plant.row && lastSq.elapsed === 0) {
-                  plant.pfArmorHp = 0;
-                  plant.pfArmor = false;
-                  plant.pfHelmet = false;
+                  if (plant.m_framework && typeof plant.m_framework.isPlantPerformingSpecial === "function") {
+                    inPeanutArmorSync = true;
+                    try {
+                      plant.m_framework.isPlantPerformingSpecial(simSelf, tierProps);
+                    } finally {
+                      inPeanutArmorSync = false;
+                    }
+                  } else {
+                    peanutArmorVal = 0;
+                    plant.pfArmor = false;
+                    plant.pfHelmet = false;
+                  }
                   simSelf.squishedPlants.pop();
                   if (Array.isArray(simSelf.crushedPlants) && simSelf.crushedPlants !== simSelf.squishedPlants && simSelf.crushedPlants.length > 0) {
                     const lastCr = simSelf.crushedPlants[simSelf.crushedPlants.length - 1];
@@ -3232,13 +3337,24 @@ export function installPlantFrameworkRuntime() {
                 }
               }
               const incomingDmg = peanutHpVal - numV;
-              const absorbed = Math.min(plant.pfArmorHp, incomingDmg);
-              plant.pfArmorHp = Math.max(0, plant.pfArmorHp - absorbed);
-              if (plant.pfArmorHp <= 0) {
-                plant.pfArmor = false;
-                plant.pfHelmet = false;
+              let overflowDmg = 0;
+              if (plant.m_framework && typeof plant.m_framework.getWeaponSpawnOffset === "function") {
+                inPeanutArmorSync = true;
+                try {
+                  overflowDmg = plant.m_framework.getWeaponSpawnOffset(incomingDmg, simSelf, tierProps);
+                } finally {
+                  inPeanutArmorSync = false;
+                }
+              } else {
+                const absorbed = Math.min(plant.pfArmorHp, incomingDmg);
+                peanutArmorVal = Math.max(0, peanutArmorVal - absorbed);
+                if (peanutArmorVal <= 0) {
+                  plant.pfArmor = false;
+                  plant.pfHelmet = false;
+                }
+                overflowDmg = incomingDmg - absorbed;
               }
-              peanutHpVal = Math.max(0, peanutHpVal - (incomingDmg - absorbed));
+              peanutHpVal = Math.max(0, peanutHpVal - overflowDmg);
               syncPeanutHeadState();
               return;
             }
@@ -3246,6 +3362,7 @@ export function installPlantFrameworkRuntime() {
             syncPeanutHeadState();
           },
         });
+        syncPeanutHeadState();
       }
 
       if (this._h2_hasItem(fwChain, "PlantElectricCurrant")) {
@@ -3516,6 +3633,14 @@ export function installPlantFrameworkRuntime() {
       }
 
       // PlantPowerLily.cpp & PAM_POPANIM_PLANT_POWERLILY have zero custom plant SFX (planting plays Play_Plant; PF drop plays Play_FoodDrop)
+      // PlantPowerLily::vfunc_7 (0xed4f50), vfunc_9 (0xed4f58), vfunc_40 (0xed5764), vfunc_60 (0x101af24), vfunc_61 (0x101af2c), vfunc_81 (0x101af34), vfunc_87 (0x101af38)
+      if (this._h2_hasItem(fwChain, "PlantPowerLily") && plant.m_framework && typeof plant.m_framework.initPlantFramework === "function") {
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+        plant.m_framework.onPlantAddedToBoard(this, prof, tierProps);
+        plant.m_framework.isPlantIncapacitated();
+        plant.canPlantfood = Boolean(plant.m_framework.isInstantOrSingleUsePlant());
+        plant.invulnerable = !plant.m_framework.canBeTargetedByZombieEat() && !plant.m_framework.canBeDamagedByZombies() && Boolean(plant.m_framework.isPlantUntargetableLow());
+      }
       if (!isPreplaced && this._h2_hasItem(fwChain, "PlantHolonut") && typeof this._playSfx === "function") {
         if (!plant._cppHolonutSpawnSfxPlayed) this._playSfx(tierProps.SoundOnRegen || "Play_Plant_InfiNut_Spawn");
       }
@@ -3709,7 +3834,15 @@ export function installPlantFrameworkRuntime() {
         return;
       }
 
-      if (this._h2_hasItem(fwChain, "PlantLavaGuava")) {
+      if (this._h2_hasItem(fwChain, "PlantLavaGuava") || (p && p.plantFramework === "PlantLavaGuava")) {
+        // PlantLavaGuava::vfunc_81 @ 0xeecc9c: proximity/eat trigger plays full 131f "attack" eruption clip
+        if (p && p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          if (!p._lavaInitDone && typeof p.m_framework.initPlantFramework === "function") {
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          p.m_framework.isPlantIncapacitated(p, this, tierProps);
+          return;
+        }
         this._h2_eruptLavaGuava(p, prof, false);
         return;
       }
@@ -4512,7 +4645,14 @@ export function installPlantFrameworkRuntime() {
       if (this.battlePhase === "last_stand_setup" || !this._plantFoodUnlocked()) return false;
       if (this.plantFood <= 0 && !this._pfFromLawn && !this.infSun && !this.godSandbox) return false;
       const canReceivePf = (p) => {
-        if (!p || p.canPlantfood === false || p.isMint || p.isInstant || (p.instantFuse || 0) > 0) return false;
+        const allowPowerLilyPf = Boolean(
+          p &&
+          this._h2_hasItem(p.frameworkChain || [], "PlantPowerLily") &&
+          p.m_framework &&
+          typeof p.m_framework.isInstantOrSingleUsePlant === "function" &&
+          p.m_framework.isInstantOrSingleUsePlant()
+        );
+        if (!p || p.canPlantfood === false || p.isMint || (p.isInstant && !allowPowerLilyPf) || (p.instantFuse || 0) > 0) return false;
         if (p.rushing || p.squashState || (p.frostStage || 0) >= 3 || p.sheepedBy || (p.pfTimer || 0) > 0) return false;
         const pFw = p.frameworkChain || [];
         if (this._h2_hasItem(pFw, "PlantPowerPlant") || this._h2_hasItem(pFw, "PlantIntensiveCarrot") || this._h2_hasItem(pFw, "PlantSprout") || this._h2_hasItem(pFw, "PlantGraveBuster") || this._h2_hasItem(pFw, "PlantHotPotato")) return false;
@@ -4759,12 +4899,28 @@ export function installPlantFrameworkRuntime() {
       const prof = pcat ? this._h2_resolvePlantTierProfile(pcat, p.tier || 1) : null;
       const fwChain = (prof && prof.fwChain) || p.frameworkChain || [];
       const tierProps = (prof && prof.tierProps) || {};
+      if (this._h2_hasItem(fwChain, "PlantPowerLily") && p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function") {
+        // PlantPowerLily::vfunc_40 (0xed5764), vfunc_41 (0xed5774), vfunc_16 (0xed53e4), vfunc_42 (0xed5778)
+        if (!p.m_framework.isInstantOrSingleUsePlant()) {
+          p.pfTimer = 0;
+          return;
+        }
+        const pfSfxPl = String(tierProps.PlantFoodActivationSound || (pcat && pcat.plantFoodActivationSound) || "");
+        if (pfSfxPl && typeof this._playSfx === "function") this._playSfx(pfSfxPl);
+        p.m_framework.activatePlantFood(this, prof, tierProps);
+        return;
+      }
       const pfSfx = String(tierProps.PlantFoodActivationSound || (pcat && pcat.plantFoodActivationSound) || "");
       if (pfSfx && typeof this._playSfx === "function") this._playSfx(pfSfx);
       const cx = LAWN_X + (p.col + 0.5) * CELL_W;
       const cy = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + 0.45) * CELL_H;
 
       if (prof && prof.duplicatorProps && Number(prof.duplicatorProps.NumberOfDuplicates || 0) > 0) {
+        const isOwnPotatoMine = Boolean(Array.isArray(fwChain) && fwChain[0] === "PlantPotatomine" && p.m_framework);
+        if (isOwnPotatoMine && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+          p.pfTimer = 0;
+          return;
+        }
         const isPotatoDup = this._h2_hasItem(fwChain, "PlantPotatomine") || this._h2_hasItem(fwChain, "PlantTeleportatoMine");
         const isChiliDup = this._h2_hasItem(fwChain, "PlantChilibean");
         if (isPotatoDup) {
@@ -4772,6 +4928,7 @@ export function installPlantFrameworkRuntime() {
           p.armTimer = 0;
           p._potatomineRecoverTimer = 0;
           p._mineSwellState = null;
+          p._playedDirtRiseSfx = true;
         }
         let dupEvtDelay = 0;
         if (pam && pam.clips && pam.clips.plantfood_on && pam.clips.plantfood && pam.clips.plantfood_off && rigApi && rigApi.getClipDuration) {
@@ -4785,6 +4942,16 @@ export function installPlantFrameworkRuntime() {
             { clip: "plantfood_off", dur: offDurPm, loop: false },
           ];
           p.pfTimer = onDurPm + playCntPm * midDurPm + offDurPm;
+          if (isOwnPotatoMine && Array.isArray(this.pendingAmbushActions)) {
+            this.pendingAmbushActions.push({
+              rem: p.pfTimer,
+              fn: () => {
+                if (Array.isArray(this.plants) && this.plants.includes(p) && p.m_framework && typeof p.m_framework.onPlantFoodEnded === "function") {
+                  p.m_framework.onPlantFoodEnded(this);
+                }
+              },
+            });
+          }
           const midActPm = rigApi.getClipEventTime ? rigApi.getClipEventTime(pam, "plantfood", ["use_action"], 3.0 / 30.0) : (3.0 / 30.0);
           dupEvtDelay = onDurPm + midActPm;
         } else if (isChiliDup) {
@@ -4843,9 +5010,14 @@ export function installPlantFrameworkRuntime() {
           const cppChiliDupPlan = (isOwnChiliDup && typeof p.m_framework.onPlantAnimEvent === "function")
             ? p.m_framework.onPlantAnimEvent("use_action", this, { prof, tierProps, dupCnt, dupRanges })
             : null;
-          const openCells = (cppChiliDupPlan && Array.isArray(cppChiliDupPlan.openCells))
-            ? cppChiliDupPlan.openCells
-            : [...preferredCells, ...fallbackCells];
+          const cppPotatoDupPlan = (isOwnPotatoMine && typeof p.m_framework.onPlantAnimEvent === "function")
+            ? p.m_framework.onPlantAnimEvent("use_action", this, { prof, tierProps, dupCnt, dupRanges })
+            : null;
+          const openCells = (cppPotatoDupPlan && Array.isArray(cppPotatoDupPlan.openCells))
+            ? cppPotatoDupPlan.openCells
+            : ((cppChiliDupPlan && Array.isArray(cppChiliDupPlan.openCells))
+              ? cppChiliDupPlan.openCells
+              : [...preferredCells, ...fallbackCells]);
           const srcFootX = LAWN_X + (p.col + 0.5) * CELL_W;
           const srcFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
           const lowDupId = String(p.id || "").toLowerCase();
@@ -4867,9 +5039,9 @@ export function installPlantFrameworkRuntime() {
             const [dc, dr] = openCells[di];
             const dstFootX = LAWN_X + (dc + 0.5) * CELL_W;
             const dstFootY = LAWN_Y + (dr + PLANT_CELL_Y) * CELL_H;
-            // sub_e02df0 (0xe02df0) -> sub_1271b1c (0x1271b1c): exact 1.0f duration and 200.0f BU apex looping "plantfood3" (0x9dbedc)
-            const flightDur = isOwnChiliDup ? 1.0 : clamp(0.86 + Math.hypot(dc - p.col, dr - p.row) * 0.03, 0.90, 1.08);
-            const apexBoard = isOwnChiliDup ? 200.0 : clamp(172.0 + Math.abs(dc - p.col) * 7.5, 180.0, 232.0);
+            // sub_e02df0 (0xe02df0) & sub_e23074 (0xe23074) -> sub_1271b1c (0x1271b1c): exact 1.0f duration and 200.0f BU apex looping "plantfood3" (0x9dbedc)
+            const flightDur = (isOwnChiliDup || isOwnPotatoMine) ? 1.0 : clamp(0.86 + Math.hypot(dc - p.col, dr - p.row) * 0.03, 0.90, 1.08);
+            const apexBoard = (isOwnChiliDup || isOwnPotatoMine) ? 200.0 : clamp(172.0 + Math.abs(dc - p.col) * 7.5, 180.0, 232.0);
             const apexPx = apexBoard * (CELL_H / 76.0);
             if (isChiliDup) {
               this.splats.push({
@@ -5044,6 +5216,11 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantLilyPad")) {
+        // PlantLilyPad::vfunc_7 @ 0xdecfa0 & vfunc_41 @ 0xded298 -> sub_ded33c @ 0xded33c
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantLilyPad" && p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         p.hp = p.maxHp;
         const pfDurLp = (rigApi && pam && rigApi.getClipDuration)
           ? rigApi.getClipDuration(pam, "plantfood", 65.0 / 30.0)
@@ -5234,6 +5411,13 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantShrinkingViolet")) {
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps, rigApi, pam);
+          return;
+        }
         const pfDurSv = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 5.9) : 5.9;
         const fireAtSv = (rigApi && pam && rigApi.getClipEventTime)
           ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special"], 77.0 / 30.0)
@@ -5244,6 +5428,7 @@ export function installPlantFrameworkRuntime() {
         p._violetAttacking = false;
         p.pfTimer = pfDurSv;
         p.pfAnimClip = "plantfood";
+        this._playSfx("Play_IcebergLettuce_Freeze_PF");
         this.pendingAmbushActions.push({
           rem: fireAtSv > 0 ? fireAtSv : (77.0 / 30.0),
           fn: () => {
@@ -5790,7 +5975,15 @@ export function installPlantFrameworkRuntime() {
         return;
       }
 
-      if (this._h2_hasItem(fwChain, "PlantLavaGuava")) {
+      if (this._h2_hasItem(fwChain, "PlantLavaGuava") || p.plantFramework === "PlantLavaGuava") {
+        // PlantLavaGuava::vfunc_40 @ 0xeed950, vfunc_41 @ 0xeed964 & vfunc_42 @ 0xeeda54
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if (!p._lavaInitDone && typeof p.m_framework.initPlantFramework === "function") {
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         const onDurLg = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
           ? rigApi.getClipDuration(pam, "plantfood_on", 93.0 / 30.0)
           : (93.0 / 30.0);
@@ -5884,41 +6077,38 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantShadowPeashooter")) {
+        if (p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+          p.pfTimer = 0;
+          return;
+        }
+        if (p.m_framework) {
+          p.m_framework.m_pfActive = true;
+        }
         const pfDurSp = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 78.0 / 30.0) : (78.0 / 30.0);
+        const startAtSp = (rigApi && pam && rigApi.getClipEventTime)
+          ? rigApi.getClipEventTime(pam, "plantfood", ["plantfood_start"], 23.0 / 30.0)
+          : (23.0 / 30.0);
         const launchAtSp = (rigApi && pam && rigApi.getClipEventTime)
           ? rigApi.getClipEventTime(pam, "plantfood", ["plantfood_move", "use_action", "use_special"], 44.0 / 30.0)
           : (44.0 / 30.0);
-        const travelSp = Math.max(0.45, Number(tierProps.PlantFoodBombTravelTime || 0.75));
-        const bombIdx = p.tier >= 3 ? 4 : p.tier === 2 ? 3 : 2;
-        const bAct = (p.actions && p.actions[bombIdx]) || (p.actions && p.actions[2]) || null;
-        const bSpec = (bAct && bAct.projSpec) || p.pfProjectileSpec || p.projectileSpec;
-        const bDmg = Math.max(400, Number((bAct && bAct.Damage) || (bSpec && bSpec.baseDamage) || 500));
         p._pfClipSeq = [{ clip: "plantfood", dur: pfDurSp, loop: false }];
         p.pfTimer = pfDurSp;
         p.pfElapsed = 0;
         this.pendingAmbushActions.push({
+          rem: Math.max(0.05, startAtSp),
+          fn: () => {
+            if (!this.plants.includes(p)) return;
+            if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+              p.m_framework.onPlantAnimEvent(this, "plantfood_start", tierProps);
+            }
+          },
+        });
+        this.pendingAmbushActions.push({
           rem: Math.max(0.05, launchAtSp),
           fn: () => {
             if (!this.plants.includes(p)) return;
-            const tgt = this.zombies.filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && z.hp > 0).sort((a, b) => a.x - b.x)[0] || null;
-            const dstObj = tgt || { isGridTarget: true, x: LAWN_X + 5.5 * CELL_W, row: p.row, speed: 0, eating: true };
-            if (bSpec) {
-              const spFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
-              const shotSpecSp = Object.assign({}, bSpec, {
-                baseDamage: bDmg,
-                splashDamage: bDmg,
-                _forceLob: true,
-                _zHeight: 36 * (CELL_H / 76.0),
-                _launchProps: { lobHeight: 380, timeOfFlight: travelSp, fireOnlyForward: false },
-                _isPfShot: true,
-              });
-              const bpr = this._makeProjectileFromPlant(p, cx + 24 * BOARD_TO_PX, spFootY, dstObj.row, 380, 0, 1.0, shotSpecSp, dstObj);
-              bpr.dmg = bDmg;
-              bpr.splash = bDmg;
-              bpr.splashRadius = 2.5;
-              bpr.rawSplashR = 2.5;
-              bpr.splashRadiusTiles = 2.5;
-              this.projectiles.push(bpr);
+            if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+              p.m_framework.onPlantAnimEvent(this, "plantfood_move", tierProps);
             }
           },
         });
@@ -6341,6 +6531,18 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantInferno")) {
+        // PlantInferno::vfunc_40 @ 0xfe1af0, vfunc_41 @ 0xfe1b04, vfunc_16 @ 0xfe1704 & vfunc_42 @ 0xfe1b30
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if ((!p._infernoInitDone || !p._infernoProbeInited) && typeof p.m_framework.initPlantFramework === "function") {
+            p._infernoProbeInited = true;
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         const pfDurInf = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 75.0 / 30.0) : (75.0 / 30.0);
         const fireAtInf = (rigApi && pam && rigApi.getClipEventTime)
           ? rigApi.getClipEventTime(pam, "plantfood", ["use_special", "use_action"], 47.0 / 30.0)
@@ -7579,7 +7781,18 @@ export function installPlantFrameworkRuntime() {
             p.m_framework.activatePlantFood(this, prof, tierProps);
           }
         }
-      } else if (this._h2_hasItem(fwChain, "PlantKiwiBeast")) {
+      } else if (this._h2_hasItem(fwChain, "PlantKiwiBeast") || p.plantFramework === "PlantKiwiBeast") {
+        // PlantKiwiBeast::vfunc_40 @ 0x10157e0, vfunc_41 @ 0xe619e4 & vfunc_42 @ 0xe62034
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if (!p._kiwiInitDone && typeof p.m_framework.initPlantFramework === "function") {
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         const startKiwi = Math.max(1, Math.min(3, Number(p.kiwiStage || 1)));
         p.growAnimTimer = 0;
         p.growAnimElapsed = 0;
@@ -7970,6 +8183,11 @@ export function installPlantFrameworkRuntime() {
           },
         });
       } else if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter")) {
+        // PlantPrimalPeashooter::vfunc_40 (0x1013738): Plant Food eligibility gate
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalPeashooter" && p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant(this)) {
+          p.pfTimer = 0;
+          return false;
+        }
         const onDurPp = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
           ? rigApi.getClipDuration(pam, "plantfood_on", 0)
           : 0;
@@ -8043,6 +8261,21 @@ export function installPlantFrameworkRuntime() {
                     : (vMinY + Math.random() * (vMaxY - vMinY));
                 }
                 const vyPxPp = vyBoardPp * bpxYPp;
+                // PlantPrimalPeashooter::vfunc_18 (0xe1cca8): spawn Actions[1] PF projectile with 0x1000 plantfood_effect flag
+                if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalPeashooter" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+                  p.m_framework.onPlantDying(this, null, 1, {
+                    isPlantFood: true,
+                    cx,
+                    ppFootY,
+                    pfSoPp,
+                    bpxYPp,
+                    baseSpdPp,
+                    vyBoardPp,
+                    vyPxPp,
+                    customPp,
+                  });
+                  return;
+                }
                 const prPp = this._makeProjectileFromPlant(p, cx + pfSoPp[0] * BOARD_TO_PX, ppFootY + pfSoPp[1] * bpxYPp, p.row, baseSpdPp, vyPxPp, 1.0, customPp);
                 if (Math.abs(vyBoardPp) > 0.5) {
                   prPp.multiRowDiag = true;
@@ -8989,6 +9222,18 @@ export function installPlantFrameworkRuntime() {
           },
         });
       } else if (this._h2_hasItem(fwChain, "PlantLaserBean")) {
+        // PlantLaserBean::vfunc_40 (0xe46680), vfunc_41 (0xe46688), vfunc_38 (0xe467b0), vfunc_42 (0xe46dd0) & vfunc_12 (0xe46630)
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantLaserBean" && p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if (!p._laserBeanInited && typeof p.m_framework.initPlantFramework === "function") {
+            p._laserBeanInited = true;
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant(this)) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         const pfActLb = (p.actions && p.actions[1]) || null;
         const pfSpec = p.pfProjectileSpec || p.projectileSpec;
         const onDurLb = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 25.0 / 30.0) : (25.0 / 30.0);
@@ -9336,36 +9581,40 @@ export function installPlantFrameworkRuntime() {
           p.m_framework.activatePlantFood(this, prof, tierProps);
         }
       } else if (this._h2_hasItem(fwChain, "PlantPeanut")) {
-        const baseMax = Number(p.baseMaxHp || (prof && prof.hp) || p.maxHp || 4000);
-        p.maxHp = baseMax;
-        p.hp = baseMax;
-        const shieldHp = Math.max(1, Number((prof && prof.suffixStats.PlantFoodShieldHitpoints) ?? tierProps.PlantFoodShieldHitpoints ?? 4000));
-        p.pfArmorMaxHp = shieldHp;
-        p.pfArmorHp = shieldHp;
-        p.pfArmor = true;
-        p.pfHelmet = true;
-        const pfCnt = Math.max(1, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 300)));
-        const loopDurPn = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
-        const onDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 18.0 / 30.0) : (18.0 / 30.0);
-        const offDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 17.0 / 30.0) : (17.0 / 30.0);
-        p.pendingShotTimer = -1;
-        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
-        p.pfTimer = onDurPn + loopDurPn + offDurPn;
-        p.pfDurationActual = p.pfTimer;
-        p.pfStreamRem = 0;
-        p.peanutPfShotsRem = 0;
-        p.pfAnimClip = "plantfood_on";
-        p.pfAnimTime = 0;
-        p.peanutPfState = {
-          phase: "on",
-          phaseRem: onDurPn,
-          loopDur: loopDurPn,
-          offDur: offDurPn,
-          totalShots: pfCnt,
-          shotsFired: 0,
-          shotInterval: loopDurPn / pfCnt,
-          shotAcc: 0,
-        };
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          p.m_framework.activatePlantFood(this, prof, tierProps, rigApi, pam);
+        } else {
+          const baseMax = Number(p.baseMaxHp || (prof && prof.hp) || p.maxHp || 4000);
+          p.maxHp = baseMax;
+          p.hp = baseMax;
+          const shieldHp = Math.max(1, Number((prof && prof.suffixStats.PlantFoodShieldHitpoints) ?? tierProps.PlantFoodShieldHitpoints ?? 4000));
+          p.pfArmorMaxHp = shieldHp;
+          p.pfArmorHp = shieldHp;
+          p.pfArmor = true;
+          p.pfHelmet = true;
+          const pfCnt = Math.max(1, Math.round(Number(p.pfProjectileCount || tierProps.PlantFoodProjectileCount || 300)));
+          const loopDurPn = Math.max(0.5, Number(p.pfDuration || tierProps.PlantFoodDurationSeconds || 6.0));
+          const onDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_on", 18.0 / 30.0) : (18.0 / 30.0);
+          const offDurPn = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood_off", 17.0 / 30.0) : (17.0 / 30.0);
+          p.pendingShotTimer = -1;
+          if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+          p.pfTimer = onDurPn + loopDurPn + offDurPn;
+          p.pfDurationActual = p.pfTimer;
+          p.pfStreamRem = 0;
+          p.peanutPfShotsRem = 0;
+          p.pfAnimClip = "plantfood_on";
+          p.pfAnimTime = 0;
+          p.peanutPfState = {
+            phase: "on",
+            phaseRem: onDurPn,
+            loopDur: loopDurPn,
+            offDur: offDurPn,
+            totalShots: pfCnt,
+            shotsFired: 0,
+            shotInterval: loopDurPn / pfCnt,
+            shotAcc: 0,
+          };
+        }
       } else if (this._h2_hasItem(fwChain, "PlantUltomato")) {
         const pfDurUlt = (rigApi && pam && pam.clips && pam.clips.plantfood && rigApi.getClipDuration)
           ? rigApi.getClipDuration(pam, "plantfood", 69.0 / 30.0)
@@ -9819,6 +10068,20 @@ export function installPlantFrameworkRuntime() {
         const canDmgHk = typeof p.m_framework.canBeDamagedByZombies === "function" ? p.m_framework.canBeDamagedByZombies(this) : 0;
         const untargetLowHk = typeof p.m_framework.isPlantUntargetableLow === "function" ? p.m_framework.isPlantUntargetableLow(this) : 1;
         if (!canEatHk || !canDmgHk || untargetLowHk) return false;
+      }
+      if (Array.isArray(fwChain) && fwChain[0] === "PlantLilyPad" && p.m_framework) {
+        // PlantLilyPad::vfunc_7 @ 0xdecfa0, vfunc_60 @ 0x1011fa4, vfunc_76 @ 0x1011fac & vfunc_87 @ 0x1011fb4
+        if (!p._linkedGridPad && typeof p.m_framework.initPlantFramework === "function") {
+          p.m_framework.initPlantFramework(this);
+        }
+        if (p._linkedGridPad) p._linkedGridPad.hp = p.hp;
+        const canEatPad = typeof p.m_framework.canBeTargetedByZombieEat === "function" ? Boolean(p.m_framework.canBeTargetedByZombieEat(this)) : false;
+        const untargetLowPad = typeof p.m_framework.isPlantUntargetableLow === "function" ? Boolean(p.m_framework.isPlantUntargetableLow(this)) : true;
+        p._isUntargetableLow = untargetLowPad;
+        if (!canEatPad) {
+          const hasTopOccupant = Array.isArray(this.plants) && this.plants.some((op) => op && op !== p && op.hp > 0 && !op.isPad && !op.isMint && !op.invulnerable && op.col === p.col && op.row === p.row);
+          if (hasTopOccupant) return false;
+        }
       }
       if (p.invulnerable || p.isMint || p.isZombiePlacer || p.cactusDucked || p.hiding) return false;
       if (this._h2_hasItem(fwChain, "PlantOlivePit") || this._h2_hasItem(fwChain, "PlantHurrikale")) return false;
@@ -10502,7 +10765,9 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(fwChain, "PlantShadowShroom") ||
         this._h2_hasItem(fwChain, "PlantChilibean") ||
         this._h2_hasItem(fwChain, "PlantGarlic") ||
-        this._h2_hasItem(fwChain, "PlantButtercup")
+        this._h2_hasItem(fwChain, "PlantButtercup") ||
+        this._h2_hasItem(fwChain, "PlantLavaGuava") ||
+        p.plantFramework === "PlantLavaGuava"
       ) {
         return false;
       }
@@ -10796,8 +11061,12 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(fwChain, "PlantPhatBeet") ||
         this._h2_hasItem(fwChain, "PlantGhostPepper") ||
         this._h2_hasItem(fwChain, "PlantKiwiBeast") ||
+        p.plantFramework === "PlantKiwiBeast" ||
         this._h2_hasItem(fwChain, "PlantElectricitea")
       ) {
+        if ((this._h2_hasItem(fwChain, "PlantKiwiBeast") || p.plantFramework === "PlantKiwiBeast") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+          return false;
+        }
         const isPhatChk = this._h2_hasItem(fwChain, "PlantPhatBeet");
         const kiwiMul = this._h2_hasItem(fwChain, "PlantKiwiBeast") ? Math.max(1, p.kiwiStage || 1) : 1;
         const radTiles = isPhatChk ? 1.6 : (1.5 * kiwiMul);
@@ -11533,6 +11802,14 @@ export function installPlantFrameworkRuntime() {
           // PlantFumeshroom::vfunc_18 (0xe10cbc) -> sub_e11068 (0xe11068) -> sub_e10520 (0xe10520)
           return Boolean(p.m_framework.onPlantDying(this, { p, prof, tierProps, spec, footX, footY, bpxYAttack, gridIdx }));
         }
+        // PlantLaserBean::vfunc_18 (0xe46e48) & vfunc_59 (0xe46e1c): lane piercing laser, Play_LaserBean_Fire, & post-attack idle state
+        if (!isFume && Array.isArray(fwChain) && fwChain[0] === "PlantLaserBean" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+          if (!p._laserBeanInited && typeof p.m_framework.initPlantFramework === "function") {
+            p._laserBeanInited = true;
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          return Boolean(p.m_framework.onPlantDying(this, { footX, footY, bpxYAttack, spec, gridIdx }));
+        }
         const minReach = isFume ? (LAWN_X + p.col * CELL_W) : (footX - 8);
         const maxReach = isFume
           ? Math.min(LAWN_X + COLS * CELL_W + 24, LAWN_X + (p.col + 5) * CELL_W)
@@ -11609,34 +11886,8 @@ export function installPlantFrameworkRuntime() {
         return true;
       }
 
-      if (this._h2_hasItem(fwChain, "PlantShadowPeashooter") && p.shadowPowered) {
-        const shPam = "POPANIM_EFFECTS_SHADOWPEASHOOTER_PROJECTILE";
-        const shHitPam = "POPANIM_EFFECTS_SHADOWPEASHOOTER_PROJECTILE_HIT";
-        this._getPam("popanim", shPam);
-        this._getPam("popanim", shHitPam);
-        this.splats.push({
-          pam: shPam,
-          clip: "animation1",
-          pamAnchor: [0, 0],
-          pamAnchorInPamUnits: true,
-          x: footX + 16.0 * BOARD_TO_PX,
-          y: footY - 130.0 * bpxYAttack,
-          scale: 1.0,
-          elapsed: 0,
-          dur: 0.48,
-        });
-        const stallCond = this._h2_condName(35) || this._h2_condName(0);
-        const slowDur = Number(tierProps.PoweredAttackSlowDuration || 4.0);
-        const beamDmg = Math.max(35, Number((p.actions && p.actions[1] && p.actions[1].Damage) || p.dmg || 50));
-        const shHitY = footY - 26.0 * bpxYAttack;
-        for (const z of this.zombies) {
-          if (!z.hypnotized && !z.isUnderDancerPiano && z.row === p.row && z.x >= footX - 8) {
-            this._damageZombie(z, beamDmg, true, [], false, { damageFlags: ["bypass_shield"] });
-            if (stallCond && slowDur > 0) this._applyZombieCondition(z, stallCond, slowDur);
-            this.splats.push({ pam: shHitPam, clip: "animation", x: z.x - 10, y: shHitY, scale: 0.95, elapsed: 0, dur: 0.30 });
-          }
-        }
-        return true;
+      if (this._h2_hasItem(fwChain, "PlantShadowPeashooter") && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+        return Boolean(p.m_framework.onPlantDying(this, tierProps));
       }
 
       if (this._h2_hasItem(fwChain, "PlantTigerGrass")) {
@@ -12236,6 +12487,28 @@ export function installPlantFrameworkRuntime() {
         }
       }
 
+      if (this._h2_hasItem(fwChain, "PlantInferno") && !(customShotSpec && customShotSpec._isPfShot)) {
+        // PlantInferno::vfunc_18 @ 0xfe1718, vfunc_36 @ 0xfe1688 & vfunc_96 @ 0xfe1700
+        if (p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+          if ((!p._infernoInitDone || !p._infernoProbeInited) && typeof p.m_framework.initPlantFramework === "function") {
+            p._infernoProbeInited = true;
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          const spawnedNorm = p.m_framework.onPlantDying(0, 0, this, prof, tierProps);
+          if (Array.isArray(this.pendingAmbushActions)) {
+            this.pendingAmbushActions.push({
+              rem: Math.max(0.05, Number(p.attackAnimTimer || 0.7)),
+              fn: () => {
+                if (!Array.isArray(this.plants) || !this.plants.includes(p) || !p.m_framework) return;
+                if (typeof p.m_framework.syncPlantAnimRigClips === "function") p.m_framework.syncPlantAnimRigClips();
+                if (typeof p.m_framework.updatePlantAbility === "function") p.m_framework.updatePlantAbility(this, 0, tierProps);
+              },
+            });
+          }
+          return Boolean(spawnedNorm);
+        }
+      }
+
       if (this._h2_hasItem(fwChain, "PlantReincarnation")) {
         if (p.m_framework && typeof p.m_framework.onPlantDying === "function") {
           if (p._activeActionEvt) {
@@ -12253,6 +12526,22 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantPrimalPeashooter") && prof && prof.primaryAction) {
+        // PlantPrimalPeashooter::vfunc_18 (0xe1cca8): polymorphic Actions[0] projectile spawn (PrimalPeashooterProjectile / DandelionProjectile)
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalPeashooter" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+          return Boolean(p.m_framework.onPlantDying(this, targetObj, 0, {
+            forceNormalAction: true,
+            px,
+            py,
+            footX,
+            footY,
+            so,
+            plantScale,
+            projSpd,
+            spec,
+            customShotSpec,
+            prof,
+          }));
+        }
         const pTrig = String(prof.primaryAction.TriggerType || "").toLowerCase();
         if (pTrig === "board" && spec) {
           const gpr = this._makeProjectileFromPlant(p, px, py, p.row, projSpd || 0, 0, 1.0, spec);
@@ -12325,23 +12614,26 @@ export function installPlantFrameworkRuntime() {
       let usePx = px;
       let usePy = py;
       if (isPeanutShot) {
-        const twoHeads = p.hp > p.maxHp * 0.5;
-        p.peanutActiveHeads = twoHeads ? 2 : 1;
-        const shootBottom = p._peanutNextShotBottom !== undefined
-          ? Boolean(p._peanutNextShotBottom)
-          : (!twoHeads || Boolean(p._peanutBottomToggle));
-        if (p._peanutNextShotBottom === undefined) {
-          p._peanutBottomToggle = twoHeads ? !p._peanutBottomToggle : true;
-        }
-        p._peanutNextShotBottom = undefined;
-        const basePnX = Number((so && so[0]) ?? 23.0);
-        const basePnY = Number((so && so[1]) ?? -37.0);
-        if (shootBottom) {
-          usePx = footX + basePnX * BOARD_TO_PX;
-          usePy = footY + (basePnY + 20.0) * (CELL_H / 76.0);
+        const pnSpawn = (p.m_framework && typeof p.m_framework.onPlantDying === "function")
+          ? p.m_framework.onPlantDying(this, so, footX, footY)
+          : null;
+        if (pnSpawn) {
+          usePx = pnSpawn.usePx;
+          usePy = pnSpawn.usePy;
         } else {
+          const twoHeads = p.hp > p.maxHp * 0.5;
+          p.peanutActiveHeads = twoHeads ? 2 : 1;
+          const shootBottom = p._peanutNextShotBottom !== undefined
+            ? Boolean(p._peanutNextShotBottom)
+            : (!twoHeads || Boolean(p._peanutBottomToggle));
+          if (p._peanutNextShotBottom === undefined) {
+            p._peanutBottomToggle = twoHeads ? !p._peanutBottomToggle : true;
+          }
+          p._peanutNextShotBottom = undefined;
+          const basePnX = Number((so && so[0]) ?? 23.0);
+          const basePnY = Number((so && so[1]) ?? -37.0);
           usePx = footX + basePnX * BOARD_TO_PX;
-          usePy = footY + basePnY * (CELL_H / 76.0);
+          usePy = shootBottom ? (footY + (basePnY + 20.0) * (CELL_H / 76.0)) : (footY + basePnY * (CELL_H / 76.0));
         }
       } else if (isPeapodShot) {
         if (this._h2_hasItem(fwChain, "PlantPeapod") && !(customShotSpec && customShotSpec._isPfShot) && p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
@@ -14116,6 +14408,48 @@ export function installPlantFrameworkRuntime() {
     _h2_stepBoardPlantSubsystems(dt) {
       this._h2_syncH4PlantMeta();
       this._h2_restoreCrushCappedPlants();
+      if (Array.isArray(this.projectiles) && this.projectiles.length) {
+        for (let pi = this.projectiles.length - 1; pi >= 0; pi--) {
+          const pr = this.projectiles[pi];
+          if (!pr || !pr._cppInfernoWhirlwind) continue;
+          // InfernoProjectile::vfunc_17 @ 0xfe2f2c, vfunc_35 @ 0xfe3d48 & InfernoPFProjectile::vfunc_17 @ 0xfe552c
+          if (typeof pr.updateKinematics !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+            window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+          }
+          if (typeof pr.updateKinematics === "function") {
+            pr.updateKinematics(this, dt);
+            if (pr._whirlwindDone) {
+              if (typeof pr.onRemovedFromBoardForGameObject === "function") {
+                pr.onRemovedFromBoardForGameObject(this);
+              }
+              this.projectiles.splice(pi, 1);
+              continue;
+            }
+          }
+          if (!pr.u8_1ac && typeof pr.onTargetImpact === "function") {
+            const hitHalfW = 40.0 * BOARD_TO_PX;
+            if (Array.isArray(this.gridItems)) {
+              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
+                const g = this.gridItems[gi];
+                if (!g || g.row !== pr.row) continue;
+                const gx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
+                if (Math.abs(gx - pr.x) <= hitHalfW) {
+                  pr.onTargetImpact(this, g);
+                }
+              }
+            }
+            if (Array.isArray(this.zombies)) {
+              for (let zi = 0; zi < this.zombies.length; zi++) {
+                const iz = this.zombies[zi];
+                if (!iz || iz.hp <= 0 || iz.row !== pr.row) continue;
+                if (Math.abs(iz.x - pr.x) <= hitHalfW) {
+                  pr.onTargetImpact(this, iz);
+                }
+              }
+            }
+          }
+        }
+      }
 
       const activeMints = [];
       let concealmintActive = false;
@@ -14210,20 +14544,9 @@ export function installPlantFrameworkRuntime() {
         }
 
         if (p._powerLilyState) {
-          const plSt = p._powerLilyState;
-          plSt.elapsed = (plSt.elapsed || 0) + dt;
-          if (!plSt.spawnedPf && plSt.elapsed >= (plSt.spawnAt || 0.6)) {
-            plSt.spawnedPf = true;
-            const bpxYPl = CELL_H / 76.0;
-            const soPl = (p.actions && p.actions[0] && p.actions[0].SpawnOffset) || { x: 0, y: -60 };
-            this._spawnPfDrop(
-              footX + Number(soPl.x || 0) * BOARD_TO_PX,
-              footY + Number(soPl.y ?? -60) * bpxYPl
-            );
-          }
-          if (plSt.elapsed >= (plSt.dur || 2.8)) {
-            const pIdx = this.plants.indexOf(p);
-            if (pIdx !== -1) this.plants.splice(pIdx, 1);
+          // PlantPowerLily::vfunc_36 (0xed4f68) -> vfunc_76 (0xed53d4), vfunc_69 (0xed5688), vfunc_96 (0xed57a4)
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt);
           }
           continue;
         }
@@ -14284,7 +14607,39 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        if ((p.carrotReviveRem || 0) > 0 && p.carrotReviveRecord) {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantIntensiveCarrot" && p.m_framework) {
+          const cFw = p.m_framework;
+          // PlantIntensiveCarrot::vfunc_7 @ 0xe44f78, vfunc_40 @ 0x1014c88, vfunc_60 @ 0x1014c90, vfunc_61 @ 0x1014c98, vfunc_81 @ 0x1014ca0, vfunc_86 @ 0xe45338, vfunc_87 @ 0x1014ca4, vfunc_96 @ 0xe45504
+          if (!cFw._cppCarrotInited && typeof cFw.initPlantFramework === "function") {
+            cFw.initPlantFramework(this, prof, tierProps);
+          }
+          if (typeof cFw.isPlantIncapacitated === "function") cFw.isPlantIncapacitated();
+          const canPfIc = typeof cFw.isInstantOrSingleUsePlant === "function" ? Boolean(cFw.isInstantOrSingleUsePlant()) : false;
+          const canEatIc = typeof cFw.canBeTargetedByZombieEat === "function" ? Boolean(cFw.canBeTargetedByZombieEat()) : false;
+          const canDmgIc = typeof cFw.canBeDamagedByZombies === "function" ? Boolean(cFw.canBeDamagedByZombies()) : false;
+          const untargetIc = typeof cFw.isPlantUntargetableLow === "function" ? Boolean(cFw.isPlantUntargetableLow()) : true;
+          p.canPlantfood = canPfIc;
+          p.invulnerable = Boolean(!canDmgIc || !canEatIc || untargetIc);
+          p.untargetable = Boolean(untargetIc || !canEatIc);
+          if (cFw.m_pendingSelfCleanup) {
+            cFw.m_cleanupRemSec = Number(cFw.m_cleanupRemSec || 0) - dt;
+            if (cFw.m_cleanupRemSec <= 0) {
+              const pIdx = this.plants.indexOf(p);
+              if (pIdx !== -1) this.plants.splice(pIdx, 1);
+              continue;
+            }
+          } else if (cFw.m_reviveRecord) {
+            cFw.m_elapsedSec = Number(cFw.m_elapsedSec || 0) + dt;
+            p.carrotReviveRem = Math.max(0, Number(cFw.m_clipDurSec || 1.833) - cFw.m_elapsedSec);
+            if (!cFw.m_reviveSpawned && cFw.m_elapsedSec >= Number(cFw.m_useActionSec || 1.533) && typeof cFw.onPlantAnimEvent === "function") {
+              cFw.onPlantAnimEvent(this, "use_action");
+            }
+            if (cFw.m_elapsedSec >= Number(cFw.m_clipDurSec || 1.833) && typeof cFw.syncPlantAnimRigClips === "function") {
+              cFw.syncPlantAnimRigClips(this, "onAnimStoppedCallback");
+              continue;
+            }
+          }
+        } else if ((p.carrotReviveRem || 0) > 0 && p.carrotReviveRecord) {
           p.carrotReviveRem -= dt;
           if (p.carrotReviveRem <= 0) {
             const revRec = p.carrotReviveRecord;
@@ -14895,6 +15250,15 @@ export function installPlantFrameworkRuntime() {
 
         // PlantSnapPea::vfunc_36 @ 0xf7aaa0 & vfunc_18 @ 0xf7b6e0 handle burrow, 20s chew, and head_fire projectile spitting
 
+        if (this._h2_hasItem(fwChain, "PlantLaserBean") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+          // PlantLaserBean::vfunc_7 (0xe464bc) & vfunc_36 (0xe465f4)
+          if (!p._laserBeanInited && typeof p.m_framework.initPlantFramework === "function") {
+            p._laserBeanInited = true;
+            p.m_framework.initPlantFramework(this, prof, tierProps);
+          }
+          p.m_framework.updatePlantAbility(this, dt, tierProps, 1.0);
+        }
+
         if (this._h2_hasItem(fwChain, "PlantLightningReed") && (p.reedCloudRem || 0) > 0) {
           const lrHelpers = window.PvZ2Apk && window.PvZ2Apk.PlantLightningReedHelpers;
           if (lrHelpers && typeof lrHelpers.cppStepLightningReedCloud === "function") {
@@ -15075,12 +15439,21 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        if (this._h2_hasItem(fwChain, "PlantLavaGuava") && p.lavaArmed) {
-          const nearZ = this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.flying && z.hp > 0 && z.row === p.row && Math.abs(z.x - footX) <= CELL_W * 0.85);
-          if (nearZ) {
+        if (this._h2_hasItem(fwChain, "PlantLavaGuava") || p.plantFramework === "PlantLavaGuava") {
+          // PlantLavaGuava::vfunc_7 @ 0xeec778, vfunc_36 @ 0xeecaec, vfunc_38 @ 0xeedb48, vfunc_81 @ 0xeecc9c & vfunc_86 @ 0xeecf48
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
             p.lavaArmed = false;
-            this._h2_eruptLavaGuava(p, prof, false);
+            const chillLg = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+            p.m_framework.updatePlantAbility(this, dt * chillLg, tierProps);
             continue;
+          }
+          if (p.lavaArmed) {
+            const nearZ = this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.flying && z.hp > 0 && z.row === p.row && Math.abs(z.x - footX) <= CELL_W * 0.85);
+            if (nearZ) {
+              p.lavaArmed = false;
+              this._h2_eruptLavaGuava(p, prof, false);
+              continue;
+            }
           }
         }
 
@@ -15101,25 +15474,15 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        if (this._h2_hasItem(fwChain, "PlantShadowPeashooter") && p.shadowPowered && (p.shadowSwallowsRem || 0) > 0) {
-          const swExcl = tierProps.ZombieSwallowExcludeList || null;
-          const swTgt = this.zombies.find((z) => {
-            if (!z || z.hypnotized || z.isUnderDancerPiano || z.flying || z.isGarg || z.hp <= 0 || z.row !== p.row) return false;
-            if (Math.abs(z.x - footX) > CELL_W * 0.55) return false;
-            if (Array.isArray(swExcl) && (this._h2_hasItemCI(swExcl, z.id) || this._h2_hasItemCI(swExcl, z.typeName))) return false;
-            return true;
-          });
-          if (swTgt) {
-            p.shadowSwallowsRem--;
-            this._dropZombieLootAndScoreOnce(swTgt);
-            const zIdx = this.zombies.indexOf(swTgt);
-            if (zIdx !== -1) this.zombies.splice(zIdx, 1);
-            if (p.shadowSwallowsRem <= 0) {
-              const pIdx = this.plants.indexOf(p);
-              if (pIdx !== -1) this.plants.splice(pIdx, 1);
-              continue;
-            }
+        // PlantShadowPeashooter::vfunc_36 @ 0xf6b920 handles proximity hide and swallow state machine in BoardUpdate
+
+        if ((this._h2_hasItem(fwChain, "PlantKiwiBeast") || p.plantFramework === "PlantKiwiBeast") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+          // PlantKiwiBeast::vfunc_7 @ 0xe61524, vfunc_36 @ 0xe621a0, vfunc_77 @ 0xe62a4c, vfunc_86 @ 0xe624e8 & vfunc_96 @ 0xe6206c
+          if (!p._kiwiInitDone && typeof p.m_framework.initPlantFramework === "function") {
+            p.m_framework.initPlantFramework(this, prof, tierProps);
           }
+          const chillKw = p.frostStage === 2 ? 0.48 : (p.frostStage === 1 ? 0.68 : 1.0);
+          p.m_framework.updatePlantAbility(this, dt * chillKw, tierProps);
         }
 
         if (this._h2_hasItem(fwChain, "PlantZoybeanPod") && tierProps.ZombieTypeToSpawn) {

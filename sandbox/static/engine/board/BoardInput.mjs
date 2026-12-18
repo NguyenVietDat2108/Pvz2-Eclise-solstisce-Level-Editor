@@ -68,7 +68,15 @@ export function installBoardInput() {
       if (!Array.isArray(this.plants) || !this.plants.length) return false;
       for (let i = 0; i < this.plants.length; i++) {
         const p = this.plants[i];
-        if (!p || p.col !== col || p.row !== row || p.isMint || p.isInstant || p.canPlantfood === false || (p.instantFuse || 0) > 0) continue;
+        const allowPowerLilyPf = Boolean(
+          p &&
+          Array.isArray(p.frameworkChain) &&
+          p.frameworkChain.includes("PlantPowerLily") &&
+          p.m_framework &&
+          typeof p.m_framework.isInstantOrSingleUsePlant === "function" &&
+          p.m_framework.isInstantOrSingleUsePlant()
+        );
+        if (!p || p.col !== col || p.row !== row || p.isMint || (p.isInstant && !allowPowerLilyPf) || p.canPlantfood === false || (p.instantFuse || 0) > 0) continue;
         if (p._stalliaTriggered || p._stunionTriggered || p._gumnutTriggered) continue;
         const fw = Array.isArray(p.frameworkChain) ? p.frameworkChain : [];
         const hasFw = (cls) => (typeof this._h2_hasItem === "function" ? this._h2_hasItem(fw, cls) : fw.some((c) => c === cls));

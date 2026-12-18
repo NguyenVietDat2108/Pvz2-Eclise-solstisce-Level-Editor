@@ -1,0 +1,23 @@
+/**
+ * ZombieAnimRig_EightiesArcade.mjs
+ * libPVZ2.so ZombieAnimRig_EightiesArcade (anim rig). Shell: its own C++ vtable slots are not ported yet.
+ * RTTI Inheritance: ZombieAnimRig_EightiesArcade -> ZombieWithPushingActionAnimRig -> ZombieAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
+ * Binary VTable: 0x23ebd38 (69 virtual slots)
+ * Bound Solstice Entities: eighties_arcade, eighties_arcade_template
+ * Contract: list in `clipGetterSlots` the slots the C++ uses to return a clip name; their methods take
+ * (stateCtx, pam) and return the clip name (or names) for stateCtx.entity, and anim/PopAnimRig._collectSlotClips asks
+ * them before the compiled slot table.
+ */
+import { ZombieWithPushingActionAnimRig } from "./ZombieWithPushingActionAnimRig.mjs";
+
+export class ZombieAnimRig_EightiesArcade extends ZombieWithPushingActionAnimRig {
+  static binaryMetadata = Object.freeze({
+    sourceBinary: "libPVZ2.so",
+    vtableAddress: "0x23ebd38",
+    virtualSlotCount: 69,
+    rttiChain: ["ZombieAnimRig_EightiesArcade", "ZombieWithPushingActionAnimRig", "ZombieAnimRig", "PopAnimRig", "GameObject", "Sexy::RtObject"],
+    boundEntityIds: ["eighties_arcade", "eighties_arcade_template"],
+  });
+
+  static clipGetterSlots = Object.freeze([]);
+}

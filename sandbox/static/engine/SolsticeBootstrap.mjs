@@ -30,6 +30,7 @@ import * as ZombieRegistry from "./zombies/ZombieRegistry.mjs";
 import * as GridItemRegistry from "./gridItems/GridItemRegistry.mjs";
 import * as ProjectileRegistry from "./projectiles/ProjectileRegistry.mjs";
 import * as ZombieActionRegistry from "./zombieActions/ZombieActionRegistry.mjs";
+import * as AnimRigRegistry from "./anim/rigs/AnimRigRegistry.mjs";
 import { installCppCores } from "./core/CppCores.mjs";
 
 export function bootSolsticeEngine() {
@@ -59,7 +60,8 @@ export function bootSolsticeEngine() {
   // C++ class cores (core/CppCores.mjs): copy the vfunc_N / cpp* methods of the class modules onto the live classes;
   // the board calls them only with ?engine=cpp
   if (g.PvZ2Apk && g.PvZ2Apk.RtClassRegistry) {
-    installCppCores(g.PvZ2Apk.RtClassRegistry, [{ classes: ZombieRegistry.CLASS_REGISTRY }, { classes: GridItemRegistry.CLASS_REGISTRY }]);
+    installCppCores(g.PvZ2Apk.RtClassRegistry, [{ classes: ZombieRegistry.CLASS_REGISTRY }, { classes: GridItemRegistry.CLASS_REGISTRY },
+      { classes: AnimRigRegistry.CLASS_REGISTRY }]);
   }
 
   g.PvZ2Es6Classes = Object.freeze({
@@ -68,6 +70,7 @@ export function bootSolsticeEngine() {
     gridItems: GridItemRegistry,
     projectiles: ProjectileRegistry,
     zombieActions: ZombieActionRegistry,
+    animRigs: AnimRigRegistry,
   });
 
   g.__SOLSTICE_ENGINE_V209_BOOTED__ = true;

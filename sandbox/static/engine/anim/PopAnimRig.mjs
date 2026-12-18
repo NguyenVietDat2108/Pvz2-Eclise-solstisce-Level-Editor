@@ -1665,6 +1665,20 @@ export function installPopAnimRig() {
     return exact.concat(rest);
   }
 
+  // Rig modules (anim/rigs/*.mjs, AnimRigRegistry): `static clipGetterSlots` lists the slots whose C++ returns a clip
+  // name; installCppCores puts their methods on the live rig class, and _collectSlotClips asks them first
+  const _rigGetterCache = new Map();
+  function _rigGetterSlots(rigObj) {
+    const name = rigObj && rigObj.constructor ? rigObj.constructor.name : "";
+    if (_rigGetterCache.has(name)) return _rigGetterCache.get(name);
+    const g = typeof window !== "undefined" ? window : globalThis;
+    const reg = g.PvZ2Es6Classes && g.PvZ2Es6Classes.animRigs;
+    const Mod = reg && typeof reg.resolveAnimRigModule === "function" ? reg.resolveAnimRigModule(name) : null;
+    const slots = Mod && Array.isArray(Mod.clipGetterSlots) && Mod.clipGetterSlots.length ? new Set(Mod.clipGetterSlots) : null;
+    _rigGetterCache.set(name, slots);
+    return slots;
+  }
+
   function _collectSlotClips(rigInfo, slotNums, pam, stateCtx) {
     if (!rigInfo || !slotNums || !slotNums.length) return [];
     const primary = [];
@@ -1689,6 +1703,18 @@ export function installPopAnimRig() {
       if (isFb) fallbacks.push(val);
       else primary.push(val);
     };
+
+    const rigEnt = stateCtx && stateCtx.entity;
+    const rigObj = rigEnt && typeof rigEnt.ensureAnimRig === "function" ? rigEnt.ensureAnimRig() : null;
+    const getterSlots = rigObj ? _rigGetterSlots(rigObj) : null;
+    if (getterSlots) {
+      for (let s = 0; s < slotNums.length; s++) {
+        const fn = getterSlots.has(slotNums[s]) ? rigObj["vfunc_" + slotNums[s]] : null;
+        if (typeof fn !== "function") continue;
+        const got = fn.call(rigObj, stateCtx, pam);
+        for (const v of Array.isArray(got) ? got : [got]) if (typeof v === "string") pushCandidate(v, false);
+      }
+    }
 
     for (let s = 0; s < slotNums.length; s++) {
       const sl = rigInfo.slotMap.get(slotNums[s]);
@@ -6443,7 +6469,7 @@ export function installPopAnimRig() {
     }
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (inWater) {
@@ -6964,7 +6990,7 @@ export function installPopAnimRig() {
     const isFlying = !!(z.flying || z.isSpawnedFlying);
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (z.isParrot || z.isDove) {
@@ -7108,7 +7134,7 @@ export function installPopAnimRig() {
     const stateCtx = _buildZombieStateCtx(z || {});
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     const inWater = Boolean(z && !z.flying && !z.isSpawnedFlying && tideCol < 9 && z.x >= lawnX + tideCol * cellW + 14);
 
     const cands = [];

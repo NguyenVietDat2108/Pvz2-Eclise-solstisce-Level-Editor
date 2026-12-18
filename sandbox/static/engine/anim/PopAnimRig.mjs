@@ -128,17 +128,11 @@ export function installPopAnimRig() {
       ? hexColor.slice(6).split("_").map(Number)
       : (hexColor === "CHILL_BLUE"
         ? [0, 300, 512, 0, 0, 0, 0]
-        : (hexColor === "PLANT_CHILL_BLUE"
-          // Frostbite Caves plant frost stage 1 tint: icy cyan-blue colorize + cool multiply (preserves orange Wall-nut as icy blue, not neon green)
-          ? [165, 225, 255, 85, 200, 255, 110]
-          : (hexColor === "PLANT_CHILL_BLUE_2"
-            // Frostbite Caves plant frost stage 2 tint: deeper frost overlay before stage 3 ice block encasement
-            ? [135, 210, 255, 115, 220, 255, 155]
-            : (hexColor === "CHILL_BLUE_FLASH"
-              ? [140, 440, 700, 0, 0, 0, 0]
-              : (hexColor === "STALL_PURPLE"
-                ? [251, 90, 250, 0, 0, 0, 0]
-                : null)))));
+        : (hexColor === "CHILL_BLUE_FLASH"
+          ? [140, 440, 700, 0, 0, 0, 0]
+          : (hexColor === "STALL_PURPLE"
+            ? [251, 90, 250, 0, 0, 0, 0]
+            : null)));
     if (hexColor === "IMITATER_GRAY") {
       tctx.filter = "grayscale(0.95) contrast(1.16) brightness(1.06)";
       tctx.drawImage(atlasImg, ax, ay, aw, ah, 0, 0, aw, ah);

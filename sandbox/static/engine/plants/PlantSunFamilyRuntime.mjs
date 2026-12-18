@@ -238,57 +238,41 @@ export function installPlantSunFamilyRuntime() {
   class PlantTwinSunflower extends PlantSunflower {
     static activatePlantFood(board, plant, prof, cx, cy) {
       const tierProps = (prof && prof.tierProps) || {};
-      const sunCount = Math.max(1, Number(tierProps.PlantFoodSunCount ?? 8));
-      const baseAmount = Number((prof && prof.sunPowerNormal && prof.sunPowerNormal.Amount) ?? 50);
+      const sunCount = Math.max(0, Math.round(Number(tierProps.PlantFoodSunCount ?? 8)));
       const pam = typeof board._getPam === "function" ? board._getPam("plant", plant.id) : null;
       const rig = window.SolsticeAnimRig;
       const clips = (pam && pam.clips) || {};
-      const emitTwinOrb = (orbIdx) => {
+      const fw = plant && plant.m_framework;
+      if (fw) {
+        fw.m_plantFoodSunsToSpawn = sunCount;
+      }
+      const stepUseSpecial = () => {
         if (!board.plants.includes(plant)) return;
-        const footX = LAWN_X + (plant.col + 0.5) * CELL_W;
-        const footY = LAWN_Y + (plant.row + PLANT_CELL_Y) * CELL_H;
-        const offsets = (plant.sunOffsets && plant.sunOffsets.length) ? plant.sunOffsets : [{ x: -24, y: -62 }, { x: 24, y: -62 }];
-        const off = offsets[orbIdx % offsets.length];
-        const shineBonus = PlantSunflower.computeShineVineTileBonus(board, plant);
-        const orbVal = Math.max(5, Math.round((baseAmount * 2 + shineBonus) / 2));
-        const sx = footX + Number(off.x || 0) * BOARD_TO_PX;
-        const sy = footY + Number(off.y ?? -60) * BOARD_TO_PX;
-        const landY = clamp(footY - 2 + (Math.random() - 0.5) * 14, LAWN_Y + 34, LAWN_Y + ROWS * CELL_H - 10);
-        const sideSign = (orbIdx % 2 === 0) ? -1 : 1;
-        board._spawnSunOrb(sx, sy, orbVal, null, false, {
-          landY,
-          vx: sideSign * (18 + (orbIdx % 4) * 9 + Math.random() * 10),
-          vy: -(138 + Math.random() * 24),
-          gravity: 640,
-        });
+        if (plant.m_framework && typeof plant.m_framework.setupPlantAnimRig === "function") {
+          plant.m_framework.setupPlantAnimRig(board, prof, tierProps);
+        }
       };
       if (!rig || !clips.plantfood_on || !clips.plantfood || !clips.plantfood_off) {
-        for (let si = 0; si < sunCount; si++) emitTwinOrb(si);
+        const pairs = Math.ceil(sunCount / 2);
+        for (let pi = 0; pi < pairs; pi++) stepUseSpecial();
         return;
       }
       const onDur = rig.getClipDuration(pam, "plantfood_on", 15.0 / 30.0);
       const loopDur = rig.getClipDuration(pam, "plantfood", 15.0 / 30.0);
       const offDur = rig.getClipDuration(pam, "plantfood_off", 20.0 / 30.0);
-      const plays = Math.max(1, Number(tierProps.PlantFoodPlayCount || 2));
+      const plays = Math.max(1, Math.round(Number(tierProps.PlantFoodPlayCount || 2)));
       plant._threePhasePfSeq = { onDur, offDur };
       plant.pfTimer = onDur + plays * loopDur + offDur;
       plant.pfElapsed = 0;
       const evtTimes = PlantSunflower.clipCommandTimes(pam, "plantfood", "use_special");
       const loopEvts = evtTimes.length ? evtTimes : [3.0 / 30.0, 7.0 / 30.0, 11.0 / 30.0];
-      const allSlots = [];
       for (let k = 0; k < plays; k++) {
         for (let e = 0; e < loopEvts.length; e++) {
-          allSlots.push(onDur + k * loopDur + loopEvts[e]);
+          board.pendingAmbushActions.push({
+            rem: onDur + k * loopDur + loopEvts[e],
+            fn: stepUseSpecial,
+          });
         }
-      }
-      for (let si = 0; si < sunCount; si++) {
-        const slotT = allSlots.length
-          ? allSlots[Math.min(allSlots.length - 1, Math.floor((si * allSlots.length) / sunCount))]
-          : (onDur + (si * plays * loopDur) / sunCount);
-        board.pendingAmbushActions.push({
-          rem: slotT,
-          fn: () => emitTwinOrb(si),
-        });
       }
       void cx;
       void cy;

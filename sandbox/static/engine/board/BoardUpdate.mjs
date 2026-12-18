@@ -1348,6 +1348,14 @@ export function installBoardUpdate() {
       );
       if (
         this._h4_hasExact(fwChain, "PlantTeleportatoMine") &&
+        p.m_framework &&
+        typeof p.m_framework.canBeDamagedByZombies === "function"
+      ) {
+        if (!p.m_framework.canBeDamagedByZombies()) {
+          return true;
+        }
+      } else if (
+        this._h4_hasExact(fwChain, "PlantTeleportatoMine") &&
         p.armed &&
         typeof this._detonatePotatoMine === "function"
       ) {
@@ -8236,7 +8244,9 @@ export function installBoardUpdate() {
           }
         }
 
-        if (this._h4_hasExact(fwChain, "PlantSweetPotato") || (this._h4_hasExact(fwChain, "PlantBoingsetta") && (!pm || !pm.actions || pm.actions.length === 0))) {
+        if (this._h4_hasExact(fwChain, "PlantSweetPotato") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+          p.m_framework.updatePlantAbility(this, dt, pProps);
+        } else if (this._h4_hasExact(fwChain, "PlantSweetPotato") || (this._h4_hasExact(fwChain, "PlantBoingsetta") && (!pm || !pm.actions || pm.actions.length === 0))) {
           const spX = LAWN_X + (p.col + 0.5) * CELL_W;
           for (const z of this.zombies) {
             if (!z || z.hypnotized || z.flying || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
@@ -9216,20 +9226,9 @@ export function installBoardUpdate() {
             }
             continue;
           }
-          p.zoySpawnTimer = 0;
-          if (typeof p.zoyTimer === "number") { p.fireTimer = p.zoyTimer; delete p.zoyTimer; }
-          p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 6.0) - dt * chillRate;
-          if (p.fireTimer <= 0) {
-            p.fireTimer = Math.max(8.0, Number(p.fireInterval > 2 ? p.fireInterval : 17.0));
-            if (spawnZid && this.zombieMap && this.zombieMap.has(spawnZid.toLowerCase())) {
-              this._triggerPlantAttackAnim(p, 0.85, "special");
-              const zFriend = this.spawnZombie(spawnZid, p.row, LAWN_X + (p.col + 0.5) * CELL_W + 18, false);
-              if (zFriend) {
-                zFriend.hypnotized = true;
-                zFriend.walkingRight = true;
-                zFriend.canTriggerWin = false;
-              }
-            }
+          // PlantZoybeanPod::vfunc_36 (0xf8292c): step 7-state ZoybeanPod cycle without legacy 6.0s/17.0s fireTimer
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
           }
           continue;
         }
@@ -12599,16 +12598,20 @@ export function installBoardUpdate() {
                 }
               }
               if (!blockedByShovel && (pr.projObjClass === "TumbleweedProjectileProps" || pr.projClassName === "TumbleweedProjectile" || pr.isTumbleweed)) {
-                const tStunCh = Number(pFields.TumbleStunChance || 0);
-                const tStunDur = this._h4_sampleRangeVal(pFields.TumbleStunDuration, 0);
-                if (tStunCh > 0 && tStunDur > 0 && Math.random() < tStunCh) {
-                  this._applyZombieCondition(z, "stun", tStunDur);
-                }
-                const rawToss = Array.isArray(pFields.TossChance) ? Number(pFields.TossChance[0] || 0) : Number(pFields.TossChance || 0);
-                if (rawToss > 0 && !z.isBoss && !z.isGarg && !z.isZombossMech && !z.isGeneralActor && Math.random() < rawToss) {
-                  this._dropZombieLootAndScoreOnce(z);
-                  const tIdx = this.zombies.indexOf(z);
-                  if (tIdx !== -1) this.zombies.splice(tIdx, 1);
+                if (typeof pr.onGroundOrTargetImpact === "function") {
+                  pr.onGroundOrTargetImpact(z, this, pFields);
+                } else {
+                  const tStunCh = Number(pFields.TumbleStunChance || 0);
+                  const tStunDur = this._h4_sampleRangeVal(pFields.TumbleStunDuration, 0);
+                  if (tStunCh > 0 && tStunDur > 0 && Math.random() < tStunCh) {
+                    this._applyZombieCondition(z, "stun", tStunDur);
+                  }
+                  const rawToss = Array.isArray(pFields.TossChance) ? Number(pFields.TossChance[0] || 0) : Number(pFields.TossChance || 0);
+                  if (rawToss > 0 && !z.isBoss && !z.isGarg && !z.isZombossMech && !z.isGeneralActor && Math.random() < rawToss) {
+                    this._dropZombieLootAndScoreOnce(z);
+                    const tIdx = this.zombies.indexOf(z);
+                    if (tIdx !== -1) this.zombies.splice(tIdx, 1);
+                  }
                 }
               }
 
@@ -19328,13 +19331,10 @@ export function installBoardUpdate() {
                 }
               }
             } else if (this._h4_hasExact(tpFw, "PlantSweetPotato") && targetPlant.hp <= 0) {
-              this._getPam("popanim", "POPANIM_EFFECTS_JALAPENO_FIRE");
-              for (let cc = 0; cc < COLS; cc++) {
-                this.splats.push({ pam: "POPANIM_EFFECTS_JALAPENO_FIRE", clip: "idle", x: LAWN_X + (cc + 0.5) * CELL_W, y: LAWN_Y + (targetPlant.row + PLANT_CELL_Y) * CELL_H, scale: 0.96, elapsed: 0, dur: 0.95 });
-              }
               for (const oz of this.zombies) {
-                if (!oz.hypnotized && oz.row === targetPlant.row) {
-                  this._damageZombie(oz, 1800, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
+                if (oz && oz._sweetPotatoPullOwner === targetPlant) {
+                  oz.walkingRight = false;
+                  oz._sweetPotatoPullOwner = null;
                 }
               }
             }

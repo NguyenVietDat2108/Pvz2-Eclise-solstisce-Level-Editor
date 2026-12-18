@@ -3464,7 +3464,9 @@ export function installZombieRuntime() {
           }
         }
         if (z && pFw === "PlantSunBean" && !z.hypnotized) {
-          if (window.PvZ2Apk && window.PvZ2Apk.PlantSunBean) {
+          if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+            targetPlant.m_framework.getWeaponSpawnOffset(this, z, Math.max(1, Number(targetPlant.hp || 0) + 1));
+          } else if (window.PvZ2Apk && window.PvZ2Apk.PlantSunBean) {
             window.PvZ2Apk.PlantSunBean.applyOnEaten(this, targetPlant, z);
           } else {
             z.sunBeanMult = (z.sunBeanMult || 0) + Number(getPlantProp("SunPerHitpoint") || 0.24);

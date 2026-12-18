@@ -20,6 +20,69 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "ZombieZCorpHelpdesk" });
   }
 
+  // Zombie::vfunc_49 (0xc3d1f0) & ParachuteRainZombieSpawner::vfunc_22 (0x110bd94) -> sub_baeed8 (0xbaeed8):
+  // zcorp_helpdesk spawns grounded in ZS_Walk (600 LaptopDefault armor + 600 body Hitpoints = 1200 total)
+  // and only enters parachute hang when explicitly spawned by a ParachuteRain wave event (WaveManagerModule),
+  // never via the sandbox editor's _needsParachuteDropStart mid-lawn auto-drop for LostCityLostPilot.
+  cppGuardGroundedHelpdeskSpawn(board = null) {
+    if (!this._helpdeskPropsLoaded) {
+      this.setupFromProps(board || this.m_board || null);
+    }
+    if (this._helpdeskSpawnParachuteGuarded) return;
+    Object.defineProperty(this, "_helpdeskSpawnParachuteGuarded", {
+      value: true,
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    });
+    let _suppressAutoDrop = false;
+    let _needsDrop = Boolean(this._needsParachuteDropStart);
+    let _phase = this.parachutePhase || "";
+    let _zHeight = Number(this.zHeightBoard || 0);
+    Object.defineProperty(this, "_needsParachuteDropStart", {
+      enumerable: true,
+      configurable: true,
+      get() {
+        return _needsDrop;
+      },
+      set(v) {
+        // Written exclusively by ZombieRuntime spawnZombie's generic isLostPilot mid-lawn block
+        _suppressAutoDrop = true;
+        _needsDrop = false;
+        void v;
+      },
+    });
+    Object.defineProperty(this, "parachutePhase", {
+      enumerable: true,
+      configurable: true,
+      get() {
+        return _phase;
+      },
+      set(v) {
+        if (_suppressAutoDrop) {
+          _phase = "";
+          return;
+        }
+        _phase = v;
+      },
+    });
+    Object.defineProperty(this, "zHeightBoard", {
+      enumerable: true,
+      configurable: true,
+      get() {
+        return _zHeight;
+      },
+      set(v) {
+        if (_suppressAutoDrop) {
+          _zHeight = 0;
+          _suppressAutoDrop = false;
+          return;
+        }
+        _zHeight = v;
+      },
+    });
+  }
+
   // ZombieZCorpHelpdesk::vfunc_54 @ 0xbedd38
   getArmorDamageMultiplier() {
     // sub_bedd38 (0xbedd38) + sub_c3fd1c (0xc3fd1c) + sub_c3fea4 (0xc3fea4):
@@ -43,13 +106,14 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
     // C++ slot 115 (0xbecd7c): checks armorType == "Laptop" (length 6).
     if (String(armorType || "") !== "Laptop") return 0;
     const b = board || this.m_board || null;
+    this.cppGuardGroundedHelpdeskSpawn(b);
     if (!this._helpdeskPropsLoaded) this.setupFromProps(b);
     this.getArmorDamageMultiplier();
 
-    // rig + 0x298 is m_isHanging (ZombieAnimRig_LostCityLostPilot); sub_c3e44c(this, 23) is hypnotized;
-    // f32_178 != 0.0f && !sub_c3e204(this) checks living non-dying body HP.
+    // rig + 0x298 is m_isHanging (ZombieAnimRig_LostCityLostPilot, cleared on landing at 0xbaed64);
+    // sub_c3e44c(this, 23) is hypnotized; f32_178 != 0.0f && !sub_c3e204(this) checks living non-dying body HP.
     const isHanging = Boolean(
-      (this.parachutePhase && this.parachutePhase !== "done") ||
+      (this.parachutePhase && this.parachutePhase !== "done" && !this._parachuteLanded) ||
       (this.m_animRig && this.m_animRig.m_isHanging)
     );
     const isHypnotized = Boolean(
@@ -169,7 +233,7 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
     const b = board || this.m_board || null;
     if (this._helpdeskInEnrageState && !this.laptopThrown && !this._helpdeskLaptopExploded) {
       const isHanging = Boolean(
-        (this.parachutePhase && this.parachutePhase !== "done") ||
+        (this.parachutePhase && this.parachutePhase !== "done" && !this._parachuteLanded) ||
         (this.m_animRig && this.m_animRig.m_isHanging)
       );
       const isHypnotized = Boolean(
@@ -323,4 +387,31 @@ export class ZombieZCorpHelpdesk extends ZombieLostCityLostPilot {
       b._damageZombie(this, Number(this.hp || 0) + 9999, false, flags);
     }
   }
+}
+
+const _installHelpdeskGroundedHook = () => {
+  const g = typeof window !== "undefined" ? window : globalThis;
+  const Reg = g && g.PvZ2Apk && g.PvZ2Apk.RtClassRegistry;
+  if (!Reg || typeof Reg.getConstructor !== "function") return false;
+  const RtCtor = Reg.getConstructor("ZombieZCorpHelpdesk");
+  if (!RtCtor || !RtCtor.prototype) return false;
+  if (RtCtor.prototype._helpdeskEnsureRigHooked) return true;
+  const baseEnsureRig = RtCtor.prototype.ensureAnimRig;
+  Object.defineProperty(RtCtor.prototype, "_helpdeskEnsureRigHooked", {
+    value: true,
+    enumerable: false,
+    configurable: true,
+  });
+  RtCtor.prototype.ensureAnimRig = function (...args) {
+    const rig = typeof baseEnsureRig === "function" ? baseEnsureRig.apply(this, args) : this.m_animRig;
+    if (typeof this.cppGuardGroundedHelpdeskSpawn === "function") {
+      this.cppGuardGroundedHelpdeskSpawn(this.m_board || null);
+    }
+    return rig;
+  };
+  return true;
+};
+
+if (!_installHelpdeskGroundedHook() && typeof queueMicrotask === "function") {
+  queueMicrotask(_installHelpdeskGroundedHook);
 }

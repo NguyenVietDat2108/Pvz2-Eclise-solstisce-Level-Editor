@@ -163,7 +163,7 @@ export class ZombieRomanBallista extends Zombie {
     return dstCol;
   }
 
-  // Delegate 0xbe73c8 (0xbe73c8): flush buffered conditions accumulated during ZS_PCannon_Firing (state 18)
+  // Delegate 0xbe73c8 (0xbe73c8) -> sub_c40cc0 (0xc40cc0): flush buffered conditions after transitioning from ZS_PCannon_Firing (18) to ZS_PCannon_Waiting (16)
   cppFlushPendingConditions() {
     if (!Array.isArray(this.m_pendingConditions) || this.m_pendingConditions.length === 0) return;
     for (const entry of this.m_pendingConditions) {
@@ -190,13 +190,16 @@ export class ZombieRomanBallista extends Zombie {
     this.m_ballistaStateTime = (Number(this.m_ballistaStateTime) || 0) + sdt;
     this.updateObject(sdt, board);
     this.cppAdvanceBallistaAnim(sdt, board);
+    if (this._ballistaExplodeRemoved) {
+      return true;
+    }
     const st = this.m_ballistaState;
     if (st === BALLISTA_STATE_WALK) this.updateStateWalk(sdt, board);
     else if (st === BALLISTA_STATE_WAITING) this.updateStatePCannonWaiting(sdt, board);
     else if (st === BALLISTA_STATE_PREP_FOR_FIRE) this.updateStatePCannonPrepForFire(sdt, board);
     else if (st === BALLISTA_STATE_FIRING) this.updateStatePCannonFiring(sdt, board);
     else if (st === BALLISTA_STATE_EXPLODE) this.updateStatePCannonExplode(sdt, board);
-    return false;
+    return Boolean(this._ballistaExplodeRemoved);
   }
 
   // ZombieRomanBallista::vfunc_29 @ 0xbe664c
@@ -206,6 +209,8 @@ export class ZombieRomanBallista extends Zombie {
       this.onSpawned(b);
     }
     this.eating = false;
+    this._gsActive = false;
+    this.isStationaryActor = true;
     // Intercept active conditions during state 18 (Firing) or state 19 (Explode) per slot 71 (0xbe66c8)
     if (this.m_ballistaState === BALLISTA_STATE_FIRING || this.m_ballistaState === BALLISTA_STATE_EXPLODE) {
       if ((Number(this.chillTimer) || 0) > 0) this.onConditionApplied("chill", Number(this.chillTimer), b);
@@ -213,7 +218,10 @@ export class ZombieRomanBallista extends Zombie {
       if ((Number(this.stunTimer) || 0) > 0) this.onConditionApplied("stun", Number(this.stunTimer), b);
       if ((Number(this.butterTimer) || 0) > 0) this.onConditionApplied("butter", Number(this.butterTimer), b);
     }
-    // Crush opposing PlantGroup overlapping AttackRect (mX: 15, mWidth: 160) via sub_1337020 (0x1337020)
+    if (this.m_ballistaState === BALLISTA_STATE_DIE || this.m_ballistaState === BALLISTA_STATE_EXPLODE) {
+      return;
+    }
+    // Crush opposing PlantGroup overlapping AttackRect via slot 108 (0xc41910) -> slot 88 (0xc4de78) -> sub_1337020 (0x1337020)
     if (b && Array.isArray(b.plants)) {
       const props = this.cppGetBallistaProps(b);
       const atk = props.AttackRect || { mX: 15, mY: 0, mWidth: 160, mHeight: 80 };
@@ -223,8 +231,12 @@ export class ZombieRomanBallista extends Zombie {
         ? b._screenToBoardX(this.x)
         : 200.0 + (((Number(this.x) || lawnX) - lawnX) / Math.max(1, cellW)) * 64.0;
       const facingRight = Boolean(this.hypnotized || this.walkingRight);
-      const atkLeft = facingRight ? curBoardX + Number(atk.mX || 15) : curBoardX - Number(atk.mX || 15) - Number(atk.mWidth || 160);
-      const atkRight = atkLeft + Number(atk.mWidth || 160);
+      const atkX = Number(atk.mX ?? 15);
+      const atkW = Math.trunc(Number(atk.mWidth ?? 160));
+      const halfW = (atkW >= 0 ? atkW : atkW + 1) >> 1;
+      // slot 88 (0xc4de78): rect.mX = int32_t((m_position.x - (mWidth >> 1)) + (s2 * mX)), s2 = (i32_174 == 0 ? 1.0f : -1.0f)
+      const atkLeft = Math.trunc((curBoardX - halfW) + (facingRight ? -atkX : atkX));
+      const atkRight = atkLeft + atkW;
       for (const p of b.plants) {
         if (!p || !(p.hp > 0) || p.row !== this.row || p.isPad) continue;
         if (Boolean(p.hypnotized) === Boolean(this.hypnotized)) {
@@ -247,6 +259,7 @@ export class ZombieRomanBallista extends Zombie {
     const b = board || this.m_board;
     if (!b || (Array.isArray(b.zombies) && !b.zombies.includes(this))) return;
     this._ballistaSpawnedInit = true;
+    this._ballistaExplodeRemoved = false;
     const props = this.cppGetBallistaProps(b);
     this.m_ammoRemaining = Math.max(0, Math.trunc(Number(props.Ammo ?? 5)));
     const lawnX = Number((b && b.LAWN_X) || 0);
@@ -267,6 +280,44 @@ export class ZombieRomanBallista extends Zombie {
     this.immuneToShrink = Boolean(this.isImmuneToShrink());
     this.commandImmune = Boolean(this.isCommandImmune());
     this.isStationaryActor = true;
+    this._gsActive = false;
+
+    if (!this._ballistaCondHooked) {
+      this._ballistaCondHooked = true;
+      const self = this;
+      let _inCondHook = false;
+      for (const [propKey, condName] of [
+        ["chillTimer", "chill"],
+        ["freezeTimer", "freeze"],
+        ["stunTimer", "stun"],
+        ["butterTimer", "butter"],
+      ]) {
+        let _val = Number(this[propKey]) || 0;
+        Object.defineProperty(this, propKey, {
+          get() {
+            return _val;
+          },
+          set(nextVal) {
+            const num = Number(nextVal) || 0;
+            _val = num;
+            if (
+              !_inCondHook &&
+              num > 0 &&
+              (self.m_ballistaState === BALLISTA_STATE_FIRING || self.m_ballistaState === BALLISTA_STATE_EXPLODE)
+            ) {
+              _inCondHook = true;
+              try {
+                self.onConditionApplied(condName, num, self.m_board || b);
+              } finally {
+                _inCondHook = false;
+              }
+            }
+          },
+          enumerable: true,
+          configurable: true,
+        });
+      }
+    }
 
     if (!this._ballistaHpHooked && Object.prototype.hasOwnProperty.call(this, "hp")) {
       this._ballistaHpHooked = true;
@@ -356,6 +407,7 @@ export class ZombieRomanBallista extends Zombie {
   enterStateWalk(_prevState = 0, board = null) {
     const b = board || this.m_board;
     this.isStationaryActor = true;
+    this._gsActive = false;
     this.cppPlayBallistaAnim("walk", "loop", null, b);
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_Zomb_Pirate_Imp_Mvmt_Cannon_Roll");
@@ -372,6 +424,8 @@ export class ZombieRomanBallista extends Zombie {
     const cellW = Number((b && b.CELL_W) || 64);
     const startX = this.m_startPos ? this.m_startPos.x : 780.0;
     const targetX = this.m_targetPos ? this.m_targetPos.x : 731.2;
+    this.isStationaryActor = true;
+    this._gsActive = false;
     if (elapsed > walkDur) {
       this.x = lawnX + ((targetX - 200.0) / 64.0) * cellW;
       this.boardX = targetX;
@@ -386,8 +440,8 @@ export class ZombieRomanBallista extends Zombie {
       if (u >= 1.0) {
         curBoardX = targetX;
       } else {
-        // sub_7ca638(2, u): quadratic ease-out curve 1 - (1 - u)^2
-        const ease = 1.0 - (1.0 - u) * (1.0 - u);
+        // sub_7ca638(2, u) @ 0x7ca638 (jump table 0x1ba9458 case 1 -> 0x7ca658): quadratic ease-in u * u
+        const ease = u * u;
         curBoardX = startX + ease * (targetX - startX);
       }
     }
@@ -435,6 +489,7 @@ export class ZombieRomanBallista extends Zombie {
   enterStatePCannonWaiting(_prevState = 0, board = null) {
     const b = board || this.m_board;
     this.isStationaryActor = true;
+    this._gsActive = false;
     this.cppPlayBallistaAnim("idle", "loop", null, b);
   }
 
@@ -484,8 +539,9 @@ export class ZombieRomanBallista extends Zombie {
     const b = board || this.m_board;
     this.m_ammoRemaining = Math.max(0, (Number(this.m_ammoRemaining) || 0) - 1);
     this.cppPlayBallistaAnim("fire", "once", () => {
-      this.cppFlushPendingConditions();
+      // Delegate 0xbe73c8 (0xbe73c8): transition to ZS_PCannon_Waiting (16) first, then flush pending conditions via sub_c40cc0 (0xc40cc0)
       this.cppTransitionBallistaState(BALLISTA_STATE_WAITING, b);
+      this.cppFlushPendingConditions();
     }, b);
   }
 
@@ -502,33 +558,34 @@ export class ZombieRomanBallista extends Zombie {
   // ZombieRomanBallista::vfunc_213 @ 0xbe7474
   enterStatePCannonExplode(_prevState = 0, board = null) {
     const b = board || this.m_board;
+    this.m_outOfAmmoDeath = true;
     this.getDeathDropOffset();
     this.chillTimer = 0;
     this.freezeTimer = 0;
     this.stunTimer = 0;
     this.butterTimer = 0;
-    this._explodeHandoffPending = true;
-    this.cppPlayBallistaAnim("die", "once", null, b);
-  }
-
-  // ZombieRomanBallista::vfunc_214 @ 0xbe758c
-  updateStatePCannonExplode(_dt = 0, board = null) {
-    if (this._explodeHandoffPending && (Number(this.m_ballistaStateTime) || 0) >= 0.04) {
-      this._explodeHandoffPending = false;
+    // Slot 213 (0xbe7474) -> sub_c40910 (0xc40910) + sub_c40ba8 (0xc40ba8) + rig play "die" once -> delegate sub_be7564 (0xbe7564)
+    this.cppPlayBallistaAnim("die", "once", () => {
       this.m_outOfAmmoDeath = true;
+      this._ballistaDeathExecuted = true;
+      this._ballistaExplodeRemoved = true;
       this.exitStatePCannonExplode(BALLISTA_STATE_DIE);
       if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") {
         this.m_animRig.releaseAuthoritative();
       }
       this._ballistaAnim = null;
-      const b = board || this.m_board;
-      if (b && typeof b._damageZombie === "function") {
-        this.skipHeadDropState = true;
-        b._damageZombie(this, Math.max(99999, (Number(this.hp) || 0) + 2500), true, [], false, { damageFlags: ["bypass_shield", "no_bleed_on_death"] });
-      } else {
-        this.hp = 0;
+      this.hp = 0;
+      if (b && Array.isArray(b.zombies)) {
+        const idx = b.zombies.indexOf(this);
+        if (idx >= 0) b.zombies.splice(idx, 1);
       }
-    }
+    }, b);
+  }
+
+  // ZombieRomanBallista::vfunc_214 @ 0xbe758c
+  updateStatePCannonExplode(_dt = 0, _board = null) {
+    this.isStationaryActor = true;
+    this._gsActive = false;
   }
 
   // ZombieRomanBallista::vfunc_215 @ 0xbe7590

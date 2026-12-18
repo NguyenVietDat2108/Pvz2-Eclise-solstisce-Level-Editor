@@ -3174,9 +3174,12 @@ export function installZombieRuntime() {
       if (!plant) return;
       const pcat = this.plantMap.get(String(plant.id || "").toLowerCase());
       const pFw = (pcat && pcat.plantFramework) || plant.plantFramework || "";
+      if (pFw === "PlantSpikerock" && plant.m_framework && typeof plant.m_framework.isPlantIncapacitated === "function") {
+        plant.m_framework.isPlantIncapacitated(this);
+        return;
+      }
       if (pFw === "PlantSpikerock" && (plant.remainingSmashes || 0) > 1) {
         plant.remainingSmashes--;
-        plant.hp = Math.max(1, plant.maxHp * (plant.remainingSmashes / 3));
         return;
       }
       const effDmg = (plant.plantSmashDamage || 0) > 0 ? plant.plantSmashDamage : rawDmg;
@@ -3423,44 +3426,9 @@ export function installZombieRuntime() {
             ? this._h2_resolvePlantTierProfile(pcat, targetPlant.tier || 1)
             : null;
           const tpSsEat = (profSsEat && profSsEat.tierProps) || pObbProps || {};
-          const ssStats = (profSsEat && profSsEat.suffixStats) || {};
-          const pDpsEat = Number(ssStats.PoisonDPS ?? tpSsEat.PoisonDPS ?? 40);
-          const pDurEat = Number(ssStats.PoisonDuration ?? tpSsEat.PoisonDuration ?? 20);
-          const unpoisonEat = tpSsEat.CannotBePoisoned || getPlantProp("CannotBePoisoned") || null;
-          const poisonTokEat = typeof this._h2_condName === "function" ? this._h2_condName(45) : "poisoned";
-          const eatTargets = [];
-          if (targetPlant.shadowPowered) {
-            const cxSs = LAWN_X + (targetPlant.col + 0.5) * CELL_W;
-            const cySs = LAWN_Y + (targetPlant.row + 0.5) * CELL_H;
-            const radPxSs = 1.5 * CELL_W;
-            for (const oz of this.zombies) {
-              if (!oz || oz.hp <= 0 || oz.hypnotized || oz.bleedingOut || oz.mowedDown) continue;
-              const ozY = LAWN_Y + ((typeof oz.visualRow === "number" ? oz.visualRow : oz.row) + 0.5) * CELL_H;
-              if (Math.hypot(oz.x - cxSs, ozY - cySs) <= radPxSs) {
-                eatTargets.push(oz);
-              }
-            }
-          }
-          if (eatTargets.indexOf(z) === -1) eatTargets.push(z);
-          for (let eti = 0; eti < eatTargets.length; eti++) {
-            const tz = eatTargets[eti];
-            const tzLowId = String(tz.id || "").toLowerCase();
-            const tzLowType = String(tz.typeName || "").toLowerCase();
-            if (Array.isArray(unpoisonEat)) {
-              if (unpoisonEat.some((ex) => {
-                const exLow = String(ex || "").toLowerCase();
-                return exLow === tzLowId || exLow === tzLowType;
-              })) {
-                continue;
-              }
-            } else if (unpoisonEat && typeof this._h4_evalRestrictionSet === "function") {
-              const zmEat = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(tz) : null;
-              const zChEat = (zmEat && zmEat.classChain) || [];
-              if (this._h4_evalRestrictionSet(unpoisonEat, [tz.id, tz.typeName], zChEat)) {
-                continue;
-              }
-            }
-            this._applyZombieCondition(tz, poisonTokEat, pDurEat, { poisonDps: pDpsEat, contagionFx: true });
+          if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+            // PlantShadowShroom::vfunc_77 @ 0xe939e8: lethal eat bite poisons attacker and applies condition 46 when shadowPowered
+            targetPlant.m_framework.getWeaponSpawnOffset(this, z, dmg, Number(targetPlant.hp || 0) + Number(dmg || 0), profSsEat, tpSsEat);
           }
         }
         if (z && pFw === "PlantHypnoShroom" && !z.hypnotized && !z.isPiano) {
@@ -3504,7 +3472,14 @@ export function installZombieRuntime() {
             this.zombieConditionsApplied++;
           }
         }
-        if (pFw === "PlantSolarSage" && !targetPlant._solarTriggeredOnce && typeof this._spawnSunOrb === "function") {
+        if (pFw === "PlantSolarSage" && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+          const torchIntercept = targetPlant.m_framework.getWeaponSpawnOffset({ attacker: z, hasZombieAttacker: Boolean(z), amount: dmg }, this);
+          if (torchIntercept && torchIntercept.absorbed) {
+            targetPlant.hp = Math.max(1, Number(targetPlant.maxHp || 50));
+            return;
+          }
+          targetPlant.m_framework.stopPlantLoopingAudio(0, this);
+        } else if (pFw === "PlantSolarSage" && !targetPlant._solarTriggeredOnce && typeof this._spawnSunOrb === "function") {
           if (window.PvZ2Apk && window.PvZ2Apk.PlantSolarSage) {
             const pcatSage = this.plantMap ? this.plantMap.get(String(targetPlant.id || "").toLowerCase()) : null;
             const profSage = (pcatSage && typeof this._h2_resolvePlantTierProfile === "function")

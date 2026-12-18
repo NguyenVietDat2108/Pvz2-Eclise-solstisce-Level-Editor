@@ -1527,7 +1527,12 @@ export function installBoardUpdate() {
           this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
         }
       } else if (this._h4_hasExact(fwChain, "PlantTorchwood")) {
-        this._triggerTorchwoodDeathLaneFire(p);
+        // PlantTorchwood::vfunc_81 @ 0xed4098 -> sub_ed3eb0 @ 0xed3eb0
+        if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          p.m_framework.isPlantIncapacitated(this, attackerZ);
+        } else {
+          this._triggerTorchwoodDeathLaneFire(p);
+        }
       }
 
       const cellX = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -3380,6 +3385,10 @@ export function installBoardUpdate() {
 
     _triggerTorchwoodDeathLaneFire(p) {
       if (!p || p._twDeathFireTriggered) return false;
+      // PlantTorchwood::vfunc_86 @ 0xed2410 -> sub_ed247c @ 0xed247c
+      if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+        return Boolean(p.m_framework.onPlantAnimEvent("use_action", this));
+      }
       const twExpAct = p.actions && p.actions[2];
       let twExpDmg = Number(p.explodeDamage ?? (twExpAct && (twExpAct.DamageExplosion ?? twExpAct.Damage)) ?? 0);
       if (twExpDmg <= 0 && this.plantMap && typeof this._h2_resolvePlantTierProfile === "function") {
@@ -7904,8 +7913,37 @@ export function installBoardUpdate() {
           continue;
         }
 
-        // PlantTorchwood Actions[1] proximity contact fire burn (OBB ActionDamageEaten @ ActionCooldownMin=0.25s)
-        if (this._h4_hasExact(fwChain, "PlantTorchwood") && (p.frostStage || 0) < 3) {
+        // PlantTorchwood::vfunc_36 @ 0xed37f4 -> sub_ed3888 @ 0xed3888 & PlantTorchwood::vfunc_120 @ 0xed42bc
+        if (this._h4_hasExact(fwChain, "PlantTorchwood") && !this._cppTorchwoodSmashHooked) {
+          Object.defineProperty(this, "_cppTorchwoodSmashHooked", { value: true, configurable: true, enumerable: false, writable: true });
+          const prevTwDamagePlant = typeof this._damagePlant === "function" ? this._damagePlant : null;
+          this._damagePlant = function cppTorchwoodDamagePlantHook(targetPlant, smashAmount, attackerZ) {
+            const tpm = targetPlant && typeof this._h4_getPlantMeta === "function" ? this._h4_getPlantMeta(targetPlant) : null;
+            const tFw = (tpm && tpm.frameworkChain) || (targetPlant && targetPlant.frameworkChain) || [];
+            if (targetPlant && this._h4_hasExact(tFw, "PlantTorchwood") && typeof this._squishPlant === "function") {
+              return this._squishPlant(targetPlant, attackerZ || null, smashAmount);
+            }
+            if (prevTwDamagePlant) {
+              return prevTwDamagePlant.call(this, targetPlant, smashAmount, attackerZ);
+            }
+            if (!targetPlant) return false;
+            if ((targetPlant.pfArmorHp || 0) > 0) {
+              const absorbed = Math.min(targetPlant.pfArmorHp, smashAmount);
+              targetPlant.pfArmorHp = Math.max(0, targetPlant.pfArmorHp - absorbed);
+              if (targetPlant.pfArmorHp <= 0) {
+                targetPlant.pfArmor = false;
+                targetPlant.pfHelmet = false;
+              }
+            }
+            targetPlant.hp = Math.max(0, Number(targetPlant.hp || 0) - smashAmount);
+            if (targetPlant.hp <= 0 && Array.isArray(this.plants)) {
+              const idx = this.plants.indexOf(targetPlant);
+              if (idx !== -1) this.plants.splice(idx, 1);
+            }
+            return true;
+          };
+        }
+        if (this._h4_hasExact(fwChain, "PlantTorchwood") && (p.frostStage || 0) < 3 && !(p.m_framework && typeof p.m_framework.updatePlantAbility === "function")) {
           const twAct1 = (p.actions && p.actions[1]) || null;
           const twBurnDmg = Number(p.eatenDamage ?? (twAct1 && (twAct1.DamageEaten ?? twAct1.Damage)) ?? 0);
           if (twBurnDmg > 0) {
@@ -11399,7 +11437,14 @@ export function installBoardUpdate() {
               const tm = this._h4_getPlantMeta(tp);
               return Boolean(tm && this._h4_hasExact(tm.frameworkChain, "PlantTorchwood"));
             });
-            if (tw) {
+            if (tw && tw.m_framework && typeof tw.m_framework.updatePlantAbility === "function") {
+              // PlantTorchwood::vfunc_36 @ 0xed37f4 -> sub_ed2f08 @ 0xed2f08 & sub_ed34b0 @ 0xed34b0
+              const twProps = this._h4_getPlantTierProps(tw);
+              tw.m_framework.updatePlantAbility(this, 0, twProps, 1);
+              if (this.projectiles[i] !== pr) {
+                continue;
+              }
+            } else if (tw) {
               const twProps = this._h4_getPlantTierProps(tw);
               const convList = Array.isArray(twProps.ConvertProjectiles) ? twProps.ConvertProjectiles : [];
               let matchedConv = null;

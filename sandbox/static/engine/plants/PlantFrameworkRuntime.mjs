@@ -7425,6 +7425,14 @@ export function installPlantFrameworkRuntime() {
           p.m_framework.activatePlantFood(this, prof, tierProps);
         }
       } else if (this._h2_hasItem(fwChain, "PlantTorchwood")) {
+        // PlantTorchwood::vfunc_40 @ 0xed4678 & PlantTorchwood::vfunc_41 @ 0xed46b4
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         p.hp = p.maxHp;
         p.pfTorchBoosted = true;
         const isT2Tw = Number(p.tier || 1) === 2 && Boolean(pam && pam.clips && pam.clips.plantfood_on_t2);

@@ -3380,6 +3380,18 @@ export function installZombieRuntime() {
         }
       }
       // Torchwood contact burn is governed strictly by BoardUpdate Actions[1] (ActionDamageEaten @ 0.25s)
+      if (pFwChain.includes("PlantTorchwood") && targetPlant.m_framework) {
+        // PlantTorchwood::vfunc_61 @ 0xed3c54, vfunc_77 @ 0xed3c88 & vfunc_17 @ 0x101aea0
+        if (typeof targetPlant.m_framework.canBeDamagedByZombies === "function" && !targetPlant.m_framework.canBeDamagedByZombies()) {
+          return;
+        }
+        if (typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+          const twHit = targetPlant.m_framework.getWeaponSpawnOffset(dmg, this, z);
+          if (twHit && twHit.lethalIntercepted) {
+            return;
+          }
+        }
+      }
       if (dmg > 0 && dmg < 500) {
         targetPlant.eatFlashTimer = 0.11;
       }

@@ -11,7 +11,7 @@ export function installZombieRuntime() {
   // A bitten plant plays PlantFramework::vfunc_15 (0x7c8778) "Play_Chomp"; these frameworks override it with
   // "Play_Chomp_Soft" (PlantWallnut 0xe21394, PlantHolonut 0xe4e524, PlantAloe 0xe64954, PlantPeanut 0xecb92c,
   // PlantPumpkin 0xf9c544, PlantMurkadamia 0xfc0150); subclasses such as PlantTallnut inherit it
-  const SOFT_CHOMP_FRAMEWORKS = new Set(["PlantWallnut", "PlantHolonut", "PlantAloe", "PlantPeanut", "PlantPumpkin", "PlantMurkadamia"]);
+  const SOFT_CHOMP_FRAMEWORKS = new Set(["PlantWallnut", "PlantTallnut", "PlantHolonut", "PlantAloe", "PlantPeanut", "PlantPumpkin", "PlantMurkadamia"]);
 
 
   // Binary-extracted Zombie RTTI hierarchy & virtual slot overrides from zombies_decompiled.json
@@ -198,11 +198,8 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieEightiesBasic", "ZombieBasic");
     Reg.ensureRegisteredClass("ZombieEighties8BitBasic", "ZombieEightiesBasic");
     Reg.ensureRegisteredClass("ZombieWithPushingAction", "ZombieWithActions");
-    // ZombieEightiesArcade::vfunc_189 @ 0xc03828, ZombieEightiesArcade::vfunc_190 @ 0xc03878
-    Reg.defineVirtualMethods("ZombieEightiesArcade", "ZombieWithPushingAction", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
-    });
+    // ZombieEightiesArcade::vfunc_189 @ 0xc03828, ZombieEightiesArcade::vfunc_190 @ 0xc03878 (installed from ZombieEightiesArcade.mjs)
+    Reg.ensureRegisteredClass("ZombieEightiesArcade", "ZombieWithPushingAction");
     Reg.ensureRegisteredClass("ZombieEightiesArcadeProps", "ZombieWithActionsProps");
     Reg.ensureRegisteredClass("ZombieEightiesBoombox", "Zombie");
     Reg.ensureRegisteredClass("ZombieEightiesBoomboxProps", "ZombiePropertySheet");
@@ -2282,6 +2279,8 @@ export function installZombieRuntime() {
         isTroglobite,
         isArcade,
         isBlockPusher,
+        _troglobiteFromStreet: Boolean(fromStreet),
+        _troglobiteStartX: startX,
         iceBlockType: String(getProp("IceBlockType") || getProp("ArcadeType") || ""),
         blocksRemainingToSpawn: iceblocksToPush,
         impType,
@@ -2784,6 +2783,7 @@ export function installZombieRuntime() {
           this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE_BEHIND");
         } else if (isArcade) {
           this._getPam("popanim", "POPANIM_EFFECTS_80S_ARCADE_CABINET");
+          if (typeof z.setupFromProps === "function") z.setupFromProps();
         }
         if (impType) this._getPam("zombie", impType);
         // ZombieWithPushingAction::vfunc_49 (0xce9da8): sub_ce9e08 (0xce9e08) places the pusher at board x = N*64 + 872
@@ -3250,15 +3250,27 @@ export function installZombieRuntime() {
         return;
       }
       if (pFwChain.includes("PlantSpringbean")) {
-        if (targetPlant._sbState === 13 && (targetPlant._sbPhaseElapsed || 0) <= (targetPlant._sbInvulnSec || 0.35)) {
-          return;
-        }
-        if (targetPlant._sbState === 12 && z && typeof this._h4_isValidSpringbeanTarget === "function" && this._h4_isValidSpringbeanTarget(targetPlant, z, false)) {
-          return;
+        if (Array.isArray(pFwChain) && pFwChain[0] === "PlantSpringbean" && targetPlant.m_framework) {
+          if (typeof targetPlant.m_framework.isPlantUntargetableLow === "function" && targetPlant.m_framework.isPlantUntargetableLow()) {
+            if (targetPlant._sbState === 13) return;
+            if (z && typeof targetPlant.m_framework.canTriggerAbilityNow === "function" && targetPlant.m_framework.canTriggerAbilityNow(z, this, false)) {
+              return;
+            }
+          }
+        } else {
+          if (targetPlant._sbState === 13 && (targetPlant._sbPhaseElapsed || 0) <= (targetPlant._sbInvulnSec || 0.35)) {
+            return;
+          }
+          if (targetPlant._sbState === 12 && z && typeof this._h4_isValidSpringbeanTarget === "function" && this._h4_isValidSpringbeanTarget(targetPlant, z, false)) {
+            return;
+          }
         }
       }
       if (pFwChain.includes("PlantStallia")) {
-        if (!targetPlant._stalliaTriggered && (targetPlant.pfTimer || 0) <= 0 && typeof this._h4_triggerStalliaAttack === "function") {
+        // PlantStallia::vfunc_77 @ 0xe86764 -> sub_e855cc @ 0xe855cc
+        if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+          targetPlant.m_framework.getWeaponSpawnOffset(dmg, true, z, this);
+        } else if (!targetPlant._stalliaTriggered && (targetPlant.pfTimer || 0) <= 0 && typeof this._h4_triggerStalliaAttack === "function") {
           this._h4_triggerStalliaAttack(targetPlant);
         }
         return;

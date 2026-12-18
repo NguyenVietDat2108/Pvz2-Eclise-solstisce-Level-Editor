@@ -81,7 +81,7 @@ function getZombieBoard600X(cand, board) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = (board && typeof board.LAWN_X === "number") ? board.LAWN_X : (shared.LAWN_X ?? 457);
-  const cellW = (board && typeof board.CELL_W === "number") ? board.CELL_W : (shared.CELL_W ?? 98.6);
+  const cellW = (board && typeof board.CELL_W === "number") ? board.CELL_W : (shared.CELL_W ?? 98.304);
   const rawX = Number(cand.x ?? cand.boardX ?? lawnX);
   return 200 + ((rawX - lawnX) / cellW) * 64;
 }
@@ -89,7 +89,7 @@ function getZombieBoard600X(cand, board) {
 function getZombieBoard600Y(cand) {
   if (typeof cand.posY === "number" && Number.isFinite(cand.posY)) return cand.posY;
   const row = Number.isFinite(Number(cand.row)) ? Number(cand.row) : 0;
-  return 160 + row * 76 + 38;
+  return 160 + row * 76 + 62;
 }
 
 function isExcludedCandidate(excludeList, cand) {

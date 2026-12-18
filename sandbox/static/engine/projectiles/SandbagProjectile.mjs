@@ -70,9 +70,9 @@ export class SandbagProjectile extends Projectile {
 
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457.0;
-    const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+    const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
 
     const fields = this.projFields || (this.projSpecRef && this.projSpecRef.rawFields) || {};
     const radX = Math.max(0, Math.floor(Number(fields.ImpactRadiusX ?? 0)));

@@ -47,9 +47,9 @@ export class SnapPeaMedusaProjectile extends ZombieParticleProjectile {
   onTargetImpact(board, primaryZ = null, _caches = null, impactGroundY = null) {
     if (!board || !Array.isArray(board.zombies)) return 0;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-    const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 101.0;
-    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.6;
-    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 115.8;
+    const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 107.36;
+    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
+    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 116.736;
     const plantCellY = typeof shared.PLANT_CELL_Y === "number" ? shared.PLANT_CELL_Y : 0.78;
     const boardToPx = cellW / CELL_W_600;
     const bpxY = cellH / CELL_H_600;

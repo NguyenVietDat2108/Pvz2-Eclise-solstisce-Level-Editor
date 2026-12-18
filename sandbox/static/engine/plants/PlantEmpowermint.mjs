@@ -203,11 +203,30 @@ export class PlantEmpowermint extends PlantFramework {
 
   // PlantEmpowermint::vfunc_86 @ 0xf59884
   onPlantAnimEvent(eventName = "", board = null, prof = null, tierProps = null) {
-    // 0xf59884: handles "use_action" -> triggers BoardFlashColor screen flash (0.75s, sub_aba7e8), calls triggerEmpowermintWaveAction, clears u8_24 = 0
-    if (String(eventName || "") !== "use_action") return 0;
+    // libSnowie sub_89270 (0x89270, inline hook replacing libPVZ2 PlantEmpowermint::vfunc_86 @ 0xf59884):
+    // 1) Reads LibProperties via libSnowie sub_7f28c (+0x1c = SpearmintUsesActionFrame, OBB PROPERTYSHEETS.json LibProps SpearmintUsesActionFrame = true).
+    //    When SpearmintUsesActionFrame != 0 and eventName == "spawn_plants" (12 bytes), invokes orig_pvz2_0xf68600 (PlantSpearmint::vfunc_123 @ 0xf68600,
+    //    paired with libSnowie sub_89240 suppressing immediate init spawn on PlantSpearmint).
+    // 2) Delegates to orig_pvz2_0xf59884_PlantEmpowermint_vfunc_86: on "use_action" (10 bytes), flashes BoardFlashColor (+0x1dc) for 0.75s
+    //    (sub_f5958c, sub_153bb9c, sub_ce4d8c, sub_aba7e8) while u8_24 != 0, invokes triggerEmpowermintWaveAction (vfunc_123), and clears u8_24 = 0.
+    const ev = String(eventName || "");
+    const libCfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
+    const spearmintUsesActionFrame = libCfg ? Boolean(libCfg.SpearmintUsesActionFrame) : true;
+    if (spearmintUsesActionFrame && ev === "spawn_plants") {
+      const spPlant = cppResolveEmpowermintPlant(this);
+      const spProps = cppResolveEmpowermintProps(board, spPlant, prof, tierProps);
+      if (
+        this.className === "PlantSpearmint" ||
+        (spPlant && Array.isArray(spPlant.frameworkChain) && spPlant.frameworkChain.includes("PlantSpearmint"))
+      ) {
+        this.triggerEmpowermintWaveAction(board, spProps.prof, spProps.tierProps);
+      }
+    }
+    if (ev !== "use_action") return 0;
     const p = cppResolveEmpowermintPlant(this);
     const { prof: resolvedProf, tierProps: props } = cppResolveEmpowermintProps(board, p, prof, tierProps);
     if (this.u8_24 !== 0) {
+      // PLANTPROPERTIES.json IceshroomDefault BoardFlashColor ({mRed: 115, mGreen: 225, mBlue: 240, mAlpha: 0})
       const flashCol = props.BoardFlashColor;
       if (board && flashCol) {
         const b = Number(flashCol.mBlue || 0);
@@ -219,9 +238,9 @@ export class PlantEmpowermint extends PlantFramework {
           board.iceFlashTimer = 0.75;
         }
       }
-      this.u8_24 = 0;
-      this.triggerEmpowermintWaveAction(board, resolvedProf, props);
     }
+    this.u8_24 = 0;
+    this.triggerEmpowermintWaveAction(board, resolvedProf, props);
     return 1;
   }
 

@@ -8,9 +8,9 @@ export function installPlantXShotRuntime() {
   _installPlantXShotRuntime_done = true;
 
   const Apk = window.PvZ2Apk;
-  const {
-    LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX, PLANT_CELL_Y,
-  } = window.PvZ2ApkShared;
+  const { PLANT_CELL_Y } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
   const QUADRANT_COUNT = 4;
   const PF_ACTION_INDEX = 4;

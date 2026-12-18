@@ -61,7 +61,7 @@ function cppEnsureChomperState(fw) {
 function cppGetLayoutMetrics() {
   const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
   const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-  const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+  const cellW = Number((shared && shared.CELL_W) ?? 98.304);
   const bpxX = Number((shared && shared.BOARD_TO_PX) ?? (cellW / CHOMPER_CELL_W_BU));
   return { lawnX, cellW, bpxX };
 }

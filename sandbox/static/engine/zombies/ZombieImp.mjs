@@ -173,7 +173,7 @@ function getImpPosY600(z, board) {
 function getImpPosX600(z, board) {
   const b = resolveImpBoard(z, board);
   const lawnX = b && typeof b.LAWN_X === "number" ? b.LAWN_X : 457.0;
-  const cellW = b && typeof b.CELL_W === "number" ? b.CELL_W : 98.6;
+  const cellW = b && typeof b.CELL_W === "number" ? b.CELL_W : 98.304;
   if (typeof z.x === "number" && Number.isFinite(z.x)) {
     return BOARD_ORIGIN_X + ((z.x - lawnX) / cellW) * BOARD_CELL_W;
   }
@@ -187,7 +187,7 @@ function setImpPosX600(z, boardX, board) {
   if (typeof z.boardX === "number") z.boardX = boardX;
   const b = resolveImpBoard(z, board);
   const lawnX = b && typeof b.LAWN_X === "number" ? b.LAWN_X : 457.0;
-  const cellW = b && typeof b.CELL_W === "number" ? b.CELL_W : 98.6;
+  const cellW = b && typeof b.CELL_W === "number" ? b.CELL_W : 98.304;
   if (typeof z.x === "number") {
     z.x = lawnX + ((boardX - BOARD_ORIGIN_X) / BOARD_CELL_W) * cellW;
   }
@@ -203,7 +203,7 @@ function getImpPosZ600(z) {
 function setImpPosZ600(z, nextZ, board) {
   const clamped = Math.max(0.0, Number(nextZ) || 0.0);
   const b = resolveImpBoard(z, board);
-  const cellH = b && typeof b.CELL_H === "number" ? b.CELL_H : 115.8;
+  const cellH = b && typeof b.CELL_H === "number" ? b.CELL_H : 116.736;
   z.zHeightBoard = clamped;
   z.launchLiftY = clamped * (cellH / BOARD_CELL_H);
   if ("boardZ" in z) z.boardZ = clamped;
@@ -382,8 +382,8 @@ export class ZombieImp extends ZombieBasic {
     this.m_tossTarget = { x: dstX, y: dstY, z: dstZ, onLanding: "onLanding" };
     if (!this.launchArc && b) {
       const lawnX = typeof b.LAWN_X === "number" ? b.LAWN_X : 457.0;
-      const cellW = typeof b.CELL_W === "number" ? b.CELL_W : 98.6;
-      const cellH = typeof b.CELL_H === "number" ? b.CELL_H : 115.8;
+      const cellW = typeof b.CELL_W === "number" ? b.CELL_W : 98.304;
+      const cellH = typeof b.CELL_H === "number" ? b.CELL_H : 116.736;
       const startScreenX = lawnX + ((getImpPosX600(this, b) - BOARD_ORIGIN_X) / BOARD_CELL_W) * cellW;
       const endScreenX = lawnX + ((dstX - BOARD_ORIGIN_X) / BOARD_CELL_W) * cellW;
       this.launchArc = {
@@ -474,7 +474,7 @@ export class ZombieImp extends ZombieBasic {
       let curZ = getImpPosZ600(this);
       if (!(curZ > 0) && this.launchArc) {
         const u = Math.max(0.05, Math.min(0.95, Number(this.launchArc.elapsed || 0) / Math.max(0.1, Number(this.launchArc.dur || 1.0))));
-        const cellH = typeof b.CELL_H === "number" ? b.CELL_H : 115.8;
+        const cellH = typeof b.CELL_H === "number" ? b.CELL_H : 116.736;
         const apexBu = (Number(this.launchArc.apexPx || 95.0) / cellH) * BOARD_CELL_H;
         curZ = Math.max(24.0, 4.0 * apexBu * u * (1.0 - u));
       }

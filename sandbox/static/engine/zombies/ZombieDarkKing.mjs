@@ -101,7 +101,7 @@ export class ZombieDarkKing extends Zombie {
     // 0xafa464: snap position to x = 744.0f BU (col 8.5), y = row * 76 + 222 (BoardEntity::vfunc_13)
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(S.LAWN_X) || 457;
-    const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
     this.x = (b && typeof b._h4_boardToScreenX === "function")
       ? b._h4_boardToScreenX(744.0)
       : (lawnX + (744.0 - 200.0) * b2p);
@@ -119,7 +119,7 @@ export class ZombieDarkKing extends Zombie {
   cppGetGridCell() {
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(S.LAWN_X) || 457;
-    const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
     const boardX = 200.0 + (Number(this.x || 0) - lawnX) / b2p;
     const col = Math.floor((boardX - 200.0) / 64.0);
     const row = Math.round(Number(this.row) || 0);
@@ -171,7 +171,7 @@ export class ZombieDarkKing extends Zombie {
 
     const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(S.LAWN_X) || 457;
-    const b2p = Number(S.BOARD_TO_PX) || (98.6 / 64.0);
+    const b2p = Number(S.BOARD_TO_PX) || (98.304 / 64.0);
 
     let best = null;
     for (let i = 0; i < b.zombies.length; i++) {

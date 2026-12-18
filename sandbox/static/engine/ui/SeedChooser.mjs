@@ -322,37 +322,6 @@ export class SeedChooser {
       ctx.fillRect(stageX, stageY, stageW, stageH);
     }
 
-    // Live 60FPS Core-Body Calibrated PopAnim Rig on Stage
-    const pamDoc = board._getPam("plant", rec.id);
-    if (pamDoc && board._isPamAtlasReady(pamDoc)) {
-      let clipName = resolvePreviewIdleClip(pamDoc, rec);
-      if (rec.id === "sunshroom") {
-        clipName = `idle_stage${profile.sunshroomMaxStage}`;
-      }
-      const filterFn = buildPlantLayerFilter(
-        { equippedCostume: board.getEquippedPlantCostume(rec.id), tier: activeTier },
-        pamDoc
-      );
-      const prevOff = board._renderOffsetX;
-      board._renderOffsetX = 0;
-      board._drawPamRig(
-        ctx,
-        pamDoc,
-        clipName,
-        board.time,
-        stageX + stageW * 0.5,
-        stageY + stageH * 0.78,
-        0.96,
-        1.0,
-        filterFn,
-        1.0,
-        rec.artCenter ? [rec.artCenter.x * 2, rec.artCenter.y * 2] : null,
-        0,
-        null,
-        { _forceLoopClip: true }
-      );
-      board._renderOffsetX = prevOff;
-    }
     ctx.restore();
 
     const stageBorder = renderer.getUiImage("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_BORDER.png");
@@ -382,6 +351,43 @@ export class SeedChooser {
       if (cosImg && cosImg._loadedOk) {
         ctx.drawImage(cosImg, stageX + stageW - 46, stageY + 6, 40, 39);
       }
+    }
+
+    // Live 60FPS Core-Body Calibrated PopAnim Rig + Costume on topmost layer (clipped only at stage floor)
+    const pamDoc = board._getPam("plant", rec.id);
+    if (pamDoc && board._isPamAtlasReady(pamDoc)) {
+      let clipName = resolvePreviewIdleClip(pamDoc, rec);
+      if (rec.id === "sunshroom") {
+        clipName = `idle_stage${profile.sunshroomMaxStage}`;
+      }
+      const filterFn = buildPlantLayerFilter(
+        { equippedCostume: board.getEquippedPlantCostume(rec.id), tier: activeTier },
+        pamDoc
+      );
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(stageX - 44, -64, stageW + 88, stageY + stageH + 64);
+      ctx.clip();
+      const prevOff = board._renderOffsetX;
+      board._renderOffsetX = 0;
+      board._drawPamRig(
+        ctx,
+        pamDoc,
+        clipName,
+        board.time,
+        stageX + stageW * 0.5,
+        stageY + stageH * 0.78,
+        0.96,
+        1.0,
+        filterFn,
+        1.0,
+        rec.artCenter ? [rec.artCenter.x * 2, rec.artCenter.y * 2] : null,
+        0,
+        null,
+        { _forceLoopClip: true }
+      );
+      board._renderOffsetX = prevOff;
+      ctx.restore();
     }
 
     // 3. Solstice Tier I / II / III Emblems + GREENBUYBUTTON "SWITCH TIER"

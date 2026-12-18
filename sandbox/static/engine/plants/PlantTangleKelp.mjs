@@ -132,7 +132,7 @@ function cppFindRectTriggerZombie(self, board, p, rawProps) {
   // 0xdf0ee8 / 0xdf1234: PlantFramework::vfunc_74(0) + vfunc_21 scanning Actions[0].RectTriggerRange {-50, -50, 100, 60}
   if (!board || !p || !Array.isArray(board.zombies)) return null;
   const lawnX = Number(board.LAWN_X ?? 457);
-  const cellW = Number(board.CELL_W ?? 98.6);
+  const cellW = Number(board.CELL_W ?? 98.304);
   const boardToPx = Number(board.BOARD_TO_PX ?? (cellW / 64.0));
   const homeKx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
   const act0 = (Array.isArray(p.actions) && p.actions[0]) || (Array.isArray(rawProps.Actions) && rawProps.Actions[0]) || {};
@@ -185,7 +185,7 @@ function cppTransitionTangleKelpState(self, nextState, board = null) {
       ? rigApi.getClipDuration(pam, "attack_emerge", 55.0 / 30.0)
       : 55.0 / 30.0;
     const lawnX = Number((board && board.LAWN_X) ?? 457);
-    const cellW = Number((board && board.CELL_W) ?? 98.6);
+    const cellW = Number((board && board.CELL_W) ?? 98.304);
     p.worldX = lawnX + (Number(p.col || 0) + 0.5) * cellW;
     p._ccSkipBlendOnce = true;
     p._kelpAttackState = {
@@ -214,7 +214,7 @@ function cppSpawnPlantFoodTentacles(self, board, p, stats) {
 
   const lawnX = Number(board.LAWN_X ?? 457);
   const lawnY = Number(board.LAWN_Y ?? 186);
-  const cellW = Number(board.CELL_W ?? 98.6);
+  const cellW = Number(board.CELL_W ?? 98.304);
   const cellH = Number(board.CELL_H ?? 117.1);
   const cols = Number(board.COLS ?? 9);
   const rows = Number(board.ROWS ?? 5);
@@ -437,7 +437,7 @@ export class PlantTangleKelp extends PlantFramework {
 
     const lawnX = Number(b.LAWN_X ?? 457);
     const lawnY = Number(b.LAWN_Y ?? 186);
-    const cellW = Number(b.CELL_W ?? 98.6);
+    const cellW = Number(b.CELL_W ?? 98.304);
     const cellH = Number(b.CELL_H ?? 117.1);
     const homeKx = lawnX + (Number(p.col || 0) + 0.5) * cellW;
 

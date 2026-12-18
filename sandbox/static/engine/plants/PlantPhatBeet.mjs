@@ -152,7 +152,7 @@ function cppHasBeetsRadiusTargets(self, board) {
   }
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(shared.LAWN_X ?? 457.0);
-  const cellW = Number(shared.CELL_W ?? 98.6);
+  const cellW = Number(shared.CELL_W ?? 98.304);
   const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
   const radTiles = Number((self.m_beetsRadius && self.m_beetsRadius.radiusTiles) || 1.6);
   const spanPx = cellW * radTiles;

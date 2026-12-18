@@ -75,11 +75,11 @@ function cppSpawnLavaCrackEffects(fw, board, props) {
   if (!p || !board || !Array.isArray(board.splats)) return;
   const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(L.LAWN_X ?? 457.0);
-  const lawnY = Number(L.LAWN_Y ?? 101.0);
-  const cellW = Number(L.CELL_W ?? 98.6);
-  const cellH = Number(L.CELL_H ?? 115.8);
+  const lawnY = Number(L.LAWN_Y ?? 107.36);
+  const cellW = Number(L.CELL_W ?? 98.304);
+  const cellH = Number(L.CELL_H ?? 116.736);
   const cols = Number(L.COLS ?? 9);
-  const plantCellY = Number(L.PLANT_CELL_Y ?? 0.69);
+  const plantCellY = Number(L.PLANT_CELL_Y ?? (52.0 / 76.0));
   const crackLen = Math.max(1, Math.trunc(Number(props.CrackLengthInNumTiles ?? 5)));
   const pfDur = Math.max(2.0, Number(props.PlantFoodDurationSeconds ?? 10.0));
   const crackPam = "POPANIM_EFFECTS_LAVAGUAVA_CRACK";
@@ -114,7 +114,7 @@ function cppPulseLavaCrackDamage(fw, board, props) {
   if (!p || !board || !Array.isArray(board.zombies)) return;
   const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(L.LAWN_X ?? 457.0);
-  const cellW = Number(L.CELL_W ?? 98.6);
+  const cellW = Number(L.CELL_W ?? 98.304);
   const cols = Number(L.COLS ?? 9);
   const prof = cppResolveLavaProfile(p, board);
   const act1 = (Array.isArray(props.Actions) && props.Actions[1]) || null;
@@ -226,7 +226,7 @@ export class PlantLavaGuava extends PlantFramework {
     // PlantFramework::vfunc_74 (0x7c8e60) & vfunc_21 (0x7c8100): exact Actions[0].RectTriggerRange ({-25,-50,75,60}) board-space overlap
     const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(L.LAWN_X ?? 457.0);
-    const cellW = Number(L.CELL_W ?? 98.6);
+    const cellW = Number(L.CELL_W ?? 98.304);
     const boardToPx = Number(L.BOARD_TO_PX ?? (cellW / 64.0));
     const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
     const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || null;
@@ -489,7 +489,7 @@ export class PlantLavaGuava extends PlantFramework {
       this.u8_10 = 1;
       const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
       const lawnX = Number(L.LAWN_X ?? 457.0);
-      const cellW = Number(L.CELL_W ?? 98.6);
+      const cellW = Number(L.CELL_W ?? 98.304);
       const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
       const prof = cppResolveLavaProfile(p, sim);
       const expDmg = Number(

@@ -361,7 +361,7 @@ export class PlantOlivePit extends PlantFramework {
       if (this.m_pulledZombies.length > 0) {
         const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
         const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-        const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+        const cellW = Number((shared && shared.CELL_W) ?? 98.304);
         const pitX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
         for (let i = this.m_pulledZombies.length - 1; i >= 0; i--) {
           const item = this.m_pulledZombies[i];
@@ -397,7 +397,7 @@ export class PlantOlivePit extends PlantFramework {
       if (this.m_fallingZombie && Array.isArray(b.zombies) && b.zombies.includes(this.m_fallingZombie)) {
         const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
         const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-        const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+        const cellW = Number((shared && shared.CELL_W) ?? 98.304);
         const pitX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
         this.m_fallingZombie.x += (pitX - this.m_fallingZombie.x) * Math.min(1.0, stepDt * 12.0);
       }
@@ -468,7 +468,7 @@ export class PlantOlivePit extends PlantFramework {
     if (this.m_swallowedCount < cap && Array.isArray(b.zombies)) {
       const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
       const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-      const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+      const cellW = Number((shared && shared.CELL_W) ?? 98.304);
       const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
       const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
       const act0 = (Array.isArray(props.Actions) && props.Actions[0]) || null;
@@ -559,7 +559,7 @@ export class PlantOlivePit extends PlantFramework {
     // sub_fb6de4 (0xfb6de4): pull all eligible zombies in Actions[1].RectTriggerRange ({mX: -96, mY: -130, mWidth: 192, mHeight: 228} BU)
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
     const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
-    const cellW = Number((shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((shared && shared.CELL_W) ?? 98.304);
     const boardToPx = Number((shared && shared.BOARD_TO_PX) ?? (cellW / 64.0));
     const footX = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
     const act1 = (Array.isArray(props.Actions) && props.Actions[1]) || null;

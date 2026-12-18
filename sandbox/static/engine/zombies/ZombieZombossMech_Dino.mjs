@@ -101,7 +101,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     const boardCols = Math.max(2, Math.trunc(Number((board && board.COLS) || 9)));
     const boardRows = Math.max(2, Math.trunc(Number((board && board.ROWS) || 5)));
     const lawnX = Number((board && board.LAWN_X) ?? 457.0);
-    const cellW = Number((board && board.CELL_W) ?? 98.6);
+    const cellW = Number((board && board.CELL_W) ?? 98.304);
     const minCol = Math.max(0, Math.trunc(Number(props.MinColumn ?? 6)));
     const maxCol = Math.min(boardCols - 1, Math.trunc(Number(props.MaxColumn ?? 6)));
     const rowSpan = Math.max(1, Math.trunc(Number((props.GridExtents && props.GridExtents.mY) ?? this.zombossRowSpan ?? 2)));
@@ -181,9 +181,9 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     if (!board) return 0;
 
     const lawnX = Number(board.LAWN_X ?? 457.0);
-    const lawnY = Number(board.LAWN_Y ?? 101.0);
-    const cellW = Number(board.CELL_W ?? 98.6);
-    const cellH = Number(board.CELL_H ?? 115.8);
+    const lawnY = Number(board.LAWN_Y ?? 107.36);
+    const cellW = Number(board.CELL_W ?? 98.304);
+    const cellH = Number(board.CELL_H ?? 116.736);
 
     // sub_a4db80 (0xa4db80): reads target grid coordinates {mX, mY} at arg1 + 144.
     let col = null;
@@ -260,7 +260,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
         const radiusBoardUnits = Math.sqrt(splashRadius) * 64.0;
         // sub_9b151c (0x9b151c): cell rect origin (col*64 + 200, row*76 + 160), size (64, 76) -> center (+32, +38).
         const centerBoardX = impactCol * 64.0 + 200.0 + 32.0;
-        const centerBoardY = impactRow * 76.0 + 160.0 + 38.0;
+        const centerBoardY = impactRow * 76.0 + 160.0 + 62.0;
 
         if (Array.isArray(board.plants)) {
           for (let i = board.plants.length - 1; i >= 0; i--) {
@@ -270,7 +270,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
             if (p.row < minRow || p.row > maxRow) continue;
             if (p.indestructible || p.isIndestructible) continue;
             const pBoardX = p.col * 64.0 + 200.0 + 32.0;
-            const pBoardY = p.row * 76.0 + 160.0 + 38.0;
+            const pBoardY = p.row * 76.0 + 160.0 + 62.0;
             const distBoard = Math.hypot(pBoardX - centerBoardX, pBoardY - centerBoardY);
             if (distBoard <= radiusBoardUnits + 32.0) {
               if (typeof board._damagePlantFromEat === "function") {
@@ -381,7 +381,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     // Check footprint plants against slot 228 (canZombossCrushPlant @ 0xb13cf8, called from 0xb5b7e0).
     if (Array.isArray(board.plants) && board.plants.length > 0) {
       const lawnX = Number(board.LAWN_X ?? 457.0);
-      const cellW = Number(board.CELL_W ?? 98.6);
+      const cellW = Number(board.CELL_W ?? 98.304);
       const zCol = cellW > 0 ? Math.floor((Number(this.x || lawnX) - lawnX) / cellW) : 6;
       const colSpan = Math.max(1, Math.trunc(Number(this.zombossColSpan || 3)));
       const rowSpan = Math.max(1, Math.trunc(Number(this.zombossRowSpan || 2)));
@@ -409,9 +409,9 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
     const pendingImpacts = [];
     if (Array.isArray(board.explosions) && board.explosions.length > 0) {
       const lawnX = Number(board.LAWN_X ?? 457.0);
-      const lawnY = Number(board.LAWN_Y ?? 101.0);
-      const cellW = Number(board.CELL_W ?? 98.6);
-      const cellH = Number(board.CELL_H ?? 115.8);
+      const lawnY = Number(board.LAWN_Y ?? 107.36);
+      const cellW = Number(board.CELL_W ?? 98.304);
+      const cellH = Number(board.CELL_H ?? 116.736);
       const seenCellKeys = new Set();
       for (let i = 0; i < board.explosions.length; i++) {
         const exp = board.explosions[i];

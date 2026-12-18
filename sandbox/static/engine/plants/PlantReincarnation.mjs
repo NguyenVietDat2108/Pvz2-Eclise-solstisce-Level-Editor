@@ -294,7 +294,7 @@ export class PlantReincarnation extends PlantFramework {
       null;
 
     const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-    const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+    const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
     const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
     const cellW = Number((shared && shared.CELL_W) ?? 80.0);
     const cellH = Number((shared && shared.CELL_H) ?? 95.0);
@@ -524,7 +524,7 @@ export class PlantReincarnation extends PlantFramework {
     const petalSpec4 = (petalAct4 && petalAct4.projSpec) || p.pfProjectileSpec || p.projectileSpec || null;
     if (petalSpec4 && pfCnt > 0 && Array.isArray(b.pendingAmbushActions) && typeof b._makeProjectileFromPlant === "function") {
       const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-      const lawnX = Number((shared && shared.LAWN_X) ?? 250.0);
+      const lawnX = Number((shared && shared.LAWN_X) ?? 457.0);
       const lawnY = Number((shared && shared.LAWN_Y) ?? 116.0);
       const cellW = Number((shared && shared.CELL_W) ?? 80.0);
       const cellH = Number((shared && shared.CELL_H) ?? 95.0);

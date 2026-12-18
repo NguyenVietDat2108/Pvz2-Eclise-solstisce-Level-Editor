@@ -115,8 +115,8 @@ export class ZombieWithPushingAction extends ZombieWithActions {
   cppSelectSpawnLaneAndPosition(board, fromStreet, startX) {
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : (Number(board.LAWN_X) || 260);
-    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : (Number(board.CELL_W) || 98.6);
-    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : (Number(board.CELL_H) || 115.8);
+    const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : (Number(board.CELL_W) || 98.304);
+    const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : (Number(board.CELL_H) || 116.736);
     const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : (Number(board.LAWN_Y) || 120);
     const totalRows = typeof shared.ROWS === "number" ? shared.ROWS : (Number(board.ROWS) || 5);
     const totalCols = typeof shared.COLS === "number" ? shared.COLS : (Number(board.COLS) || 9);

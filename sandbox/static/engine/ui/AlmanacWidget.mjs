@@ -291,6 +291,45 @@ export class AlmanacWidget {
     this._drawWellScrollbar(ctx, renderer, wellX, wellY, wellW, wellH, totalRows, visRows, false);
   }
 
+  _getZombiePacketFrameCanvas(spriteImg, isSelectedSprite = false) {
+    if (!spriteImg || !spriteImg._loadedOk) return null;
+    const iw = Number(spriteImg.naturalWidth || spriteImg.width || 0);
+    const ih = Number(spriteImg.naturalHeight || spriteImg.height || 0);
+    if (!(iw > 16 && ih > 16)) return null;
+    if (typeof document === "undefined" || typeof document.createElement !== "function") return null;
+    if (!this._zombiePacketFrameCache) this._zombiePacketFrameCache = new Map();
+    const key = `${spriteImg.src || (isSelectedSprite ? "sel" : "ready")}:${iw}x${ih}:${isSelectedSprite ? 1 : 0}`;
+    const cached = this._zombiePacketFrameCache.get(key);
+    if (cached) return cached;
+    const cvs = document.createElement("canvas");
+    cvs.width = iw;
+    cvs.height = ih;
+    const octx = cvs.getContext && cvs.getContext("2d");
+    if (!octx) return null;
+    octx.clearRect(0, 0, iw, ih);
+    octx.drawImage(spriteImg, 0, 0, iw, ih);
+    const refW = isSelectedSprite ? 110 : 112;
+    const refH = isSelectedSprite ? 154 : 157;
+    octx.save();
+    octx.globalCompositeOperation = "destination-out";
+    octx.fillStyle = "#000000";
+    octx.beginPath();
+    const winX = iw * (9 / refW);
+    const winY = ih * (9 / refH);
+    const winW = iw * (92 / refW);
+    const winH = ih * (136 / refH);
+    if (typeof octx.roundRect === "function") {
+      octx.roundRect(winX, winY, winW, winH, Math.max(1.5, iw * (2 / refW)));
+    } else {
+      octx.rect(winX, winY, winW, winH);
+    }
+    octx.fill();
+    octx.restore();
+    cvs._isHollowZombiePacketFrame = true;
+    this._zombiePacketFrameCache.set(key, cvs);
+    return cvs;
+  }
+
   _drawZombieCardGrid(ctx, renderer, list, wellX, wellY, wellW, wellH) {
     const board = this.board;
     const cols = 4;
@@ -301,6 +340,8 @@ export class AlmanacWidget {
 
     const readyBg = renderer.getUiImage("/api/asset/ui/IMAGE_UI_ALMANAC_PACKETS_ZOMBIES_READY.png");
     const selFrame = renderer.getUiImage("/api/asset/ui/IMAGE_UI_ALMANAC_PACKETS_ZOMBIES_SELECTED.png");
+    const readyHollow = this._getZombiePacketFrameCanvas(readyBg, false);
+    const selHollow = this._getZombiePacketFrameCanvas(selFrame, true);
 
     const startX = wellX + 12;
     const startY = wellY + 10;
@@ -317,19 +358,25 @@ export class AlmanacWidget {
       const cx = startX + c * stepX;
       const cy = startY + r * stepY;
       const isSelected = String(board.chooserInspectedId || "").toLowerCase() === String(rec.id).toLowerCase();
+      const selW = plateW * (110 / 112);
+      const selH = plateH * (154 / 157);
 
+      // Layer 1: Dark packet backplate
       if (readyBg && readyBg._loadedOk) {
         ctx.drawImage(readyBg, cx, cy, plateW, plateH);
       } else {
-        ctx.fillStyle = "#524c66";
+        ctx.fillStyle = isSelected ? "#121a23" : "#2f4048";
         ctx.fillRect(cx, cy, plateW, plateH);
       }
+      if (isSelected && selFrame && selFrame._loadedOk) {
+        ctx.drawImage(selFrame, cx, cy, selW, selH);
+      }
 
-      // 92x137 Zombie Portrait centered inside 106x149 READY frame
-      const portX = cx + 7;
-      const portY = cy + 6;
-      const portW = 92;
-      const portH = 137;
+      // Layer 2: Clipped zombie portrait strictly inside the inner window
+      const portX = cx + plateW * (9 / 112);
+      const portY = cy + plateH * (9 / 157);
+      const portW = plateW * (92 / 112);
+      const portH = plateH * (136 / 157);
 
       const upperId = String(rec.id).toUpperCase();
       const upperType = String(rec.typeName || rec.id).toUpperCase();
@@ -344,11 +391,11 @@ export class AlmanacWidget {
       if (portImg && portImg._loadedOk) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(portX, portY, portW, portH);
+        ctx.rect(portX - 1, portY - 1, portW + 2, portH + 2);
         ctx.clip();
         const nw = portImg.naturalWidth || portW;
         const nh = portImg.naturalHeight || portH;
-        const fit = Math.min(portW / nw, portH / nh);
+        const fit = Math.min((portW + 2) / nw, (portH + 2) / nh);
         const dw = nw * fit;
         const dh = nh * fit;
         ctx.drawImage(portImg, portX + (portW - dw) * 0.5, portY + portH - dh, dw, dh);
@@ -358,7 +405,7 @@ export class AlmanacWidget {
         if (pamDoc && board._isPamAtlasReady(pamDoc)) {
           ctx.save();
           ctx.beginPath();
-          ctx.rect(portX, portY, portW, portH);
+          ctx.rect(portX - 1, portY - 1, portW + 2, portH + 2);
           ctx.clip();
           const clip =
             firstExistingClip(pamDoc, ["idle", "idle1", "roll", "bull idle", "walk"]) ||
@@ -387,8 +434,22 @@ export class AlmanacWidget {
         }
       }
 
-      if (isSelected && selFrame && selFrame._loadedOk) {
-        ctx.drawImage(selFrame, cx - 2, cy - 2, plateW + 4, plateH + 4);
+      // Layer 3: Hollow grey / selected metallic frame ON TOP of the zombie portrait
+      const topFrame = (isSelected && selHollow) ? selHollow : readyHollow;
+      const topW = (topFrame === selHollow && selHollow) ? selW : plateW;
+      const topH = (topFrame === selHollow && selHollow) ? selH : plateH;
+      if (topFrame) {
+        ctx.drawImage(topFrame, cx, cy, topW, topH);
+      }
+      if (isSelected) {
+        ctx.save();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") ctx.roundRect(cx + 1, cy + 1, selW - 2, selH - 2, 5);
+        else ctx.rect(cx + 1, cy + 1, selW - 2, selH - 2);
+        ctx.stroke();
+        ctx.restore();
       }
     }
 
@@ -438,42 +499,6 @@ export class AlmanacWidget {
       ctx.fillRect(stageX, stageY, stageW, stageH);
     }
 
-    const pamDoc = board._getPam("plant", rec.id);
-    if (pamDoc && board._isPamAtlasReady(pamDoc)) {
-      let clipName = resolvePreviewIdleClip(pamDoc, rec);
-      if (this.previewClipMode === "action") {
-        clipName = firstExistingClip(pamDoc, ["attack", "shooting", "bite", "size_up", "up"]) || clipName;
-      } else if (this.previewClipMode === "special") {
-        clipName =
-          firstExistingClip(pamDoc, ["plantfood", "plantfood_loop", "plantfood_stage3", "special"]) ||
-          clipName;
-      } else if (rec.id === "sunshroom") {
-        clipName = `idle_stage${cur.sunshroomMaxStage}`;
-      }
-      const filterFn = buildPlantLayerFilter(
-        { equippedCostume: board.getEquippedPlantCostume(rec.id), tier: this.inspectedTier },
-        pamDoc
-      );
-      const prevOff = board._renderOffsetX;
-      board._renderOffsetX = 0;
-      board._drawPamRig(
-        ctx,
-        pamDoc,
-        clipName,
-        board.time,
-        stageX + stageW * 0.5,
-        stageY + stageH * 0.8,
-        1.05,
-        1.0,
-        filterFn,
-        1.0,
-        rec.artCenter ? [rec.artCenter.x * 2, rec.artCenter.y * 2] : null,
-        0,
-        null,
-        { _forceLoopClip: true }
-      );
-      board._renderOffsetX = prevOff;
-    }
     ctx.restore();
 
     const stageBorder = renderer.getUiImage("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_BORDER.png");
@@ -499,6 +524,49 @@ export class AlmanacWidget {
       if (cosImg && cosImg._loadedOk) {
         ctx.drawImage(cosImg, stageX + stageW - 48, stageY + 6, 42, 41);
       }
+    }
+
+    // Plant + Costume rig rendered on the topmost layer (clipped only at stage floor)
+    const pamDoc = board._getPam("plant", rec.id);
+    if (pamDoc && board._isPamAtlasReady(pamDoc)) {
+      let clipName = resolvePreviewIdleClip(pamDoc, rec);
+      if (this.previewClipMode === "action") {
+        clipName = firstExistingClip(pamDoc, ["attack", "shooting", "bite", "size_up", "up"]) || clipName;
+      } else if (this.previewClipMode === "special") {
+        clipName =
+          firstExistingClip(pamDoc, ["plantfood", "plantfood_loop", "plantfood_stage3", "special"]) ||
+          clipName;
+      } else if (rec.id === "sunshroom") {
+        clipName = `idle_stage${cur.sunshroomMaxStage}`;
+      }
+      const filterFn = buildPlantLayerFilter(
+        { equippedCostume: board.getEquippedPlantCostume(rec.id), tier: this.inspectedTier },
+        pamDoc
+      );
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(stageX - 44, -64, stageW + 88, stageY + stageH + 64);
+      ctx.clip();
+      const prevOff = board._renderOffsetX;
+      board._renderOffsetX = 0;
+      board._drawPamRig(
+        ctx,
+        pamDoc,
+        clipName,
+        board.time,
+        stageX + stageW * 0.5,
+        stageY + stageH * 0.8,
+        1.05,
+        1.0,
+        filterFn,
+        1.0,
+        rec.artCenter ? [rec.artCenter.x * 2, rec.artCenter.y * 2] : null,
+        0,
+        null,
+        { _forceLoopClip: true }
+      );
+      board._renderOffsetX = prevOff;
+      ctx.restore();
     }
 
     // 3. Animation Clip Selector Buttons (SM_PURPLE_BTN)

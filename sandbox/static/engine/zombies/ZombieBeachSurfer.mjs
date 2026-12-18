@@ -170,7 +170,7 @@ export class ZombieBeachSurfer extends Zombie {
     if (!b) return null;
     const cols = Number(b.COLS || 9);
     const lawnX = Number(b.LAWN_X || 457);
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const curCol = Math.max(0, Math.min(cols - 1, Math.floor((this.x - lawnX) / cellW)));
     let targetCol = Math.max(0, curCol - 1);
     let targetRow = Number(this.row || 0);
@@ -297,7 +297,7 @@ export class ZombieBeachSurfer extends Zombie {
     }
     // sub_aade34 (0xaade34): enter ZS_Surfer_Surfing (state 16) when spawned in open water
     if (b && typeof b.tideCol === "number" && b.tideCol < Number(b.COLS || 9)) {
-      const waterX = Number(b.LAWN_X || 457) + b.tideCol * Number(b.CELL_W || 98.6) + 14;
+      const waterX = Number(b.LAWN_X || 457) + b.tideCol * Number(b.CELL_W || 98.304) + 14;
       if (!this.droppedSurfboard && this.x >= waterX) {
         this._isSurfingWater = true;
         if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
@@ -481,7 +481,7 @@ export class ZombieBeachSurfer extends Zombie {
     const props = this.cppProps();
     const baseSpeed = Number(this.speed || props.Speed || 0.18);
     const surfMul = Math.max(1, Number(props.SurfSpeedMultiplier || 3));
-    const cellW = Number(b.CELL_W || 98.6);
+    const cellW = Number(b.CELL_W || 98.304);
     const dir = (this.walkingRight || this.hypnotized) ? 1 : -1;
     this.x += dir * baseSpeed * cellW * surfMul * spdFactor * dt;
 

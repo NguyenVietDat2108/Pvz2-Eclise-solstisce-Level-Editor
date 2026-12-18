@@ -140,7 +140,8 @@ function cppFireAppeasemintGiantPea(self, board, p, prof, tierProps, actions) {
   const lawnY = Number(shared.LAWN_Y ?? 160);
   const cellW = Number(shared.CELL_W ?? 64);
   const cellH = Number(shared.CELL_H ?? 76);
-  const plantCellY = Number(shared.PLANT_CELL_Y ?? 0.8157894736842105);
+  // Plant::m_position.y = 222 + row * 76 (ZOMBIE_CELL_Y = 62/76 ground baseline) in sub_f75070 (0xf75070)
+  const groundCellY = Number(shared.ZOMBIE_CELL_Y ?? (62.0 / 76.0));
   const boardToPx = Number(shared.BOARD_TO_PX ?? (cellW / 64.0));
   const bpxY = cellH / 76.0;
 
@@ -157,7 +158,7 @@ function cppFireAppeasemintGiantPea(self, board, p, prof, tierProps, actions) {
   const soX = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.x) ?? 24);
   const soY = Number((act0 && act0.SpawnOffset && act0.SpawnOffset.y) ?? -28);
   const cx = p.worldX ?? (lawnX + (p.col + 0.5) * cellW);
-  const footY = lawnY + (p.row + plantCellY) * cellH;
+  const footY = lawnY + (p.row + groundCellY) * cellH;
   const sx = cx + soX * boardToPx;
   const zLiftPx = Math.max(20 * bpxY, Math.abs(soY) * bpxY);
   const spdPx = Number(mainSpec.speed || 400) * boardToPx;
@@ -318,7 +319,12 @@ export class PlantAppeasemint extends PlantEmpowermint {
 
   // PlantAppeasemint::vfunc_123 @ 0xf74e18
   triggerEmpowermintWaveAction(board = null, _prof = null, tierProps = null) {
-    // 0xf74e18: invoked on intro "use_action" (frame 43 = 1.4333s via 0xf59884) -> sets u8_38 = 1 and f32_c4 = m_curTime + f32_c0
+    // 0xf74e18: dispatched from PlantEmpowermint::vfunc_86 (0xf59884, replaced in libSnowie.so by libSnowie sub_89270 @ 0x89270,
+    // which checks LibProperties.SpearmintUsesActionFrame on "spawn_plants" and delegates "use_action" at intro frame 43 = 1.4333s,
+    // with anim callback registration sub_9dbdb8 hooked by libSnowie sub_9d268 @ 0x9d268 ActionEventSubSystem) ->
+    // arms burst firing (u8_38 = 1, shot counter i32_40 = 0) and schedules f32_c4 = TimeMgr::m_curTime + f32_c0 (TimeBetweenShots = 0.25s).
+    const libCfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
+    this._snowieSpearmintActionFrameEnabled = libCfg ? Boolean(libCfg.SpearmintUsesActionFrame) : true;
     if (tierProps && typeof tierProps.TimeBetweenShots === "number") {
       this.f32_c0 = Math.max(0.01, Number(tierProps.TimeBetweenShots));
     }

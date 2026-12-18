@@ -6443,7 +6443,7 @@ export function installPopAnimRig() {
     }
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (inWater) {
@@ -6964,7 +6964,7 @@ export function installPopAnimRig() {
     const isFlying = !!(z.flying || z.isSpawnedFlying);
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (z.isParrot || z.isDove) {
@@ -7108,7 +7108,7 @@ export function installPopAnimRig() {
     const stateCtx = _buildZombieStateCtx(z || {});
     const tideCol = (sim && typeof sim.tideCol === "number") ? sim.tideCol : 9;
     const lawnX = (sim && typeof sim.LAWN_X === "number") ? sim.LAWN_X : 457;
-    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.6;
+    const cellW = (sim && typeof sim.CELL_W === "number") ? sim.CELL_W : 98.304;
     const inWater = Boolean(z && !z.flying && !z.isSpawnedFlying && tideCol < 9 && z.x >= lawnX + tideCol * cellW + 14);
 
     const cands = [];

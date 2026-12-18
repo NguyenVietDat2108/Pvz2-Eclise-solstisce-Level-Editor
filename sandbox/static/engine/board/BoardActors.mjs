@@ -22,7 +22,7 @@ export class LawnMower {
   constructor(row, mowerTypeId = "TutorialMowers") {
     this.row = row;
     this.mowerTypeId = mowerTypeId || "TutorialMowers";
-    this.parkX = Math.round(VIEWPORT_SPACE.LAWN_X - 49);
+    this.parkX = Math.round(VIEWPORT_SPACE.MOWER_PARKED_X);
     this.x = this.parkX;
     this.boardY = gridToBoardY(row);
     this.active = false;

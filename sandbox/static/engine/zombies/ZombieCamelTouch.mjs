@@ -232,36 +232,43 @@ export class ZombieCamelTouch extends ZombieCamel {
       this._camelHeadUid = specOverrides._camelHeadUid || null;
     }
 
-    // 0xb1baf0: camel_onehump_touch -> 2, camel_twohump_touch -> 3, camel_manyhump_touch -> 5 follower segments
+    // 0xb1baf0 -> sub_b16770 (0xb16770, replaced in libSnowie.so by libSnowie sub_8d494 @ 0x8d494;
+    // with ZombieCamelProps destructor/init hooks 0xc13244 -> libSnowie sub_be310 @ 0xbe310 & 0xdb60ac -> libSnowie sub_be314 @ 0xbe314,
+    // and sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04):
+    // Default follower counts camel_onehump_touch -> 2, camel_twohump_touch -> 3, camel_manyhump_touch -> 5,
+    // overridden by int32 ZombieCamelProps::SegmentCount (+0x270 = 624 via 0x5e0af4 in libSnowie sub_8d494) whenever SegmentCount != 0.
+    const props = (typeof this.cppProps === "function" ? this.cppProps() : null)
+      || (this.obb && this.obb.props && this.obb.props.objdata)
+      || {};
     const typeId = String((zSpec && zSpec.id) || this.typeName || this.id || "").toLowerCase();
-    let followerCount = 0;
+    let defaultFollowerCount = 0;
     if (typeId === "camel_onehump_touch") {
-      followerCount = 2;
+      defaultFollowerCount = 2;
     } else if (typeId === "camel_twohump_touch") {
-      followerCount = 3;
+      defaultFollowerCount = 3;
     } else if (typeId === "camel_manyhump_touch") {
-      followerCount = 5;
+      defaultFollowerCount = 5;
     }
+    const segCountOverride = Math.trunc(Number(props.SegmentCount || 0));
+    const followerCount = segCountOverride !== 0 ? Math.max(0, segCountOverride) : defaultFollowerCount;
 
     if (followerCount > 0 && !(specOverrides && specOverrides._camelFollower) && !this._touchFollowersSpawned) {
       this._touchFollowersSpawned = true;
       // sub_b165e4(this, 1, this) (0xb165e4): head segment has ZombieCamelSegmentType::head = 1
       this.m_camelType = 1;
       this._camelSegmentRole = "head";
-      const props = (typeof this.cppProps === "function" ? this.cppProps() : null)
-        || (this.obb && this.obb.props && this.obb.props.objdata)
-        || {};
-      // ZombieCamelTouchDefault@ZombieProperties CamelSegmentOffset = 55 (+0x234 in sub_b16770 @ 0xb16770)
+      // ZombieCamelTouchDefault@ZombieProperties CamelSegmentOffset = 55 (+0x234 in sub_b16770 @ 0xb16770 / libSnowie sub_8d494 @ 0x8d494)
       const segOffsetBu = Number(props.CamelSegmentOffset) > 0 ? Number(props.CamelSegmentOffset) : 55.0;
       // ZombieCamelTouchDefault@ZombieProperties WalkCycleOffset = -10 (+0x240 in sub_b172cc @ 0xb172cc)
       const walkCycleOffsetFrames = Number.isFinite(Number(props.WalkCycleOffset)) ? Number(props.WalkCycleOffset) : -10;
-      const cellW = (b && Number(b.CELL_W) > 0) ? Number(b.CELL_W) : 98.6;
+      const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
+      const cellW = (b && Number(b.CELL_W) > 0) ? Number(b.CELL_W) : (Number(shared.CELL_W) > 0 ? Number(shared.CELL_W) : 98.304);
       const stepPx = segOffsetBu * (cellW / 64.0);
       this._camelFollowers = [];
 
       if (b && typeof b.spawnZombie === "function") {
         for (let i = 0; i < followerCount; i++) {
-          // sub_b16770 (0xb16770): (followerCount - 1 != i) ? 2 (body) : 3 (tail)
+          // libSnowie sub_8d494 -> orig_pvz2_0xb16770: (followerCount - 1 != i) ? 2 (body) : 3 (tail)
           const segEnum = (i < followerCount - 1) ? 2 : 3;
           const segRole = segEnum === 3 ? "tail" : "hump";
           const segTypeName = this.getCamelSegmentTypeName(segEnum);

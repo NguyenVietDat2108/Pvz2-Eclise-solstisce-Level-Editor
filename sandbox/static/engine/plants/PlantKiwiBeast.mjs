@@ -107,8 +107,8 @@ function cppTossZombiesOnKiwiGrowth(fw, board, props) {
   if (!p || !board || !Array.isArray(board.zombies)) return;
   const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(L.LAWN_X ?? 457.0);
-  const cellW = Number(L.CELL_W ?? 98.6);
-  const cellH = Number(L.CELL_H ?? 115.8);
+  const cellW = Number(L.CELL_W ?? 98.304);
+  const cellH = Number(L.CELL_H ?? 116.736);
   const cols = Number(L.COLS ?? 9);
   const boardToPx = Number(L.BOARD_TO_PX ?? (cellW / 64.0));
   const bpxY = cellH / 76.0;
@@ -153,10 +153,10 @@ function cppHasKiwiTargetInRadius(fw, board, props) {
   if (!p || !board) return false;
   const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(L.LAWN_X ?? 457.0);
-  const cellW = Number(L.CELL_W ?? 98.6);
-  const cellH = Number(L.CELL_H ?? 115.8);
+  const cellW = Number(L.CELL_W ?? 98.304);
+  const cellH = Number(L.CELL_H ?? 116.736);
   const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-  const footY = (Number(L.LAWN_Y ?? 101.0)) + (Number(p.row || 0) + 0.5) * cellH;
+  const footY = (Number(L.LAWN_Y ?? 107.36)) + (Number(p.row || 0) + 0.5) * cellH;
   const spec = cppGetKiwiStageRadiusSpec(props, fw.m_growthLevel || 1, false);
   const radSq = Math.max(0.2, Number(spec.RadiusInGridSquareWidths ?? 0.2));
   const reachX = (radSq + 0.55) * cellW;
@@ -170,7 +170,7 @@ function cppHasKiwiTargetInRadius(fw, board, props) {
       }
       if (Math.abs(Number(z.row || 0) - Number(p.row || 0)) > reachRows) continue;
       if (radSq >= 3.0) {
-        const zy = (Number(L.LAWN_Y ?? 101.0)) + (Number(z.row || 0) + 0.5) * cellH;
+        const zy = (Number(L.LAWN_Y ?? 107.36)) + (Number(z.row || 0) + 0.5) * cellH;
         if (Math.hypot(z.x - footX, zy - footY) <= (radSq + 0.55) * cellW) return true;
       } else if (Math.abs(z.x - footX) <= reachX) {
         return true;
@@ -195,10 +195,10 @@ function cppFireKiwiDamageRadiusBurst(fw, board, props, isPf = false) {
   if (!p || !board) return false;
   const L = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number(L.LAWN_X ?? 457.0);
-  const lawnY = Number(L.LAWN_Y ?? 101.0);
-  const cellW = Number(L.CELL_W ?? 98.6);
-  const cellH = Number(L.CELL_H ?? 115.8);
-  const plantCellY = Number(L.PLANT_CELL_Y ?? 0.69);
+  const lawnY = Number(L.LAWN_Y ?? 107.36);
+  const cellW = Number(L.CELL_W ?? 98.304);
+  const cellH = Number(L.CELL_H ?? 116.736);
+  const plantCellY = Number(L.PLANT_CELL_Y ?? (52.0 / 76.0));
   const zCellY = Number(L.ZOMBIE_CELL_Y ?? 0.72);
   const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
   const footY = lawnY + (Number(p.row || 0) + plantCellY) * cellH;

@@ -208,8 +208,8 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     const launchHeight600p = Number(readField("ImpLaunchHeight", 700.0));
 
     const lawnX = Number(b.LAWN_X ?? 457.0);
-    const cellW = Number(b.CELL_W ?? 98.6);
-    const cellH = Number(b.CELL_H ?? 115.8);
+    const cellW = Number(b.CELL_W ?? 98.304);
+    const cellH = Number(b.CELL_H ?? 116.736);
     const boardRows = Math.max(1, Math.trunc(Number(b.ROWS ?? 5)));
     const scaleX = cellW / 64.0;
     const scaleY = cellH / 76.0;
@@ -323,7 +323,7 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
       const { board: b } = this.cppResolvePirateContext(board);
       if (b && Array.isArray(b.plants)) {
         const lawnX = Number(b.LAWN_X ?? 457.0);
-        const cellW = Number(b.CELL_W ?? 98.6);
+        const cellW = Number(b.CELL_W ?? 98.304);
         const curCol = cellW > 0 ? Math.floor((Number(this.x || 0) - lawnX) / cellW) : 6;
         const stompCol = curCol - 1;
         const stompRow = Math.trunc(Number(this.row ?? 2)) - (ev === "stomp_high" ? 1 : 0);

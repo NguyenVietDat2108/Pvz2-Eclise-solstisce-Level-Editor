@@ -111,23 +111,25 @@ function sub_b16c5c(z, roleInt, board = null) {
   return resolveZombieTypeKey(b, segName) || String(segName || "camel_segment");
 }
 
-// sub_b16770 @ 0xb16770 -> sub_aae9f0 @ 0xaae9f0:
-// Spawn `extraCount` follower segments spaced by CamelSegmentOffset (+0x234 = 50 BU), assigning role 2 (body)
+// sub_b16770 @ 0xb16770 (replaced in libSnowie.so by libSnowie sub_8d494 @ 0x8d494) -> sub_aae9f0 @ 0xaae9f0:
+// libSnowie sub_8d494 resolves ZombieCamelProps (+1088 via 0x5e0af4) and overrides extraCount with int32 SegmentCount (+0x270 = 624) when non-zero.
+// Spawn follower segments via sub_b16c5c spaced by CamelSegmentOffset (+0x234 = 50 BU), assigning role 2 (body)
 // to middle segments and role 3 (tail) to the final segment. When placeOnBoardFlag is non-zero, invokes sub_c3ccc8 -> getWalkSpeed.
 function sub_b16770(head, extraCount, placeOnBoardFlag, board = null) {
   const b = resolveBoard(head, board);
-  if (!b || typeof b.spawnZombie !== "function" || !(extraCount > 0)) return;
+  if (!b || typeof b.spawnZombie !== "function") return;
   const props = sub_b16eb4(head, b);
+  const propSegCount = Math.trunc(Number(props.SegmentCount || 0));
+  const count = propSegCount !== 0 ? propSegCount : (Number(extraCount) | 0);
+  if (!(count > 0)) return;
   const offsetBu = Number(props.CamelSegmentOffset ?? 50);
   if (!(offsetBu > 0)) return;
   const bpxX = Number(b.BOARD_TO_PX || (b.CELL_W ? b.CELL_W / 64.0 : 1.540625));
-  const explicitSeg = resolveZombieTypeKey(b, props.SegmentZombieType);
   let curX = Number(head.x);
-  const count = Number(extraCount) | 0;
   for (let i = 0; i < count; i++) {
     curX += offsetBu * bpxX;
     const roleInt = i !== count - 1 ? 2 : 3;
-    const segTypeId = explicitSeg || sub_b16c5c(head, roleInt, b);
+    const segTypeId = sub_b16c5c(head, roleInt, b);
     if (!b.zombieMap || !b.zombieMap.has(segTypeId)) continue;
     const seg = b.spawnZombie(segTypeId, head.row, curX, false, {
       _camelFollower: true,
@@ -216,7 +218,7 @@ function sub_c3f2e4(z, armorTypeName) {
 }
 
 // sub_b18168 @ 0xb18168 -> sub_c3cde0 @ 0xc3cde0 -> sub_c3e8f0 @ 0xc3e8f0:
-// Resolve getUnarmoredZombieTypeName (ZombieCamel::vfunc_207 @ 0xc02ca0 -> "mummy") and replace PopAnim + AnimRig,
+// Resolve getUnarmoredZombieTypeName (ZombieCamel::vfunc_207 @ 0xc02ca0 -> libSnowie sub_8d458 @ 0x8d458 SegmentZombieType) and replace PopAnim + AnimRig,
 // re-evaluating walk speed from this zombie's own ZombieCamelProps.
 function sub_b18168(z, board = null) {
   const b = resolveBoard(z, board);
@@ -272,7 +274,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_49 @ 0xb162a8
   onSpawned(boardArg = null, zSpec = null, _fromStreet = false, _customX = null, specOverrides = null) {
-    // Match TypeName ("camel_onehump"->2, "camel_twohump"->3, "camel_manyhump"->5) and spawn follower train via sub_b165e4 & sub_b16770.
+    // Match TypeName ("camel_onehump"->2, "camel_twohump"->3, "camel_manyhump"->5) and spawn follower train via sub_b165e4 & sub_b16770 (hooked by libSnowie sub_8d494 @ 0x8d494 reading SegmentCount at props+0x270).
     const board = resolveBoard(this, boardArg);
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
@@ -373,7 +375,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_92 @ 0xb17928
   getTargetablePosition(boardArg = null) {
-    // Resolve base mummy ZombieType from vfunc_208 (getBaseMummyTypeName @ 0xc02cc8) and return/preload its PopAnim (sub_105cef0 @ 0x105cef0).
+    // Resolve base mummy ZombieType from vfunc_208 (getBaseMummyTypeName @ 0xc02cc8 -> libSnowie sub_8d458 @ 0x8d458) and return/preload its PopAnim (sub_105cef0 @ 0x105cef0).
     const board = resolveBoard(this, boardArg);
     const baseType = this.getBaseMummyTypeName();
     if (board && board.zombieMap) {
@@ -402,7 +404,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_115 @ 0xb17bec
   onArmorDropped(boardArg = null, armor = null) {
-    // Sign break handler: checks vfunc_215 & vfunc_216, leaves train (sub_b16fd0), re-rigs to vfunc_207 ("mummy", sub_b18168), and enters ZS_C_Surprised (state 17) for SurprisedTime (+0x24c).
+    // Sign break handler: checks vfunc_215 & vfunc_216, leaves train (sub_b16fd0), re-rigs to vfunc_207 (SegmentZombieType via libSnowie sub_8d458 @ 0x8d458, sub_b18168), and enters ZS_C_Surprised (state 17) for SurprisedTime (+0x24c).
     if (this._camelSignLost) return this;
     const board = resolveBoard(this, boardArg);
     const chain = Array.isArray(this.classChain) ? this.classChain : [];
@@ -500,7 +502,7 @@ export class ZombieCamel extends Zombie {
 
   // ZombieCamel::vfunc_168 @ 0xb16a9c
   getWalkSpeed(boardArg = null) {
-    // Zombie::vfunc_168 (0xc3d644) board-placement / walk-speed hook: checks sub_b16c5c(this, 2/3) and spawns 2-segment fallback train if uninitialized.
+    // Zombie::vfunc_168 (0xc3d644) board-placement / walk-speed hook: checks sub_b16c5c(this, 2/3) and spawns 2-segment fallback train via sub_b16770 (libSnowie sub_8d494 @ 0x8d494) if uninitialized.
     const board = resolveBoard(this, boardArg);
     const seg2 = sub_b16c5c(this, 2, board);
     const seg3 = sub_b16c5c(this, 3, board);
@@ -644,15 +646,21 @@ export class ZombieCamel extends Zombie {
   }
 
   // ZombieCamel::vfunc_207 @ 0xc02ca0
-  getUnarmoredZombieTypeName() {
-    // Return unarmored ZombieType name ("mummy") equipped by sub_b18168 when the camel sign breaks.
-    return "mummy";
+  getUnarmoredZombieTypeName(boardArg = null) {
+    // Replaced in libSnowie.so by libSnowie sub_8d458 @ 0x8d458: resolve ZombieCamelProps (+1088 via 0x5e0af4)
+    // and return SegmentZombieType (+600 / +0x258, default "mummy") equipped by sub_b18168 when the camel sign breaks.
+    const props = sub_b16eb4(this, boardArg);
+    const segZombieType = typeof props.SegmentZombieType === "string" ? props.SegmentZombieType.trim() : "";
+    return segZombieType || "mummy";
   }
 
   // ZombieCamel::vfunc_208 @ 0xc02cc8
-  getBaseMummyTypeName() {
-    // Return base mummy ZombieType name ("mummy") queried by vfunc_92 (getTargetablePosition @ 0xb17928).
-    return "mummy";
+  getBaseMummyTypeName(boardArg = null) {
+    // Replaced in libSnowie.so by libSnowie sub_8d458 @ 0x8d458: resolve ZombieCamelProps (+1088 via 0x5e0af4)
+    // and return SegmentZombieType (+600 / +0x258, default "mummy") queried by getTargetablePosition (0xb17928).
+    const props = sub_b16eb4(this, boardArg);
+    const segZombieType = typeof props.SegmentZombieType === "string" ? props.SegmentZombieType.trim() : "";
+    return segZombieType || "mummy";
   }
 
   // ZombieCamel::vfunc_209 @ 0xb189f4
@@ -757,3 +765,4 @@ export class ZombieCamel extends Zombie {
     return true;
   }
 }
+

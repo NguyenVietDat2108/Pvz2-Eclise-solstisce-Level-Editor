@@ -234,9 +234,9 @@ export class PlantMissileToe extends PlantFramework {
     }
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
     const lawnX = Number(shared.LAWN_X ?? 457.0);
-    const lawnY = Number(shared.LAWN_Y ?? 101.0);
-    const cellW = Number(shared.CELL_W ?? 98.6);
-    const cellH = Number(shared.CELL_H ?? 115.8);
+    const lawnY = Number(shared.LAWN_Y ?? 107.36);
+    const cellW = Number(shared.CELL_W ?? 98.304);
+    const cellH = Number(shared.CELL_H ?? 116.736);
     const cols = Number(shared.COLS ?? 9);
     const rows = Number(shared.ROWS ?? 5);
     const clampFn = typeof shared.clamp === "function"

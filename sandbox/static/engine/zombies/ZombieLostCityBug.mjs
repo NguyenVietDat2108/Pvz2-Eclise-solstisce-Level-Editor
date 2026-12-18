@@ -172,7 +172,7 @@ export class ZombieLostCityBug extends Zombie {
     const b = this.m_board;
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = Number((b && b.LAWN_X) ?? (shared && shared.LAWN_X) ?? 457.0);
-    const halfCellW = Number(((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.6) * 0.5);
+    const halfCellW = Number(((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304) * 0.5);
     const px = Number(ent.x ?? this.x ?? lawnX);
     const rowIdx = Math.abs(Math.round(Number(ent.row ?? this.row ?? 0)));
     const halfColBucket = Math.abs(Math.floor((px - lawnX) / Math.max(1.0, halfCellW)));
@@ -381,8 +381,8 @@ export class ZombieLostCityBug extends Zombie {
           const bAshClip = (rigApi && bAshObj && rigApi.firstExistingClip && rigApi.firstExistingClip(bAshObj, ["animation", "idle", "ash"])) || "animation";
           const bAshDur = (rigApi && bAshObj && rigApi.getClipDuration) ? rigApi.getClipDuration(bAshObj, bAshClip, 3.50) : 3.50;
           const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-          const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.6);
-          const cellH = Number((b && b.CELL_H) ?? (shared && shared.CELL_H) ?? 115.8);
+          const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304);
+          const cellH = Number((b && b.CELL_H) ?? (shared && shared.CELL_H) ?? 116.736);
           const bpxX = cellW / 64.0;
           const bpxY = cellH / 76.0;
           const useScale = (this.m_shrunkenWhenDying && !(this.shrunk || this.shrunken))
@@ -468,7 +468,7 @@ export class ZombieLostCityBug extends Zombie {
     const baseRowBug = Math.max(0, Math.min(maxRows - 1, Math.round(Number(dz.row ?? this.row ?? 0))));
     const walkRight = Boolean(dz.hypnotized || dz.walkingRight || this.hypnotized || this.walkingRight);
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
-    const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.6);
+    const cellW = Number((b && b.CELL_W) ?? (shared && shared.CELL_W) ?? 98.304);
     const bpxX = cellW / 64.0;
     // sub_b9a998 (0xb9a998): spawn offset {-11.0f, -4.0f} BU
     const riderSpawnX = Number(dz.x ?? this.x ?? 0) + (walkRight ? 11.0 : -11.0) * bpxX;

@@ -2575,25 +2575,32 @@ export function installPlantFrameworkRuntime() {
         });
       if (sameSlot !== -1) {
         const existingPlant = this.plants[sameSlot];
-        if (!isPreplaced && Boolean(tierProps.CanPlantAgainToUpgrade) && String(existingPlant.id || "").toLowerCase() === lowPid) {
+        if ((!isPreplaced || this._h2_hasItem(fwChain, "PlantPeapod")) && Boolean(tierProps.CanPlantAgainToUpgrade) && String(existingPlant.id || "").toLowerCase() === lowPid) {
           const maxStack = this._h2_hasItem(fwChain, "PlantUltomato") ? 3 : 5;
           if ((existingPlant.heads || 1) < maxStack && !((existingPlant.pfTimer || 0) > 0)) {
-            existingPlant.heads = (existingPlant.heads || 1) + 1;
-            if (this._h2_hasItem(fwChain, "PlantPeapod")) {
-              const unitHp = Math.max(1, Number(existingPlant.baseHeadHp || prof.hp || 300));
-              existingPlant.baseHeadHp = unitHp;
-              existingPlant.maxHp = existingPlant.heads * unitHp;
-              const nextPeapodHp = existingPlant.hp + unitHp;
-              existingPlant.hp = clamp(nextPeapodHp, 1, existingPlant.maxHp);
+            let peapodHandledStackSfx = false;
+            if (this._h2_hasItem(fwChain, "PlantPeapod") && existingPlant.m_framework && typeof existingPlant.m_framework.playPlantHeadCountAudio === "function") {
+              // PlantPeapod::vfunc_105 @ 0xe04250 & PlantPeapod::vfunc_91 @ 0xe04d38
+              existingPlant.m_framework.playPlantHeadCountAudio(this, prof);
+              peapodHandledStackSfx = true;
             } else {
-              existingPlant.hp = existingPlant.maxHp;
+              existingPlant.heads = (existingPlant.heads || 1) + 1;
+              if (this._h2_hasItem(fwChain, "PlantPeapod")) {
+                const unitHp = Math.max(1, Number(existingPlant.baseHeadHp || prof.hp || 300));
+                existingPlant.baseHeadHp = unitHp;
+                existingPlant.maxHp = existingPlant.heads * unitHp;
+                const nextPeapodHp = existingPlant.hp + unitHp;
+                existingPlant.hp = clamp(nextPeapodHp, 1, existingPlant.maxHp);
+              } else {
+                existingPlant.hp = existingPlant.maxHp;
+              }
             }
             this._lastStackedPlant = existingPlant;
             if (this._h2_hasItem(fwChain, "PlantSunpod")) {
               const bankPer = Math.max(25, Number(tierProps.SunBankPerTier || 25));
               existingPlant.sunBank = (existingPlant.sunBank || 0) + bankPer;
             }
-            if (this.mode === "battle") {
+            if (!isPreplaced && this.mode === "battle" && !peapodHandledStackSfx) {
               const stackInWater = col >= this.tideCol && !isPad && !this.plants.some((p) => p.col === col && p.row === row && p.isPad);
               this._h2_emitBoardPlantingEffect(col, row, fwChain, tierProps, false, false, stackInWater, isPad, existingPlant);
             }
@@ -3441,7 +3448,7 @@ export function installPlantFrameworkRuntime() {
 
       // PlantPowerLily.cpp & PAM_POPANIM_PLANT_POWERLILY have zero custom plant SFX (planting plays Play_Plant; PF drop plays Play_FoodDrop)
       if (!isPreplaced && this._h2_hasItem(fwChain, "PlantHolonut") && typeof this._playSfx === "function") {
-        this._playSfx(tierProps.SoundOnRegen || "Play_Plant_InfiNut_Spawn");
+        if (!plant._cppHolonutSpawnSfxPlayed) this._playSfx(tierProps.SoundOnRegen || "Play_Plant_InfiNut_Spawn");
       }
       if (this._h2_hasItem(fwChain, "PlantPhatBeet")) {
         this._getPam("popanim", "POPANIM_EFFECTS_PHATBEETS_TILE_HIT_SMALL");
@@ -4096,17 +4103,22 @@ export function installPlantFrameworkRuntime() {
           dur: gsExpDur,
         });
       } else if (this._h2_hasItem(fwChain, "PlantCherryBomb")) {
+        // sub_ebb0ec @ 0xebb0ec -> sub_64be3c @ 0x64be3c (TieredExplosions: "explosion", "explosion2", "explosion3", scale 1.5f)
+        const cbTierIdx = clamp(Math.trunc(Number(p.tier || 1)) - 1, 0, 2);
+        const cbExpClip = p._cherryTierExplosionClip || (cbTierIdx === 2 ? "explosion3" : (cbTierIdx === 1 ? "explosion2" : "explosion"));
         const rearExpPam = this._getPam("popanim", "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_REAR");
         const topExpPam = this._getPam("popanim", "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_TOP");
-        const rearExpDur = rigApiExp && rearExpPam ? rigApiExp.getClipDuration(rearExpPam, "explosion", 3.75) : 3.75;
-        const topExpDur = rigApiExp && topExpPam ? rigApiExp.getClipDuration(topExpPam, "explosion", 3.75) : 3.75;
+        const rearClipUse = (rearExpPam && rearExpPam.clips && rearExpPam.clips[cbExpClip]) ? cbExpClip : "explosion";
+        const topClipUse = (topExpPam && topExpPam.clips && topExpPam.clips[cbExpClip]) ? cbExpClip : "explosion";
+        const rearExpDur = rigApiExp && rearExpPam ? rigApiExp.getClipDuration(rearExpPam, rearClipUse, 3.75) : 3.75;
+        const topExpDur = rigApiExp && topExpPam ? rigApiExp.getClipDuration(topExpPam, topClipUse, 3.75) : 3.75;
         const cbFootY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
         this.splats.push({
           pam: "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_REAR",
-          clip: "explosion",
+          clip: rearClipUse,
           x: cx,
           y: cbFootY,
-          scale: 1.55,
+          scale: 1.50,
           pamAnchor: [175.0, 381.0],
           pamAnchorInPamUnits: true,
           elapsed: 0,
@@ -4114,10 +4126,10 @@ export function installPlantFrameworkRuntime() {
         });
         this.splats.push({
           pam: "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_TOP",
-          clip: "explosion",
+          clip: topClipUse,
           x: cx,
           y: cbFootY,
-          scale: 1.55,
+          scale: 1.50,
           pamAnchor: [175.0, 381.0],
           pamAnchorInPamUnits: true,
           elapsed: 0,
@@ -4226,12 +4238,26 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantBombegranate") && gridIdx && gridIdx.seedsMeta) {
+        // sub_f31d70 @ 0xf31d70 (sub_abb580 board shake) + sub_f31f00 @ 0xf31f00 (sub_9ba7f4 plantability & sub_aa20dc duplicate guard)
+        this.boardShakeTimer = Math.max(this.boardShakeTimer || 0, 0.24);
+        this.boardShakeMag = Math.max(this.boardShakeMag || 0, 4.5);
         const seedDmgVal = Number((prof && prof.suffixStats && prof.suffixStats.GridItemDamage) ?? tierProps.GridItemDamage ?? 200);
         const seedMetaId = gridIdx.seedsMeta.id;
+        const seedMetaLow = String(seedMetaId).toLowerCase();
         this._getPam("grid", seedMetaId);
-        const placeSeedAtCell = (sc, sr) => {
+        const canPlaceBombeSeedAt = (sc, sr, isCenterCell) => {
+          if (!isCenterCell && sc >= this.tideCol && !this.plants.some((op) => op && op.col === sc && op.row === sr && op.isPad)) {
+            return false;
+          }
+          const hasExistingSeed = Array.isArray(this.gridItems) && this.gridItems.some(
+            (gi) => gi && gi.col === sc && gi.row === sr && String(gi.id || "").toLowerCase() === seedMetaLow
+          );
+          return !hasExistingSeed;
+        };
+        const placeSeedAtCell = (sc, sr, isCenterCell = false) => {
+          if (!canPlaceBombeSeedAt(sc, sr, isCenterCell)) return;
           const spawnedSeed = this.spawnGridItem(seedMetaId, sc, sr);
-          const seedObj = spawnedSeed || this.gridItems.find((gi) => gi && gi.col === sc && gi.row === sr && String(gi.id || "").toLowerCase() === String(seedMetaId).toLowerCase());
+          const seedObj = spawnedSeed || this.gridItems.find((gi) => gi && gi.col === sc && gi.row === sr && String(gi.id || "").toLowerCase() === seedMetaLow);
           if (seedObj) {
             seedObj.seedDamage = seedDmgVal;
             seedObj.spawnElapsed = 0;
@@ -4242,8 +4268,9 @@ export function installPlantFrameworkRuntime() {
             const sc = p.col + dc;
             const sr = p.row + dr;
             if (sc < 0 || sc >= COLS || sr < 0 || sr >= ROWS) continue;
+            if (!canPlaceBombeSeedAt(sc, sr, dc === 0 && dr === 0)) continue;
             if (dc === 0 && dr === 0) {
-              placeSeedAtCell(sc, sr);
+              placeSeedAtCell(sc, sr, true);
             } else {
               const isDiagSeed = (dc !== 0 && dr !== 0);
               const launchSy = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H - 28;
@@ -6538,6 +6565,18 @@ export function installPlantFrameworkRuntime() {
           window.PvZ2Apk.PlantSunflower.activatePlantFood(this, p, prof, cx, cy);
         }
       } else if (this._h2_hasItem(fwChain, "PlantHolonut")) {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantHolonut" && p.m_framework) {
+          // PlantHolonut::vfunc_40 @ 0xe4e790 & PlantHolonut::vfunc_41 @ 0xe4ea30 -> vfunc_42 @ 0xe4eb0c
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant(this)) {
+            p.pfTimer = 0;
+            p.pfElapsed = 0;
+            return;
+          }
+          if (typeof p.m_framework.activatePlantFood === "function") {
+            p.m_framework.activatePlantFood(this, { rigApi, pam, prof, tierProps });
+            return;
+          }
+        }
         p.hp = p.maxHp;
         p.downed = false;
         p.regenTimer = 0;
@@ -6742,14 +6781,24 @@ export function installPlantFrameworkRuntime() {
           });
         }
       } else if (this._h2_hasItem(fwChain, "PlantHypnoShroom")) {
-        p.pfHypnoGarg = true;
-        p.hp = Math.max(p.hp, p.maxHp || 300);
-        const onDurHy = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
-          ? rigApi.getClipDuration(pam, "plantfood_on", 38.0 / 30.0)
-          : (38.0 / 30.0);
-        p._pfClipSeq = [{ clip: "plantfood_on", dur: onDurHy, loop: false }];
-        p.pfTimer = onDurHy;
-        p.pfElapsed = 0;
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantHypnoShroom" && p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          // PlantHypnoShroom::vfunc_40 @ 0xeca9e8 & PlantHypnoShroom::vfunc_41 @ 0xeca9fc
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            p.pfTimer = 0;
+            p.pfElapsed = 0;
+            return;
+          }
+          p.m_framework.activatePlantFood(this, { rigApi, pam });
+        } else {
+          p.pfHypnoGarg = true;
+          p.hp = Math.max(p.hp, p.maxHp || 300);
+          const onDurHy = (rigApi && pam && pam.clips && pam.clips.plantfood_on && rigApi.getClipDuration)
+            ? rigApi.getClipDuration(pam, "plantfood_on", 38.0 / 30.0)
+            : (38.0 / 30.0);
+          p._pfClipSeq = [{ clip: "plantfood_on", dur: onDurHy, loop: false }];
+          p.pfTimer = onDurHy;
+          p.pfElapsed = 0;
+        }
       } else if (this._h2_hasItem(fwChain, "PlantSpringbean")) {
         const pfDurSb = (rigApi && pam && rigApi.getClipDuration)
           ? rigApi.getClipDuration(pam, "plantfood", 3.1667)
@@ -6785,33 +6834,53 @@ export function installPlantFrameworkRuntime() {
           },
         });
       } else if (this._h2_hasItem(fwChain, "PlantCitron")) {
-        const gSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
-        const bpxYC = CELL_H / 76.0;
-        const cFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
-        if (gSpec && gSpec.pam) this._getPam("popanim", gSpec.pam);
-        if (gSpec && gSpec.impactPam) this._getPam("popanim", gSpec.impactPam);
-        p.pendingShotTimer = -1;
-        if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
-        this._getPam("popanim", "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE");
-        this.splats.push({ pam: "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE", clip: "Citron_Plantfood_Lightning_Charge", x: cx, y: cFootY - 28 * bpxYC, scale: 1.0, elapsed: 0, dur: 30.0 / 30.0 });
-        const pfClipDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 41.0 / 30.0) : (41.0 / 30.0);
-        const fireEvtC = (rigApi && pam && rigApi.getClipEventTime)
-          ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 24.0 / 30.0)
-          : (24.0 / 30.0);
-        p.pfTimer = pfClipDurC;
-        p.pfAnimClip = "plantfood";
-        p.pfAnimTime = 0;
-        p.reloadTimer = 0;
-        p.citronPfState = {
-          elapsed: 0,
-          totalDur: pfClipDurC,
-          fireAt: fireEvtC > 0 ? fireEvtC : (24.0 / 30.0),
-          fired: false,
-        };
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantCitron" && p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          // PlantCitron::vfunc_40 @ 0xe4a3c0 & PlantCitron::vfunc_41 @ 0xe4a3f0 -> sub_e49d10(this, 14)
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            p.pfTimer = 0;
+            p.pfElapsed = 0;
+            return;
+          }
+          p.m_framework.activatePlantFood(this, { cx, rigApi, pam, prof, tierProps });
+        } else {
+          const gSpec = (p.actions && p.actions[1] && p.actions[1].projSpec) || p.pfProjectileSpec || p.projectileSpec;
+          const bpxYC = CELL_H / 76.0;
+          const cFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
+          if (gSpec && gSpec.pam) this._getPam("popanim", gSpec.pam);
+          if (gSpec && gSpec.impactPam) this._getPam("popanim", gSpec.impactPam);
+          p.pendingShotTimer = -1;
+          if (p._pendingActionQueue) p._pendingActionQueue.length = 0;
+          this._getPam("popanim", "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE");
+          this.splats.push({ pam: "POPANIM_EFFECTS_CITRON_PLANTFOOD_LIGHTNING_CHARGE", clip: "Citron_Plantfood_Lightning_Charge", x: cx, y: cFootY - 28 * bpxYC, scale: 1.0, elapsed: 0, dur: 30.0 / 30.0 });
+          const pfClipDurC = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 41.0 / 30.0) : (41.0 / 30.0);
+          const fireEvtC = (rigApi && pam && rigApi.getClipEventTime)
+            ? rigApi.getClipEventTime(pam, "plantfood", ["use_action", "use_special", "fire"], 24.0 / 30.0)
+            : (24.0 / 30.0);
+          p.pfTimer = pfClipDurC;
+          p.pfAnimClip = "plantfood";
+          p.pfAnimTime = 0;
+          p.reloadTimer = 0;
+          p.citronPfState = {
+            elapsed: 0,
+            totalDur: pfClipDurC,
+            fireAt: fireEvtC > 0 ? fireEvtC : (24.0 / 30.0),
+            fired: false,
+          };
+        }
       } else if (this._h2_hasItem(fwChain, "PlantCoconutCannon")) {
-        p.reloadTimer = 0;
-        p.reloadElapsed = 0;
-        this._fireCoconutCannon(p, true);
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantCoconutCannon" && p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          // PlantCoconutCannon::vfunc_40 @ 0xeb6f3c & PlantCoconutCannon::vfunc_41 @ 0xeb6f44
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            p.pfTimer = 0;
+            p.pfElapsed = 0;
+            return;
+          }
+          p.m_framework.activatePlantFood(this);
+        } else {
+          p.reloadTimer = 0;
+          p.reloadElapsed = 0;
+          this._fireCoconutCannon(p, true);
+        }
       } else if (this._h2_hasItem(fwChain, "PlantHollyKnight")) {
         p.reloadTimer = 0;
         p.reloadElapsed = 0;
@@ -8079,6 +8148,14 @@ export function installPlantFrameworkRuntime() {
           }
         }
       } else if (this._h2_hasItem(fwChain, "PlantBloomingHearts")) {
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          // PlantBloomingHearts::vfunc_40 @ 0xf1af90, vfunc_41 @ 0xf1af98, vfunc_18 @ 0xf1afe8 & vfunc_16 @ 0xf1b808
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         const bpxYBh = CELL_H / 76.0;
         const bhFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
         const pfDurBh = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, "plantfood", 2.0) : 2.0;
@@ -9018,6 +9095,10 @@ export function installPlantFrameworkRuntime() {
           },
         });
       } else if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
+        if (p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+          // PlantRedStinger::vfunc_40 @ 0xe7cdb8
+          return;
+        }
         this._h2_resolveRedStingerZoneAction(p, prof);
         const maxLocR = (pam && pam.clips && pam.clips.plantfood3) ? 2 : 1;
         const locStateR = clamp(Number(p.redStingerLocState ?? p.locZone ?? (p.col <= 1 ? 0 : 1)), 0, maxLocR);
@@ -9172,6 +9253,10 @@ export function installPlantFrameworkRuntime() {
           });
         }
       } else if (this._h2_hasItem(fwChain, "PlantPeapod") || this._h2_hasItem(fwChain, "PlantSunpod")) {
+        const isPeapodCorePf = Boolean(this._h2_hasItem(fwChain, "PlantPeapod") && p.m_framework);
+        if (isPeapodCorePf && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+          return;
+        }
         const pfActP = (p.actions && p.actions[1]) || null;
         const pfSpec = (pfActP && pfActP.projSpec) || p.pfProjectileSpec || p.projectileSpec;
         const bpxYP = CELL_H / 76.0;
@@ -9209,13 +9294,22 @@ export function installPlantFrameworkRuntime() {
           loopDur: loopDurP,
           offDur: offDurP,
           elapsed: 0,
+          firedEndPf: false,
         };
+        if (isPeapodCorePf && typeof p.m_framework.onPlantAnimEvent === "function") {
+          // PlantPeapod::vfunc_86 @ 0xe047b0: plantfood_on frame 0 command "begin_plantfood" -> "Play_PeaPod_Emerge_PF"
+          p.m_framework.onPlantAnimEvent(this, "begin_plantfood", tierProps);
+        }
         for (let k = 0; k < useShotTimesP.length; k++) {
           const fireDelayP = onDurP + useShotTimesP[k];
           this.pendingAmbushActions.push({
             rem: fireDelayP,
             fn: () => {
               if (!this._h2_hasItem(this.plants, p)) return;
+              if (isPeapodCorePf && typeof p.m_framework.onPlantDying === "function") {
+                p.m_framework.onPlantDying(this, prof, true);
+                return;
+              }
               const gPr = this._makeProjectileFromPlant(p, pfSpawnXP, pfSpawnYP, p.row, gSpd, 0, 1.0, giantCustomSpec);
               gPr.groundY = pFootY;
               gPr.zHeight = Math.max(0, pFootY - pfSpawnYP);
@@ -10527,8 +10621,13 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantCitron")) {
-        if (p.citronState && p.citronState !== "charged") return false;
-        if ((p.reloadTimer || 0) > 0) return false;
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantCitron" && p.m_framework && typeof p.m_framework.canTriggerAbilityNow === "function") {
+          // PlantCitron::vfunc_110 @ 0xe4a3c8 gates firing while charging, recovering, or running Plant Food
+          if (!p.m_framework.canTriggerAbilityNow(this)) return false;
+        } else {
+          if (p.citronState && p.citronState !== "charged") return false;
+          if ((p.reloadTimer || 0) > 0) return false;
+        }
         const hasLaneZ = this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x >= footX - 10 && z.x <= LAWN_X + 8.95 * CELL_W);
         if (hasLaneZ) return true;
         return this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= footX - 10);
@@ -10537,6 +10636,10 @@ export function installPlantFrameworkRuntime() {
       if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
         const pcat = this.plantMap ? this.plantMap.get(String(p.id || "").toLowerCase()) : null;
         const prof = pcat ? this._h2_resolvePlantTierProfile(pcat, p.tier || 1) : null;
+        if (p.m_framework && typeof p.m_framework.updatePlantExpiration === "function") {
+          // PlantRedStinger::vfunc_33 @ 0xe7cdc0
+          return Boolean(p.m_framework.updatePlantExpiration(this, prof, footX, targetableZ));
+        }
         const zAct = this._h2_resolveRedStingerZoneAction(p, prof);
         if (!zAct || !zAct.projSpec) return false;
         return this._h2_actionMatchesTriggerRange(p, zAct, footX, targetableZ);
@@ -11102,6 +11205,7 @@ export function installPlantFrameworkRuntime() {
         p.citronPhaseTimer = Number(p.citronRecoveryTime || (43.0 / 30.0));
         p.citronPhaseElapsed = 0;
         p.reloadTimer = 0;
+        if (p.m_framework && Array.isArray(fwChain) && fwChain[0] === "PlantCitron") p.m_framework.m_state = 12;
         return true;
       }
 
@@ -11574,6 +11678,11 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
+        if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+          // PlantRedStinger::vfunc_86 @ 0xe7d4d0 ("use_attack" / "use_action")
+          const evCmdRs = (p._activeActionEvt && p._activeActionEvt.cmd) ? String(p._activeActionEvt.cmd) : "use_attack";
+          return Boolean(p.m_framework.onPlantAnimEvent(this, evCmdRs, prof));
+        }
         const isUseActionCmd = Boolean(p._activeActionEvt && p._activeActionEvt.cmd === "use_action");
         const pActsRs = (prof && prof.actions) || p.actions || [];
         const zAct = (isUseActionCmd && pActsRs[0] && pActsRs[0].projSpec)
@@ -11892,6 +12001,10 @@ export function installPlantFrameworkRuntime() {
 
       if (this._h2_hasItem(fwChain, "PlantHollyKnight")) {
         return false;
+      }
+      if (this._h2_hasItem(fwChain, "PlantBloomingHearts") && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
+        // PlantBloomingHearts::vfunc_18 @ 0xf1afe8: normal lobbed throw + Play_Cabbagepult_Throw Wwise audio
+        return Boolean(p.m_framework.onPlantDying(this, prof, false));
       }
 
       if (this._h2_hasItem(fwChain, "PlantMelonpult") && Array.isArray(fwChain) && fwChain[0] === "PlantMelonpult" && p.m_framework && typeof p.m_framework.onPlantDying === "function") {
@@ -12357,9 +12470,18 @@ export function installPlantFrameworkRuntime() {
           usePy = footY + basePnY * (CELL_H / 76.0);
         }
       } else if (isPeapodShot) {
-        const activeHeadIdx = p._activeActionEvt ? clamp(Number(p._activeActionEvt.headIdx || 0), 0, 4) : 0;
-        usePx = px + peapodHeadDx[activeHeadIdx] * plantScale * BOARD_TO_PX;
-        usePy = py - peapodHeadDz[activeHeadIdx] * plantScale * (CELL_H / 76.0);
+        if (this._h2_hasItem(fwChain, "PlantPeapod") && !(customShotSpec && customShotSpec._isPfShot) && p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+          const evtCmd = (p._activeActionEvt && p._activeActionEvt.cmd) ? String(p._activeActionEvt.cmd) : "use_action1";
+          const muzzlePos = p.m_framework.onPlantAnimEvent(this, evtCmd, { px, py, plantScale });
+          if (muzzlePos && typeof muzzlePos === "object") {
+            usePx = muzzlePos.usePx;
+            usePy = muzzlePos.usePy;
+          }
+        } else {
+          const activeHeadIdx = p._activeActionEvt ? clamp(Number(p._activeActionEvt.headIdx || 0), 0, 4) : 0;
+          usePx = px + peapodHeadDx[activeHeadIdx] * plantScale * BOARD_TO_PX;
+          usePy = py - peapodHeadDz[activeHeadIdx] * plantScale * (CELL_H / 76.0);
+        }
       }
 
       const baseSpd = (customShotSpec && customShotSpec.speed ? customShotSpec.speed * BOARD_TO_PX : projSpd) || 460;
@@ -12677,7 +12799,9 @@ export function installPlantFrameworkRuntime() {
         }
       } else if (isCoconutFw) {
         // PlantCoconutCannon.cpp (0xeb6f44): Play_Coconut_Cannon_Fire (normal) / Play_CoconutCannon_PF_Fire (Plant Food)
-        this._playSfx(isPf ? "Play_CoconutCannon_PF_Fire" : "Play_Coconut_Cannon_Fire", p.col);
+        if (!(isPf && p._cppCoconutPfSfxPlayed)) {
+          this._playSfx(isPf ? "Play_CoconutCannon_PF_Fire" : "Play_Coconut_Cannon_Fire", p.col);
+        }
       }
     },
 
@@ -14370,7 +14494,7 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        if (this._h2_hasItem(fwChain, "PlantCitron")) {
+        if (!(Array.isArray(fwChain) && fwChain[0] === "PlantCitron" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && this._h2_hasItem(fwChain, "PlantCitron")) {
           const chillMulC = p.frostStage === 2 ? 0.48 : p.frostStage === 1 ? 0.68 : 1.0;
           if (p.citronPfState) {
             const stC = p.citronPfState;
@@ -14433,9 +14557,19 @@ export function installPlantFrameworkRuntime() {
             p.pfAnimClip = "plantfood";
             p.pfAnimTime = stPp.elapsed - stPp.onDur;
           } else if (stPp.elapsed < stPp.onDur + stPp.loopDur + stPp.offDur) {
+            if (!stPp.firedEndPf) {
+              stPp.firedEndPf = true;
+              if (this._h2_hasItem(fwChain, "PlantPeapod") && p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
+                // PlantPeapod::vfunc_86 @ 0xe047b0: plantfood_off frame 0 command "end_plantfood" -> "Play_PeaPod_Descend_PF"
+                p.m_framework.onPlantAnimEvent(this, "end_plantfood", null);
+              }
+            }
             p.pfAnimClip = "plantfood_off";
             p.pfAnimTime = stPp.elapsed - (stPp.onDur + stPp.loopDur);
           } else {
+            if (this._h2_hasItem(fwChain, "PlantPeapod") && p.m_framework) {
+              p.m_framework.m_pfActive = false;
+            }
             p.peapodPfState = null;
             p.pfAnimClip = null;
             p.pfAnimTime = undefined;
@@ -14695,86 +14829,9 @@ export function installPlantFrameworkRuntime() {
         }
 
         if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
-          if (p._prevRedStingerCol === undefined) {
-            p._prevRedStingerCol = p.col;
-          } else if (p._prevRedStingerCol !== p.col) {
-            p._prevRedStingerCol = p.col;
-            this._h2_resolveRedStingerZoneAction(p, prof);
-            const locList = (prof && prof.locationData) || [];
-            const locIdx = clamp(Number(p.redStingerLocState ?? 0), 0, Math.max(0, locList.length - 1));
-            const newMax = Number((locList[locIdx] && (locList[locIdx].Hitpoints ?? locList[locIdx].MaxHealth)) || (prof && prof.hp) || p.maxHp || 300);
-            if (newMax > 0 && p.maxHp > 0) {
-              p.hp = Math.min(newMax, (p.hp / p.maxHp) * newMax);
-              p.maxHp = newMax;
-            }
-          }
-          if (p.redStingerPfState) {
-            const stRs = p.redStingerPfState;
-            stRs.elapsed += dt;
-            const beamEndT = stRs.fireLaserAt + stRs.beamDur;
-            const applyRsBeamPulse = (remSlowSec) => {
-              const sapCondRs = this._h2_condName(32) || this._h2_condName(0);
-              for (let zi = 0; zi < this.zombies.length; zi++) {
-                const lz = this.zombies[zi];
-                if (!lz || lz._citronTossed || lz.hypnotized || lz.isUnderDancerPiano || lz.hp <= 0) continue;
-                if (lz.row === p.row && lz.x >= footX - 10) {
-                  this._damageZombie(lz, stRs.pulseDmg, true, [], false, { damageFlags: ["bypass_shield", "plantfood_effect"] });
-                  if (sapCondRs && remSlowSec > 0) {
-                    this._applyZombieCondition(lz, sapCondRs, remSlowSec);
-                  }
-                }
-              }
-              for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
-                const g = this.gridItems[gi];
-                if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row || g.col < p.col) continue;
-                g.hp -= stRs.pulseDmg;
-                if (g.hp <= 0) {
-                  this._recordDestroyedGridItem(g.id);
-                  this.gridItems.splice(gi, 1);
-                }
-              }
-            };
-            if (stRs.isLaserMode !== false) {
-              if (!stRs.beamStarted && stRs.elapsed >= stRs.fireLaserAt) {
-                stRs.beamStarted = true;
-                stRs.pulseAcc = 0;
-                const bpxYRs = CELL_H / 76.0;
-                this._getPam("popanim", "POPANIM_EFFECTS_REDSTINGER_BEAM");
-                this.splats.push({
-                  pam: "POPANIM_EFFECTS_REDSTINGER_BEAM",
-                  clip: "laser_beam",
-                  pamAnchor: [0, 0],
-                  pamAnchorInPamUnits: true,
-                  loop: true,
-                  x: footX - 100 * BOARD_TO_PX,
-                  y: footY - 115 * bpxYRs,
-                  scale: 1.0,
-                  elapsed: 0,
-                  dur: stRs.beamDur,
-                });
-                applyRsBeamPulse(stRs.beamDur);
-              } else if (stRs.beamStarted && stRs.elapsed < beamEndT) {
-                stRs.pulseAcc += dt;
-                while (stRs.pulseAcc >= stRs.loopClipDur) {
-                  stRs.pulseAcc -= stRs.loopClipDur;
-                  applyRsBeamPulse(stRs.beamDur);
-                }
-              }
-            }
-            if (stRs.elapsed < stRs.startDur) {
-              p.pfAnimClip = stRs.startClip;
-              p.pfAnimTime = stRs.elapsed;
-            } else if (stRs.elapsed < beamEndT) {
-              p.pfAnimClip = stRs.loopClip;
-              p.pfAnimTime = (stRs.elapsed - stRs.startDur) % stRs.loopClipDur;
-            } else if (stRs.elapsed < beamEndT + stRs.endDur) {
-              p.pfAnimClip = stRs.endClip;
-              p.pfAnimTime = stRs.elapsed - beamEndT;
-            } else {
-              p.redStingerPfState = null;
-              p.pfAnimClip = null;
-              p.pfAnimTime = undefined;
-            }
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            // PlantRedStinger::vfunc_36 @ 0xe7cdd8, vfunc_86 @ 0xe7d4d0 & vfunc_42 @ 0xe7df40
+            p.m_framework.updatePlantAbility(this, dt, tierProps, 1.0, prof);
           }
         }
 

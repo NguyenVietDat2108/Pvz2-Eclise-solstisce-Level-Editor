@@ -3332,6 +3332,15 @@ export function installZombieRuntime() {
         }
         dmg = Math.max(0, dmg - absorbed);
       }
+      if (pFw === "PlantHolonut" && targetPlant.m_framework && pFwChain[0] === "PlantHolonut") {
+        // PlantHolonut::vfunc_15 @ 0xe4e524 ("Play_Chomp_Soft") & PlantHolonut::vfunc_77 @ 0xe4da08
+        if (typeof targetPlant.m_framework.playBeingEatenSound === "function") {
+          targetPlant.m_framework.playBeingEatenSound(this, targetPlant.col, z);
+        }
+        if (typeof targetPlant.m_framework.getWeaponSpawnOffset === "function" && targetPlant.m_framework.getWeaponSpawnOffset(this, dmg, z)) {
+          return;
+        }
+      }
       targetPlant.hp -= dmg;
       targetPlant.regenTimer = 0;
       if (targetPlant.hp <= 0) {
@@ -3455,31 +3464,34 @@ export function installZombieRuntime() {
           }
         }
         if (z && pFw === "PlantHypnoShroom" && !z.hypnotized && !z.isPiano) {
-          const noHypList = getPlantProp("CannotBeHypnotized");
-          const zLowIdH = String(z.id || "").toLowerCase();
-          const zLowTyH = String(z.typeName || "").toLowerCase();
-          const blockedHypno = Array.isArray(noHypList) && noHypList.some((ex) => {
-            const exL = String(ex || "").toLowerCase();
-            return exL === zLowIdH || exL === zLowTyH;
-          });
-          if (!blockedHypno) {
-            const healPct = (typeof targetPlant.healPct === "number" && targetPlant.healPct > 0)
-              ? targetPlant.healPct
-              : (getPlantProp("HealsOnHypnosis") && Number(getPlantProp("HypnotismHealPercentage") ?? 0) <= 0
-                ? 1.0
-                : Number(getPlantProp("HypnotismHealPercentage") ?? 1.0));
-            if (targetPlant.pfHypnoGarg) {
-              const gargs = idx.zombiesByClass.get("ZombieGargantuar") || [];
-              const hw = (this.stageInfo && this.stageInfo.prefix) || "";
-              const gargMatch = gargs.find((gz) => gz.homeWorld === hw && gz.isBasicZombie !== false) || gargs[0];
-              if (gargMatch) {
-                const gz = this.spawnZombie(gargMatch.id, z.row, z.x, false);
-                if (gz) this._hypnotizeZombie(gz, 1.0);
-                const zIdx = this.zombies.indexOf(z);
-                if (zIdx !== -1) this.zombies.splice(zIdx, 1);
+          if (targetPlant.m_framework && pFwChain[0] === "PlantHypnoShroom" && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+            // PlantHypnoShroom::vfunc_77 @ 0xeca134 & PlantHypnoShroom::vfunc_57 @ 0xeca12c
+            targetPlant.m_framework.getWeaponSpawnOffset(this, z, Math.max(1, Number(targetPlant.hp || 50)), { idx, getPlantProp });
+          } else {
+            const noHypList = getPlantProp("CannotBeHypnotized");
+            const zLowIdH = String(z.id || "").toLowerCase();
+            const zLowTyH = String(z.typeName || "").toLowerCase();
+            const blockedHypno = Array.isArray(noHypList) && noHypList.some((ex) => {
+              const exL = String(ex || "").toLowerCase();
+              return exL === zLowIdH || exL === zLowTyH;
+            });
+            if (!blockedHypno) {
+              const healPct = (typeof targetPlant.healPct === "number" && targetPlant.healPct > 0)
+                ? targetPlant.healPct
+                : Number(getPlantProp("HypnotismHealPercentage") ?? 0);
+              if (targetPlant.pfHypnoGarg) {
+                const gargs = idx.zombiesByClass.get("ZombieGargantuar") || [];
+                const hw = (this.stageInfo && this.stageInfo.prefix) || "";
+                const gargMatch = gargs.find((gz) => gz.homeWorld === hw && gz.isBasicZombie !== false) || gargs[0];
+                if (gargMatch) {
+                  const gz = this.spawnZombie(gargMatch.id, z.row, z.x, false);
+                  if (gz) this._hypnotizeZombie(gz, 1.0);
+                  const zIdx = this.zombies.indexOf(z);
+                  if (zIdx !== -1) this.zombies.splice(zIdx, 1);
+                }
+              } else if (!z.isGarg) {
+                this._hypnotizeZombie(z, healPct);
               }
-            } else if (!z.isGarg) {
-              this._hypnotizeZombie(z, healPct);
             }
           }
         }

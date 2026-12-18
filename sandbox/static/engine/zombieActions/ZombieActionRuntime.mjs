@@ -55,9 +55,7 @@ export function installZombieActionRuntime() {
     // ZombieDropZombiesOnBoardActionHandler::vfunc_16 @ 0x148a0c0, ZombieDropZombiesOnBoardActionHandler::vfunc_17 @ 0x148a490, ZombieDropZombiesOnBoardActionHandler::vfunc_18 @ 0x148abf0
     Reg.ensureRegisteredClass("ZombieDropZombiesOnBoardActionHandler", "ZombieActionHandler");
     // ZombieIdleActionDefinition::vfunc_15 @ 0x1059688
-    Reg.defineVirtualMethods("ZombieIdleActionDefinition", "ZombieTimedActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieIdleActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    Reg.ensureRegisteredClass("ZombieIdleActionDefinition", "ZombieTimedActionDefinition");
     // ZombieIdleActionHandler::vfunc_16 @ 0x1059b94, ZombieIdleActionHandler::vfunc_17 @ 0x1059c74, ZombieIdleActionHandler::vfunc_18 @ 0x1059cf4
     Reg.ensureRegisteredClass("ZombieIdleActionHandler", "ZombieTimedActionHandler");
     // ZombieInstantTargetAttackActionDefinition::vfunc_15 @ 0x1490cf0
@@ -3180,7 +3178,9 @@ export function installZombieActionRuntime() {
       }
 
       // 15. CustomDamageSteps threshold actions (ZombieCakeTank / ZombieGeneralBase)
-      if (Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
+      if (z.zombieClass === "ZombieCakeTank" && typeof z.cppStepCakeTankRuntime === "function") {
+        if (z.cppStepCakeTankRuntime(this, dt, spdFactor)) return true;
+      } else if (Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
         const hpRatio = z.maxHp > 0 ? (z.hp / z.maxHp) : 1.0;
         if (!z._r4TriggeredDamageSteps) z._r4TriggeredDamageSteps = new Set();
         for (let si = 0; si < z.customDamageSteps.length; si++) {
@@ -3283,37 +3283,10 @@ export function installZombieActionRuntime() {
         }
       }
 
-      // 17. ZombieEightiesGargantuar ranged shockwave during active jam ("eat" 38f windup -> "smash_left" sonic wave)
-      if (chainSet.has("ZombieEightiesGargantuar") && z.jamActive && z.x <= LAWN_X + 8.6 * CELL_W) {
-        const arbDelay = Math.max(3.5, Number(zProps.ArbitrarySmashDelay ?? 6.0));
-        z._eightiesGargWaveCd = (typeof z._eightiesGargWaveCd === "number" ? z._eightiesGargWaveCd : arbDelay * 0.6) - dt * spdFactor;
-        if (z._eightiesGargWaveCd <= 0 && (z.smashTimer || 0) <= 0 && !z.eating) {
-          const variance = Math.max(0, Number(zProps.ArbitrarySmashDelayVariance ?? 0.0));
-          z._eightiesGargWaveCd = arbDelay * (1.0 + Math.random() * variance);
-          if (z.x <= LAWN_X + 8.85 * CELL_W && z.x >= LAWN_X + 0.5 * CELL_W) {
-            const gPam = this._getPam("zombie", z.assetId || z.id);
-            const gRig = window.SolsticeAnimRig;
-            const fullSmashSec = (gRig && gPam && gRig.getClipDuration) ? gRig.getClipDuration(gPam, "smash_left", 53.0 / 30.0) : (53.0 / 30.0);
-            const hitEvtSec = (gRig && gPam && gRig.getClipEventTime)
-              ? gRig.getClipEventTime(gPam, "smash_left", ["smash_left", "smash_right", "use_action"], 30.0 / 30.0)
-              : 1.0;
-            this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
-            this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = "smash_left";
-            z.smashClipOffset = 0;
-            z.smashTimer = Math.max(fullSmashSec, hitEvtSec + 0.35);
-            z.smashElapsed = 0;
-            z.smashDealt = true; // ranged arbitrary smash fires ShockWaveDefault via _pendingWindupAction (not double-triggering melee)
-            z._pendingWindupAction = {
-              kind: "eighties_garg_sonic",
-              fireSec: hitEvtSec > 0.1 ? hitEvtSec : 1.0,
-              fired: false,
-              nextClip: "",
-            };
-            return true;
-          }
+      // 17. ZombieEightiesGargantuar::vfunc_29 (0xb31228) arbitrary smash during active jam ("eat" 38f windup -> "smash_left" sonic wave @ 0xb30c24)
+      if (chainSet.has("ZombieEightiesGargantuar") && typeof z.cppStepEightiesGargRuntime === "function") {
+        if (z.cppStepEightiesGargRuntime(this, dt, spdFactor)) {
+          return true;
         }
       }
 

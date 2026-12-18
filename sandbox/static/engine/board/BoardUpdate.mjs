@@ -16399,33 +16399,10 @@ export function installBoardUpdate() {
               const gSmashDmg = Number(z.smashDamage || zProps.SmashDamage || 1500);
               this._squishPlant(vic1, z, gSmashDmg);
             }
-            if (z.jamActive && this._h4_hasExact(zChain, "ZombieEightiesGargantuar")) {
-              const swRecM = caches.projByAlias && caches.projByAlias.get("shockwavedefault");
-              const swFieldsM = (swRecM && swRecM.fields) || {};
-              const spOffM = zProps.ShockWaveSpawnOffset || { x: -50, y: -20 };
-              const attOffM = swFieldsM.AttachedPAMOffset || { x: -100.5, y: -97.0 };
-              this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE");
-              this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-              const syM = LAWN_Y + (z.row + PLANT_CELL_Y) * CELL_H + Number(spOffM.y ?? -20) * (CELL_H / 76.0);
-              this.projectiles.push({
-                x: z.x + Number(spOffM.x ?? -50) * BOARD_TO_PX,
-                startX: z.x + Number(spOffM.x ?? -50) * BOARD_TO_PX,
-                y: syM,
-                startY: syM,
-                zHeight: 0, dzDt: 0, row: z.row,
-                vx: -250.0 * BOARD_TO_PX, vy: 0,
-                dmg: Number(swFieldsM.BaseDamage ?? 600),
-                splash: 0, bounces: 0, pierce: false, lob: false,
-                enemyShot: true, eightiesSonicWave: true, authoredLeft: true,
-                pamAnchor: [-Number(attOffM.x ?? -100.5), -Number(attOffM.y ?? -97.0)],
-                pamAnchorInPamUnits: false,
-                ownerZombie: z, noPeaFallback: true, conds: [],
-                pamId: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE",
-                clipName: "animation", renderImg: "",
-                impactPam: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT",
-                impactClip: "animation", scale: 1.0, age: 0, rot: 0, spin: 0, hitSet: new Set(),
-              });
-            }
+              if (this._h4_hasExact(zChain, "ZombieEightiesGargantuar") && typeof z.cppOnBoardMeleeSmashEvent === "function") {
+                // ZombieEightiesGargantuar::vfunc_170 (0xb30c24) -> sub_b30f18 (0xb30f18) & sub_b3089c (0xb3089c)
+                z.cppOnBoardMeleeSmashEvent(this);
+              }
           }
           if (isGargEntity && z.smashDealt && !z.smashSecondDealt && (z.smashSecondHitTime || 0) > 0 && z.smashElapsed >= z.smashSecondHitTime) {
             z.smashSecondDealt = true;
@@ -18586,11 +18563,10 @@ export function installBoardUpdate() {
             continue;
           }
 
+          // ZombieBigHeadBarrelRoller inherits ZombiePirateBarrelPusher::vfunc_124 (0xbc5714) & sub_bc5100 (0xbc5100):
+          // when m_myBarrel is gone (!z._pushedBarrel), clear m_hasShield (z.barrelBroken = true) and bite normally at EatDPS = 100
           if (this._h4_hasExact(zChain, "ZombieBigHeadBarrelRoller") && !z.barrelBroken && !z._pushedBarrel) {
-            const hasBarrelCap = Number(targetPlant.maxInstantCrushDamage || targetPlant.plantSmashDamage || tpProps.SmashDamage || 0) > 0 || this._h4_hasExact(tpFw, "PlantSpikerock") || this._h4_hasExact(tpFw, "PlantEscapeRoot");
-            if (hasBarrelCap) this._squishPlant(targetPlant, z, 2400);
-            else this._damagePlantFromEat(z, targetPlant, 2400);
-            continue;
+            z.barrelBroken = true;
           }
           // ZombiePirateBarrelPusher::vfunc_108 (0xbc546c) & ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): while pushing a live barrel, pusher does not melee-bite plants directly
           if (z.isBarrelRoller || this._h4_hasExact(zChain, "ZombiePirateBarrelPusher")) {

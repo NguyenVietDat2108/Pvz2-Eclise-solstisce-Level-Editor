@@ -59,8 +59,7 @@ export function installZombieRuntime() {
     });
     // ZombieBigHeadAllStar::vfunc_189 @ 0xc063cc, ZombieBigHeadAllStar::vfunc_190 @ 0xc06428
     Reg.defineVirtualMethods("ZombieBigHeadAllStar", "ZombieModernAllStar", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
     });
     // ZombieModernBalloon::vfunc_189 @ 0xbbcaf0, ZombieModernBalloon::vfunc_190 @ 0xbbcbe0
     Reg.defineVirtualMethods("ZombieModernBalloon", "Zombie", {
@@ -69,15 +68,13 @@ export function installZombieRuntime() {
     });
     // ZombieBigHeadBalloon::vfunc_189 @ 0xc065d0, ZombieBigHeadBalloon::vfunc_190 @ 0xc06628
     Reg.defineVirtualMethods("ZombieBigHeadBalloon", "ZombieModernBalloon", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_BALLOON_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_BALLOON_ASH"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_BALLOON_SHOCK"; },
     });
     Reg.ensureRegisteredClass("ZombiePirateBarrelPusher", "Zombie");
     Reg.ensureRegisteredClass("ZombieBigHeadBarrelRoller", "ZombiePirateBarrelPusher");
     // ZombieBigHeadBasic::vfunc_189 @ 0xc06ae0, ZombieBigHeadBasic::vfunc_190 @ 0xc06b3c
     Reg.defineVirtualMethods("ZombieBigHeadBasic", "ZombieBasic", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
     });
     // ZombieGargantuar::vfunc_96 @ 0xb53ef0, ZombieGargantuar::vfunc_103 @ 0xb54b6c, ZombieGargantuar::vfunc_107 @ 0xc022f8, ZombieGargantuar::vfunc_189 @ 0xc02300, ZombieGargantuar::vfunc_190 @ 0xc02358
     Reg.defineVirtualMethods("ZombieGargantuar", "Zombie", {
@@ -131,10 +128,12 @@ export function installZombieRuntime() {
       getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
       isCommandImmune() { return true; },
     });
-    // ZombieCakeTank::vfunc_107 @ 0xc08ed8, ZombieCakeTank::vfunc_189 @ 0xc08ee0, ZombieCakeTank::vfunc_190 @ 0xc08f30
+    // ZombieCakeTank::vfunc_29 @ 0xb7afc0, ZombieCakeTank::vfunc_81 @ 0xc08ec0, ZombieCakeTank::vfunc_82 @ 0xc08ec8, ZombieCakeTank::vfunc_83 @ 0xc08ed0, ZombieCakeTank::vfunc_107 @ 0xc08ed8, ZombieCakeTank::vfunc_169 @ 0xb7ae88, ZombieCakeTank::vfunc_184 @ 0xb7af94, ZombieCakeTank::vfunc_189 @ 0xc08ee0, ZombieCakeTank::vfunc_190 @ 0xc08f30, ZombieCakeTank::vfunc_214 @ 0xb7b420
     Reg.defineVirtualMethods("ZombieCakeTank", "ZombieGeneralBase", {
       getFlickAndKnockbackFlags() { return 1; },
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
+      getShockEffectPam() {
+        return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK";
+      },
       getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
     });
     Reg.ensureRegisteredClass("ZombieGeneralProps", "ZombieWithActionsProps");
@@ -4178,8 +4177,15 @@ export function installZombieRuntime() {
         }
       }
 
+      // ZombieCakeTank::vfunc_184 @ 0xb7af94 & sub_c4c7d4 @ 0xc4c7d4: flag pending CustomDamageSteps check (u8_494 = 1) and clamp single-step HP in updateObject (0xb7afc0)
+      const CakeTankCtor = (window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieCakeTank")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieCakeTank"));
+      const isCakeTankInst = Boolean(z && (z.zombieClass === "ZombieCakeTank" || (CakeTankCtor && z instanceof CakeTankCtor)));
+      if (isCakeTankInst && typeof z.cppNotifyCakeTankDamaged === "function") {
+        z.cppNotifyCakeTankDamaged(this);
+      }
+
       // Fire CustomDamageSteps <= 0% (e.g. CakeTank tier1 cake shatter & drops) immediately upon reaching 0 HP
-      if (z.hp <= 0 && Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
+      if (!isCakeTankInst && z.hp <= 0 && Array.isArray(z.customDamageSteps) && z.customDamageSteps.length > 0) {
         if (!z._r4TriggeredDamageSteps) z._r4TriggeredDamageSteps = new Set();
         for (let si = 0; si < z.customDamageSteps.length; si++) {
           const step = z.customDamageSteps[si];

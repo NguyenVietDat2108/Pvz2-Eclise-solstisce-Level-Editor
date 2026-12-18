@@ -1380,6 +1380,11 @@ export function installBoardUpdate() {
         if (rushRes && rushRes.absorbed) return false;
       }
       if (!p.rushedOnce && (this._h4_hasExact(fwChain, "PlantGuacodile") || this._h4_hasExact(fwChain, "PlantParsnip")) && typeof this._startPlantLaneRush === "function") {
+        if (this._h4_hasExact(fwChain, "PlantGuacodile") && p.m_framework && typeof p.m_framework.canPlantPerformAttackNow === "function") {
+          // PlantGuacodile::vfunc_84 @ 0xdf8fe8: crush trigger initiates lane rush sub_df8550
+          p.m_framework.canPlantPerformAttackNow(this);
+          return false;
+        }
         p.hp = 9999;
         this._startPlantLaneRush(p);
         return false;
@@ -1403,6 +1408,11 @@ export function installBoardUpdate() {
         return false;
       }
 
+      if (this._h4_hasExact(fwChain, "PlantExplodeOVine") && p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+        p.m_framework.isPlantIncapacitated(this, attackerZ, pProps);
+        if (attackerZ && attackerZ.eating) attackerZ.eating = false;
+        return false;
+      }
       if (this._h4_hasExact(fwChain, "PlantEscapeRoot")) {
         p.pfArmorHp = 0;
         p.pfArmor = false;
@@ -1432,8 +1442,12 @@ export function installBoardUpdate() {
               p.pfHelmet = false;
               p._armorBreakOffTimer = 8.0 / 30.0;
               p._armorBreakOffElapsed = 0;
-              if (this._h4_hasExact(fwChain, "PlantExplodeONut") && typeof this._executeInstantPlant === "function") {
-                this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
+              if (this._h4_hasExact(fwChain, "PlantExplodeONut")) {
+                if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+                  p.m_framework.isPlantIncapacitated(this, rawCrushDmg, attackerZ);
+                } else if (typeof this._executeInstantPlant === "function") {
+                  this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
+                }
               }
             }
           }
@@ -1452,8 +1466,13 @@ export function installBoardUpdate() {
         p.pfHelmet = false;
         p._armorBreakOffTimer = 8.0 / 30.0;
         p._armorBreakOffElapsed = 0;
-        if (this._h4_hasExact(fwChain, "PlantExplodeONut") && typeof this._executeInstantPlant === "function") {
-          this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
+        if (this._h4_hasExact(fwChain, "PlantExplodeONut")) {
+          if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+            // PlantExplodeONut::vfunc_81 @ 0xf2f218 -> sub_f2ee58 @ 0xf2ee58 & PlantWallnut::vfunc_81 @ 0xe211ec
+            p.m_framework.isPlantIncapacitated(this, rawCrushDmg, attackerZ);
+          } else if (typeof this._executeInstantPlant === "function") {
+            this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
+          }
         }
         p.regenTimer = 0;
         p.biteFlashTimer = 0.11;
@@ -1462,8 +1481,13 @@ export function installBoardUpdate() {
         return false;
       }
 
-      if (this._h4_hasExact(fwChain, "PlantExplodeONut") && typeof this._executeInstantPlant === "function") {
-        this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1800) });
+      if (this._h4_hasExact(fwChain, "PlantExplodeONut")) {
+        if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          // PlantExplodeONut::vfunc_81 @ 0xf2f218 -> sub_f2ee58 @ 0xf2ee58 (ExplodeONutDamageLvl1 BaseDamage = 1300)
+          p.m_framework.isPlantIncapacitated(this, rawCrushDmg, attackerZ);
+        } else if (typeof this._executeInstantPlant === "function") {
+          this._executeInstantPlant({ ...p, dmg: Number(p.explodeDamage || 1300) });
+        }
       } else if (this._h4_hasExact(fwChain, "PlantTorchwood")) {
         this._triggerTorchwoodDeathLaneFire(p);
       }
@@ -6803,8 +6827,8 @@ export function installBoardUpdate() {
           }
         }
 
-        // PlantEndurian 3-phase attack_start (14f) -> attack_loop (18f) -> attack_end (16f) + 0.6s AoE spike pulse
-        if (this._h4_hasExact(fwChain, "PlantEndurian") && (p.frostStage || 0) < 3) {
+        // PlantEndurian 3-phase attack_start (14f) -> attack_loop (18f) -> attack_end (16f) + 0.6s AoE spike pulse (PlantEndurian::vfunc_36 @ 0xe8240c)
+        if (this._h4_hasExact(fwChain, "PlantEndurian") && !(Array.isArray(fwChain) && fwChain[0] === "PlantEndurian" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.frostStage || 0) < 3) {
           const stepEnd = dt * ((p.frostStage || 0) === 2 ? 0.48 : ((p.frostStage || 0) === 1 ? 0.68 : 1.0));
           if ((p._endurianAttackRem || 0) > 0) {
             p._endurianAttackRem = Math.max(0, p._endurianAttackRem - stepEnd);
@@ -7326,48 +7350,13 @@ export function installBoardUpdate() {
             if (p.reloadTimer <= 0) {
               p.reloadElapsed = 0;
               if (this._h4_hasExact(fwChain, "PlantHollyKnight")) {
-                p.hollyCharges = p.hollyMaxCharges || 3;
                 p.hollyRechargeTimer = 0;
               }
             }
           }
         } else if (this._h4_hasExact(fwChain, "PlantHollyKnight") && (p.frostStage || 0) < 3) {
-          const maxChg = p.hollyMaxCharges || 3;
-          if ((p.hollyCharges ?? maxChg) < maxChg) {
-            p.hollyRechargeTimer = (p.hollyRechargeTimer || Math.max(6.0, Number(p.fireInterval || 15.0))) - dt * pChillRate;
-            if (p.hollyRechargeTimer <= 0) {
-              p.hollyCharges = Math.min(maxChg, (p.hollyCharges || 0) + 1);
-              p.hollyRechargeTimer = p.hollyCharges < maxChg ? Math.max(6.0, Number(p.fireInterval || 15.0)) : 0;
-            }
-          }
-          p.hollyMeleeTimer = (p.hollyMeleeTimer || 0) - dt * pChillRate;
-          if (p.hollyMeleeTimer <= 0) {
-            const hFootX = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-            const meleeDmg = Math.max(5, Number(pProps.AttackDamage || 20));
-            let pokedAny = false;
-            for (let zi = 0; zi < this.zombies.length; zi++) {
-              const hz = this.zombies[zi];
-              if (!hz || hz.hp <= 0 || hz.hypnotized || hz.flying || hz.bleedingOut || hz.isUnderDancerPiano) continue;
-              if (hz.row === p.row && Math.abs(hz.x - hFootX) <= CELL_W * 0.88) {
-                this._damageZombie(hz, meleeDmg, true, []);
-                pokedAny = true;
-              }
-            }
-            if (pokedAny) {
-              p.hollyMeleeTimer = 1.0;
-              this._getPam("popanim", "POPANIM_EFFECTS_HOLLY_ATTACK_FX");
-              this.splats.push({
-                pam: "POPANIM_EFFECTS_HOLLY_ATTACK_FX",
-                clip: "animation",
-                x: hFootX + 28,
-                y: LAWN_Y + (p.row + 0.5) * CELL_H,
-                scale: 0.85,
-                elapsed: 0,
-                dur: 0.35,
-              });
-            } else {
-              p.hollyMeleeTimer = 0.20;
-            }
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, pChillRate);
           }
         }
 
@@ -8259,20 +8248,25 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantElectricCurrant")) {
-          p._fenceAcc = (p._fenceAcc || 0) + dt * chillRate;
-          if (p._fenceAcc >= 0.45) {
-            p._fenceAcc = 0;
-            const mateV = this.plants.find((op) => op !== p && op.col === p.col && op.row > p.row && this._h4_hasExact(op.frameworkChain || [], "PlantElectricCurrant"));
-            if (mateV) {
-              const fx = LAWN_X + (p.col + 0.5) * CELL_W;
-              this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICCURRANT_GROUNDEFFECT_VERTICAL");
-              for (let rr = p.row; rr <= mateV.row; rr++) {
-                if (rr > p.row && rr < mateV.row) {
-                  this.splats.push({ pam: "POPANIM_EFFECTS_ELECTRICCURRANT_GROUNDEFFECT_VERTICAL", clip: "animation", x: fx, y: LAWN_Y + (rr + 0.5) * CELL_H, scale: 0.9, elapsed: 0, dur: 0.48 });
-                }
-                for (const z of this.zombies) {
-                  if (!z.hypnotized && !z.isUnderDancerPiano && z.row === rr && Math.abs(z.x - fx) <= 38) {
-                    this._damageZombie(z, Math.max(15, p.dmg || 20), true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
+          // PlantElectricCurrant::vfunc_36 (0xe5e670): fence beam & solo melee are owned by PlantElectricCurrant
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p._fenceAcc = -1e9;
+          } else {
+            p._fenceAcc = (p._fenceAcc || 0) + dt * chillRate;
+            if (p._fenceAcc >= 0.45) {
+              p._fenceAcc = 0;
+              const mateV = this.plants.find((op) => op !== p && op.col === p.col && op.row > p.row && this._h4_hasExact(op.frameworkChain || [], "PlantElectricCurrant"));
+              if (mateV) {
+                const fx = LAWN_X + (p.col + 0.5) * CELL_W;
+                this._getPam("popanim", "POPANIM_EFFECTS_ELECTRICCURRANT_GROUNDEFFECT_VERTICAL");
+                for (let rr = p.row; rr <= mateV.row; rr++) {
+                  if (rr > p.row && rr < mateV.row) {
+                    this.splats.push({ pam: "POPANIM_EFFECTS_ELECTRICCURRANT_GROUNDEFFECT_VERTICAL", clip: "animation", x: fx, y: LAWN_Y + (rr + 0.5) * CELL_H, scale: 0.9, elapsed: 0, dur: 0.48 });
+                  }
+                  for (const z of this.zombies) {
+                    if (!z.hypnotized && !z.isUnderDancerPiano && z.row === rr && Math.abs(z.x - fx) <= 38) {
+                      this._damageZombie(z, Math.max(15, p.dmg || 20), true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
+                    }
                   }
                 }
               }
@@ -9603,19 +9597,25 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantGuacodile") && !p.rushing && !p._guacRushState && (p.pfTimer || 0) <= 0) {
-          // Mod-exact Guacodile normal rush detect box: uses Guacodile's OBB Plant Collision Rect
-          // (HitRectAdjust {mX:-5, mY:15, mWidth:10, mHeight:-11} -> 61x53 BU [-30..+31] around cell center),
-          // NOT Plant Food knockback Actions[1].RectTriggerRange ({-40, -50, 120, 60} reaching +80 BU into col+1).
-          const guBodyRectB = this._getPlantCollisionRectBoard(p);
-          const hitGuZ = this.zombies.some((z) => {
-            if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano || z.ignorePlantCollision || z.launchArc || z.row !== p.row) return false;
-            if (this._rectsOverlapStrictBoard(guBodyRectB, this._getZombieCollisionRectBoard(z))) return true;
-            if (!z.flying && typeof this._getZombieAttackRectBoard === "function" && this._rectsOverlapStrictBoard(guBodyRectB, this._getZombieAttackRectBoard(z))) return true;
-            return false;
-          });
-          if (hitGuZ) {
-            this._startPlantLaneRush(p);
-            continue;
+          if (p.m_framework && typeof p.m_framework.onPlantStateReset === "function") {
+            // PlantGuacodile::vfunc_34 @ 0xdf8318 & PlantGuacodile::vfunc_68 @ 0x10123b0
+            if (p.m_framework.onPlantStateReset(this)) {
+              continue;
+            }
+          } else {
+            // Mod-exact Guacodile normal rush detect box: uses Guacodile's OBB Plant Collision Rect
+            // (HitRectAdjust {mX:-5, mY:15, mWidth:10, mHeight:-11} -> 61x53 BU [-30..+31] around cell center),
+            // NOT Plant Food knockback Actions[1].RectTriggerRange ({-40, -50, 120, 60} reaching +80 BU into col+1).
+            const guBodyRectB = this._getPlantCollisionRectBoard(p);
+            const hitGuZ = this.zombies.some((z) => {
+              if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano || z.ignorePlantCollision || z.launchArc || z.row !== p.row) return false;
+              if (this._rectsOverlapStrictBoard(guBodyRectB, this._getZombieCollisionRectBoard(z))) return true;
+              return false;
+            });
+            if (hitGuZ) {
+              this._startPlantLaneRush(p);
+              continue;
+            }
           }
         }
 
@@ -10345,12 +10345,19 @@ export function installBoardUpdate() {
                 }
                 p._lockedCauliTarget = cpPreTgt;
               } else if (this._h4_hasExact(fwChain, "PlantElectricBlueberry") && typeof this._pickWeightedBlueberryTarget === "function") {
-                const ebPreTgt = this._pickWeightedBlueberryTarget(p, null, pProps);
-                if (!ebPreTgt) {
-                  p.fireTimer = 0.14;
-                  continue;
+                if (p.m_framework && typeof p.m_framework.updatePlantExpiration === "function") {
+                  // PlantElectricBlueberry::vfunc_33 @ 0xf0a650: checks board targets & encased targets, re-polls after 1.0s if empty
+                  if (!p.m_framework.updatePlantExpiration(this, pProps)) {
+                    continue;
+                  }
+                } else {
+                  const ebPreTgt = this._pickWeightedBlueberryTarget(p, null, pProps);
+                  if (!ebPreTgt) {
+                    p.fireTimer = 1.0;
+                    continue;
+                  }
+                  p._lockedBlueberryTarget = ebPreTgt;
                 }
-                p._lockedBlueberryTarget = ebPreTgt;
               }
               const fMin = Number(p.fireIntervalMin || 0);
               const fMax = Number(p.fireIntervalMax || 0);
@@ -10509,6 +10516,17 @@ export function installBoardUpdate() {
                 // Begin 4-stage recharge countdown AFTER the full straining/casting 'attack' clip completes
                 p._lastFireRechargeDur = Math.max(1.0, p.fireTimer);
                 p.fireTimer += p.attackAnimTimer;
+                if (this._h4_hasExact(fwChain, "PlantElectricBlueberry") && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function" && Array.isArray(this.pendingAmbushActions)) {
+                  // PlantElectricBlueberry::vfunc_96 @ 0xf0adfc: transitions back to recharge idle when "attack" finishes
+                  this.pendingAmbushActions.push({
+                    rem: Math.max(0.05, Number(p.attackAnimTimer)),
+                    fn: () => {
+                      if (this._h2_hasItem(this.plants, p) && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
+                        p.m_framework.syncPlantAnimRigClips("attack", this);
+                      }
+                    },
+                  });
+                }
               }
               const usesPamMultiEvents = Boolean(
                 (this._h4_hasExact(fwChain, "PlantPeashooter") && (!p.m_framework || typeof p.m_framework.onPlantDying !== "function" || Boolean(p.m_framework.onPlantDying(this, pProps, 0)))) ||
@@ -10827,6 +10845,31 @@ export function installBoardUpdate() {
                 continue;
               }
             }
+          } else if (
+            pr.projectileClass === "DartichokeLeaf" ||
+            pr.projClassName === "DartichokeLeaf" ||
+            pr.className === "DartichokeLeaf" ||
+            pr.projObjClass === "DartichokeLeafProps" ||
+            (pr.projFields && pr.projFields.ClassName === "DartichokeLeaf")
+          ) {
+            pr.className = "DartichokeLeaf";
+            pr.projectileClass = "DartichokeLeaf";
+            pr.projClassName = "DartichokeLeaf";
+            if (typeof pr.updateAngularRotation !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+            }
+            // DartichokeLeaf::vfunc_48 (0xfa9c38): clear locked target and mark deflected when reflected as enemyShot
+            if (pr.enemyShot && !pr.u8_181 && typeof pr.onSpawnedFromWeapon === "function") {
+              pr.onSpawnedFromWeapon();
+            }
+            if (pr.isHomingLeaf && !pr.enemyShot && typeof pr.updateAngularRotation === "function") {
+              // DartichokeLeaf::vfunc_40 (0xfa9c68): lifetime check, initial 6*pi snap, and 0.1 rot/sec angular homing
+              pr.updateAngularRotation(this, dt);
+              if (pr._expired) {
+                this.projectiles.splice(i, 1);
+                continue;
+              }
+            }
           } else if (pr.isHomingLeaf && !pr.enemyShot) {
             if (!pr.homingTarget || pr.homingTarget.hp <= 0 || (!pr.homingTarget.isGridTarget && !this._h4_hasExact(this.zombies, pr.homingTarget))) {
               const ownerMeta = this._h4_getPlantMeta(pr.ownerPlant);
@@ -11000,26 +11043,39 @@ export function installBoardUpdate() {
             }
           }
           if (pr.electricArc) {
+            // ElectricPeaProjectile::vfunc_29 (0xf4e738) -> sub_f4e7d0 (0xf4e7d0): periodic bolt zaps within m_boltRadius * 64.0f BU
             pr.electricArcTimer = (pr.electricArcTimer || 0) + dt;
             const ownerP = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
-            const boltFreq = Math.max(0.18, Number(ownerP.BoltFrequency || 0.34));
+            const boltFreq = Math.max(0.05, Number(pr._epBoltFrequency ?? ownerP.ElectricPeashooter_BoltFrequency ?? ownerP.BoltFrequency ?? 0.5));
             if (pr.electricArcTimer >= boltFreq) {
               pr.electricArcTimer = 0;
-              const rawBoltR = Number(ownerP.BoltRange || 2);
-              const boltRangePx = rawBoltR <= 6 ? Math.max(95, rawBoltR * CELL_W) : Math.max(95, rawBoltR * BOARD_TO_PX);
-              const boltDmg = Math.max(8, Number(ownerP.BoltDamage || (pr.dmg || 20) * 0.5));
-              const boltMax = Math.max(1, Number(ownerP.BoltCount || 3));
-              let zapped = 0;
-              this._getPam("popanim", "POPANIM_EFFECTS_LIGHTNINGREED_HIT");
+              const rawBoltR = Number(pr._epBoltRange ?? ownerP.ElectricPeashooter_BoltRange ?? ownerP.BoltRange ?? 2.0);
+              const boltRangePx = rawBoltR <= 6 ? Math.max(64 * BOARD_TO_PX, rawBoltR * CELL_W) : Math.max(64 * BOARD_TO_PX, rawBoltR * BOARD_TO_PX);
+              const boltDmg = Math.max(1, Number(pr._epBoltDamage ?? ownerP.ElectricPeashooter_BoltDamage ?? ownerP.BoltDamage ?? 20));
+              const boltMax = Math.max(1, Math.trunc(Number(pr._epBoltCount ?? ownerP.ElectricPeashooter_BoltCount ?? ownerP.BoltCount ?? 2)));
+              const boltPam = pr._epBoltPam || "POPANIM_EFFECTS_ELECTRIC_PEASHOOTER_ELECTROBALL_EFFECTS";
+              this._getPam("popanim", boltPam);
+              const cands = [];
               for (const ez of this.zombies) {
-                if (zapped >= boltMax) break;
                 if (!ez || ez.hypnotized || ez.isUnderDancerPiano || ez.bleedingOut || ez.hp <= 0) continue;
                 const ezGroundY = LAWN_Y + ((typeof ez.visualRow === "number" ? ez.visualRow : ez.row) + ZOMBIE_CELL_Y) * CELL_H;
                 if (Math.hypot(ez.x - pr.x, ezGroundY - pr.groundY) <= boltRangePx) {
-                  this._damageZombie(ez, boltDmg, true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
-                  this.splats.push({ pam: "POPANIM_EFFECTS_LIGHTNINGREED_HIT", clip: "animation", x: ez.x, y: ezGroundY - 42, scale: 0.85, elapsed: 0, dur: 0.25 });
-                  zapped++;
+                  cands.push({ ez, ezGroundY });
                 }
+              }
+              // sub_c5cd58 (0xc5cd58) / sub_14ceebc (0x14ceebc): uniform shuffle of candidate zombies before capping at BoltCount
+              for (let si = cands.length - 1; si > 0; si--) {
+                const sj = Math.floor(Math.random() * (si + 1));
+                const tmp = cands[si];
+                cands[si] = cands[sj];
+                cands[sj] = tmp;
+              }
+              let zapped = 0;
+              for (let ci = 0; ci < cands.length && zapped < boltMax; ci++) {
+                const { ez, ezGroundY } = cands[ci];
+                this._damageZombie(ez, boltDmg, true, [], false, { damageFlags: ["lightning", "bypass_shield"] });
+                this.splats.push({ pam: boltPam, clip: "animation", x: ez.x, y: ezGroundY - 42, scale: 0.85, elapsed: 0, dur: 0.25 });
+                zapped++;
               }
             }
           }
@@ -11834,17 +11890,31 @@ export function installBoardUpdate() {
           pr.projectileClass = "HomingThistleLeaf";
           window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
         }
-        const homingBypassGrid = (isThistleGridCore && typeof pr.shouldCollideWithBoardEntity === "function")
-          ? !pr.shouldCollideWithBoardEntity(this, null)
-          : Boolean(
-            pr.isHomingLeaf &&
-            !pr.enemyShot &&
-            pr.homingTarget &&
-            !pr.homingTarget.isGridTarget &&
-            pr.homingTarget.hp > 0 &&
-            !pr.homingTarget.hypnotized &&
-            this._h4_hasExact(this.zombies, pr.homingTarget)
-          );
+        const isDartichokeGridProj = Boolean(
+          pr.projectileClass === "DartichokeLeaf" ||
+          pr.projClassName === "DartichokeLeaf" ||
+          pr.className === "DartichokeLeaf" ||
+          pr.projObjClass === "DartichokeLeafProps" ||
+          (pr.projFields && pr.projFields.ClassName === "DartichokeLeaf")
+        );
+        if (isDartichokeGridProj && typeof pr.shouldCollideWithBoardEntity !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+          pr.projectileClass = "DartichokeLeaf";
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+        }
+        // DartichokeLeaf::vfunc_51 @ 0xfa9fd4: bypass non-targeted GridItems while locked onto a live zombie
+        const homingBypassGrid = (isDartichokeGridProj && typeof pr.shouldCollideWithBoardEntity === "function")
+          ? !pr.shouldCollideWithBoardEntity(this, null, false)
+          : ((isThistleGridCore && typeof pr.shouldCollideWithBoardEntity === "function")
+            ? !pr.shouldCollideWithBoardEntity(this, null)
+            : Boolean(
+              pr.isHomingLeaf &&
+              !pr.enemyShot &&
+              pr.homingTarget &&
+              !pr.homingTarget.isGridTarget &&
+              pr.homingTarget.hp > 0 &&
+              !pr.homingTarget.hypnotized &&
+              this._h4_hasExact(this.zombies, pr.homingTarget)
+            ));
         // Continuous chomp stream (GuacodileProjectile & ParsnipProjectile) - placed BEFORE GridItem & Zombie loops
         const chompsPerSec = Number(pr.chompsPerSec || pFields.ChompsPerSecond || 0);
         const dmgPerChomp = Number(pr.chompDamage || pFields.DamagePerChomp || 0);
@@ -12009,7 +12079,18 @@ export function installBoardUpdate() {
               Math.abs(Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row) - prRow) <=
                 Math.floor((Math.max(1, Math.round(Math.abs(Number(z.protectorShieldSizeY ?? 3)))) - 1) * 0.5)
             );
-            if (
+            const isDartichokeColProj = Boolean(
+              pr.projectileClass === "DartichokeLeaf" ||
+              pr.projClassName === "DartichokeLeaf" ||
+              pr.className === "DartichokeLeaf" ||
+              pr.projObjClass === "DartichokeLeafProps"
+            );
+            if (isDartichokeColProj && typeof pr.shouldCollideWithBoardEntity === "function") {
+              // DartichokeLeaf::vfunc_51 (0xfa9fd4): only collide with locked target (+376) or GridItemProtectorShieldSegment (0x96e034)
+              if (!pr.shouldCollideWithBoardEntity(this, z, isActiveProtectorRowCover)) {
+                continue;
+              }
+            } else if (
               pr.isHomingLeaf &&
               !pr.enemyShot &&
               pr.homingTarget &&
@@ -12503,10 +12584,10 @@ export function installBoardUpdate() {
                 }
               }
 
-              // ElectricPeaPlantfoodProjectile radial sub-projectile burst on impact
+              // ElectricPeaPlantfoodProjectile::vfunc_35 (0xf4f6b8): radial ElectricPeaPlantfoodSubProjectile burst on impact
               if (pr.projClassName === "ElectricPeaPlantfoodProjectile" && typeof this._h2_buildProjectileSpec === "function") {
                 const ownerP = pr.ownerPlant ? this._h4_getPlantTierProps(pr.ownerPlant) : {};
-                const subCount = Math.max(3, Number(ownerP.PFSubProjectileSpawnCount || 6));
+                const subCount = Math.max(0, Math.trunc(Number(pr._pfSubCount ?? ownerP.ElectricPeashooter_PFSubProjectileSpawnCount ?? ownerP.PFSubProjectileSpawnCount ?? 6)));
                 let subAlias = "";
                 caches.projByAlias.forEach((candRec, candKey) => {
                   if (!subAlias && candRec && candRec.objclass === "ElectricPeaPlantfoodSubProps") {
@@ -12514,11 +12595,20 @@ export function installBoardUpdate() {
                   }
                 });
                 const subSpec = subAlias ? this._h2_buildProjectileSpec(subAlias) : null;
-                if (subSpec) {
-                  const subSpd = Math.max(160, (subSpec.speed || 100) * BOARD_TO_PX);
+                if (subSpec && subCount > 0) {
+                  const subSpeedBu = Number(pr._pfSubSpeedBu ?? ownerP.ActionXVelocityPFSub ?? subSpec.speed ?? 100);
+                  const subDmg = Number(pr._pfSubDamage ?? ownerP.ActionDamagePlantfoodSubProjectile ?? subSpec.baseDamage ?? 10);
+                  const subVxScale = subSpeedBu * BOARD_TO_PX;
+                  const subVyScale = subSpeedBu * (CELL_H / 76.0);
+                  // 0xf4f6e8: sub_14a4210(this, 0.0f, 1.5707964f) (sub_14ceebc) draws uniform base angle in [0, PI/2]
+                  const baseAng = Math.random() * 1.5707964;
                   for (let sk = 0; sk < subCount; sk++) {
-                    const ang = (sk * Math.PI * 2) / subCount;
-                    const sPr = this._makeProjectileFromPlant(pr.ownerPlant || null, z.x, hitImpactY, z.row, Math.cos(ang) * subSpd, Math.sin(ang) * subSpd, 1.0, subSpec);
+                    const ang = baseAng + (sk * Math.PI * 2.0) / subCount;
+                    const sPr = this._makeProjectileFromPlant(pr.ownerPlant || null, z.x, hitImpactY, z.row, Math.cos(ang) * subVxScale, -Math.sin(ang) * subVyScale, 1.0, subSpec);
+                    sPr.dmg = subDmg;
+                    sPr.pierce = false;
+                    sPr.diesOnImpact = true;
+                    sPr.electricArc = false;
                     sPr.groundY = zFootGroundY;
                     sPr.zHeightPx = zFootGroundY - hitImpactY;
                     sPr.multiRowDiag = true;
@@ -18882,7 +18972,7 @@ export function installBoardUpdate() {
 
 
           // PlantChardGuard::vfunc_86 (0xe75f60) & vfunc_110 (0xe76424): trigger leaf toss only on zombies passing canTriggerAbilityNow / PlantChardGuard::vfunc_122_CanTossZombie / _h4_isValidSpringbeanTarget(..., true)
-          const hasCppChardFw = Boolean(targetPlant.m_framework && typeof targetPlant.m_framework.canPlantFlingZombieTarget === "function");
+          const hasCppChardFw = Boolean(this._h4_hasExact(tpFw, "PlantChardGuard") && targetPlant.m_framework && typeof targetPlant.m_framework.canPlantFlingZombieTarget === "function" && typeof targetPlant.m_framework.canTriggerAbilityNow === "function");
           const canChardToss = hasCppChardFw
             ? Boolean(targetPlant.m_framework.canTriggerAbilityNow(z, this))
             : ((targetPlant.m_framework && typeof targetPlant.m_framework.vfunc_122_CanTossZombie === "function")

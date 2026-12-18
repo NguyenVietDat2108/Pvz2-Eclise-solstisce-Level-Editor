@@ -1771,8 +1771,9 @@ export function installGridItemRuntime() {
           const reqJam = String(gProps.JamStyle || "");
           const curJam = String(this.activeJam || "");
           const hasActiveJam = Boolean(curJam && curJam !== "none" && curJam !== "jam_none");
-          const jamAllows = (!reqJam && hasActiveJam) || (hasActiveJam && curJam === reqJam) ||
-            (Array.isArray(this.zombies) && this.zombies.some((z) => z && z.hp > 0 && z.isArcade));
+          const jamAllows = (!reqJam && hasActiveJam) || (hasActiveJam
+            ? (curJam === reqJam || curJam === "jam_all")
+            : (Array.isArray(this.zombies) && this.zombies.some((z) => z && z.hp > 0 && z.isArcade)));
           g._arcadeActive = Boolean(jamAllows);
           // GridItemEightiesArcadeCabinet::vfunc_78 (0x9cffc0): returns 0 while the GridItem column (+0x120, x = col*64 + 200)
           // is > 8, so a cabinet still off the right lawn edge (vfunc_49 spawn cols 10+) does not spawn zombies yet

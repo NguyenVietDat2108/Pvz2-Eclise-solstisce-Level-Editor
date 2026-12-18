@@ -1303,11 +1303,24 @@ export function installBoardUpdate() {
         }
         return false;
       }
-      if (this._h4_hasExact(fwChain, "PlantSpringbean") && p._sbState === 13 && (p._sbPhaseElapsed || 0) <= (p._sbInvulnSec || 0.35)) {
-        return false;
+      if (this._h4_hasExact(fwChain, "PlantSpringbean")) {
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantSpringbean" && p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function") {
+          if (p.m_framework.isPlantUntargetableLow()) return false;
+          if (typeof p.m_framework.canFireWeaponAction === "function" && p.m_framework.canFireWeaponAction() && typeof p.m_framework.isPlantIncapacitated === "function") {
+            p.m_framework.isPlantIncapacitated(this);
+            return true;
+          }
+        } else if (p._sbState === 13 && (p._sbPhaseElapsed || 0) <= (p._sbInvulnSec || 0.35)) {
+          return false;
+        }
       }
       if (this._h4_hasExact(fwChain, "PlantStallia")) {
-        if (!p._stalliaTriggered && (p.pfTimer || 0) <= 0) {
+        // PlantStallia::vfunc_85 @ 0xe85820 -> PlantStallia::vfunc_81 @ 0xe856d0
+        if (p.m_framework && typeof p.m_framework.onWeaponProjectileSpawned === "function" && attackerZ) {
+          p.m_framework.onWeaponProjectileSpawned(attackerZ, 1, this);
+        } else if (p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
+          p.m_framework.isPlantIncapacitated(attackerZ || null, this);
+        } else if (!p._stalliaTriggered && (p.pfTimer || 0) <= 0) {
           this._h4_triggerStalliaAttack(p);
         }
         return false;
@@ -1425,11 +1438,19 @@ export function installBoardUpdate() {
         p.pfHelmet = false;
       }
 
+      if (this._h4_hasExact(fwChain, "PlantTallnut") && p.m_framework && typeof p.m_framework.cppHandleTallnutSmash === "function") {
+        const tnRes = p.m_framework.cppHandleTallnutSmash(this, attackerZ, rawCrushDmg, pProps);
+        if (tnRes && tnRes.survived) {
+          return false;
+        }
+      }
       const crushCap = this._h4_hasExact(fwChain, "PlantEscapeRoot") ? 0 : Number(
-        p.maxInstantCrushDamage ||
-        p.plantSmashDamage ||
-        pProps.SmashDamage ||
-        ((this._h4_hasExact(fwChain, "PlantPrimalWallnut") || this._h4_hasExact(fwChain, "PlantTallnut")) ? 3000 : 0)
+        (this._h4_hasExact(fwChain, "PlantTallnut") ? 0 : (
+          p.maxInstantCrushDamage ||
+          p.plantSmashDamage ||
+          pProps.SmashDamage ||
+          (this._h4_hasExact(fwChain, "PlantPrimalWallnut") ? 3000 : 0)
+        ))
       );
       if (crushCap > 0) {
         if (Array.isArray(fwChain) && fwChain[0] === "PlantPrimalWallnut" && p.m_framework && typeof p.m_framework.isPlantIncapacitated === "function") {
@@ -1881,6 +1902,11 @@ export function installBoardUpdate() {
 
     _h4_triggerStalliaAttack(p) {
       if (!p || p._stalliaTriggered) return;
+      if (p.m_framework && typeof p.m_framework.onWeaponProjectileSpawned === "function") {
+        // PlantStallia::vfunc_85 @ 0xe85820 -> PlantStallia::vfunc_81 @ 0xe856d0
+        p.m_framework.onWeaponProjectileSpawned({ x: 0, row: Number(p.row || 0), classChain: ["Zombie"] }, 1, this);
+        return;
+      }
       const pamSt = this._getPam("plant", p.id);
       const rigSt = window.SolsticeAnimRig;
       const durSt = (rigSt && pamSt && rigSt.getClipDuration) ? rigSt.getClipDuration(pamSt, "attack", 1.60) : 1.60;
@@ -8424,6 +8450,11 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantStallia") && (p.pfTimer || 0) <= 0) {
+          // PlantStallia::vfunc_36 @ 0xe854d0, vfunc_86 @ 0xe8591c & vfunc_110 @ 0xe8589c
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           if (p._stalliaTriggered) {
             p._stalliaElapsed = (p._stalliaElapsed || 0) + dt * chillRate;
             p._stalliaRem -= dt * chillRate;
@@ -9207,7 +9238,9 @@ export function installBoardUpdate() {
 
         // PowerPropsSunshroomGrowth stage progression
         if (this._h4_hasExact(fwChain, "PlantSunshroom") || (pm && pm.growthPower)) {
-          if (window.PvZ2Apk && window.PvZ2Apk.PlantSunshroom) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantSunshroom" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            // Handled via PlantSunshroom::vfunc_36 @ 0xe0af90
+          } else if (window.PvZ2Apk && window.PvZ2Apk.PlantSunshroom && typeof window.PvZ2Apk.PlantSunshroom.stepGrowth === "function") {
             window.PvZ2Apk.PlantSunshroom.stepGrowth(this, p, dt, chillRate);
           }
         }
@@ -9613,6 +9646,10 @@ export function installBoardUpdate() {
           continue;
         }
         if (this._h4_hasExact(fwChain, "PlantSpringbean") && (p.pfTimer || 0) <= 0) {
+          if (Array.isArray(fwChain) && fwChain[0] === "PlantSpringbean" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
           const sx = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
           const pamSb = this._getPam("plant", p.id);
           const rigSb = window.SolsticeAnimRig;
@@ -10602,19 +10639,24 @@ export function installBoardUpdate() {
             this._h4_applySplashDamage(pr, pr.row, null, expFlags);
           }
           if (pr.projClassName === "TigerGrassProjectile" && !pr._tigerSpawned && pr.ownerPlant) {
-            const ownerProps = this._h4_getPlantTierProps(pr.ownerPlant);
-            const tType = String(ownerProps.TigerTypeToSpawn || "");
-            if (tType && this.zombieMap && this.zombieMap.has(tType.toLowerCase())) {
-              const tg = this.spawnZombie(tType, pr.row, pr.x, false);
-              if (tg) {
-                tg.hypnotized = true;
-                tg.walkingRight = true;
-                tg.canTriggerWin = false;
-                const tHp = Number(ownerProps.TigerHealth || 525);
-                tg.hp = tHp;
-                tg.maxHp = tHp;
-              }
+            if (typeof pr._onTigerLanded === "function") {
+              pr._onTigerLanded(this, null);
               pr._tigerSpawned = true;
+            } else {
+              const ownerProps = this._h4_getPlantTierProps(pr.ownerPlant);
+              const tType = String(ownerProps.TigerTypeToSpawn || "");
+              if (tType && this.zombieMap && this.zombieMap.has(tType.toLowerCase())) {
+                const tg = this.spawnZombie(tType, pr.row, pr.x, false);
+                if (tg) {
+                  tg.hypnotized = true;
+                  tg.walkingRight = true;
+                  tg.canTriggerWin = false;
+                  const tHp = Number(ownerProps.TigerHealth || 525);
+                  tg.hp = tHp;
+                  tg.maxHp = tHp;
+                }
+                pr._tigerSpawned = true;
+              }
             }
           }
           this._h4_execSnowieProjectileActions(pr, "LifeTimeEnded", null, "");
@@ -12800,19 +12842,24 @@ export function installBoardUpdate() {
                 }
               }
               if (pr.projClassName === "TigerGrassProjectile" && !pr._tigerSpawned && pr.ownerPlant) {
-                const ownerProps = this._h4_getPlantTierProps(pr.ownerPlant);
-                const tType = String(ownerProps.TigerTypeToSpawn || "");
-                if (tType && this.zombieMap && this.zombieMap.has(tType.toLowerCase())) {
-                  const tg = this.spawnZombie(tType, z.row, z.x - 20, false);
-                  if (tg) {
-                    tg.hypnotized = true;
-                    tg.walkingRight = true;
-                    tg.canTriggerWin = false;
-                    const tHp = Number(ownerProps.TigerHealth || 525);
-                    tg.hp = tHp;
-                    tg.maxHp = tHp;
-                  }
+                if (typeof pr._onTigerLanded === "function") {
+                  pr._onTigerLanded(this, z);
                   pr._tigerSpawned = true;
+                } else {
+                  const ownerProps = this._h4_getPlantTierProps(pr.ownerPlant);
+                  const tType = String(ownerProps.TigerTypeToSpawn || "");
+                  if (tType && this.zombieMap && this.zombieMap.has(tType.toLowerCase())) {
+                    const tg = this.spawnZombie(tType, z.row, z.x - 20, false);
+                    if (tg) {
+                      tg.hypnotized = true;
+                      tg.walkingRight = true;
+                      tg.canTriggerWin = false;
+                      const tHp = Number(ownerProps.TigerHealth || 525);
+                      tg.hp = tHp;
+                      tg.maxHp = tHp;
+                    }
+                    pr._tigerSpawned = true;
+                  }
                 }
               }
               if (z.hp <= 0) {
@@ -17800,16 +17847,22 @@ export function installBoardUpdate() {
               if (typeof z.getRenderOrder === "function") z.renderOrder = z.getRenderOrder(this);
               if (z.updateStateWalk(this, pushFields)) continue;
             }
+            // ZombieEightiesArcade::vfunc_213 (0xb2702c) -> sub_9cffd8 (0x9cffd8), ZS_EIGHTIES_ARCADE_PlayGame (0xb27320 / 0xb273d8 / 0xb273dc);
             // GRIDITEMPROPS.json GridItemEightiesArcadeCabinet TimeAfterZombieCreationWhereCabinetDoesNotMove: while the
-            // cabinet is locked after spawning a zombie the pusher holds behind it (no push, no walking through it)
-            const lockedBlock = this.gridItems.find((g) => {
+            // cabinet is locked after spawning a zombie the pusher plays "idle" behind it (no push, no walking through it)
+            const arcadePlayingGame = Boolean(z.isArcade && typeof z.cppStepArcadeRuntime === "function")
+              ? z.cppStepArcadeRuntime(this, dt, spdFactor, pushFields)
+              : false;
+            const lockedBlock = (z.isArcade && typeof z.cppStepArcadeRuntime === "function") ? null : this.gridItems.find((g) => {
               if (!g || g.row !== z.row || g.sliding || !((g._spawnLockTimer || 0) > 0)) return false;
               const lbx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
               return (z.x - lbx) >= 14 && (z.x - lbx) <= 82;
             });
-            if (lockedBlock) {
-              const lbx = lockedBlock.worldX != null ? lockedBlock.worldX : (LAWN_X + (lockedBlock.col + 0.5) * CELL_W);
-              z.x = Math.max(z.x, lbx + 60);
+            if (arcadePlayingGame || lockedBlock) {
+              if (lockedBlock) {
+                const lbx = lockedBlock.worldX != null ? lockedBlock.worldX : (LAWN_X + (lockedBlock.col + 0.5) * CELL_W);
+                z.x = Math.max(z.x, lbx + 60);
+              }
               z.eating = false;
               z._gsActive = false;
               continue;
@@ -18593,6 +18646,10 @@ export function installBoardUpdate() {
             }
           } else {
             z.eating = true;
+            if ((opposingHypnoZ.isTigerCreature || (Array.isArray(opposingHypnoZ.classChain) && opposingHypnoZ.classChain.includes("ZombieTigerGrassTiger"))) && opposingHypnoZ.hp > 0 && spdFactor > 0) {
+              this._playZombieEatSfx(z, opposingHypnoZ, false);
+              this._damageZombie(opposingHypnoZ, Math.max(50, z.eatDps || 100) * spdFactor * dt, false, []);
+            }
           }
           continue;
         }
@@ -18798,6 +18855,13 @@ export function installBoardUpdate() {
         const isBullVetEntity = Boolean(z.isBullVeteran || this._h4_hasExact(zChain, "ZombieBullVeteran"));
         if (isBullEntity && !isBullVetEntity && !z.hypnotized && typeof z.updateObject === "function") {
           if (z.updateObject(this, dt, spdFactor, zProps)) continue;
+        }
+        if (isBullVetEntity && !z.hypnotized && !z.walkingRight && !z._bullNeedsEntryLeadIn) {
+          if (z._bullPendingChargeAfterSmash) { z._bullPendingChargeAfterSmash = false; z._bullCharging = true; }
+          const vetHit = z._bullCharging && typeof z.cppFindBuckTarget === "function" ? z.cppFindBuckTarget(this, zProps, targetPlant) : null;
+          if (vetHit && typeof z.canBullStartCharge === "function") { z.canBullStartCharge(vetHit, this, zProps); continue; }
+          if (z._bullCharging || z.eating) z._bullWalkElapsed = 0;
+          else if (typeof z.updateStateWalk === "function" && z.updateStateWalk(dt * spdFactor, this, zProps)) continue;
         }
         if (isBullEntity && !z.hypnotized && !z.walkingRight) {
           const zPosXBullEntry = this._screenToBoardX(z.x);
@@ -19212,15 +19276,9 @@ export function installBoardUpdate() {
             };
             continue;
           }
-          if (isBullVetEntity && z.thrownRider && z._bullCharging) {
-            z._bullCharging = false;
-            z._bullRechargeRem = Math.max(1.5, Number(zProps.BullRunAgainDelay || 3.0));
-            z.eating = false;
-            z._gsActive = false;
-            const ramDmg = Math.max(1000, Number(zProps.BullRammingDamage || 2000));
-            const hasRamCap = Number(targetPlant.maxInstantCrushDamage || targetPlant.plantSmashDamage || tpProps.SmashDamage || 0) > 0 || this._h4_hasExact(tpFw, "PlantSpikerock") || this._h4_hasExact(tpFw, "PlantEscapeRoot");
-            if (hasRamCap) this._squishPlant(targetPlant, z, ramDmg);
-            else this._damagePlantFromEat(z, targetPlant, ramDmg);
+          if (isBullVetEntity && z._bullCharging && typeof z.canBullStartCharge === "function") {
+            z.canBullStartCharge(targetPlant, this, zProps);
+            continue;
             z.smashClip = "bull jump back";
             z.smashClipOffset = 0;
             z.smashTimer = 0.48;
@@ -19523,6 +19581,10 @@ export function installBoardUpdate() {
           }
         }
 
+        // ZombieBeachFastSwimmer::vfunc_125 (0xac5920): restore base rig speed when exiting ZS_Walk into eat/idle
+        if ((z.isFastSwimmer || this._h4_hasExact(zChain, "ZombieBeachFastSwimmer")) && (targetPlant || z.eating) && z._fastSwimmerInWalk) {
+          if (typeof z.exitStateWalk === "function") z.exitStateWalk(2, this);
+        }
         const hasRollingSpeed = (isAirBarrelMode && !z.barrelStopped && !z.barrelImpacted) ||
           (isBallMode && !z.ballBroken) ||
           ((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed) ||
@@ -19546,8 +19608,13 @@ export function installBoardUpdate() {
               spdMult *= Number(z.enragedSpeedScale ?? zProps.EnragedSpeedScale ?? 4.0);
             }
           }
-          if ((z.isFastSwimmer || this._h4_hasExact(zChain, "ZombieBeachFastSwimmer")) && this.tideCol < COLS && z.x >= LAWN_X + this.tideCol * CELL_W) {
-            spdMult *= Math.max(1, Number(z.swimSpeedMultiplier || zProps.SwimSpeedMultiplier || 5));
+          if (z.isFastSwimmer || this._h4_hasExact(zChain, "ZombieBeachFastSwimmer")) {
+            // ZombieBeachFastSwimmer::vfunc_124 (0xac58e0) & vfunc_118 (0xac5780): SwimSpeedMultiplier gated by sub_c4f7a0 (0xc4f7a0)
+            spdMult *= typeof z.cppStepFastSwimmerWalk === "function"
+              ? z.cppStepFastSwimmerWalk(this)
+              : ((this.tideCol < COLS && z.x >= LAWN_X + this.tideCol * CELL_W + 14)
+                  ? Math.max(1, Number(z.swimSpeedMultiplier || zProps.SwimSpeedMultiplier || 5))
+                  : 1.0);
           }
           // ZombieBeachSnorkel::vfunc_124 (0xacdb90) & vfunc_32 (0xacea94): state 16/17 0.5s dive/emerge transitions
           if (z.isSnorkel || this._h4_hasExact(zChain, "ZombieBeachSnorkel")) {

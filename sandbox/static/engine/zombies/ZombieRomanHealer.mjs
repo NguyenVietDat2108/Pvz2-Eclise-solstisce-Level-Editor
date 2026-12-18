@@ -11,6 +11,12 @@ const HS_HYPNOHEALING = 1;
 const HS_POISONHEALING = 2;
 const HS_NOTHEALING = 3;
 
+function libPropsFlag(name) {
+  // OBB PROPERTYSHEETS.json LibProps (libSnowie LibProperties, read through libSnowie sub_7f28c)
+  const cfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
+  return Boolean(cfg && cfg[name]);
+}
+
 export class ZombieRomanHealer extends ZombieWithActions {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -55,6 +61,9 @@ export class ZombieRomanHealer extends ZombieWithActions {
 
   // ZombieRomanHealer::vfunc_71 @ 0xbd873c
   onConditionApplied(condition, board = null) {
+    // libSnowie hooks this slot with sub_7fef0: when LibProps RemoveHealerImmunities (LibProperties offset 26, OBB true)
+    // is set it returns without running 0xbd873c, so the healer keeps poison
+    if (libPropsFlag("RemoveHealerImmunities")) return true;
     // 0xbd873c: if ((cond | 2) == 47) (cond 45 poisoned or cond 47 contagiouspoison), strip via sub_c420d0 (0xc420d0)
     const b = board || this.m_board || null;
     let condId = -1;

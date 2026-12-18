@@ -161,6 +161,12 @@ function tickMagicianActionTimers(magician, board = null) {
   return false;
 }
 
+function libPropsFlag(name) {
+  // OBB PROPERTYSHEETS.json LibProps (libSnowie LibProperties, read through libSnowie sub_7f28c)
+  const cfg = typeof window !== "undefined" && window.PvZ2Apk ? window.PvZ2Apk.LibPropertiesConfig : null;
+  return Boolean(cfg && cfg[name]);
+}
+
 export class ZombieCarnieMagician extends ZombieWithActions {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -216,6 +222,10 @@ export class ZombieCarnieMagician extends ZombieWithActions {
 
   // ZombieCarnieMagician::vfunc_71 @ 0xbf7bd4
   onConditionApplied(boardOrCond = null, condEnumVal = null, _dur = 0, cLow = "") {
+    // libSnowie hooks this slot with sub_7fe90: when LibProps RemoveMagicianImmunities (LibProperties offset 25, OBB true)
+    // is set it returns without running 0xbf7bd4, so the Solstice magicians (ra, dark_werewolf, ...) can be hypnotized
+    // and shrunk
+    if (libPropsFlag("RemoveMagicianImmunities")) return true;
     // 0xbf7bd4: checks condition enum 43 (shrinking) or 23 (hypnotized) and calls sub_c420d0 @ 0xc420d0 to clear it
     const code = typeof boardOrCond === "number" ? boardOrCond : Number(condEnumVal);
     const name = String(typeof boardOrCond === "string" ? boardOrCond : (cLow || "")).toLowerCase();
@@ -328,7 +338,8 @@ export class ZombieCarnieMagician extends ZombieWithActions {
 
   // ZombieCarnieMagician::vfunc_199 @ 0xc12b7c
   isCommandImmune() {
-    // 0xc12b7c: returns 1 (command immune in libPVZ2.so)
-    return 1;
+    // 0xc12b7c returns 1 in libPVZ2.so; libSnowie hooks it with sub_7fe74, which returns LibProps
+    // RemoveMagicianImmunities (LibProperties offset 25) == 0
+    return libPropsFlag("RemoveMagicianImmunities") ? 0 : 1;
   }
 }

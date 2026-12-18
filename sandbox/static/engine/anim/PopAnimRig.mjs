@@ -2753,7 +2753,8 @@ export function installPopAnimRig() {
     // 6. State-driven accessory & rider layer hiding (BeachSurfer board/foam, PirateCaptain parrot, Gargantuar Imp, Bull rider, Helpdesk laptop)
     if (z.isSurfer || layerMap.lower.has("zombie_surfboard1")) {
       const surferInWater = !!(z._isSurfingWater);
-      if (!surferInWater || z.droppedSurfboard) {
+      const surferSplashClip = z.smashClip === "surf_transition" || (z._cppAnim && z._cppAnim.clip === "surf_transition") || z.dieKey === "surf_die";
+      if ((!surferInWater && !surferSplashClip) || z.droppedSurfboard) {
         _addSpritesByName(hiddenSprites, layerMap, "surf_foam_base");
         _addSpritesByName(hiddenSprites, layerMap, "node_pirate_water_splash_froth");
         for (const [lowName, indices] of layerMap.lower.entries()) {
@@ -2762,12 +2763,21 @@ export function installPopAnimRig() {
           }
         }
       }
+      // sub_ad0a98 (0xad0a98) & sub_ad1444 (0xad1444): hide all surfboard layers once dropped, else show only active stage 1..5
       if (z.droppedSurfboard) {
         _addSpritesByName(hiddenSprites, layerMap, "zombie_surfboard1");
         _addSpritesByName(hiddenSprites, layerMap, "zombie_surfboard2");
         for (let k = 1; k <= 5; k++) {
           _addSpritesByName(hiddenSprites, layerMap, `surf_board1_damage${k}`);
           _addSpritesByName(hiddenSprites, layerMap, `surf_board2_damage${k}`);
+        }
+      } else {
+        const stage = typeof z._surferBoardDamageStage === "number" && z._surferBoardDamageStage >= 1 ? z._surferBoardDamageStage : 1;
+        for (let k = 1; k <= 5; k++) {
+          if (k !== stage) {
+            _addSpritesByName(hiddenSprites, layerMap, `surf_board1_damage${k}`);
+            _addSpritesByName(hiddenSprites, layerMap, `surf_board2_damage${k}`);
+          }
         }
       }
     }

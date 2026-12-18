@@ -45,11 +45,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieBeachFishermanProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieWithActions", "Zombie");
     // ZombieBeachOctopus::vfunc_107 @ 0xbfeb50, ZombieBeachOctopus::vfunc_189 @ 0xbfeb58, ZombieBeachOctopus::vfunc_190 @ 0xbfeba8
-    Reg.defineVirtualMethods("ZombieBeachOctopus", "ZombieWithActions", {
-      getFlickAndKnockbackFlags() { return 1; },
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
-    });
+    Reg.ensureRegisteredClass("ZombieBeachOctopus", "ZombieWithActions");
     Reg.ensureRegisteredClass("ZombieWithActionsProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieBeachOctopusProps", "ZombieWithActionsProps");
     Reg.ensureRegisteredClass("ZombieBeachSnorkel", "Zombie");
@@ -195,8 +191,11 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieDinoBasic", "ZombieBasic");
     // ZombieDinoBully::vfunc_189 @ 0xc01e6c, ZombieDinoBully::vfunc_190 @ 0xc01ebc
     Reg.defineVirtualMethods("ZombieDinoBully", "ZombieDinoBasic", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
+      getShockEffectPam() {
+        return typeof this.getElectrocuteEffectPam === "function"
+          ? this.getElectrocuteEffectPam()
+          : "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK";
+      },
     });
     // ZombieDinoBullyVeteran::vfunc_103 @ 0xb0c5d0
     Reg.defineVirtualMethods("ZombieDinoBullyVeteran", "ZombieDinoBully", {
@@ -235,7 +234,12 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieFutureImp", "ZombieImp");
     Reg.ensureRegisteredClass("ZombieFutureJetpack", "Zombie");
     Reg.ensureRegisteredClass("ZombieFutureJetpackProps", "ZombiePropertySheet");
-    Reg.ensureRegisteredClass("ZombieMech", "Zombie");
+    // ZombieMech::vfunc_191 @ 0xc05aec, ZombieMech::vfunc_192 @ 0xc05af4, ZombieMech::vfunc_193 @ 0xb4dcf4
+    Reg.defineVirtualMethods("ZombieMech", "Zombie", {
+      getSpawnedImpType() { return 0; },
+      isGroundedForShadow() { return false; },
+      isHoldingJuggleProjectiles() { return 0x40000; },
+    });
     Reg.ensureRegisteredClass("ZombieFutureProtector", "ZombieMech");
     Reg.ensureRegisteredClass("ZombieMechProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieFutureProtectorProps", "ZombieMechProps");
@@ -664,13 +668,10 @@ export function installZombieRuntime() {
       },
     });
 
-    // ZombieBeachSurfer::vfunc_71 (0xad2b94): dry-land butter immunity while holding surfboard
+    // ZombieBeachSurfer::vfunc_71 (0xad2b94): immune to butter (enum 3) while carrying Surfboard outside ZS_Surfer_Surfing
     Reg.defineVirtualMethods("ZombieBeachSurfer", "Zombie", {
       vfunc_71_OnConditionApplied(board, condEnumVal) {
-        if (condEnumVal === 3 && !this.droppedSurfboard) {
-          const inWater = typeof board.tideCol === "number" && board.tideCol < COLS && this.x >= LAWN_X + board.tideCol * CELL_W + 14;
-          if (!inWater) return false;
-        }
+        if (typeof this.onConditionApplied === "function") return this.onConditionApplied(board, condEnumVal);
         return true;
       },
     });
@@ -678,12 +679,10 @@ export function installZombieRuntime() {
     // ZombieBeachSnorkel::vfunc_43 (0xace9b8) & sub_ace620 (0xace620): installed from ZombieBeachSnorkel.mjs (fixes misattributed 0xace7b0 citation and removes TargetByIncludelist bypass)
     Reg.ensureRegisteredClass("ZombieBeachSnorkel", "Zombie");
 
-    // ZombieBeachSurfer::vfunc_71 (0xad2b94): immune to butter (enum 3) while carrying Surfboard
+    // ZombieBeachSurfer::vfunc_71 (0xad2b94): delegate butter check to ZombieBeachSurfer.prototype.onConditionApplied
     Reg.defineVirtualMethods("ZombieBeachSurfer", "Zombie", {
       vfunc_71_OnConditionApplied(board, condEnumVal) {
-        if (condEnumVal === 3 && !this.droppedSurfboard) {
-          return false;
-        }
+        if (typeof this.onConditionApplied === "function") return this.onConditionApplied(board, condEnumVal);
         return true;
       },
     });
@@ -2033,6 +2032,10 @@ export function installZombieRuntime() {
         isGarg: isGarg || isGargMech || isBigHeadGarg || isZoybeanGarg || isEightiesGarg || isLostCityGarg || isZCorpGarg,
         isGargMech,
         isMech: hasClass("ZombieMech") || isGargMech || isDiscoMech || isFootballMech || isZombossMech,
+        // ZombieMech::vfunc_49 (0xb4d6d4) & ZombieMechProps::NumDamageStates (+0x268 via sub_b4d748 @ 0xb4d748)
+        m_damageState: 0,
+        m_stunDamageEffect: null,
+        numDamageStates: hasClass("ZombieMech") ? Math.max(0, Math.trunc(Number(getProp("NumDamageStates") || 0))) : 0,
         isImp: isImp || isBigHeadImp || isBigHeadSuperfan || isRomanImp || isZCorpImp || isFutureImp,
         isRomanImp,
         isZCorpImp,
@@ -2427,9 +2430,18 @@ export function installZombieRuntime() {
       if (hasClass("ZombieBeachOctopus")) {
         this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
         this._getPam("popanim", "POPANIM_ZOMBIE_ZOMBIE_BEACH_OCTOPUS_MENU");
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        if (typeof z.setupFromProps === "function") z.setupFromProps();
       }
       if (isFisherman) {
         this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_FISHERMAN_HOOK");
+        this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_FISHERMAN_BUBBLES");
+        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
+        if (typeof z.initObject === "function") z.initObject(this);
+        if (typeof z.setupFromProps === "function") z.setupFromProps();
+        if (this.mode === "battle" && typeof z.onSpawned === "function") {
+          z.onSpawned(this, fromStreet, customX);
+        }
       }
       if (isPirateCaptain && this.mode === "battle") {
         // ZombiePirateCaptain::vfunc_169 (0xbc94f0): cache initial parrot Hitpoints (+0x44c) and preload parrot PopAnim
@@ -3905,8 +3917,11 @@ export function installZombieRuntime() {
           if (ar.broken || (!ar.invincible && ar.hp <= 0)) continue;
           if (ar.invincible && bypassInvincibleArmor) continue;
           if (z.isExcavator && ar.invincible && ar.droppable && ar.maxHp <= 1 && (z.shovelLost || bypassShield)) continue;
-          // ZombieBeachSurfer::vfunc_186 (0xad1310) & vfunc_115 (0xad1078): held surfboard never shields body shots; it becomes a 700 HP GridItemSurfboard on slam/death
-          if (z.isSurfer && !ar.helm) continue;
+          // ZombieBeachSurfer::vfunc_114 (0xad11b8), ZombieBeachSurfer::vfunc_186 (0xad1310), ZombieBeachSurfer::vfunc_188 (0xad12ac) & ZombieBeachSurfer::vfunc_115 (0xad1078): held surfboard bypasses normal body shots
+          if (z.isSurfer && !ar.helm) {
+            if (typeof z.spawnDroppedLimb === "function") z.spawnDroppedLimb(flagSet, this);
+            if (ar.passdamage || (typeof z.onArmorDamaged === "function" ? z.onArmorDamaged(flagSet, this) : true)) continue;
+          }
           if (z.isStiltwalker && !ar.helm && z.stiltsLost) continue;
 
           const isShieldSkipped = ar.shield && !ar.helm && (ar.isTopOverheadShield
@@ -4222,6 +4237,17 @@ export function installZombieRuntime() {
             }
           }
         }
+        // ZombieMech::vfunc_12 (0xb47bcc): destroy attached m_stunDamageEffect (POPANIM_EFFECTS_EMPEACH_DAMAGE at this + 1104) on death/removal
+        if (z.m_stunDamageEffect) {
+          z.m_stunDamageEffect.done = true;
+          const mechFxIdx = Array.isArray(this.splats) ? this.splats.indexOf(z.m_stunDamageEffect) : -1;
+          if (mechFxIdx !== -1) this.splats.splice(mechFxIdx, 1);
+          z.m_stunDamageEffect = null;
+        }
+        if (Array.isArray(z.classChain) && z.classChain[0] === "ZombieMech" && typeof z.onRemovedFromBoardForGameObject === "function") {
+          z.onRemovedFromBoardForGameObject(this);
+        }
+        z._empDeactivated = false;
         const ep = z.extraProps || null;
         const canBeShocked = !(ep && (ep.CanBeShocked === false || ep.canBeShocked === false));
         const canBeAshed = !(ep && (ep.CanBeAshed === false || ep.canBeAshed === false));
@@ -4252,7 +4278,10 @@ export function installZombieRuntime() {
             else this._playSfx("Play_Zomb_Piano_Music_Destroy", zPanCol);
           }
           if (z.isDiscoMech) {
-            this._playSfx("Play_Zomb_Future_Disco_Music_Stop", zPanCol);
+            // ZombieMechDisco::vfunc_185 (0xb4f8d8 -> sub_b4f720 @ 0xb4f720) & ZombieMechDiscoSubsystem::sub_b50158 (0xb50158)
+            if (typeof z.onDeathCleanup === "function") z.onDeathCleanup();
+            const hasOtherLiveDisco = Array.isArray(this.zombies) && this.zombies.some((oz) => oz && oz !== z && oz.isDiscoMech && oz.hp > 0 && !oz.bleedingOut && !oz.dyingHeadless);
+            if (!hasOtherLiveDisco) this._playSfx("Play_Zomb_Future_Disco_Music_Stop", zPanCol);
           }
           if (z.isParrot) {
             if (!z.isDove && typeof z.cppHandleFatalDamage === "function") {
@@ -4824,16 +4853,20 @@ export function installZombieRuntime() {
         }
       }
 
-      if (
-        z.isSurfer &&
-        !z.droppedSurfboard &&
-        !z.ashDeath &&
-        !z.zapDeath &&
-        !z.shrunk &&
-        !z.hypnotized &&
-        !z.mowedDown
-      ) {
-        z._surferDropBoardOnDie = true;
+      if (z.isSurfer) {
+        if (typeof z.canDropHead === "function" && !z.canDropHead()) z.keepHeadOnDie = true;
+        if (typeof z.getHeadDropFraction === "function") z.getHeadDropFraction();
+        if (
+          !z.droppedSurfboard &&
+          !z.ashDeath &&
+          !z.zapDeath &&
+          !z.shrunk &&
+          !z.hypnotized &&
+          !z.mowedDown
+        ) {
+          if (typeof z.onArmorDropped === "function") z.onArmorDropped(this, null);
+          else if (!z._isSurfingWater) z._surferDropBoardOnDie = true;
+        }
       }
 
       if (z.isHamsterBall && !z.ashDeath && !z.hypnotized && z.zombieInsideBall) {

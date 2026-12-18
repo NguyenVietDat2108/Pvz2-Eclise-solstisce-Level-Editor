@@ -2097,10 +2097,43 @@ export function installBoardUpdate() {
           }
         }
       }
-      // ZombieMech::vfunc_206: the EMP wears off -> SoundOnActivate
-      if (z._empDeactivated && !(z.stunTimer > 0)) {
+      // ZombieMech::vfunc_29 (0xb47498), ZombieMech::vfunc_205 (0xb4db80) & ZombieMech::vfunc_206 (0xb4dbe8): NumDamageStates sync & post-stun_end SoundOnActivate
+      const isZombieMechTick = Boolean(Array.isArray(z.classChain) && z.classChain.includes("ZombieMech"));
+      const mechInStunEnd = isZombieMechTick && z.smashClip === "stun_end" && (z.smashTimer || 0) > 0;
+      if (isZombieMechTick) {
+        z._stunEndRem = mechInStunEnd ? z.smashTimer : 0;
+        if (z.classChain[0] === "ZombieMech" && typeof z.updateObject === "function") {
+          z.updateObject(this, dt);
+        } else if (!z.isProtector) {
+          const numDmgStates = Math.max(0, Math.trunc(Number(z.numDamageStates ?? (z.extraProps && z.extraProps.NumDamageStates) ?? 0)));
+          if (numDmgStates > 0) {
+            const maxHpInt = Math.max(numDmgStates + 1, Math.trunc(Number(z.maxHp || 1000)));
+            const bandStep = Math.max(1, Math.trunc(maxHpInt / (numDmgStates + 1)));
+            const curHpInt = Math.max(0, Math.trunc(Number(z.hp ?? maxHpInt)));
+            const nextStage = Math.max(0, Math.min(numDmgStates, numDmgStates - Math.trunc(curHpInt / bandStep)));
+            if (nextStage !== z.m_damageState) {
+              z.m_damageState = nextStage;
+              z.damageStage = nextStage;
+            }
+          }
+          if (z.m_stunDamageEffect) {
+            const visRowM = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
+            z.m_stunDamageEffect.x = z.x;
+            z.m_stunDamageEffect.y = LAWN_Y + (visRowM + 0.82) * CELL_H - 25.0 * (CELL_H / 76.0);
+          }
+        }
+      }
+      if (z._empDeactivated && !(z.stunTimer > 0) && !mechInStunEnd) {
         z._empDeactivated = false;
-        if (z.soundOnActivate && z.hp > 0 && typeof this._playSfx === "function") this._playSfx(z.soundOnActivate, (z.x - LAWN_X) / CELL_W);
+        if (z.m_stunDamageEffect) {
+          z.m_stunDamageEffect.done = true;
+          const fxIdx = Array.isArray(this.splats) ? this.splats.indexOf(z.m_stunDamageEffect) : -1;
+          if (fxIdx !== -1) this.splats.splice(fxIdx, 1);
+          z.m_stunDamageEffect = null;
+        }
+        if (z.soundOnActivate && z.hp > 0 && !z.bleedingOut && typeof this._playSfx === "function") {
+          this._playSfx(z.soundOnActivate, (z.x - LAWN_X) / CELL_W);
+        }
       }
       if (z.sunFxTimer > 0) z.sunFxTimer = Math.max(0, z.sunFxTimer - dt);
       if (z.headStunFxTimer > 0) z.headStunFxTimer = Math.max(0, z.headStunFxTimer - dt);
@@ -4676,9 +4709,11 @@ export function installBoardUpdate() {
                 if (tailCands.length > 0) {
                   dn._grabbedTailZombies = tailCands;
                   for (let k = 0; k < tailCands.length; k++) {
-                    tailCands[k]._stegoGrabbedBy = dn;
-                    tailCands[k].eating = false;
-                    tailCands[k]._gsActive = false;
+                    if (dn.charmed || typeof tailCands[k].canInteractWithDino !== "function" || tailCands[k].canInteractWithDino()) {
+                      tailCands[k]._stegoGrabbedBy = dn;
+                      tailCands[k].eating = false;
+                      tailCands[k]._gsActive = false;
+                    }
                   }
                   dn._stepFired = false;
                   dn.phase = "tail_action";
@@ -4708,6 +4743,14 @@ export function installBoardUpdate() {
         // NumSecondsToCooldownAfterCarryingZombie=10, NumZombiesToCarry=3,
         // ValidZombieTypes=includelist["dino","dino_armor1","dino_armor2","dino_armor3","dino_armor4"], Timeout=45.
         if (cCls === "DinosaurPterodactyl") {
+          if (!dn.charmed && Array.isArray(this.zombies)) {
+            for (let zi = 0; zi < this.zombies.length; zi++) {
+              const dz = this.zombies[zi];
+              if (dz && dz.isDinoBasic && dz.row === dn.row && typeof dz.canInteractWithDino === "function") {
+                dz.m_dinoInteractable = Boolean(dz.canInteractWithDino());
+              }
+            }
+          }
           const maxCarry = Math.max(1, Number(dProps.NumZombiesToCarry ?? 3));
           const minCol = Number(dProps.MinimumX ?? 5.0);
           const maxCol = Number(dProps.MaximumX ?? 8.0);
@@ -7516,6 +7559,33 @@ export function installBoardUpdate() {
                 const zc = (z.x - LAWN_X) / CELL_W;
                 if (Math.abs(z.row - p.row) <= Math.ceil(empRad) && Math.abs(zc - (p.col + 0.5)) <= empRad + 1.0) {
                   if (z.zombossChargeState) z.zombossChargeState = null;
+                  // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
+                  const isZombieMechFb = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
+                  if (isZombieMechFb && !(z.isProtector && typeof z.onHitByEmp === "function")) {
+                    if (z.classChain[0] === "ZombieMech" && typeof z.onHitByEmp === "function") {
+                      z.onHitByEmp(empDur, 0, this);
+                    } else if (!z._empDeactivated) {
+                      z._empDeactivated = true;
+                      this._getPam("popanim", "POPANIM_EFFECTS_EMPEACH_DAMAGE");
+                      if (Array.isArray(this.splats)) {
+                        const visRowFb = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
+                        const empFxFb = {
+                          pam: "POPANIM_EFFECTS_EMPEACH_DAMAGE",
+                          clip: "animation",
+                          x: z.x,
+                          y: LAWN_Y + (visRowFb + 0.82) * CELL_H - 25.0 * (CELL_H / 76.0),
+                          scale: 1.0,
+                          elapsed: 0,
+                          dur: empDur + (48.0 / 30.0),
+                        };
+                        this.splats.push(empFxFb);
+                        z.m_stunDamageEffect = empFxFb;
+                      }
+                      if (z.soundOnDeactivate && typeof this._playSfx === "function") {
+                        this._playSfx(z.soundOnDeactivate, zc);
+                      }
+                    }
+                  }
                   if (z.isProtector && z.shieldActive && z.protectorDiesOnLossOfControl && !z.protectorShieldInfinite) {
                     z.shieldActive = false;
                     const reactEmp = Number(z.protectorShieldReactDelay ?? -1);
@@ -14644,14 +14714,9 @@ export function installBoardUpdate() {
         }
         const condSpdFactor = this._h4_getCondSpeedFactor(z);
         if (condSpdFactor <= 0) {
-          if ((z.stunTimer || 0) > 0 && (z._gargMechLaserState || (z._pendingWindupAction && !z._pendingWindupAction.fired && (z._pendingWindupAction.kind === "garg_mech_laser" || z._pendingWindupAction.kind === "garg_mech_laser_end" || (z._pendingWindupAction.kind === "garg_imp_throw" && z._pendingWindupAction.isMechGarg))))) {
+          if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
             // ZombieGargantuarMech::vfunc_212 (0xb4bb5c): EMPeach stun cancels active eye-laser beam immediately
-            z._gargThrowingImp = false;
-            z._gargMechLaserState = null;
-            z._pendingWindupAction = null;
-            z.smashTimer = 0;
-            z.smashElapsed = 0;
-            z.smashClipOffset = 0;
+            z.cppStepDefaultGargMech(dt, 0, this);
           }
           continue;
         }
@@ -14659,34 +14724,9 @@ export function installBoardUpdate() {
         // C++ class cores: the class module runs its own states and animations (Zombie.mjs cppStep); true = the core
         // owned this frame (class state >= 16 or a core animation), so the old walk / eat / ability code is skipped
         if (cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, this)) continue;
-        if (z._gargMechLaserState && z._gargMechLaserState.active) {
-          // ZombieGargantuarMech::vfunc_29 (0xb4b444) & sub_b11514 (0xb11514): extend beam over EyeLaserWarmUpTime, then sweep scorch across EyeLaserSweepLength dealing continuous DPS
-          const ls = z._gargMechLaserState;
-          ls.elapsed = (ls.elapsed || 0) + dt * spdFactor;
-          const warmDur = Math.max(0.05, Number(ls.warmUp || 0.5));
-          const swpDur = Math.max(0.1, Number(ls.sweepDur || 1.0));
-          if (ls.elapsed < warmDur) {
-            ls.reachFrac = clamp(ls.elapsed / warmDur, 0.08, 1.0);
-            ls.curX = ls.startX;
-            ls.curY = ls.startY;
-            ls.sweeping = false;
-          } else {
-            ls.reachFrac = 1.0;
-            const uSw = clamp((ls.elapsed - warmDur) / swpDur, 0, 1);
-            ls.curX = ls.startX + (ls.endX - ls.startX) * uSw;
-            ls.curY = ls.startY + (ls.endY - ls.startY) * uSw;
-            ls.sweeping = true;
-            const stepLaserDmg = (Number(ls.laserDmg || 1000) / swpDur) * dt * spdFactor;
-            for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-              const p = this.plants[pi];
-              if (!p || p.hp <= 0 || p.isPad || p.invulnerable || p.isMint) continue;
-              const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-              const py = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-              if (Math.abs(px - ls.curX) <= CELL_W * 0.48 && Math.abs(py - ls.curY) <= CELL_H * 0.50) {
-                this._damagePlantFromEat(z, p, stepLaserDmg);
-              }
-            }
-          }
+        if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
+          // ZombieGargantuarMech::vfunc_29 (0xb4b444), sub_b11514 (0xb11514) & ZombieGargantuarMech::vfunc_124 (0xb4c534): drive EyeLaserTracker and state 18/19 machine
+          if (z.cppStepDefaultGargMech(dt, spdFactor, this)) continue;
         }
         z.animClock = (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0)) + dt * spdFactor;
         if (z.eating) {
@@ -15100,7 +15140,10 @@ export function installBoardUpdate() {
           }
         }
 
-        // Active Fisherman 3-phase hook sequence (ZombieBeachFisherman::vfunc_217 @ 0xac9c80, sub_aca39c): cast (38f, use_action @ f33=1.10s) -> cast_loop (DelayBeforeReeling=0.60s) -> reel (44f) smooth 0.50s Plant::Relocate
+        // Active Fisherman 6-state C++ sequence (ZombieBeachFisherman::vfunc_204 @ 0xac7c38 .. ZombieBeachFisherman::vfunc_221 @ 0xacab6c, ZombieBeachFisherman::vfunc_217 @ 0xac9c80, sub_aca39c): cast (38f, use_action @ f33=1.10s) -> cast_loop (DelayBeforeReeling=0.60s) -> reel (44f) + toss (73f)
+        if ((z.isFisherman || z.zombieClass === "ZombieBeachFisherman") && typeof z.cppDriveFishermanRuntime === "function") {
+          if (z.cppDriveFishermanRuntime(dt, spdFactor, this)) continue;
+        }
         if (z.fishermanHookState && z.hypnotized) {
           if (z.fishermanHookState.hookSplatRef) {
             z.fishermanHookState.hookSplatRef.elapsed = (z.fishermanHookState.hookSplatRef.dur || 1.0) + 1.0;
@@ -15775,11 +15818,9 @@ export function installBoardUpdate() {
                 sfImp._superfanTrigCol = COLS;
               }
             } else if (pwa.kind === "football_mech_push") {
-              // ZombieMechFootball::vfunc_170 (0xb524e8) -> sub_b51d48 (0xb51d48): push plant column chain on "push" frame command (f21 = 0.70s) via smooth 0.50s Plant::Relocate (1.50s 4*PI spin if pushed off col 0)
-              const tpPush = pwa.targetPlant;
-              if (tpPush && tpPush.hp > 0 && this._h4_hasExact(this.plants, tpPush)) {
-                const pushDir = (z.hypnotized || z.walkingRight) ? 1 : -1;
-                this._h4_pushContiguousPlantChain(z.row, tpPush.col, pushDir, z, Number(zProps.PushDamageToZombies || 400));
+              // ZombieMechFootball::vfunc_170 (0xb524e8) -> sub_b51d48 (0xb51d48): push plant column chain on "push" frame command (f21 = 0.70s) via smooth 0.50s Plant::Relocate (1.50s 4*PI spin if pushed off col 0); PushDamageToZombies applies only to Zombie/GridItem targets
+              if (typeof z.onPopAnimEvent === "function") {
+                z.onPopAnimEvent("push");
               }
             } else if (pwa.kind === "weasel_hoarder_release") {
               if (typeof pwa.spawnFn === "function") pwa.spawnFn();
@@ -16059,7 +16100,7 @@ export function installBoardUpdate() {
             } else if (pwa.kind === "mc_jam_spin") {
               // ZombieEightiesMC::vfunc_124 -> sub_b35b5c (0xb35b5c) & sub_b35984 (0xb35984):
               // deal exact JamAttackDamage (600) within circular JamAttackRadius (100 BU) strictly to plants with PlantHeight > 1 (skipping ground & low plants)
-              if (z.jamActive) {
+              if (typeof z.onPopAnimEvent === "function" ? (z.onPopAnimEvent(31, "use_action") && false) : z.jamActive) {
                 const mcDmg = Number(zProps.JamAttackDamage ?? 600);
                 const mcRadBu = Math.max(50, Number(zProps.JamAttackRadius ?? 100));
                 const zBxMc = this._screenToBoardX(z.x);
@@ -16469,34 +16510,10 @@ export function installBoardUpdate() {
           if (z.hp <= 0 || z.smashTimer > 0) continue;
         }
 
-        // ZombieBeachOctopus action (ZombieProjectileLaunchActionDefinition)
+        // ZombieBeachOctopus::vfunc_124 @ 0xacbff4 & ZombieBeachOctopus::vfunc_127 @ 0xacc4ec (ZOMBIEACTIONS.json ZombieOctopusProjectileAction TimeBeforeFirst {Min: 7.5, Max: 8.5}, TimeBetween {Min: 12.0, Max: 13.0})
         const isOctoEntity = Boolean(z.isOcto || this._h4_hasExact(zChain, "ZombieBeachOctopus"));
-        if (isOctoEntity && !z.hypnotized && z.x < LAWN_X + 8.95 * CELL_W) {
-          const octAct = zm ? zm.resolvedActions.find((a) => a.objclass === "ZombieProjectileLaunchActionDefinition") : null;
-          const octF = (octAct && octAct.fields) || {};
-          if (!z.octoTimerInit) {
-            z.octoTimerInit = true;
-            // ZOMBIEACTIONS.json ZombieOctopusLaunchAction TimeBeforeFirst {Min: 7.5, Max: 8.5}
-            z.castTimer = this._h4_sampleRangeVal(octF.TimeBeforeFirst, 7.5);
-          }
-          z.castTimer -= dt * spdFactor;
-          if (z.castTimer <= 0) {
-            // ZOMBIEACTIONS.json ZombieOctopusLaunchAction TimeBetween {Min: 12.0, Max: 13.0}
-            z.castTimer = this._h4_sampleRangeVal(octF.TimeBetween, 12.0);
-            const zColOct = Math.floor((z.x - LAWN_X) / CELL_W);
-            const octCands = this.plants
-              .filter((p) => this._isPlantTargetable(p) && (LAWN_X + (p.col + 0.5) * CELL_W) <= z.x + 28)
-              .sort((a, b) => {
-                const drA = Math.abs(a.row - z.row);
-                const drB = Math.abs(b.row - z.row);
-                if (drA !== drB) return drA - drB;
-                return Math.abs(a.col - zColOct) - Math.abs(b.col - zColOct);
-              });
-            if (octCands.length > 0) {
-              this._octoLaunchAtPlant(z, octCands[0]);
-              continue;
-            }
-          }
+        if (isOctoEntity && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) && typeof z.cppDriveDefaultOctopus === "function") {
+          if (z.cppDriveDefaultOctopus(dt, spdFactor, this)) continue;
         }
 
         // ZombieTombRaiser (engine state machine, see _h4_stepTombRaiser)
@@ -16622,6 +16639,10 @@ export function installBoardUpdate() {
           z.cppStep(dt, spdFactor, this); // ZombiePirateCaptain::vfunc_124 (0xbca7d8) & vfunc_127 (0xbca7fc) -> sub_bc99c8 (0xbc99c8)
         }
         const isDiscoMechZ = Boolean(z.isDiscoMech || this._h4_hasExact(zChain, "ZombieMechDisco"));
+        // ZombieMechDisco::vfunc_124 (0xb4e894), vfunc_207..212 (0xb4e93c..0xb4f6f8): exact C++ Disco-tron 3000 state machine
+        if (isDiscoMechZ && !(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) && typeof z.cppStepDefaultDisco === "function") {
+          if (z.cppStepDefaultDisco(dt, spdFactor, this)) continue;
+        }
         const isDarkKingZ = Boolean(z.isDarkKing || this._h4_hasExact(zChain, "ZombieDarkKing"));
         const isFishermanZ = Boolean(z.isFisherman || this._h4_hasExact(zChain, "ZombieBeachFisherman"));
         const isSkullZ = Boolean(z.isCrystalSkull || this._h4_hasExact(zChain, "ZombieCrystalSkull"));
@@ -16744,31 +16765,8 @@ export function installBoardUpdate() {
                 }
               }
             } else if (isDiscoMechZ) {
-              z.specialTimer = Math.max(4.0, Number(zProps.DanceCountdown || 10.0));
-              const dmPam = this._getPam("zombie", z.assetId || z.id);
-              const dmRig = window.SolsticeAnimRig;
-              const dmStartDur = (dmRig && dmPam && dmRig.hasClip && dmRig.hasClip(dmPam, "dance_start"))
-                ? dmRig.getClipDuration(dmPam, "dance_start", 23.0 / 30.0)
-                : (23.0 / 30.0);
-              // ZOMBIEPROPERTIES.json ZombieMechDisco DanceDuration (6.0s)
-              const dmIdleDur = Math.max(1.5, Number(zProps.DanceDuration || 6.0));
-              const dmEndDur = (dmRig && dmPam && dmRig.hasClip && dmRig.hasClip(dmPam, "dance_end"))
-                ? dmRig.getClipDuration(dmPam, "dance_end", 28.0 / 30.0)
-                : (28.0 / 30.0);
-              z.eating = false;
-              z._gsActive = false;
-              z.smashClip = "dance_start";
-              z.smashClipOffset = 0;
-              z.smashTimer = dmStartDur + dmIdleDur + dmEndDur;
-              z.smashElapsed = 0;
-              z._pendingWindupAction = {
-                kind: "disco_mech_summon",
-                fireSec: dmStartDur,
-                fired: false,
-                nextClip: "dance_idle",
-                idleDur: dmIdleDur,
-                backupId: caches.discoJetpackId,
-              };
+              // ZOMBIEPROPERTIES.json ZombieMechDisco DanceDuration (6.0s) & DanceCountdown (10.0s): handled by ZombieMechDisco::vfunc_124 (0xb4e894) / vfunc_207 (0xb4e93c)
+              if (typeof z.updateStateWalk === "function") z.updateStateWalk();
               continue;
             } else if (isDarkKingZ) {
               if (z.hypnotized) continue;
@@ -18240,7 +18238,10 @@ export function installBoardUpdate() {
         }
 
         // ZombieEightiesMC::vfunc_124 -> sub_b35b5c (0xb35b5c): 100-BU circular proximity scan for PlantHeight > 1 plants while jamActive
-        if (!targetPlant && (z.isEightiesMc || this._h4_hasExact(zChain, "ZombieEightiesMC")) && z.jamActive && !z.hypnotized && (z.smashTimer || 0) <= 0) {
+        const mcWalkHandled = !targetPlant && (z.isEightiesMc || this._h4_hasExact(zChain, "ZombieEightiesMC")) && typeof z.cppStepMcWalkDefault === "function"
+          ? (z.cppStepMcWalkDefault(this) || true)
+          : false;
+        if (!mcWalkHandled && !targetPlant && (z.isEightiesMc || this._h4_hasExact(zChain, "ZombieEightiesMC")) && z.jamActive && !z.hypnotized && (z.smashTimer || 0) <= 0) {
           const mcRadScan = Math.max(50, Number(zProps.JamAttackRadius ?? 100));
           const zBxScan = this._screenToBoardX(z.x);
           const zByScan = 222.0 + z.row * 76.0;
@@ -18396,7 +18397,7 @@ export function installBoardUpdate() {
           }
         }
 
-        if (targetPlant && !(Boolean(z.isFootballMech || this._h4_hasExact(zChain, "ZombieMechFootball")) && (this._h4_plantHeightName(targetPlant) === "ground" || this._h4_plantHeightName(targetPlant) === "low"))) {
+        if (targetPlant && !(Boolean(z.isFootballMech || this._h4_hasExact(zChain, "ZombieMechFootball")) && (typeof z.canTargetPlantHeight === "function" ? !z.canTargetPlantHeight(this._h4_plantHeightName(targetPlant)) : (this._h4_plantHeightName(targetPlant) === "ground" || this._h4_plantHeightName(targetPlant) === "low")))) {
           z.dinoSpeedTimer = 0;
           const tpm = this._h4_getPlantMeta(targetPlant);
           const tpFw = (tpm && tpm.frameworkChain) || [];
@@ -18557,8 +18558,11 @@ export function installBoardUpdate() {
             }
           }
 
-          // ZombieBeachSurfer surfboard slam ("slam" 61f = 2.0333s, "use_action" @ f29 = 0.9667s; triggers on dry land AND on Lily Pad / plants over water)
+          // ZombieBeachSurfer::vfunc_124 (0xad2c88) & ZombieBeachSurfer::vfunc_207 (0xad327c): surfboard slam ("slam" 61f = 2.0333s, "use_action" @ f29 = 0.9667s)
           if ((z.isSurfer || this._h4_hasExact(zChain, "ZombieBeachSurfer")) && !z.droppedSurfboard) {
+            if (!z._surferSpawnInited && typeof z.onSpawned === "function") { z._surferSpawnInited = true; z.onSpawned(this); }
+            if (typeof z.getAttackRect === "function") z.getAttackRect(this);
+            z._surferSlamTarget = targetPlant;
             const sfPam = this._getPam("zombie", z.id);
             const sfRig = window.SolsticeAnimRig;
             const sfClip = (sfRig && sfPam && sfRig.firstExistingClip(sfPam, ["slam", "smash"])) || "slam";
@@ -18601,64 +18605,26 @@ export function installBoardUpdate() {
 
           // ZombieMechFootball::vfunc_124 (0xb52344), vfunc_170 (0xb524e8) & vfunc_207 (0xb523c4): play one-shot "eat" (69f@30) and push plant chain at "push" event (f21 = 0.70s)
           const isFootballMechZ = Boolean(z.isFootballMech || this._h4_hasExact(zChain, "ZombieMechFootball"));
-          if (isFootballMechZ) {
-            const fmPam = this._getPam("zombie", z.assetId || z.id);
-            const fmRig = window.SolsticeAnimRig;
-            const fmDur = (fmRig && fmPam && fmRig.getClipDuration) ? fmRig.getClipDuration(fmPam, "eat", 69.0 / 30.0) : (69.0 / 30.0);
-            const fmEvt = (fmRig && fmPam && fmRig.getClipEventTime) ? fmRig.getClipEventTime(fmPam, "eat", ["push"], 21.0 / 30.0) : (21.0 / 30.0);
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = "eat";
-            z.smashClipOffset = 0;
-            z.smashTimer = fmDur;
-            z.smashElapsed = 0;
-            z._pendingWindupAction = {
-              kind: "football_mech_push",
-              fireSec: fmEvt > 0.05 ? fmEvt : (21.0 / 30.0),
-              fired: false,
-              targetPlant,
-            };
+          if (isFootballMechZ && typeof z.cppStartDefaultFootballPush === "function") {
+            z.cppStartDefaultFootballPush(this, targetPlant);
             continue;
           }
 
           // Clear Dino T. Rex terrified sprint on reaching a plant
           z.terrifiedTimer = 0;
           // ZombieEightiesGlitter::vfunc_127 -> sub_b33658 (0xb33658) & sub_13387d4 (0x13387d4): while jamActive, skate-crush plants immediately (pause without eating on PF/invulnerable plants)
-          if ((z.isGlitter || this._h4_hasExact(zChain, "ZombieEightiesGlitter")) && z.jamActive) {
-            if (targetPlant.invulnerable || targetPlant.isMint || (targetPlant.pfTimer || 0) > 0) {
-              z.eating = false;
-              z._glitterBlockedByPfPlant = true;
+          if (z.isGlitter || this._h4_hasExact(zChain, "ZombieEightiesGlitter")) {
+            if (typeof z.cppHandleGlitterPlantContact === "function" && z.cppHandleGlitterPlantContact(targetPlant, this)) {
               continue;
             }
-            const gpx = targetPlant.worldX ?? (LAWN_X + (targetPlant.col + 0.5) * CELL_W);
-            this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_PLANT_HIT");
-            this.splats.push({ pam: "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_PLANT_HIT", clip: "animation", x: gpx, y: LAWN_Y + (targetPlant.row + PLANT_CELL_Y) * CELL_H, scale: 0.95, elapsed: 0, dur: 0.65 });
-            z.eating = false;
-            this._squishPlant(targetPlant, z, 999999);
-            continue;
           }
 
           // ZombieEightiesPunk::vfunc_204 (0xb3861c), sub_b38254 & vfunc_208 (0xb386f8): while jamActive, push contiguous plant chain 1 col left over 0.50s (or 1.50s spin-arc off col 0) with PushCooldown (1.0s) while keeping walk_jam; deal KickFallbackDPS (200) on PlantsToKickInsteadOfPush
           const isPunkZ = Boolean(z.isEightiesPunk || this._h4_hasExact(zChain, "ZombieEightiesPunk"));
-          if ((z._punkPushCd || 0) > 0) z._punkPushCd = Math.max(0, z._punkPushCd - dt * spdFactor);
-          if (isPunkZ && z.jamActive) {
-            const kickSpec = zProps.PlantsToKickInsteadOfPush || null;
-            const kickInstead = Boolean(kickSpec && this._h4_evalRestrictionSet(kickSpec, [targetPlant.id, targetPlant.typeName]));
-            const fallbackDps = Number(zProps.KickFallbackDPS ?? 200);
-            if (kickInstead) {
-              z.eating = false;
-              this._damagePlantFromEat(z, targetPlant, fallbackDps * spdFactor * dt);
+          if (isPunkZ && typeof z.cppHandlePunkPlantContact === "function") {
+            if (z.cppHandlePunkPlantContact(targetPlant, dt, spdFactor, this)) {
               continue;
             }
-            if ((z._punkPushCd || 0) <= 0) {
-              z._punkPushCd = Math.max(0.25, Number(zProps.PushCooldown ?? 1.0));
-              const pushDirP = (z.hypnotized || z.walkingRight) ? 1 : -1;
-              z.eating = false;
-              this._h4_pushContiguousPlantChain(z.row, targetPlant.col, pushDirP, z, Number(zProps.PushDamageToZombies ?? fallbackDps));
-            } else {
-              z.eating = false;
-            }
-            continue;
           }
 
           // ZombieEightiesMC::vfunc_124 -> sub_b35b5c (0xb35b5c): skip ground/low plants on attack_jam trigger
@@ -18675,23 +18641,10 @@ export function installBoardUpdate() {
             this._h4_hasExact(tpFw, "PlantSolarSage") || this._h4_hasExact(tpFw, "PlantOlivePit") ||
             this._h4_hasExact(tpFw, "PlantLilyPad")
           );
-          if ((z.isEightiesMc || this._h4_hasExact(zChain, "ZombieEightiesMC")) && z.jamActive && !tpIsLowForMc) {
-            const mcPam = this._getPam("zombie", z.id);
-            const mcRig = window.SolsticeAnimRig;
-            const mcDur = (mcRig && mcPam && mcRig.getClipDuration) ? mcRig.getClipDuration(mcPam, "attack_jam", 70.0 / 30.0) : (70.0 / 30.0);
-            const mcEvt = (mcRig && mcPam && mcRig.getClipEventTime) ? mcRig.getClipEventTime(mcPam, "attack_jam", ["use_action"], 31.0 / 30.0) : (31.0 / 30.0);
-            const fireSec = mcEvt > 0.05 ? mcEvt : (31.0 / 30.0);
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = "attack_jam";
-            z.smashTimer = Math.max(fireSec + 0.35, mcDur);
-            z.smashElapsed = 0;
-            z._pendingWindupAction = {
-              kind: "mc_jam_spin",
-              fireSec,
-              fired: false,
-            };
-            continue;
+          if ((z.isEightiesMc || this._h4_hasExact(zChain, "ZombieEightiesMC")) && typeof z.cppHandleMcPlantContactDefault === "function") {
+            if (z.cppHandleMcPlantContactDefault(targetPlant, this)) {
+              continue;
+            }
           }
 
           // ZombieDinoBullyVeteran 2-clip smash ("eat" 26f@26fps=1.00s windup -> "smash_left" 41f@26fps=1.577s impact + crater)
@@ -19142,6 +19095,10 @@ export function installBoardUpdate() {
           }
           const isSurferMove = Boolean(z.isSurfer || this._h4_hasExact(zChain, "ZombieBeachSurfer"));
           if (isSurferMove) {
+            if (!z._surferSpawnInited && typeof z.onSpawned === "function") { z._surferSpawnInited = true; z.onSpawned(this); }
+            if (typeof z.getGroundBaselineOrVisible === "function") z.getGroundBaselineOrVisible(this);
+            if (typeof z.getShadowGroundY === "function") z.getShadowGroundY(this);
+            if (typeof z.getWalkSpeed === "function") z.getWalkSpeed(this);
             // Match PopAnimRig.js tide boundary (+14 px) so surf_idle transitions directly into surf_transition without a walk_board blip
             const inOpenSurfWater = !z.droppedSurfboard && typeof this.tideCol === "number" && this.tideCol < COLS && z.x >= LAWN_X + this.tideCol * CELL_W + 14;
             if (z._isSurfingWater && !inOpenSurfWater && !z.droppedSurfboard) {

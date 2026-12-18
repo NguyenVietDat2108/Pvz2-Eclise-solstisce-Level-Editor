@@ -98,10 +98,13 @@ export function installZombieActionRuntime() {
       Reg.ensureRegisteredClass("ZombieTeleportActionHandler", "ZombieActionHandler");
     }
     // ZombieProjectileLaunchActionDefinition::vfunc_15 @ 0x1487c28
-    Reg.defineVirtualMethods("ZombieProjectileLaunchActionDefinition", "ZombieProjectileActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieProjectileLaunchActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    Reg.ensureRegisteredClass("ZombieProjectileLaunchActionDefinition", "ZombieProjectileActionDefinition");
     Reg.ensureRegisteredClass("ZombieProjectileLaunchActionHandler", "ZombieProjectileActionHandler");
+    if (typeof window.__pvz2InstallProjectileLaunchCore === "function") {
+      window.__pvz2InstallProjectileLaunchCore(Reg);
+    } else if (typeof window.__pvz2InstallProjectileLaunchDefCore === "function") {
+      window.__pvz2InstallProjectileLaunchDefCore(Reg);
+    }
     // ZombiePushGridItemActionDefinition::vfunc_15 @ 0xceace0
     Reg.ensureRegisteredClass("ZombiePushGridItemActionDefinition", "ZombieActionDefinition");
     // ZombiePushGriditemActionHandler::vfunc_13 @ 0xcec02c, ZombiePushGriditemActionHandler::vfunc_16 @ 0xcebed0, ZombiePushGriditemActionHandler::vfunc_17 @ 0xcecc30
@@ -2464,29 +2467,11 @@ export function installZombieActionRuntime() {
       }
 
       // ZombieEightiesGlitter::vfunc_29 (0xb33198) -> sub_b33258 (0xb33258), sub_c3e43c (0xc3e43c) & vfunc_127 -> sub_b33658 (0xb33658)
-      if ((z.isGlitter || chainSet.has("ZombieEightiesGlitter")) && z.jamActive && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.launchArc) {
-        const nowT = Number(this.time || 0);
-        if (typeof z._glitterNextTrailAt !== "number" || nowT >= z._glitterNextTrailAt) {
-          z._glitterNextTrailAt = nowT + 0.20;
-          const trailLenBu = Math.max(64, Number(z.rainbowTrailLength || zProps.RainbowTrailLength || 200));
-          const glitBx = typeof this._screenToBoardX === "function" ? Math.trunc(this._screenToBoardX(z.x)) : Math.trunc(200.0 + ((z.x - LAWN_X) / CELL_W) * 64.0);
-          const minTrailBx = glitBx + 20;
-          const maxTrailBx = glitBx + 20 + trailLenBu;
-          const protectUntil = nowT + 0.24;
-          for (let oi = 0; oi < this.zombies.length; oi++) {
-            const ally = this.zombies[oi];
-            if (ally && ally !== z && !ally.hypnotized && ally.hp > 0 && !ally.bleedingOut && ally.row === z.row) {
-              const aHit = typeof this._getZombieCollisionRectBoard === "function" ? this._getZombieCollisionRectBoard(ally) : null;
-              const allyLeftBx = aHit ? aHit.mX : (Math.trunc(200.0 + ((ally.x - LAWN_X) / CELL_W) * 64.0) - 10);
-              const allyRightBx = aHit ? (aHit.mX + aHit.mWidth) : (allyLeftBx + 20);
-              if (allyRightBx >= minTrailBx && allyLeftBx <= maxTrailBx) {
-                ally._glitterProtectedUntil = Math.max(ally._glitterProtectedUntil || 0, protectUntil);
-              }
-            }
-          }
+      if (z.isGlitter || chainSet.has("ZombieEightiesGlitter")) {
+        // sub_13387d4 (0x13387d4) & sub_b33258 (0xb33258) delegated to ZombieEightiesGlitter C++ core methods
+        if (typeof z.cppUpdateGlitterDefault === "function") {
+          z.cppUpdateGlitterDefault(dt, spdFactor, this);
         }
-        // sub_13387d4 (0x13387d4): pause Glitter without crushing while plant is invulnerable or executing Plant Food
-        // Skate-crush on plant contact is executed in BoardUpdate.js (ZombieEightiesGlitter::vfunc_127 -> sub_b33658 @ 0xb33658)
       }
 
       if (spdFactor <= 0 || z.hypnotized) return false;
@@ -3222,7 +3207,7 @@ export function installZombieActionRuntime() {
       }
 
       // 16. ZombieGargantuarMech eye-laser ("laser_start" warmup -> "laser_idle" beam + scorch -> "laser_end")
-      if (chainSet.has("ZombieGargantuarMech") && z.x <= LAWN_X + 8.85 * CELL_W) {
+      if (chainSet.has("ZombieGargantuarMech") && typeof z.cppStepDefaultGargMech !== "function" && z.x <= LAWN_X + 8.85 * CELL_W) {
         const laserDelay = Math.max(4.0, Number(zProps.EyeLaserDelayBetweenShots ?? 15.0));
         z._gargMechLaserCd = (typeof z._gargMechLaserCd === "number" ? z._gargMechLaserCd : Math.min(5.5, laserDelay * 0.4)) - dt * spdFactor;
         if (z._gargMechLaserCd <= 0 && (z.smashTimer || 0) <= 0) {

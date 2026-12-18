@@ -6016,6 +6016,15 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantToadstool")) {
+        if (p.m_framework && typeof p.m_framework.activatePlantFood === "function") {
+          p.pfTimer = 0;
+          p._pfClipSeq = null;
+          if (typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()) {
+            return;
+          }
+          p.m_framework.activatePlantFood(this, prof, tierProps);
+          return;
+        }
         this._w6b_triggerToadstoolPf(p, prof, tierProps);
         return;
       }
@@ -15315,7 +15324,7 @@ export function installPlantFrameworkRuntime() {
           }
         }
 
-        if (this._h2_hasItem(fwChain, "PlantToadstool")) {
+        if (this._h2_hasItem(fwChain, "PlantToadstool") && !(p.m_framework && typeof p.m_framework.updatePlantAbility === "function")) {
           if ((p.chewTimer || 0) <= 0) {
             if ((p.toadstoolPendingSun || 0) > 0) {
               const sAmt = p.toadstoolPendingSun;

@@ -119,7 +119,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieBugProps", "ZombiePropertySheet");
     // ZombieBull::vfunc_189 @ 0xbffb4c
     Reg.defineVirtualMethods("ZombieBull", "Zombie", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BULL_SHOCK"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BULL_SHOCK"; },
     });
     Reg.ensureRegisteredClass("ZombieBullProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieBullRiderProps", "ZombiePropertySheet");
@@ -279,6 +279,7 @@ export function installZombieRuntime() {
     Reg.defineVirtualMethods("ZombieIceAgeDodo", "Zombie", {
       getFlickAndKnockbackFlags() { return 1; },
       getShockEffectPam(board) {
+        if (typeof this.getElectrocuteEffectPam === "function") return this.getElectrocuteEffectPam(board);
         const zm = board && typeof board._h4_getZombieMeta === "function" ? board._h4_getZombieMeta(this) : null;
         const props = (zm && zm.props) || (this.obb && this.obb.props && this.obb.props.objdata) || {};
         return props.ElectrocutePAMName || "POPANIM_EFFECTS_ZOMBIE_SHOCK";
@@ -291,10 +292,7 @@ export function installZombieRuntime() {
     });
     Reg.ensureRegisteredClass("ZombieIceAgeHunterProps", "ZombieWithActionsProps");
     // ZombieIceAgeTroglobite::vfunc_189 @ 0xc0b1a4, ZombieIceAgeTroglobite::vfunc_190 @ 0xc0b1f4
-    Reg.defineVirtualMethods("ZombieIceAgeTroglobite", "ZombieWithPushingAction", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
-    });
+    Reg.ensureRegisteredClass("ZombieIceAgeTroglobite", "ZombieWithPushingAction");
     Reg.ensureRegisteredClass("ZombieIceAgeTroglobiteProps", "ZombieWithActionsProps");
     // ZombieImpPorter::vfunc_189 @ 0xc0c648, ZombieImpPorter::vfunc_190 @ 0xc0c698, ZombieImpPorter::vfunc_200 @ 0xc0c6f0
     Reg.defineVirtualMethods("ZombieImpPorter", "Zombie", {
@@ -339,9 +337,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombiePet", "Zombie");
     Reg.ensureRegisteredClass("ZombiePharaoh", "Zombie");
     // ZombiePiano::vfunc_103 @ 0xaedbe0
-    Reg.defineVirtualMethods("ZombiePiano", "Zombie", {
-      canTargetPlantHeight() { return true; },
-    });
+    Reg.ensureRegisteredClass("ZombiePiano", "Zombie");
     Reg.ensureRegisteredClass("ZombiePianoProps", "ZombiePropertySheet");
     // ZombiePirateBarrel::vfunc_103 @ 0xbc2248, ZombiePirateBarrel::vfunc_199 @ 0xc0e6d0
     Reg.ensureRegisteredClass("ZombiePirateBarrel", "Zombie");
@@ -412,7 +408,11 @@ export function installZombieRuntime() {
       isPlantTeamZomboid() { return true; },
     });
     Reg.ensureRegisteredClass("ZombieType", "ObjectTypeDescriptor");
-    Reg.ensureRegisteredClass("ZombieWeasel", "ZombieChicken");
+    // ZombieChicken::vfunc_189 @ 0xae7fb8, ZombieChicken::vfunc_200 @ 0xbffc4c
+    Reg.defineVirtualMethods("ZombieWeasel", "ZombieChicken", {
+      isImpOrSmallClass() { return typeof this.isImpClass === "function" ? Boolean(this.isImpClass()) : true; },
+      getShockEffectPam(board) { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam(board) : "POPANIM_EFFECTS_ZOMBIE_WEASEL_SHOCK"; },
+    });
     Reg.ensureRegisteredClass("ZombieWeaselHoarder", "ZombieChickenFarmer");
     Reg.ensureRegisteredClass("ZombieZCorpConsultant", "Zombie");
     Reg.ensureRegisteredClass("ZombieZCorpConsultantProps", "ZombiePropertySheet");
@@ -505,8 +505,9 @@ export function installZombieRuntime() {
     // ZombieIceAgeDodo::vfunc_20 (0xb8ab9c) & ground hellbird (HitRect.mY = 135) straight-projectile dodge
     Reg.defineVirtualMethods("ZombieIceAgeDodo", "Zombie", (superProto) => ({
       vfunc_20_GetCollisionRect(board) {
+        if (typeof this.getCollisionRect === "function") return this.getCollisionRect(board);
         const rect = superProto.vfunc_20_GetCollisionRect.call(this, board);
-        if (this.flying || this._dodoFlightPhase === "loop") {
+        if (this.flying) {
           rect.mY -= 80;
           rect.mHeight += 80;
         }
@@ -597,19 +598,7 @@ export function installZombieRuntime() {
     });
 
     // ZombiePirateCaptain::vfunc_71 (0xbcb7d0): shrinking detaches active parrot or permanently hides hat parrot (+0x458 = 0, timer = FLT_MAX)
-    Reg.defineVirtualMethods("ZombiePirateCaptain", "Zombie", {
-      vfunc_71_OnConditionApplied(_board, condEnumVal, _dur, cLow) {
-        if (condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken") {
-          this._parrotShrunkGone = true;
-          this.specialTimer = 1e9;
-          if (this._activeParrot) {
-            this._activeParrot._captainOwner = null;
-            this._activeParrot = null;
-          }
-        }
-        return true;
-      },
-    });
+    Reg.ensureRegisteredClass("ZombiePirateCaptain", "Zombie");
 
     // ZombieWithPushingAction (sub_ceb11c @ 0xceb11c): shrinking terminates active block push
     Reg.defineVirtualMethods("ZombieWithPushingAction", "ZombieWithActions", {
@@ -686,21 +675,8 @@ export function installZombieRuntime() {
       },
     });
 
-    // ZombieBeachSnorkel::vfunc_43 (0xace7b0): submerged DamageWhileSubmerged + PF-only DamageWhileSubmergedPlantfoodOnly
-    // Also enforces TargetByIncludelist (sub_ace620 @ 0xace620) across straight and lobbed projectiles while submerged
-    Reg.defineVirtualMethods("ZombieBeachSnorkel", "Zombie", {
-      vfunc_43_CanBeHitByProjectile(board, pr, pDmgFlags, zProps) {
-        if (!this.eating && !board._h4_hasCI(pDmgFlags, "hits_submerged") && board.tideCol < COLS && this.x >= LAWN_X + board.tideCol * CELL_W + 14) {
-          const ownerId = String((pr && (pr.sourcePlantId || pr.plantId || (pr.ownerPlant && pr.ownerPlant.id))) || "");
-          const isPfProj = Boolean(pr.isPfShot || board._h4_hasCI(pDmgFlags, "plantfood_effect") || (pr.ownerPlant && (pr.ownerPlant.pfTimer || 0) > 0));
-          const okNormal = Boolean(zProps.DamageWhileSubmerged && ownerId && board._h4_evalRestrictionSet(zProps.DamageWhileSubmerged, [ownerId]));
-          const okInc = Boolean(zProps.TargetByIncludelist && ownerId && board._h4_evalRestrictionSet(zProps.TargetByIncludelist, [ownerId]));
-          const okPf = Boolean(isPfProj && zProps.DamageWhileSubmergedPlantfoodOnly && ownerId && board._h4_evalRestrictionSet(zProps.DamageWhileSubmergedPlantfoodOnly, [ownerId]));
-          if (!okNormal && !okInc && !okPf) return "skip";
-        }
-        return "allow";
-      },
-    });
+    // ZombieBeachSnorkel::vfunc_43 (0xace9b8) & sub_ace620 (0xace620): installed from ZombieBeachSnorkel.mjs (fixes misattributed 0xace7b0 citation and removes TargetByIncludelist bypass)
+    Reg.ensureRegisteredClass("ZombieBeachSnorkel", "Zombie");
 
     // ZombieBeachSurfer::vfunc_71 (0xad2b94): immune to butter (enum 3) while carrying Surfboard
     Reg.defineVirtualMethods("ZombieBeachSurfer", "Zombie", {
@@ -2137,7 +2113,8 @@ export function installZombieRuntime() {
         laptopLost: false,
         laptopThrown: false,
         isProspector,
-        prospectorFuse: isProspector ? Number(getProp("LaunchCountdown") || (fromStreet ? 8.2 : 4.5)) : 0,
+        // ZOMBIEPROPERTIES.json ZombieProspectorDefault LaunchCountdown=10, ZombieIZProspectorDefault LaunchCountdown=6 (0xaf0974)
+        prospectorFuse: isProspector ? Number(getProp("LaunchCountdown") ?? 10.0) : 0,
         prospectorPhase: null,
         prospectorElapsed: 0,
         dynamiteOut: false,
@@ -2381,24 +2358,11 @@ export function installZombieRuntime() {
           };
         }
       } else if (isCannon && this.mode === "battle") {
-        // ZombiePirateCannon::vfunc_49 (0xbc7a2c) & vfunc_124 (0xbc8028): sit cleanly inside col 8 (740.0..750.0 BU, ArtCenter x=120) so wheels are not clipped by right canvas border
-        const cannonTargetX = this._h4_boardToScreenX(740.0 + Math.random() * 10.0);
-        const walkInDur = Math.max(0.1, Number(getProp("TimeToWalkInToPosition") ?? 6.0));
-        if (fromStreet || customX === null || z.x >= LAWN_X + 8.35 * CELL_W) {
-          const rollStartX = (fromStreet || customX === null)
-            ? Math.max(z.x, this._h4_boardToScreenX(832.0))
-            : Math.max(z.x, cannonTargetX + 0.45 * CELL_W);
-          z.x = rollStartX;
-          z.isStationaryActor = false;
-          z._cannonRollIn = {
-            startX: rollStartX,
-            targetX: cannonTargetX,
-            elapsed: 0,
-            dur: walkInDur,
-          };
-        } else {
-          z.isStationaryActor = true;
+        // ZombiePirateCannon::vfunc_49 (0xbc7a2c) & vfunc_124 (0xbc8028): start at street edge when spawned without customX, then roll in to 744+(0.75..0.85)*64 BU
+        if (fromStreet || customX === null) {
+          z.x = Math.max(z.x, this._h4_boardToScreenX(832.0));
         }
+        z.isStationaryActor = false;
       } else if ((isRelicHunter || isSwashbuckler) && fromStreet && this.mode === "battle") {
         const minLand = Number(getProp("MinLandingColumn") ?? 4);
         const maxLand = Math.max(minLand, Number(getProp("MaxLandingColumn") ?? (isSwashbuckler ? 4 : 5)));
@@ -2599,7 +2563,11 @@ export function installZombieRuntime() {
         // ZOMBIEPROPERTIES.json NumberOfIceblocksToSpawnWith); ZombieIceAgeTroglobite::vfunc_215 (0xb8e100) /
         // ZombieEightiesArcade::vfunc_215 (0xb273e0) spawn block i at col (i + 10), board x col*64 + 232.
         // The whole N-block train exists at spawn, the pusher stands one tile behind its last block.
-        const nBlocks = Math.max(0, Math.floor(Number(z.blocksRemainingToSpawn) || 0));
+        if (isTroglobite) {
+          z._troglobiteFromStreet = Boolean(fromStreet);
+          z._troglobiteStartX = startX;
+        }
+        const nBlocks = isTroglobite ? 0 : Math.max(0, Math.floor(Number(z.blocksRemainingToSpawn) || 0));
         let firstCol = 10;
         if (!fromStreet) {
           // UNVERIFIED: editor-placed pusher (vfunc_49 only runs for street spawns); keeps the vfunc_49 layout relative to
@@ -2613,7 +2581,7 @@ export function installZombieRuntime() {
           this._spawnTroglobiteBlockAt(z, bc, true);
         }
         z.blocksRemainingToSpawn = 0;
-        z.x = LAWN_X + (firstCol + nBlocks + 0.5) * CELL_W;
+        if (!isTroglobite) z.x = LAWN_X + (firstCol + nBlocks + 0.5) * CELL_W;
       }
       if (this.mode === "battle") {
         // Preload transform/spawn chains declared in ARMORTYPES.json EntitiesToSpawn (e.g. SarcophagusDefault -> pharaoh_idle -> pharaoh_dot / pharaoh_dot_back / pharaoh_basic)
@@ -3482,13 +3450,13 @@ export function installZombieRuntime() {
 
       const ac = z.activeConditions;
       const bKey = idx.condValueToName.get(3) || "butter";
+      if (z.isProspector) {
+        if (typeof z.onConditionApplied === "function") z.onConditionApplied(this, condEnumVal, dur);
+        if (condEnumVal === 23 && typeof z.onHypnotized === "function") z.onHypnotized(this);
+      }
       if (condEnumVal === 0 || condEnumVal === 1 || condEnumVal === 2 || condEnumVal === 3 || condEnumVal === 31 || condEnumVal === 32 || condEnumVal === 57) {
         z.dinoSpeedTimer = 0;
         z.terrifiedTimer = 0;
-        if (z.isProspector && (condEnumVal === 0 || condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) && !z.prospectorPhase) {
-          z.dynamiteOut = true;
-          z.dynamiteExtinguished = true;
-        }
       }
       if (condEnumVal === 0) {
         if ((z.chillTimer || 0) <= 0) this.zombieConditionsApplied++;
@@ -4276,13 +4244,22 @@ export function installZombieRuntime() {
           }
           if (z.isPiano && !z.isUnderDancerPiano) {
             this._playSfx("Stop_MainTheme", zPanCol);
-            this._playSfx("Play_Zomb_Piano_Music_Destroy", zPanCol);
+            if (typeof z.stopAmbientLoopAudio === "function") z.stopAmbientLoopAudio();
+            if (z.zapDeath && typeof z.playElectrocuteEffect === "function") z.playElectrocuteEffect(this);
+            if (z.ashDeath && typeof z.enterStateAsh === "function") z.enterStateAsh(this);
+            if (typeof z.onDeathCleanup === "function") z.onDeathCleanup(this);
+            if (typeof z.onRemovedFromBoardForGameObject === "function") z.onRemovedFromBoardForGameObject(this);
+            else this._playSfx("Play_Zomb_Piano_Music_Destroy", zPanCol);
           }
           if (z.isDiscoMech) {
             this._playSfx("Play_Zomb_Future_Disco_Music_Stop", zPanCol);
           }
           if (z.isParrot) {
-            this._playSfx("Stop_Captain_Parrot", zPanCol);
+            if (!z.isDove && typeof z.cppHandleFatalDamage === "function") {
+              z.cppHandleFatalDamage(this); // ZombiePirateParrot::vfunc_172 (0xbcee74), vfunc_173 (0xbcef20), vfunc_185 (0xbcea40) -> vfunc_222 (0xbceb50) & vfunc_12 (0xbcd5a0)
+            } else {
+              this._playSfx("Stop_Captain_Parrot", zPanCol);
+            }
           }
           if (z.isWeaselHoarder) {
             this._playSfx("Stop_Zomb_IceAge_Weasel_Vox", zPanCol);

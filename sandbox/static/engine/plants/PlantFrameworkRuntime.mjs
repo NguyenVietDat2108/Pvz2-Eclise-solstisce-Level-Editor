@@ -341,16 +341,9 @@ export function installPlantFrameworkRuntime() {
       const pid = p && p.id ? String(p.id).toLowerCase() : "";
       const fw = (p && p.frameworkChain) || [];
       // ZombieBeachSnorkel::vfunc_93 (0xace7b0) & sub_ace620 (0xace620): submerged Snorkel is ONLY targetable by plants in TargetByIncludelist
-      if (
-        (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel"))) &&
-        !z.eating &&
-        typeof this.tideCol === "number" &&
-        this.tideCol < COLS &&
-        z.x >= LAWN_X + this.tideCol * CELL_W + 14
-      ) {
-        const incSpec = zOd && zOd.TargetByIncludelist;
-        if (incSpec) {
-          if (!pid || !this._h2_evalListSpec(incSpec, [pid], fw)) return false;
+      if (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel"))) {
+        if (typeof z.isImmuneToPlantEffect === "function") {
+          return z.isImmuneToPlantEffect(p, this, zOd);
         }
       }
       const immuneSpec = zOd && zOd.ImmuneToPlantRestrictionSet;

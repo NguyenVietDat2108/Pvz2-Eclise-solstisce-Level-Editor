@@ -6596,13 +6596,13 @@ export function installBoardRender() {
       if (isInvisiHidden) {
         zAlpha = 0.0;
       }
-      // ZombieBeachSnorkel sub_acd9c4 (0xacd9c4): -33.0 px vertical dive while submerged, smoothly emerging over 0.5s (vfunc_208 @ 0xace41c)
-      const snorkelSubAmt = (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel"))) && !isPreviewZombies && !forceIdle
-        ? (typeof z._snorkelSubmergeRatio === "number"
-            ? z._snorkelSubmergeRatio
-            : ((!z.eating && typeof this.tideCol === "number" && this.tideCol < COLS && z.x >= LAWN_X + this.tideCol * CELL_W + 14) ? 1.0 : 0.0))
+      // ZombieBeachSnorkel::vfunc_32 (0xacea94) & sub_acd9c4 (0xacd9c4): -33.0 BU vertical dive while submerged, smoothly emerging over 0.5s (vfunc_208 @ 0xace41c)
+      const snorkelDiveBu = (z.isSnorkel || (Array.isArray(z.classChain) && z.classChain.includes("ZombieBeachSnorkel"))) && !isPreviewZombies && !forceIdle
+        ? (typeof z.updateSubmergedDepthOffset === "function"
+            ? -z.updateSubmergedDepthOffset(this)
+            : (typeof z._snorkelSubmergeRatio === "number" ? z._snorkelSubmergeRatio * 33.0 : 0.0))
         : 0.0;
-      const snorkelDivePx = snorkelSubAmt * 33.0 * (CELL_H / 76.0);
+      const snorkelDivePx = snorkelDiveBu * (CELL_H / 76.0);
       if (snorkelDivePx > 0.1) {
         footY += snorkelDivePx;
       }

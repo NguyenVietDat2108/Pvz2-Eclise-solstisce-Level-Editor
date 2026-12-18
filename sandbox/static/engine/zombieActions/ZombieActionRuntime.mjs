@@ -103,9 +103,7 @@ export function installZombieActionRuntime() {
     });
     Reg.ensureRegisteredClass("ZombieProjectileLaunchActionHandler", "ZombieProjectileActionHandler");
     // ZombiePushGridItemActionDefinition::vfunc_15 @ 0xceace0
-    Reg.defineVirtualMethods("ZombiePushGridItemActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombiePushGriditemActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    Reg.ensureRegisteredClass("ZombiePushGridItemActionDefinition", "ZombieActionDefinition");
     // ZombiePushGriditemActionHandler::vfunc_13 @ 0xcec02c, ZombiePushGriditemActionHandler::vfunc_16 @ 0xcebed0, ZombiePushGriditemActionHandler::vfunc_17 @ 0xcecc30
     Reg.ensureRegisteredClass("ZombiePushGriditemActionHandler", "ZombieActionHandler");
     // ZombieRomanMedusaPetrifyActionDefinition::vfunc_15 @ 0xbe3bc4
@@ -2719,6 +2717,12 @@ export function installZombieActionRuntime() {
 
       // 7. ZombiePirateParrot::vfunc_205 (0xbcd8bc), vfunc_208 (0xbcdc14), vfunc_211 (0xbce020) & ZombieCarnieDove:
       // smooth 2D diagonal flight -> carry hover (PlantLiftingWaitTime) -> vertical 300 BU/s skyward plant lift-off -> 2D return flight
+      if (chainSet.has("ZombiePirateParrot") && !chainSet.has("ZombieCarnieDove") && typeof z.cppStep === "function") {
+        if (!(window.PvZ2Apk && window.PvZ2Apk.cppCoresOn)) {
+          z.cppStep(dt, spdFactor, this);
+        }
+        return true;
+      }
       if (chainSet.has("ZombiePirateParrot") || chainSet.has("ZombieCarnieDove")) {
         z.flying = true;
         z.isStationaryActor = true;

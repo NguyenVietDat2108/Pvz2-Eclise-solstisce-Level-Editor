@@ -4910,7 +4910,7 @@ export function installBoardRender() {
 
       // 10. Projectiles & impact splats
       for (const pr of (this.projectiles || [])) {
-        if (pr.invisibleProj) continue;
+        if (pr.invisibleProj || (typeof pr.scale === "number" && pr.scale <= 0)) continue;
         let drawY = pr.y;
         let rotAngle = pr.rot || 0;
         let flipX = 1.0;
@@ -6891,6 +6891,33 @@ export function installBoardRender() {
           loveFilter,
           1.0,
           loveAnc,
+          0,
+          null,
+          loopHint
+        );
+      }
+      if (!suppressHeadFx && ((z.hauntedTimer || 0) > 0 || this._h5_hasZombieCondEnum(z, 30))) {
+        // sub_c4987c @ 0xc4987c & sub_c4bc48 @ 0xc4bc48: condition 30 ("haunted") attaches centered
+        // POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS looping "animation" at (10, 0, 80) BU for Size==1 (gargantuar)
+        // or (-10, 0, 60) BU otherwise, scaled and flipped with the host zombie.
+        const hauntPam = this._getPam("popanim", "POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS");
+        const hauntFilter = rigApi && hauntPam ? rigApi.buildEffectRigLayerFilter(null, hauntPam) : null;
+        const hauntAnc = this._h5_resolveCenteredEffectPamAnchor(hauntPam);
+        const hauntOffX = (z.isGarg ? 10.0 : -10.0) * zFlipX;
+        const hauntOffZ = z.isGarg ? 80.0 : 60.0;
+        const hauntElapsed = Math.max(0, (this.animTime || 0) - Number(z.hauntedStartTime || 0));
+        this._drawPamRig(
+          ctx,
+          hauntPam,
+          "animation",
+          hauntElapsed,
+          z.x + hauntOffX * bpxRender * zScale,
+          footY - hauntOffZ * bpxYRender * zScale,
+          zScale,
+          0.96,
+          hauntFilter,
+          zFlipX,
+          hauntAnc,
           0,
           null,
           loopHint

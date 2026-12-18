@@ -70,14 +70,16 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     if (this.m_pendingDamageStepCheck && (phaseNow & ~1) !== 6) {
       const steps = this.cppResolveCakeDamageSteps();
       if (steps.length > 0) {
-        const targetIdx = this.cppFindTargetDamageStep(steps);
+        const targetIdx = this._superFatalKill ? (steps.length - 1) : this.cppFindTargetDamageStep(steps);
         const curIdx = typeof this.m_cakeDamageStepIndex === "number" ? this.m_cakeDamageStepIndex : 0;
         if (targetIdx > curIdx && curIdx + 1 < steps.length) {
-          const nextIdx = curIdx + 1;
+          const nextIdx = this._superFatalKill ? targetIdx : (curIdx + 1);
+          this._superFatalKill = false;
           this.m_cakeDamageStepIndex = nextIdx;
           this.cppApplyCakeDamageStep(nextIdx, true);
         }
       }
+      this._superFatalKill = false;
       this.m_pendingDamageStepCheck = false;
     }
     if (typeof super.updateObject === "function") {
@@ -85,8 +87,8 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     } else {
       this.cppHandleCakeGeneralCollisions(b);
     }
-    if (cppOn && this.cppState() === 18 && typeof super.updateActionPostDelay !== "function") {
-      this.cppStepCakePhasePicker(b);
+    if (cppOn) {
+      this.cppDrainCakeInstantActions(b, true);
     }
   }
 
@@ -277,7 +279,11 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     const maxHp = Math.max(1, Number(this.maxHp || 1));
     const pct = Math.max(0, Number(step.MaxDamagePercent ?? 1));
     const clampedHp = maxHp * pct;
-    this.hp = clampedHp > 0 ? clampedHp : 1;
+    const cppOnClamp = Boolean(typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn);
+    this.hp = clampedHp > 0 ? clampedHp : (cppOnClamp ? 1 : 0);
+    if (clampedHp <= 0 && !cppOnClamp) {
+      this.m_cakeDamageFlag = 0;
+    }
     this.m_cakeDamageLayerStep = stepIdx;
     this.cppSyncCakeDamageLayers();
     this.m_pendingDamageStepCheck = false;
@@ -317,10 +323,13 @@ export class ZombieCakeTank extends ZombieGeneralBase {
   }
 
   // Damage hook from ZombieRuntime._damageZombie: flags u8_494 = 1 via onFatalDeath (0xb7af94) and enforces bit 0x200 death suppression (0xc4c7d4)
-  cppNotifyCakeTankDamaged(board) {
+  cppNotifyCakeTankDamaged(board, superFatalKill = false) {
     const b = board || this.m_board;
     if (!this._cakeSetupDone) {
       this.setupFromProps(b);
+    }
+    if (superFatalKill) {
+      this._superFatalKill = true;
     }
     this._rawPreClampHp = Number(this.hp || 0);
     this.onFatalDeath(b);
@@ -361,11 +370,11 @@ export class ZombieCakeTank extends ZombieGeneralBase {
   }
 
   // Resolve and normalize an action definition from ZOMBIEACTIONS.json (preserving OBB field names + canonical handler aliases)
-  cppNormalizeCakeActionFields(rawFields) {
+  cppNormalizeCakeActionFields(rawFields, objclass = "") {
     const f = { ...(rawFields || {}) };
     const pam = this.cppPam();
     const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-    if (!f.AnimationToPlay && typeof f.Animation === "string" && f.Animation.length > 0) {
+    if (objclass !== "ZombieDropActionDefinition" && !f.AnimationToPlay && typeof f.Animation === "string" && f.Animation.length > 0) {
       const low = f.Animation.toLowerCase();
       f.AnimationToPlay = (pam && api && typeof api.hasClip === "function" && api.hasClip(pam, low)) ? low : f.Animation;
     }
@@ -404,7 +413,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
           const val = sd.getField(keys[ki]);
           if (val !== undefined) extracted[keys[ki]] = val;
         }
-        return { alias: sd.id || alias, objclass: sd.objclass, fields: this.cppNormalizeCakeActionFields(extracted) };
+        return { alias: sd.id || alias, objclass: sd.objclass, fields: this.cppNormalizeCakeActionFields(extracted, sd.objclass) };
       }
     }
     return null;
@@ -430,7 +439,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
   // sub_107af44 (0x107af44): instantiate handler via ActionDefinition.createActionHandler and transition into state 16 -> 17
   cppQueueCakeActionDef(defObj) {
     if (!defObj || !defObj.objclass) return false;
-    const f = this.cppNormalizeCakeActionFields(defObj.fields);
+    const f = this.cppNormalizeCakeActionFields(defObj.fields, defObj.objclass);
     const norm = { alias: defObj.alias || "", objclass: defObj.objclass, fields: f };
     this.m_pendingPhaseAfter = String(f.PhaseAfter || "");
     const isInvuln = f.Invulnerable === true || String(f.Invulnerable || "").toLowerCase() === "true";
@@ -488,10 +497,6 @@ export class ZombieCakeTank extends ZombieGeneralBase {
         h._cakeWalking = true;
         h._cakeWalkBack = walkBack;
         z.walkingRight = walkBack;
-        if (!walkBack) {
-          h._cakeWalkInvuln = true;
-          z.invincible = true;
-        }
         const pam = z.cppPam();
         const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
         const reqClip = walkBack ? String(f.WalkAnimation || "walk") : "walk";
@@ -528,10 +533,6 @@ export class ZombieCakeTank extends ZombieGeneralBase {
         h._cakeWalking = false;
         if (z) {
           z.walkingRight = false;
-          if (h._cakeWalkInvuln) {
-            h._cakeWalkInvuln = false;
-            if (!z._cppActionInvuln && z.cppCakePhaseId() !== 6) z.invincible = false;
-          }
         }
       };
     } else if (oc === "ZombieDropActionDefinition") {
@@ -555,10 +556,10 @@ export class ZombieCakeTank extends ZombieGeneralBase {
             dur: 0.9,
           });
         }
-        const anim = String(f.AnimationToPlay || "");
+        const anim = String(f.Animation ?? f.AnimationToPlay ?? "");
         const pam = z.cppPam();
-        const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-        if (anim && (!pam || !api || typeof api.hasClip !== "function" || api.hasClip(pam, anim))) {
+        const hasExactClip = Boolean(anim && pam && pam.clips && Object.prototype.hasOwnProperty.call(pam.clips, anim));
+        if (hasExactClip) {
           z.cppPlayAnim(anim, "once", () => h.cppFinish());
         } else {
           h.cppFinish();
@@ -652,6 +653,112 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     });
   }
 
+  // Default-runtime Dying handoff: transfer caketank into board.dyingZombies playing ZombieGeneralDying "die" (7.133s)
+  cppEnterDefaultCakeDying(board, dieClip = "die") {
+    const b = board || this.m_board;
+    this._destroyedByActionPhase = true;
+    this.m_cakeDamageFlag = 0;
+    this.invincible = false;
+    this.cppStopAnim();
+    if (b && Array.isArray(b.dyingZombies)) {
+      const pam = this.cppPam();
+      const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+      const clipKey = (pam && pam.clips && pam.clips[dieClip]) ? dieClip : "die";
+      const dieDur = (api && pam && typeof api.getClipDuration === "function") ? api.getClipDuration(pam, clipKey, 7.133) : 7.133;
+      const dzEntry = {
+        ...this,
+        _isDyingZombie: true,
+        _pamBlend: null,
+        animClock: typeof this.animClock === "number" ? this.animClock : Number((b && b.animTime) || 0),
+        row: Math.max(0, Math.round(typeof this.visualRow === "number" ? this.visualRow : (this.row || 0))),
+        dieKey: clipKey,
+        hp: 0,
+        armorHp: 0,
+        butterTimer: 0,
+        stunTimer: 0,
+        freezeTimer: 0,
+        iceBlockTimer: 0,
+        iceBlockCondId: 0,
+        bleedingOut: true,
+        armDropped: Boolean(this.armDropped),
+        headDropped: true,
+        m_cakeDamageLayerStep: this.m_cakeDamageLayerStep,
+        elapsed: 0,
+        dur: dieDur,
+        dieClipDur: dieDur,
+        fadeDur: 0.50,
+        totalDur: dieDur + 0.50,
+        alpha: 1.0,
+      };
+      if (api && typeof api.transferEntityRigState === "function") {
+        api.transferEntityRigState(this, dzEntry);
+      }
+      b.dyingZombies.push(dzEntry);
+    }
+    if (b && Array.isArray(b.zombies)) {
+      const idx = b.zombies.indexOf(this);
+      if (idx !== -1) b.zombies.splice(idx, 1);
+    }
+    this.hp = 0;
+    return true;
+  }
+
+  // Drain 0-duration instantaneous state transitions (16 -> 17 [already done] -> 16 -> 18 -> next action) in the same tick
+  cppDrainCakeInstantActions(board, isCppMode = false) {
+    const b = board || this.m_board;
+    for (let guard = 0; guard < 6 && !this._destroyedByActionPhase; guard++) {
+      const st = this.cppState();
+      if (st === 16) {
+        const q = this.m_cppActionQueue || (this.m_cppActionQueue = []);
+        if (q.length) {
+          this.m_cppHandler = q.shift();
+          this.cppSetState(17, true);
+          const hNow = this.m_cppHandler;
+          if (!hNow || (typeof hNow.cppIsDone === "function" && hNow.cppIsDone())) {
+            this.cppSetState(16, true);
+            continue;
+          }
+          break;
+        }
+        if (typeof this.m_cppPendingState === "number" && this.m_cppPendingState !== -1) {
+          const nextSt = this.m_cppPendingState;
+          this.m_cppPendingState = -1;
+          this.cppSetState(nextSt, true);
+          if (nextSt === 18) continue;
+        }
+        break;
+      }
+      if (st === 17) {
+        const h = this.m_cppHandler;
+        if (!isCppMode && h && typeof h.cppUpdate === "function") h.cppUpdate();
+        if (!h || (typeof h.cppIsDone === "function" && h.cppIsDone())) {
+          this.cppSetState(16, true);
+          continue;
+        }
+        break;
+      }
+      if (st === 18) {
+        if (!isCppMode && this.cppUsesDedicatedCakeActions() && this.cppCakePhaseId() === 6) {
+          return this.cppEnterDefaultCakeDying(b, "die");
+        }
+        let queued = false;
+        if (isCppMode && typeof super.updateActionPostDelay === "function") {
+          super.updateActionPostDelay();
+          queued = this.cppState() === 16;
+        } else {
+          queued = Boolean(this.cppStepCakePhasePicker(b));
+        }
+        if (!isCppMode && this.cppUsesDedicatedCakeActions() && this.cppCakePhaseId() === 6) {
+          return this.cppEnterDefaultCakeDying(b, "die");
+        }
+        if (queued && this.cppState() === 16) continue;
+        break;
+      }
+      break;
+    }
+    return true;
+  }
+
   // sub_8aeb28 (0x8aeb28): remove general / CakeTank entity on PhaseAfter == "Destroy"
   cppDestroyCakeEntity(board) {
     const b = board || this.m_board;
@@ -731,26 +838,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     this.updateObject(sdt, b);
     if (this._destroyedByActionPhase) return true;
     this.cppAdvanceAnim(sdt);
-    const st = this.cppState();
-    if (st === 16) {
-      const q = this.m_cppActionQueue || (this.m_cppActionQueue = []);
-      if (q.length) {
-        this.m_cppHandler = q.shift();
-        this.cppSetState(17, true);
-      } else if (typeof this.m_cppPendingState === "number" && this.m_cppPendingState !== -1) {
-        const nextSt = this.m_cppPendingState;
-        this.m_cppPendingState = -1;
-        this.cppSetState(nextSt, true);
-      }
-    } else if (st === 17) {
-      const h = this.m_cppHandler;
-      if (h && typeof h.cppUpdate === "function") h.cppUpdate();
-      if (!h || (typeof h.cppIsDone === "function" && h.cppIsDone())) {
-        this.cppSetState(16, true);
-      }
-    } else if (st === 18) {
-      this.cppStepCakePhasePicker(b);
-    }
+    this.cppDrainCakeInstantActions(b, false);
     return true;
   }
 }

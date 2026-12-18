@@ -202,7 +202,9 @@ export class ZombiePirateCannon extends Zombie {
     this.m_startBoardY = startBoardY; // 0xbc7a2c f32_450
     this.m_startBoardZ = startBoardZ; // 0xbc7a2c f32_454
     const u = 0.75 + Math.random() * 0.1; // ZombiePirateCannon::vfunc_49 (0xbc7a2c) sub_14ceebc MT19937 uniform [0.75, 0.85]
-    this.m_targetBoardX = 744.0 + u * 64.0; // 0xbc7a2c f32_458 = 792.0..798.4 BU
+    // StageModule::vfunc_25 (0x681a50) & sub_aaefa4 (0xaaefa4) spawn wave cannons at 820..859 BU so vfunc_124 (0xbc8028)
+    // rolls leftward to 744+(0.75..0.85)*64 BU; clamp when explicitly placed inside the lawn so it never drifts rightward.
+    this.m_targetBoardX = Math.min(startBoardX, 744.0 + u * 64.0); // 0xbc7a2c f32_458 = 792.0..798.4 BU
     this.m_targetBoardY = startBoardY; // 0xbc7a2c f32_45c
     this.m_targetBoardZ = startBoardZ; // 0xbc7a2c f32_460
     this.m_outOfAmmoDeath = false; // 0xbc7a2c u8_468 = 0

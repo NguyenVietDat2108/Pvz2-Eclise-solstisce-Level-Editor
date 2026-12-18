@@ -310,10 +310,10 @@ export class ZombiePirateParrot extends Zombie {
     if (b && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
     }
-    // Bind Captain / target plant when spawned standalone outside ZombiePirateCaptain::sub_bca474
+    // Bind Captain / target plant when spawned outside ZombiePirateCaptain::sub_bca474 (0xbca474)
     if (!this.m_captain && this._captainOwner) {
       this.m_captain = this._captainOwner;
-    } else if (!this.m_captain && b && Array.isArray(b.zombies)) {
+    } else if (!this.m_captain && !this.isDove && b && Array.isArray(b.zombies)) {
       const freeCap = b.zombies.find((oz) => oz && oz !== this && oz.isPirateCaptain && oz.hp > 0 && !oz.shrunk && !oz.m_parrotPtr && !oz._activeParrot);
       if (freeCap) {
         this.m_captain = freeCap;
@@ -323,6 +323,14 @@ export class ZombiePirateParrot extends Zombie {
         freeCap.m_parrotShown = false;
         freeCap._parrotAway = true;
       }
+    }
+    if (this.m_captain || this._captainOwner) {
+      this._hadCaptainOwner = true;
+    }
+    // sub_bcb5dc (0xbcb5dc): honor pre-bound Dove target grid coordinates (+0x460, +0x464) from ZombieSpawnActionHandler
+    if (!(Number(this.m_targetCol) >= 0) && typeof this.m_doveTargetCol === "number" && this.m_doveTargetCol >= 0) {
+      this.m_targetCol = Math.trunc(Number(this.m_doveTargetCol));
+      this.m_targetRow = Math.trunc(Number(this.m_doveTargetRow ?? this.row ?? 0));
     }
     if (this._parrotTarget && !(Number(this.m_targetCol) >= 0)) {
       this.m_targetCol = Math.trunc(Number(this._parrotTarget.col ?? -1));
@@ -446,14 +454,19 @@ export class ZombiePirateParrot extends Zombie {
 
   // ZombiePirateParrot::vfunc_204 @ 0xbcd6b8
   enterStateFlyToTarget(_prevState) {
-    // 0xbcd6b8: compare curBoardX vs m_targetCol * 64 + 232 -> rig vfunc_68 ("fly back") or vfunc_67 ("fly"), then Play_Parrot_WingFlap
+    // 0xbcd6b8: compare curBoardX vs m_targetCol * 64 + 232 -> rig vfunc_68 ("fly back" @ 0xbcf570 / "fly_back" @ 0xbf94f4) or vfunc_67 ("fly" @ 0xbcf4b4 / 0xbf9438), then Play_Parrot_WingFlap
     const b = this.m_board;
     const curX = this.cppBoardX(b);
     const targetX = Number(this.m_targetCol ?? -1) * 64.0 + 232.0;
     const flyRight = Number(this.m_targetCol) >= 0 && curX < targetX;
     this._parrotFlyRight = flyRight;
     this._parrotPhase = "fly";
-    this.cppPlayAnim(flyRight ? "fly back" : "fly", "loop");
+    const pam = typeof this.cppPam === "function" ? this.cppPam() : null;
+    const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+    const flyBackClip = (api && pam && typeof api.hasClip === "function" && !api.hasClip(pam, "fly back") && api.hasClip(pam, "fly_back"))
+      ? "fly_back"
+      : "fly back";
+    this.cppPlayAnim(flyRight ? flyBackClip : "fly", "loop");
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_Parrot_WingFlap");
     }
@@ -462,9 +475,26 @@ export class ZombiePirateParrot extends Zombie {
   // ZombiePirateParrot::vfunc_205 @ 0xbcd8bc
   updateStateFlyToTarget() {
     const b = this.m_board;
-    const tCol = Math.trunc(Number(this.m_targetCol ?? -1));
-    const tRow = Math.trunc(Number(this.m_targetRow ?? -1));
-    const targetPlant = this.cppFindTargetAtGrid(tCol, tRow, b);
+    let tCol = Math.trunc(Number(this.m_targetCol ?? -1));
+    let tRow = Math.trunc(Number(this.m_targetRow ?? -1));
+    let targetPlant = this.cppFindTargetAtGrid(tCol, tRow, b);
+    const hasCaptainOwner = Boolean(this._hadCaptainOwner || this.m_captain || this._captainOwner);
+    if (!targetPlant && !hasCaptainOwner && b && Array.isArray(b.plants)) {
+      // Standalone Parrot / Dove (spawned outside ZombiePirateCaptain::sub_bca474 @ 0xbca474 without m_captain):
+      // acquire stealable plant via sub_bcacf8 (0xbcacf8) if present, else continue flying leftward at Speed * 64.0f BU/s (sub_bcd9a0 @ 0xbcd9a0)
+      for (let i = 0; i < b.plants.length; i++) {
+        const cand = b.plants[i];
+        if (this.cppIsPlantStealable(cand, b)) {
+          targetPlant = cand;
+          this._parrotTarget = cand;
+          tCol = Math.trunc(Number(cand.col ?? 0));
+          tRow = Math.trunc(Number(cand.row ?? 0));
+          this.m_targetCol = tCol;
+          this.m_targetRow = tRow;
+          break;
+        }
+      }
+    }
     if (targetPlant) {
       const targetX = tCol * 64.0 + 232.0;
       const targetY = tRow * 76.0 + 222.0;
@@ -476,7 +506,20 @@ export class ZombiePirateParrot extends Zombie {
       }
       return;
     }
-    // 0xbcd950: target plant gone -> enter state 20 (ZS_P_Returning)
+    if (!hasCaptainOwner) {
+      const props = this.cppResolveProps(b);
+      const speedBu = Math.max(32.0, Number(props.Speed ?? 1.5) * 64.0); // sub_bcd9a0 (0xbcd9a0): *(props + 0x40) * 64.0f
+      const sdt = Number(this._parrotStepDt || (1.0 / 60.0));
+      const nextX = this.cppBoardX(b) - speedBu * sdt;
+      this.walkingRight = false;
+      this._parrotFlyRight = false;
+      this.cppSetBoardPosition(nextX, this.cppBoardY(), Number(this.zHeightBoard || 0), b);
+      if (nextX <= 140.0) {
+        this.cppRemoveSelfFromBoard(b, false);
+      }
+      return;
+    }
+    // 0xbcd950: Captain-owned Parrot whose target plant is gone enters state 20 (ZS_P_Returning)
     this.cppSetState(PARROT_STATE.RETURNING);
   }
 
@@ -487,14 +530,19 @@ export class ZombiePirateParrot extends Zombie {
 
   // ZombiePirateParrot::vfunc_207 @ 0xbcdb3c
   enterStateAttachedToPlant(_prevState) {
-    // 0xbcdb3c: sub_10b0608("Play_UI_Game_Plant_Stolen", 0.0f), rig->vfunc_69() ("carry"), save m_attachedPosition (+0x468..0x470)
+    // 0xbcdb3c: sub_10b0608("Play_UI_Game_Plant_Stolen", 0.0f), rig->vfunc_69() ("carry" @ 0xbcf638 / "fly" @ 0xbf95bc), save m_attachedPosition (+0x468..0x470)
     const b = this.m_board;
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_UI_Game_Plant_Stolen");
     }
     this._parrotPhase = "grab_wait";
     this._parrotFlyRight = false;
-    this.cppPlayAnim("carry", "loop");
+    const pam = typeof this.cppPam === "function" ? this.cppPam() : null;
+    const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+    const carryClip = (this.isDove || (api && pam && typeof api.hasClip === "function" && !api.hasClip(pam, "carry")))
+      ? "fly"
+      : "carry";
+    this.cppPlayAnim(carryClip, "loop");
     this.m_attachedBoardX = this.cppBoardX(b);
     this.m_attachedBoardY = this.cppBoardY();
     this.m_attachedBoardZ = Number(this.zHeightBoard || 0);
@@ -577,8 +625,8 @@ export class ZombiePirateParrot extends Zombie {
       this.renderOrder = this.getRenderOrder();
     }
 
-    // 0xbce20c: climb 300.0f BU skyward -> state 19 (ZS_P_DestroyingPlant)
-    if (nextZ >= 300.0) {
+    // 0xbce20c: fsub s0, m_position.y, m_position.z; fcmp s0, -300.0f -> state 19 (ZS_P_DestroyingPlant)
+    if (this.cppBoardY() - nextZ <= -300.0) {
       this.cppSetState(PARROT_STATE.DESTROYING_PLANT);
     }
   }
@@ -660,7 +708,7 @@ export class ZombiePirateParrot extends Zombie {
 
   // ZombiePirateParrot::vfunc_216 @ 0xbce620
   enterStateReturning(_prevState) {
-    // 0xbce620: sub_c3cdc4(this, 1); if m_captain (+1096) valid, compare curBoardX vs cap->m_position.x -> "fly back" or "fly"
+    // 0xbce620: sub_c3cdc4(this, 1); if m_captain (+1096) valid, compare curBoardX vs cap->m_position.x -> rig vfunc_68 ("fly back" / "fly_back") or vfunc_67 ("fly")
     const b = this.m_board;
     this._parrotHiddenInSky = false;
     this._parrotPhase = "return";
@@ -674,7 +722,12 @@ export class ZombiePirateParrot extends Zombie {
         : (200.0 + ((Number(cap.x || 0) - Number((b && b.LAWN_X) || 457)) / Number((b && b.CELL_W) || 98.6)) * 64.0);
       const flyRight = curX < capX;
       this._parrotFlyRight = flyRight;
-      this.cppPlayAnim(flyRight ? "fly back" : "fly", "loop");
+      const pam = typeof this.cppPam === "function" ? this.cppPam() : null;
+      const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+      const flyBackClip = (api && pam && typeof api.hasClip === "function" && !api.hasClip(pam, "fly back") && api.hasClip(pam, "fly_back"))
+        ? "fly_back"
+        : "fly back";
+      this.cppPlayAnim(flyRight ? flyBackClip : "fly", "loop");
     }
   }
 
@@ -728,7 +781,7 @@ export class ZombiePirateParrot extends Zombie {
 
   // ZombiePirateParrot::vfunc_220 @ 0xbce8c0
   updateStateFlyingAway() {
-    // 0xbce8c0: climb vertically at LiftSpeed (+0x234 = 300.0f BU/s) until altitude >= 300.0f BU -> sub_8aeb28(this)
+    // 0xbce8c0: climb vertically at LiftSpeed (+0x234 = 300.0f BU/s) until (m_position.y - m_position.z) <= -300.0f (0xbce968) -> sub_8aeb28(this)
     const b = this.m_board;
     const props = this.cppResolveProps(b);
     const liftSpeed = Math.max(60.0, Number(props.LiftSpeed ?? 300.0));
@@ -737,7 +790,7 @@ export class ZombiePirateParrot extends Zombie {
     const nextZ = Number(this.zHeightBoard || 0) + liftSpeed * sdt;
     this.zHeightBoard = nextZ;
     this.launchLiftY = nextZ * (cellH / 76.0);
-    if (nextZ >= 300.0) {
+    if (this.cppBoardY() - nextZ <= -300.0) {
       this.cppRemoveSelfFromBoard(b, false);
     }
   }

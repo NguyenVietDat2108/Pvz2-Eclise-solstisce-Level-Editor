@@ -58,10 +58,8 @@ export function installZombieActionRuntime() {
     Reg.ensureRegisteredClass("ZombieIdleActionDefinition", "ZombieTimedActionDefinition");
     // ZombieIdleActionHandler::vfunc_16 @ 0x1059b94, ZombieIdleActionHandler::vfunc_17 @ 0x1059c74, ZombieIdleActionHandler::vfunc_18 @ 0x1059cf4
     Reg.ensureRegisteredClass("ZombieIdleActionHandler", "ZombieTimedActionHandler");
-    // ZombieInstantTargetAttackActionDefinition::vfunc_15 @ 0x1490cf0
-    Reg.defineVirtualMethods("ZombieInstantTargetAttackActionDefinition", "ZombieProjectileLaunchActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombieInstantTargetAttackActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    // ZombieInstantTargetAttackActionDefinition::vfunc_15 @ 0x1490cf0, vfunc_16 @ 0x1490ec0 & ZombieInstantTargetAttackActionHandler::vfunc_20 @ 0x14904fc
+    Reg.ensureRegisteredClass("ZombieInstantTargetAttackActionDefinition", "ZombieProjectileLaunchActionDefinition");
     Reg.ensureRegisteredClass("ZombieInstantTargetAttackActionHandler", "ZombieProjectileLaunchActionHandler");
     // ZombieOrbitalStrikeActionDefinition::vfunc_15 @ 0x12c0894
     Reg.defineVirtualMethods("ZombieOrbitalStrikeActionDefinition", "ZombossFireActionDefinition", {
@@ -2712,6 +2710,11 @@ export function installZombieActionRuntime() {
         z.ignorePlantCollision = true;
         z.canTriggerWin = false;
         if (typeof z.visualRow !== "number") z.visualRow = z.row;
+        // ZombiePirateParrot::vfunc_204 (0xbcd6b8, inherited by ZombieCarnieDove): start Play_Parrot_WingFlap on entering ZS_P_FlyToTarget
+        if (z.isDove && !z._doveWingFlapStarted) {
+          z._doveWingFlapStarted = true;
+          if (typeof this._playSfx === "function") this._playSfx("Play_Parrot_WingFlap");
+        }
         const bpxY = CELL_H / 76.0;
         const liftBuPerSec = Math.max(120, Number(zProps.LiftSpeed || 300));
         const flyPx = Math.max(210, liftBuPerSec * BOARD_TO_PX);
@@ -3017,36 +3020,37 @@ export function installZombieActionRuntime() {
       // 11. ZombieCarnieFireBreather::vfunc_124 (0xbfa344), vfunc_170 (0xbfae5c), vfunc_204 (0xbfa744) & vfunc_205 (0xbfaa90):
       // stand still playing one-shot "fire" (131f@30) when a target enters FlameRange while torch is lit; apply FlameDamagePerSecond only between fire_breath_start (f15) and fire_breath_stop (f56)
       if (chainSet.has("ZombieCarnieFireBreather")) {
-        if (z._flameCooldownRem > 0) z._flameCooldownRem = Math.max(0, z._flameCooldownRem - dt * spdFactor);
-        const flameRangePx = Math.max(0.75, Number(zProps.FlameRange ?? 2.25)) * CELL_W;
-        const flameDps = Math.max(100, Number(zProps.FlameDamagePerSecond ?? 1500));
-        const dirFb = (z.hypnotized || z.walkingRight) ? 1 : -1;
-        if (!z.torchOut && (z.chillTimer || 0) <= 0 && (z.freezeTimer || 0) <= 0) {
+        // ZombieCarnieFireBreather::vfunc_169 (0xbf9d40), vfunc_124 (0xbfa344), vfunc_170 (0xbfae5c), vfunc_204 (0xbfa744), vfunc_205 (0xbfaa90), vfunc_206 (0xbfae00)
+        const fbClassDriven = typeof z.updateStateWalk === "function";
+        if (fbClassDriven && !(typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieCarnieFireBreather"))) {
+          if (!z._fbPropsSetupDone && typeof z.setupFromProps === "function") z.setupFromProps(this);
           if ((z.smashTimer || 0) > dt * spdFactor && z.smashClip === "fire") {
             const elFb = Number(z.smashElapsed || 0);
             const tStart = typeof z._fireBreathStartSec === "number" ? z._fireBreathStartSec : 0.5;
             const tStop = typeof z._fireBreathStopSec === "number" ? z._fireBreathStopSec : (56.0 / 30.0);
-            const activeBreath = elFb >= tStart && elFb <= tStop;
-            z._breathingFire = activeBreath;
-            if (activeBreath) {
-              for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-                const p = this.plants[pi];
-                if (!p || p.row !== z.row || p.isPad || !this._isPlantTargetable(p)) continue;
-                const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-                const distAhead = (px - z.x) * dirFb;
-                if (distAhead >= -12 && distAhead <= flameRangePx) {
-                  this._damagePlantFromEat(z, p, flameDps * dt * spdFactor);
-                }
-              }
+            if (!z._fbFiredStartEvt && elFb >= tStart && typeof z.onPopAnimEvent === "function") {
+              z._fbFiredStartEvt = true;
+              z.onPopAnimEvent("fire_breath_start", "", 15);
             }
-          } else if (!z.eating && (z.smashTimer || 0) <= dt * spdFactor && (z._flameCooldownRem || 0) <= 0) {
-            z._breathingFire = false;
-            const hasInCone = this.plants.some((p) => {
-              if (!p || p.row !== z.row || p.isPad || !this._isPlantTargetable(p)) return false;
-              const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-              const distAhead = (px - z.x) * dirFb;
-              return distAhead >= -12 && distAhead <= flameRangePx;
-            });
+            if (!z._fbFiredStopEvt && elFb >= tStop && typeof z.onPopAnimEvent === "function") {
+              z._fbFiredStopEvt = true;
+              z.onPopAnimEvent("fire_breath_stop", "", 56);
+            }
+            if (typeof z.updateStateFireBreatherFiring === "function") {
+              z.updateStateFireBreatherFiring(this, dt, spdFactor);
+            }
+          } else {
+            if (z._fbFiringActive && typeof z.exitStateFireBreatherFiring === "function") {
+              z.exitStateFireBreatherFiring(this);
+            }
+            if (!z.eating && (z.freezeTimer || 0) <= 0 && (z.butterTimer || 0) <= 0) {
+              if (z.updateStateWalk(this, dt, spdFactor)) return true;
+            }
+          }
+        }
+        if (!fbClassDriven && !z.torchOut && (z.chillTimer || 0) <= 0 && (z.freezeTimer || 0) <= 0) {
+          if (!z.eating && (z.smashTimer || 0) <= dt * spdFactor && (z._flameCooldownRem || 0) <= 0) {
+            const hasInCone = false;
             if (hasInCone) {
               const fbPam = this._getPam("zombie", z.assetId || z.id);
               const fbRig = window.SolsticeAnimRig;
@@ -3290,7 +3294,10 @@ export function installZombieActionRuntime() {
         }
       }
 
-      // 18. ZombieCarnieMonkey::vfunc_185 (0xbf4c20) inherits ZombieChicken directly without any plant stun leap
+      // 18. ZombieCarnieMonkey::vfunc_84 (0xbf583c) & vfunc_185 (0xbf4c20): inherits ZombieChicken movement with AffectedBySliders flag and no plant stun leap
+      if (z.isCarnieMonkey && typeof z.getCritterReleaseFlag === "function") {
+        z.affectedBySliders = Boolean(z.getCritterReleaseFlag(this));
+      }
 
       return this._h3_stepZombieActions(z, dt, spdFactor);
     },

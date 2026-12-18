@@ -17520,6 +17520,10 @@ export function installBoardUpdate() {
         const ignoresPlants = Boolean(z.ignorePlantCollision || camelFollowerNoEat || String(zProps.CollidePlants || "").toLowerCase() === "ignore");
         const zAtkBoard = this._getZombieAttackRectBoard(z);
         if (!z.bleedingOut && !z.mowedDown && !ignoresPlants && zAtkBoard.mWidth > 0 && zAtkBoard.mHeight > 0 && zCol >= -1 && zCol <= COLS + 1 && !z.isStationaryActor && !(isBallMode || isAirBarrelMode)) {
+          if (z.isRockpuncher && z._dinoSmashState === 18 && !(z.smashTimer > 0) && typeof z.updateStateZombieDinoBullySmashing === "function") {
+            z._smashAnimDone = true;
+            z.updateStateZombieDinoBullySmashing(this);
+          }
           const getOuterPriority = (pl) => {
             const plm = this._h4_getPlantMeta(pl);
             const layer = String((plm && plm.multiPlantLayer) || pl.multiPlantLayer || "").toLowerCase();
@@ -17542,7 +17546,7 @@ export function installBoardUpdate() {
                 this._h4_hasExact(pFw, "PlantHurrikale") ||
                 this._h4_hasExact(pFw, "PlantBurnade") ||
                 this._h4_hasExact(pFw, "PlantBrambleBush") ||
-                (!(isGargEntity || z.isRockpuncher || this._h4_hasExact(zChain, "ZombieDinoBullyVeteran")) && (
+                (!(isGargEntity || ((z.isRockpuncher || this._h4_hasExact(zChain, "ZombieDinoBullyVeteran")) && (typeof z.canTargetPlantHeight !== "function" || z.canTargetPlantHeight(this)))) && (
                   this._h4_hasExact(pFw, "PlantSpikeweed") ||
                   this._h4_hasExact(pFw, "PlantSpikerock")
                 )) ||
@@ -18623,8 +18627,11 @@ export function installBoardUpdate() {
             }
           }
 
-          // ZombieDinoBullyVeteran 2-clip smash ("eat" 26f@26fps=1.00s windup -> "smash_left" 41f@26fps=1.577s impact + crater)
+          // ZombieDinoBullyVeteran::vfunc_124 (0xb0c58c) -> ZS_ZombieDinoBully_Smashing (vfunc_212 @ 0xb0c5d8, vfunc_170 @ 0xb0c858, vfunc_213 @ 0xb0c810, vfunc_214 @ 0xb0c854)
           if (z.isRockpuncher || this._h4_hasExact(zChain, "ZombieDinoBullyVeteran")) {
+            if (typeof z.updateStateWalk === "function" && z.updateStateWalk(this, targetPlant)) {
+              continue;
+            }
             const rpPam = this._getPam("zombie", z.id);
             const rpRig = window.SolsticeAnimRig;
             const hasEatWindup = Boolean(rpRig && rpPam && rpRig.hasClip && rpRig.hasClip(rpPam, "eat") && rpRig.hasClip(rpPam, "smash_left"));
@@ -18887,8 +18894,10 @@ export function installBoardUpdate() {
               eatMult *= Number(z.enragedDpsScale ?? z.enragedDamageScale ?? zProps.EnragedDpsScale ?? zProps.EnragedDamageScale ?? 2.5);
             }
           }
-          // ZombieCarnieGrinderhead (vfunc_115/123/124/170) only adds the monkey walk/eat animations and sounds; it eats at
-          // the plain EatDPS, so no grinder multiplier here
+          // ZombieCarnieGrinderhead (vfunc_115/123/124/169/170 @ 0xbf3a78/0xbf3540/0xbf36d4/0xbf3530/0xbf3e08): monkey eat events & plain EatDPS
+          if (z.isCarnieGrinderhead && typeof z.cppStepEatEventsDefault === "function") {
+            z.cppStepEatEventsDefault(this, dt * biteCondFactor);
+          }
           const biteDmg = zEatDpsVal * eatMult * dt;
           if (biteDmg > 0) {
             this._playZombieEatSfx(z, targetPlant, true);

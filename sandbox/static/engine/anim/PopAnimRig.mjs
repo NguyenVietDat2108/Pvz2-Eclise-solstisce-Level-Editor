@@ -7062,7 +7062,22 @@ export function installPopAnimRig() {
             : (typeof z.onDeathCleanup === "function" ? z.onDeathCleanup(sim) : "weasel_die"));
         cands.push(typeof wClip === "string" && wClip ? wClip : "weasel_die", "weasel_die");
       } else if (zChainDie.includes("ZombieCarnieMonkey")) {
-        cands.push(z.zapDeath ? "monkey_shock" : (z.ashDeath ? "monkey_burn" : "monkey_die"), "monkey_die");
+        if (z.zapDeath) {
+          if (z._monkeyDeathState !== "electrocute") {
+            z._monkeyDeathState = "electrocute";
+            if (typeof z.enterStateElectrocute === "function") z.enterStateElectrocute(sim);
+          } else if (typeof z.updateStateElectrocute === "function") {
+            z.updateStateElectrocute(sim);
+          }
+        } else if (z.ashDeath) {
+          if (z._monkeyDeathState !== "ash") {
+            z._monkeyDeathState = "ash";
+            if (typeof z.enterStateAsh === "function") z.enterStateAsh(sim);
+          } else if (typeof z.updateStateAsh === "function") {
+            z.updateStateAsh(sim);
+          }
+        }
+        cands.push(z._monkeyDeathClip || (z.zapDeath ? "monkey_shock" : (z.ashDeath ? "monkey_burn" : "monkey_die")), "monkey_die");
       } else if (zChainDie.includes("ZombieChicken")) {
         // ZombieChicken::vfunc_172 (0xae7d7c): BucketPercentage (0.2) selects silent chicken_bucket (44f), else feather_burst (163f)
         cands.push((z._playingChickenBucketDie && hasClip(zpam, "chicken_bucket")) ? "chicken_bucket" : "feather_burst", "feather_burst");

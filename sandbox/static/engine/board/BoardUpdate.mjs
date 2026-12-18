@@ -8098,7 +8098,12 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantNoctarineCloud")) {
-          p.noctarineCloudRem = (typeof p.noctarineCloudRem === "number" ? p.noctarineCloudRem : 6.0) - dt;
+          // PlantNoctarineCloud::vfunc_36 @ 0xff3d84 & vfunc_16 @ 0xff363c
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
+            continue;
+          }
+          p.noctarineCloudRem = (typeof p.noctarineCloudRem === "number" ? p.noctarineCloudRem : 10.5) - dt;
           if (p.noctarineCloudRem <= 0) {
             this.plants.splice(i, 1);
           }
@@ -8176,12 +8181,15 @@ export function installBoardUpdate() {
           }
         }
 
-        if (this._h4_hasExact(fwChain, "PlantNightshade") && !p.shadowPowered && (p.nightshadeLeaves || 0) < 3) {
-          p._leafRegenAcc = (p._leafRegenAcc || 0) + dt * chillRate;
-          const regenCd = Math.max(4.0, Number(pProps.LeafRespawnCooldown || 8.0));
-          if (p._leafRegenAcc >= regenCd) {
-            p._leafRegenAcc = 0;
-            p.nightshadeLeaves = clamp((p.nightshadeLeaves || 0) + 1, 0, 3);
+        if (this._h4_hasExact(fwChain, "PlantNightshade") && !(p.m_framework && typeof p.m_framework.updatePlantAbility === "function")) {
+          // PlantNightshade::vfunc_36 @ 0xe8eb9c -> sub_e8ec50: leaf regen runs ONLY when shadowPowered (sub_127bbdc)
+          if (p.shadowPowered && (p.nightshadeLeaves || 0) < 3) {
+            p._leafRegenAcc = (p._leafRegenAcc || 0) + dt * chillRate;
+            const regenCd = Math.max(0.1, Number(pProps.LeafRespawnCooldown || 1.0));
+            if (p._leafRegenAcc >= regenCd) {
+              p._leafRegenAcc = 0;
+              p.nightshadeLeaves = clamp((p.nightshadeLeaves || 0) + 1, 0, 3);
+            }
           }
         }
 
@@ -8240,18 +8248,18 @@ export function installBoardUpdate() {
           }
         }
 
-        if (this._h4_hasExact(fwChain, "PlantOlivePit") && (p.chewTimer || 0) <= 0) {
+        if (this._h4_hasExact(fwChain, "PlantOlivePit") && !(p.m_framework && typeof p.m_framework.updatePlantAbility === "function") && (p.chewTimer || 0) <= 0) {
+          // Handled by PlantOlivePit::vfunc_36 @ 0xfb5cd8 at BoardUpdate polymorphic dispatch
           const ox = LAWN_X + (p.col + 0.5) * CELL_W;
           const stepZ = this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z.flying && !z.isGarg && !z.bleedingOut && z.row === p.row && Math.abs(z.x - ox) < 32);
           if (stepZ) {
             this._dropZombieLootAndScoreOnce(stepZ);
             const zIdx = this.zombies.indexOf(stepZ);
             if (zIdx !== -1) this.zombies.splice(zIdx, 1);
-            this._triggerPlantAttackAnim(p, 0.7, "attack");
-            p.oliveCapacityRem = (p.oliveCapacityRem || 2) - 1;
+            p.oliveCapacityRem = (p.oliveCapacityRem || 3) - 1;
             if (p.oliveCapacityRem <= 0) {
-              p.chewTimer = Math.max(6.0, Number(pProps.ChewTime || 14.0));
-              p.oliveCapacityRem = Math.max(1, Number(pProps.PitCapacity || 2));
+              p.chewTimer = Math.max(1.0, Number(pProps.ChewTime || 5.0));
+              p.oliveCapacityRem = Math.max(1, Number(pProps.PitCapacity || 3));
             }
             continue;
           }
@@ -9117,22 +9125,39 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantImpPear")) {
-          const hitRectAdj = pProps.HitRectAdjust || null;
-          const isImpPlacer = Boolean(
-            p.isIZombiePlacer ||
-            (pProps.IsConsumable && (pProps.ImpType || pProps.ZombieTypeToSpawn || pProps.ZombieType) &&
-              (p.maxHp <= 5 || Number(pProps.Hitpoints ?? 300) <= 5 || (hitRectAdj && Math.abs(Number(hitRectAdj.mY || 0)) > 500)))
-          );
-          if (isImpPlacer) {
-            const placerZid = String(pProps.ImpType || pProps.ZombieTypeToSpawn || pProps.ZombieType || "");
-            if (placerZid && this.zombieMap && this.zombieMap.has(placerZid.toLowerCase())) {
-              this.spawnZombie(placerZid, p.row, LAWN_X + (p.col + 0.5) * CELL_W, false, {
-                hypnotized: false,
-                walkingRight: false,
-              });
+          if ((p.pfTimer || 0) <= 0) {
+            const hitRectAdj = pProps.HitRectAdjust || null;
+            const hasDeepHitRect = Boolean(hitRectAdj && Math.abs(Number(hitRectAdj.mY || 0)) > 500);
+            const tileCenterPx = LAWN_X + (p.col + 0.5) * CELL_W;
+            const spawnerZ = hasDeepHitRect
+              ? this.zombies.find((z) => z && z.hp > 0 && !z.hypnotized && !z.bleedingOut && z.row === p.row && String(z.id || z.typeName || "").toLowerCase() === "iz_spawner" && Math.abs(z.x - tileCenterPx) <= CELL_W * 0.75)
+              : null;
+            if (spawnerZ && p.m_framework && typeof p.m_framework.getWeaponSpawnOffset === "function") {
+              p.hp = 0;
+              p.m_framework.getWeaponSpawnOffset(this, spawnerZ, 99999999, true);
+              this.plants.splice(i, 1);
+              continue;
             }
-            this.plants.splice(i, 1);
-            continue;
+            const anyBoardSpawner = this.zombies.some((z) => z && z.hp > 0 && String(z.id || z.typeName || "").toLowerCase() === "iz_spawner");
+            const isImpPlacer = Boolean(
+              p.isIZombiePlacer ||
+              (pProps.IsConsumable && (pProps.ImpType || pProps.ZombieTypeToSpawn || pProps.ZombieType) &&
+                (p.maxHp <= 5 || Number(pProps.Hitpoints ?? 300) <= 5 || hasDeepHitRect))
+            );
+            if (isImpPlacer && !anyBoardSpawner && !p._impPearPfActivated) {
+              p._izpSandboxGrace = (p._izpSandboxGrace === undefined ? 0.12 : p._izpSandboxGrace) - dt;
+              if (p._izpSandboxGrace <= 0) {
+                const placerZid = String(pProps.ImpType || pProps.ZombieTypeToSpawn || pProps.ZombieType || "");
+                if (placerZid && this.zombieMap && this.zombieMap.has(placerZid.toLowerCase())) {
+                  this.spawnZombie(placerZid, p.row, tileCenterPx, false, {
+                    hypnotized: false,
+                    walkingRight: false,
+                  });
+                }
+                this.plants.splice(i, 1);
+                continue;
+              }
+            }
           }
         }
 
@@ -9720,16 +9745,8 @@ export function installBoardUpdate() {
         }
 
         if (this._h4_hasExact(fwChain, "PlantMagnetShroom") && (p.reloadTimer || 0) <= 0) {
-          const mx = LAWN_X + (p.col + 0.5) * CELL_W;
-          const halfRangeY = Math.max(2, Math.floor(Number(pProps.GridSquareRangeHeight || 5) * 0.5));
-          const halfRangeX = Math.max(3, Number(pProps.GridSquareRangeWidth || 7) * 0.65);
-          const targetZ = this.zombies.find(
-            (z) => z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized && Math.abs(z.row - p.row) <= halfRangeY && Math.abs(z.x - mx) <= CELL_W * halfRangeX && this._isMetalArmorZombie(z)
-          );
-          if (targetZ) {
-            this._triggerPlantAttackAnim(p, 0.85, "special");
-            this._stripZombieMetalArmor(targetZ, p);
-            p.reloadTimer = Math.max(6.0, Number(p.restCooldown || pProps.DestroyPulledObjectsTime || 15.0));
+          if (p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
+            p.m_framework.updatePlantAbility(this, dt, pProps, chillRate);
             continue;
           }
         }
@@ -11343,8 +11360,15 @@ export function installBoardUpdate() {
 
         // Vertical Z ground-impact check for non-lobbed z-falling projectiles (Trap buffs, Sandbag, Dandelion PF, Medusa traps)
         if (!pr.lob && !pr._isBoulder && prevZHeight > 0 && (pr.zHeight || 0) <= 0 && cMask.allowGroundImpact && !(cMask.allowGroundZ || cMask.allowFlyingZ || cMask.allowGrid)) {
-          if (pr.projObjClass === "SnapPeaMedusaProjectileProps" || pr.projClassName === "SnapPeaMedusaProjectile") {
-            this._h4_petrifyZombiesInArea(pr, pr.x, pr.groundY, null, caches);
+          if (pr.projClassName === "SandbagProjectile" || pr.projObjClass === "SandbagProjectileProps") {
+            if (typeof pr.onTargetImpact === "function") pr.onTargetImpact(this, null, caches);
+            if (typeof pr.onFlightComplete === "function") pr.onFlightComplete(this, prRow, caches);
+          } else if (pr.projObjClass === "SnapPeaMedusaProjectileProps" || pr.projClassName === "SnapPeaMedusaProjectile") {
+            if (typeof pr.onTargetImpact === "function") {
+              pr.onTargetImpact(this, null, caches, pr.groundY);
+            } else {
+              this._h4_petrifyZombiesInArea(pr, pr.x, pr.groundY, null, caches);
+            }
           }
           if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || (pr.splashRadius || pr.rawSplashR || 0) > 0) {
             const gFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["lobbed"];
@@ -12444,7 +12468,11 @@ export function installBoardUpdate() {
 
               // SnapPeaMedusaProjectileProps petrification
               if (!blockedByShovel && (pr.projObjClass === "SnapPeaMedusaProjectileProps" || pr.projClassName === "SnapPeaMedusaProjectile")) {
-                this._h4_petrifyZombiesInArea(pr, z.x, zFootGroundY, z, caches);
+                if (typeof pr.onTargetImpact === "function") {
+                  pr.onTargetImpact(this, z, caches, zFootGroundY);
+                } else {
+                  this._h4_petrifyZombiesInArea(pr, z.x, zFootGroundY, z, caches);
+                }
               }
 
               const isPrimalPeaProj = Boolean(
@@ -12831,7 +12859,11 @@ export function installBoardUpdate() {
             }
           }
           if (pr.projObjClass === "SnapPeaMedusaProjectileProps" || pr.projClassName === "SnapPeaMedusaProjectile") {
-            this._h4_petrifyZombiesInArea(pr, pr.x, pr.groundY, null, caches);
+            if (typeof pr.onTargetImpact === "function") {
+              pr.onTargetImpact(this, null, caches, pr.groundY);
+            } else {
+              this._h4_petrifyZombiesInArea(pr, pr.x, pr.groundY, null, caches);
+            }
           }
           if (pr.projClassName === "TurkeypultProjectile" && pr.ownerPlant) {
             const ownerPropsTk = this._h4_getPlantTierProps(pr.ownerPlant);
@@ -19232,17 +19264,11 @@ export function installBoardUpdate() {
                 z.x += 26;
               }
             } else if (this._h4_hasExact(tpFw, "PlantImpPear") && targetPlant.hp <= 0) {
-              if (z.isImp) {
-                this._damageZombie(z, z.hp + 999, true, [], false, { damageFlags: ["bypass_shield"] });
-              } else if (!z.isGarg) {
-                const impType = String(tpProps.ImpType || "");
-                const zx = z.x;
-                const zr = z.row;
-                this.zombies.splice(i, 1);
-                if (impType && this.zombieMap && this.zombieMap.has(impType.toLowerCase())) {
-                  this.spawnZombie(impType, zr, zx, false);
+              if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
+                targetPlant.m_framework.getWeaponSpawnOffset(this, z, biteDmg, true);
+                if (!this.zombies.includes(z)) {
+                  continue;
                 }
-                continue;
               }
             } else if (this._h4_hasExact(tpFw, "PlantElectricitea") && targetPlant.hp <= 0) {
               if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {

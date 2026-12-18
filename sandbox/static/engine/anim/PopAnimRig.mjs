@@ -1022,10 +1022,11 @@ export function installPopAnimRig() {
     const nFrames = _getClipFrameCount(pam, c);
     if (nFrames <= 0) return fallbackSec;
     const fps = c.fps || (pam && pam.fps) || 30;
-    // Sexy::PopAnim::Update: stopFrame is reached at (end - start)/fps = (nFrames - 1)/fps; keep nFrames/fps only when bridging a moving contiguous next clip
-    const effFrames = (nFrames >= 2 && !(typeof c._contigNextFrameIdx === "number" && c._contigNextFrameIdx >= 0))
-      ? (nFrames - 1)
-      : nFrames;
+    // Sexy::PopAnim::Update: stopFrame is reached at (end - start)/fps = (nFrames - 1)/fps; keep nFrames/fps only when bridging a moving contiguous next clip.
+    // A closed Flash loop (frame[end] repeats frame[start]) never bridges: holding its copy of frame 0 for a whole frame
+    // drew one hitch per cycle (user-reported 2026-12-18 on west_bullrider "zombie walk", frame 59 == frame 0)
+    const bridgesNext = typeof c._contigNextFrameIdx === "number" && c._contigNextFrameIdx >= 0 && !c._loopClosesOnF0 && !c._swatchSeamClosed;
+    const effFrames = (nFrames >= 2 && !bridgesNext) ? (nFrames - 1) : nFrames;
     return effFrames / Math.max(1, fps);
   }
 
@@ -6293,9 +6294,10 @@ export function installPopAnimRig() {
       perClipCache.set(cacheKey, null);
       return null;
     }
-    // The renderer loops all `count` frames (frame count-1 -> frame 0 is one more frame step, see
-    // _h5_evalPamClipPoses60). Walk cycles usually author that last frame as a copy of frame 0's pose with the swatch a
-    // full cycle ahead, so the seam step carries no ground motion; otherwise it advances by the mean step.
+    // A clip bridged into a contiguous next clip loops all `count` frames (frame count-1 -> frame 0 is one more frame
+    // step, see _h5_evalPamClipPoses60). Walk cycles usually author that last frame as a copy of frame 0's pose with the
+    // swatch a full cycle ahead (seamRepeatsFirst): getClipDuration then loops count-1 frames and the last step ends on
+    // that copy; an open loop advances its seam step by the mean step.
     const firstCalls = frames[start];
     const lastCalls = frames[start + count - 1];
     let seamRepeatsFirst = Array.isArray(firstCalls) && Array.isArray(lastCalls) && firstCalls.length === lastCalls.length;
@@ -6316,6 +6318,10 @@ export function installPopAnimRig() {
       }
     }
     gx.wrapStep = seamRepeatsFirst ? 0 : (gx[count - 1] - gx[0]) / (count - 1);
+    gx.seamRepeatsFirst = seamRepeatsFirst;
+    // the ground swatch is an undrawn track layer, so a seam that repeats frame 0 everywhere else closes the loop
+    // (_ensureClipTimelineMeta's frame diff counts the swatch, which sits a whole cycle ahead)
+    if (seamRepeatsFirst) clipObj._swatchSeamClosed = true;
     perClipCache.set(cacheKey, gx);
     return gx;
   }
@@ -6370,15 +6376,17 @@ export function installPopAnimRig() {
     return res;
   }
 
-  function _sampleGroundXAt(gx, fps, timeSec) {
+  function _sampleGroundXAt(gx, fps, timeSec, loopFrames) {
     const n = gx.length;
     if (n < 2) return { cycle: 0, val: gx[0] || 0 };
-    // One cycle = n frame steps, the same period the renderer loops the clip with (n - 1 here drifted one frame per step)
+    // One cycle = the period the renderer loops the clip with: n frame steps, or n - 1 for a closed loop whose last
+    // frame is the copy of frame 0 (getClipDuration); its seam step then ends on gx[n - 1], a whole cycle ahead
+    const loopN = loopFrames === n - 1 ? n - 1 : n;
     const wrapStep = typeof gx.wrapStep === "number" ? gx.wrapStep : 0;
     const exactF = Math.max(0, timeSec) * fps;
-    const cycle = Math.floor(exactF / n);
-    const localF = exactF - cycle * n;
-    const i0 = Math.min(n - 1, Math.max(0, Math.floor(localF)));
+    const cycle = Math.floor(exactF / loopN);
+    const localF = exactF - cycle * loopN;
+    const i0 = Math.min(loopN - 1, Math.max(0, Math.floor(localF)));
     const frac = localF - i0;
     const v1 = i0 + 1 < n ? gx[i0 + 1] : gx[n - 1] + wrapStep;
     const val = gx[i0] + (v1 - gx[i0]) * frac;
@@ -6440,7 +6448,11 @@ export function installPopAnimRig() {
     }
 
     const fps = Math.max(1, (clipObj && clipObj.fps) || zpam.fps || 30);
-    const clipDur = gx.length / fps;
+    // a closed loop is drawn over n - 1 frames (getClipDuration); walk the ground track over the same period
+    const loopFrames = gx.seamRepeatsFirst && Math.round(getClipDuration(zpam, picked.clip, 0) * fps) === gx.length - 1
+      ? gx.length - 1
+      : gx.length;
+    const clipDur = loopFrames / fps;
     let animRate = (targetPxPerSec * clipDur) / totalScreenDx;
     const maxAnimRate = (z && (z.terrifiedTimer || 0) > 0) ? 18.0 : 3.6;
     animRate = animRate < 0.25 ? 0.25 : animRate > maxAnimRate ? maxAnimRate : animRate;
@@ -6456,9 +6468,9 @@ export function installPopAnimRig() {
       z.walkAnimTime = firstSpawnSeed ? ((z.animOffset || 0) % Math.max(0.1, clipDur)) : 0.0;
     }
 
-    const prevSample = _sampleGroundXAt(gx, fps, z.walkAnimTime);
+    const prevSample = _sampleGroundXAt(gx, fps, z.walkAnimTime, loopFrames);
     z.walkAnimTime += dt * animRate;
-    const nextSample = _sampleGroundXAt(gx, fps, z.walkAnimTime);
+    const nextSample = _sampleGroundXAt(gx, fps, z.walkAnimTime, loopFrames);
 
     const cycleDiff = nextSample.cycle - prevSample.cycle;
     const pamDelta = (nextSample.val - prevSample.val) + cycleDiff * totalPamDx;

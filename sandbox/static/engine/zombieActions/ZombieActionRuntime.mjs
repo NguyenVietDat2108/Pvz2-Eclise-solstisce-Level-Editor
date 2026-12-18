@@ -2609,7 +2609,9 @@ export function installZombieActionRuntime() {
       }
 
       // 6. ZombieZCorpConsultant::vfunc_124 (0xbea948) & vfunc_204 (0xbeae98): smooth lane slide on direction change + diagonal cross-lane shove launchArc
-      if (chainSet.has("ZombieZCorpConsultant") && z.x <= LAWN_X + 8.85 * CELL_W) {
+      if (chainSet.has("ZombieZCorpConsultant") && typeof z.cppStepConsultant === "function") {
+        z.cppStepConsultant(dt, spdFactor, this);
+      } else if (chainSet.has("ZombieZCorpConsultant") && z.x <= LAWN_X + 8.85 * CELL_W) {
         if (z._consultantLaneSlide) {
           const cls = z._consultantLaneSlide;
           cls.elapsed += dt * spdFactor;

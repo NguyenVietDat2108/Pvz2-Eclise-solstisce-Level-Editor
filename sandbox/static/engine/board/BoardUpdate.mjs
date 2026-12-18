@@ -495,13 +495,14 @@ export function installBoardUpdate() {
             this._h4_hasExact(chain, "ZombieZoybeanPodGargantuar")
           ),
           isImp: Boolean(
-            z.isImp ||
+            (z.isImp ||
             this._h4_hasExact(chain, "ZombieImp") ||
             this._h4_hasExact(chain, "ZombieFutureImp") ||
             this._h4_hasExact(chain, "ZombieRomanImp") ||
             this._h4_hasExact(chain, "ZombieZCorpImp") ||
             this._h4_hasExact(chain, "ZombieBigHeadImp") ||
-            this._h4_hasExact(chain, "ZombieBigHeadSuperfan")
+            this._h4_hasExact(chain, "ZombieBigHeadSuperfan")) &&
+            !this._h4_hasExact(chain, "ZombieZcorpRacerZombie")
           ),
         };
         zombieMetaMap.set(String(z.id).toLowerCase(), zMeta);
@@ -12150,7 +12151,8 @@ export function installBoardUpdate() {
               } else if (!blockedByShovel && pr.projClassName === "IceweedPFProjectile") {
                 this._applyZombieCondition(z, "freeze", Number(pr._iceweedFreezeDur || 2.0));
                 this._applyZombieCondition(z, "chill", 8.0);
-                if (!(z.isStiltwalker && !z.stiltsLost)) {
+                // ZombieStiltWalker::vfunc_97 @ 0xbfc9e8: immune to toss/pushback while rig +0x298 (m_hasStilts) != 0
+                if (!(z.isStiltwalker && (typeof z.canBePlantTossed === "function" ? !z.canBePlantTossed(false) : !z.stiltsLost))) {
                   z.x = Math.min(LAWN_X + (COLS - 0.3) * CELL_W, z.x + 48);
                 }
               } else if (typeof pr.vfunc_35_OnZombieImpact === "function" && pr.vfunc_35_OnZombieImpact(this, z, bpxY, pFields)) {
@@ -13606,7 +13608,10 @@ export function installBoardUpdate() {
             }
           }
           if (z.launchArc) {
-            if (uL >= 1) {
+            if ((z.isZcorpRacer || z.zombieClass === "ZombieZcorpRacerZombie") && typeof z.cppStepBloverAirBonk === "function") {
+              uL = z.cppStepBloverAirBonk(this, dt, uL);
+            }
+            if (z.launchArc && uL >= 1) {
               const wasEject = Boolean(z.launchArc.ejectOffBoard || z.launchArc.dinoOffscreenKill);
               z.x = z.launchArc.endX;
               if (typeof z.launchArc.endRow === "number") {
@@ -14538,21 +14543,13 @@ export function installBoardUpdate() {
           const hSpdMul = this._h4_getCondSpeedFactor(z);
           if (hSpdMul <= 0) continue;
 
-          if ((z.isTigerCreature || this._h4_hasExact(zChain, "ZombieTigerGrassTiger")) && !z._tigerPounced) {
-            const pounceEnemy = this.zombies
-              .filter((oz) => oz && oz !== z && !oz.hypnotized && !oz.ignoreHypnoCollision && !(oz.isPetActor && oz.invincible && (oz.artScale ?? 1) === 0) && oz.hp > 0 && !oz.bleedingOut && oz.row === z.row && oz.x > z.x + 28 && oz.x <= z.x + CELL_W * 3.2)
-              .sort((a, b) => a.x - b.x)[0];
-            if (pounceEnemy) {
-              z._tigerPounced = true;
-              z.launchArc = {
-                startX: z.x,
-                endX: pounceEnemy.x - 18,
-                apexPx: 42,
-                elapsed: 0,
-                dur: 0.35,
-              };
-              continue;
+          // ZombieTigerGrassTiger step dispatch (0xb85818, 0xb85320, 0xb85328, 0xb84e0c, 0xb853bc, 0xb8543c)
+          if ((z.isTigerCreature || this._h4_hasExact(zChain, "ZombieTigerGrassTiger")) && typeof z.cppStep === "function") {
+            z.cppStep(dt, hSpdMul, this);
+            if (z._tigerDespawned && this.zombies[i] === z) {
+              this.zombies.splice(i, 1);
             }
+            continue;
           }
 
           const enemyZ = this.zombies.find((oz) => {
@@ -14564,34 +14561,11 @@ export function installBoardUpdate() {
             const hitReach = oz.isZombossMech ? Math.max(48, (oz.zombossColSpan || 2) * 0.45 * CELL_W) : 38;
             return Math.abs(oz.x - z.x) < hitReach;
           });
-          const isHypnoChair = Boolean((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed);
-          if (isHypnoChair && enemyZ) {
-            z.racerSlammed = true;
-            const chairDmg = Number(z.chairCollideDamage ?? zProps.ChairCollideDamage ?? 5000);
-            this._damageZombie(enemyZ, chairDmg, true, [], false, { damageFlags: ["crushing"] });
-            const riderId = z.riderZombieType || zProps.RiderZombieType || caches.zcorpRacerPassengerId;
-            if (riderId && this.zombieMap.has(String(riderId).toLowerCase())) {
-              const launchDist = Number(z.launchZombieDistance ?? zProps.LaunchZombieDistance ?? 2.5);
-              const landX = clamp(z.x + launchDist * CELL_W, LAWN_X + 0.5 * CELL_W, LAWN_X + 8.5 * CELL_W);
-              const rider = this.spawnZombie(riderId, z.row, z.x, false, {
-                walkingRight: true,
-                hypnotized: true,
-                launchArc: {
-                  startX: z.x,
-                  endX: landX,
-                  apexPx: Number(z.launchZombieApex ?? zProps.LaunchZombieApex ?? 75) * BOARD_TO_PX,
-                  elapsed: 0,
-                  dur: Number(z.launchZombieTimeToLand ?? zProps.LaunchZombieTimeToLand ?? 2.5),
-                },
-              });
-              if (rider) {
-                rider.hypnotized = true;
-                rider.walkingRight = true;
-              }
+            const isHypnoChair = Boolean((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed);
+            if (isHypnoChair) {
+              if (typeof z.updateObject === "function") z.updateObject(dt, this);
+              if (typeof z.updateStateRolling === "function" && z.updateStateRolling(this)) continue;
             }
-            this.zombies.splice(i, 1);
-            continue;
-          }
           if ((z.isAllStar || this._h4_hasExact(zChain, "ZombieModernAllStar") || this._h4_hasExact(zChain, "ZombieBigHeadAllStar")) && !z.tackled && enemyZ) {
             z.tackled = true;
             z.lostTackleCharge = true;
@@ -16367,18 +16341,9 @@ export function installBoardUpdate() {
                 }
               }
             } else if (pwa.kind === "zcorp_imp_smash") {
-              // ZombieZCorpImp::vfunc_170 (0xbe95ec): deal SmashDamage (750) at f39 = 1.30s of mini-Gargantuar "eat"
-              const tpZ = (pwa.targetPlant && pwa.targetPlant.hp > 0 && this.plants.includes(pwa.targetPlant) && pwa.targetPlant.row === z.row)
-                ? pwa.targetPlant
-                : this.plants.find((op) => op && op.hp > 0 && !op.isPad && op.row === z.row && op.col === pwa.targetCol && !op.invulnerable && !op.isMint);
-              if (tpZ) {
-                const zpm = this._h4_getPlantMeta(tpZ);
-                const zFw = (zpm && zpm.frameworkChain) || [];
-                const zPProps = this._h4_getPlantTierProps(tpZ);
-                const sDmg = Math.max(250, Number(pwa.smashDmg ?? 750));
-                const hasCap = Number(tpZ.maxInstantCrushDamage || tpZ.plantSmashDamage || zPProps.SmashDamage || 0) > 0 || this._h4_hasExact(zFw, "PlantSpikerock") || this._h4_hasExact(zFw, "PlantEscapeRoot");
-                if (hasCap) this._squishPlant(tpZ, z, sDmg);
-                else this._damagePlantFromEat(z, tpZ, sDmg);
+              // ZombieZCorpImp::vfunc_170 (0xbe95ec): PlaySample("Play_Zombie_ZCorp_Garg_Attack") at f39 = 1.30s re-queries AttackRect target and deals SmashDamage (750) * dmgScale
+              if (typeof z.onPopAnimEvent === "function") {
+                z.onPopAnimEvent("eat", "PlaySample", "Play_Zombie_ZCorp_Garg_Attack", this, pwa);
               }
             }
           }
@@ -17506,36 +17471,18 @@ export function installBoardUpdate() {
           }
           if (uSt >= 1) z._statueSlide = null;
         }
-        const isZcorpChairPre = Boolean((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed);
-        const isAllStarPre = Boolean((z.isAllStar || this._h4_hasExact(zChain, "ZombieModernAllStar")) && !z.tackled);
-        if (isZcorpChairPre || isAllStarPre) {
-          const oppHypnoZ = this.zombies.find(
-            (oz) => oz && oz !== z && oz.hypnotized && !oz.bleedingOut && !oz.mowedDown && oz.hp > 0 && oz.row === z.row && Math.abs(oz.x - z.x) < 38
-          );
-          if (oppHypnoZ) {
-            if (isZcorpChairPre) {
-              // ZombieZcorpRacer::vfunc_204 (0xbf0540) & sub_befee0: play chair_crash while launching zcorp_racer rider 2.5 tiles forward
-              z.racerSlammed = true;
-              const chairDmg = Number(z.chairCollideDamage ?? zProps.ChairCollideDamage ?? 5000);
-              this._damageZombie(oppHypnoZ, chairDmg, true, [], false, { damageFlags: ["crushing"] });
-              const riderId = z.riderZombieType || zProps.RiderZombieType || caches.zcorpRacerPassengerId || "zcorp_racer";
-              if (riderId && this.zombieMap.has(String(riderId).toLowerCase())) {
-                const launchDist = Number(z.launchZombieDistance ?? zProps.LaunchZombieDistance ?? 2.5);
-                const landX = clamp(z.x - launchDist * CELL_W, LAWN_X + 0.5 * CELL_W, LAWN_X + 8.5 * CELL_W);
-                this.spawnZombie(riderId, z.row, z.x, false, {
-                  launchArc: {
-                    startX: z.x,
-                    endX: landX,
-                    apexPx: Number(z.launchZombieApex ?? zProps.LaunchZombieApex ?? 75) * (CELL_H / 76.0),
-                    elapsed: 0,
-                    dur: Number(z.launchZombieTimeToLand ?? zProps.LaunchZombieTimeToLand ?? 2.5),
-                    parabolic: true,
-                  },
-                });
-              }
-              z.hp = 0;
-              continue;
-            }
+          const isZcorpChairPre = Boolean((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed);
+          if (isZcorpChairPre) {
+            // ZombieZcorpRacer::vfunc_204 (0xbf0540) & sub_befee0: step rolling state (vfunc_206 @ 0xbf034c), deal ChairCollideDamage, play chair_crash & launch zcorp_racer rider
+            if (typeof z.updateObject === "function") z.updateObject(dt, this);
+            if (typeof z.updateStateRolling === "function" && z.updateStateRolling(this)) continue;
+          }
+          const isAllStarPre = Boolean((z.isAllStar || this._h4_hasExact(zChain, "ZombieModernAllStar")) && !z.tackled);
+          if (isAllStarPre) {
+            const oppHypnoZ = this.zombies.find(
+              (oz) => oz && oz !== z && oz.hypnotized && !oz.bleedingOut && !oz.mowedDown && oz.hp > 0 && oz.row === z.row && Math.abs(oz.x - z.x) < 38
+            );
+            if (oppHypnoZ) {
             if (isAllStarPre) {
               z.tackled = true;
               z.lostTackleCharge = true;
@@ -17546,7 +17493,13 @@ export function installBoardUpdate() {
         }
 
         let targetPlant = null;
-        const stiltsSkippingPlants = (z.isStiltwalker || this._h4_hasExact(zChain, "ZombieStiltWalker")) && !z.stiltsLost;
+        if (z.isStiltwalker && !z._stiltPropsSetup && typeof z.setupFromProps === "function") {
+          z._stiltPropsSetup = true;
+          z.setupFromProps(this);
+        }
+        // ZombieStiltWalker::vfunc_124 @ 0xbfcbec -> sub_c3f2e4 (0xc3f2e4): skips vfunc_108 plant eating while "Stilts" armor is active
+        const stiltsSkippingPlants = (z.isStiltwalker || this._h4_hasExact(zChain, "ZombieStiltWalker"))
+          && (typeof z.updateStateWalk === "function" ? Boolean(z.updateStateWalk(this)) : !z.stiltsLost);
         // ZombieCamel::vfunc_108 (0xb189a4): OnlyHeadZombieEats blocks follower segments of an active camel train from eating independently
         const camelFollowerNoEat = z.isCamel && typeof z.hasEatTargetInFront === "function"
           ? (!z.hasEatTargetInFront(this, zProps) || (z._camelSurpriseTimer || 0) > 0)
@@ -18487,36 +18440,10 @@ export function installBoardUpdate() {
           // ZombieZcorpRacer::vfunc_204 (0xbf0540), vfunc_206 (0xbf034c), vfunc_208 (0xbefeac) & sub_befee0:
           // deal ChairCollideDamage (5000), play full "chair_crash" clip on the chair, and launch zcorp_racer rider 2.5 tiles forward (75 BU apex, 2.5s)
           const isZcorpChairEntity = Boolean(z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer"));
-          if (isZcorpChairEntity && !z.racerSlammed) {
-            z.racerSlammed = true;
-            const chairHitDmg = Number(z.chairCollideDamage ?? zProps.ChairCollideDamage ?? 5000);
-            const hasChairCap = Number(targetPlant.maxInstantCrushDamage || targetPlant.plantSmashDamage || tpProps.SmashDamage || 0) > 0 || this._h4_hasExact(tpFw, "PlantSpikerock") || this._h4_hasExact(tpFw, "PlantEscapeRoot");
-            if (hasChairCap) this._squishPlant(targetPlant, z, chairHitDmg);
-            else this._damagePlantFromEat(z, targetPlant, chairHitDmg);
-            const passengerId = z.riderZombieType || zProps.RiderZombieType || caches.zcorpRacerPassengerId || "zcorp_racer";
-            if (passengerId && this.zombieMap.has(String(passengerId).toLowerCase())) {
-              const dirSign = (z.hypnotized || z.walkingRight) ? 1 : -1;
-              const launchDist = Number(z.launchZombieDistance ?? zProps.LaunchZombieDistance ?? 2.5);
-              const landX = clamp(z.x + dirSign * launchDist * CELL_W, LAWN_X + 0.5 * CELL_W, LAWN_X + 8.5 * CELL_W);
-              const rider = this.spawnZombie(passengerId, z.row, z.x, false, {
-                walkingRight: Boolean(z.hypnotized || z.walkingRight),
-                launchArc: {
-                  startX: z.x,
-                  endX: landX,
-                  apexPx: Number(z.launchZombieApex ?? zProps.LaunchZombieApex ?? 75) * (CELL_H / 76.0),
-                  elapsed: 0,
-                  dur: Number(z.launchZombieTimeToLand ?? zProps.LaunchZombieTimeToLand ?? 2.5),
-                  parabolic: true,
-                },
-              });
-              if (rider && z.hypnotized) {
-                rider.hypnotized = true;
-                rider.walkingRight = true;
-              }
+            if (isZcorpChairEntity && !z.racerSlammed) {
+              if (typeof z.deployRacerDriverFromCar === "function") z.deployRacerDriverFromCar(targetPlant, this);
+              continue;
             }
-            z.hp = 0;
-            continue;
-          }
 
 
 
@@ -18753,27 +18680,12 @@ export function installBoardUpdate() {
 
           // ZombieRomanImp::vfunc_226 (0xbe04b0) deploys net ONLY on post-launch "land" use_action (f7 = 0.2333s), never on regular walking melee contact
 
-          // ZombieZCorpImp::vfunc_170 (0xbe95ec): repeatable mini-Gargantuar "eat" (91f = 3.0333s) smash dealing SmashDamage (750) at f39 = 1.30s
+          // ZombieZCorpImp::vfunc_124 (0xbe949c) -> vfunc_227 (0xbe94e0) & vfunc_170 (0xbe95ec): enter State 21 ZS_ZCorpImp_Smashing ("eat", 91f = 3.0333s)
           if (z.isZCorpImp || this._h4_hasExact(zChain, "ZombieZCorpImp")) {
-            const zcPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
-            const zcRig = window.SolsticeAnimRig;
-            const zcDur = (zcRig && zcPam && zcRig.getClipDuration) ? zcRig.getClipDuration(zcPam, "eat", 91.0 / 30.0) : (91.0 / 30.0);
-            const smashDmgZ = Math.max(250, Number(z.smashDamage || zProps.SmashDamage || 750));
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = "eat";
-            z.smashClipOffset = 0;
-            z.smashTimer = zcDur;
-            z.smashElapsed = 0;
-            z._pendingWindupAction = {
-              kind: "zcorp_imp_smash",
-              fireSec: Math.min(39.0 / 30.0, zcDur * 0.6),
-              fired: false,
-              targetPlant,
-              targetCol: targetPlant.col,
-              smashDmg: smashDmgZ,
-            };
-            continue;
+            if (typeof z.updateStateWalk === "function") {
+              z.updateStateWalk(targetPlant, this, zProps);
+              continue;
+            }
           }
 
           // ZombieExplorer::vfunc_124 (0xb1d4fc) & vfunc_133 (0xb1d5ec) -> sub_1336d2c (0x1336d2c) -> sub_1273244 (0x1273244) & sub_12325f8 (0x12325f8):
@@ -19160,10 +19072,10 @@ export function installBoardUpdate() {
           } else if (isAirBarrelMode) {
             const airSpd = Number(z.speedBeforeImpact || zProps.SpeedBeforeImpact || z.speed || 1.05);
             pxPerSec = (z.barrelStopped || z.barrelImpacted) ? 0 : airSpd * CELL_W * spdMult;
-          } else if ((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed) {
-            const chairSpd = Number(z.racerSpeed || zProps.RacerSpeed || 1.0);
-            pxPerSec = chairSpd * CELL_W * spdMult;
-          }
+            } else if ((z.isZcorpChair || this._h4_hasExact(zChain, "ZombieZcorpRacer")) && !z.racerSlammed) {
+              const chairSpd = Number(z._racerMoveSpeed ?? z.racerSpeed ?? zProps.RacerSpeed ?? 1.0);
+              pxPerSec = chairSpd * CELL_W * spdMult;
+            }
 
           if (z._kelpGrabbedBy && z._kelpGrabbedBy._kelpAttackState && z._kelpGrabbedBy._kelpAttackState.phase === "grab") {
             z.x = z._kelpGrabbedBy._kelpAttackState.targetX;

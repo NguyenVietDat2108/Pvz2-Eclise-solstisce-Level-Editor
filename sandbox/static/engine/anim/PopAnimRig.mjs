@@ -2735,8 +2735,14 @@ export function installPopAnimRig() {
     // (Never hide chicken_leg_outer_bone — that is the live outer leg shank used by idle & idle2!)
     if ((layerMap.lower.has("chicken_bucket_front") || layerMap.lower.has("stuffing")) && !z._playingChickenBucketDie) {
       const hasBucketArmor = Array.isArray(z.armors) && z.armors.some((ar) => ar && !ar.broken && Number(ar.hp ?? 0) > 0 && /bucket/i.test(String(ar.id || ar.type || "")));
-      const turkeyHide = ["plate", "grape", "stuffing", "leaves", "carrot", "chicken_leg", "chicken_body", "particle_feather_01", "particle_feather_02", "_particles", "parrot_particle_feather", "parrot_cloud", "parrot_burst"];
+      // ZombieChicken::vfunc_204 (0xae79e8): keep feather_burst layers (parrot_particle_feather, parrot_cloud, parrot_burst) visible while dying
+      const turkeyHide = ["plate", "grape", "stuffing", "leaves", "carrot", "chicken_leg", "chicken_body", "particle_feather_01", "particle_feather_02", "_particles"];
       for (let ti = 0; ti < turkeyHide.length; ti++) _addSpritesByName(hiddenSprites, layerMap, turkeyHide[ti]);
+      if (!z._isDyingZombie) {
+        _addSpritesByName(hiddenSprites, layerMap, "parrot_particle_feather");
+        _addSpritesByName(hiddenSprites, layerMap, "parrot_cloud");
+        _addSpritesByName(hiddenSprites, layerMap, "parrot_burst");
+      }
       if (!hasBucketArmor) {
         _addSpritesByName(hiddenSprites, layerMap, "chicken_bucket_back");
         _addSpritesByName(hiddenSprites, layerMap, "chicken_bucket_back2");
@@ -2766,10 +2772,9 @@ export function installPopAnimRig() {
       }
     }
 
-    // ZombieAnimRig_PirateCaptain (0xbcbd14) & ZombiePirateCaptain::vfunc_71 (0xbcb7d0):
-    // hide hat parrot sprites once dead, shrunk-detached, or away in flight (except during active parrot_release takeoff or parrot_land)
-    const activeCapSmash = (z.smashTimer || 0) > 0 ? String(z.smashClip || "") : "";
-    if ((z.isPirateCaptain || layerMap.lower.has("parrot_body")) && (z._parrotDead || z._parrotShrunkGone || (z._parrotAway && activeCapSmash !== "parrot_release" && activeCapSmash !== "parrot_land"))) {
+    // ZombieAnimRig_PirateCaptain (0xbcbd14), ZombieAnimRig_PirateCaptain::vfunc_42 (0xbcc060), sub_bca860 (0xbca860) & ZombiePirateCaptain::vfunc_71 (0xbcb7d0):
+    // hide hat parrot sprites when m_parrotShown is false (away in flight, shrunk-detached, or dead) or Captain is headless/dying
+    if ((z.isPirateCaptain || layerMap.lower.has("parrot_body")) && (z.m_parrotShown === false || z._parrotDead || z._parrotShrunkGone || z._parrotAway || z.bleedingOut || z.dyingHeadless || !(z.hp > 0))) {
       const capParrotLayers = [
         "parrot_foot", "parrot_wing_01", "parrot_tail", "parrot_body", "parrot_neck", "parrot_head",
         "gull_wing_back_01", "gull_wing_back_02", "gull_wing_back_03", "gull_wing_back_04", "gull_wing_back_05", "gull_wing_back_06",
@@ -2856,9 +2861,10 @@ export function installPopAnimRig() {
           for (let k = 0; k < indices.length; k++) hiddenSprites.add(indices[k]);
         }
       }
-    } else if ((z.isBull || (rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_Bull"))) && z.thrownRider) {
+    } else if ((z.isBull || (rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_Bull"))) && (z.thrownRider || z._bullRiderHidden || z.shrunk)) {
+      // ZombieBull::vfunc_71 (0xae53a0) & sub_ae541c (0xae541c): hide Imp rider and cowboy hat layers when thrown or shrunk
       for (const [lowName, indices] of layerMap.lower.entries()) {
-        if (lowName.indexOf("zombie_imp_") === 0 || lowName.indexOf("_zombie_imp_") === 0 || lowName === "ink_imp") {
+        if (lowName.indexOf("zombie_imp_") === 0 || lowName.indexOf("_zombie_imp_") === 0 || lowName === "ink_imp" || lowName === "zombie_cowboy_hat_back" || lowName === "zombie_cowboy_hat_front") {
           for (let k = 0; k < indices.length; k++) hiddenSprites.add(indices[k]);
         }
       }
@@ -2890,8 +2896,9 @@ export function installPopAnimRig() {
         }
       }
       if (z.isChickenFarmer || layerMap.lower.has("wire_01")) {
+        const hasGobblerBody = layerMap.lower.has("_chicken_bod");
         for (const [lowName, indices] of layerMap.lower.entries()) {
-          if (lowName.indexOf("chicken_") === 0 || lowName.indexOf("turkey_") === 0 || lowName.indexOf("wire_") === 0) {
+          if (lowName.indexOf("chicken_") === 0 || lowName.indexOf("_chicken_") === 0 || lowName.indexOf("turkey_") === 0 || lowName.indexOf("wire_") === 0 || (hasGobblerBody && (lowName === "head" || lowName === "neck"))) {
             for (let k = 0; k < indices.length; k++) hiddenSprites.add(indices[k]);
           }
         }
@@ -6878,8 +6885,9 @@ export function installPopAnimRig() {
     // Keep surfer in surf_idle while z._isSurfingWater is still active until BoardUpdate starts surf_transition
     const inWater = tideCol < 9 && (z.x >= lawnX + tideCol * cellW + 14 || Boolean(z._isSurfingWater && !z.droppedSurfboard));
     if (z.isParrot || z.isDove) {
-      // ZombiePirateParrot::vfunc_208 (0xbcdc14) & user-confirmed 2026-12-14: play "carry" strictly once lifting begins (z._parrotPhase === "lift")
-      if (z._parrotPhase === "lift" && hasClip(zpam, "carry")) return { clip: _findActualClipKey(zpam, "carry"), t: liveT, forceLoop: true };
+      // ZombiePirateParrot::vfunc_207 (0xbcdb3c), ZombiePirateParrot::vfunc_208 (0xbcdc14), ZombieAnimRig_Parrot::vfunc_69 (0xbcf638) & user-confirmed 2026-12-14: Parrot enters "carry" in ZS_P_AttachedToPlant; Dove lifts in "carry"
+      const wantCarry = z.isDove ? (z._parrotPhase === "lift") : (z._parrotPhase === "grab_wait" || z._parrotPhase === "lift");
+      if (wantCarry && hasClip(zpam, "carry")) return { clip: _findActualClipKey(zpam, "carry"), t: liveT, forceLoop: true };
       if (z._parrotFlyRight) {
         const pRet = firstExistingClip(zpam, ["fly back", "fly_back", "fly"]);
         if (pRet) return { clip: pRet, t: liveT, forceLoop: true };
@@ -7032,7 +7040,13 @@ export function installPopAnimRig() {
         cands.push("electric_die");
       }
       if (zChainDie.includes("ZombieWeasel")) {
-        cands.push(z.zapDeath ? "weasel_shock" : (z.ashDeath ? "weasel_burn" : "weasel_die"), "weasel_die");
+        // ZombieWeasel::vfunc_172 (0xae89d8), ZombieWeasel::vfunc_173 (0xae8660), ZombieChicken::vfunc_185 (0xae7994) -> ZombieWeasel::vfunc_204 (0xae8360)
+        const wClip = z.zapDeath
+          ? (typeof z.playElectrocuteEffect === "function" ? z.playElectrocuteEffect(sim) : "weasel_shock")
+          : (z.ashDeath
+            ? (typeof z.playAshDeathEffect === "function" ? z.playAshDeathEffect(sim) : "weasel_burn")
+            : (typeof z.onDeathCleanup === "function" ? z.onDeathCleanup(sim) : "weasel_die"));
+        cands.push(typeof wClip === "string" && wClip ? wClip : "weasel_die", "weasel_die");
       } else if (zChainDie.includes("ZombieCarnieMonkey")) {
         cands.push(z.zapDeath ? "monkey_shock" : (z.ashDeath ? "monkey_burn" : "monkey_die"), "monkey_die");
       } else if (zChainDie.includes("ZombieChicken")) {
@@ -7072,6 +7086,10 @@ export function installPopAnimRig() {
         cands.push(stateCtx.hasShovel ? "die_shovel" : "die", "die_shovel");
       }
       if (z.isBull) {
+        // ZombieBull::vfunc_197 (0xae3a64) & ZombieAnimRig_Bull::vfunc_63 (0xae63fc): play Play_Zomb_WildWest_Bull_Death on entering bull die
+        if (sim && sim.mode === "battle" && z.hp <= 0 && !z.zapDeath && !z.isBullVeteran && typeof z.enterStateDieForZombie === "function") {
+          z.enterStateDieForZombie(sim);
+        }
         cands.push("bull die", "die");
       }
       if (z.isBug) {

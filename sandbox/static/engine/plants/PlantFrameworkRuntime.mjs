@@ -14192,7 +14192,9 @@ export function installPlantFrameworkRuntime() {
             armPr.y = armFootY - startZArm;
             this.projectiles.push(armPr);
           };
-          if (launchDelayArm > 0) {
+          if (p.m_framework && typeof p.m_framework.triggerEmpowermintWaveAction === "function") {
+            // Handled at PopAnim intro 'use_action' frame via PlantEmpowermint::onPlantAnimEvent (0xf59884) -> PlantArmamint::triggerEmpowermintWaveAction (0xf64e50)
+          } else if (launchDelayArm > 0) {
             this.pendingAmbushActions.push({ rem: launchDelayArm, fn: spawnSkyDropArm });
           } else {
             spawnSkyDropArm();
@@ -14622,11 +14624,18 @@ export function installPlantFrameworkRuntime() {
         const mp = this.plants[i];
         if (!mp) continue;
         if (mp.isMint) {
-          mp.mintLifeElapsed = (mp.mintLifeElapsed || 0) + dt;
-          mp.mintLifeRem = (mp.mintLifeRem || 0) - dt;
-          if (mp.mintLifeRem <= 0) {
-            this.plants.splice(i, 1);
-            continue;
+          if (this._h2_hasItem(mp.frameworkChain || [], "PlantArmamint") && mp.m_framework && typeof mp.m_framework.updatePlantAbility === "function") {
+            mp.m_framework.updatePlantAbility(this, dt, null, 1.0);
+            if (!this.plants.includes(mp) || (mp.mintLifeRem || 0) <= 0) {
+              continue;
+            }
+          } else {
+            mp.mintLifeElapsed = (mp.mintLifeElapsed || 0) + dt;
+            mp.mintLifeRem = (mp.mintLifeRem || 0) - dt;
+            if (mp.mintLifeRem <= 0) {
+              this.plants.splice(i, 1);
+              continue;
+            }
           }
           activeMints.push(mp);
           if (this._h2_hasItem(mp.frameworkChain || [], "PlantConcealmint")) concealmintActive = true;

@@ -3,6 +3,7 @@
  * Static ES6 class registry mapping every ZombieActionHandler RTTI class name from
  * libPVZ2.so and libSnowie.so to its concrete ES6 class constructor (43 classes).
  */
+import { installCppCores } from "../core/CppCores.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { ZombieDarkWizardZapActionHandler } from "./ZombieDarkWizardZapActionHandler.mjs";
 import { ZombieDropActionHandler } from "./ZombieDropActionHandler.mjs";
@@ -11,13 +12,17 @@ import { ZombieIdleActionHandler } from "./ZombieIdleActionHandler.mjs";
 import { ZombieInstantTargetAttackActionHandler } from "./ZombieInstantTargetAttackActionHandler.mjs";
 import { ZombieOrbitalStrikeActionHandler } from "./ZombieOrbitalStrikeActionHandler.mjs";
 import { ZombiePlayAnimationActionHandler } from "./ZombiePlayAnimationActionHandler.mjs";
+import { ZombieProjectileActionDefinition } from "./ZombieProjectileActionDefinition.mjs";
 import { ZombieProjectileActionHandler } from "./ZombieProjectileActionHandler.mjs";
 import { ZombieProjectileLaunchActionHandler } from "./ZombieProjectileLaunchActionHandler.mjs";
 import { ZombiePushGriditemActionHandler } from "./ZombiePushGriditemActionHandler.mjs";
+import { ZombieRomanHealerHealActionDefinition } from "./ZombieRomanHealerHealActionDefinition.mjs";
 import { ZombieRomanHealerHealActionHandler } from "./ZombieRomanHealerHealActionHandler.mjs";
 import { ZombieRomanMedusaPetrifyActionHandler } from "./ZombieRomanMedusaPetrifyActionHandler.mjs";
+import { ZombieSpawnActionDefinition } from "./ZombieSpawnActionDefinition.mjs";
 import { ZombieSpawnActionHandler } from "./ZombieSpawnActionHandler.mjs";
 import { ZombieStunActionHandler } from "./ZombieStunActionHandler.mjs";
+import { ZombieTeleportActionDefinition } from "./ZombieTeleportActionDefinition.mjs";
 import { ZombieTeleportActionHandler } from "./ZombieTeleportActionHandler.mjs";
 import { ZombieTimedActionHandler } from "./ZombieTimedActionHandler.mjs";
 import { ZombieWalkActionHandler } from "./ZombieWalkActionHandler.mjs";
@@ -47,6 +52,61 @@ import { ZombossSpawnGlacierColumnActionHandler } from "./ZombossSpawnGlacierCol
 import { ZombossSummonActionHandler } from "./ZombossSummonActionHandler.mjs";
 import { ZombossWalkActionHandler } from "./ZombossWalkActionHandler.mjs";
 
+const _B06_DEF_MAP = {
+  ZombieProjectileActionDefinition,
+  ZombieRomanHealerHealActionDefinition,
+  ZombieSpawnActionDefinition,
+  ZombieTeleportActionDefinition,
+};
+const _B06_HANDLER_MAP = {
+  ZombieActionHandler,
+  ZombieProjectileActionHandler,
+  ZombieRomanHealerHealActionHandler,
+  ZombieSpawnActionHandler,
+  ZombieTeleportActionHandler,
+};
+
+globalThis.__pvz2PromoteActionDef = function promoteActionDef(rawDef) {
+  if (!rawDef || typeof rawDef !== "object") return rawDef;
+  const DefCtor = _B06_DEF_MAP[String(rawDef.objclass || "")];
+  if (typeof DefCtor === "function" && !(rawDef instanceof DefCtor)) {
+    if (typeof rawDef.getField === "function" && !Object.prototype.hasOwnProperty.call(rawDef, "getField")) {
+      const fn = rawDef.getField;
+      Object.defineProperty(rawDef, "getField", { value: fn, writable: true, configurable: true, enumerable: false });
+    }
+    Object.setPrototypeOf(rawDef, DefCtor.prototype);
+  }
+  return rawDef;
+};
+
+globalThis.__pvz2InstallActionCores = function installActionCores(Reg) {
+  if (!Reg) return;
+  const BaseDef = Reg.ensureRegisteredClass("ZombieActionDefinition", "PropertySheetBase");
+  if (BaseDef && BaseDef.prototype && typeof BaseDef.prototype.getField !== "function") {
+    Object.defineProperty(BaseDef.prototype, "getField", {
+      value(key) {
+        if (this.fields && Object.prototype.hasOwnProperty.call(this.fields, key)) return this.fields[key];
+        if (this.objdata && Object.prototype.hasOwnProperty.call(this.objdata, key)) return this.objdata[key];
+        return undefined;
+      },
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+  }
+  for (const [clsName, DefCtor] of Object.entries(_B06_DEF_MAP)) {
+    if (BaseDef && BaseDef.prototype && Object.getPrototypeOf(DefCtor.prototype) !== BaseDef.prototype) {
+      Object.setPrototypeOf(DefCtor.prototype, BaseDef.prototype);
+    }
+    Reg.registerOopClass(clsName, DefCtor, "ZombieActionDefinition", DefCtor.binaryMetadata || null);
+  }
+  for (const [clsName, HandlerCtor] of Object.entries(_B06_HANDLER_MAP)) {
+    const parentName = clsName === "ZombieActionHandler" ? "GameObject" : "ZombieActionHandler";
+    Reg.registerOopClass(clsName, HandlerCtor, parentName, HandlerCtor.binaryMetadata || null);
+  }
+  installCppCores(Reg, [{ classes: { ..._B06_DEF_MAP, ..._B06_HANDLER_MAP } }]);
+};
+
 export const CLASS_REGISTRY = Object.freeze({
   ZombieActionHandler,
   ZombieDarkWizardZapActionHandler,
@@ -56,13 +116,17 @@ export const CLASS_REGISTRY = Object.freeze({
   ZombieInstantTargetAttackActionHandler,
   ZombieOrbitalStrikeActionHandler,
   ZombiePlayAnimationActionHandler,
+  ZombieProjectileActionDefinition,
   ZombieProjectileActionHandler,
   ZombieProjectileLaunchActionHandler,
   ZombiePushGriditemActionHandler,
+  ZombieRomanHealerHealActionDefinition,
   ZombieRomanHealerHealActionHandler,
   ZombieRomanMedusaPetrifyActionHandler,
+  ZombieSpawnActionDefinition,
   ZombieSpawnActionHandler,
   ZombieStunActionHandler,
+  ZombieTeleportActionDefinition,
   ZombieTeleportActionHandler,
   ZombieTimedActionHandler,
   ZombieWalkActionHandler,

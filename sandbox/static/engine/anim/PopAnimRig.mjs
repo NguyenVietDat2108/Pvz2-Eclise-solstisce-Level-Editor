@@ -2129,20 +2129,21 @@ export function installPopAnimRig() {
         }
       }
     }
-    // sub_b1db68 (0xb1db68): hide ZombieExplorer / explorer_veteran custom back-torch fire sprites when torchOut
+    // sub_b1db68 (0xb1db68) -> sub_9db8d0 (0x9db8d0): hide ZombieExplorer / explorer_veteran 8 torch fire layers when torchOut / !m_hasTorch
     if (
       (z.isTorch || (Array.isArray(z.classChain) && z.classChain.includes("ZombieExplorer"))) &&
-      z.torchOut
+      (z.torchOut || z.m_hasTorch === false)
     ) {
       for (const [lowName, indices] of layerMap.lower.entries()) {
         if (
           lowName === "torch_end_lit" ||
-          lowName === "torch_fireball" ||
-          lowName.indexOf("torch_fire") === 0 ||
-          lowName.indexOf("_custom_fire") === 0 ||
-          lowName.indexOf("custom_fire") === 0 ||
-          lowName === "fire" ||
-          lowName === "flame"
+          lowName === "torch_fire_animation" ||
+          lowName === "torch_fire_fire_frame_01" ||
+          lowName === "torch_fire_frame_01" ||
+          lowName === "torch_fire_frame_02" ||
+          lowName === "torch_fire_frame_03" ||
+          lowName === "torch_fire_frame_04" ||
+          lowName === "torch_fireball"
         ) {
           for (let k = 0; k < indices.length; k++) hiddenSprites.add(indices[k]);
         }
@@ -5977,7 +5978,7 @@ export function installPopAnimRig() {
       barrelBroken: !!z.barrelBroken,
       jamActive: !!(z.jamActive || z.discoMode),
       dancing: !!z.cowboyDanceState,
-      running: !!((z.isAllStar && !z.tackled) || (z.isNewspaper && z.enraged) || (z.isBull && !z.thrownRider)),
+      running: !!((z.isAllStar && !z.tackled) || (z.isNewspaper && (z._newspaperEnraging && (z.smashTimer || 0) > 0 && typeof z.updateStateDiscardNewspaper === "function" ? (z.updateStateDiscardNewspaper(z.m_board || null, 0), false) : z.enraged)) || (z.isBull && !z.thrownRider)),
       rolling: !!z.rolling,
       barrelDamageIndex: typeof z.barrelDamageIndex === "number"
         ? z.barrelDamageIndex
@@ -6011,7 +6012,7 @@ export function installPopAnimRig() {
       return { clip: _findActualClipKey(zpam, "dance loop"), rateMul: 1.0 };
     }
     // ZombieTreasureYeti::vfunc_204 (0xb68fac): retreating Yeti plays 180-frame walk_backwards loop
-    if (z._yetiEscaping && hasClip(zpam, "walk_backwards")) {
+    if ((z.m_state === 16 || z.m_cppState === 16 || z._yetiEscaping) && hasClip(zpam, "walk_backwards")) {
       return { clip: _findActualClipKey(zpam, "walk_backwards") || "walk_backwards", rateMul: 1.0 };
     }
     // POPANIM_ZOMBIE_ZOMBIE_EIGHTIES_ZOMBOSS: stage jam idle clips (idle_punk, idle_newwave, idle_hiphop, idle_8bit, idle_metal)
@@ -6071,9 +6072,15 @@ export function installPopAnimRig() {
         : firstExistingClip(zpam, ["walk_ground", "walk2", "walk"]);
       if (bC) return { clip: bC, rateMul: 1.0 };
     }
-    // ZombiePharaoh::vfunc_204 (0xb1f114): busted sarcophagus Pharaoh sprints in 65-frame walk_norm
-    if (z.isSarcophagus && z.sarcophagusBroken && hasClip(zpam, "walk_norm")) {
-      return { clip: _findActualClipKey(zpam, "walk_norm") || "walk_norm", rateMul: 1.0 };
+    // ZombiePharaoh::vfunc_204 (0xb1f114), ZombiePharaoh::vfunc_206 (0xb1f5c4) & ZombieAnimRig_Sarcophagus::vfunc_59 (0xd24c04): busted sarcophagus Pharaoh sprints in 65-frame walk_norm
+    if (z.isSarcophagus && z.sarcophagusBroken) {
+      if (z.m_pharaohState === 16 && !(z.smashTimer > 0) && typeof z.exitStateBreakSarcophagus === "function") {
+        z.m_pharaohState = 1;
+        z.exitStateBreakSarcophagus(sim, 1);
+      }
+      if (hasClip(zpam, "walk_norm")) {
+        return { clip: _findActualClipKey(zpam, "walk_norm") || "walk_norm", rateMul: 1.0 };
+      }
     }
     // ZombieLostCityBug state 17 (vfunc_207 -> sub_b9b6e8) loops "fly" while it passes over plants
     if (z.isBug && z._bugFly === "over" && hasClip(zpam, "fly")) {
@@ -7070,15 +7077,16 @@ export function installPopAnimRig() {
       if (z.isBug) {
         // ZombieLostCityBug::vfunc_135 (0xb9ad78) & vfunc_138 (0xb9af10): butter / bug-only zap or fire death plays "die_bug3"
         // ZombieLostCityBug::vfunc_71 (0xb9abe0) -> ZombieAnimRig_LostCityBug::vfunc_63 (0xb9c714): normal & butter bug-only kills play "die_bug" / "die_bug2"; only electrocute & ash play "die_bug3"
+        const bugInst = typeof z.cppSelectDeathClip === "function" ? z : (z._bugOwner && typeof z._bugOwner.cppSelectDeathClip === "function" ? z._bugOwner : null);
+        const pickedDie = bugInst ? bugInst.cppSelectDeathClip(z) : "";
         if (z._bugOnlyKill) {
-          if (z._bugDie3 || z.zapDeath || z.ashDeath) {
+          if (z._bugDie3 || z.zapDeath || z.ashDeath || pickedDie === "die_bug3") {
             cands.push("die_bug3", "die_bug", "die_bug2");
           } else {
-            const bugSeed = Math.abs(Math.round(((z.animOffset || 0) * 97) + (z.x || 0))) % 2;
-            cands.push(bugSeed === 1 ? "die_bug2" : "die_bug", "die_bug", "die_bug2", "die_bug3");
+            cands.push(pickedDie || "die_bug", "die_bug", "die_bug2", "die_bug3");
           }
         } else {
-          cands.push("die_bug_zombie", "die_bug2_zombie", "die_bug3_zombie", "die_bug");
+          cands.push(pickedDie || "die_bug_zombie", "die_bug_zombie", "die_bug2_zombie", "die_bug");
         }
       }
       if (((z.butterTimer || 0) > 0 || z._butteredBirdKill) && hasClip(zpam, "die_butter")) {

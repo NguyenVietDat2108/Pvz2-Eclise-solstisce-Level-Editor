@@ -127,6 +127,8 @@
     "Hiện thanh máu & huy hiệu Tier trên đầu Cây và Quái": "Show health bars & Tier badges above plants and zombies",
     "Thanh máu": "Health bars",
     "Thanh máu / Tier": "HP / Tier",
+    "Thu nhỏ sân (1.15x)": "Zoom out lawn (1.15x)",
+    "Toggle Lawn Zoom-Out của libSnowie (1.15x so với mặc định 1.20x)": "Toggle libSnowie's Lawn Zoom-Out (1.15x instead of the default 1.20x)",
     "Đổi Tier: T1": "Tier: T1",
     "Đổi Tier: T2": "Tier: T2",
     "Đổi Tier: T3": "Tier: T3",

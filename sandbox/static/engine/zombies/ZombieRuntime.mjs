@@ -84,8 +84,7 @@ export function installZombieRuntime() {
     });
     // ZombieBigHeadGargantuar::vfunc_189 @ 0xc06be8, ZombieBigHeadGargantuar::vfunc_190 @ 0xc06c40
     Reg.defineVirtualMethods("ZombieBigHeadGargantuar", "ZombieGargantuar", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_GARGANTUAR_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_GARGANTUAR_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     // ZombieImp::vfunc_107 @ 0xc054e4, ZombieImp::vfunc_189 @ 0xc054ec, ZombieImp::vfunc_190 @ 0xc0553c, ZombieImp::vfunc_199 @ 0xb56234, ZombieImp::vfunc_200 @ 0xc05594
     Reg.defineVirtualMethods("ZombieImp", "ZombieBasic", {
@@ -94,20 +93,17 @@ export function installZombieRuntime() {
     });
     // ZombieBigHeadImp::vfunc_189 @ 0xc069dc, ZombieBigHeadImp::vfunc_190 @ 0xc06a34
     Reg.defineVirtualMethods("ZombieBigHeadImp", "ZombieImp", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieModernNewspaper", "Zombie");
     // ZombieBigHeadNewspaper::vfunc_189 @ 0xc06728, ZombieBigHeadNewspaper::vfunc_190 @ 0xc06784
     Reg.defineVirtualMethods("ZombieBigHeadNewspaper", "ZombieModernNewspaper", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieModernSuperfanImp", "ZombieImp");
     // ZombieBigHeadSuperfan::vfunc_189 @ 0xc06884, ZombieBigHeadSuperfan::vfunc_190 @ 0xc068dc
     Reg.defineVirtualMethods("ZombieBigHeadSuperfan", "ZombieModernSuperfanImp", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_IMP_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieBugProps", "ZombiePropertySheet");
     // ZombieBull::vfunc_189 @ 0xbffb4c
@@ -196,10 +192,8 @@ export function installZombieRuntime() {
           : "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK";
       },
     });
-    // ZombieDinoBullyVeteran::vfunc_103 @ 0xb0c5d0
-    Reg.defineVirtualMethods("ZombieDinoBullyVeteran", "ZombieDinoBully", {
-      canTargetPlantHeight() { return true; },
-    });
+    // ZombieDinoBullyVeteran::vfunc_103 @ 0xb0c5d0 (installed via ZombieDinoBullyVeteran.mjs)
+    Reg.ensureRegisteredClass("ZombieDinoBullyVeteran", "ZombieDinoBully");
     Reg.ensureRegisteredClass("ZombieDinoBullyVeteranProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieEightiesBasic", "ZombieBasic");
     Reg.ensureRegisteredClass("ZombieEighties8BitBasic", "ZombieEightiesBasic");
@@ -249,16 +243,12 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieGargantuarMechProps", "ZombieGargantuarProps");
     // ZombieGeneralCaesar::vfunc_107 @ 0xc07ec0, ZombieGeneralCaesar::vfunc_189 @ 0xc07ec8, ZombieGeneralCaesar::vfunc_190 @ 0xc07f18
     Reg.defineVirtualMethods("ZombieGeneralCaesar", "ZombieGeneralBase", {
-      getFlickAndKnockbackFlags() { return 1; },
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieGeneralCaesarProps", "ZombieGeneralProps");
     // ZombieGeneralTreadmill::vfunc_107 @ 0xc08518, ZombieGeneralTreadmill::vfunc_189 @ 0xc08520, ZombieGeneralTreadmill::vfunc_190 @ 0xc08570
     Reg.defineVirtualMethods("ZombieGeneralTreadmill", "ZombieGeneralBase", {
-      getFlickAndKnockbackFlags() { return 1; },
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieGeneralTreadmillProps", "ZombieGeneralProps");
     // ZombieGeneralZmech::vfunc_107 @ 0xc08a6c, ZombieGeneralZmech::vfunc_189 @ 0xc08a74, ZombieGeneralZmech::vfunc_190 @ 0xc08ac4
@@ -524,28 +514,7 @@ export function installZombieRuntime() {
       },
     }));
 
-    // ZombieCarnieGrinderhead::vfunc_115 (0xbf3a78): release carnie_monkey from head height (76 BU) on helm/brick break
-    Reg.defineVirtualMethods("ZombieCarnieGrinderhead", "ZombieBasic", {
-      vfunc_115_OnArmorDropped(board, _ar) {
-        if (!this._grinderMonkeySpawned && board.zombieMap && board.zombieMap.has("carnie_monkey")) {
-          this._grinderMonkeySpawned = true;
-          const mk = board.spawnZombie("carnie_monkey", this.row, this.x, false, {
-            launchArc: {
-              startX: this.x,
-              endX: clamp(this.x + (this.hypnotized ? 1 : -1) * 0.45 * CELL_W, LAWN_X + 18, LAWN_X + (COLS - 0.3) * CELL_W),
-              startRow: this.row,
-              endRow: this.row,
-              startLiftPx: 76.0 * (CELL_H / 76.0),
-              apexPx: 84.0 * (CELL_H / 76.0),
-              elapsed: 0,
-              dur: 0.42,
-              parabolic: true,
-            },
-          });
-          if (mk && this.hypnotized) board._hypnotizeZombie(mk, 1.0);
-        }
-      },
-    });
+    // ZombieCarnieGrinderhead::vfunc_115 (0xbf3a78) -> sub_bf3c1c (0xbf3c1c): release carnie_monkey on BrickDefault helm break via ZombieCarnieGrinderhead.prototype.onArmorDropped
 
     // ZombieCarnieMagician::vfunc_71 (0xbf7bd4): resists shrinking/shrunken (43, 44) and hypnotized (23)
     Reg.defineVirtualMethods("ZombieCarnieMagician", "ZombieWithActions", {
@@ -1741,7 +1710,8 @@ export function installZombieRuntime() {
       const isRomanBallista = hasClass("ZombieRomanBallista");
       const isConsultant = hasClass("ZombieZCorpConsultant");
       const isCamel = hasClass("ZombieCamel") || hasClass("ZombieCamelTouch") || hasClass("ZombieRomanShield") || hasClass("ZombieLNYDragonWall") || /^camel_almanac/i.test(String(zSpec.id || ""));
-      const isCamelTouch = hasClass("ZombieCamelTouch") || /_touch(?:_template)?$/i.test(String(zSpec.id || ""));
+      // ZombieCamelTouch::vfunc_0 (0xb19384 -> sub_b192d4): use exact RTTI class membership instead of ID suffix regex
+      const isCamelTouch = hasClass("ZombieCamelTouch");
       const isStandaloneBullRiderImp = /^west_bullrider/i.test(String(zSpec.id || "")) && !hasClass("ZombieWestBull");
       const behaviorVal = getProp("Behavior");
       const isBarrelAir = hasClass("ZombieHamsterBall") && Number(behaviorVal) === 1;
@@ -1767,6 +1737,16 @@ export function installZombieRuntime() {
       const isGargMech = hasClass("ZombieGargantuarMech");
       const isGeneralCaesar = hasClass("ZombieGeneralCaesar");
       const isGeneralTreadmill = hasClass("ZombieGeneralTreadmill");
+      // ZombieGeneralTreadmill::vfunc_169 @ 0xb751dc -> ZombieGeneralBase::vfunc_169 @ 0xb6efa0
+      let _treadmillInit = null;
+      if (isGeneralTreadmill && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+        const tmRc = window.PvZ2Apk.RtClassRegistry.getClass("ZombieGeneralTreadmill");
+        const tmProto = tmRc && tmRc.ctor && tmRc.ctor.prototype;
+        if (tmProto && typeof tmProto.setupFromProps === "function") {
+          _treadmillInit = Object.assign(Object.create(tmProto), { id: zSpec.id, typeName: zSpec.typeName, obb: zSpec.obb });
+          _treadmillInit.setupFromProps(this);
+        }
+      }
       const isGeneralZmech = hasClass("ZombieGeneralZmech");
       const isSolsticeBossIdEarly = /^(?:boss|general)_[a-z0-9]+_phase\d+(?:_thev)?$/i.test(String(zSpec.id || ""));
       const isCakeTankGeneral = hasClass("ZombieCakeTank") && isSolsticeBossIdEarly && Array.isArray(zSpec.actionsSrc) && zSpec.actionsSrc.length > 0;
@@ -1948,6 +1928,9 @@ export function installZombieRuntime() {
         isGeneralActor,
         isGeneralCaesar,
         isGeneralTreadmill,
+        _cppTreadmillFlickFlags: _treadmillInit ? _treadmillInit._cppFlickAndKnockbackFlags : 0,
+        _cppTreadmillElectrocutePam: _treadmillInit ? _treadmillInit._cppElectrocuteEffectPam : "",
+        _cppTreadmillAshPam: _treadmillInit ? _treadmillInit._cppAshEffectPam : "",
         isGeneralZmech,
         ignorePlantCollision: String(getProp("CollidePlants") || "").toLowerCase() === "ignore",
         ignoreHypnoCollision: String(getProp("CollideHypnotizedZombies") || "").toLowerCase() === "ignore",
@@ -2642,6 +2625,10 @@ export function installZombieRuntime() {
           this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_DARK_WIZARD_PROJECTILE_HIT");
           this._getPam("popanim", "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING");
         }
+      }
+      // ZombieGeneralCaesar::vfunc_169 @ 0xb70bfc -> ZombieGeneralBase::vfunc_169 @ 0xb6efa0
+      if (isGeneralCaesar && typeof z.setupFromProps === "function") {
+        z.setupFromProps(this);
       }
       return z;
     },
@@ -3640,8 +3627,8 @@ export function installZombieRuntime() {
         }
       }
       // ZombieCarnieFireBreather::vfunc_71 (0xbfa0b4): chill (0), freeze (1), hypnotized (23), or gummed (58) permanently extinguishes _zombie_flame
-      if (z.isFireBreather && !z.torchOut && (condEnumVal === 0 || condEnumVal === 1 || condEnumVal === 23 || condEnumVal === 58 || cLow === "hypnotized" || cLow === "gummed")) {
-        z.torchOut = true;
+      if (z.isFireBreather && typeof z.onConditionApplied === "function") {
+        z.onConditionApplied(this, condEnumVal, dur, cLow, opts);
       }
       // ZombieCamel::vfunc_71: chill (0), freeze (1) and sap (32) on a train segment are copied to the segments ahead
       // and behind with the remaining time (sub_c40cc0). A condition is only written when it ends later than the one
@@ -4715,12 +4702,9 @@ export function installZombieRuntime() {
 
       if (z.collectableType && typeof this._spawnLawnCoin === "function") {
         this._spawnLawnCoin(clamp(z.x, LAWN_X + 24, LAWN_X + COLS * CELL_W - 22), LAWN_Y + (zRowSafe + 0.5) * CELL_H, 10, 0, z.collectableType);
-      } else if (z.isCarnieMonkey && typeof this._spawnLawnCoin === "function") {
-        const zPropsM = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-        const coinPct = Number(zPropsM.PercentageChanceToDropCoin ?? 50);
-        if (Math.random() * 100 < coinPct) {
-          this._spawnLawnCoin(clamp(z.x, LAWN_X + 24, LAWN_X + COLS * CELL_W - 22), LAWN_Y + (zRowSafe + 0.5) * CELL_H, 10, 0, String(zPropsM.CoinType || ""));
-        }
+      } else if (z.isCarnieMonkey && typeof z.onDeathCleanup === "function") {
+        // ZombieCarnieMonkey::vfunc_185 (0xbf4c20 -> sub_14a4318 & sub_894668)
+        z.onDeathCleanup(this);
       }
 
       if (z.isStatueObstacle && z.statueBreakEffect) {
@@ -4782,37 +4766,20 @@ export function installZombieRuntime() {
         }
       }
 
-      // ZombieCarnieImpTwins::vfunc_185 (0xbf2904) -> sub_bf29f0: split into 2 SpawnImpType imps on row - 1 and row + 1
-      if (z.isImpTwins && !z.ashDeath && !z.zapDeath && !z.shrunk && !z.hypnotized && !z.mowedDown && z.impType && this.zombieMap.has(z.impType.toLowerCase())) {
-        const rowUp = clamp(zRowSafe - 1, 0, ROWS - 1);
-        const rowDn = clamp(zRowSafe + 1, 0, ROWS - 1);
-        const splitX = clamp(z.x, LAWN_X + 20, LAWN_X + COLS * CELL_W - 10);
-        const impA = this.spawnZombie(z.impType, rowUp, splitX - 6, false);
-        const impB = this.spawnZombie(z.impType, rowDn, splitX + 6, false);
-        if (impA && rowUp !== zRowSafe) {
-          impA.visualRow = zRowSafe;
-          impA._splitSlideToRow = rowUp;
+      // ZombieCarnieImpTwins::vfunc_185 (0xbf2904) -> sub_bf29f0 (0xbf29f0), vfunc_172 (0xbf2d40), vfunc_180 (0xbf2c28), vfunc_192 (0xc124e4)
+      if (z.isImpTwins) {
+        if (typeof z.isGroundedForShadow === "function") z._impTwinsGroundedShadow = z.isGroundedForShadow();
+        if (z.zapDeath && typeof z.playElectrocuteEffect === "function") {
+          z.playElectrocuteEffect(this);
+        } else if (typeof z.onDeathCleanup === "function") {
+          z.onDeathCleanup(this);
         }
-        if (impB && rowDn !== zRowSafe) {
-          impB.visualRow = zRowSafe;
-          impB._splitSlideToRow = rowDn;
-        }
+        if (typeof z.cleanupGeneralAttachedEffects === "function") z.cleanupGeneralAttachedEffects(this);
       }
 
-      // ZombieCarnieFireBreather::vfunc_132 (0xbfaf54): lit torch (!z.torchOut) triggers DeathExplosionDamage (300) within DeathExplosionRadius (0.5 tiles) on non-ash death
-      if (z.isFireBreather && !z.torchOut && !z.hypnotized && !z.ashDeath && !z.mowedDown) {
-        const zProps = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-        const deathDmg = Number(zProps.DeathExplosionDamage ?? 300);
-        if (deathDmg > 0) {
-          const deathRad = Math.max(0.35, Number(zProps.DeathExplosionRadius ?? 0.5)) * CELL_W;
-          this.explosions.push({ x: z.x, y: LAWN_Y + (zRowSafe + 0.5) * CELL_H, t: 0.4, scale: 0.75 });
-          for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-            const p = this.plants[pi];
-            if (!p || p.row !== zRowSafe || p.isPad || p.invulnerable || p.isMint) continue;
-            const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-            if (Math.abs(px - z.x) <= deathRad) this._damagePlantFromEat(z, p, deathDmg);
-          }
-        }
+      // ZombieCarnieFireBreather::vfunc_132 (0xbfaf54) -> sub_bfaf8c (0xbfaf8c): lit torch triggers DeathExplosionDamage (300) within sqrt(DeathExplosionRadius)*64 BU to same-team zombies on entering Die
+      if (z.isFireBreather && !z.ashDeath && !z.zapDeath && !z.mowedDown && typeof z.enterStateDie === "function") {
+        z.enterStateDie(this);
       }
 
       // ZombieRomanHealer sub_bd9964 -> sub_bd8fa0: flag staff drop for "die" use_action (f9 = 0.30s) in dyingZombies (or drop immediately if vaporized without die clip)
@@ -4965,6 +4932,11 @@ export function installZombieRuntime() {
       if ((z.isParrot || z.isDove) && z._captainOwner) {
         z._captainOwner._parrotDead = true;
         z._captainOwner._activeParrot = null;
+      }
+      // ZombieCarnieDove::vfunc_185 (0xbf8db8 -> vfunc_222 @ 0xbf8dc8) & ZombiePirateParrot::vfunc_12 (0xbcd5a0)
+      if (z.isDove) {
+        if (typeof z.onDeathCleanup === "function") z.onDeathCleanup(this);
+        if (typeof this._playSfx === "function") this._playSfx("Stop_Parrot_WingFlap");
       }
       for (const sp of this.plants) {
         if (sp.sheepedBy === z) {

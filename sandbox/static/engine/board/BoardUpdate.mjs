@@ -2221,35 +2221,9 @@ export function installBoardUpdate() {
       const isZombieMechTick = Boolean(Array.isArray(z.classChain) && z.classChain.includes("ZombieMech"));
       const mechInStunEnd = isZombieMechTick && z.smashClip === "stun_end" && (z.smashTimer || 0) > 0;
       if (isZombieMechTick) {
-        if (Array.isArray(this.plants) && z === this.zombies.find((zz) => zz && zz.hp > 0 && Array.isArray(zz.classChain) && zz.classChain.includes("ZombieMech"))) {
-          // PlantEMPea @ 0xe4c568 -> sub_e4c5d4 @ 0xe4c5d4: ensure spawned PlantEMPea ("empea") fuse detonates and dispatches ZombieMech/ZombieFutureProtector onHitByEmp (0xb47740 / 0xb47784)
-          for (let epi = this.plants.length - 1; epi >= 0; epi--) {
-            const ep = this.plants[epi];
-            if (!ep || !(ep.hp > 0) || ep._empDetonatedOnce) continue;
-            const isEmpPlant = String(ep.id || "").toLowerCase() === "empea" || (Array.isArray(ep.frameworkChain) && ep.frameworkChain.includes("PlantEMPea"));
-            if (!isEmpPlant) continue;
-            if (typeof ep._empFuseRem !== "number") ep._empFuseRem = ep.instantFuse > 0 ? ep.instantFuse : 0.85;
-            ep._empFuseRem -= dt;
-            if (ep._empFuseRem <= 0) {
-              ep._empDetonatedOnce = true;
-              const epProps = (ep.obb && ep.obb.props && ep.obb.props.objdata) || ep.props || {};
-              const empDurP = Math.max(4.0, Number(epProps.StunDuration || ep.stunDuration || 5.0));
-              const empRadP = Math.max(1.5, Number(epProps.ExplodeRadius || ep.explodeRadius || 2.5));
-              for (const zEmp of this.zombies) {
-                if (!zEmp || zEmp.hypnotized || zEmp.hp <= 0) continue;
-                const zcEmp = (zEmp.x - LAWN_X) / CELL_W;
-                if (Math.abs(zEmp.row - ep.row) <= Math.ceil(empRadP) && Math.abs(zcEmp - (ep.col + 0.5)) <= empRadP + 1.0) {
-                  if ((zEmp.isProtector || (Array.isArray(zEmp.classChain) && zEmp.classChain.includes("ZombieMech"))) && typeof zEmp.onHitByEmp === "function") {
-                    zEmp.onHitByEmp(empDurP, 0, this);
-                    this._applyZombieCondition(zEmp, "empea", empDurP);
-                  }
-                }
-              }
-              ep.hp = 0;
-              this.plants.splice(epi, 1);
-            }
-          }
-        }
+        // No second EMPea fuse here: PlantEMPea detonates from its own instantFuse in the plant update
+        // (PlantEMPea::vfunc_86 0xe4c568), and no plant of the mod uses PlantEMPea. The mod's "empea" type is a
+        // Kiwibeast (PLANTTYPES.json empea: PlantFramework PlantKiwiBeast, Properties KiwibeastZenDefault).
         z._stunEndRem = mechInStunEnd ? z.smashTimer : 0;
         z._mechCapabilityFlags = typeof z.isHoldingJuggleProjectiles === "function" ? z.isHoldingJuggleProjectiles() : 0x40000;
         z._mechGroundedShadow = typeof z.isGroundedForShadow === "function" ? Boolean(z.isGroundedForShadow()) : false;

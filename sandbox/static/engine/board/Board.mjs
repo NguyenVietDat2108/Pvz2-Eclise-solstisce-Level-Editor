@@ -485,9 +485,19 @@ export function installBoard() {
             remapXY(item, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
           }
         }
+        // Plant Food leaves (collectables/Collectable.mjs _spawnPfDrop) roam in screen space
+        for (const pf of this.pfDrops || []) {
+          remapXY(pf, ["x", "spawnX", "roamX"], ["y", "spawnY", "targetY", "hoverY", "roamY"]);
+          if (typeof pf.vx === "number" && Number.isFinite(pf.vx)) pf.vx *= scaleR;
+          if (typeof pf.vy === "number" && Number.isFinite(pf.vy)) pf.vy *= scaleR;
+        }
         if (this.endLevelBag) remapXY(this.endLevelBag, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
-        for (const dn of this.dinos || []) {
-          remapXY(dn, ["x", "startX", "targetX"], ["y"]);
+        // the live dinosaur list is activeDinos (WaveManagerModule spawnDino); homeX / startX / stopX are screen x
+        for (const dn of this.activeDinos || []) {
+          remapXY(dn, ["x", "homeX", "startX", "stopX", "targetX"], ["y"]);
+        }
+        for (const st of this._activeCritterStreams || []) {
+          remapXY(st, ["x"], []);
         }
         if (typeof this._tideSeaEdgeX === "number") {
           this._tideSeaEdgeX = rx(this._tideSeaEdgeX);

@@ -15472,7 +15472,8 @@ export function installPlantFrameworkRuntime() {
         const z = this.zombies[zi];
         if (!z || z.hp <= 0 || z.hypnotized || z.flying || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
         if (z.row !== p.row || z.x <= LAWN_X || z.x > LAWN_X + COLS * CELL_W) continue;
-        if (z.isStiltwalker && !z.stiltsLost) continue;
+        // ZombieStiltWalker::vfunc_98 @ 0xbfc9a4: cannot be pulled/pushed while rig +0x298 (m_hasStilts) != 0
+        if (z.isStiltwalker && (typeof z.canStepOverLowPlants === "function" ? !z.canStepOverLowPlants(0) : !z.stiltsLost)) continue;
 
         const zChain = z.classChain || [];
         if (z.isStandaloneBarrel || this._h2_hasItem(zChain, "ZombiePirateBarrel")) {

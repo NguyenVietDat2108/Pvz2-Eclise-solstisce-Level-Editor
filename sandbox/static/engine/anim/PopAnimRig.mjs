@@ -2844,9 +2844,9 @@ export function installPopAnimRig() {
           for (let k = 0; k < indices.length; k++) hiddenSprites.add(indices[k]);
         }
       }
-    } else if (z.isZcorpChair && z.racerSlammed) {
-      _addSpritesByName(hiddenSprites, layerMap, "chair_bottom_2");
-    }
+      } else if (z.isZcorpChair && (z.racerSlammed || z.zapDeath || z._hideChairBottom2)) {
+        _addSpritesByName(hiddenSprites, layerMap, "chair_bottom_2");
+      }
     // ZombieRomanImp sub_be03ac (0xbe03ac): hide impnet_ball & impnet_rope unless carrying an unfired launch net (u8_455 == 1)
     if ((z.isRomanImp || z.zombieClass === "ZombieRomanImp") && (z._hideRomanNetLayers || (!z._hasRomanNet && !z.u8_455) || z._romanNetThrown)) {
       _addSpritesByName(hiddenSprites, layerMap, "impnet_ball");
@@ -6981,7 +6981,8 @@ export function installPopAnimRig() {
         ...(stateCtx.hasShield && !z.enraged ? ["eat_newspaper"] : ["pharaoh_eat"]),
         ...(stateCtx.hasShovel ? ["eat_shovel"] : []),
         ...(stateCtx.hasBalloon ? ["eat_fly"] : []),
-        ...(z.isStiltwalker ? (z.stiltsLost ? ["stilt_zombie_eat_stage2"] : ["stilt_zombie_eat_stage1", "stilt_zombie_eat_stage2"]) : []),
+        // ZombieStiltWalker::vfunc_124 (0xbfcbec) & ZombieAnimRig_StiltWalker::vfunc_58/61 (0xbfd710, 0xbfd77c): on stilts gummed idles in stage1; stage2 eats
+        ...(z.isStiltwalker ? (z.stiltsLost ? ["stilt_zombie_eat_stage2"] : ["stilt_zombie_Idle_stage1"]) : []),
         "eat",
         "eat_norm",
         "eat_loop",
@@ -7112,9 +7113,11 @@ export function installPopAnimRig() {
         else if (!z.droppedSurfboard) cands.push("die_board", "die");
         else cands.push("die");
       }
-      if (z.isZcorpChair) {
-        cands.push("chair_crash");
-      }
+        if (z.isZcorpChair) {
+          if (z.zapDeath && typeof z.playElectrocuteEffect === "function") z.playElectrocuteEffect(sim);
+          else if (z.ashDeath && typeof z.getAshEffectPam === "function") z.getAshEffectPam();
+          cands.push("chair_crash");
+        }
       if (z.isStiltwalker) {
         cands.push("stilt_zombie_die_stage2");
       }

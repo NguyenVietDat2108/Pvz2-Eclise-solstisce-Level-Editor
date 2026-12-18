@@ -384,8 +384,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieStatueProps", "ZombiePropertySheet");
     // ZombieStiltWalker::vfunc_189 @ 0xbfd090, ZombieStiltWalker::vfunc_190 @ 0xbfd128
     Reg.defineVirtualMethods("ZombieStiltWalker", "Zombie", {
-      getShockEffectPam() { return (this.hasStilts !== false && !this._stiltsDropped) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_SHOCK" : "POPANIM_EFFECTS_ZOMBIE_SHOCK"; },
-      getAshEffectPam() { return (this.hasStilts !== false && !this._stiltsDropped) ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_ASH" : "POPANIM_EFFECTS_ZOMBIE_ASH"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : (!this.stiltsLost ? "POPANIM_EFFECTS_ZOMBIE_MODERN_BALLOON_SHOCK" : "POPANIM_EFFECTS_ZOMBIE_SHOCK"); },
     });
     // ZombieTigerGrassTiger::vfunc_67 @ 0xc0a4c4
     Reg.defineVirtualMethods("ZombieTigerGrassTiger", "Zombie", {
@@ -396,9 +395,11 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieTombRaiserProps", "ZombiePropertySheet");
     Reg.ensureRegisteredClass("ZombieTreasureYeti", "Zombie");
     Reg.ensureRegisteredClass("ZombieTreasureYetiProps", "ZombiePropertySheet");
-    // ZombieTurkeypultBasic::vfunc_67 @ 0xc09f98
+    // ZombieTurkeypultBasic::vfunc_67 @ 0xc09f98, vfunc_123 @ 0xb81bb4, vfunc_124 @ 0xb81c94, vfunc_125 @ 0xb81e6c, vfunc_192 @ 0xb81e70, vfunc_196 @ 0xb81e78
     Reg.defineVirtualMethods("ZombieTurkeypultBasic", "Zombie", {
-      isPlantTeamZomboid() { return true; },
+      onSpawned(board) {
+        if (typeof this.cppAttachTurkeyHooks === "function") this.cppAttachTurkeyHooks(board);
+      },
     });
     Reg.ensureRegisteredClass("ZombieType", "ObjectTypeDescriptor");
     // ZombieChicken::vfunc_189 @ 0xae7fb8, ZombieChicken::vfunc_200 @ 0xbffc4c
@@ -411,8 +412,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieZCorpConsultantProps", "ZombiePropertySheet");
     // ZombieZCorpGargantuar::vfunc_189 @ 0x129e1cc, ZombieZCorpGargantuar::vfunc_190 @ 0x129e228
     Reg.defineVirtualMethods("ZombieZCorpGargantuar", "ZombieGargantuar", {
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_ASH"; },
+      getShockEffectPam() { return typeof this.getElectrocuteEffectPam === "function" ? this.getElectrocuteEffectPam() : "POPANIM_EFFECTS_ZOMBIE_BIGHEAD_SHOCK"; },
     });
     Reg.ensureRegisteredClass("ZombieZCorpHelpdesk", "ZombieLostCityLostPilot");
     Reg.ensureRegisteredClass("ZombieZCorpHelpdeskProps", "ZombieLostCityLostPilotProps");
@@ -1866,9 +1866,10 @@ export function installZombieRuntime() {
         }
       }
       const baseSpd = (isGumObstacle || isStatueObstacle) ? 0 : Number(getProp("Speed") ?? 0.16);
+      // ZOMBIEPROPERTIES.json ZombieTigerGrassTigerDefault EatDPS = 0 (damage dealt on swipe event at 0xb84e0c)
       const baseEatDps = (isGumObstacle || isStatueObstacle)
         ? 0
-        : (isTigerCreature && Number(getProp("EatDPS") || 0) <= 0 ? 120 : Number(getProp("EatDPS") ?? 100));
+        : Number(getProp("EatDPS") ?? 100);
       const useHp = (specOverrides && typeof specOverrides.hp === "number" && specOverrides.hp > 0)
         ? specOverrides.hp
         : (isZeroHpEntity ? 1 : baseHp);
@@ -2213,6 +2214,7 @@ export function installZombieRuntime() {
         breakBarrelPlants: this._h3_resolveBreakPlantsList(zSpec),
         isZcorpChair,
         isZcorpRacer,
+        ...(isZcorpRacer ? { isImp: Boolean((window.PvZ2Apk?.RtClassRegistry?.getClass?.("ZombieZcorpRacerZombie")?.ctor || window.PvZ2Apk?.RtClassRegistry?.getConstructor?.("ZombieZcorpRacerZombie"))?.prototype?.isImpClass?.()) } : {}),
         riderZombieType: String(getProp("RiderZombieType") || ""),
         metallicBodyParts: !!getProp("MetallicBodyParts"),
         chillInsteadOfFreeze: !!getProp("ChillInsteadOfFreeze"),
@@ -2492,10 +2494,13 @@ export function installZombieRuntime() {
       if (isJetpack && typeof z.setupFromProps === "function") {
         z.setupFromProps(this);
       }
-      if (isZcorpChair && this.mode === "battle" && !z.racerSlammed) {
-        z._chairStartRem = 14.0 / 24.0;
-        z._chairStartElapsed = 0;
-      }
+        if (isZcorpChair && this.mode === "battle" && !z.racerSlammed) {
+          const RtReg = typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
+          const RacerCtor = (RtReg?.getClass?.("ZombieZcorpRacer")?.ctor || RtReg?.getConstructor?.("ZombieZcorpRacer"));
+          RtReg?.promoteEntity?.(z, "Zombie", this);
+          if (typeof z.onSpawned === "function") z.onSpawned(this, Boolean(fromStreet && startX >= LAWN_X + 8.6 * CELL_W));
+          else if (RacerCtor?.prototype?.onSpawned) RacerCtor.prototype.onSpawned.call(z, this, Boolean(fromStreet && startX >= LAWN_X + 8.6 * CELL_W));
+        }
       if (isBull && !z.thrownRider && this.mode === "battle" && (fromStreet || startX >= LAWN_X + 8.6 * CELL_W)) {
         // ZombieBull::vfunc_205 (0xae3b20) -> vfunc_208 (0xae3e48) -> vfunc_211 (0xae42a0): walk in at BullEnterSpeed, paw at BullPawLocation (810), lead in, then run
         z._bullNeedsEntryLeadIn = true;
@@ -3616,7 +3621,9 @@ export function installZombieRuntime() {
           z._abortedPitchOnGoldTile = true;
         }
         if (z.isStiltwalker && !z.stiltsLost) {
-          this._dropStiltwalkerStilts(z);
+          // ZombieStiltWalker::vfunc_71 @ 0xbfd1c0 -> sub_c48c08 (0xc48c08): cond 43 destroys "Stilts" armor and enters state 16
+          if (typeof z.onConditionApplied === "function") z.onConditionApplied(43, this);
+          else this._dropStiltwalkerStilts(z);
         }
       } else if (condEnumVal === 23) {
         this._hypnotizeZombie(z, 1.0);
@@ -3708,30 +3715,10 @@ export function installZombieRuntime() {
     _triggerHelpdeskLaptopThrowOrNewspaperRage(z, burnedByFire = false) {
       if (!z || z.enraged || z._helpdeskThrowingLaptop) return;
       if (z.isHelpdesk) {
-        z._helpdeskThrowingLaptop = true;
-        z.laptopLost = true;
-        z.eating = false;
-        z._gsActive = false;
-        if (z.parachutePhase && z.parachutePhase !== "cut") {
-          z.parachutePhase = "cut";
-          z.parachuteElapsed = 0;
-          z.parachuteTimer = 44.0 / 30.0;
+        // ZombieZCorpHelpdesk::vfunc_115 (0xbecd7c): dispatch Laptop armor destruction through C++-exact onArmorDropped
+        if (typeof z.onArmorDropped === "function") {
+          z.onArmorDropped(burnedByFire ? "fire" : null, "Laptop", this);
         }
-        const zpam = this._getPam("zombie", z.assetId || z.id);
-        const rigApi = window.SolsticeAnimRig;
-        const thDur = (rigApi && zpam && rigApi.getClipDuration) ? rigApi.getClipDuration(zpam, "throw", 54.0 / 30.0) : (54.0 / 30.0);
-        const thEvt = (rigApi && zpam && rigApi.getClipEventTime) ? rigApi.getClipEventTime(zpam, "throw", ["use_action"], 30.0 / 30.0) : (30.0 / 30.0);
-        const fireSec = thEvt > 0.05 ? thEvt : (30.0 / 30.0);
-        if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_ZCorp_HelpDesk_Laptop_Throw");
-        z.smashClip = "throw";
-        z.smashClipOffset = 0;
-        z.smashTimer = Math.max(fireSec + 0.35, thDur);
-        z.smashElapsed = 0;
-        z._pendingWindupAction = {
-          kind: "helpdesk_laptop_throw",
-          fireSec,
-          fired: false,
-        };
         return;
       }
       // ZombieModernNewspaper::vfunc_115 (0xbbe3a4) -> vfunc_204 (0xbbe5b4): stand still playing newspaper_defeat (42f@30) before becoming enraged
@@ -4021,7 +4008,10 @@ export function installZombieRuntime() {
               else this._triggerHelpdeskLaptopThrowOrNewspaperRage(z, false);
             }
             if (z.isStiltwalker && !ar.helm && !z.stiltsLost) {
-              this._dropStiltwalkerStilts(z);
+              // ZombieStiltWalker::vfunc_115 @ 0xbfc8c4 & vfunc_184 @ 0xbfcb90
+              if (typeof z.onArmorDropped === "function") z.onArmorDropped(ar, this);
+              else this._dropStiltwalkerStilts(z);
+              if (typeof z.onFatalDeath === "function") z.onFatalDeath(this);
             }
             if (z.isSarcophagus && !ar.helm && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
               // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114): enter state 16 break_power + Play_CamelPanel_Break
@@ -4111,7 +4101,9 @@ export function installZombieRuntime() {
             }
           }
           if (z.isStiltwalker && !z.stiltsLost) {
-            this._dropStiltwalkerStilts(z);
+            // ZombieStiltWalker::vfunc_184 @ 0xbfcb90
+            if (typeof z.onFatalDeath === "function") z.onFatalDeath(this);
+            else this._dropStiltwalkerStilts(z);
           }
         }
       } else if (!bypassArmor && z.armorHp > 0 && !bypassShield && dmg > 0) {
@@ -4144,7 +4136,9 @@ export function installZombieRuntime() {
             }
           }
           if (z.isStiltwalker && !z.stiltsLost) {
-            this._dropStiltwalkerStilts(z);
+            // ZombieStiltWalker::vfunc_184 @ 0xbfcb90
+            if (typeof z.onFatalDeath === "function") z.onFatalDeath(this);
+            else this._dropStiltwalkerStilts(z);
           }
         }
       }

@@ -5059,22 +5059,16 @@ export function installZombieRuntime() {
           hypnotized: hypnoC,
         });
       };
-      if (z.isWeaselHoarder && z.hp > 0 && !z.hypnotized) {
-        const zpamW = this._getPam("zombie", z.assetId || z.id);
-        const rigW = window.SolsticeAnimRig;
-        const atkDur = (rigW && zpamW && rigW.getClipDuration) ? rigW.getClipDuration(zpamW, "weasel_attack", 122.0 / 30.0) : (122.0 / 30.0);
-        const atkEvt = (rigW && zpamW && rigW.getClipEventTime) ? rigW.getClipEventTime(zpamW, "weasel_attack", ["use_action"], 76.0 / 30.0) : (76.0 / 30.0);
-        z.eating = false;
-        z.smashClip = "weasel_attack";
-        z.smashClipOffset = 0;
-        z.smashTimer = atkDur;
-        z.smashElapsed = 0;
-        z._pendingWindupAction = {
-          kind: "weasel_hoarder_release",
-          fireSec: atkEvt > 0.05 ? atkEvt : (76.0 / 30.0),
-          fired: false,
-          spawnFn: startCritterStream,
-        };
+      if (z.isWeaselHoarder && typeof z.releaseCritterSwarmAcrossLanes === "function") {
+        // ZombieWeaselHoarder::vfunc_204 (0xaead10), ZombieWeaselHoarder::vfunc_170 (0xaeb060), ZombieChickenFarmer::vfunc_25 (0xae9d3c), ZombieChickenFarmer::vfunc_184 (0xae9b58)
+        if (!z._farmerPropsInitialized && typeof z.setupFromProps === "function") z.setupFromProps(this);
+        if (z.hypnotized && typeof z.onTeamFlagsChanged === "function") {
+          z.onTeamFlagsChanged(0, 1, this);
+        } else if (typeof z.onFatalDeath === "function" && z.hp > 0) {
+          z.onFatalDeath(this, 0);
+        } else {
+          z.releaseCritterSwarmAcrossLanes(this);
+        }
       } else {
         startCritterStream();
       }
@@ -5293,8 +5287,10 @@ export function installZombieRuntime() {
         }
       }
 
-      // If WeaselHoarder died mid-weasel_attack before use_action fired, flush the pending critter stream on death
-      if (z.isWeaselHoarder && z.releasedCritters && !z._critterStreamStarted && z._pendingWindupAction && typeof z._pendingWindupAction.spawnFn === "function" && !z.shrunk && !z.ashDeath && !z.zapDeath) {
+      // ZombieWeaselHoarder::vfunc_185 (0xaeacf4): if WeaselHoarder died mid-weasel_attack before use_action fired, flush via onDeathCleanup
+      if (z.isWeaselHoarder && typeof z.onDeathCleanup === "function" && z.m_startedWeaselAttack && !z.m_releasedCritters && !z.shrunk) {
+        z.onDeathCleanup(this);
+      } else if (z.isWeaselHoarder && z.releasedCritters && !z._critterStreamStarted && z._pendingWindupAction && typeof z._pendingWindupAction.spawnFn === "function" && !z.shrunk && !z.ashDeath && !z.zapDeath) {
         z._pendingWindupAction.spawnFn();
       } else if ((z.isChickenFarmer || z.isWeaselHoarder) && !z.releasedCritters && !z.shrunk && !z.ashDeath && !z.zapDeath && (z.freezeTimer || 0) <= 0 && (z.butterTimer || 0) <= 0 && !z.hypnotized && !this._r4_hasZombieConditionEnum(z, 31) && !this._r4_hasZombieConditionEnum(z, 57)) {
         this._releaseZombieCritters(z);

@@ -134,6 +134,22 @@ export function installGridItemRuntime() {
     // GridItemEightiesArcadeCabinet::vfunc_52 @ 0x9d0cdc
     Reg.defineVirtualMethods("GridItemEightiesArcadeCabinet", "GridItemJammable", {
       isCrushableOrActiveObstacle() { return true; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        const jamProto = Reg.getConstructor("GridItemJammable")?.prototype;
+        if (jamProto) {
+          if (typeof jamProto.setupAnimRig === "function") jamProto.setupAnimRig.call(this, board);
+          if (typeof jamProto.enableGridItemJamEffect === "function") jamProto.enableGridItemJamEffect.call(this, "jam_8bit", board);
+          if (typeof jamProto.getAcceptedMusicalJamList === "function") jamProto.getAcceptedMusicalJamList.call(this);
+          if (typeof jamProto.isGridItemJamActive === "function") jamProto.isGridItemJamActive.call(this, board);
+          if (typeof jamProto.disableGridItemJamEffect === "function") jamProto.disableGridItemJamEffect.call(this, board);
+        }
+        if (typeof this.enableGridItemJamEffect === "function") this.enableGridItemJamEffect("jam_8bit", board);
+        if (typeof this.isGridItemJamActive === "function") this.isGridItemJamActive(board);
+        if (typeof this.disableGridItemJamEffect === "function") this.disableGridItemJamEffect(board);
+        if (typeof this.isCrushableOrActiveObstacle === "function") this.isCrushableOrActiveObstacle();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0.016);
+      },
     });
     Reg.ensureRegisteredClass("GridItemEightiesArcadeCabinetProps", "GridItemBreakableTargetProps");
     Reg.defineVirtualMethods("GridItemEntityTargeting", "GridItemBreakableTarget", {
@@ -350,7 +366,15 @@ export function installGridItemRuntime() {
       evaluatePlantingRestrictions() { return false; },
     });
     Reg.ensureRegisteredClass("GridItemSpeakerProps", "GridItemBreakableTargetProps");
-    Reg.ensureRegisteredClass("GridItemSpeakerZomboss", "GridItemSpeaker");
+    // GridItemSpeakerZomboss::vfunc_29 @ 0xd9ce58, vfunc_61 @ 0xd9c214, vfunc_71 @ 0xd9cb10, vfunc_72 @ 0xd9c228
+    Reg.defineVirtualMethods("GridItemSpeakerZomboss", "GridItemSpeaker", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.playSpeakerStateAnimation === "function") this.playSpeakerStateAnimation(2, board);
+        if (typeof this.onSpeakerLandedImpact === "function") this.onSpeakerLandedImpact(board, "use_action");
+        if (typeof this.updateObject === "function") this.updateObject(board, 0.016);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemSpeakerZombossProps", "GridItemSpeakerProps");
     Reg.ensureRegisteredClass("GridItemSurfboard", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemSurfboardProps", "GridItemGravestonePropertySheet");

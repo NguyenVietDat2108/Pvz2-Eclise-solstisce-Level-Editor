@@ -13821,6 +13821,7 @@ export function installBoardUpdate() {
       for (let bi = 1; bi < 16; bi++) boltClips.push((bi % 2 === 1) ? "animation2" : "animation3");
       this.splats.push({
         rayBolt: true,
+        cppClass: "RayEntity",
         pam: boltPam,
         x: px,
         y: py,
@@ -13915,6 +13916,7 @@ export function installBoardUpdate() {
             // LawnMower::vfunc_29 (0xc6a08c): mower rect [posY - 38, posY + 22] misses unpopped high-altitude modern_balloon (HitRect.mY = -65)
             if (z.flying && !z.balloonPopped && Number(z.hitRect && z.hitRect.mY) <= -50) continue;
             if (z.row === m.row && Math.abs(z.x - m.x) < 52) {
+              if (typeof m.triggerLawnMowerLaunch === "function") m.triggerLawnMowerLaunch();
               if (z.isBoss || z.isZombossMech) {
                 const my = LAWN_Y + (m.row + 0.5) * CELL_H;
                 this.explosions.push({ x: m.x, y: my, t: 0.55, scale: 1.15 });

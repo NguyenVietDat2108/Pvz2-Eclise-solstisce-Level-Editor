@@ -19,5 +19,22 @@ export class ZombieAnimRig_GeneralZmech extends ZombieAnimRig_GeneralBase {
     boundEntityIds: ["boss_pepperman_phase2", "boss_plasman_phase2", "boss_plasman_phase3", "dummy_spreader", "general_zmech_phase1", "general_zmech_phase2", "general_zmech_phase3"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([60]);
+
+  // ZombieAnimRig_GeneralZmech::vfunc_40 @ 0xc08bac
+  dropZombieHeadParticle() {
+    return 0;
+  }
+
+  // ZombieAnimRig_GeneralZmech::vfunc_45 @ 0xc08bb4
+  dropZombieArmParticle() {
+    return 0;
+  }
+
+  // ZombieAnimRig_GeneralZmech::vfunc_60 @ 0xc08bbc
+  getZombieAltWalkClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "end_phase_timeout_walk";
+  }
 }

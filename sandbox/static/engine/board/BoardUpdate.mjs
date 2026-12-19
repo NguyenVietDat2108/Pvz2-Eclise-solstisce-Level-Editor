@@ -1043,6 +1043,10 @@ export function installBoardUpdate() {
 
     _h4_isStagePiratePlankGap(col, row) {
       if (col < 5) return false;
+      // PirateStage::vfunc_23 @ 0x11ddcb0 (hasWalkableStageGroundAtCell): cols < 5 have ship deck; cols >= 5 require active plank row
+      if (this.m_stageModule && typeof this.m_stageModule.hasWalkableStageGroundAtCell === "function" && typeof this.m_stageModule.isKindOf === "function" && this.m_stageModule.isKindOf("PirateStage")) {
+        return !this.m_stageModule.hasWalkableStageGroundAtCell(col, row, this);
+      }
       const stg = (this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId]) || null;
       const isPlankStage = Boolean(
         (stg && this._h4_hasExact(stg.classChain || [], "PirateStageProperties")) ||

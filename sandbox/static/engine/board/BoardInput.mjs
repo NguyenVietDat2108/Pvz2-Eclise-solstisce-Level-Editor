@@ -115,6 +115,9 @@ export function installBoardInput() {
       const srcCol = erPlant.col;
       const srcRow = erPlant.row;
       if (this.mold && this.mold[dstRow] && this.mold[dstRow][dstCol]) return false;
+      if (this.m_stageModule && typeof this.m_stageModule.hasWalkableStageGroundAtCell === "function" && !this.m_stageModule.hasWalkableStageGroundAtCell(dstCol, dstRow, this)) {
+        return false;
+      }
       if (this.stageInfo && this.stageInfo.isPirateStage && dstCol >= 5 && Array.isArray(this.plankRows) && !this.plankRows.includes(dstRow)) {
         return false;
       }

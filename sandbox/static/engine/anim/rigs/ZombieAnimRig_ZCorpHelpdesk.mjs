@@ -19,5 +19,32 @@ export class ZombieAnimRig_ZCorpHelpdesk extends ZombieAnimRig_LostCityLostPilot
     boundEntityIds: ["zcorp_helpdesk"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58, 59, 61]);
+
+  // ZombieAnimRig_ZCorpHelpdesk::vfunc_21 @ 0xbee428
+  markRigVisualDirty() {
+    this.u8_299 = 1;
+    if (typeof super.markRigVisualDirty === "function") {
+      return super.markRigVisualDirty();
+    }
+    return undefined;
+  }
+
+  // ZombieAnimRig_ZCorpHelpdesk::vfunc_58 @ 0xbee2fc
+  getZombieIdleClipName(stateCtx, pam) {
+    const hasLaptop = Boolean(this.u8_299 ?? stateCtx?.entity?.hasLaptop ?? stateCtx?.hasLaptop);
+    return hasLaptop ? "laptop_idle" : "idle";
+  }
+
+  // ZombieAnimRig_ZCorpHelpdesk::vfunc_59 @ 0xbee360
+  getZombieWalkClipName(stateCtx, pam) {
+    const hasLaptop = Boolean(this.u8_299 ?? stateCtx?.entity?.hasLaptop ?? stateCtx?.hasLaptop);
+    return hasLaptop ? "laptop_walk" : "walk";
+  }
+
+  // ZombieAnimRig_ZCorpHelpdesk::vfunc_61 @ 0xbee3c4
+  getZombieEatClipName(stateCtx, pam) {
+    const hasLaptop = Boolean(this.u8_299 ?? stateCtx?.entity?.hasLaptop ?? stateCtx?.hasLaptop);
+    return hasLaptop ? "laptop_eat" : "eat";
+  }
 }

@@ -20,4 +20,40 @@ export class ZombieAnimRig_RelicHunter extends ZombieAnimRig_Swashbuckler {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_RelicHunter::vfunc_55 @ 0xbb02d0
+  getZombieHeadDropLayers() {
+    return Object.freeze([
+      "zombie_relichunter_skull",
+      "zombie_relichunter_jaw",
+    ]);
+  }
+
+  // ZombieAnimRig_RelicHunter::vfunc_56 @ 0xbb042c
+  getZombieArmDropLayers() {
+    return Object.freeze([
+      "zombie_relichunter_arm_outer_lower",
+      "zombie_relichunter_hand_outer_01",
+      "zombie_relichunter_hand_outer_02",
+      "zombie_relichunter_hand_outer_03",
+    ]);
+  }
+
+  // ZombieAnimRig_RelicHunter::vfunc_57 @ 0xbb064c
+  getZombieBodyDamageLayers() {
+    return Object.freeze([
+      "zombie_relichunter_arm_outer_upper_01",
+      "zombie_relichunter_arm_outer_upper_02",
+    ]);
+  }
+
+  // ZombieAnimRig_RelicHunter::vfunc_67 @ 0xbb07d8
+  getSwashbucklerWaistLayerName() {
+    return "zombie_relichunter_waist";
+  }
+
+  // ZombieAnimRig_RelicHunter::vfunc_68 @ 0xbb0898
+  getSwashbucklerFootToeLayerName() {
+    return "zombie_relichunter_foot_outer_toe";
+  }
 }

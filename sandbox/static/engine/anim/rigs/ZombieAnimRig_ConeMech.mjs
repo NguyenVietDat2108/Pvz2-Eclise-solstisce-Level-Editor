@@ -20,4 +20,32 @@ export class ZombieAnimRig_ConeMech extends ZombieAnimRig_Mech {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ConeMech::vfunc_67 @ 0x11c9fc0
+  onMechRigEmpStateChanged(damageStage) {
+    const stage = Number(damageStage ?? 0);
+    const layers = [
+      ["damage1_cone_main", stage === 1],
+      ["damage2_cone_main", stage === 2],
+      ["damage3_cone_main", stage === 3],
+      ["damage4_cone_main", stage === 4],
+      ["damage4_cone_top", stage === 4],
+      ["damage5_cone_main", stage === 5],
+      ["damage5_cone_top", stage === 5],
+      ["damage5_mouth1", stage === 5],
+      ["damage5_mouth2", stage === 5],
+      ["damage5_mouth3", stage === 5],
+      ["damage6_cone_main", stage === 6],
+      ["damage6_cone_top", stage === 6],
+      ["damage6_mouth1", stage === 6],
+      ["damage6_mouth2", stage === 6],
+      ["damage6_mouth3", stage === 6],
+    ];
+    if (typeof this.setLayerVisible === "function") {
+      for (const [name, visible] of layers) {
+        this.setLayerVisible(name, visible);
+      }
+    }
+    return layers;
+  }
 }

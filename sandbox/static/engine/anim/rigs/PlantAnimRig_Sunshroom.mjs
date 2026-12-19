@@ -19,5 +19,36 @@ export class PlantAnimRig_Sunshroom extends PlantAnimRig_Sunflower {
     boundEntityIds: ["sunshroom"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([55, 58, 70]);
+
+  // PlantAnimRig_Sunshroom::vfunc_46 @ 0xe0c7b8
+  getPlantStageOrDamageClipName(stateCtx, pam) {
+    this.u8_424 = 2;
+    if (typeof super.getPlantStageOrDamageClipName === "function") {
+      return super.getPlantStageOrDamageClipName(stateCtx, pam);
+    }
+    return this.getPlantIdleClipName(stateCtx, pam);
+  }
+
+  // PlantAnimRig_Sunshroom::vfunc_55 @ 0xe0c7e4
+  getPlantIdleClipName(stateCtx, pam) {
+    const stageIdx = Number(this.u8_424 ?? stateCtx?.entity?.stage ?? 0);
+    const stage = stageIdx + 1;
+    // sub_14cee00 returns bit 0 selecting IDLE_STAGE%d vs IDLE2_STAGE%d
+    // libSnowie sub_9d540 / sub_9d714 inline hooks handle clip playback/visibility.
+    const usePrimaryIdle = Boolean(stateCtx?.usePrimaryIdle ?? (typeof this.isPrimaryIdle === "function" ? this.isPrimaryIdle() : true));
+    return usePrimaryIdle ? `IDLE_STAGE${stage}` : `IDLE2_STAGE${stage}`;
+  }
+
+  // PlantAnimRig_Sunshroom::vfunc_58 @ 0xe0c7d0
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    const stageIdx = Number(this.u8_424 ?? stateCtx?.entity?.stage ?? 0);
+    return `PLANTFOOD_STAGE${stageIdx + 1}`;
+  }
+
+  // PlantAnimRig_Sunshroom::vfunc_70 @ 0xe0c82c
+  getSunflowerProduceClipName(stateCtx, pam) {
+    const stageIdx = Number(this.u8_424 ?? stateCtx?.entity?.stage ?? 0);
+    return `SPECIAL_STAGE${stageIdx + 1}`;
+  }
 }

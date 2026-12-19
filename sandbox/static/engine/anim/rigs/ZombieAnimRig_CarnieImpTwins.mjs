@@ -20,4 +20,14 @@ export class ZombieAnimRig_CarnieImpTwins extends ZombieAnimRig_Imp {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_CarnieImpTwins::vfunc_55 @ 0xbf30dc
+  getZombieHeadDropLayers() {
+    // Inherited helper sub_9dbedc is inline-hooked by libSnowie sub_9d540.
+    return Object.freeze([
+      "zombie_imp_skull",
+      "zombie_imp_jaw",
+      "_zombie_imp_head_top",
+    ]);
+  }
 }

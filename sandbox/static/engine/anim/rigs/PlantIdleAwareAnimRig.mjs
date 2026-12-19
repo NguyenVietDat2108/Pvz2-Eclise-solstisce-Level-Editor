@@ -20,4 +20,23 @@ export class PlantIdleAwareAnimRig extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantIdleAwareAnimRig::vfunc_21 @ 0x824b54
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      return super.markRigVisualDirty();
+    }
+    return undefined;
+  }
+
+  // PlantIdleAwareAnimRig::vfunc_33 @ 0x824b58
+  playPlantDamageOrStageIdleAnim() {
+    // Queries IdleAnimationSelector (this + 1064) via sub_5faf74 and plays via sub_9dbce4 (libSnowie sub_9d714 @ 0x9d714)
+    const clip = typeof this.selectIdleClip === "function" ? this.selectIdleClip() : "idle";
+    if (typeof this.playClip === "function") {
+      return this.playClip(clip, 0) !== -1;
+    }
+    this.currentClip = clip;
+    return true;
+  }
 }

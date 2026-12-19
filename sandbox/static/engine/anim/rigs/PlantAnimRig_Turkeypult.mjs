@@ -19,5 +19,20 @@ export class PlantAnimRig_Turkeypult extends PlantAnimRig {
     boundEntityIds: ["turkeypult"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_Turkeypult::vfunc_57 @ 0x1024764
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
+
+  // PlantAnimRig_Turkeypult::vfunc_58 @ 0x1024790
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_Turkeypult::vfunc_59 @ 0x10247bc
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

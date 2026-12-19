@@ -20,4 +20,16 @@ export class PlantAnimRig_TangleKelp extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_TangleKelp::vfunc_47 @ 0xdf2974
+  getPlantPreviewClipName(stateCtx, pam) {
+    // Dispatches preview/attack clip via sub_9dbedc (libSnowie sub_9d540 @ 0x9d540) and sets i32_24c = 14
+    if (typeof this.playClip === "function") {
+      this.playClip("attack", 0);
+    }
+    if (this.i32_24c !== 14) {
+      this.i32_24c = 14;
+    }
+    return 1;
+  }
 }

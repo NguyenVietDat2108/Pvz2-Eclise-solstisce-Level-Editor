@@ -20,4 +20,47 @@ export class PlantAnimRig_Toadstool extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Toadstool::vfunc_33 @ 0xefe9d0
+  playPlantDamageOrStageIdleAnim() {
+    // Weighted idle choice (65% "idle", 35% "idle2") via sub_5c8888 / sub_5c8bd0, played via sub_9dbce4 (libSnowie sub_9d714 @ 0x9d714)
+    const clip = (Math.random() * 100 < 65) ? "idle" : "idle2";
+    if (typeof this.playClip === "function") {
+      const idx = this.playClip(clip, 0);
+      this.i32_428 = idx;
+      if (idx !== -1) {
+        if (this.i32_24c !== 1) {
+          this.i32_24c = 1;
+        }
+        return true;
+      }
+      return false;
+    }
+    this.i32_428 = 0;
+    if (this.i32_24c !== 1) {
+      this.i32_24c = 1;
+    }
+    this.currentClip = clip;
+    return true;
+  }
+
+  // PlantAnimRig_Toadstool::vfunc_34 @ 0xefeb88
+  playPlantActionAttackAnim() {
+    return 1;
+  }
+
+  // PlantAnimRig_Toadstool::vfunc_35 @ 0xefeb90
+  playPlantFoodStartSequence() {
+    return 1;
+  }
+
+  // PlantAnimRig_Toadstool::vfunc_36 @ 0xefeb98
+  bindPlantFoodSequenceCallbacks() {
+    return 1;
+  }
+
+  // PlantAnimRig_Toadstool::vfunc_37 @ 0xefeba0
+  playPlantFoodEndSequence() {
+    return 1;
+  }
 }

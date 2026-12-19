@@ -19,5 +19,20 @@ export class PlantAnimRig_Pvine extends PlantAnimRig {
     boundEntityIds: ["pvine"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_Pvine::vfunc_57 @ 0x1025bd8
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
+
+  // PlantAnimRig_Pvine::vfunc_58 @ 0x1025c04
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_Pvine::vfunc_59 @ 0x1025c30
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

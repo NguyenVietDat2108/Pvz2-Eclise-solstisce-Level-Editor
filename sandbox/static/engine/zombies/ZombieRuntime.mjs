@@ -3619,9 +3619,16 @@ export function installZombieRuntime() {
           }
         }
         if (z && pFw === "PlantHypnoShroom" && !z.hypnotized && !z.isPiano) {
+          const stageGargId = (this.m_stageModule && typeof this.m_stageModule.resolveStageGargantuarType === "function")
+            ? this.m_stageModule.resolveStageGargantuarType(this)
+            : "";
+          const stageGargEntry = (stageGargId && this.zombieMap) ? this.zombieMap.get(stageGargId.toLowerCase()) : null;
           if (targetPlant.m_framework && pFwChain[0] === "PlantHypnoShroom" && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
             // PlantHypnoShroom::vfunc_77 @ 0xeca134 & PlantHypnoShroom::vfunc_57 @ 0xeca12c
-            targetPlant.m_framework.getWeaponSpawnOffset(this, z, Math.max(1, Number(targetPlant.hp || 50)), { idx, getPlantProp });
+            const hypnoIdx = (stageGargEntry && idx && idx.zombiesByClass)
+              ? { ...idx, zombiesByClass: new Map([["ZombieGargantuar", [stageGargEntry]]]) }
+              : idx;
+            targetPlant.m_framework.getWeaponSpawnOffset(this, z, Math.max(1, Number(targetPlant.hp || 50)), { idx: hypnoIdx, getPlantProp });
           } else {
             const noHypList = getPlantProp("CannotBeHypnotized");
             const zLowIdH = String(z.id || "").toLowerCase();
@@ -3637,7 +3644,9 @@ export function installZombieRuntime() {
               if (targetPlant.pfHypnoGarg) {
                 const gargs = idx.zombiesByClass.get("ZombieGargantuar") || [];
                 const hw = (this.stageInfo && this.stageInfo.prefix) || "";
-                const gargMatch = gargs.find((gz) => gz.homeWorld === hw && gz.isBasicZombie !== false) || gargs[0];
+                const gargMatch = stageGargEntry
+                  || gargs.find((gz) => gz.homeWorld === hw && gz.isBasicZombie !== false)
+                  || gargs[0];
                 if (gargMatch) {
                   const gz = this.spawnZombie(gargMatch.id, z.row, z.x, false);
                   if (gz) this._hypnotizeZombie(gz, 1.0);
@@ -4885,10 +4894,18 @@ export function installZombieRuntime() {
 
     _checkZombieWaterDropDrown(z) {
       if (!z || z.flying || z.isUnderDancerPiano) return false;
-      const stageMod = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
-      const hasPlankPit = !!(stageMod && Array.isArray(stageMod.classChain) && stageMod.classChain.includes("PirateStageProperties"));
       const r = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-      if (hasPlankPit && !(this.plankRows || []).includes(r) && z.x >= LAWN_X + 4.92 * CELL_W && z.x <= LAWN_X + 8.88 * CELL_W) {
+      const zCol = Math.max(5, Math.min(COLS - 1, Math.floor((z.x - LAWN_X) / CELL_W)));
+      // PirateStage::vfunc_23 @ 0x11ddcb0 (hasWalkableStageGroundAtCell): cols >= 5 without plank drown non-flying zombies
+      let inPirateWaterGap = false;
+      if (this.m_stageModule && typeof this.m_stageModule.hasWalkableStageGroundAtCell === "function" && typeof this.m_stageModule.isKindOf === "function" && this.m_stageModule.isKindOf("PirateStage")) {
+        inPirateWaterGap = !this.m_stageModule.hasWalkableStageGroundAtCell(zCol, r, this);
+      } else {
+        const stageMod = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
+        const hasPlankPit = !!(stageMod && Array.isArray(stageMod.classChain) && stageMod.classChain.includes("PirateStageProperties"));
+        inPirateWaterGap = hasPlankPit && !(this.plankRows || []).includes(r);
+      }
+      if (inPirateWaterGap && z.x >= LAWN_X + 4.92 * CELL_W && z.x <= LAWN_X + 8.88 * CELL_W) {
         this._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
         this.splats.push({
           pam: "POPANIM_EFFECTS_PLANT_DROWNING",

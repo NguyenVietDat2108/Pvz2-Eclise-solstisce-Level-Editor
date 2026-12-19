@@ -4768,6 +4768,12 @@ export function installBoard() {
 
       this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
       this._promoteStageModuleToLevelStage();
+      if (this.m_stageModule) {
+        if (typeof this.m_stageModule.initObject === "function") this.m_stageModule.initObject(this);
+        if (typeof this.m_stageModule.resetModuleRuntimeState === "function") this.m_stageModule.resetModuleRuntimeState(this);
+        if (typeof this.m_stageModule.ensureStageBackgroundTextures === "function") this.m_stageModule.ensureStageBackgroundTextures(this);
+      }
+      this._stageMusicResolvedStageId = "";
       if (typeof this.state.tideStartingWaveLocation === "number") {
         this.tideCol = COLS - this.state.tideStartingWaveLocation;
       } else {
@@ -5057,6 +5063,12 @@ export function installBoard() {
 
       this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
       this._promoteStageModuleToLevelStage();
+      if (this.m_stageModule) {
+        if (typeof this.m_stageModule.initObject === "function") this.m_stageModule.initObject(this);
+        if (typeof this.m_stageModule.resetModuleRuntimeState === "function") this.m_stageModule.resetModuleRuntimeState(this);
+        if (typeof this.m_stageModule.ensureStageBackgroundTextures === "function") this.m_stageModule.ensureStageBackgroundTextures(this);
+      }
+      this._stageMusicResolvedStageId = "";
       if (typeof st.tideStartingWaveLocation === "number") {
         this.tideCol = COLS - st.tideStartingWaveLocation;
       } else {
@@ -6351,7 +6363,12 @@ export function installBoard() {
       if (board.outcome === "win" || board.outcome === "lose") return { key: "", url: "" };
       const hasZomboss = Array.isArray(board.zombies) && board.zombies.some((z) => z && (z.isBoss || /^ZombieZombossMech/.test(String(z.zombieClass || ""))));
       const activeJam = String(board.activeJam || "").toLowerCase();
-      const musicType = String(meta.musicType || meta.music || "").trim();
+      if (board.m_stageModule && typeof board.m_stageModule.startStageWorldMusic === "function" && board._stageMusicResolvedStageId !== stageId) {
+        board._stageMusicResolvedStageId = stageId;
+        board._resolvedStageMusic = board.m_stageModule.startStageWorldMusic(board, { dryRun: true });
+      }
+      const stageMusicOv = (board._resolvedStageMusic && board._resolvedStageMusic.minigameOverridePath) || "";
+      const musicType = String(meta.musicType || meta.music || stageMusicOv || "").trim();
       const phase = String(board.battlePhase || "");
       const isChooserPhase =
         phase === "objectives_modal" ||

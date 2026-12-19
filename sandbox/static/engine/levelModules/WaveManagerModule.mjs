@@ -1136,9 +1136,18 @@ export function installWaveManagerModule() {
           }
         }
         if (nextStageId && this.stageMap.has(nextStageId)) {
+          if (this.m_stageModule && typeof this.m_stageModule.onRemovingFromBoard === "function") {
+            this.m_stageModule.onRemovingFromBoard(this);
+          }
           this.stageId = nextStageId;
           this.stageInfo = this.stageMap.get(this.stageId) || this.stageInfo;
           this._promoteStageModuleToLevelStage();
+          if (this.m_stageModule) {
+            if (typeof this.m_stageModule.initObject === "function") this.m_stageModule.initObject(this);
+            if (typeof this.m_stageModule.resetModuleRuntimeState === "function") this.m_stageModule.resetModuleRuntimeState(this);
+            if (typeof this.m_stageModule.ensureStageBackgroundTextures === "function") this.m_stageModule.ensureStageBackgroundTextures(this);
+          }
+          this._stageMusicResolvedStageId = "";
           this._getImg(`/api/asset/stage/${this.stageId}.jpg`);
         }
         return;
@@ -1685,14 +1694,20 @@ export function installWaveManagerModule() {
         });
       } else if (kind === "necromancy") {
         const idx = this._h3_ensureZombieEngineIndex();
+        const stageGraveId = (this.m_stageModule && typeof this.m_stageModule.getDefaultStageEntityTypeName === "function")
+          ? this.m_stageModule.getDefaultStageEntityTypeName("gravestone", this)
+          : "";
+        const resolvedGraveId = (typeof stageGraveId === "string" && stageGraveId && (!this.gridMap || this.gridMap.has(stageGraveId.toLowerCase())))
+          ? stageGraveId
+          : graveId;
         const graveSet = new Set((idx.gridByClass.get("GridItemGravestone") || []).map((g) => g.id.toLowerCase()));
-        if (graveId && !this.gridItems.some((g) => graveSet.has(String(g.id || "").toLowerCase()))) {
-          this.spawnGridItem(graveId, 5, 1);
-          this.spawnGridItem(graveId, 6, 3);
+        if (resolvedGraveId && !this.gridItems.some((g) => graveSet.has(String(g.id || "").toLowerCase()))) {
+          this.spawnGridItem(resolvedGraveId, 5, 1);
+          this.spawnGridItem(resolvedGraveId, 6, 3);
         }
         this._executeAmbush({
           kind: "necromancy",
-          gridTypes: graveId ? [graveId] : [],
+          gridTypes: resolvedGraveId ? [resolvedGraveId] : [],
           suppressIfNoGrid: false,
           message: "Necromancy!",
           zombies: [armor1Z, basicZ].filter(Boolean),

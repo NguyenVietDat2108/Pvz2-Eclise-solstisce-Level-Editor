@@ -155,7 +155,8 @@ export function installSexyRtObject() {
       return false;
     }
     // Projectile::vfunc_36: OnFlightComplete (TombraiserProjectile, HelpdeskLaptopProjectile, SquidProjectile)
-    vfunc_36_OnFlightComplete(_board, _prRow, _caches) {
+    vfunc_36_OnFlightComplete(board, prRow, caches) {
+      if (this.projClassName === "HelpdeskLaptopProjectile" && typeof this.onFlightComplete === "function") return this.onFlightComplete(board, prRow, caches);
       return false;
     }
     // Projectile::vfunc_41: OnGroundImpact (RomanBallistaProjectile::vfunc_41 @ 0xbe7fb4)
@@ -621,6 +622,11 @@ export function installSexyRtObject() {
       }
       rawObj.projClassName = prClsName;
       const PrCtor = ensureRegisteredClass(prClsName, "Projectile", null);
+      if (prClsName === "HelpdeskLaptopProjectile") {
+        for (const k of Object.getOwnPropertyNames(PrCtor.prototype)) {
+          if (k.endsWith("_OnFlightComplete")) delete PrCtor.prototype[k];
+        }
+      }
       if (Object.getPrototypeOf(rawObj) !== PrCtor.prototype) {
         Object.setPrototypeOf(rawObj, PrCtor.prototype);
       }

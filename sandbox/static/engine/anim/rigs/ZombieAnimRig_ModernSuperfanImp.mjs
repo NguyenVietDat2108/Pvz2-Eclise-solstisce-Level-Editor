@@ -20,4 +20,19 @@ export class ZombieAnimRig_ModernSuperfanImp extends ZombieAnimRig_Imp {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ModernSuperfanImp::vfunc_86 @ 0xbc1234
+  playImpLandingAnim(stateCtx = null) {
+    // libSnowie sub_9d540 inline-hooks sub_9dbedc to remap ActionEventSubSystem clips before orig_pvz2_0x9dbedc.
+    const clipName = this._altLandFlag ? "land" : "land2";
+    this._altLandFlag = false;
+    const res = this.playClipWithContext?.(clipName, 0, stateCtx) ?? -1;
+    return res !== -1;
+  }
+
+  // ZombieAnimRig_ModernSuperfanImp::vfunc_89 @ 0xbc1040
+  supportsImpHitHeadAnim(stateCtx = null) {
+    const res = this.playClipWithContext?.("TRANSITION", 0, stateCtx) ?? -1;
+    return res !== -1;
+  }
 }

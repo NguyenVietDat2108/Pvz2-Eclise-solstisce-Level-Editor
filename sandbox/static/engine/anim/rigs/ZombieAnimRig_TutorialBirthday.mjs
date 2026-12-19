@@ -10,6 +10,12 @@
  */
 import { ZombieAnimRig_Tutorial } from "./ZombieAnimRig_Tutorial.mjs";
 
+const TUTORIAL_BIRTHDAY_HEAD_DROP_LAYERS = Object.freeze([
+  "zombie_skull",
+  "zombie_jaw",
+  "Birthday_Hat",
+]);
+
 export class ZombieAnimRig_TutorialBirthday extends ZombieAnimRig_Tutorial {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +25,18 @@ export class ZombieAnimRig_TutorialBirthday extends ZombieAnimRig_Tutorial {
     boundEntityIds: ["birthday", "birthday_flag"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([63]);
+
+  // ZombieAnimRig_TutorialBirthday::vfunc_55 @ 0x12e459c
+  getZombieHeadDropLayers() {
+    return TUTORIAL_BIRTHDAY_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_TutorialBirthday::vfunc_63 @ 0x12e4424
+  getZombieDieClipName(stateCtx = null, pam = null) {
+    if (Math.random() < 0.05) {
+      return "die_fart";
+    }
+    return super.getZombieDieClipName ? super.getZombieDieClipName(stateCtx, pam) : "die";
+  }
 }

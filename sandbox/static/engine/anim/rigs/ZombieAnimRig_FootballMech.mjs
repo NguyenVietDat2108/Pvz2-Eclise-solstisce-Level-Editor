@@ -20,4 +20,16 @@ export class ZombieAnimRig_FootballMech extends ZombieAnimRig_Mech {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_FootballMech::vfunc_67 @ 0x11ca7d0
+  onMechRigEmpStateChanged(stage = 0) {
+    const s = Number(stage) | 0;
+    for (let i = 1; i <= 6; i++) {
+      const visible = s === i;
+      this.setLayerVisible?.(`damage${i}_helmet`, visible);
+      if (i >= 4) {
+        this.setLayerVisible?.(`damage${i}_leg`, visible);
+      }
+    }
+  }
 }

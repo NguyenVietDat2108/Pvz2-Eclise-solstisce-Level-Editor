@@ -10,6 +10,17 @@
  */
 import { ZombieAnimRig_Tutorial } from "./ZombieAnimRig_Tutorial.mjs";
 
+const TUTORIAL_SUMMER_CONE_ARMOR_LAYERS = Object.freeze([
+  "flag_01",
+  "flag_stick_base",
+  "sparkler",
+]);
+
+const TUTORIAL_SUMMER_ALT_ARMOR_SLOT1_LAYERS = Object.freeze([
+  "sparkler_glow",
+  "sparkle_circle",
+]);
+
 export class ZombieAnimRig_TutorialSummer extends ZombieAnimRig_Tutorial {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +31,14 @@ export class ZombieAnimRig_TutorialSummer extends ZombieAnimRig_Tutorial {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_TutorialSummer::vfunc_73 @ 0x12e5078
+  getBasicConeArmorLayers() {
+    return TUTORIAL_SUMMER_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_TutorialSummer::vfunc_75 @ 0x12e51d8
+  getBasicAltArmorSlot1Layers() {
+    return TUTORIAL_SUMMER_ALT_ARMOR_SLOT1_LAYERS;
+  }
 }

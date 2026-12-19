@@ -20,4 +20,22 @@ export class ZombieAnimRig_RomanHealer extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_RomanHealer::vfunc_55 @ 0xbdce7c
+  getZombieHeadDropLayers() {
+    // 0xbdce7c: static std::vector<std::string> {"zombie_skull", "zombie_jaw", "zombie_pupil"}
+    return ["zombie_skull", "zombie_jaw", "zombie_pupil"];
+  }
+
+  // ZombieAnimRig_RomanHealer::vfunc_56 @ 0xbdcfec
+  getZombieArmDropLayers() {
+    // 0xbdcfec: static std::vector<std::string> {"zombie_hand_outer_01", "zombie_arm_outer_lower"}
+    return ["zombie_hand_outer_01", "zombie_arm_outer_lower"];
+  }
+
+  // ZombieAnimRig_RomanHealer::vfunc_57 @ 0xbdd12c
+  getZombieBodyDamageLayers() {
+    // 0xbdd12c: static std::vector<std::string> {"zombie_arm_outer_upper", "zombie_egypt_ra_arm_outer_upper_02"}
+    return ["zombie_arm_outer_upper", "zombie_egypt_ra_arm_outer_upper_02"];
+  }
 }

@@ -19,5 +19,13 @@ export class ZombieAnimRig_Chicken extends ZombieAnimRig {
     boundEntityIds: ["chicken", "chicken_battlez", "chicken_template", "foodfight_turkey", "foodfight_turkey_battlez", "foodfight_turkey_boss", "turkey", "turkey_giant", "turkeypult_basic", "turkeypult_turkzilla"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([59]);
+
+  // ZombieAnimRig_Chicken::vfunc_59 @ 0xae9208
+  getZombieWalkClipName(stateCtx = null, pam = null) {
+    // 0xae9208: returns SSO string len=8 (4 chars) = "idle"
+    void stateCtx;
+    void pam;
+    return "idle";
+  }
 }

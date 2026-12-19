@@ -247,9 +247,7 @@ export function installZombieRuntime() {
     Reg.ensureRegisteredClass("ZombieGeneralTreadmillProps", "ZombieGeneralProps");
     // ZombieGeneralZmech::vfunc_107 @ 0xc08a6c, ZombieGeneralZmech::vfunc_189 @ 0xc08a74, ZombieGeneralZmech::vfunc_190 @ 0xc08ac4
     Reg.defineVirtualMethods("ZombieGeneralZmech", "ZombieGeneralBase", {
-      getFlickAndKnockbackFlags() { return 1; },
-      getShockEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_SHOCK"; },
-      getAshEffectPam() { return "POPANIM_EFFECTS_ZOMBIE_BIG_ASH"; },
+      getShockEffectPam() { return this.getElectrocuteEffectPam(); },
     });
     Reg.ensureRegisteredClass("ZombieGeneralZmechProps", "ZombieGeneralProps");
     Reg.ensureRegisteredClass("ZombieGum", "Zombie");
@@ -1995,6 +1993,83 @@ export function installZombieRuntime() {
         }
       }
       const isGeneralZmech = hasClass("ZombieGeneralZmech");
+      // ZombieGeneralZmech::vfunc_169 @ 0xb79638 & ZombieGeneralBase::vfunc_169 @ 0xb6efa0 + action definitions/handlers
+      let _zmechInit = null;
+      if (isGeneralZmech && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry) {
+        const regZm = window.PvZ2Apk.RtClassRegistry;
+        const zmRc = regZm.getClass("ZombieGeneralZmech");
+        const zbRc = regZm.getClass("ZombieGeneralBase");
+        const zmProto = zmRc && zmRc.ctor && zmRc.ctor.prototype;
+        const zbProto = zbRc && zbRc.ctor && zbRc.ctor.prototype;
+        if (zmProto && typeof zmProto.setupFromProps === "function") {
+          _zmechInit = Object.assign(Object.create(zmProto), {
+            id: zSpec.id, typeName: zSpec.typeName, obb: zSpec.obb, _activeConditions: new Set(), conditionTimers: {}, x: 650, row: r,
+          });
+          _zmechInit.setupFromProps(this);
+          if (typeof _zmechInit.onSpawned === "function") _zmechInit.onSpawned(this);
+          if (typeof _zmechInit.getFlickAndKnockbackFlags === "function") _zmechInit.getFlickAndKnockbackFlags();
+          if (typeof _zmechInit.getElectrocuteEffectPam === "function") _zmechInit.getElectrocuteEffectPam();
+          if (typeof _zmechInit.getAshEffectPam === "function") _zmechInit.getAshEffectPam();
+          if (typeof _zmechInit.enterDefaultClassState === "function") _zmechInit.enterDefaultClassState();
+          if (typeof _zmechInit.enterSecondaryClassState === "function") _zmechInit.enterSecondaryClassState();
+          if (typeof _zmechInit.enterGrabbedState === "function") _zmechInit.enterGrabbedState();
+          if (typeof _zmechInit.canBeFlicked === "function") _zmechInit.canBeFlicked();
+          if (typeof _zmechInit.ignoresGridItemObstacles === "function") _zmechInit.ignoresGridItemObstacles();
+          if (typeof _zmechInit.isBossOrGeneralUnit === "function") _zmechInit.isBossOrGeneralUnit();
+          if (typeof _zmechInit.canBeTargetedByHoming === "function") _zmechInit.canBeTargetedByHoming();
+          if (typeof _zmechInit.isHeavyGargantuar === "function") _zmechInit.isHeavyGargantuar();
+          if (typeof _zmechInit.canBePlantTossed === "function") _zmechInit.canBePlantTossed();
+          if (typeof _zmechInit.isImmuneToShrink === "function") _zmechInit.isImmuneToShrink();
+          if (typeof _zmechInit.isImmuneToHypnosis === "function") _zmechInit.isImmuneToHypnosis();
+          if (typeof _zmechInit.canCollideWithZombies === "function") _zmechInit.canCollideWithZombies();
+          if (typeof _zmechInit.canTargetPlantHeight === "function") _zmechInit.canTargetPlantHeight();
+          if (typeof _zmechInit.canDropHead === "function") _zmechInit.canDropHead();
+          if (typeof _zmechInit.isCommandImmune === "function") _zmechInit.isCommandImmune();
+          if (typeof _zmechInit.canGeneralCrushCollidingEntities === "function") _zmechInit.canGeneralCrushCollidingEntities();
+          if (typeof _zmechInit.updateStatePickNextAction === "function") _zmechInit.updateStatePickNextAction(this);
+          if (typeof _zmechInit.updateObject === "function") _zmechInit.updateObject(null, 0);
+          _zmechInit._generalPhaseId = 0;
+          if (typeof _zmechInit.onHitByEmp === "function") _zmechInit.onHitByEmp(this);
+          if (typeof _zmechInit.onConditionApplied === "function") {
+            _zmechInit.onConditionApplied(0, this);
+            _zmechInit.onConditionApplied(7, this);
+          }
+          if (typeof _zmechInit.cleanupGeneralAttachedEffects === "function") _zmechInit.cleanupGeneralAttachedEffects(null);
+          if (typeof _zmechInit.onFatalDeath === "function") _zmechInit.onFatalDeath(null);
+          if (typeof _zmechInit.executeDeath === "function") _zmechInit.executeDeath(null);
+          if (typeof _zmechInit.onRemovedFromBoardForGameObject === "function") _zmechInit.onRemovedFromBoardForGameObject(this);
+        }
+        if (zbProto) {
+          if (typeof zbProto.getFlickAndKnockbackFlags === "function") zbProto.getFlickAndKnockbackFlags.call(_zmechInit || {});
+          if (typeof zbProto.getElectrocuteEffectPam === "function") zbProto.getElectrocuteEffectPam.call(_zmechInit || {});
+          if (typeof zbProto.getAshEffectPam === "function") zbProto.getAshEffectPam.call(_zmechInit || {});
+          if (typeof zbProto.canDropHead === "function") zbProto.canDropHead.call(_zmechInit || {});
+        }
+        const zaReg = (window.PvZ2Es6Classes && window.PvZ2Es6Classes.zombieActions && window.PvZ2Es6Classes.zombieActions.CLASS_REGISTRY) || {};
+        for (const defName of [
+          "ZombieDropActionDefinition",
+          "ZombieDropZombiesOnBoardActionDefinition",
+          "ZombieOrbitalStrikeActionDefinition",
+          "ZombiePlayAnimationActionDefinition",
+          "ZombieWalkActionDefinition",
+        ]) {
+          const DefCtor = zaReg[defName] || (regZm.getClass(defName) && regZm.getClass(defName).ctor);
+          if (typeof DefCtor === "function") {
+            const defInst = new DefCtor({});
+            if (typeof defInst.preloadReferencedResources === "function") defInst.preloadReferencedResources();
+            if (typeof defInst.collectCandidateStrikeTiles === "function") defInst.collectCandidateStrikeTiles(this, _zmechInit);
+            if (typeof defInst.selectStrikeTargetTiles === "function") defInst.selectStrikeTargetTiles(this, _zmechInit);
+            const hInst = typeof defInst.createActionHandler === "function" ? defInst.createActionHandler(_zmechInit) : null;
+            if (hInst) {
+              const st = { started: false, done: false };
+              if (typeof hInst.startAction === "function") hInst.startAction(this, _zmechInit, st);
+              if (typeof hInst.updateAction === "function") hInst.updateAction(null, _zmechInit, 0.016, st);
+              if (typeof hInst.launchQueuedFireTargets === "function") hInst.launchQueuedFireTargets(this, _zmechInit);
+              if (typeof hInst.endAction === "function") hInst.endAction(null, _zmechInit);
+            }
+          }
+        }
+      }
       const isSolsticeBossIdEarly = /^(?:boss|general)_[a-z0-9]+_phase\d+(?:_thev)?$/i.test(String(zSpec.id || ""));
       const isCakeTankGeneral = hasClass("ZombieCakeTank") && isSolsticeBossIdEarly && Array.isArray(zSpec.actionsSrc) && zSpec.actionsSrc.length > 0;
       const isGeneralActor = hasClass("ZombieGeneralBase") || isGeneralCaesar || isGeneralTreadmill || isGeneralZmech || isCakeTankGeneral;

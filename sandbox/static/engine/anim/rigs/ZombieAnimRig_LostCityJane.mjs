@@ -19,5 +19,25 @@ export class ZombieAnimRig_LostCityJane extends ZombieAnimRig {
     boundEntityIds: ["iz_jane", "lostcity_jane", "lostcity_jane_template"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([55, 56, 57]);
+
+  // ZombieAnimRig_LostCityJane::vfunc_55 @ 0xbabd70
+  getZombieHeadDropLayers(stateCtx, pam) {
+    return ["zombie_skull", "zombie_jaw"];
+  }
+
+  // ZombieAnimRig_LostCityJane::vfunc_56 @ 0xbabeb4
+  getZombieArmDropLayers(stateCtx, pam) {
+    return [
+      "zombie_arm_outer_lower",
+      "zombie_hand_outer_01",
+      "zombie_hand_outer_04",
+      "zombie_hand_outer_05",
+    ];
+  }
+
+  // ZombieAnimRig_LostCityJane::vfunc_57 @ 0xbac048
+  getZombieBodyDamageLayers(stateCtx, pam) {
+    return ["zombie_arm_outer_upper", "zombie_arm_outer_upper_bone"];
+  }
 }

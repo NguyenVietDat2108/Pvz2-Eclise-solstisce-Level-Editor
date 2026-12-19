@@ -19,5 +19,42 @@ export class ZombieAnimRig_Consultant extends ZombieAnimRig {
     boundEntityIds: ["boss_mover", "consultant_template", "zcorp_consultant"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([44, 49, 55, 56, 57]);
+
+  // ZombieAnimRig_Consultant::vfunc_44 @ 0xc11584
+  getZombieHeadParticleType(stateCtx, pam) {
+    return "particle_corporate_consultant_head";
+  }
+
+  // ZombieAnimRig_Consultant::vfunc_49 @ 0xc115dc
+  getZombieArmParticleType(stateCtx, pam) {
+    return "particle_corporate_consultant_arm";
+  }
+
+  // ZombieAnimRig_Consultant::vfunc_55 @ 0xc11634
+  getZombieHeadDropLayers(stateCtx, pam) {
+    return [
+      "zombie_corporate_consultant_head",
+      "zombie_corporate_consultant_jaw",
+      "zombie_corporate_consultant_pupil",
+      "zombie_corporate_consultant_skull",
+    ];
+  }
+
+  // ZombieAnimRig_Consultant::vfunc_56 @ 0xc11864
+  getZombieArmDropLayers(stateCtx, pam) {
+    return [
+      "zombie_corporate_consultant_hand_outer_04",
+      "zombie_corporate_consultant_hand_outer_05",
+      "zombie_corporate_consultant_arm_outer_lower",
+    ];
+  }
+
+  // ZombieAnimRig_Consultant::vfunc_57 @ 0xc11a5c
+  getZombieBodyDamageLayers(stateCtx, pam) {
+    return [
+      "zombie_corporate_consultant_arm_outer_upper",
+      "zombie_corporate_consultant_arm_outer_upper_bone",
+    ];
+  }
 }

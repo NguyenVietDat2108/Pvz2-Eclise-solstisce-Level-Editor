@@ -19,5 +19,10 @@ export class ZombieAnimRig_PirateCannon extends ZombieAnimRig {
     boundEntityIds: ["cannon", "cannon_template", "carnie_cannon", "death_cannon"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([55]);
+
+  // ZombieAnimRig_PirateCannon::vfunc_55 @ 0xbc8d98
+  getZombieHeadDropLayers(stateCtx, pam) {
+    return ["zombie_imp_skull", "zombie_imp_jaw"];
+  }
 }

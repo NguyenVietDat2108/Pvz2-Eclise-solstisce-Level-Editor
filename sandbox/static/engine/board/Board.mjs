@@ -3956,7 +3956,11 @@ export function installBoard() {
       if (this.isZombossBattle && col >= COLS - (this.zombossReservedCols || 0)) {
         return false;
       }
-      if (this._w6c_findVaseAt(col, row)) {
+      const vaseAtCell = this._w6c_findVaseAt(col, row);
+      if (vaseAtCell) {
+        if (typeof vaseAtCell.evaluatePlantingRestrictions === "function") {
+          return vaseAtCell.evaluatePlantingRestrictions(plantId, [], this);
+        }
         return false;
       }
       return true;

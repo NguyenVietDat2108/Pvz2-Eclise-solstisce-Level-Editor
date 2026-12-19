@@ -20,4 +20,35 @@ export class ZombieAnimRig_EightiesGlitter extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_EightiesGlitter::vfunc_55 @ 0xb34690
+  getZombieHeadDropLayers() {
+    // ZombieAnimRig_EightiesGlitter::vfunc_55 (0xb34690): static head/hair drop layer vector
+    return [
+      "zombie_skull",
+      "zombie_jaw",
+      "zombie_hair",
+      "zombadu_hair_back",
+    ];
+  }
+
+  // ZombieAnimRig_EightiesGlitter::vfunc_56 @ 0xb34834
+  getZombieArmDropLayers() {
+    // ZombieAnimRig_EightiesGlitter::vfunc_56 (0xb34834): static lower arm/hand drop layer vector
+    return [
+      "zombie_arm_outer_lower",
+      "zombie_hand_outer_01",
+      "zombie_hand_outer_02",
+      "zombie_hand_outer_03",
+    ];
+  }
+
+  // ZombieAnimRig_EightiesGlitter::vfunc_57 @ 0xb349c8
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_EightiesGlitter::vfunc_57 (0xb349c8): static upper arm damage layer vector
+    return [
+      "zombie_arm_outer_upper",
+      "zombie_arm_outer_upper_bone",
+    ];
+  }
 }

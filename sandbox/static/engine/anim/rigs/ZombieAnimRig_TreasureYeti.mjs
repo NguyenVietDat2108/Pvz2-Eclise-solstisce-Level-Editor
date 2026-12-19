@@ -20,4 +20,51 @@ export class ZombieAnimRig_TreasureYeti extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_TreasureYeti::vfunc_21 @ 0xb69bc0
+  markRigVisualDirty() {
+    // ZombieAnimRig_TreasureYeti::vfunc_21 (0xb69bc0): calls base ZombieAnimRig::vfunc_21 (0x8de104),
+    // enables "worldhat_%s" when world index >= 2, and calls sub_b691c4(this, 0)
+    super.markRigVisualDirty?.();
+    const worldHat = this.m_worldHatName || null;
+    if (worldHat && (this.m_worldIndex ?? 0) >= 2 && typeof this.setLayerVisible === "function") {
+      this.setLayerVisible(`worldhat_${worldHat}`, true);
+    }
+    this.m_yetiVisualSynced = true;
+    return this;
+  }
+
+  // ZombieAnimRig_TreasureYeti::vfunc_44 @ 0xb69b98
+  getZombieHeadParticleType() {
+    // ZombieAnimRig_TreasureYeti::vfunc_44 (0xb69b98): returns "particle_head_particle"
+    return "particle_head_particle";
+  }
+
+  // ZombieAnimRig_TreasureYeti::vfunc_55 @ 0xb697b0
+  getZombieHeadDropLayers() {
+    // ZombieAnimRig_TreasureYeti::vfunc_55 (0xb697b0): static head drop layer vector
+    return [
+      "yeti_jaw",
+      "yeti_skull",
+      "yeti_head_top",
+    ];
+  }
+
+  // ZombieAnimRig_TreasureYeti::vfunc_56 @ 0xb69918
+  getZombieArmDropLayers() {
+    // ZombieAnimRig_TreasureYeti::vfunc_56 (0xb69918): static lower arm/hand drop layer vector
+    return [
+      "yeti_arm_outer_lower",
+      "yeti_hand_outer",
+    ];
+  }
+
+  // ZombieAnimRig_TreasureYeti::vfunc_57 @ 0xb69a5c
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_TreasureYeti::vfunc_57 (0xb69a5c): static upper arm damage layer vector
+    return [
+      "yeti_arm_outer_norm",
+      "yeti_arm_outer_bone",
+    ];
+  }
 }

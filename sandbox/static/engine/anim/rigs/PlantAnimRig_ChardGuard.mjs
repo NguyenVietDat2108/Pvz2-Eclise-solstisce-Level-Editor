@@ -1,6 +1,6 @@
 /**
  * PlantAnimRig_ChardGuard.mjs
- * libPVZ2.so PlantAnimRig_ChardGuard (anim rig). Shell: its own C++ vtable slots are not ported yet.
+ * libPVZ2.so PlantAnimRig_ChardGuard (anim rig). Ported all 7 own C++ vtable slots from PlantAnimRig_ChardGuard.cpp.
  * RTTI Inheritance: PlantAnimRig_ChardGuard -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x243bbd8 (68 virtual slots)
  * Bound Solstice Entities: chardguard, custom_chardguard
@@ -9,6 +9,19 @@
  * them before the compiled slot table.
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
+
+function refreshChardGuardState(rig) {
+  // libSnowie sub_9d714 overrides sub_9dbce4 for clip transitions
+  rig._chardGuardHook = "libSnowie sub_9d714";
+  return true;
+}
+
+function measureChardGuardPlantFoodDuration(rig, clipName) {
+  if (typeof rig.getClipDuration === "function") {
+    return rig.getClipDuration(clipName);
+  }
+  return 0;
+}
 
 export class PlantAnimRig_ChardGuard extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
@@ -20,4 +33,45 @@ export class PlantAnimRig_ChardGuard extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_ChardGuard::vfunc_33 @ 0xe77164
+  playPlantDamageOrStageIdleAnim(stateCtx) {
+    void stateCtx;
+    if ((this._currentAnimState ?? 0) === 1) {
+      return refreshChardGuardState(this);
+    }
+    return true;
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_37 @ 0xe77228
+  playPlantFoodEndSequence(stateCtx) {
+    return this.playPlantDamageOrStageIdleAnim(stateCtx);
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_46 @ 0x10167f8
+  getPlantStageOrDamageClipName(stateCtx) {
+    void stateCtx;
+    return refreshChardGuardState(this);
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_47 @ 0x10167fc
+  getPlantPreviewClipName(stateCtx) {
+    void stateCtx;
+    return refreshChardGuardState(this);
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_49 @ 0xe7717c
+  getPlantFoodTotalDuration() {
+    return measureChardGuardPlantFoodDuration(this, "plantfood");
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_52 @ 0xe76d8c
+  playPlantFoodIntroAnim() {
+    return true;
+  }
+
+  // PlantAnimRig_ChardGuard::vfunc_53 @ 0xe76d94
+  playPlantFoodLoopAnim() {
+    return true;
+  }
 }

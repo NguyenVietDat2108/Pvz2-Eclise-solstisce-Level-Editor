@@ -20,4 +20,45 @@ export class PlantAnimRig_Tallnut extends PlantAnimRig_Shielded {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Tallnut::vfunc_21 @ 0xe08a1c
+  markRigVisualDirty(...args) {
+    const out = typeof super.markRigVisualDirty === "function"
+      ? super.markRigVisualDirty(...args)
+      : undefined;
+    this.playShieldedPlantArmorStateAnim(-1, 0);
+    return out;
+  }
+
+  // PlantAnimRig_Tallnut::vfunc_37 @ 0xe08b80
+  playPlantFoodEndSequence(...args) {
+    return typeof this.playPlantDamageOrStageIdleAnim === "function"
+      ? this.playPlantDamageOrStageIdleAnim(...args)
+      : undefined;
+  }
+
+  // PlantAnimRig_Tallnut::vfunc_49 @ 0xe08acc
+  getPlantFoodTotalDuration() {
+    return typeof this.getClipDuration === "function"
+      ? this.getClipDuration("plantfood_on")
+      : 0;
+  }
+
+  // PlantAnimRig_Tallnut::vfunc_68 @ 0xe08a50
+  updateShieldedPlantArmorVisuals() {
+    return 3;
+  }
+
+  // PlantAnimRig_Tallnut::vfunc_69 @ 0xe08a58
+  playShieldedPlantArmorStateAnim(activeIndex = -1, mode = 0) {
+    const count = this.updateShieldedPlantArmorVisuals(mode);
+    const layers = this._shieldArmorLayers || [];
+    for (let i = 0; i < count; i++) {
+      const visible = i === (activeIndex | 0);
+      if (typeof this.setLayerVisible === "function" && layers[i]) {
+        this.setLayerVisible(layers[i], visible);
+      }
+    }
+    return count;
+  }
 }

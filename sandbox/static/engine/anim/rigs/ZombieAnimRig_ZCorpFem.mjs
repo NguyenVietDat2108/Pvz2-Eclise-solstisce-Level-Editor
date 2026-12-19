@@ -10,6 +10,20 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const ZCORPFEM_HEAD_DROP_LAYERS = Object.freeze(["zombie_corporatefem_skull", "zombie_corporatefem_jaw"]);
+const ZCORPFEM_ARM_DROP_LAYERS = Object.freeze([
+  "zombie_corporatefem_arm_outer_lower",
+  "zombie_corporatefem_hand_outer_01",
+  "zombie_corporatefem_hand_outer_02",
+  "zombie_corporatefem_hand_outer_03",
+]);
+const ZCORPFEM_BODY_DAMAGE_LAYERS = Object.freeze([
+  "zombie_corporatefem_arm_outer_upper",
+  "zombie_corporatefem_arm_outer_upper_bone",
+]);
+const ZCORPFEM_EMPTY_LAYERS = Object.freeze([]);
+
+
 export class ZombieAnimRig_ZCorpFem extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +34,39 @@ export class ZombieAnimRig_ZCorpFem extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ZCorpFem::vfunc_44 @ 0x129d570
+  getZombieHeadParticleType() {
+    return "particle_corporatefem_head";
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_49 @ 0x129d518
+  getZombieArmParticleType() {
+    return "particle_corporatefem_arm";
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_55 @ 0x129cfa0
+  getZombieHeadDropLayers() {
+    return ZCORPFEM_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_56 @ 0x129d124
+  getZombieArmDropLayers() {
+    return ZCORPFEM_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_57 @ 0x129d364
+  getZombieBodyDamageLayers() {
+    return ZCORPFEM_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_73 @ 0x129d4f0
+  getBasicConeArmorLayers() {
+    return ZCORPFEM_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_ZCorpFem::vfunc_75 @ 0x129d504
+  getBasicAltArmorSlot1Layers() {
+    return ZCORPFEM_EMPTY_LAYERS;
+  }
 }

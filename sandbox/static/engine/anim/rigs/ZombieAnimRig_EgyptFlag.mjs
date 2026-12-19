@@ -10,6 +10,12 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const B05_HEAD_DROP_LAYERS = Object.freeze(["zombie_egyptflag_skull", "zombie_egyptflag_jaw"]);
+const B05_ARM_DROP_LAYERS = Object.freeze(["zombie_egyptflag_arm_outer_lower", "zombie_egyptflag_hand_outer"]);
+const B05_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_egyptflag_arm_outer_upper_01", "zombie_egyptflag_arm_outer_upper_02"]);
+const B05_EMPTY_LAYERS = Object.freeze([]);
+
+
 export class ZombieAnimRig_EgyptFlag extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +26,39 @@ export class ZombieAnimRig_EgyptFlag extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_EgyptFlag::vfunc_55 @ 0x5db328
+  getZombieHeadDropLayers() {
+    return B05_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_56 @ 0x5db5f8
+  getZombieArmDropLayers() {
+    return B05_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_57 @ 0x5db774
+  getZombieBodyDamageLayers() {
+    return B05_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_73 @ 0x5db928
+  getBasicConeArmorLayers() {
+    return B05_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_75 @ 0x5db914
+  getBasicAltArmorSlot1Layers() {
+    return B05_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_76 @ 0x5db93c
+  getBasicAltArmorSlot2Layers() {
+    return B05_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_EgyptFlag::vfunc_77 @ 0x5db950
+  getBasicAltArmorSlot3Layers() {
+    return B05_EMPTY_LAYERS;
+  }
 }

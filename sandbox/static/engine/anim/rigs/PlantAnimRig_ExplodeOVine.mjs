@@ -20,4 +20,46 @@ export class PlantAnimRig_ExplodeOVine extends PlantAnimRig_Shielded {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_ExplodeOVine::vfunc_21 @ 0xfbd758
+  markRigVisualDirty(...args) {
+    const out = typeof super.markRigVisualDirty === "function"
+      ? super.markRigVisualDirty(...args)
+      : undefined;
+    this.playShieldedPlantArmorStateAnim(-1, 0);
+    this._audioRegistered = true; // sub_5c85e4 (+0x290)
+    return out;
+  }
+
+  // PlantAnimRig_ExplodeOVine::vfunc_37 @ 0xfbd8c4
+  playPlantFoodEndSequence(...args) {
+    return typeof this.playPlantDamageOrStageIdleAnim === "function"
+      ? this.playPlantDamageOrStageIdleAnim(...args)
+      : undefined;
+  }
+
+  // PlantAnimRig_ExplodeOVine::vfunc_49 @ 0xfbd810
+  getPlantFoodTotalDuration() {
+    return typeof this.getClipDuration === "function"
+      ? this.getClipDuration("plantfood_on")
+      : 0;
+  }
+
+  // PlantAnimRig_ExplodeOVine::vfunc_68 @ 0xfbd794
+  updateShieldedPlantArmorVisuals() {
+    return 3;
+  }
+
+  // PlantAnimRig_ExplodeOVine::vfunc_69 @ 0xfbd79c
+  playShieldedPlantArmorStateAnim(activeIndex = -1, mode = 0) {
+    const count = this.updateShieldedPlantArmorVisuals(mode);
+    const layers = this._shieldArmorLayers || [];
+    for (let i = 0; i < count; i++) {
+      const visible = i === (activeIndex | 0);
+      if (typeof this.setLayerVisible === "function" && layers[i]) {
+        this.setLayerVisible(layers[i], visible);
+      }
+    }
+    return count;
+  }
 }

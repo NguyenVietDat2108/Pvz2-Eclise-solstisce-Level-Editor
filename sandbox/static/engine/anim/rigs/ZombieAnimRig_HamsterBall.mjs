@@ -10,6 +10,16 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+const HAMSTERBALL_LAYERS = Object.freeze([
+  "hamsterball_base_01",
+  "hamsterball_base_02",
+  "hamsterball_base_03",
+  "hamsterball_base_04",
+  "hamsterball_base_05",
+]);
+
+// Inherited hook note: base slot 18 @ 0x9de784 -> libSnowie sub_978e8.
+
 export class ZombieAnimRig_HamsterBall extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +30,44 @@ export class ZombieAnimRig_HamsterBall extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_HamsterBall::vfunc_21 @ 0xb6df8c
+  markRigVisualDirty(stateCtx, pam) {
+    if (super.markRigVisualDirty) super.markRigVisualDirty(stateCtx, pam);
+    this._damageStage = this._damageStage | 0;
+    this.applyZombieCustomLayerVisibility(stateCtx, pam);
+  }
+
+  // ZombieAnimRig_HamsterBall::vfunc_53 @ 0xb6e02c
+  applyZombieCustomLayerVisibility(stateCtx, pam) {
+    if (super.applyZombieCustomLayerVisibility) {
+      super.applyZombieCustomLayerVisibility(stateCtx, pam);
+    }
+    const stage = this._damageStage | 0;
+    if (pam && typeof pam.setLayerVisible === "function") {
+      HAMSTERBALL_LAYERS.forEach((name, idx) => {
+        pam.setLayerVisible(name, idx === stage);
+      });
+    }
+    return HAMSTERBALL_LAYERS[stage] ?? null;
+  }
+
+  // ZombieAnimRig_HamsterBall::vfunc_54 @ 0xb6e244
+  resetZombieRigVisualState(value = 0) {
+    if (value < 3.4028235e38) {
+      this._visualDirty = 1;
+    }
+    return this._visualDirty | 0;
+  }
+
+  // ZombieAnimRig_HamsterBall::vfunc_67 @ 0xb6e00c
+  setHamsterBallDamageStage(stage, stateCtx, pam) {
+    const nextStage = stage | 0;
+    if (nextStage !== (this._damageStage | 0)) {
+      this._damageStage = nextStage;
+      this.applyZombieCustomLayerVisibility(stateCtx, pam);
+    }
+    return this._damageStage;
+  }
 }
+

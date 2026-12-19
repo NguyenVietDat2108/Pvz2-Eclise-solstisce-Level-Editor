@@ -10,6 +10,26 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+const LOST_CITY_BUG_LAYERS = Object.freeze([
+  "zombie_armor_bucket_norm",
+  "zombie_armor_cone_norm",
+  "bug_antennear",
+  "bug_antenneardmg",
+  "bug_eyel_dmg",
+  "bug_head_dmg",
+  "bug_head2_dmg",
+  "bug_body_dmg",
+]);
+
+function setLostCityBugLayersVisible(pam, visible) {
+  if (!pam || typeof pam.setLayerVisible !== "function") return;
+  for (const name of LOST_CITY_BUG_LAYERS) {
+    pam.setLayerVisible(name, Boolean(visible));
+  }
+}
+
+// Inherited hook note: base slot 18 @ 0x9de784 -> libSnowie sub_978e8.
+
 export class ZombieAnimRig_LostCityBug extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +39,36 @@ export class ZombieAnimRig_LostCityBug extends ZombieAnimRig {
     boundEntityIds: ["bug_undying", "bug_undying_template", "inscryption_refund", "lostcity_bug", "lostcity_bug_armor1", "lostcity_bug_armor1_template", "lostcity_bug_armor2", "lostcity_bug_armor2_template", "lostcity_bug_garg", "lostcity_bug_garg_template", "lostcity_bug_mime", "lostcity_bug_mime_template", "lostcity_bug_template", "ra_projectile", "ra_projectile_new", "ra_projectile_new_template", "ra_projectile_template", "summer_bug", "summer_bug_armor1", "summer_bug_armor2"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([63]);
+
+  // ZombieAnimRig_LostCityBug::vfunc_21 @ 0xb9c260
+  markRigVisualDirty(stateCtx, pam) {
+    if (super.markRigVisualDirty) super.markRigVisualDirty(stateCtx, pam);
+    setLostCityBugLayersVisible(pam, false);
+    this._carryingZombie = false;
+  }
+
+  // ZombieAnimRig_LostCityBug::vfunc_54 @ 0xb9c710
+  resetZombieRigVisualState(value = 0) {
+    if (value < 3.4028235e38) {
+      this._visualDirty = 1;
+    }
+    return this._visualDirty | 0;
+  }
+
+  // ZombieAnimRig_LostCityBug::vfunc_55 @ 0xb9c6fc
+  getZombieHeadDropLayers() {
+    return [];
+  }
+
+  // ZombieAnimRig_LostCityBug::vfunc_63 @ 0xb9c714
+  getZombieDieClipName(stateCtx) {
+    const roll = typeof stateCtx?.rng === "function" ? stateCtx.rng() : Math.random();
+    const useAlt = roll >= 0.5;
+    if (this._carryingZombie) {
+      return useAlt ? "die_bug2_zombie" : "die_bug_zombie";
+    }
+    return useAlt ? "die_bug2" : "die_bug";
+  }
 }
+

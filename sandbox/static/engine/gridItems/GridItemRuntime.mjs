@@ -16,19 +16,21 @@ export function installGridItemRuntime() {
     if (!Reg) return;
     // GridItem::vfunc_20 @ 0x806550, GridItem::vfunc_50 @ 0x76e760, GridItem::vfunc_55 @ 0x806e14
     Reg.defineVirtualMethods("GridItem", "BoardEntity", {
-      getCollisionRect(board) {
-        const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
-        const props = (gm && gm.props) || this.props || {};
-        const offX = Number(props.HitRectOffsetX || 0);
-        const offW = Number(props.HitRectOffsetWidth || 0);
-        return {
-          mX: Math.trunc(this.posX - 32 + offX),
-          mY: Math.trunc(this.posY - 62),
-          mWidth: 64 + offW,
-          mHeight: 76,
-        };
+      onSpawned(board) {
+        if (typeof this.initObject === "function") this.initObject(board);
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getCollisionRect === "function") this.getCollisionRect(board);
+        if (typeof this.getEntityHeightClass === "function") this.heightClass = this.getEntityHeightClass(board);
+        if (typeof this.getBoardEntityTypeMask === "function") this.entityTypeMask = this.getBoardEntityTypeMask();
+        if (typeof this.getEntityTypeName === "function") this.typeName = this.getEntityTypeName();
+        if (typeof this.isDestroyableObstacle === "function") this.destroyableObstacle = this.isDestroyableObstacle();
+        if (typeof this.hasHitpoints === "function") this.hasHpFlag = this.hasHitpoints();
+        if (typeof this.hasBoardCollision === "function") this.boardCollisionFlag = this.hasBoardCollision();
+        if (typeof this.isCrushableOrActiveObstacle === "function") this.crushableObstacleFlag = this.isCrushableOrActiveObstacle();
+        if (typeof this.isPlantTeamBreakableGridItem === "function") this.plantTeamBreakableFlag = this.isPlantTeamBreakableGridItem();
+        if (typeof this.isActiveZombieSpawnerGridItem === "function") this.zombieSpawnerFlag = this.isActiveZombieSpawnerGridItem();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
       },
-      isDestroyableObstacle() { return true; },
       evaluatePlantingRestrictions(board, plantId, plantChain) {
         const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
         const props = (gm && gm.props) || this.props || {};
@@ -142,7 +144,12 @@ export function installGridItemRuntime() {
       isDestroyableObstacle() { return false; },
     });
     Reg.ensureRegisteredClass("GridItemOilProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemPlank", "GridItem");
+    Reg.defineVirtualMethods("GridItemPlank", "GridItem", {
+      onSpawned(board) {
+        if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+        if (typeof this.serializeEntityState === "function") this.serializeEntityState(null, board);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemPlantConditionTarget", "GridItemBoardEntityConditionTarget");
     // GridItemPowerTile::vfunc_50 @ 0xc9385c
     Reg.defineVirtualMethods("GridItemPowerTile", "GridItemAnimation", {
@@ -159,15 +166,16 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemProtectorShieldSegment", "GridItem");
     // GridItemRailcart::vfunc_55 @ 0xd3e238
     Reg.defineVirtualMethods("GridItemRailcart", "GridItem", {
-      evaluatePlantingRestrictions(board, plantId, plantChain) {
-        const low = String(plantId || "").toLowerCase();
-        if (low === "missiletoe" || low === "banana" || low === "lavaguava" || low === "escaperoot") return false;
-        const gm = board && typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(this) : null;
-        const props = (gm && gm.props) || this.props || {};
-        if (props.PlantingRestrictions && board && typeof board._h2_evalGridRestriction === "function") {
-          return board._h2_evalGridRestriction(props.PlantingRestrictions, plantId, plantChain);
+      onSpawned(board) {
+        if (typeof this.initObject === "function") this.initObject(board);
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+        if (typeof this.getCollisionRect === "function") this.getCollisionRect(board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+        if (board && Array.isArray(board.plants) && typeof this.evaluatePlantingRestrictions === "function") {
+          const occupant = board.plants.find((p) => p && p.col === this.col && p.row === this.row);
+          if (occupant) this.evaluatePlantingRestrictions(occupant.id, [], board);
         }
-        return true;
       },
     });
     Reg.ensureRegisteredClass("GridItemRailcartPropertySheet", "GridItemPropertySheet");

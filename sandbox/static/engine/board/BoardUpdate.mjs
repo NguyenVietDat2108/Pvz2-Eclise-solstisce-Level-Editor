@@ -2934,17 +2934,31 @@ export function installBoardUpdate() {
         }
       }
       if (pr.projObjClass === "BoomFlowerProjectileProps" || pr.projClassName === "BoomFlowerProjectile") {
-        if (!pr.maxLifetime && Number(fields.BalloonLifetime || 0) > 0) {
-          pr.maxLifetime = Number(fields.BalloonLifetime);
+        // BoomFlowerProjectile::vfunc_39 @ 0xfde250: m_explodeTime = m_curTime + float(BalloonLifetime) (+0x280 via sub_7e04c0)
+        if (typeof pr.onPostImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
         }
-        pr._detonateOnExpire = true;
+        if (typeof pr.onPostImpact === "function") pr.onPostImpact(fields, this);
       }
       if (pr.projObjClass === "BoomFlowerPlantfoodProjectileProps" || pr.projClassName === "BoomFlowerPlantfoodProjectile") {
+        // BoomFlowerPlantfoodProjectile::vfunc_39 @ 0xfdeb7c & BoomFlowerPlantfoodProjectile::vfunc_40 @ 0xfdebfc (467.2f BU)
+        if (typeof pr.onPostImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          pr.projClassName = "BoomFlowerPlantfoodProjectile";
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+        }
+        if (typeof pr.onPostImpact === "function") pr.onPostImpact();
         pr._isCenterBoardBalloon = true;
       }
       if (pr.projObjClass === "BoulderProjectileProps" || pr.projClassName === "BoulderProjectile") {
+        // BoulderProjectile::vfunc_39 @ 0x1235c8c: initialize m_currentState (+0x174) and play Play_LostCity_Trap_Boulder_Start
         pr._isBoulder = true;
         pr._boulderRolling = (pr.zHeight || 0) <= 0 && (pr.vz || 0) === 0 && (pr.az || 0) === 0;
+        if (typeof pr.onPostImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          pr.projClassName = "BoulderProjectile";
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+        }
+        if (typeof pr.onPostImpact === "function") pr.onPostImpact(this, fields);
+        if (pr._boulderRolling) pr.m_currentState = 1;
       }
       if (pr.projObjClass === "InfernoProjectileProps" || pr.projObjClass === "InfernoPFProjectileProps" || pr.projClassName === "InfernoProjectile" || pr.projClassName === "InfernoPFProjectile") {
         pr._isInfernoTornado = true;
@@ -2959,10 +2973,20 @@ export function installBoardUpdate() {
         pr._infernoIsPf = isPfTornado;
       }
       if (pr.childProjectileType && (pr.projObjClass === "BlastberryMainProjectileProps" || pr.projClassName === "BlastberryMainProjectile")) {
+        // BlastberryMainProjectile::vfunc_22 @ 0x10221b4 & BlastberryMainProjectile::vfunc_29 @ 0xf8f1fc
+        if (typeof pr.updateObject !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+          pr.projClassName = "BlastberryMainProjectile";
+          window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+        }
+        pr._collisionAltitudeClass = typeof pr.getCollisionAltitudeClass === "function" ? pr.getCollisionAltitudeClass() : 0;
         const startTiles = Number(fields.ChildProjectileXStart ?? pr.childProjectileXStart ?? -0.6);
         const spaceTiles = Math.max(0.25, Math.abs(Number(fields.ChildProjectileXSpacing ?? pr.childProjectileXSpacing ?? 0.6)));
+        const targetEndX = pr.lobEndX || (pr.startX + 240);
+        const targetEndY = pr.lobEndY || pr.groundY || LAWN_Y;
+        pr.m_mainTargetPoint = { x: 200.0 + ((targetEndX - LAWN_X) / CELL_W) * 64.0, y: 160.0 + ((targetEndY - LAWN_Y) / CELL_H) * 76.0, z: 0.0 };
+        pr.m_numChildProjectiles = Math.max(0, Math.trunc(Number(pr.m_numChildProjectiles ?? pr.childProjectileCount ?? 0)));
         pr._blastberrySpacePx = spaceTiles * CELL_W;
-        pr.childNextX = Math.max(pr.startX + 16, (pr.lobEndX || (pr.startX + 240)) + startTiles * CELL_W);
+        pr.childNextX = Math.max(pr.startX + 16, targetEndX + startTiles * CELL_W);
       }
     },
 
@@ -11551,7 +11575,34 @@ export function installBoardUpdate() {
           this.projectiles.splice(i, 1);
           continue;
         }
-
+        // BoulderProjectile::vfunc_36 @ 0x12361c8 & BoulderProjectile::vfunc_35 @ 0x1235d3c (libSnowie sub_87458 @ 0x87458)
+        if (pr._isBoulder) {
+          if (typeof pr.onFlightComplete !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+            pr.projClassName = "BoulderProjectile";
+            window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+          }
+          if (prevZHeight > 0 && (pr.zHeight || 0) <= 0 && typeof pr.onFlightComplete === "function") {
+            pr.onFlightComplete(this, prRow, caches);
+          }
+          if ((pr._boulderRolling || (pr.m_currentState || 0) >= 1) && typeof pr.onTargetImpact === "function" && (cMask.allowGroundZ || cMask.allowFlyingZ)) {
+            const bColRect = pr.collisionRect || pFields.CollisionRect || { mWidth: 60 };
+            const bHalfW = Math.max(34, Number(bColRect.mWidth || 60) * 0.5 * BOARD_TO_PX);
+            const bHalfH = isDiag2D ? (CELL_H * 0.85) : (CELL_H * 0.55);
+            for (let bzi = this.zombies.length - 1; bzi >= 0; bzi--) {
+              const bz = this.zombies[bzi];
+              if (!bz || bz.hp <= 0 || bz.hypnotized || bz.bleedingOut || bz.mowedDown || pr.hitSet.has(bz)) continue;
+              const bzFly = Boolean(bz.flying || bz.isSpawnedFlying);
+              if (bzFly ? !cMask.allowFlyingZ : !cMask.allowGroundZ) continue;
+              const bzVisRow = typeof bz.visualRow === "number" ? bz.visualRow : bz.row;
+              const bzGroundY = LAWN_Y + (bzVisRow + PLANT_CELL_Y) * CELL_H;
+              if ((!isDiag2D && bz.row !== prRow) || Math.abs(bzGroundY - pr.groundY) > bHalfH) continue;
+              if (Math.abs(bz.x - pr.x) <= bHalfW) {
+                pr.hitSet.add(bz);
+                pr.onTargetImpact(this, bz, caches);
+              }
+            }
+          }
+        }
         // Dual-team plant collision (BoulderProjectile, SpeakerProjectile, etc.)
         if (pr.dualTeamShot && !pr.enemyShot && (cMask.allowNormalPlants || cMask.allowTallPlants || cMask.allowLowPlants)) {
           if (!pr._isBoulder || pr._boulderRolling) {
@@ -11575,6 +11626,8 @@ export function installBoardUpdate() {
                     this._triggerTorchwoodDeathLaneFire(dp);
                   }
                   this.plants.splice(pi, 1);
+                } else if (pr._isBoulder && typeof pr.onTargetImpact === "function" && pr.onTargetImpact(this, dp, caches)) {
+                  // Handled polymorphically by BoulderProjectile::vfunc_35 (0x1235d3c) -> libSnowie sub_827d0 (0x827d0)
                 } else if (pr._isBoulder) {
                   this._squishPlant(dp, null, pr.dmg || 1500);
                 } else {
@@ -11734,34 +11787,20 @@ export function installBoardUpdate() {
               }
             } else if (pr.eightiesSonicWave) {
               // ShockWaveProjectile::vfunc_35 (0xb31d64): bypasses ordinary GridItems except detonating GridItemBombegranateSeeds
-              for (let sgi = 0; sgi < this.gridItems.length; sgi++) {
-                const sg = this.gridItems[sgi];
-                if (!sg || sg.row !== prRow || sg.hp <= 0 || sg._seedAttacking) continue;
-                const sgm = this._h4_getGridMeta(sg);
-                if (sgm && sgm.isSeeds && Math.abs((LAWN_X + (sg.col + 0.5) * CELL_W) - pr.x) < 30) {
-                  sg._seedAttacking = true;
-                  sg._seedAttackElapsed = 0;
+              if (!pr.projClassName) pr.projClassName = "ShockWaveProjectile";
+              if (typeof pr.onTargetImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+              }
+              let hitSonicP = null;
+              let spFw = [];
+              let spProps = {};
+              if (typeof pr.onTargetImpact === "function") {
+                if (pr.onTargetImpact(this, prRow, caches)) {
+                  this.projectiles.splice(i, 1);
+                  continue;
                 }
               }
-              const hitSonicP = this.plants
-                .filter((p) => p && p.row === prRow && !p.isPad && p.hp > 0 && p.instantFuse <= 0 && !p.invulnerable && !p.isMint && Math.abs((LAWN_X + (p.col + 0.5) * CELL_W) - pr.x) < 30)
-                .sort((a, b) => b.col - a.col)[0];
               if (hitSonicP) {
-                const hx = LAWN_X + (hitSonicP.col + 0.5) * CELL_W;
-                const hy = LAWN_Y + (prRow + PLANT_CELL_Y) * CELL_H;
-                this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
-                this.splats.push({
-                  pam: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT",
-                  clip: "animation",
-                  x: hx,
-                  y: hy,
-                  scale: 1.0,
-                  elapsed: 0,
-                  dur: 18.0 / 30.0,
-                });
-                const spm = this._h4_getPlantMeta(hitSonicP);
-                const spFw = (spm && spm.frameworkChain) || [];
-                const spProps = this._h4_getPlantTierProps(hitSonicP);
                 const hasCap = Number(hitSonicP.maxInstantCrushDamage || hitSonicP.plantSmashDamage || spProps.SmashDamage || 0) > 0 || this._h4_hasExact(spFw, "PlantSpikerock") || this._h4_hasExact(spFw, "PlantEscapeRoot");
                 if (hasCap) this._squishPlant(hitSonicP, pr.ownerZombie || null, Number(pr.dmg || 999999));
                 else this._damagePlantFromEat(pr.ownerZombie || null, hitSonicP, Number(pr.dmg || 999999));
@@ -11872,10 +11911,18 @@ export function installBoardUpdate() {
                   pr.hitSet.add(hitP);
                   this._h4_execSnowieProjectileActions(pr, "Collision", hitP, "plant");
                   if (pr.projObjClass === "FishHookProjectileProps" || pr.projClassName === "FishHookProjectile") {
-                    const nextCol = hitP.col + 1;
-                    const blockedDest = nextCol < COLS && this.plants.some((op) => op !== hitP && op.col === nextCol && op.row === hitP.row && Boolean(op.isVine) === Boolean(hitP.isVine));
-                    if (!blockedDest) {
-                      this._h4_startPlantRelocation(hitP, nextCol, hitP.row, { dir: 1, forceArc: false });
+                    // FishHookProjectile::vfunc_35 @ 0xd52e70 & FishHookProjectile::vfunc_29 @ 0xd532f4
+                    if (typeof pr.onTargetImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                      window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                    }
+                    if (typeof pr.onTargetImpact === "function") pr.onTargetImpact(hitP, this);
+                    if (typeof pr.updateObject === "function") pr.updateObject(this);
+                    if (pr.m_state !== 3) {
+                      const nextCol = hitP.col + 1;
+                      const blockedDest = nextCol < COLS && this.plants.some((op) => op !== hitP && op.col === nextCol && op.row === hitP.row && Boolean(op.isVine) === Boolean(hitP.isVine));
+                      if (!blockedDest) {
+                        this._h4_startPlantRelocation(hitP, nextCol, hitP.row, { dir: 1, forceArc: false });
+                      }
                     }
                   } else if (pr.snowball || this._h4_hasCI(eFlags, "frost_whole_stage")) {
                     if (!(typeof this._isFrostImmunePlant === "function" && this._isFrostImmunePlant(hitP.id))) {
@@ -11888,6 +11935,10 @@ export function installBoardUpdate() {
                 if (!pr.pierce || (pr.lob && pr.age >= (pr.flightTime || 0.75))) {
                   this._h4_spawnProjectileImpactSplat(pr, pr.x, pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y, null);
                   this._h4_execSnowieProjectileActions(pr, "Destroy", hitP || null, hitP ? "plant" : "");
+                  if ((pr.projObjClass === "FishHookProjectileProps" || pr.projClassName === "FishHookProjectile") && typeof pr.onRemovedFromBoardForGameObject === "function") {
+                    // FishHookProjectile::vfunc_12 @ 0xd539d4
+                    pr.onRemovedFromBoardForGameObject(this);
+                  }
                   this.projectiles.splice(i, 1);
                   continue;
                 }
@@ -12317,11 +12368,21 @@ export function installBoardUpdate() {
                 z.stunTimer = Math.max(z.stunTimer || 0, z.zombossStunTime || 4.0);
               }
 
-              // PowerDrinkProjectileProps buffs friendly non-General zombies
+              // PowerDrinkProjectile::vfunc_37 @ 0xb789a4 & PowerDrinkProjectile::vfunc_35 @ 0xb788a4
               if (pr.projObjClass === "PowerDrinkProjectileProps" || pr.projClassName === "PowerDrinkProjectile") {
-                const condDrink = String(pFields.ConditionToApply || "");
-                if (condDrink && !this._h4_hasExact(zChain, "ZombieGeneralBase")) {
-                  this._applyZombieCondition(z, condDrink, 999999);
+                if (typeof pr.onTargetImpact !== "function" && typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                  pr.projClassName = "PowerDrinkProjectile";
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                }
+                if (typeof pr.canAffectTargetEntity === "function") {
+                  pr.canAffectTargetEntity(pr.ownerZombie || pr.ownerEntity || z, this);
+                }
+                if (!this._h4_hasExact(zChain, "ZombieGeneralBase")) {
+                  if (typeof pr.onTargetImpact === "function") {
+                    pr.onTargetImpact(this, z, pFields);
+                  } else if (pFields.ConditionToApply) {
+                    this._applyZombieCondition(z, String(pFields.ConditionToApply), 999999);
+                  }
                 }
                 this._h4_spawnProjectileImpactSplat(pr, hitImpactX, hitImpactY, z);
                 consumed = true;
@@ -12472,16 +12533,21 @@ export function installBoardUpdate() {
                 effectiveDmg = dmgPerChomp;
               }
               if (pr.projObjClass === "SnowballProjectileProps" || pr.projClassName === "SnowballProjectile") {
-                const minPct = Number(pFields.MinZombieDamagePct ?? 0.5);
-                const maxSnowDmg = Number(pFields.MaxDamage ?? 1000);
-                effectiveDmg = clamp((z.maxHp || 200) * minPct, Math.max(effectiveDmg, Number(pFields.BaseDamage || 235)), maxSnowDmg);
+                if (!pr.projClassName) pr.projClassName = "SnowballProjectile";
+                if (typeof pr.selectHomingTarget !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
+                }
+                if (typeof pr.selectHomingTarget === "function") {
+                  effectiveDmg = pr.selectHomingTarget(z, { board: this, effectiveDmg, pFields, zChain, applyDirectDamage: false });
+                }
               }
               if ((pr.projObjClass === "HeathSeekerProjectileProps" || pr.projClassName === "HeathSeekerProjectile") && pr.hitSet.size >= (pr.maxPierceHits || 3)) {
-                if (pr.finalHitDamage > 0) {
-                  effectiveDmg = pr.finalHitDamage;
-                } else if (Number(pFields.FinalHitDamageMultiplier || 0) > 0) {
-                  effectiveDmg = effectiveDmg * Number(pFields.FinalHitDamageMultiplier);
+                // HeathSeekerProjectile::vfunc_47 @ 0xff8074 & HeathSeekerProjectile::vfunc_41 @ 0xff7d34: final-hit damage promotion and target-hit counter update
+                if (typeof pr.selectHomingTarget !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+                  window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
                 }
+                if (typeof pr.selectHomingTarget === "function") effectiveDmg = Number(pr.selectHomingTarget(z, this) ?? effectiveDmg);
+                if (typeof pr.onGroundOrTargetImpact === "function") pr.onGroundOrTargetImpact(z, this);
               }
 
               const prDmgOpts = { damageFlags: baseFlags, condSpecs: pr.condSpecs };
@@ -13091,11 +13157,12 @@ export function installBoardUpdate() {
             this._h4_applySplashDamage(pr, pr.row, null, groundFlags);
           }
           if (pr.projObjClass === "DusklobberPlantfoodProjectileProps" || pr.projClassName === "DusklobberPlantfoodProjectile") {
-            const shrapDmg = Number(pFields.ShrapnelDamage || 50);
-            const shrapRad = Number(pFields.ShrapnelRadius || 2.1);
-            if (shrapDmg > 0) {
-              this._h4_applySplashDamage({ ...pr, _splashDetonatedOnce: false, splash: shrapDmg, splashRadius: shrapRad }, pr.row, null, groundFlags, true);
+            // DusklobberPlantfoodProjectile::vfunc_29 @ 0xe9d2c8 & DusklobberPlantfoodProjectile::vfunc_41 @ 0xe9d3b8: ascending bud returns 1 on ground contact and activates m_flower once (y - z) < -50.0f
+            if (typeof pr.onGroundOrTargetImpact !== "function" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
+              window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
             }
+            if (typeof pr.onGroundOrTargetImpact === "function") pr.onGroundOrTargetImpact(null);
+            if (typeof pr.updateObject === "function") pr.updateObject(this);
           }
           if (pr.projClassName === "PepperpultPlantfoodProjectile" && !pr._pepperSecondarySpawned && typeof this._h2_buildProjectileSpec === "function") {
             pr._pepperSecondarySpawned = true;

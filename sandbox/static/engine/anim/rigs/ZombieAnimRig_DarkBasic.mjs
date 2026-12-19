@@ -10,6 +10,14 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const DARK_BASIC_EMPTY_LAYERS = Object.freeze([]);
+const DARK_BASIC_HEAD_DROP_LAYERS = Object.freeze(["zombie_skull", "zombie_jaw", "zombie_pupil"]);
+const DARK_BASIC_ARM_DROP_LAYERS = Object.freeze(["zombie_arm_outer_lower", "zombie_hand_outer_01", "zombie_hand_outer_02", "zombie_hand_outer_03"]);
+const DARK_BASIC_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_arm_outer_upper", "zombie_arm_outer_upper_bone"]);
+const DARK_BASIC_CONE_ARMOR_LAYERS = Object.freeze(["zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"]);
+const DARK_BASIC_BUCKET_ARMOR_LAYERS = Object.freeze(["zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"]);
+const DARK_BASIC_CROWN_ARMOR_LAYERS = Object.freeze(["zombie_armor_crown_norm", "zombie_armor_crown_damage_01", "zombie_armor_crown_damage_02"]);
+
 export class ZombieAnimRig_DarkBasic extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +28,44 @@ export class ZombieAnimRig_DarkBasic extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_DarkBasic::vfunc_55 @ 0x112d7bc
+  getZombieHeadDropLayers() {
+    return DARK_BASIC_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_56 @ 0x112d92c
+  getZombieArmDropLayers() {
+    return DARK_BASIC_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_57 @ 0x112dac0
+  getZombieBodyDamageLayers() {
+    return DARK_BASIC_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_73 @ 0x112dc1c
+  getBasicConeArmorLayers() {
+    return DARK_BASIC_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_75 @ 0x112dc30
+  getBasicAltArmorSlot1Layers() {
+    return DARK_BASIC_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_76 @ 0x112dc44
+  getBasicAltArmorSlot2Layers() {
+    return DARK_BASIC_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_77 @ 0x112de18
+  getBasicAltArmorSlot3Layers() {
+    return DARK_BASIC_BUCKET_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_DarkBasic::vfunc_78 @ 0x112e010
+  getBasicAltArmorSlot4Layers() {
+    return DARK_BASIC_CROWN_ARMOR_LAYERS;
+  }
 }

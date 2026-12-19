@@ -10,6 +10,8 @@
  */
 import { ZombieAnimRig_Gargantuar } from "./ZombieAnimRig_Gargantuar.mjs";
 
+// ZombieAnimRig_Mech has no static layer tables; own slots update visual dirty state and EMP callback.
+
 export class ZombieAnimRig_Mech extends ZombieAnimRig_Gargantuar {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +22,18 @@ export class ZombieAnimRig_Mech extends ZombieAnimRig_Gargantuar {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Mech::vfunc_21 @ 0x11c93e0
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty();
+    }
+    return this.onMechRigEmpStateChanged(0);
+  }
+
+  // ZombieAnimRig_Mech::vfunc_67 @ 0x11c9cd4
+  onMechRigEmpStateChanged(empFlag = 0) {
+    void empFlag;
+    return undefined;
+  }
 }

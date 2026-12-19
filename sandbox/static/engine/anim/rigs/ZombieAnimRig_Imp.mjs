@@ -10,6 +10,22 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const IMP_HEAD_DROP_LAYERS = Object.freeze(["zombie_imp_skull", "zombie_imp_jaw"]);
+const IMP_ARM_DROP_LAYERS = Object.freeze(["zombie_imp_arm_outer_lower", "zombie_imp_hand_outer"]);
+const IMP_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_imp_arm_outer_upper_01", "zombie_imp_arm_outer_upper_02"]);
+
+function playClipViaSnowieHook(rig, clipName, loop = false, delegate = null) {
+  // Inline hook: libPVZ2 sub_9dbedc -> libSnowie sub_9d540 @ 0x9d540
+  if (!rig || !clipName) return -1;
+  if (typeof rig.playClipByName === 'function') {
+    const rc = rig.playClipByName(clipName, loop, delegate);
+    return Number.isFinite(rc) ? rc : 0;
+  }
+  rig._currentClipName = clipName;
+  rig._looping = Boolean(loop);
+  return 0;
+}
+
 export class ZombieAnimRig_Imp extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +36,53 @@ export class ZombieAnimRig_Imp extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Imp::vfunc_55 @ 0xb574d0
+  getZombieHeadDropLayers() {
+    return IMP_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_56 @ 0xb57608
+  getZombieArmDropLayers() {
+    return IMP_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_57 @ 0xb57768
+  getZombieBodyDamageLayers() {
+    return IMP_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_85 @ 0xb421f4
+  playImpThrownFlyingAnim(clipName = "fly", loop = false) {
+    // Dispatches through libSnowie sub_9d540 (inline hook replacing sub_9dbedc).
+    const rc = playClipViaSnowieHook(this, clipName, loop, null);
+    if (rc !== -1) {
+      this._impAnimState = 6;
+    }
+    return rc !== -1;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_86 @ 0xb42600
+  playImpLandingAnim(landingCtx = null) {
+    const clipName = (landingCtx && typeof landingCtx === "object")
+      ? (landingCtx.clipName || "land")
+      : (typeof landingCtx === "string" ? landingCtx : "land");
+    const rc = playClipViaSnowieHook(this, clipName, false, landingCtx);
+    return rc !== -1;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_87 @ 0xb578f4
+  hasImpCustomLandingClip() {
+    return false;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_88 @ 0xb578fc
+  hasImpCustomFlyingClip() {
+    return false;
+  }
+
+  // ZombieAnimRig_Imp::vfunc_89 @ 0xb42b04
+  supportsImpHitHeadAnim() {
+    return false;
+  }
 }

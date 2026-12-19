@@ -10,6 +10,13 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const BEACH_BASIC_HEAD_DROP_LAYERS = Object.freeze(["zombie_jaw", "zombie_skull", "zombie_pupil", "zombie_hair"]);
+const BEACH_BASIC_ARM_DROP_LAYERS = Object.freeze(["zombie_arm_outer_lower", "zombie_hand_outer_01", "zombie_hand_outer_02", "zombie_hand_outer_03"]);
+const BEACH_BASIC_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_arm_outer_upper", "zombie_arm_outer_upper_bone"]);
+const BEACH_BASIC_CONE_ARMOR_LAYERS = Object.freeze(["zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"]);
+const BEACH_BASIC_BUCKET_ARMOR_LAYERS = Object.freeze(["zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"]);
+const BEACH_BASIC_HIDDEN_LAYER = "zombie_seaweed1";
+
 export class ZombieAnimRig_BeachBasic extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +27,40 @@ export class ZombieAnimRig_BeachBasic extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_BeachBasic::vfunc_21 @ 0x10608b4
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty();
+    }
+    if (typeof this.setLayerVisible === "function") {
+      return this.setLayerVisible(BEACH_BASIC_HIDDEN_LAYER, false);
+    }
+    return false;
+  }
+
+  // ZombieAnimRig_BeachBasic::vfunc_55 @ 0x1060054
+  getZombieHeadDropLayers() {
+    return BEACH_BASIC_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachBasic::vfunc_56 @ 0x10601f8
+  getZombieArmDropLayers() {
+    return BEACH_BASIC_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachBasic::vfunc_57 @ 0x106038c
+  getZombieBodyDamageLayers() {
+    return BEACH_BASIC_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachBasic::vfunc_76 @ 0x10604e8
+  getBasicAltArmorSlot2Layers() {
+    return BEACH_BASIC_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachBasic::vfunc_77 @ 0x10606bc
+  getBasicAltArmorSlot3Layers() {
+    return BEACH_BASIC_BUCKET_ARMOR_LAYERS;
+  }
 }

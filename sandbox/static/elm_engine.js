@@ -120,6 +120,33 @@
     return set;
   }
 
+  // The RTID domain of an imported wave zombie entry ({id, row, count, _ref}): the editor state drops it, so it is
+  // read back from the source object the entry came from (_ref.path into state.source, e.g. Zombies[i].Type =
+  // "RTID(bull_miniboss@CurrentLevel)").
+  function zombieEntryDomain(state, ze) {
+    if (!ze) return "";
+    if (ze.domain) return String(ze.domain);
+    const ref = ze._ref;
+    const src = state && (state.source || state._baseDoc || state.baseDoc);
+    if (!ref || !Array.isArray(ref.path) || !src) return "";
+    let cur = src;
+    for (let i = 0; i < ref.path.length; i++) {
+      if (cur == null) return "";
+      cur = cur[ref.path[i]];
+    }
+    const tok = cur && typeof cur === "object" ? (cur.Type || cur.type || "") : "";
+    return typeof tok === "string" ? parseCodenameToken(tok).domain : "";
+  }
+
+  // Zombies Present of an ELM level (Waves sheet list = the "#zombies" header of an ELM export), or null
+  function zombiesPresentList(meta) {
+    if (Array.isArray(meta.zombiesPresent) && meta.zombiesPresent.length) return meta.zombiesPresent.map((x) => String(x).trim()).filter(Boolean);
+    if (typeof meta.headerZombies === "string" && meta.headerZombies.trim()) {
+      return meta.headerZombies.split(",").map((x) => x.trim()).filter(Boolean);
+    }
+    return null;
+  }
+
   function toElmCodename(rawId, domain, localAliases) {
     const p = parseCodenameToken(rawId);
     if (!p.id) return "";
@@ -409,7 +436,7 @@
           waveZCount += cnt;
           const rNum = Number(ze.row);
           const rowSlot = (Number.isFinite(rNum) && rNum >= 1 && rNum <= 5) ? Math.round(rNum) : 0;
-          const cname = toElmCodename(ze.id, ze.domain || "", localAliases);
+          const cname = toElmCodename(ze.id, zombieEntryDomain(st, ze), localAliases);
           const zCost = lookupZombieCost(cname, customCosts, modType);
           if (ze.plantfood) wavePf += cnt;
           if (isPrimary) {
@@ -494,8 +521,12 @@
     const activeMap = includeEvents ? countsWithEvents : countsWavesOnly;
     const allVec = [0, 0, 0, 0, 0, 0];
     const zombieRows = [];
-    for (let i = 0; i < order.length; i++) {
-      const cname = order[i];
+    // ELM Summary lists the Waves sheet's Zombies Present (Autopoints rows), in that order; zombies outside the list
+    // (custom JSON events) are not counted
+    const present = zombiesPresentList(meta);
+    const rowOrder = present || order;
+    for (let i = 0; i < rowOrder.length; i++) {
+      const cname = rowOrder[i];
       const vec = activeMap.get(cname) || [0, 0, 0, 0, 0, 0];
       const tot = vec[0] + vec[1] + vec[2] + vec[3] + vec[4] + vec[5];
       for (let k = 0; k < 6; k++) allVec[k] += vec[k];
@@ -525,14 +556,15 @@
         random: allVec[5],
         total: allVec[0] + allVec[1] + allVec[2] + allVec[3] + allVec[4] + allVec[5],
       },
+      zombiesPresent: present,
       allZombiesWavesOnly: (() => {
         const v = [0, 0, 0, 0, 0, 0];
-        countsWavesOnly.forEach((arr) => { for (let k = 0; k < 6; k++) v[k] += arr[k]; });
+        countsWavesOnly.forEach((arr, cn) => { if (present && present.indexOf(cn) < 0) return; for (let k = 0; k < 6; k++) v[k] += arr[k]; });
         return { rows: [v[0], v[1], v[2], v[3], v[4]], random: v[5], total: v[0] + v[1] + v[2] + v[3] + v[4] + v[5] };
       })(),
       allZombiesWithEvents: (() => {
         const v = [0, 0, 0, 0, 0, 0];
-        countsWithEvents.forEach((arr) => { for (let k = 0; k < 6; k++) v[k] += arr[k]; });
+        countsWithEvents.forEach((arr, cn) => { if (present && present.indexOf(cn) < 0) return; for (let k = 0; k < 6; k++) v[k] += arr[k]; });
         return { rows: [v[0], v[1], v[2], v[3], v[4]], random: v[5], total: v[0] + v[1] + v[2] + v[3] + v[4] + v[5] };
       })(),
       zombies: zombieRows,
@@ -600,7 +632,7 @@
         if (!ze || !ze.id) continue;
         const rn = Number(ze.row);
         const kLane = (Number.isFinite(rn) && rn >= 1 && rn <= 5) ? Math.round(rn) : 0;
-        laneMap[kLane].push({ idx: zi, ze, cname: toElmCodename(ze.id, ze.domain || "", localAliases) });
+        laneMap[kLane].push({ idx: zi, ze, cname: toElmCodename(ze.id, zombieEntryDomain(st, ze), localAliases) });
       }
     }
     const deltaCls = Math.abs(wSum.remainingPoints) < 0.01 ? "ok" : (wSum.remainingPoints > 0 ? "under" : "over");
@@ -1087,7 +1119,7 @@
               const cnt = Math.max(1, Number(ze.count || 1));
               const rn = Number(ze.row);
               const bIdx = (Number.isFinite(rn) && rn >= 1 && rn <= 5) ? (Math.round(rn) - 1) : 5;
-              const cn = toElmCodename(ze.id, ze.domain || "", localAliases);
+              const cn = toElmCodename(ze.id, zombieEntryDomain(st, ze), localAliases);
               for (let c = 0; c < cnt; c++) cols[bIdx].push(cn);
             }
           }
@@ -2142,6 +2174,14 @@
     return {
       refresh: () => render(),
       computeSummary: () => computeSummary(getState()),
+      // the level settings panel (level_settings.js) picks the sub-tab from its own section list
+      setSubTab: (id) => {
+        if (id && id !== activeSubTab) {
+          activeSubTab = String(id);
+          render();
+        }
+      },
+      getSubTab: () => activeSubTab,
     };
   }
 

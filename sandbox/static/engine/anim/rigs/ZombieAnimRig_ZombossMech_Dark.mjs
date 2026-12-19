@@ -10,6 +10,17 @@
  */
 import { ZombieAnimRig_ZombossMech } from "./ZombieAnimRig_ZombossMech.mjs";
 
+const DARK_ZOMBOSS_DAMAGE_LAYERS = Object.freeze({
+  1: Object.freeze(["dragon_damage_nose"]),
+  2: Object.freeze(["dragon_damage_snout"]),
+  3: Object.freeze(["dragon_damage_jaw"]),
+  4: Object.freeze(["dragon_damage_cheek"]),
+  5: Object.freeze(["dragon_damage_beak"]),
+  6: Object.freeze(["dragon_damage_eyeball", "dragon_damage_eye"]),
+});
+const EMPTY_DARK_DAMAGE_LAYERS = Object.freeze([]);
+const DARK_ZOMBOSS_HEAD_ANCHOR = Object.freeze({ x: -25.0, y: -125.0 });
+
 export class ZombieAnimRig_ZombossMech_Dark extends ZombieAnimRig_ZombossMech {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +30,40 @@ export class ZombieAnimRig_ZombossMech_Dark extends ZombieAnimRig_ZombossMech {
     boundEntityIds: ["zombossmech_dark", "zombossmech_dark2", "zombossmech_dark_battlez", "zombossmech_dark_rift", "zombossmech_modern_dark"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([86]);
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_20 @ 0xb07520
+  onRigOwnerInitialized() {
+    this._darkZombossFlag = 0; // this->u8_298 = 0
+  }
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_67 @ 0xb07528
+  playZombossStateClip(stateCtx = null) {
+    if (super.playZombossStateClip) {
+      return super.playZombossStateClip(stateCtx);
+    }
+    return 0;
+  }
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_68 @ 0xb076b8
+  queueZombossTransitionClip() {
+    return this.playZombossStateClip(null);
+  }
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_70 @ 0xb07794
+  getZombossDamageLayerTable(tier) {
+    return DARK_ZOMBOSS_DAMAGE_LAYERS[tier | 0] || EMPTY_DARK_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_86 @ 0xc01950
+  getZombossSecondaryStompClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "summoning";
+  }
+
+  // ZombieAnimRig_ZombossMech_Dark::vfunc_95 @ 0xb07784
+  getZombossHeadAnchorOffset() {
+    return DARK_ZOMBOSS_HEAD_ANCHOR;
+  }
 }

@@ -10,6 +10,16 @@
  */
 import { ZombieAnimRig_ZombossMech } from "./ZombieAnimRig_ZombossMech.mjs";
 
+const COWBOY_ZOMBOSS_DAMAGE_LAYERS = Object.freeze({
+  1: Object.freeze(["Zomboss_Damage_State_1_Foot", "Zomboss_Damage_State_1_Foot_Back", "Zomboss_Damage_State_1_Head_Layer", "Zomboss_Damage_State_1_Jaw"]),
+  2: Object.freeze(["Zomboss_Damage_State_2_Foot", "Zomboss_Damage_State_2_Foot_Back", "Zomboss_Damage_State_2_Head_Layer", "Zomboss_Damage_State_2_Jaw"]),
+  3: Object.freeze(["Zomboss_Damage_State_3_Foot", "Zomboss_Damage_State_3_Foot_Back", "Zomboss_Damage_State_3_Head_Layer", "Zomboss_Damage_State_3_Jaw"]),
+  4: Object.freeze(["Zomboss_Damage_State_4_Foot", "Zomboss_Damage_State_4_Foot_Back", "Zomboss_Damage_State_4_Head_Layer", "Zomboss_Damage_State_4_Jaw"]),
+  5: Object.freeze(["Zomboss_Damage_State_5_Foot", "Zomboss_Damage_State_5_Foot_Back", "Zomboss_Damage_State_5_Head_Layer", "Zomboss_Damage_State_5_Jaw"]),
+  6: Object.freeze(["Zomboss_Damage_State_6_Foot", "Zomboss_Damage_State_6_Foot_Back", "Zomboss_Damage_State_6_Head_Layer", "Zomboss_Damage_State_6_Jaw"]),
+});
+const EMPTY_COWBOY_DAMAGE_LAYERS = Object.freeze([]);
+
 export class ZombieAnimRig_ZombossMech_Cowboy extends ZombieAnimRig_ZombossMech {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +30,9 @@ export class ZombieAnimRig_ZombossMech_Cowboy extends ZombieAnimRig_ZombossMech 
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ZombossMech_Cowboy::vfunc_70 @ 0x8a8b7c
+  getZombossDamageLayerTable(tier) {
+    return COWBOY_ZOMBOSS_DAMAGE_LAYERS[tier | 0] || EMPTY_COWBOY_DAMAGE_LAYERS;
+  }
 }

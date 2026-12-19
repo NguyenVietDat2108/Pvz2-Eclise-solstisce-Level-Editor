@@ -10,6 +10,8 @@
  */
 import { ZombieAnimRig_ZombossMech } from "./ZombieAnimRig_ZombossMech.mjs";
 
+const EIGHTIES_ZOMBOSS_HEAD_ANCHOR = Object.freeze({ x: 180.0, y: -25.0 });
+
 export class ZombieAnimRig_ZombossMech_Eighties extends ZombieAnimRig_ZombossMech {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +21,33 @@ export class ZombieAnimRig_ZombossMech_Eighties extends ZombieAnimRig_ZombossMec
     boundEntityIds: ["zombossmech_eighties", "zombossmech_eighties2", "zombossmech_eighties_battlez", "zombossmech_eighties_rift", "zombossmech_modern_eighties"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([71, 72]);
+
+  // ZombieAnimRig_ZombossMech_Eighties::vfunc_32 @ 0xb3d008
+  playZombieIdleAnim(stateCtx = null) {
+    if (typeof this.playClipByName === "function") {
+      return Boolean(this.playClipByName("idle_punk", false, stateCtx));
+    }
+    this._currentClipName = "idle_punk";
+    return true;
+  }
+
+  // ZombieAnimRig_ZombossMech_Eighties::vfunc_71 @ 0xb3d1f0
+  getZombossPreIntroClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "";
+  }
+
+  // ZombieAnimRig_ZombossMech_Eighties::vfunc_72 @ 0xb3d1fc
+  getZombossIntroClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "intro";
+  }
+
+  // ZombieAnimRig_ZombossMech_Eighties::vfunc_95 @ 0xb3cff8
+  getZombossHeadAnchorOffset() {
+    return EIGHTIES_ZOMBOSS_HEAD_ANCHOR;
+  }
 }

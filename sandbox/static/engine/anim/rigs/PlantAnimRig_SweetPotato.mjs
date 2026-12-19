@@ -10,6 +10,20 @@
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
 
+// Inline-hooked helper sub_9dbce4 -> libSnowie sub_9d714 @ 0x9d714
+function dispatchSnowieClipPlay9d714(rig, clipName, loopFlag, delegate) {
+  if (typeof rig?._playClipViaActionEvent === "function") {
+    return rig._playClipViaActionEvent(clipName, loopFlag, delegate);
+  }
+  if (typeof rig?.playClip === "function") {
+    return rig.playClip(clipName, loopFlag, delegate);
+  }
+  if (rig) {
+    rig._lastClip = clipName;
+  }
+  return clipName ? 0 : -1;
+}
+
 export class PlantAnimRig_SweetPotato extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +33,34 @@ export class PlantAnimRig_SweetPotato extends PlantAnimRig {
     boundEntityIds: [],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([56]);
+
+  // PlantAnimRig_SweetPotato::vfunc_33 @ 0xee2e68
+  playPlantDamageOrStageIdleAnim(stateCtx, pam) {
+    const isVariant = Boolean(this._hasVariantSuffix ?? stateCtx?.entity?.costumed ?? false);
+    const variantSuffix = isVariant ? "2" : "";
+    const damageStage = this._damageStage ?? stateCtx?.entity?.damageStage ?? 0;
+    let clipName;
+    if (damageStage !== 0) {
+      const dmgSuffix = damageStage === 1 ? "" : "2";
+      clipName = `idle${variantSuffix}_damage${dmgSuffix}`;
+    } else {
+      clipName = `idle${variantSuffix}`;
+    }
+    dispatchSnowieClipPlay9d714(this, clipName, 0, pam ?? null);
+    if ((this._state ?? stateCtx?.rigState ?? 0) !== 1) {
+      this._pendingState = 1;
+    }
+    return true;
+  }
+
+  // PlantAnimRig_SweetPotato::vfunc_50 @ 0xee2e60
+  stopPlantLoopingRigAnim(stateCtx, pam) {
+    return 2;
+  }
+
+  // PlantAnimRig_SweetPotato::vfunc_56 @ 0x101b7d0
+  getPlantDamageClipName(stateCtx, pam) {
+    return "idle_damage";
+  }
 }

@@ -10,6 +10,21 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+const IMP_PORTER_HEAD_DROP_LAYERS = Object.freeze([
+  "zombie_imp_skull",
+  "zombie_imp_jaw",
+]);
+
+const IMP_PORTER_ARM_DROP_LAYERS = Object.freeze([
+  "zombie_imp_arm_outer_lower",
+  "zombie_imp_hand_outer",
+]);
+
+const IMP_PORTER_BODY_DAMAGE_LAYERS = Object.freeze([
+  "zombie_imp_arm_outer_upper_01",
+  "zombie_imp_arm_outer_upper_02",
+]);
+
 export class ZombieAnimRig_ImpPorter extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +35,24 @@ export class ZombieAnimRig_ImpPorter extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ImpPorter::vfunc_55 @ 0xba65c4
+  getZombieHeadDropLayers(stateCtx, pam) {
+    return IMP_PORTER_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_ImpPorter::vfunc_56 @ 0xba66fc
+  getZombieArmDropLayers(stateCtx, pam) {
+    return IMP_PORTER_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_ImpPorter::vfunc_57 @ 0xba685c
+  getZombieBodyDamageLayers(stateCtx, pam) {
+    return IMP_PORTER_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_ImpPorter::vfunc_66 @ 0xc0c788
+  supportsZombieStandardLocomotion(stateCtx, pam) {
+    return false;
+  }
 }

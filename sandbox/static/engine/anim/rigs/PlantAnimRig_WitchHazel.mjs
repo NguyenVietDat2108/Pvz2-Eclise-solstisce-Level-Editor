@@ -10,6 +10,11 @@
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
 
+const WITCHHAZEL_HIDDEN_LAYERS = Object.freeze([
+  "witchhazel_effect_left",
+  "witchhazel_effect_right",
+]);
+
 export class PlantAnimRig_WitchHazel extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +25,17 @@ export class PlantAnimRig_WitchHazel extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_WitchHazel::vfunc_21 @ 0xf435f0
+  markRigVisualDirty(stateCtx, pam) {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty(stateCtx, pam);
+    }
+    if (typeof this.setLayerVisible === "function") {
+      for (const layerName of WITCHHAZEL_HIDDEN_LAYERS) {
+        this.setLayerVisible(layerName, 0);
+      }
+    }
+    return true;
+  }
 }

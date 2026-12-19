@@ -10,6 +10,20 @@
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
 
+// Inline-hooked helper sub_9dbedc -> libSnowie sub_9d540 @ 0x9d540
+function dispatchSnowieClipPlay9d540(rig, clipName, loopFlag, delegate) {
+  if (typeof rig?._playClipViaActionEvent === "function") {
+    return rig._playClipViaActionEvent(clipName, loopFlag, delegate);
+  }
+  if (typeof rig?.playClip === "function") {
+    return rig.playClip(clipName, loopFlag, delegate);
+  }
+  if (rig) {
+    rig._lastClip = clipName;
+  }
+  return clipName ? 0 : -1;
+}
+
 export class PlantAnimRig_Torchwood extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +34,10 @@ export class PlantAnimRig_Torchwood extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Torchwood::vfunc_37 @ 0xed4a2c
+  playPlantFoodEndSequence(stateCtx, pam) {
+    const idx = dispatchSnowieClipPlay9d540(this, "plantfood", 0, pam ?? null);
+    return idx !== -1;
+  }
 }

@@ -164,9 +164,11 @@ export function installZombieActionRuntime() {
     // ZombossDropSandbagActionHandler::vfunc_13 @ 0xbb79b0, ZombossDropSandbagActionHandler::vfunc_16 @ 0xbb6ea4, ZombossDropSandbagActionHandler::vfunc_17 @ 0xbb7720
     Reg.ensureRegisteredClass("ZombossDropSandbagActionHandler", "ZombieActionHandler");
     // ZombossDropZombieActionDefinition::vfunc_15 @ 0xbb34c8
-    Reg.defineVirtualMethods("ZombossDropZombieActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossDropZombieActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossDropZombieCore === "function") {
+      globalThis.__pvz2InstallZombossDropZombieCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossDropZombieActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossDropZombieActionHandler::vfunc_16 @ 0xbb40f0, ZombossDropZombieActionHandler::vfunc_17 @ 0xbb4c9c, ZombossDropZombieActionHandler::vfunc_18 @ 0xbb5804
     Reg.ensureRegisteredClass("ZombossDropZombieActionHandler", "ZombieActionHandler");
     // ZombossEightiesDropSpeakerActionDefinition::vfunc_15 @ 0xb3d890
@@ -212,9 +214,11 @@ export function installZombieActionRuntime() {
     // ZombossHelmLostActionHandler::vfunc_16 @ 0xb959e4, ZombossHelmLostActionHandler::vfunc_17 @ 0xb95cac, ZombossHelmLostActionHandler::vfunc_18 @ 0xb95dc4
     Reg.ensureRegisteredClass("ZombossHelmLostActionHandler", "ZombieActionHandler");
     // ZombossImpCannonActionDefinition::vfunc_15 @ 0xbd5250
-    Reg.defineVirtualMethods("ZombossImpCannonActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossImpCannonActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossImpCannonCore === "function") {
+      globalThis.__pvz2InstallZombossImpCannonCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossImpCannonActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossImpCannonActionHandler::vfunc_16 @ 0xbd5cf8, ZombossImpCannonActionHandler::vfunc_17 @ 0xbd6348, ZombossImpCannonActionHandler::vfunc_18 @ 0xbd6598
     Reg.ensureRegisteredClass("ZombossImpCannonActionHandler", "ZombieActionHandler");
     // ZombossJumpActionDefinition::vfunc_15 @ 0x6fcf88
@@ -236,9 +240,11 @@ export function installZombieActionRuntime() {
     // ZombossSharkMinionAttackActionHandler::vfunc_16 @ 0xadc164
     Reg.ensureRegisteredClass("ZombossSharkMinionAttackActionHandler", "ZombieActionHandler");
     // ZombossSpawnActionDefinition::vfunc_15 @ 0x6ff18c
-    Reg.defineVirtualMethods("ZombossSpawnActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossSpawnActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossSpawnCore === "function") {
+      globalThis.__pvz2InstallZombossSpawnCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossSpawnActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossSpawnActionHandler::vfunc_14 @ 0x701d88, ZombossSpawnActionHandler::vfunc_16 @ 0x7002f4, ZombossSpawnActionHandler::vfunc_17 @ 0x700ec4, ZombossSpawnActionHandler::vfunc_18 @ 0x701630
     Reg.ensureRegisteredClass("ZombossSpawnActionHandler", "ZombieActionHandler");
     // ZombossSpawnDinoActionDefinition::vfunc_15 @ 0xb0d21c
@@ -254,15 +260,19 @@ export function installZombieActionRuntime() {
     // ZombossSpawnGlacierColumnActionHandler::vfunc_13 @ 0xb94190, ZombossSpawnGlacierColumnActionHandler::vfunc_16 @ 0xb93f7c, ZombossSpawnGlacierColumnActionHandler::vfunc_17 @ 0xb94184, ZombossSpawnGlacierColumnActionHandler::vfunc_18 @ 0xb94188
     Reg.ensureRegisteredClass("ZombossSpawnGlacierColumnActionHandler", "ZombieActionHandler");
     // ZombossSummonActionDefinition::vfunc_15 @ 0x7027fc
-    Reg.defineVirtualMethods("ZombossSummonActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossSummonActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossSummonCore === "function") {
+      globalThis.__pvz2InstallZombossSummonCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossSummonActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossSummonActionHandler::vfunc_16 @ 0x7032dc, ZombossSummonActionHandler::vfunc_17 @ 0x703d48, ZombossSummonActionHandler::vfunc_18 @ 0x70422c
     Reg.ensureRegisteredClass("ZombossSummonActionHandler", "ZombieActionHandler");
     // ZombossWalkActionDefinition::vfunc_15 @ 0x6faf00
-    Reg.defineVirtualMethods("ZombossWalkActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossWalkActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossWalkCore === "function") {
+      globalThis.__pvz2InstallZombossWalkCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossWalkActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossWalkActionHandler::vfunc_16 @ 0x6fc278, ZombossWalkActionHandler::vfunc_17 @ 0x6fc814, ZombossWalkActionHandler::vfunc_18 @ 0x6fca60
     Reg.ensureRegisteredClass("ZombossWalkActionHandler", "ZombieActionHandler");
   })();
@@ -1099,6 +1109,12 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieDropZombiesOnBoardActionDefinition" || oc === "ZombossSpawnActionDefinition" || oc === "ZombossSummonActionDefinition" || oc === "ZombossDropZombieActionDefinition") {
+        if (oc === "ZombieDropZombiesOnBoardActionDefinition") {
+          // ZombieDropZombiesOnBoardActionDefinition::vfunc_13 @ 0x148994c, vfunc_15 @ 0x148977c; ZombieDropZombiesOnBoardActionHandler::vfunc_16 @ 0x148a0c0
+          // libSnowie overrides: sub_abb580 -> libSnowie sub_8799c @ 0x8799c; sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
+          globalThis.__pvz2PromoteActionDef?.(def);
+          def.preloadReferencedResources?.(this);
+        }
         const dropSfx = String(def.getField("DropAudioEvent") || "");
         if (dropSfx && typeof this._playSfx === "function") {
           this._playSfx(dropSfx, (z.x - LAWN_X) / CELL_W);
@@ -1163,6 +1179,12 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieDropActionDefinition") {
+        // ZombieDropActionDefinition::vfunc_13 @ 0xa7137c, vfunc_15 @ 0xa7115c; ZombieDropActionHandler::vfunc_16 @ 0xa71ac8
+        // libSnowie sub_81b04 (0x81b04), sub_9d8e8 (0x9d8e8), sub_87458 (0x87458)
+        const promotedDef = typeof globalThis.__pvz2PromoteActionDef === "function" ? globalThis.__pvz2PromoteActionDef(def) : def;
+        if (promotedDef && typeof promotedDef.preloadReferencedResources === "function") {
+          promotedDef.preloadReferencedResources(this);
+        }
         const awardRaw = def.getField("AwardDrop");
         const dropDef = awardRaw ? this._h3_resolveActionDef(awardRaw) : null;
         if (dropDef) {
@@ -1712,6 +1734,11 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieIdleActionDefinition" || oc === "ZombiePlayAnimationActionDefinition" || oc === "ZombossCoverUpActionDefinition" || oc === "ZombossHelmLostActionDefinition") {
+        if (oc === "ZombiePlayAnimationActionDefinition") {
+          // ZombiePlayAnimationActionDefinition::vfunc_15 @ 0x105a1b0; ZombiePlayAnimationActionHandler::vfunc_16 @ 0x105a990, vfunc_17 @ 0x105ac10, vfunc_18 @ 0x105ac14
+          globalThis.__pvz2PromoteActionDef?.(def);
+          actState.handler?.updateAction?.(this, z, 0, actState);
+        }
         const animName = def.getField("AnimationToPlay");
         // Without MinDuration a play-animation action lasts its clip (PharaohDOTEnd plays the 29-frame die)
         let animDur = 0;

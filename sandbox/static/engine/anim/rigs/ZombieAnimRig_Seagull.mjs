@@ -20,4 +20,20 @@ export class ZombieAnimRig_Seagull extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Seagull::vfunc_54 @ 0xbd1130
+  resetZombieRigVisualState() {
+    // 0xbd1130: tail-calls sub_8de3c0(this) to reset base ZombieAnimRig visual state
+    if (super.resetZombieRigVisualState) {
+      return super.resetZombieRigVisualState();
+    }
+    this.m_visualDirty = true;
+    return undefined;
+  }
+
+  // ZombieAnimRig_Seagull::vfunc_55 @ 0xbd0fd4
+  getZombieHeadDropLayers() {
+    // 0xbd0fd4: static std::vector<std::string> {"zombie_pirate_gull_skull", "zombie_pirate_gull_jaw"}
+    return ["zombie_pirate_gull_skull", "zombie_pirate_gull_jaw"];
+  }
 }

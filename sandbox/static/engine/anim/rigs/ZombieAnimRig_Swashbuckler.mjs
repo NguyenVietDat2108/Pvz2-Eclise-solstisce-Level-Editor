@@ -20,4 +20,40 @@ export class ZombieAnimRig_Swashbuckler extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Swashbuckler::vfunc_55 @ 0xbd4268
+  getZombieHeadDropLayers() {
+    // 0xbd4268: static std::vector<std::string> {"zombie_swash_skull", "zombie_swash_jaw"}
+    return ["zombie_swash_skull", "zombie_swash_jaw"];
+  }
+
+  // ZombieAnimRig_Swashbuckler::vfunc_56 @ 0xbd43a0
+  getZombieArmDropLayers() {
+    // 0xbd43a0: static std::vector<std::string>
+    return ["zombie_swash_arm_outer_lower", "zombie_swash_hand_outer_01", "zombie_swash_hand_outer_02", "zombie_swash_hand_outer_03"];
+  }
+
+  // ZombieAnimRig_Swashbuckler::vfunc_57 @ 0xbd45d8
+  getZombieBodyDamageLayers() {
+    // 0xbd45d8: static std::vector<std::string> {"zombie_swash_arm_outer_upper_01", "zombie_swash_arm_outer_upper_02"}
+    return ["zombie_swash_arm_outer_upper_01", "zombie_swash_arm_outer_upper_02"];
+  }
+
+  // ZombieAnimRig_Swashbuckler::vfunc_67 @ 0xbd4764
+  getSwashbucklerWaistLayerName() {
+    // 0xbd4764: queries layer transform/visibility for "zombie_swash_waist" via sub_9dfbd4
+    if (typeof this.getLayerTransform === "function") {
+      return this.getLayerTransform("zombie_swash_waist");
+    }
+    return "zombie_swash_waist";
+  }
+
+  // ZombieAnimRig_Swashbuckler::vfunc_68 @ 0xbd4810
+  getSwashbucklerFootToeLayerName() {
+    // 0xbd4810: queries layer transform/visibility for "zombie_swash_foot_outer_toe" via sub_9dfbd4
+    if (typeof this.getLayerTransform === "function") {
+      return this.getLayerTransform("zombie_swash_foot_outer_toe");
+    }
+    return "zombie_swash_foot_outer_toe";
+  }
 }

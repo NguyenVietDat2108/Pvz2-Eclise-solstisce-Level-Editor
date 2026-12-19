@@ -20,4 +20,23 @@ export class PlantAnimRig_LaserBean extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_LaserBean::vfunc_21 @ 0xe4777c
+  markRigVisualDirty(...args) {
+    const res = typeof super.markRigVisualDirty === "function"
+      ? super.markRigVisualDirty(...args)
+      : undefined;
+    this.ptr_438 = 0;
+    this.ptr_430 = 0;
+    this.i32_448 = 0;
+    this.ptr_440 = 0;
+    return res;
+  }
+
+  // PlantAnimRig_LaserBean::vfunc_53 @ 0xe477ac
+  playPlantFoodLoopAnim() {
+    // Dispatches "plantfood" via sub_9dbce4 / libSnowie sub_9d714
+    const playIdx = typeof this.playClip === "function" ? this.playClip("plantfood", 0) : 0;
+    return playIdx !== -1;
+  }
 }

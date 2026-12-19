@@ -19,5 +19,59 @@ export class PlantAnimRig_FirePeashooter extends PlantAnimRig {
     boundEntityIds: ["firepeashooter"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_FirePeashooter::vfunc_12 @ 0xec2998
+  onRemovedFromBoardForGameObject() {
+    const list = this.m_fireSquareRigs ?? this.ptr_428 ?? [];
+    if (Array.isArray(list)) {
+      for (let i = 0; i < list.length; i += 1) {
+        const fx = list[i];
+        if (fx && typeof fx.removeFromBoard === "function") {
+          fx.removeFromBoard();
+        }
+        list[i] = null;
+      }
+      list.length = 0;
+    }
+    this.ptr_428 = [];
+    this.ptr_430 = 0;
+  }
+
+  // PlantAnimRig_FirePeashooter::vfunc_54 @ 0xec2c6c
+  playPlantFoodOutroAnim(...args) {
+    const list = this.m_fireSquareRigs ?? this.ptr_428 ?? [];
+    const stagger = Number(this.f32_424 ?? 0);
+    const now = Number(this.m_timeMgr?.m_time ?? this.time ?? 0);
+    if (Array.isArray(list)) {
+      for (let i = 0; i < list.length; i += 1) {
+        const fx = list[i];
+        if (fx && typeof fx === "object") {
+          fx.m_isExpiring = true;
+          fx.u8_25c = 1;
+          fx.f32_258 = now + stagger * i;
+        }
+      }
+      list.length = 0;
+    }
+    this.ptr_430 = 0;
+    return typeof super.playPlantFoodOutroAnim === "function"
+      ? Boolean(super.playPlantFoodOutroAnim(...args))
+      : true;
+  }
+
+  // PlantAnimRig_FirePeashooter::vfunc_57 @ 0xec2f08
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood";
+  }
+
+  // PlantAnimRig_FirePeashooter::vfunc_58 @ 0xec2f38
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_FirePeashooter::vfunc_59 @ 0xec2f64
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

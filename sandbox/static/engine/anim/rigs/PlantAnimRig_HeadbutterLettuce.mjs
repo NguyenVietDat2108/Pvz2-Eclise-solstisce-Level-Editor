@@ -19,5 +19,10 @@ export class PlantAnimRig_HeadbutterLettuce extends PlantAnimRig {
     boundEntityIds: ["headbutter"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58]);
+
+  // PlantAnimRig_HeadbutterLettuce::vfunc_58 @ 0x1024954
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
 }

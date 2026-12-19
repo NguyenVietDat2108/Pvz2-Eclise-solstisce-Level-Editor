@@ -20,4 +20,11 @@ export class PlantAnimRig_HotPotato extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_HotPotato::vfunc_46 @ 0xe6fc80
+  getPlantStageOrDamageClipName() {
+    // Dispatches empty/default clip via sub_9dbedc (mode 2, libSnowie sub_9d540); returns playIdx != -1
+    const playIdx = typeof this.playClip === "function" ? this.playClip("", 2) : 0;
+    return playIdx !== -1;
+  }
 }

@@ -19,5 +19,35 @@ export class PlantAnimRig_GhostPepper extends PlantAnimRig {
     boundEntityIds: ["ghostpepper"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_GhostPepper::vfunc_34 @ 0xede694
+  playPlantActionAttackAnim(arg1, arg2) {
+    // Dispatches "attack_start" with "onAttackStartFinished" callback via sub_9dbdb8 / libSnowie sub_9d268
+    const playIdx = typeof this.playClip === "function"
+      ? this.playClip("attack_start", 0, arg2 ?? "onAttackStartFinished")
+      : 0;
+    if (playIdx !== -1) {
+      if (this.i32_24c !== 14) {
+        this.i32_24c = 14;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // PlantAnimRig_GhostPepper::vfunc_57 @ 0x101b2bc
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
+
+  // PlantAnimRig_GhostPepper::vfunc_58 @ 0x101b2e8
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_GhostPepper::vfunc_59 @ 0x101b314
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

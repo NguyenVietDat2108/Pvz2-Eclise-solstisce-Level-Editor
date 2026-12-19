@@ -61,6 +61,7 @@
   let SIM = null;
   let SCHEMA_MOUNT = null;
   let ELM_MOUNT = null;
+  let LEVEL_SETTINGS = null;
 
   let currentDockTab = "plants";
   let currentCatTab = "plants";
@@ -553,7 +554,7 @@
     }
     if (touched) {
       syncCanvasPreview();
-      if (currentDockTab === "schema" && SCHEMA_MOUNT) SCHEMA_MOUNT.refresh();
+      if (levelPaneVisible("schema") && SCHEMA_MOUNT) SCHEMA_MOUNT.refresh();
     }
     return touched;
   }
@@ -676,6 +677,31 @@
           if (desc) setStatus(`Đã kích hoạt: ${desc.label}`);
         },
       });
+    }
+
+    // Level settings panel over the lawn (level_settings.js): it takes over the old waves / props / ELM / schema dock
+    // tabs, moving their controls, so every binding above keeps working by id.
+    if (window.SolsticeLevelSettings && $("lvsPanel")) {
+      LEVEL_SETTINGS = window.SolsticeLevelSettings.mount($("lvsPanel"), {
+        getState: () => STATE,
+        elm: ELM_MOUNT,
+        onShowJson: async () => {
+          if (!rawJsonEditedByUser || !$("rawJsonArea").value.trim()) {
+            await refreshRawJsonPreview(false);
+          } else if (rawJsonDirtyFromEditor) {
+            updateJsonMetaLabel("Đang sửa tay (bấm Biên dịch JSON để ghi đè)", "warn");
+          }
+        },
+        onShowSection: (id) => {
+          if (id === "waves") {
+            renderWaves();
+          } else if (id === "modules") {
+            renderInlineExtraFields();
+            if (SCHEMA_MOUNT) SCHEMA_MOUNT.refresh();
+          }
+        },
+      });
+      if ($("btnLevelSettings")) $("btnLevelSettings").onclick = () => LEVEL_SETTINGS.open();
     }
 
     SIM = new window.PvZ2Apk.Board($("simCanvas"), CATALOG, {
@@ -1070,9 +1096,15 @@
     else el.style.color = "#8a8a93";
   }
 
+  // whether an editor view (old dock tab id: waves, props = JSON, elm, schema) is on screen in the level settings panel
+  function levelPaneVisible(tabId) {
+    return Boolean(LEVEL_SETTINGS && LEVEL_SETTINGS.isShowing(tabId));
+  }
+
   function scheduleLiveJsonRefresh() {
     rawJsonDirtyFromEditor = true;
-    if (currentDockTab !== "props") return;
+    if (LEVEL_SETTINGS) LEVEL_SETTINGS.refresh();
+    if (!levelPaneVisible("props")) return;
     if (rawJsonEditedByUser) {
       updateJsonMetaLabel("Đang sửa tay (bấm Biên dịch JSON để ghi đè)", "warn");
       return;
@@ -1476,8 +1508,8 @@
     });
 
     updateBrushReadout();
-    if (currentDockTab === "waves") renderWaves();
-    else if (currentDockTab === "elm" && ELM_MOUNT) ELM_MOUNT.refresh();
+    if (levelPaneVisible("waves")) renderWaves();
+    if (levelPaneVisible("elm") && ELM_MOUNT) ELM_MOUNT.refresh();
     document.querySelectorAll("#paletteList .pkt-cell").forEach((c) => {
       const isMatch = Boolean(activeBrush && c.dataset.itemKind === activeBrush.kind && c.dataset.itemId === activeBrush.id);
       c.classList.toggle("selected", isMatch);
@@ -1698,7 +1730,7 @@
       }
       LEVELS_INDEX = out.levels || LEVELS_INDEX;
       setStatus(`Đã lưu: ${out.filename}`);
-      if (currentDockTab === "props" && !rawJsonEditedByUser) refreshRawJsonPreview(false);
+      if (levelPaneVisible("props") && !rawJsonEditedByUser) refreshRawJsonPreview(false);
     };
 
     $("btnDownloadJson").onclick = async () => {
@@ -2142,16 +2174,18 @@
   }
 
   function switchToDockTab(tabId) {
+    // the waves / props / ELM / schema views live in the level settings panel now; the dock keeps the palettes
+    const lvsSection = { waves: "waves", props: "level", elm: "waves", schema: "modules" }[tabId];
+    if (lvsSection && LEVEL_SETTINGS) {
+      LEVEL_SETTINGS.open(lvsSection);
+      return;
+    }
     document.querySelectorAll(".dtab").forEach((x) => {
       x.classList.toggle("active", x.dataset.dtab === tabId);
     });
     currentDockTab = tabId;
     const isCat = tabId === "plants" || tabId === "zombies" || tabId === "grid" || tabId === "dinos";
     $("dockCatalogPane").classList.toggle("active", isCat);
-    $("dockWavesPane").classList.toggle("active", tabId === "waves");
-    $("dockPropsPane").classList.toggle("active", tabId === "props");
-    if ($("dockElmPane")) $("dockElmPane").classList.toggle("active", tabId === "elm");
-    $("dockSchemaPane").classList.toggle("active", tabId === "schema");
 
     if (isCat) {
       currentCatTab = tabId;
@@ -2161,19 +2195,6 @@
       syncQuickWaveLabels();
       rebuildCategoryFilter();
       renderPacketMatrix();
-    } else if (tabId === "waves") {
-      renderWaves();
-    } else if (tabId === "props") {
-      renderInlineExtraFields();
-      if (!rawJsonEditedByUser || !$("rawJsonArea").value.trim()) {
-        refreshRawJsonPreview(false);
-      } else if (rawJsonDirtyFromEditor) {
-        updateJsonMetaLabel("Đang sửa tay (bấm Biên dịch JSON để ghi đè)", "warn");
-      }
-    } else if (tabId === "elm" && ELM_MOUNT) {
-      ELM_MOUNT.refresh();
-    } else if (tabId === "schema" && SCHEMA_MOUNT) {
-      SCHEMA_MOUNT.refresh();
     }
   }
 
@@ -3624,7 +3645,7 @@
           renderWaves();
           rebuildSimEventDropdown();
           syncCanvasPreview();
-          if (ELM_MOUNT && currentDockTab === "elm") ELM_MOUNT.refresh();
+          if (ELM_MOUNT && levelPaneVisible("elm")) ELM_MOUNT.refresh();
           if (rebuildSim && SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
           if (msg) setStatus(msg);
         },
@@ -5812,13 +5833,9 @@
     renderWaves();
     renderInlineExtraFields();
     rebuildSimEventDropdown();
-    if (currentDockTab === "props") {
-      if (!rawJsonEditedByUser) refreshRawJsonPreview(false);
-    } else if (currentDockTab === "elm" && ELM_MOUNT) {
-      ELM_MOUNT.refresh();
-    } else if (currentDockTab === "schema" && SCHEMA_MOUNT) {
-      SCHEMA_MOUNT.refresh();
-    }
+    if (levelPaneVisible("props") && !rawJsonEditedByUser) refreshRawJsonPreview(false);
+    if (levelPaneVisible("elm") && ELM_MOUNT) ELM_MOUNT.refresh();
+    if (levelPaneVisible("schema") && SCHEMA_MOUNT) SCHEMA_MOUNT.refresh();
     syncCanvasPreview();
     fitStageBox();
   }

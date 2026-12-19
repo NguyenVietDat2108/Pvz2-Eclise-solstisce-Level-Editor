@@ -15,6 +15,7 @@ handoff (overhaul/handoff/E_codec.md).
 import copy
 import itertools
 import os
+import re
 from collections import Counter
 
 import level_codec_core as _core
@@ -651,13 +652,39 @@ def _elm_clean_objects(raw_doc):
     return out
 
 
+def elm_header_meta(raw_doc):
+    """ELM Ver-9.2 header of an exported level, which strip_comments drops: "#comment" = "<name> | ELM: Ver-9.2 [<mod>
+    ...] | Ramp: <point guide>" and "#zombies" = the Waves sheet's Zombies Present, comma separated (written by
+    elm_codec.py export_level_to_elm_json). Returns the elmMeta fields they give, or None for a level without them."""
+    if not isinstance(raw_doc, dict):
+        return None
+    com = raw_doc.get("#comment")
+    if not isinstance(com, str) or "ELM:" not in com:
+        return None
+    meta = {"headerComment": com}
+    m_ramp = re.search(r"Ramp:\s*([^|]+)", com)
+    if m_ramp:
+        meta["pointGuide"] = m_ramp.group(1).strip()
+    m_mod = re.search(r"ELM:[^[]*\[([A-Za-z]+)", com)
+    if m_mod:
+        meta["modType"] = m_mod.group(1).upper()
+    zs = raw_doc.get("#zombies")
+    if isinstance(zs, str) and zs.strip():
+        meta["headerZombies"] = zs
+        meta["zombiesPresent"] = [t.strip() for t in zs.split(",") if t.strip()]
+    return meta
+
+
 def import_level_json(raw_doc):
+    elm_meta = elm_header_meta(raw_doc)
     raw_doc = _elm_clean_objects(raw_doc)
     """Editor state of a level (see module docstring).  The views are deep copies; `source` is never shared with them."""
     src = strip_comments(raw_doc)
     views, _ = _build(src)
     views["source"] = src
     views["sourceFloatPaths"] = integral_float_paths(src)
+    if elm_meta:
+        views["elmMeta"] = elm_meta
     return views
 
 

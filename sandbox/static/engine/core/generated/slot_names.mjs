@@ -4,13 +4,16 @@
  * core/CppCores.mjs aliases every named slot method to vfunc_N and back, so a slot keeps one name in every class.
  */
 export const SLOT_NAMES = Object.freeze({
-  "BoardEntity": Object.freeze({ "35": "applyDamage", "36": "applyInstantKillDamage", "37": "isEnergyShieldEntity", "42": "blocksPlantPlacement", "43": "canBeHitByProjectile", "44": "getRenderOrder", "45": "getEntityHeightClass", "46": "getBoardEntityTypeMask", "47": "onEntityTriggeredHazard", "48": "getEntityTypeName", "49": "onSpawned" }),
+  "BoardEntity": Object.freeze({ "35": "applyDamage", "36": "applyInstantKillDamage", "37": "isEnergyShieldEntity", "40": "canStackOrUpdateRotation", "41": "onGroundImpact", "42": "blocksPlantPlacement", "43": "canBeHitByProjectile", "44": "getRenderOrder", "45": "getEntityHeightClass", "46": "getBoardEntityTypeMask", "47": "onEntityTriggeredHazard", "48": "getEntityTypeName", "49": "onSpawned" }),
   "BouncingAndRollingProjectile": Object.freeze({ "53": "applyBounceProjectileProps" }),
   "FutureStage": Object.freeze({ "28": "unregisterFutureStageListeners" }),
   "GameObject": Object.freeze({ "7": "initObject", "8": "unregisterFromBoardManager", "9": "onAddedToBoard", "11": "onRemovingFromBoard", "12": "onRemovedFromBoardForGameObject" }),
   "GridItem": Object.freeze({ "50": "isDestroyableObstacle", "51": "hasHitpoints", "52": "isCrushableOrActiveObstacle", "53": "isPlantTeamBreakableGridItem", "54": "isActiveZombieSpawnerGridItem", "55": "evaluatePlantingRestrictions", "56": "startDestroyAnim", "57": "onRemovedAudioCleanup", "58": "drawDebugHealthOverlay", "59": "drawDebugCollisionRect", "60": "drawDebugInfoText", "61": "setupAnimRig", "62": "onDamaged", "63": "onDestroyed" }),
   "GridItemAnimation": Object.freeze({ "64": "triggerDamageHitFlash", "65": "getAnimationGridExtents", "66": "getPopAnimRenderOffset", "67": "getPopAnimRenderScale" }),
+  "GridItemBreakableTarget": Object.freeze({ "68": "initBreakableTargetHealth", "69": "isBreakableTargetDestroyedFlag", "70": "setBreakableTargetDestroyedFlag" }),
+  "GridItemEntityTargeting": Object.freeze({ "71": "updateEntityTargetingTick", "72": "acquireBestBoardTarget", "73": "clearLockedBoardTarget", "74": "queryCandidateTargetsInRadius", "75": "applyEffectToTargetedEntities", "76": "playTargetingActionAnim", "77": "onTargetingAnimationComplete" }),
   "GridItemGravestone": Object.freeze({ "68": "getPlantingRestrictionReason", "69": "canBeEatenByGravebuster" }),
+  "GridItemTriggerTile": Object.freeze({ "68": "isTriggerTileArmedNow", "69": "tryActivateTriggerTile", "70": "findEntitiesOnTriggerCell", "71": "hasQualifyingTriggerTarget", "72": "onTriggerTileActivated" }),
   "InfernoProjectile": Object.freeze({ "53": "stepWhirlwindTargets", "54": "scheduleWhirlwindDamageTick", "55": "pushWhirlwindCapturedZombies", "56": "hasWhirlwindLifetimeExpired", "57": "playWhirlwindDissipateAnim", "58": "releaseWhirlwindCapturedZombies", "59": "attachWhirlwindBackEffect", "60": "bindWhirlwindAnimStopCallback" }),
   "LevelModule": Object.freeze({ "13": "registerModuleCallbacks", "14": "collectModuleResources", "15": "blocksStandardLevelFlow", "16": "isModuleEnabledForLevel", "17": "resetModuleRuntimeState", "18": "applyModuleBoardSetup" }),
   "PlantBombegranate": Object.freeze({ "121": "onBombegranateActionEvent" }),

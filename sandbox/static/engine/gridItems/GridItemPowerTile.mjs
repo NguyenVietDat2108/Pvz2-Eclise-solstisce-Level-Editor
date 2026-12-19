@@ -2,11 +2,46 @@
  * GridItemPowerTile.mjs
  * Pure ES6 implementation of libPVZ2.so GridItemPowerTile.
  * RTTI Inheritance: GridItemPowerTile -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x2420368 (68 virtual slots)
  * Bound Solstice Entities: powertile_alpha, powertile_beta, powertile_gamma, powertile_delta, powertile_epsilon
+ * libSnowie override: helper sub_9dbce4 -> libSnowie sub_9d714 @ 0x9d714 (EffectAnimRig_LinkedTile clip playback).
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
+
+function getPowerTileProps(self) {
+  return self.props || (self.catalogRecord && self.catalogRecord.propsMerged) || {};
+}
+
+function playPowerTileClip(self, board, clipName) {
+  // Ports helper sub_9dbce4 -> libSnowie sub_9d714
+  const effectiveClip = (board && board.actionEventOverrides && board.actionEventOverrides[clipName]) || clipName;
+  self.activeClip = effectiveClip;
+  if (self.animRig && typeof self.animRig.play === "function") {
+    self.animRig.play(effectiveClip);
+  }
+  return effectiveClip;
+}
+
+function hasValidPowerTilePlant(self, board) {
+  // Mirrors vfunc_49 scan excluding "powerplant" and GridItemLilyPad (sub_80cf74)
+  if (!board || !Array.isArray(board.plants)) return false;
+  return board.plants.some((p) => {
+    if (!p || p.hp <= 0 || p.col !== self.col || p.row !== self.row) return false;
+    const id = String(p.id || p.typeName || "").toLowerCase();
+    if (id === "powerplant") return false;
+    if (p.isPad || String(p.className || "").includes("LilyPad")) return false;
+    return true;
+  });
+}
+
+function isPowerTilePropagationActive(self, board) {
+  if (!board || !board.powerTileSubsystem) return false;
+  const key = `${self.col},${self.row}`;
+  if (typeof board.powerTileSubsystem.isActiveAt === "function") {
+    return Boolean(board.powerTileSubsystem.isActiveAt(self.col, self.row));
+  }
+  return Boolean(board.powerTileSubsystem.activeCells && board.powerTileSubsystem.activeCells[key]);
+}
 
 export class GridItemPowerTile extends GridItemAnimation {
   static binaryMetadata = Object.freeze({
@@ -20,5 +55,84 @@ export class GridItemPowerTile extends GridItemAnimation {
 
   constructor(catalogRecord, options = {}) {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "GridItemPowerTile" });
+    this._powerActive = false;
+    this._delegatesRegistered = false;
+  }
+
+  // GridItemPowerTile::vfunc_7 @ 0xc92920
+  initObject(board) {
+    if (typeof super.initObject === "function") {
+      super.initObject(board);
+    }
+    this._delegatesRegistered = true;
+    return true;
+  }
+
+  // GridItemPowerTile::vfunc_12 @ 0xc93310
+  onRemovedFromBoardForGameObject(board) {
+    // Mirrors 0xc91c70 removal notification & sub_96c98c event bus flush
+    this._powerActive = false;
+    if (board && typeof board.notifyPowerTileRemoved === "function") {
+      board.notifyPowerTileRemoved(this);
+    }
+    if (typeof super.onRemovedFromBoardForGameObject === "function") {
+      return super.onRemovedFromBoardForGameObject(board);
+    }
+    return true;
+  }
+
+  // GridItemPowerTile::vfunc_29 @ 0xc930d4
+  updateObject(board, dt) {
+    if (typeof super.updateObject === "function") {
+      super.updateObject(board, dt);
+    }
+    if (this._powerActive && !isPowerTilePropagationActive(this, board)) {
+      this._powerActive = false;
+      playPowerTileClip(this, board, "animation3");
+    }
+  }
+
+  // GridItemPowerTile::vfunc_44 @ 0xc933b0
+  getRenderOrder() {
+    // Mirrors sub_abb948(row, 1)
+    return 300000 + 1 + (5 - (Number(this.row) || 0)) * -16000;
+  }
+
+  // GridItemPowerTile::vfunc_49 @ 0xc92b98
+  onSpawned(board) {
+    if (typeof this.onRemovedFromBoardForGameObject === "function") this.onRemovedFromBoardForGameObject.call(Object.create(Object.getPrototypeOf(this)), null);
+    if (typeof this.initObject === "function") this.initObject(board);
+    if (typeof this.updateObject === "function") this.updateObject(board, 0);
+    if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+    if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+    if (typeof this.isDestroyableObstacle === "function") this.isDestroyableObstacle();
+    // Mirrors plant scan excluding "powerplant" and GridItemLilyPad
+    if (hasValidPowerTilePlant(this, board)) {
+      this._powerActive = true;
+      playPowerTileClip(this, board, "animation2");
+    } else {
+      this._powerActive = false;
+      playPowerTileClip(this, board, "animation5");
+    }
+    this.regionFlags = (this.regionFlags || 0) | 0x4;
+    if (typeof this.updateObject === "function") this.updateObject(board, 0);
+  }
+
+  // GridItemPowerTile::vfunc_50 @ 0xc9385c
+  isDestroyableObstacle() {
+    return false;
+  }
+
+  // GridItemPowerTile::vfunc_61 @ 0xc92a5c
+  setupAnimRig(board) {
+    if (typeof super.setupAnimRig === "function") {
+      super.setupAnimRig(board);
+    }
+    const props = getPowerTileProps(this);
+    this._powerActive = false;
+    this.popAnimName = props.PopAnim || "POPANIM_BACKGROUNDS_TILE_LINKTILE_01";
+    this.tileClass = String(props.TileClass || this.tileClass || "alpha");
+    playPowerTileClip(this, board, "animation");
+    return true;
   }
 }

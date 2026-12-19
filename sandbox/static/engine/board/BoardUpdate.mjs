@@ -17954,7 +17954,9 @@ export function installBoardUpdate() {
             const potGi = this.gridItems[potIdx];
             const potMeta = this._h4_getGridMeta(potGi);
             const stacks = (potMeta && potMeta.props && Array.isArray(potMeta.props.EffectStacks)) ? potMeta.props.EffectStacks : [];
-            if (stacks.length) {
+            if (typeof potGi.applyDamage === "function") {
+              potGi.applyDamage({ amount: potGi.maxHp || 50, flags: 0x70000, sourceZombie: z }, this);
+            } else if (stacks.length) {
               if (!z.speedCondTimers) z.speedCondTimers = {};
               z._potionStackIdx = Math.min(stacks.length - 1, (z._potionStackIdx == null ? -1 : z._potionStackIdx) + 1);
               const stackCond = String(stacks[z._potionStackIdx] || "");

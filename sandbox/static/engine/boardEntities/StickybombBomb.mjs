@@ -1,12 +1,14 @@
 /**
  * StickybombBomb.mjs
- * libPVZ2.so StickybombBomb. Shell: its own C++ vtable slots are not ported yet.
+ * libPVZ2.so StickybombBomb — ported ES6 board entity module.
  * RTTI Inheritance: StickybombBomb -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x24433b8 (50 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
  */
 import { BoardEntity } from "./BoardEntityBase.mjs";
+
+function getNowSeconds(entity) {
+  return entity?.board?.time ?? entity?.m_board?.time ?? 0;
+}
 
 export class StickybombBomb extends BoardEntity {
   static binaryMetadata = Object.freeze({
@@ -15,4 +17,19 @@ export class StickybombBomb extends BoardEntity {
     virtualSlotCount: 50,
     rttiChain: ["StickybombBomb", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
+
+  // StickybombBomb::vfunc_29 @ 0xfcc048
+  updateObject(...args) {
+    if (typeof super.updateObject === 'function') super.updateObject(...args);
+    if (this.m_state === 1 && getNowSeconds(this) > (this.m_detonateTime ?? Infinity)) {
+      this.m_detonated = true;
+      this.m_dead = true;
+    }
+    return this;
+  }
+
+  // StickybombBomb::vfunc_47 @ 0x1024c28
+  onEntityTriggeredHazard(...args) {
+    return;
+  }
 }

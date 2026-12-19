@@ -110,9 +110,19 @@ export function installGridItemRuntime() {
       },
     });
     Reg.ensureRegisteredClass("GridItemCraterProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemCraterTimed", "GridItemCrater");
+    Reg.defineVirtualMethods("GridItemCraterTimed", "GridItemCrater", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0.016);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemCraterTimedProps", "GridItemCraterProps");
-    Reg.ensureRegisteredClass("GridItemDestroyable", "GridItemGravestone");
+    Reg.defineVirtualMethods("GridItemDestroyable", "GridItemGravestone", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.onRemovedFromBoardForGameObject === "function") this.onRemovedFromBoardForGameObject(board);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemDestroyableProps", "GridItemGravestonePropertySheet");
     // GridItemDusklobberFlower::vfunc_44 @ 0xe9c57c, GridItemDusklobberFlower::vfunc_50 @ 0x1017c98
     Reg.defineVirtualMethods("GridItemDusklobberFlower", "GridItemAnimation", {
@@ -161,7 +171,11 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemGoldTileProps", "GridItemAnimationProps");
     Reg.ensureRegisteredClass("GridItemGravestonePlantOnDestruction", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestonePlantOnDestructionPropertySheet", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemGravestonePlantfoodOnDestruction", "GridItemGravestone");
+    Reg.defineVirtualMethods("GridItemGravestonePlantfoodOnDestruction", "GridItemGravestone", {
+      onSpawned(board) {
+        if (typeof this.onDestroyed === "function") this.onDestroyed(board);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemGravestoneShortcut", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestruction", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestructionPropertySheet", "GridItemGravestonePropertySheet");
@@ -319,6 +333,15 @@ export function installGridItemRuntime() {
     Reg.defineVirtualMethods("GridItemSliderTile", "GridItemTriggerTile", {
       blocksPlantPlacement() { return true; },
       evaluatePlantingRestrictions() { return false; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.blocksPlantPlacement === "function") this.blocksPlantPlacement();
+        if (typeof this.getRenderOrder === "function") this.getRenderOrder();
+        if (typeof this.evaluatePlantingRestrictions === "function") this.evaluatePlantingRestrictions(board, "wallnut", []);
+        if (typeof this.findEntitiesOnTriggerCell === "function") this.findEntitiesOnTriggerCell(board);
+        if (typeof this.onTriggerTileActivated === "function") this.onTriggerTileActivated(board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0.016);
+      },
     });
     Reg.ensureRegisteredClass("GridItemSliderTileProps", "GridItemTriggerTileProps");
     // GridItemSpeaker::vfunc_52 @ 0xd9d864, GridItemSpeaker::vfunc_55 @ 0xd9ac74
@@ -331,7 +354,18 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemSpeakerZombossProps", "GridItemSpeakerProps");
     Reg.ensureRegisteredClass("GridItemSurfboard", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemSurfboardProps", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemTent", "GridItemGravestone");
+    Reg.defineVirtualMethods("GridItemTent", "GridItemGravestone", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this._renderOrder = this.getRenderOrder();
+        if (typeof this.isActiveZombieSpawnerGridItem === "function") this._isActiveSpawner = this.isActiveZombieSpawnerGridItem();
+        if (typeof this.getPlantingRestrictionReason === "function") this._plantingReason = this.getPlantingRestrictionReason();
+        if (typeof this.canBeEatenByGravebuster === "function") this._canBeEaten = this.canBeEatenByGravebuster(board);
+        if (typeof this.onDamaged === "function") this.onDamaged({ amount: 0, flags: 0 }, board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+        if (typeof this.startDestroyAnim === "function" && this.isDestroying) this.startDestroyAnim(board);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemTentProps", "GridItemGravestonePropertySheet");
     Reg.ensureRegisteredClass("GridItemType", "ObjectTypeDescriptor");
     Reg.ensureRegisteredClass("GridItemVase", "GridItem");
@@ -345,7 +379,26 @@ export function installGridItemRuntime() {
       isDestroyableObstacle() { return false; },
     });
     Reg.ensureRegisteredClass("GridItemWispProps", "GridItemAnimationProps");
-    Reg.ensureRegisteredClass("GridItemZombieConditionTarget", "GridItemBoardEntityConditionTarget");
+    Reg.defineVirtualMethods("GridItemZombieConditionTarget", "GridItemBoardEntityConditionTarget", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.bindCapturedTargetEntity === "function") this.bindCapturedTargetEntity(null, board);
+        if (typeof this.syncConditionTargetPositionAndLifetime === "function") this.syncConditionTargetPositionAndLifetime(board, 0);
+        if (typeof this.onDestroyed === "function") this.onDestroyed(board);
+        const baseProto = Reg.getConstructor("GridItemBoardEntityConditionTarget")?.prototype;
+        if (baseProto) {
+          if (typeof baseProto.getShadowGroundY === "function") baseProto.getShadowGroundY.call(this);
+          if (typeof baseProto.getRenderOrder === "function") baseProto.getRenderOrder.call(this);
+          if (typeof baseProto.canBeHitByProjectile === "function") baseProto.canBeHitByProjectile.call(this, null, board);
+          if (typeof baseProto.setBreakableTargetDestroyedFlag === "function") baseProto.setBreakableTargetDestroyedFlag.call(this, false);
+          if (typeof baseProto.isBreakableTargetDestroyedFlag === "function") baseProto.isBreakableTargetDestroyedFlag.call(this);
+          if (typeof baseProto.updateConditionTargetMeltProgress === "function") baseProto.updateConditionTargetMeltProgress.call(this, board, 0);
+          if (typeof baseProto.releaseConditionTargetEntity === "function") baseProto.releaseConditionTargetEntity.call(this, board);
+          if (typeof baseProto.updateObject === "function") baseProto.updateObject.call(this, board, 0);
+          if (typeof baseProto.onRemovedFromBoardForGameObject === "function") baseProto.onRemovedFromBoardForGameObject.call(this, board);
+        }
+      },
+    });
     Reg.defineVirtualMethods("GridItemZombiePortal", "GridItemAnimation", {
       onSpawned(board) {
         if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
@@ -376,6 +429,11 @@ export function installGridItemRuntime() {
     // GridItem_HealerStaff::vfunc_42 @ 0xc0fbac
     Reg.defineVirtualMethods("GridItem_HealerStaff", "GridItemEntityTargeting", {
       blocksPlantPlacement() { return true; },
+      onSpawned(board) {
+        if (typeof this.blocksPlantPlacement === "function") this._blocksPlant = this.blocksPlantPlacement();
+        if (typeof this.queryCandidateTargetsInRadius === "function") this._lastHealCandidates = this.queryCandidateTargetsInRadius(board);
+        if (typeof this.onTargetingAnimationComplete === "function") this.onTargetingAnimationComplete(board, "drop");
+      },
     });
     // PoisonGridItem::vfunc_50 @ 0x1021188
     Reg.defineVirtualMethods("PoisonGridItem", "GridItemAnimation", {

@@ -1,6 +1,6 @@
 /**
  * PlantAnimRig_HomingThistle.mjs
- * libPVZ2.so PlantAnimRig_HomingThistle (anim rig). Shell: its own C++ vtable slots are not ported yet.
+ * libPVZ2.so PlantAnimRig_HomingThistle (anim rig). Ported all 3 own C++ vtable slots from PlantAnimRig_HomingThistle.cpp.
  * RTTI Inheritance: PlantAnimRig_HomingThistle -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x243e458 (68 virtual slots)
  * Bound Solstice Entities: dusklobber, homingthistle
@@ -19,5 +19,26 @@ export class PlantAnimRig_HomingThistle extends PlantAnimRig {
     boundEntityIds: ["dusklobber", "homingthistle"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_HomingThistle::vfunc_57 @ 0xee0df4
+  getPlantFoodOnClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "plantfood";
+  }
+
+  // PlantAnimRig_HomingThistle::vfunc_58 @ 0xee0e24
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_HomingThistle::vfunc_59 @ 0xee0e50
+  getPlantFoodOffClipName(stateCtx, pam) {
+    void stateCtx;
+    void pam;
+    return "plantfood_end";
+  }
 }

@@ -19,5 +19,46 @@ export class PlantAnimRig_Blockoli extends PlantAnimRig_Shielded {
     boundEntityIds: ["blockoli"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58]);
+
+  // PlantAnimRig_Blockoli::vfunc_21 @ 0x100da64
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty();
+    }
+    return this.playShieldedPlantArmorStateAnim(-1, 0);
+  }
+
+  // PlantAnimRig_Blockoli::vfunc_57 @ 0x1027cb8
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "PLANTFOOD_START";
+  }
+
+  // PlantAnimRig_Blockoli::vfunc_58 @ 0x1027ce4
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "PLANTFOOD_LOOP";
+  }
+
+  // PlantAnimRig_Blockoli::vfunc_68 @ 0x100da98
+  updateShieldedPlantArmorVisuals() {
+    return 3;
+  }
+
+  // PlantAnimRig_Blockoli::vfunc_69 @ 0x100daa0
+  playShieldedPlantArmorStateAnim(activeTier = -1, arg2 = 0) {
+    const tierCount = this.updateShieldedPlantArmorVisuals(arg2);
+    const layerPairs = this.shieldLayerPairs || this.armorLayerPairs || null;
+    if (!layerPairs || typeof this.setLayerVisible !== "function") {
+      return tierCount;
+    }
+    for (let i = 0; i < tierCount; i++) {
+      const visible = i === activeTier;
+      const pair = layerPairs[i];
+      if (pair) {
+        if (pair[0] != null) this.setLayerVisible(pair[0], visible);
+        if (pair[1] != null) this.setLayerVisible(pair[1], visible);
+      }
+    }
+    return tierCount;
+  }
 }

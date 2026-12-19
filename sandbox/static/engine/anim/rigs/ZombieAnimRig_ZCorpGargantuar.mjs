@@ -20,4 +20,16 @@ export class ZombieAnimRig_ZCorpGargantuar extends ZombieAnimRig_Gargantuar {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ZCorpGargantuar::vfunc_44 @ 0x129d984
+  getZombieHeadParticleType() {
+    return "particle_head";
+  }
+
+  // ZombieAnimRig_ZCorpGargantuar::vfunc_55 @ 0x129d9b4
+  getZombieHeadDropLayers() {
+    return Object.freeze([
+      "Zombie_Corporate_Gargantuar_Head",
+    ]);
+  }
 }

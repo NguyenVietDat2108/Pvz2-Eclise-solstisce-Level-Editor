@@ -20,4 +20,29 @@ export class PlantAnimRig_WasabiWhip extends PlantIdleAwareAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_WasabiWhip::vfunc_21 @ 0xf2e1a0
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty();
+    }
+    // C++ initializes int32[3] = {35, 35, 1} (0x2300000023, 1) at this + 0x428.
+    this.wasabiStateWeights = Object.freeze([35, 35, 1]);
+    return this.wasabiStateWeights;
+  }
+
+  // PlantAnimRig_WasabiWhip::vfunc_33 @ 0xf2e254
+  playPlantDamageOrStageIdleAnim(stateCtx, pam) {
+    // libSnowie sub_9d714 hooks helper sub_9dbce4 for clip lookup.
+    const ok = typeof super.playPlantDamageOrStageIdleAnim === "function"
+      ? Boolean(super.playPlantDamageOrStageIdleAnim(stateCtx, pam))
+      : false;
+    if (!ok) {
+      return false;
+    }
+    if (Number(this.i32_24c ?? 0) !== 1) {
+      this.stageIdleTimer = 5e-324;
+    }
+    return true;
+  }
 }

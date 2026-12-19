@@ -20,4 +20,31 @@ export class ZombieAnimRig_CarnieGrinderhead extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_CarnieGrinderhead::vfunc_55 @ 0xbf4360
+  getZombieHeadDropLayers() {
+    return Object.freeze([
+      "zombie_skull",
+      "zombie_jaw",
+      "zombie_pupil",
+    ]);
+  }
+
+  // ZombieAnimRig_CarnieGrinderhead::vfunc_56 @ 0xbf44d0
+  getZombieArmDropLayers() {
+    return Object.freeze([
+      "zombie_arm_outer_lower",
+      "zombie_hand_outer_01",
+      "zombie_hand_outer_02",
+      "zombie_hand_outer_03",
+    ]);
+  }
+
+  // ZombieAnimRig_CarnieGrinderhead::vfunc_57 @ 0xbf4664
+  getZombieBodyDamageLayers() {
+    return Object.freeze([
+      "zombie_arm_outer_upper",
+      "zombie_arm_outer_upper_bone",
+    ]);
+  }
 }

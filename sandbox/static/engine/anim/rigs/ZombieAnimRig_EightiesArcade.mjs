@@ -20,4 +20,30 @@ export class ZombieAnimRig_EightiesArcade extends ZombieWithPushingActionAnimRig
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_EightiesArcade::vfunc_55 @ 0xb27dd4
+  getZombieHeadDropLayers() {
+    return Object.freeze([
+      "zombie_troglobite_jaw",
+      "zombie_troglobite_skull",
+    ]);
+  }
+
+  // ZombieAnimRig_EightiesArcade::vfunc_56 @ 0xb27f34
+  getZombieArmDropLayers() {
+    return Object.freeze([
+      "zombie_troglobite_arm_outer_lower",
+      "zombie_troglobite_hand_outer",
+      "zombie_troglobite_hand_oute_push",
+      "zombie_hand_outer_02",
+    ]);
+  }
+
+  // ZombieAnimRig_EightiesArcade::vfunc_57 @ 0xb28148
+  getZombieBodyDamageLayers() {
+    return Object.freeze([
+      "zombie_troglobite_arm_outer_upper",
+      "zombie_troglobite_arm_outer_upper_bone",
+    ]);
+  }
 }

@@ -19,5 +19,29 @@ export class ZombieAnimRig_TigerGrassTiger extends ZombieAnimRig_Chicken {
     boundEntityIds: ["tigergrass_tiger"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([59, 61]);
+
+  // ZombieAnimRig_TigerGrassTiger::vfunc_33 @ 0xc0a698
+  playZombieWalkAnim() {
+    return true;
+  }
+
+  // ZombieAnimRig_TigerGrassTiger::vfunc_35 @ 0xc0a6a0
+  playZombieEatAnim() {
+    return true;
+  }
+
+  // ZombieAnimRig_TigerGrassTiger::vfunc_59 @ 0xb864f0
+  getZombieWalkClipName(stateCtx, pam) {
+    // Decoded ARM64 SSO prefix at 0xb8650c..0xb86528: "lvl" (len 3)
+    const level = Number(this.u8_2a8 ?? stateCtx?.entity?.level ?? 1);
+    return `lvl${level}_tiger_attack`;
+  }
+
+  // ZombieAnimRig_TigerGrassTiger::vfunc_61 @ 0xb866e4
+  getZombieEatClipName(stateCtx, pam) {
+    // Decoded ARM64 SSO prefix at 0xb86700..0xb8671c: "lvl" (len 3)
+    const level = Number(this.u8_2a8 ?? stateCtx?.entity?.level ?? 1);
+    return `lvl${level}_tiger_attack`;
+  }
 }

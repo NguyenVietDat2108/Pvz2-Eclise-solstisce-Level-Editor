@@ -20,4 +20,15 @@ export class ZombieAnimRig_RomanShield extends ZombieAnimRig_Camel {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_RomanShield::vfunc_41 @ 0xbde224
+  cloneZombieRigForDeath(stateCtx) {
+    // Decoded ARM64 SSO constant at 0xbde28c..0xbde2b0: "roman" (len 5)
+    // Looks up ZombieType "roman" via ObjectTypeDirectory (g_data_0x256a620)
+    // and resolves death rig clone helper; helper sub_b16770 hooked by libSnowie sub_8d494.
+    const lookupKey = "roman";
+    const directory = stateCtx?.zombieTypeDirectory || stateCtx?.entity?.typeDirectory || null;
+    const zombieType = directory && typeof directory.get === "function" ? directory.get(lookupKey) : null;
+    return zombieType ? { typeKey: lookupKey, zombieType } : { typeKey: lookupKey, zombieType: null };
+  }
 }

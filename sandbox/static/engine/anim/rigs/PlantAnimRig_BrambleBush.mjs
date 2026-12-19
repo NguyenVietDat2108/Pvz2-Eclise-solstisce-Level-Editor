@@ -19,5 +19,20 @@ export class PlantAnimRig_BrambleBush extends PlantAnimRig {
     boundEntityIds: ["bramblebush"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_BrambleBush::vfunc_57 @ 0x1027e8c
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "PLANTFOOD_START";
+  }
+
+  // PlantAnimRig_BrambleBush::vfunc_58 @ 0x1027eb8
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "PLANTFOOD_LOOP";
+  }
+
+  // PlantAnimRig_BrambleBush::vfunc_59 @ 0x1027ee4
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "PLANTFOOD_END";
+  }
 }

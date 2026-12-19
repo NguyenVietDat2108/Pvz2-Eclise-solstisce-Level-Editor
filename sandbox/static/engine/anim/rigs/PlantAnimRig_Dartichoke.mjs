@@ -19,5 +19,35 @@ export class PlantAnimRig_Dartichoke extends PlantAnimRig {
     boundEntityIds: ["dartichoke"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59, 63, 64, 65]);
+
+  // PlantAnimRig_Dartichoke::vfunc_57 @ 0xfa8c40
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood";
+  }
+
+  // PlantAnimRig_Dartichoke::vfunc_58 @ 0xfa8c70
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_Dartichoke::vfunc_59 @ 0xfa8c9c
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
+
+  // PlantAnimRig_Dartichoke::vfunc_63 @ 0x1023218
+  getPlantReloadStartClipName(stateCtx, pam) {
+    return "reload_start";
+  }
+
+  // PlantAnimRig_Dartichoke::vfunc_64 @ 0x102324c
+  getPlantReloadLoopClipName(stateCtx, pam) {
+    return "reload_loop";
+  }
+
+  // PlantAnimRig_Dartichoke::vfunc_65 @ 0x1023284
+  getPlantReloadEndClipName(stateCtx, pam) {
+    return "reload_end";
+  }
 }

@@ -19,5 +19,43 @@ export class PlantAnimRig_Dandelion extends PlantAnimRig {
     boundEntityIds: ["dandelion"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([60, 61, 62, 63, 64, 65]);
+
+  // PlantAnimRig_Dandelion::vfunc_40 @ 0x101ca70
+  playPlantSecondaryAttackAnim(stateCtx, pam) {
+    if (this.i32_24c !== 8) {
+      this.i32_24c = 8;
+    }
+    return true;
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_60 @ 0x101ca94
+  getPlantHelpedOnClipName(stateCtx, pam) {
+    return "";
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_61 @ 0x101caa0
+  getPlantHelpedLoopClipName(stateCtx, pam) {
+    return "special_attack_start";
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_62 @ 0x101cad4
+  getPlantHelpedOffClipName(stateCtx, pam) {
+    return "";
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_63 @ 0x101cae0
+  getPlantReloadStartClipName(stateCtx, pam) {
+    return "";
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_64 @ 0x101caec
+  getPlantReloadLoopClipName(stateCtx, pam) {
+    return "special_attack_idle_loop";
+  }
+
+  // PlantAnimRig_Dandelion::vfunc_65 @ 0x101cb44
+  getPlantReloadEndClipName(stateCtx, pam) {
+    return "special_attack_spawn_ready";
+  }
 }

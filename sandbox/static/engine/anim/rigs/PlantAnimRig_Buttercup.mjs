@@ -19,5 +19,10 @@ export class PlantAnimRig_Buttercup extends PlantAnimRig {
     boundEntityIds: ["buttercup"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58]);
+
+  // PlantAnimRig_Buttercup::vfunc_58 @ 0x1027a2c
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood";
+  }
 }

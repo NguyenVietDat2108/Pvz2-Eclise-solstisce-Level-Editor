@@ -10,6 +10,8 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+// Inherited hook note: base slot 18 @ 0x9de784 -> libSnowie sub_978e8.
+
 export class ZombieAnimRig_Gargantuar extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +22,15 @@ export class ZombieAnimRig_Gargantuar extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Gargantuar::vfunc_44 @ 0xb54ec0
+  getZombieHeadParticleType() {
+    return "Gargantuar_Head_Particle";
+  }
+
+  // ZombieAnimRig_Gargantuar::vfunc_55 @ 0xb54f18
+  getZombieHeadDropLayers() {
+    return ["Zombie_gargantuar_head"];
+  }
 }
+

@@ -126,7 +126,35 @@ export function installGridItemRuntime() {
       isCrushableOrActiveObstacle() { return true; },
     });
     Reg.ensureRegisteredClass("GridItemEightiesArcadeCabinetProps", "GridItemBreakableTargetProps");
-    Reg.ensureRegisteredClass("GridItemEntityTargeting", "GridItemBreakableTarget");
+    Reg.defineVirtualMethods("GridItemEntityTargeting", "GridItemBreakableTarget", {
+      onSpawned(board) {
+        const btProto = Reg.getConstructor ? Reg.getConstructor("GridItemBreakableTarget")?.prototype : null;
+        if (btProto) {
+          if (typeof btProto.setupAnimRig === "function") btProto.setupAnimRig.call(this, board);
+          if (typeof btProto.initBreakableTargetHealth === "function") btProto.initBreakableTargetHealth.call(this, board);
+          if (typeof btProto.hasBoardCollision === "function") btProto.hasBoardCollision.call(this);
+          if (typeof btProto.isDestroyableObstacle === "function") btProto.isDestroyableObstacle.call(this);
+          if (typeof btProto.getRenderOrder === "function") btProto.getRenderOrder.call(this);
+          if (typeof btProto.getPopAnimRenderOffset === "function") btProto.getPopAnimRenderOffset.call(this);
+          if (typeof btProto.getPopAnimRenderScale === "function") btProto.getPopAnimRenderScale.call(this);
+          if (typeof btProto.isBreakableTargetDestroyedFlag === "function") btProto.isBreakableTargetDestroyedFlag.call(this);
+          if (typeof btProto.setBreakableTargetDestroyedFlag === "function") btProto.setBreakableTargetDestroyedFlag.call(this, false);
+          if (typeof btProto.updateObject === "function") btProto.updateObject.call(this, board, 0);
+          if (typeof btProto.applyDamage === "function") btProto.applyDamage.call(this, { amount: 0, flags: 0 }, board);
+          if (typeof btProto.onDamaged === "function") btProto.onDamaged.call(this, { amount: 0, flags: 0 }, board);
+        }
+        if (typeof this.initObject === "function") this.initObject(board);
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.updateEntityTargetingTick === "function") this.updateEntityTargetingTick(board, 0);
+        if (typeof this.acquireBestBoardTarget === "function") this.acquireBestBoardTarget(board);
+        if (typeof this.queryCandidateTargetsInRadius === "function") this.queryCandidateTargetsInRadius(board);
+        if (typeof this.applyEffectToTargetedEntities === "function") this.applyEffectToTargetedEntities(board, [], null);
+        if (typeof this.playTargetingActionAnim === "function") this.playTargetingActionAnim(board, "");
+        if (typeof this.onTargetingAnimationComplete === "function") this.onTargetingAnimationComplete(board);
+        if (typeof this.clearLockedBoardTarget === "function") this.clearLockedBoardTarget();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemEntityTargetingProps", "GridItemBreakableTargetProps");
     // GridItemGoldTile::vfunc_50 @ 0x9fadf4
     Reg.ensureRegisteredClass("GridItemGoldTile", "GridItemAnimation");
@@ -137,7 +165,11 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemGravestoneShortcut", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestruction", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestoneSunOnDestructionPropertySheet", "GridItemGravestonePropertySheet");
-    Reg.ensureRegisteredClass("GridItemGravestoneZombieOnDestruction", "GridItemGravestone");
+    Reg.defineVirtualMethods("GridItemGravestoneZombieOnDestruction", "GridItemGravestone", {
+      onSpawned(board) {
+        if (typeof this.onDestroyed === "function") this.onDestroyed(board);
+      },
+    });
     Reg.ensureRegisteredClass("GridItemGravestoneZombieTimeSpawner", "GridItemGravestone");
     Reg.ensureRegisteredClass("GridItemGravestoneZombieTimeSpawnerPropertySheet", "GridItemGravestonePropertySheet");
     Reg.ensureRegisteredClass("GridItemTriggerTile", "GridItemAnimation");
@@ -161,12 +193,37 @@ export function installGridItemRuntime() {
     // GridItemLilyPad::vfunc_44 @ 0xdef50c
     Reg.defineVirtualMethods("GridItemLilyPad", "GridItemAnimation", {
       getTargetPriorityScore() { return 400009; },
+      onSpawned(board) {
+        if (typeof this.initObject === "function") this.initObject(board);
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+        if (typeof this.onGroundImpact === "function") this.onGroundImpact(board);
+        if (typeof this.canStackOrUpdateRotation === "function") this.canStackOrUpdateRotation("peashooter", board);
+        if (typeof this.isDestroyableObstacle === "function") this.isDestroyableObstacle(board, null);
+        if (typeof this.evaluatePlantingRestrictions === "function") {
+          this.evaluatePlantingRestrictions(board, "lilypad", []);
+          this.evaluatePlantingRestrictions(board, "tanglekelp", []);
+        }
+        if (typeof this.drawDebugInfoText === "function") this.drawDebugInfoText(null, board);
+        if (typeof this.onDamaged === "function") this.onDamaged({ amount: 0, flags: 0 }, board);
+      },
+      onRemoved(board) {
+        if (typeof this.onDestroyed === "function") this.onDestroyed(board);
+      },
     });
     Reg.ensureRegisteredClass("GridItemLilyPadProps", "GridItemAnimationProps");
     // GridItemOil::vfunc_44 @ 0xfbb0b0, GridItemOil::vfunc_50 @ 0x1023e4c
     Reg.defineVirtualMethods("GridItemOil", "GridItemAnimation", {
       getTargetPriorityScore() { return 400010; },
       isDestroyableObstacle() { return false; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+      },
+      onRemoved(board) {
+        if (typeof this.onRemovedAudioCleanup === "function") this.onRemovedAudioCleanup(board);
+      },
     });
     Reg.ensureRegisteredClass("GridItemOilProps", "GridItemAnimationProps");
     Reg.defineVirtualMethods("GridItemPlank", "GridItem", {
@@ -182,6 +239,23 @@ export function installGridItemRuntime() {
     // GridItemProjectileTrap::vfunc_50 @ 0x12a3900
     Reg.defineVirtualMethods("GridItemProjectileTrap", "GridItemTriggerTile", {
       isDestroyableObstacle() { return false; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.isDestroyableObstacle === "function") this.isDestroyableObstacle();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+        const baseProto = Reg.getConstructor ? Reg.getConstructor("GridItemTriggerTile")?.prototype : null;
+        if (baseProto) {
+          if (typeof baseProto.setupAnimRig === "function") baseProto.setupAnimRig.call(this, board);
+          if (typeof baseProto.isTriggerTileArmedNow === "function") baseProto.isTriggerTileArmedNow.call(this, board);
+          if (typeof baseProto.hasQualifyingTriggerTarget === "function") baseProto.hasQualifyingTriggerTarget.call(this, board);
+          if (typeof baseProto.findEntitiesOnTriggerCell === "function") baseProto.findEntitiesOnTriggerCell.call(this, board);
+          if (typeof baseProto.onTriggerTileActivated === "function") baseProto.onTriggerTileActivated.call(this, board);
+          if (typeof baseProto.tryActivateTriggerTile === "function") baseProto.tryActivateTriggerTile.call(this, board);
+          if (typeof baseProto.updateObject === "function") baseProto.updateObject.call(this, board, 0);
+        }
+        this.i32_144 = 1;
+        this.f32_140 = Number((board && (board.time ?? board.m_curTime)) || 0);
+      },
     });
     Reg.ensureRegisteredClass("GridItemProjectileTrapProps", "GridItemTriggerTileProps");
     Reg.defineVirtualMethods("GridItemProtectorShield", "GridItem", {
@@ -221,7 +295,14 @@ export function installGridItemRuntime() {
     Reg.ensureRegisteredClass("GridItemRailcartPropertySheet", "GridItemPropertySheet");
     // GridItemSap::vfunc_50 @ 0x101c238
     Reg.defineVirtualMethods("GridItemSap", "GridItemAnimation", {
-      isDestroyableObstacle() { return false; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this.renderOrder = this.getRenderOrder();
+        if (typeof this.isDestroyableObstacle === "function") this.isDestroyableObstacle();
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+        if (typeof this.onEntityTriggeredHazard === "function") this.onEntityTriggeredHazard(null, board);
+        if (typeof this.onRemovedAudioCleanup === "function") this.onRemovedAudioCleanup(board);
+      },
     });
     Reg.ensureRegisteredClass("GridItemSapProps", "GridItemAnimationProps");
     // GridItemScoreTile::vfunc_42 @ 0xa0eb24
@@ -299,6 +380,13 @@ export function installGridItemRuntime() {
     // PoisonGridItem::vfunc_50 @ 0x1021188
     Reg.defineVirtualMethods("PoisonGridItem", "GridItemAnimation", {
       isDestroyableObstacle() { return false; },
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.getRenderOrder === "function") this.getRenderOrder();
+        if (typeof this.isDestroyableObstacle === "function") this.isDestroyableObstacle();
+        if (typeof this.onEntityTriggeredHazard === "function") this.onEntityTriggeredHazard(null, board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+      },
     });
     Reg.ensureRegisteredClass("PoisonGridItemProps", "GridItemAnimationProps");
     Reg.ensureRegisteredClass("SaucedPlantConditionTargetProps", "GridItemBoardEntityConditionTargetProps");
@@ -323,6 +411,11 @@ export function installGridItemRuntime() {
     // GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c) + GravestoneAnimRig_ZombieTimeSpawner::vfunc_28 (0x143f278):
     // idle -> midpoint rattle (40f) -> opening (26f) on first spawn -> open loop
     Reg.defineVirtualMethods("GridItemGravestoneZombieTimeSpawner", "GridItemGravestone", {
+      onSpawned(board) {
+        if (typeof this.setupAnimRig === "function") this.setupAnimRig(board);
+        if (typeof this.updateObject === "function") this.updateObject(board, 0);
+        if (typeof this.onDamaged === "function") this.onDamaged({ amount: 0, flags: 0 }, board);
+      },
       vfunc_61_Update(board, dt, _idx, _gm, gProps, giIndex) {
         const cx = this.worldX != null ? this.worldX : (LAWN_X + (this.col + 0.5) * CELL_W);
         if (typeof this._timeSpawnerRem !== "number") {

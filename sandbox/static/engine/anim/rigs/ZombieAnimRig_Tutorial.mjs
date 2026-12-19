@@ -10,6 +10,25 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const TUTORIAL_HEAD_LAYERS = Object.freeze([
+  "zombie_skull", "zombie_jaw",
+]);
+const TUTORIAL_ARM_LAYERS = Object.freeze([
+  "zombie_arm_outer_lower", "zombie_hand_outer_01", "zombie_hand_outer_02", "zombie_hand_outer_03",
+]);
+const TUTORIAL_BODY_DAMAGE_LAYERS = Object.freeze([
+  "zombie_arm_outer_upper", "zombie_arm_outer_upper_bone",
+]);
+const TUTORIAL_CONE_ARMOR_LAYERS = Object.freeze([
+  "zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02",
+]);
+const TUTORIAL_BUCKET_ARMOR_LAYERS = Object.freeze([
+  "zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02",
+]);
+const TUTORIAL_BRICK_ARMOR_LAYERS = Object.freeze([
+  "zombie_armor_brick_norm", "zombie_armor_brick_damage_01", "zombie_armor_brick_damage_02",
+]);
+
 export class ZombieAnimRig_Tutorial extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +39,42 @@ export class ZombieAnimRig_Tutorial extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Tutorial::vfunc_55 @ 0x12e3914
+  getZombieHeadDropLayers() {
+    // Layer toggling routes through sub_b16770 (libSnowie sub_8d494 @ 0x8d494)
+    return TUTORIAL_HEAD_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_56 @ 0x12e3a58
+  getZombieArmDropLayers() {
+    return TUTORIAL_ARM_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_57 @ 0x12e3bec
+  getZombieBodyDamageLayers() {
+    return TUTORIAL_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_73 @ 0x12e3d48
+  getBasicConeArmorLayers() {
+    // Delegates to sub_8ddcf8 default armor layer table
+    return TUTORIAL_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_75 @ 0x12e3d5c
+  getBasicAltArmorSlot1Layers() {
+    // Delegates to sub_8ddcf8 default armor layer table
+    return TUTORIAL_BRICK_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_76 @ 0x12e3d70
+  getBasicAltArmorSlot2Layers() {
+    return TUTORIAL_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_Tutorial::vfunc_77 @ 0x12e3f44
+  getBasicAltArmorSlot3Layers() {
+    return TUTORIAL_BUCKET_ARMOR_LAYERS;
+  }
 }

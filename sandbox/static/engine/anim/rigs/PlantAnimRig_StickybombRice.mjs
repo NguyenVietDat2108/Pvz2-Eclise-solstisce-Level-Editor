@@ -19,5 +19,10 @@ export class PlantAnimRig_StickybombRice extends PlantAnimRig {
     boundEntityIds: ["stickybombrice"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58]);
+
+  // PlantAnimRig_StickybombRice::vfunc_58 @ 0x1024dfc
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
 }

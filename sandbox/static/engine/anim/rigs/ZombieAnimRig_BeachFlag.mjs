@@ -10,6 +10,12 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const B14_HEAD_DROP_LAYERS = Object.freeze(["zombie_basic_skull", "zombie_basic_jaw", "zombie_pupil"]);
+const B14_ARM_DROP_LAYERS = Object.freeze(["zombie_basic_arm_outer_lower", "zombie_basic_hand_outer_01", "zombie_basic_hand_outer_02"]);
+const B14_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_arm_outer_upper", "zombie_arm_outer_upper_bone"]);
+const B14_EMPTY_LAYERS = Object.freeze([]);
+
+
 export class ZombieAnimRig_BeachFlag extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +26,39 @@ export class ZombieAnimRig_BeachFlag extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_BeachFlag::vfunc_55 @ 0x145ee08
+  getZombieHeadDropLayers() {
+    return B14_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_56 @ 0x145ef70
+  getZombieArmDropLayers() {
+    return B14_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_57 @ 0x145f168
+  getZombieBodyDamageLayers() {
+    return B14_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_73 @ 0x145f2d8
+  getBasicConeArmorLayers() {
+    return B14_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_75 @ 0x145f2c4
+  getBasicAltArmorSlot1Layers() {
+    return B14_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_76 @ 0x145f2ec
+  getBasicAltArmorSlot2Layers() {
+    return B14_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachFlag::vfunc_77 @ 0x145f300
+  getBasicAltArmorSlot3Layers() {
+    return B14_EMPTY_LAYERS;
+  }
 }

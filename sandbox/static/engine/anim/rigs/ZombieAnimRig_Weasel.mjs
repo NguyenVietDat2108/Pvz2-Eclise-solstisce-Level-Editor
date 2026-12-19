@@ -19,5 +19,15 @@ export class ZombieAnimRig_Weasel extends ZombieAnimRig_Chicken {
     boundEntityIds: ["iceage_weasel", "iceage_weasel_template", "iz_weasel"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([59, 61]);
+
+  // ZombieAnimRig_Weasel::vfunc_59 @ 0xae96a8
+  getZombieWalkClipName(stateCtx, pam) {
+    return "walk";
+  }
+
+  // ZombieAnimRig_Weasel::vfunc_61 @ 0xae96cc
+  getZombieEatClipName(stateCtx, pam) {
+    return "EAT_LOOP";
+  }
 }

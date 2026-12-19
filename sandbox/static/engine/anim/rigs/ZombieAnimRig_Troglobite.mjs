@@ -10,6 +10,11 @@
  */
 import { ZombieWithPushingActionAnimRig } from "./ZombieWithPushingActionAnimRig.mjs";
 
+const TROGLOBITE_HEAD_DROP_LAYERS = Object.freeze(["_zombie_head_idle", "zombie_troglobite_head", "zombie_troglobite_jaw", "zombie_troglobite_skull"]);
+const TROGLOBITE_ARM_DROP_LAYERS = Object.freeze(["zombie_troglobite_arm_outer_lower", "zombie_troglobite_hand_outer", "zombie_troglobite_hand_oute_push", "zombie_hand_outer_01", "zombie_hand_outer_02"]);
+const TROGLOBITE_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_troglobite_arm_outer_upper", "zombie_troglobite_arm_outer_upper_bone"]);
+const TROGLOBITE_HIDDEN_LAYER = "ice_block_full";
+
 export class ZombieAnimRig_Troglobite extends ZombieWithPushingActionAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +25,30 @@ export class ZombieAnimRig_Troglobite extends ZombieWithPushingActionAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Troglobite::vfunc_21 @ 0xb8efcc
+  markRigVisualDirty() {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty();
+    }
+    if (typeof this.setLayerVisible === "function") {
+      return this.setLayerVisible(TROGLOBITE_HIDDEN_LAYER, false);
+    }
+    return false;
+  }
+
+  // ZombieAnimRig_Troglobite::vfunc_55 @ 0xb8f078
+  getZombieHeadDropLayers() {
+    return TROGLOBITE_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_Troglobite::vfunc_56 @ 0xb8f480
+  getZombieArmDropLayers() {
+    return TROGLOBITE_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_Troglobite::vfunc_57 @ 0xb8f894
+  getZombieBodyDamageLayers() {
+    return TROGLOBITE_BODY_DAMAGE_LAYERS;
+  }
 }

@@ -10,6 +10,13 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const FUTURE_BASIC_EMPTY_LAYERS = Object.freeze([]);
+const FUTURE_BASIC_HEAD_DROP_LAYERS = Object.freeze(["zombie_skull", "zombie_jaw", "zombie_pupil"]);
+const FUTURE_BASIC_ARM_DROP_LAYERS = Object.freeze(["zombie_arm_outer_lower", "zombie_hand_outer_01", "zombie_hand_outer_02", "zombie_hand_outer_03"]);
+const FUTURE_BASIC_BODY_DAMAGE_LAYERS = Object.freeze(["zombie_arm_outer_upper", "zombie_arm_outer_upper_bone"]);
+const FUTURE_BASIC_CONE_ARMOR_LAYERS = Object.freeze(["zombie_armor_cone_norm", "zombie_armor_cone_damage_01", "zombie_armor_cone_damage_02"]);
+const FUTURE_BASIC_BUCKET_ARMOR_LAYERS = Object.freeze(["zombie_armor_bucket_norm", "zombie_armor_bucket_damage_01", "zombie_armor_bucket_damage_02"]);
+
 export class ZombieAnimRig_FutureBasic extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +27,39 @@ export class ZombieAnimRig_FutureBasic extends ZombieAnimRig_Basic {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_FutureBasic::vfunc_55 @ 0x63d59c
+  getZombieHeadDropLayers() {
+    return FUTURE_BASIC_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_56 @ 0x63d70c
+  getZombieArmDropLayers() {
+    return FUTURE_BASIC_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_57 @ 0x63d8a0
+  getZombieBodyDamageLayers() {
+    return FUTURE_BASIC_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_73 @ 0x63d9fc
+  getBasicConeArmorLayers() {
+    return FUTURE_BASIC_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_75 @ 0x63da10
+  getBasicAltArmorSlot1Layers() {
+    return FUTURE_BASIC_EMPTY_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_76 @ 0x63da24
+  getBasicAltArmorSlot2Layers() {
+    return FUTURE_BASIC_CONE_ARMOR_LAYERS;
+  }
+
+  // ZombieAnimRig_FutureBasic::vfunc_77 @ 0x63dbf8
+  getBasicAltArmorSlot3Layers() {
+    return FUTURE_BASIC_BUCKET_ARMOR_LAYERS;
+  }
 }

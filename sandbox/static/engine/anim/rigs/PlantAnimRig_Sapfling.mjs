@@ -19,5 +19,20 @@ export class PlantAnimRig_Sapfling extends PlantAnimRig {
     boundEntityIds: ["custom_sapfling", "sapfling"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_Sapfling::vfunc_57 @ 0x101c100
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
+
+  // PlantAnimRig_Sapfling::vfunc_58 @ 0x101c12c
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_Sapfling::vfunc_59 @ 0x101c158
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

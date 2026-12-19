@@ -10,6 +10,34 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+const BOOMBOX_HEAD_DROP_LAYERS = Object.freeze([
+  "zombie_egypt_ra_skull",
+  "zombie_egypt_ra_skull_power",
+  "zombie_egypt_ra_jaw",
+]);
+
+const BOOMBOX_ARM_DROP_LAYERS = Object.freeze([
+  "zombie_egypt_ra_hand_outer",
+  "zombie_egypt_ra_hand_outer2",
+  "zombie_egypt_ra_arm_outer_lower",
+]);
+
+const BOOMBOX_BODY_DAMAGE_LAYERS = Object.freeze([
+  "zombie_egypt_ra_arm_outer_upper_01",
+  "zombie_egypt_ra_arm_outer_upper_02",
+]);
+
+// Helper sub_9dfbd4 @ 0x9dfbd4: resolve PopAnim layer bounds/visibility
+function queryPopAnimLayerVisible(rig, layerName) {
+  if (typeof rig?.getLayerBounds === "function") {
+    return Boolean(rig.getLayerBounds(layerName));
+  }
+  if (typeof rig?.isLayerVisible === "function") {
+    return Boolean(rig.isLayerVisible(layerName));
+  }
+  return false;
+}
+
 export class ZombieAnimRig_EightiesBoombox extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +48,27 @@ export class ZombieAnimRig_EightiesBoombox extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_EightiesBoombox::vfunc_43 @ 0xb2c9e4
+  isZombieHeadLayerVisible(stateCtx, pam) {
+    if (queryPopAnimLayerVisible(this, "zombie_egypt_ra_skull")) {
+      return true;
+    }
+    return queryPopAnimLayerVisible(this, "zombie_egypt_ra_skull_power");
+  }
+
+  // ZombieAnimRig_EightiesBoombox::vfunc_55 @ 0xb2c4e0
+  getZombieHeadDropLayers(stateCtx, pam) {
+    return BOOMBOX_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_EightiesBoombox::vfunc_56 @ 0xb2c668
+  getZombieArmDropLayers(stateCtx, pam) {
+    return BOOMBOX_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_EightiesBoombox::vfunc_57 @ 0xb2c858
+  getZombieBodyDamageLayers(stateCtx, pam) {
+    return BOOMBOX_BODY_DAMAGE_LAYERS;
+  }
 }

@@ -10,6 +10,14 @@
  */
 import { PlantAnimRig } from "./AnimRigBase.mjs";
 
+function dispatchBowlingBulbClip(rig, clipName, mode, delegate) {
+  // libSnowie sub_9d540 overrides libPVZ2 sub_9dbedc (ActionEventSubSystem clip remap)
+  if (typeof rig?.playRigClip === "function") {
+    return rig.playRigClip(clipName, mode, delegate, "sub_9d540");
+  }
+  return typeof rig?.playClip === "function" ? rig.playClip(clipName, mode) : -1;
+}
+
 export class PlantAnimRig_BowlingBulb extends PlantAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +27,23 @@ export class PlantAnimRig_BowlingBulb extends PlantAnimRig {
     boundEntityIds: ["bowlingbulb"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58]);
+
+  // PlantAnimRig_BowlingBulb::vfunc_33 @ 0xdf70f4
+  playPlantDamageOrStageIdleAnim(delegate, stateCtx) {
+    // Dispatches via libSnowie sub_9d540 (hook on sub_9dbedc): "plantfood_idle" when u8_424 != 0, else "idle"
+    const ent = stateCtx?.entity ?? this.m_owner ?? this;
+    const isPf = Boolean(ent?.u8_424 || this.u8_424 || ent?.m_isPlantFoodIdle);
+    const clipName = isPf ? "plantfood_idle" : "idle";
+    dispatchBowlingBulbClip(this, clipName, 0, delegate);
+    if (this.i32_24c !== 1) {
+      this.i32_24c = 1;
+    }
+    return true;
+  }
+
+  // PlantAnimRig_BowlingBulb::vfunc_58 @ 0x101230c
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_idle";
+  }
 }

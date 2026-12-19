@@ -20,4 +20,14 @@ export class PlantAnimRig_Blover extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Blover::vfunc_34 @ 0xe48b00
+  playPlantActionAttackAnim(actionArgs, stateCtx) {
+    // Clones actionArgs (string + 24B/28B payload) and forwards to PlantAnimRig::vfunc_34 @ 0x5c5d50
+    const cloned = actionArgs ? { ...actionArgs } : {};
+    if (typeof super.playPlantActionAttackAnim === "function") {
+      return Boolean(super.playPlantActionAttackAnim(cloned, stateCtx));
+    }
+    return false;
+  }
 }

@@ -19,5 +19,20 @@ export class PlantAnimRig_Electricitea extends PlantAnimRig {
     boundEntityIds: ["electricitea"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([57, 58, 59]);
+
+  // PlantAnimRig_Electricitea::vfunc_57 @ 0x1021f48
+  getPlantFoodOnClipName(stateCtx, pam) {
+    return "plantfood_start";
+  }
+
+  // PlantAnimRig_Electricitea::vfunc_58 @ 0x1021f74
+  getPlantFoodLoopClipName(stateCtx, pam) {
+    return "plantfood_loop";
+  }
+
+  // PlantAnimRig_Electricitea::vfunc_59 @ 0x1021fa0
+  getPlantFoodOffClipName(stateCtx, pam) {
+    return "plantfood_end";
+  }
 }

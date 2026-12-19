@@ -20,4 +20,25 @@ export class PlantAnimRig_Holonut extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Holonut::vfunc_21 @ 0xe4f1d8
+  markRigVisualDirty(...args) {
+    const res = typeof super.markRigVisualDirty === "function"
+      ? super.markRigVisualDirty(...args)
+      : undefined;
+    this.u8_424 = 0;
+    return res;
+  }
+
+  // PlantAnimRig_Holonut::vfunc_33 @ 0xe4f1fc
+  playPlantDamageOrStageIdleAnim(...args) {
+    if (this.u8_424) {
+      // Dispatches "projector_idle" via sub_9dbedc / libSnowie sub_9d540
+      const playIdx = typeof this.playClip === "function" ? this.playClip("projector_idle", 0) : 0;
+      return playIdx !== -1;
+    }
+    return typeof super.playPlantDamageOrStageIdleAnim === "function"
+      ? Boolean(super.playPlantDamageOrStageIdleAnim(...args))
+      : false;
+  }
 }

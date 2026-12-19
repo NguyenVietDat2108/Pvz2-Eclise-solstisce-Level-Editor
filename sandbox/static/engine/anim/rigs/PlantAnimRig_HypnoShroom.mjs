@@ -20,4 +20,11 @@ export class PlantAnimRig_HypnoShroom extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_HypnoShroom::vfunc_37 @ 0xecab34
+  playPlantFoodEndSequence() {
+    // Dispatches "plantfood" via sub_9dbedc (mode 0, libSnowie sub_9d540); returns playIdx != -1
+    const playIdx = typeof this.playClip === "function" ? this.playClip("plantfood", 0) : 0;
+    return playIdx !== -1;
+  }
 }

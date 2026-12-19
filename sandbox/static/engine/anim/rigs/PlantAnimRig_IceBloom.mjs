@@ -20,4 +20,12 @@ export class PlantAnimRig_IceBloom extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_IceBloom::vfunc_34 @ 0xf9eb10
+  playPlantActionAttackAnim(arg1) {
+    // Copies delegate from arg1 and dispatches via sub_9dbdb8 (mode 0, libSnowie sub_9d268)
+    const clip = arg1?.clipName ?? arg1?.clip ?? "";
+    const playIdx = typeof this.playClip === "function" ? this.playClip(clip, 0, arg1) : 0;
+    return playIdx !== -1;
+  }
 }

@@ -19,5 +19,29 @@ export class PlantAnimRig_NoctarineCloud extends PlantAnimRig {
     boundEntityIds: ["noctarinecloud"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([55]);
+
+  // PlantAnimRig_NoctarineCloud::vfunc_34 @ 0xff45cc
+  playPlantActionAttackAnim(stateCtx, pam) {
+    // Plays "animation2" by default or "animation5" when u8_424 != 0 via sub_9dbedc; sets i32_24c = 2
+    const ent = stateCtx?.entity ?? stateCtx ?? this.m_owner ?? this;
+    const alt = Boolean(ent?.u8_424 || this.u8_424);
+    const clip = alt ? "animation5" : "animation2";
+    const res = typeof this.playClip === "function" ? this.playClip(clip, 0) : 0;
+    if (res !== -1) {
+      if ((this.i32_24c ?? 0) !== 2) {
+        this.i32_24c = 2;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // PlantAnimRig_NoctarineCloud::vfunc_55 @ 0x1026cf8
+  getPlantIdleClipName(stateCtx, pam) {
+    // libSnowie sub_9d540 override point; u8_424 == 0 -> "animation", non-zero -> "animation4"
+    const ent = stateCtx?.entity ?? stateCtx ?? this.m_owner ?? this;
+    const alt = Boolean(ent?.u8_424 || this.u8_424);
+    return alt ? "animation4" : "animation";
+  }
 }

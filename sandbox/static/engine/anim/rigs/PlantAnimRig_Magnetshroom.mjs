@@ -20,4 +20,20 @@ export class PlantAnimRig_Magnetshroom extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Magnetshroom::vfunc_21 @ 0xe1bbac
+  markRigVisualDirty(stateCtx, pam) {
+    // Calls PlantAnimRig_vfunc_21_0x5c7484 then hides layer "Magnet_Item" via sub_9db8d0(this, "Magnet_Item", 0)
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty(stateCtx, pam);
+    }
+    const hidden = stateCtx?.hiddenLayers;
+    if (hidden instanceof Set) {
+      hidden.add("Magnet_Item");
+    }
+    if (typeof this.setLayerVisible === "function") {
+      this.setLayerVisible("Magnet_Item", false);
+    }
+    return true;
+  }
 }

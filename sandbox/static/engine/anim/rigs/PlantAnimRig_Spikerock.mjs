@@ -20,4 +20,34 @@ export class PlantAnimRig_Spikerock extends PlantAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // PlantAnimRig_Spikerock::vfunc_21 @ 0xeba958
+  markRigVisualDirty(stateCtx, pam) {
+    if (typeof super.markRigVisualDirty === "function") {
+      super.markRigVisualDirty(stateCtx, pam);
+    }
+    this.i32_424 = 0;
+    return true;
+  }
+
+  // PlantAnimRig_Spikerock::vfunc_35 @ 0xeba97c
+  playPlantFoodStartSequence(stateCtx, pam) {
+    // libSnowie sub_9d540 override point; plays "plantfood" via sub_9dbedc, sets i32_24c = 4, clears delegate slots +760/+936
+    const res = typeof this.playClip === "function" ? this.playClip("plantfood", 0) : 0;
+    if (res !== -1) {
+      if ((this.i32_24c ?? 0) !== 4) {
+        this.i32_24c = 4;
+      }
+      this.i32_288 = typeof stateCtx?.pfMode === "number" ? stateCtx.pfMode : 0;
+      this._pfDelegateA = null;
+      this._pfDelegateB = null;
+      return true;
+    }
+    return false;
+  }
+
+  // PlantAnimRig_Spikerock::vfunc_37 @ 0xebac2c
+  playPlantFoodEndSequence(stateCtx, pam) {
+    return 1;
+  }
 }

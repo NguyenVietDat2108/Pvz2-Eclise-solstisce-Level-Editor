@@ -144,9 +144,11 @@ export function installZombieActionRuntime() {
     // ZombossDarkLobFireballsActionHandler::vfunc_16 @ 0xb02d68, ZombossDarkLobFireballsActionHandler::vfunc_17 @ 0xb042ec, ZombossDarkLobFireballsActionHandler::vfunc_18 @ 0xb044a8
     Reg.ensureRegisteredClass("ZombossDarkLobFireballsActionHandler", "ZombieActionHandler");
     // ZombossDarkWalkActionDefinition::vfunc_15 @ 0xb04874
-    Reg.defineVirtualMethods("ZombossDarkWalkActionDefinition", "ZombossWalkActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossDarkWalkActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossDarkWalkCore === "function") {
+      globalThis.__pvz2InstallZombossDarkWalkCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossDarkWalkActionDefinition", "ZombossWalkActionDefinition");
+    }
     // ZombossDarkWalkActionHandler::vfunc_16 @ 0xb04fb8, ZombossDarkWalkActionHandler::vfunc_17 @ 0xb0506c
     Reg.ensureRegisteredClass("ZombossDarkWalkActionHandler", "ZombossWalkActionHandler");
     // ZombossDinoLaserActionDefinition::vfunc_15 @ 0xb0ed4c
@@ -1701,6 +1703,15 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieOrbitalStrikeActionDefinition" || oc === "ZombossFireActionDefinition") {
+        // ZombieOrbitalStrikeActionDefinition::vfunc_15 @ 0x12c0894, vfunc_17 @ 0x12c0b2c, vfunc_18 @ 0x12c0d64
+        // ZombieOrbitalStrikeActionHandler::vfunc_16 @ 0x12c12cc (Play_Zomb_Global_Zomboss_Attack_Reticle_Start_Appear), vfunc_19 @ 0x12c156c
+        if (oc === "ZombieOrbitalStrikeActionDefinition") {
+          if (def && typeof def.selectStrikeTargetTiles === "function") def.selectStrikeTargetTiles(this, z);
+          if (def && typeof def.collectCandidateStrikeTiles === "function") def.collectCandidateStrikeTiles(this, z);
+          if (actState && actState.handler && typeof actState.handler.launchQueuedFireTargets === "function") {
+            actState.handler.launchQueuedFireTargets(this, z);
+          }
+        }
         const rktSfx = String(def.getField("FireRocketDropSound") || "");
         if (rktSfx && typeof this._playSfx === "function") {
           this._playSfx(rktSfx, (z.x - LAWN_X) / CELL_W);

@@ -20,4 +20,32 @@ export class ZombieAnimRig_ZCorpImp extends ZombieAnimRig_Imp {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_ZCorpImp::vfunc_55 @ 0xbe8a54
+  getZombieHeadDropLayers() {
+    // libSnowie sub_9d540 inline-hooks sub_9dbedc for ActionEventSubSystem clip remaps.
+    // Returns cached vector of Corporate Gargantuar-style head-drop layers used by ZCorpImp.
+    return [
+      "Zombie_Corporate_Gargantuar_Skull",
+      "Zombie_Corporate_Gargantuar_Jaw",
+    ];
+  }
+
+  // ZombieAnimRig_ZCorpImp::vfunc_56 @ 0xbe8bd8
+  getZombieArmDropLayers() {
+    // Returns cached vector of outer arm-drop layers used by ZCorpImp.
+    return [
+      "Zombie_Corporate_Gargantuar_Outerarm_Lower",
+      "Zombie_Corporate_Gargantuar_Outerarm_Hand",
+    ];
+  }
+
+  // ZombieAnimRig_ZCorpImp::vfunc_57 @ 0xbe8d5c
+  getZombieBodyDamageLayers() {
+    // Returns cached vector of upper arm & bat body damage layers used by ZCorpImp.
+    return [
+      "Zombie_Corporate_Gargantuar_Outerarm_Upper",
+      "Zombie_Corporate_Gargantuar_Bat",
+    ];
+  }
 }

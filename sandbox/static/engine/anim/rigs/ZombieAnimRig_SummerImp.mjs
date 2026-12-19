@@ -20,4 +20,16 @@ export class ZombieAnimRig_SummerImp extends ZombieAnimRig_FutureImp {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_SummerImp::vfunc_55 @ 0xb43044
+  getZombieHeadDropLayers() {
+    // libSnowie sub_9d540 inline-hooks sub_9dbedc for ActionEventSubSystem clip remaps.
+    // Returns cached vector of SummerImp head-drop layers.
+    return [
+      "zombie_imp_skull",
+      "hotdog_layered_head",
+      "zombie_imp_jaw",
+      "hotdog_head",
+    ];
+  }
 }

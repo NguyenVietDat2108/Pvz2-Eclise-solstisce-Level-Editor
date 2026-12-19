@@ -20,4 +20,23 @@ export class ZombieAnimRig_BeachFisherman extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_BeachFisherman::vfunc_56 @ 0xacb6c8
+  getZombieArmDropLayers() {
+    // ZombieAnimRig_BeachFisherman::vfunc_56 (0xacb6c8): static lower arm/hand drop layer vector
+    return [
+      "zombie_arm_outer_lower",
+      "zombie_hand_outer",
+      "zombie_hand_outer_01",
+    ];
+  }
+
+  // ZombieAnimRig_BeachFisherman::vfunc_57 @ 0xacb830
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_BeachFisherman::vfunc_57 (0xacb830): static upper arm damage layer vector
+    return [
+      "zombie_arm_outer_upper",
+      "zombie_arm_outer_upper_bone",
+    ];
+  }
 }

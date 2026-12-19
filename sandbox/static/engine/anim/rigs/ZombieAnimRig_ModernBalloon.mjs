@@ -19,5 +19,61 @@ export class ZombieAnimRig_ModernBalloon extends ZombieAnimRig {
     boundEntityIds: ["bighead_balloon", "modern_balloon", "modern_balloon_template", "sportzball_balloon", "tutorial_balloon"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([58, 59, 61, 63]);
+
+  // ZombieAnimRig_ModernBalloon::vfunc_55 @ 0xbbd28c
+  getZombieHeadDropLayers() {
+    // ZombieAnimRig_ModernBalloon::vfunc_55 (0xbbd28c): static head/propeller drop layer vector
+    return [
+      "zombie_skull",
+      "zombie_jaw",
+      "propeller_main",
+      "propeller1",
+    ];
+  }
+
+  // ZombieAnimRig_ModernBalloon::vfunc_57 @ 0xbbd41c
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_ModernBalloon::vfunc_57 (0xbbd41c): static upper arm damage layer vector
+    return [
+      "zombie_arm_outer_upper",
+      "zombie_arm_outer_upper_bone",
+    ];
+  }
+
+  // ZombieAnimRig_ModernBalloon::vfunc_58 @ 0xbbd160
+  getZombieIdleClipName(stateCtx = null, pam = null) {
+    // ZombieAnimRig_ModernBalloon::vfunc_58 (0xbbd160): "idle_fly" when u8_298 != 0 else "idle"
+    const entity = (stateCtx && stateCtx.entity) || this.m_owner || null;
+    const isFlying = Boolean(this.m_isFlying ?? entity?.m_isFlying ?? entity?.isFlying);
+    void pam;
+    return isFlying ? "idle_fly" : "idle";
+  }
+
+  // ZombieAnimRig_ModernBalloon::vfunc_59 @ 0xbbd0fc
+  getZombieWalkClipName(stateCtx = null, pam = null) {
+    // ZombieAnimRig_ModernBalloon::vfunc_59 (0xbbd0fc): "walk_fly" when u8_298 != 0 else "walk"
+    const entity = (stateCtx && stateCtx.entity) || this.m_owner || null;
+    const isFlying = Boolean(this.m_isFlying ?? entity?.m_isFlying ?? entity?.isFlying);
+    void pam;
+    return isFlying ? "walk_fly" : "walk";
+  }
+
+  // ZombieAnimRig_ModernBalloon::vfunc_61 @ 0xbbd1c4
+  getZombieEatClipName(stateCtx = null, pam = null) {
+    // ZombieAnimRig_ModernBalloon::vfunc_61 (0xbbd1c4): "eat_fly" when u8_298 != 0 else "eat"
+    const entity = (stateCtx && stateCtx.entity) || this.m_owner || null;
+    const isFlying = Boolean(this.m_isFlying ?? entity?.m_isFlying ?? entity?.isFlying);
+    void pam;
+    return isFlying ? "eat_fly" : "eat";
+  }
+
+  // ZombieAnimRig_ModernBalloon::vfunc_63 @ 0xbbd228
+  getZombieDieClipName(stateCtx = null, pam = null) {
+    // ZombieAnimRig_ModernBalloon::vfunc_63 (0xbbd228): "die_balloon_zombie" when u8_298 != 0 else "die"
+    const entity = (stateCtx && stateCtx.entity) || this.m_owner || null;
+    const isFlying = Boolean(this.m_isFlying ?? entity?.m_isFlying ?? entity?.isFlying);
+    void pam;
+    return isFlying ? "die_balloon_zombie" : "die";
+  }
 }

@@ -20,4 +20,33 @@ export class ZombieAnimRig_Hero extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Hero::vfunc_55 @ 0xb64dc4
+  getZombieHeadDropLayers() {
+    // ZombieAnimRig_Hero::vfunc_55 (0xb64dc4): static head drop layer vector
+    return [
+      "zombie_jaw",
+      "zombie_pupil",
+      "zombie_skull",
+    ];
+  }
+
+  // ZombieAnimRig_Hero::vfunc_56 @ 0xb64f34
+  getZombieArmDropLayers() {
+    // ZombieAnimRig_Hero::vfunc_56 (0xb64f34): static lower arm/hand drop layer vector
+    return [
+      "arm_lower_outer",
+      "hand_outer",
+      "hand_outer2",
+    ];
+  }
+
+  // ZombieAnimRig_Hero::vfunc_57 @ 0xb650a4
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_Hero::vfunc_57 (0xb650a4): static upper arm damage layer vector
+    return [
+      "arm_upper_outer_norm",
+      "arm_upper_outer_bone",
+    ];
+  }
 }

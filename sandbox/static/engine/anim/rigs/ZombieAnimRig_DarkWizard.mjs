@@ -20,4 +20,34 @@ export class ZombieAnimRig_DarkWizard extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_DarkWizard::vfunc_55 @ 0xaff5c8
+  getZombieHeadDropLayers() {
+    // ZombieAnimRig_DarkWizard::vfunc_55 (0xaff5c8): static layer name vector for head drop
+    return [
+      "zombie_egyptflag_skull",
+      "zombie_egyptflag_jaw",
+      "zombie_pupil",
+      "wizard_beard_tip",
+    ];
+  }
+
+  // ZombieAnimRig_DarkWizard::vfunc_56 @ 0xaff758
+  getZombieArmDropLayers() {
+    // ZombieAnimRig_DarkWizard::vfunc_56 (0xaff758): static layer name vector for lower arm/hand drop
+    return [
+      "zombie_egyptflag_hand_outer",
+      "zombie_egyptflag_arm_outer_lower",
+      "zombie_hand_outer_02",
+    ];
+  }
+
+  // ZombieAnimRig_DarkWizard::vfunc_57 @ 0xaff908
+  getZombieBodyDamageLayers() {
+    // ZombieAnimRig_DarkWizard::vfunc_57 (0xaff908): static layer name vector for upper arm damage
+    return [
+      "zombie_egyptflag_arm_outer_upper",
+      "zombie_egyptflag_arm_outer_upper_02",
+    ];
+  }
 }

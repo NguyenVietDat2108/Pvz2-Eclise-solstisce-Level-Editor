@@ -10,6 +10,16 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+function resolveDodoImpRig(rig) {
+  // ZombieAnimRig_Dodo::vfunc_41 (0xb8afc8): resolve ZombieType "tutorial_imp" rig template
+  const typeDir = (typeof globalThis !== "undefined" && globalThis.__pvz2ZombieTypeDir) || null;
+  if (typeDir && typeof typeDir.get === "function") {
+    const entry = typeDir.get("tutorial_imp");
+    if (entry && entry.animRig) return entry.animRig;
+  }
+  return rig ? { typeName: "tutorial_imp", sourceRig: rig } : { typeName: "tutorial_imp" };
+}
+
 export class ZombieAnimRig_Dodo extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +30,18 @@ export class ZombieAnimRig_Dodo extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_Dodo::vfunc_21 @ 0xb8afa0
+  markRigVisualDirty() {
+    // ZombieAnimRig_Dodo::vfunc_21 (0xb8afa0): sub_b88d68(this, 0) then ZombieAnimRig::vfunc_21 (0x8de104)
+    this.m_dodoVisualDirty = false;
+    this.m_visualDirty = true;
+    return super.markRigVisualDirty?.();
+  }
+
+  // ZombieAnimRig_Dodo::vfunc_41 @ 0xb8afc8
+  cloneZombieRigForDeath() {
+    // ZombieAnimRig_Dodo::vfunc_41 (0xb8afc8): resolves "tutorial_imp" from ObjectTypeDirectory_ZombieType
+    return resolveDodoImpRig(this);
+  }
 }

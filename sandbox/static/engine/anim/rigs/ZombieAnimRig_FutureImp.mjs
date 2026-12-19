@@ -20,4 +20,35 @@ export class ZombieAnimRig_FutureImp extends ZombieAnimRig_Imp {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_FutureImp::vfunc_85 @ 0xb4207c
+  playImpThrownFlyingAnim(onComplete = null) {
+    // libSnowie sub_9d540 inline-hooks sub_9dbedc to remap ActionEventSubSystem clips before orig_pvz2_0x9dbedc.
+    const clipName = this._altFlightMode ? "DROP" : "fly";
+    const res = this.playClipWithDelegate?.(clipName, 0, onComplete) ?? -1;
+    if (res !== -1) {
+      this._impAnimState = 6;
+      return true;
+    }
+    return false;
+  }
+
+  // ZombieAnimRig_FutureImp::vfunc_86 @ 0xb422cc
+  playImpLandingAnim(stateCtx = null) {
+    if (this._altFlightMode) {
+      const res = this.playClipWithContext?.("IMPACT", 0, stateCtx) ?? -1;
+      return res !== -1;
+    }
+    return super.playImpLandingAnim ? super.playImpLandingAnim(stateCtx) : false;
+  }
+
+  // ZombieAnimRig_FutureImp::vfunc_89 @ 0xb427e8
+  supportsImpHitHeadAnim(stateCtx = null) {
+    if (this._altFlightMode) {
+      this._altFlightMode = false;
+      const res = this.playClipWithContext?.("TRANSITION", 0, stateCtx) ?? -1;
+      return res !== -1;
+    }
+    return false;
+  }
 }

@@ -20,4 +20,19 @@ export class ZombieAnimRig_DiscoMech extends ZombieAnimRig_Mech {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_DiscoMech::vfunc_67 @ 0xb50bd8
+  onMechRigEmpStateChanged(stage = 0) {
+    const s = Number(stage) | 0;
+    for (let i = 1; i <= 6; i++) {
+      const visible = s === i;
+      this.setLayerVisible?.(`damage${i}_disco_head`, visible);
+      this.setLayerVisible?.(`damage${i}_eyeglasses`, visible);
+      this.setLayerVisible?.(`damage${i}_sideburn`, visible);
+      if (i >= 4) {
+        this.setLayerVisible?.(`damage${i}_discoball`, visible);
+        this.setLayerVisible?.(`damage${i}_shoe`, visible);
+      }
+    }
+  }
 }

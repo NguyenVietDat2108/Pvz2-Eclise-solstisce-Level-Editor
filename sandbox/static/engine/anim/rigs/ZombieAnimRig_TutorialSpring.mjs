@@ -10,6 +10,12 @@
  */
 import { ZombieAnimRig_Tutorial } from "./ZombieAnimRig_Tutorial.mjs";
 
+const TUTORIAL_SPRING_HEAD_DROP_LAYERS = Object.freeze([
+  "zombie_skull",
+  "zombie_jaw",
+  "bunny_ears",
+]);
+
 export class ZombieAnimRig_TutorialSpring extends ZombieAnimRig_Tutorial {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +26,33 @@ export class ZombieAnimRig_TutorialSpring extends ZombieAnimRig_Tutorial {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_TutorialSpring::vfunc_40 @ 0x12e4a7c
+  dropZombieHeadParticle(particleRig = null) {
+    const result = super.dropZombieHeadParticle ? super.dropZombieHeadParticle(particleRig) : null;
+    if (this._headDropLayersCount >= 1) {
+      this.setLayerVisible?.("bunny_ears", false);
+    }
+    return result;
+  }
+
+  // ZombieAnimRig_TutorialSpring::vfunc_55 @ 0x12e4b4c
+  getZombieHeadDropLayers() {
+    return TUTORIAL_SPRING_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_TutorialSpring::vfunc_67 @ 0x12e4a6c
+  setBasicArmorVisualType(armorType = 0) {
+    if (armorType) {
+      this._hasSpringArmor = true;
+    }
+    return super.setBasicArmorVisualType ? super.setBasicArmorVisualType(armorType) : undefined;
+  }
+
+  // ZombieAnimRig_TutorialSpring::vfunc_83 @ 0x12e4cb8
+  applyBasicFlagOrPropLayers(propType = 0) {
+    if (propType && this.hasBasicArmorPropLayer?.(propType)) {
+      this.setLayerVisible?.("bunny_ears", false);
+    }
+  }
 }

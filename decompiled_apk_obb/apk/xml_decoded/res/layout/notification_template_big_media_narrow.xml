@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@0x7f0800d2" android:layout_width="-1" android:layout_height="1.52588e-05dp">
+  <ImageView android:id="@0x7f080079" android:layout_width="1.52588e-05dp" android:layout_height="1.52588e-05dp" android:scaleType="6">
+  </ImageView>
+  <include android:layout_width="5.72205e-06dp" android:layout_height="5.72205e-06dp" android:layout_marginLeft="2.38419e-07dp" android:layout_marginRight="2.38419e-07dp" android:layout_alignParentRight="true" android:layout_alignParentEnd="true" layout="@0x7f0b0032">
+  </include>
+  <include android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="1.52588e-05dp" android:layout_toLeftOf="@0x7f080057" android:layout_marginStart="1.52588e-05dp" android:layout_toStartOf="@0x7f080057" layout="@0x7f0b0039">
+  </include>
+  <LinearLayout android:orientation="0" android:id="@0x7f08008b" android:layout_width="-1" android:layout_height="5.72205e-06dp" android:layout_marginLeft="1.43051e-06dp" android:layout_marginRight="1.43051e-06dp" android:layout_toRightOf="@0x7f080079" android:layout_alignParentBottom="true" android:layoutDirection="0" android:layout_toEndOf="@0x7f080079">
+  </LinearLayout>
+  <ImageView android:id="@0x7f080031" android:background="?0x0101032c" android:layout_width="-1" android:layout_height="1.19209e-07dp" android:layout_toRightOf="@0x7f080079" android:layout_above="@0x7f08008b" android:layout_toEndOf="@0x7f080079">
+  </ImageView>
+</RelativeLayout>

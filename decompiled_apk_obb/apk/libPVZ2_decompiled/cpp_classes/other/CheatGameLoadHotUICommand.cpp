@@ -1,0 +1,107 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: CheatGameLoadHotUICommand | VTable: 0x24a4898 (7 virtual slots) | type_info 0x24a48d0
+// C++ name: CheatGameLoadHotUICommand
+// Inheritance (RTTI primary bases): CheatGameLoadHotUICommand -> CheatCommand -> Cheat -> Sexy::RtObject
+// Output group: other
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class CheatGameLoadHotUICommand : public CheatCommand {
+public:
+    // Member Fields (5 RtClass / accessed offsets):
+    uint8_t u8_8; // +0x8
+    int64_t ptr_18; // +0x18
+    int64_t ptr_50; // +0x50
+    uint8_t u8_60; // +0x60
+    int64_t ptr_70; // +0x70
+
+    // vtable[0] @ 0x11ccddc (100 bytes, 25 instructions)
+    // strings: ["CheatGameLoadHotUICommand"]
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d430));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x258d430) = call_1_1;
+            auto call_1_2 = sub_6a8990();
+            call_1_1->vfunc_8("CheatGameLoadHotUICommand", call_1_2, g_data_0x11cce40);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d430));
+        }
+        return x0;
+        // 0x11ccddc..0x11cce40: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0x11ccea8 (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x11ccea8..0x11cceb0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[2] @ 0x11d49c0 (156 bytes, 39 instructions) - deleting destructor (calls operator delete)
+    // strings: ["Єj"]
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        this->vtable = &vtable_CheatGameLoadHotUICommand;
+        if (((this->u8_60) & 1) != 0) {
+            operator_delete@plt(this->ptr_70);
+        }
+        this->vtable = &vtable_CheatCommand;
+        x0 = (int64_t)(this->ptr_50);
+        if ((this + 48) != x0) {
+            if (x0 == 0) goto loc_11d4a2c;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_11d4a28;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_11d4a28:
+        ((auto(*)(...))(x8))(x0);
+        loc_11d4a2c:
+        this->vtable = &vtable_Cheat;
+        if (((this->u8_8) & 1) != 0) {
+            operator_delete@plt(this->ptr_18);
+        }
+        return Sexy_RtObject_vfunc_2_0x163b344(this);
+        // 0x11d49c0..0x11d4a5c: 39 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // vtable[3] @ 0x11d4a5c (164 bytes, 41 instructions) - deleting destructor (calls operator delete)
+    // strings: ["Єj"]
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        this->vtable = &vtable_CheatGameLoadHotUICommand;
+        if (((this->u8_60) & 1) != 0) {
+            operator_delete@plt(this->ptr_70);
+        }
+        this->vtable = &vtable_CheatCommand;
+        x0 = (int64_t)(this->ptr_50);
+        if ((this + 48) != x0) {
+            if (x0 == 0) goto loc_11d4ac8;
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+            goto loc_11d4ac4;
+        }
+        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+        loc_11d4ac4:
+        ((auto(*)(...))(x8))(x0);
+        loc_11d4ac8:
+        this->vtable = &vtable_Cheat;
+        if (((this->u8_8) & 1) != 0) {
+            operator_delete@plt(this->ptr_18);
+        }
+        Sexy_RtObject_vfunc_2_0x163b344(this);
+        return operator_delete@plt(this);
+        // 0x11d4a5c..0x11d4b00: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (7 slots of 0x24a4898) ---
+    //   [0] 0x11ccddc  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [1] 0x11ccea8  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [2] 0x11d49c0  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [3] 0x11d4a5c  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [4] 0x163a0b8  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [5] 0x163a0ec  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [6] 0x163a0f4  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+};

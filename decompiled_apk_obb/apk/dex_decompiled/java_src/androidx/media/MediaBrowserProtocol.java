@@ -1,0 +1,45 @@
+package androidx.media;
+// SourceFile: MediaBrowserProtocol.java from classes.dex
+public class MediaBrowserProtocol {
+    public static final int CLIENT_MSG_ADD_SUBSCRIPTION;
+    public static final int CLIENT_MSG_CONNECT;
+    public static final int CLIENT_MSG_DISCONNECT;
+    public static final int CLIENT_MSG_GET_MEDIA_ITEM;
+    public static final int CLIENT_MSG_REGISTER_CALLBACK_MESSENGER;
+    public static final int CLIENT_MSG_REMOVE_SUBSCRIPTION;
+    public static final int CLIENT_MSG_SEARCH;
+    public static final int CLIENT_MSG_SEND_CUSTOM_ACTION;
+    public static final int CLIENT_MSG_UNREGISTER_CALLBACK_MESSENGER;
+    public static final int CLIENT_VERSION_1;
+    public static final int CLIENT_VERSION_CURRENT;
+    public static final java.lang.String DATA_CALLBACK_TOKEN;
+    public static final java.lang.String DATA_CALLING_PID;
+    public static final java.lang.String DATA_CALLING_UID;
+    public static final java.lang.String DATA_CUSTOM_ACTION;
+    public static final java.lang.String DATA_CUSTOM_ACTION_EXTRAS;
+    public static final java.lang.String DATA_MEDIA_ITEM_ID;
+    public static final java.lang.String DATA_MEDIA_ITEM_LIST;
+    public static final java.lang.String DATA_MEDIA_SESSION_TOKEN;
+    public static final java.lang.String DATA_NOTIFY_CHILDREN_CHANGED_OPTIONS;
+    public static final java.lang.String DATA_OPTIONS;
+    public static final java.lang.String DATA_PACKAGE_NAME;
+    public static final java.lang.String DATA_RESULT_RECEIVER;
+    public static final java.lang.String DATA_ROOT_HINTS;
+    public static final java.lang.String DATA_SEARCH_EXTRAS;
+    public static final java.lang.String DATA_SEARCH_QUERY;
+    public static final java.lang.String EXTRA_CLIENT_VERSION;
+    public static final java.lang.String EXTRA_MESSENGER_BINDER;
+    public static final java.lang.String EXTRA_SERVICE_VERSION;
+    public static final java.lang.String EXTRA_SESSION_BINDER;
+    public static final int SERVICE_MSG_ON_CONNECT;
+    public static final int SERVICE_MSG_ON_CONNECT_FAILED;
+    public static final int SERVICE_MSG_ON_LOAD_CHILDREN;
+    public static final int SERVICE_VERSION_1;
+    public static final int SERVICE_VERSION_2;
+    public static final int SERVICE_VERSION_CURRENT;
+
+    private <init>():void {
+        // registers=1, insnsUnits=4, instructions=2, tries=0
+        // invoke: java.lang.Object.<init>():void
+    }
+}

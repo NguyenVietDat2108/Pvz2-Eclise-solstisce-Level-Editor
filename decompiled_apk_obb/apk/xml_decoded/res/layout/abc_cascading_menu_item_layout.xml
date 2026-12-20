@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.view.menu.ListMenuItemView xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="1" android:layout_width="-1" android:layout_height="-2" android:minWidth="2.3365e-05dp">
+  <ImageView android:id="@0x7f080076" android:background="@0x7f070034" android:layout_width="-1" android:layout_height="1.19209e-07dp" android:layout_marginTop="4.76837e-07dp" android:layout_marginBottom="4.76837e-07dp">
+  </ImageView>
+  <LinearLayout android:id="@0x7f080061" android:duplicateParentState="true" android:layout_width="-1" android:layout_height="?0x7f03007b" style="@0x7f0f00b1">
+    <TextView android:textAppearance="?0x7f0300f8" android:layout_gravity="0x10" android:id="@0x7f0800eb" android:duplicateParentState="true" android:layout_width="-2" android:layout_height="-2" android:singleLine="true" style="@0x7f0f00b6">
+    </TextView>
+    <Space android:layout_width="0dp" android:layout_height="1.19209e-07dp" android:layout_weight="1">
+    </Space>
+    <TextView android:textAppearance="?0x7f0300ff" android:layout_gravity="0x10" android:id="@0x7f0800c5" android:duplicateParentState="true" android:layout_width="-2" android:layout_height="-2" android:singleLine="true" style="@0x7f0f00b3">
+    </TextView>
+    <ImageView android:layout_gravity="0x11" android:id="@0x7f0800d4" android:visibility="2" android:layout_width="-2" android:layout_height="-2" android:scaleType="5" style="@0x7f0f00b4">
+    </ImageView>
+  </LinearLayout>
+</androidx.appcompat.view.menu.ListMenuItemView>

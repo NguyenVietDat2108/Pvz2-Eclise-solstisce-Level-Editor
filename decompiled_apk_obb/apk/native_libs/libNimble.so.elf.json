@@ -1,0 +1,398 @@
+{
+ "file": "lib/arm64-v8a/libNimble.so",
+ "sizeBytes": 5984,
+ "machine": 183,
+ "elfType": 3,
+ "entry": 1728,
+ "segmentCount": 8,
+ "segments": [
+  {
+   "type": "LOAD",
+   "flags": 5,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 3392,
+   "memSize": 3392,
+   "align": 65536
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 3528,
+   "va": 69064,
+   "fileSize": 576,
+   "memSize": 608,
+   "align": 65536
+  },
+  {
+   "type": "DYNAMIC",
+   "flags": 6,
+   "offset": 3544,
+   "va": 69080,
+   "fileSize": 480,
+   "memSize": 480,
+   "align": 8
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 512,
+   "va": 512,
+   "fileSize": 36,
+   "memSize": 36,
+   "align": 4
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 3240,
+   "va": 3240,
+   "fileSize": 152,
+   "memSize": 152,
+   "align": 4
+  },
+  {
+   "type": "GNU_EH_FRAME",
+   "flags": 4,
+   "offset": 2992,
+   "va": 2992,
+   "fileSize": 52,
+   "memSize": 52,
+   "align": 4
+  },
+  {
+   "type": "GNU_STACK",
+   "flags": 6,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 0,
+   "memSize": 0,
+   "align": 16
+  },
+  {
+   "type": "GNU_RELRO",
+   "flags": 4,
+   "offset": 3528,
+   "va": 69064,
+   "fileSize": 568,
+   "memSize": 568,
+   "align": 1
+  }
+ ],
+ "sectionCount": 22,
+ "sections": [
+  {
+   "name": "",
+   "va": 0,
+   "offset": 0,
+   "size": 0,
+   "entsize": 0,
+   "type": "NULL",
+   "flags": 0
+  },
+  {
+   "name": ".note.gnu.build-id",
+   "va": 512,
+   "offset": 512,
+   "size": 36,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".hash",
+   "va": 552,
+   "offset": 552,
+   "size": 92,
+   "entsize": 4,
+   "type": "HASH",
+   "flags": 2
+  },
+  {
+   "name": ".dynsym",
+   "va": 648,
+   "offset": 648,
+   "size": 432,
+   "entsize": 24,
+   "type": "DYNSYM",
+   "flags": 2
+  },
+  {
+   "name": ".dynstr",
+   "va": 1080,
+   "offset": 1080,
+   "size": 265,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version",
+   "va": 1346,
+   "offset": 1346,
+   "size": 36,
+   "entsize": 2,
+   "type": "GNU_versym",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version_r",
+   "va": 1384,
+   "offset": 1384,
+   "size": 32,
+   "entsize": 0,
+   "type": "GNU_verneed",
+   "flags": 2
+  },
+  {
+   "name": ".rela.dyn",
+   "va": 1416,
+   "offset": 1416,
+   "size": 72,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 2
+  },
+  {
+   "name": ".rela.plt",
+   "va": 1488,
+   "offset": 1488,
+   "size": 120,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 66
+  },
+  {
+   "name": ".plt",
+   "va": 1616,
+   "offset": 1616,
+   "size": 112,
+   "entsize": 16,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".text",
+   "va": 1728,
+   "offset": 1728,
+   "size": 1096,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".rodata",
+   "va": 2824,
+   "offset": 2824,
+   "size": 167,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 50
+  },
+  {
+   "name": ".eh_frame_hdr",
+   "va": 2992,
+   "offset": 2992,
+   "size": 52,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame",
+   "va": 3048,
+   "offset": 3048,
+   "size": 192,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".note.android.ident",
+   "va": 3240,
+   "offset": 3240,
+   "size": 152,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".fini_array",
+   "va": 69064,
+   "offset": 3528,
+   "size": 16,
+   "entsize": 8,
+   "type": "FINI_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".dynamic",
+   "va": 69080,
+   "offset": 3544,
+   "size": 480,
+   "entsize": 16,
+   "type": "DYNAMIC",
+   "flags": 3
+  },
+  {
+   "name": ".got",
+   "va": 69560,
+   "offset": 4024,
+   "size": 72,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".data",
+   "va": 69632,
+   "offset": 4096,
+   "size": 8,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".bss",
+   "va": 69640,
+   "offset": 4104,
+   "size": 32,
+   "entsize": 0,
+   "type": "NOBITS",
+   "flags": 3
+  },
+  {
+   "name": ".comment",
+   "va": 0,
+   "offset": 4104,
+   "size": 263,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 48
+  },
+  {
+   "name": ".shstrtab",
+   "va": 0,
+   "offset": 4367,
+   "size": 204,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 0
+  }
+ ],
+ "exportCount": 10,
+ "importCount": 5,
+ "exports": [
+  {
+   "name": "_ZN2EA6Nimble6getEnvEv",
+   "va": 1788,
+   "size": 148,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_bss_end__",
+   "va": 69672,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "JNI_OnLoad",
+   "va": 2436,
+   "size": 368,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN2EA6Nimble9findClassEPKc",
+   "va": 1936,
+   "size": 344,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start",
+   "va": 69640,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__end__",
+   "va": 69672,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start__",
+   "va": 69640,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_edata",
+   "va": 69640,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_end__",
+   "va": 69672,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_end",
+   "va": 69672,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  }
+ ],
+ "imports": [
+  "pthread_key_create",
+  "__cxa_finalize",
+  "__stack_chk_fail",
+  "pthread_setspecific",
+  "__cxa_atexit"
+ ],
+ "importDetails": [
+  {
+   "name": "pthread_key_create",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_finalize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__stack_chk_fail",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_setspecific",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_atexit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "relocationCount": 8,
+ "relocationTypes": {
+  ".rela.dyn:RELATIVE": 3,
+  ".rela.plt:JUMP_SLOT": 5
+ },
+ "fdeCount": 5,
+ "pltStubCount": 5
+}

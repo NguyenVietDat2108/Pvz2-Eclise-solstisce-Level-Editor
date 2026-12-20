@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="0" android:id="@0x7f0800d2" android:layout_width="-1" android:layout_height="7.62939e-06dp">
+  <include android:layout_width="@0x7f06006d" android:layout_height="@0x7f06006c" layout="@0x7f0b0038">
+  </include>
+  <include android:layout_width="0dp" android:layout_height="-2" android:layout_weight="1" layout="@0x7f0b0039">
+  </include>
+  <LinearLayout android:layout_gravity="0x800015" android:orientation="0" android:id="@0x7f08008b" android:layout_width="-2" android:layout_height="-1" android:layoutDirection="0">
+  </LinearLayout>
+  <include android:layout_width="5.72205e-06dp" android:layout_height="-1" android:layout_marginRight="7.15256e-07dp" android:layout_marginEnd="7.15256e-07dp" layout="@0x7f0b0032">
+  </include>
+  <ImageView android:id="@0x7f08006e" android:layout_width="7.15256e-07dp" android:layout_height="-1">
+  </ImageView>
+</LinearLayout>

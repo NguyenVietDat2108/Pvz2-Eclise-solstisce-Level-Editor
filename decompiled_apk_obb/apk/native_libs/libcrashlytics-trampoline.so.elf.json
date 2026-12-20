@@ -1,0 +1,364 @@
+{
+ "file": "lib/arm64-v8a/libcrashlytics-trampoline.so",
+ "sizeBytes": 4768,
+ "machine": 183,
+ "elfType": 3,
+ "entry": 1696,
+ "segmentCount": 7,
+ "segments": [
+  {
+   "type": "PHDR",
+   "flags": 5,
+   "offset": 64,
+   "va": 64,
+   "fileSize": 392,
+   "memSize": 392,
+   "align": 8
+  },
+  {
+   "type": "INTERP",
+   "flags": 4,
+   "offset": 456,
+   "va": 456,
+   "fileSize": 21,
+   "memSize": 21,
+   "align": 1
+  },
+  {
+   "type": "LOAD",
+   "flags": 5,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 2097,
+   "memSize": 2097,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 2104,
+   "va": 6200,
+   "fileSize": 720,
+   "memSize": 728,
+   "align": 4096
+  },
+  {
+   "type": "DYNAMIC",
+   "flags": 6,
+   "offset": 2152,
+   "va": 6248,
+   "fileSize": 560,
+   "memSize": 560,
+   "align": 8
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 480,
+   "va": 480,
+   "fileSize": 188,
+   "memSize": 188,
+   "align": 4
+  },
+  {
+   "type": "GNU_STACK",
+   "flags": 6,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 0,
+   "memSize": 0,
+   "align": 16
+  }
+ ],
+ "sectionCount": 24,
+ "sections": [
+  {
+   "name": "",
+   "va": 0,
+   "offset": 0,
+   "size": 0,
+   "entsize": 0,
+   "type": "NULL",
+   "flags": 0
+  },
+  {
+   "name": ".interp",
+   "va": 456,
+   "offset": 456,
+   "size": 21,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".note.android.ident",
+   "va": 480,
+   "offset": 480,
+   "size": 152,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".note.gnu.build-id",
+   "va": 632,
+   "offset": 632,
+   "size": 36,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".hash",
+   "va": 672,
+   "offset": 672,
+   "size": 68,
+   "entsize": 4,
+   "type": "HASH",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.hash",
+   "va": 744,
+   "offset": 744,
+   "size": 48,
+   "entsize": 0,
+   "type": "GNU_HASH",
+   "flags": 2
+  },
+  {
+   "name": ".dynsym",
+   "va": 792,
+   "offset": 792,
+   "size": 288,
+   "entsize": 24,
+   "type": "DYNSYM",
+   "flags": 2
+  },
+  {
+   "name": ".dynstr",
+   "va": 1080,
+   "offset": 1080,
+   "size": 155,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version",
+   "va": 1236,
+   "offset": 1236,
+   "size": 24,
+   "entsize": 2,
+   "type": "GNU_versym",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version_r",
+   "va": 1264,
+   "offset": 1264,
+   "size": 64,
+   "entsize": 0,
+   "type": "GNU_verneed",
+   "flags": 2
+  },
+  {
+   "name": ".rela.dyn",
+   "va": 1328,
+   "offset": 1328,
+   "size": 96,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 2
+  },
+  {
+   "name": ".rela.plt",
+   "va": 1424,
+   "offset": 1424,
+   "size": 144,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 66
+  },
+  {
+   "name": ".plt",
+   "va": 1568,
+   "offset": 1568,
+   "size": 128,
+   "entsize": 16,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".text",
+   "va": 1696,
+   "offset": 1696,
+   "size": 312,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".rodata",
+   "va": 2008,
+   "offset": 2008,
+   "size": 89,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".preinit_array",
+   "va": 6200,
+   "offset": 2104,
+   "size": 16,
+   "entsize": 8,
+   "type": "0x10",
+   "flags": 3
+  },
+  {
+   "name": ".init_array",
+   "va": 6216,
+   "offset": 2120,
+   "size": 16,
+   "entsize": 8,
+   "type": "INIT_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".fini_array",
+   "va": 6232,
+   "offset": 2136,
+   "size": 16,
+   "entsize": 8,
+   "type": "FINI_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".dynamic",
+   "va": 6248,
+   "offset": 2152,
+   "size": 560,
+   "entsize": 16,
+   "type": "DYNAMIC",
+   "flags": 3
+  },
+  {
+   "name": ".got",
+   "va": 6808,
+   "offset": 2712,
+   "size": 40,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".got.plt",
+   "va": 6848,
+   "offset": 2752,
+   "size": 72,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".bss",
+   "va": 6920,
+   "offset": 2824,
+   "size": 8,
+   "entsize": 0,
+   "type": "NOBITS",
+   "flags": 3
+  },
+  {
+   "name": ".comment",
+   "va": 0,
+   "offset": 2824,
+   "size": 181,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 48
+  },
+  {
+   "name": ".shstrtab",
+   "va": 0,
+   "offset": 3005,
+   "size": 222,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 0
+  }
+ ],
+ "exportCount": 3,
+ "importCount": 6,
+ "exports": [
+  {
+   "name": "__PREINIT_ARRAY__",
+   "va": 6200,
+   "size": 8,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__FINI_ARRAY__",
+   "va": 6232,
+   "size": 8,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__INIT_ARRAY__",
+   "va": 6216,
+   "size": 8,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  }
+ ],
+ "imports": [
+  "dlsym",
+  "__android_log_print",
+  "dlerror",
+  "dlopen",
+  "__libc_init",
+  "__cxa_atexit"
+ ],
+ "importDetails": [
+  {
+   "name": "dlsym",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__android_log_print",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dlerror",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dlopen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__libc_init",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_atexit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "relocationCount": 10,
+ "relocationTypes": {
+  ".rela.dyn:RELATIVE": 4,
+  ".rela.plt:JUMP_SLOT": 6
+ },
+ "fdeCount": 0,
+ "pltStubCount": 6
+}

@@ -1,0 +1,15 @@
+package org.apache.http.client.params;
+// SourceFile: ClientPNames.java from classes.dex
+public  abstract interface ClientPNames {
+    public static final java.lang.String ALLOW_CIRCULAR_REDIRECTS;
+    public static final java.lang.String CONNECTION_MANAGER_FACTORY;
+    public static final java.lang.String CONNECTION_MANAGER_FACTORY_CLASS_NAME;
+    public static final java.lang.String COOKIE_POLICY;
+    public static final java.lang.String DEFAULT_HEADERS;
+    public static final java.lang.String DEFAULT_HOST;
+    public static final java.lang.String HANDLE_AUTHENTICATION;
+    public static final java.lang.String HANDLE_REDIRECTS;
+    public static final java.lang.String MAX_REDIRECTS;
+    public static final java.lang.String REJECT_RELATIVE_REDIRECT;
+    public static final java.lang.String VIRTUAL_HOST;
+}

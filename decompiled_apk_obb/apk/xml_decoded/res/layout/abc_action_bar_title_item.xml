@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="1" android:layout_width="-2" android:layout_height="-2" style="@0x7f0f00af">
+  <TextView android:ellipsize="3" android:id="@0x7f08002e" android:layout_width="-2" android:layout_height="-2" android:singleLine="true">
+  </TextView>
+  <TextView android:ellipsize="3" android:id="@0x7f08002d" android:visibility="2" android:layout_width="-2" android:layout_height="-2" android:layout_marginTop="@0x7f06000c" android:singleLine="true">
+  </TextView>
+</LinearLayout>

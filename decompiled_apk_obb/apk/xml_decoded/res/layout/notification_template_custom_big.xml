@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@0x7f08009e" android:layout_width="-1" android:layout_height="-2">
+  <ImageView android:id="@0x7f080079" android:layout_width="@0x7f06006d" android:layout_height="@0x7f06006c" android:scaleType="5">
+  </ImageView>
+  <LinearLayout android:layout_gravity="0x30" android:orientation="1" android:layout_width="-1" android:layout_height="-2">
+    <LinearLayout android:orientation="0" android:id="@0x7f0800a0" android:paddingTop="@0x7f06006e" android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="@0x7f06006d" android:minHeight="@0x7f06006c" android:layout_marginStart="@0x7f06006d">
+      <FrameLayout android:id="@0x7f08009f" android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="@0x7f06006b" android:layout_marginRight="9.53674e-07dp" android:layout_marginBottom="9.53674e-07dp" android:layout_weight="1" android:layout_marginStart="@0x7f06006b" android:layout_marginEnd="9.53674e-07dp">
+      </FrameLayout>
+      <FrameLayout android:id="@0x7f0800b5" android:paddingTop="@0x7f060071" android:layout_width="-2" android:layout_height="-2" android:layout_marginRight="9.53674e-07dp" android:layout_marginEnd="9.53674e-07dp">
+        <ViewStub android:layout_gravity="0x800035" android:id="@0x7f0800ea" android:visibility="2" android:layout="@0x7f0b003d" android:layout_width="-2" android:layout_height="-2">
+        </ViewStub>
+        <ViewStub android:layout_gravity="0x800035" android:id="@0x7f08005d" android:visibility="2" android:layout="@0x7f0b003c" android:layout_width="-2" android:layout_height="-2">
+        </ViewStub>
+        <LinearLayout android:layout_gravity="0x800055" android:orientation="0" android:layout_width="-1" android:layout_height="-2" android:layout_marginTop="2.38419e-06dp">
+          <TextView android:textAppearance="@0x7f0f00f1" android:id="@0x7f08007f" android:layout_width="-2" android:layout_height="-2" android:singleLine="true">
+          </TextView>
+          <ImageView android:layout_gravity="0x11" android:id="@0x7f0800b4" android:visibility="2" android:layout_width="1.90735e-06dp" android:layout_height="1.90735e-06dp" android:layout_marginLeft="9.53674e-07dp" android:scaleType="7" android:alpha="0.6" android:layout_marginStart="9.53674e-07dp">
+          </ImageView>
+        </LinearLayout>
+      </FrameLayout>
+    </LinearLayout>
+    <ImageView android:id="@0x7f080031" android:background="?0x0101032c" android:visibility="2" android:layout_width="-1" android:layout_height="1.19209e-07px" android:layout_marginLeft="@0x7f06006d" android:layout_marginStart="@0x7f06006d">
+    </ImageView>
+    <LinearLayout android:orientation="0" android:id="@0x7f08003a" android:visibility="2" android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="@0x7f06006d" android:divider="?0x01010214" android:showDividers="0x2" android:dividerPadding="1.43051e-06dp" android:layout_marginStart="@0x7f06006d">
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,3074 @@
+{
+ "file": "lib/arm64-v8a/libcrashlytics-common.so",
+ "sizeBytes": 774656,
+ "machine": 183,
+ "elfType": 3,
+ "entry": 105344,
+ "segmentCount": 7,
+ "segments": [
+  {
+   "type": "LOAD",
+   "flags": 5,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 744864,
+   "memSize": 744864,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 744864,
+   "va": 748960,
+   "fileSize": 27576,
+   "memSize": 32944,
+   "align": 4096
+  },
+  {
+   "type": "DYNAMIC",
+   "flags": 6,
+   "offset": 768608,
+   "va": 772704,
+   "fileSize": 512,
+   "memSize": 512,
+   "align": 8
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 456,
+   "va": 456,
+   "fileSize": 36,
+   "memSize": 36,
+   "align": 4
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 744680,
+   "va": 744680,
+   "fileSize": 184,
+   "memSize": 184,
+   "align": 4
+  },
+  {
+   "type": "GNU_EH_FRAME",
+   "flags": 4,
+   "offset": 642932,
+   "va": 642932,
+   "fileSize": 15780,
+   "memSize": 15780,
+   "align": 4
+  },
+  {
+   "type": "GNU_STACK",
+   "flags": 6,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 0,
+   "memSize": 0,
+   "align": 16
+  }
+ ],
+ "sectionCount": 27,
+ "sections": [
+  {
+   "name": "",
+   "va": 0,
+   "offset": 0,
+   "size": 0,
+   "entsize": 0,
+   "type": "NULL",
+   "flags": 0
+  },
+  {
+   "name": ".note.gnu.build-id",
+   "va": 456,
+   "offset": 456,
+   "size": 36,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".hash",
+   "va": 496,
+   "offset": 496,
+   "size": 2756,
+   "entsize": 4,
+   "type": "HASH",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.hash",
+   "va": 3256,
+   "offset": 3256,
+   "size": 1908,
+   "entsize": 0,
+   "type": "GNU_HASH",
+   "flags": 2
+  },
+  {
+   "name": ".dynsym",
+   "va": 5168,
+   "offset": 5168,
+   "size": 10176,
+   "entsize": 24,
+   "type": "DYNSYM",
+   "flags": 2
+  },
+  {
+   "name": ".dynstr",
+   "va": 15344,
+   "offset": 15344,
+   "size": 16322,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version",
+   "va": 31666,
+   "offset": 31666,
+   "size": 848,
+   "entsize": 2,
+   "type": "GNU_versym",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version_r",
+   "va": 32520,
+   "offset": 32520,
+   "size": 64,
+   "entsize": 0,
+   "type": "GNU_verneed",
+   "flags": 2
+  },
+  {
+   "name": ".rela.dyn",
+   "va": 32584,
+   "offset": 32584,
+   "size": 61560,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 2
+  },
+  {
+   "name": ".rela.plt",
+   "va": 94144,
+   "offset": 94144,
+   "size": 6696,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 66
+  },
+  {
+   "name": ".plt",
+   "va": 100848,
+   "offset": 100848,
+   "size": 4496,
+   "entsize": 16,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".text",
+   "va": 105344,
+   "offset": 105344,
+   "size": 489296,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".rodata",
+   "va": 594640,
+   "offset": 594640,
+   "size": 48290,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame_hdr",
+   "va": 642932,
+   "offset": 642932,
+   "size": 15780,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame",
+   "va": 658712,
+   "offset": 658712,
+   "size": 66408,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".gcc_except_table",
+   "va": 725120,
+   "offset": 725120,
+   "size": 19560,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".note.android.ident",
+   "va": 744680,
+   "offset": 744680,
+   "size": 152,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".note.crashpad.info",
+   "va": 744832,
+   "offset": 744832,
+   "size": 32,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".fini_array",
+   "va": 748960,
+   "offset": 744864,
+   "size": 16,
+   "entsize": 8,
+   "type": "FINI_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".data.rel.ro",
+   "va": 748976,
+   "offset": 744880,
+   "size": 23728,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".dynamic",
+   "va": 772704,
+   "offset": 768608,
+   "size": 512,
+   "entsize": 16,
+   "type": "DYNAMIC",
+   "flags": 3
+  },
+  {
+   "name": ".got",
+   "va": 773216,
+   "offset": 769120,
+   "size": 928,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".got.plt",
+   "va": 774144,
+   "offset": 770048,
+   "size": 2256,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".data",
+   "va": 776400,
+   "offset": 772304,
+   "size": 136,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".bss",
+   "va": 776544,
+   "offset": 772440,
+   "size": 5360,
+   "entsize": 0,
+   "type": "NOBITS",
+   "flags": 3
+  },
+  {
+   "name": ".comment",
+   "va": 0,
+   "offset": 772440,
+   "size": 220,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 48
+  },
+  {
+   "name": ".shstrtab",
+   "va": 0,
+   "offset": 772660,
+   "size": 268,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 0
+  }
+ ],
+ "exportCount": 212,
+ "importCount": 209,
+ "exports": [
+  {
+   "name": "_ZN8crashpad27StringVectorToCStringVectorERKNSt6__ndk16vectorINS0_12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEENS5_IS7_EEEEPNS1_IPKcNS5_ISD_EEEE",
+   "va": 296260,
+   "size": 208,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReportC1Ev",
+   "va": 272148,
+   "size": 108,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging20GetLogMessageHandlerEv",
+   "va": 362652,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneConditionC1Ei",
+   "va": 291548,
+   "size": 112,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base9RandBytesEPvm",
+   "va": 365876,
+   "size": 420,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base10RandDoubleEv",
+   "va": 366560,
+   "size": 96,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageC1EPKcS2_iPNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE",
+   "va": 363856,
+   "size": 304,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric11GetSettingsEv",
+   "va": 297220,
+   "size": 8,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneConditionD2Ev",
+   "va": 291476,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11UTF8ToUTF16EPKcmPNSt6__ndk112basic_stringIDsNS2_11char_traitsIDsEENS2_9allocatorIDsEEEE",
+   "va": 370220,
+   "size": 148,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase6ReportC2Ev",
+   "va": 272112,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging15ErrnoLogMessageC2EPKcS2_iii",
+   "va": 364872,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN8crashpad26CrashReportDatabaseGenericE",
+   "va": 757224,
+   "size": 136,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneConditionD1Ev",
+   "va": 291204,
+   "size": 100,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageD2Ev",
+   "va": 364160,
+   "size": 476,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath11kSeparatorsE",
+   "va": 625623,
+   "size": 2,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric10ReportPathERKNS_4UUIDENS0_11ReportStateE",
+   "va": 300828,
+   "size": 232,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReport6ReaderEv",
+   "va": 273360,
+   "size": 144,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric13WriteMetadataERKN4base8FilePathERKNS_19CrashReportDatabase6ReportE",
+   "va": 301504,
+   "size": 300,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings18InitializeSettingsEi",
+   "va": 293440,
+   "size": 156,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN8crashpad20BinaryPruneConditionE",
+   "va": 757184,
+   "size": 40,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC2ERKS0_",
+   "va": 359604,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC2Ev",
+   "va": 359592,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImpl3TryEv",
+   "va": 370576,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base7RandIntEii",
+   "va": 366296,
+   "size": 140,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base21WriteUnicodeCharacterEjPNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE",
+   "va": 371656,
+   "size": 372,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC1ERKS0_",
+   "va": 359604,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient19SetUnhandledSignalsERKNSt6__ndk13setIiNS1_4lessIiEENS1_9allocatorIiEEEE",
+   "va": 284832,
+   "size": 604,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base13StringToSizeTERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPm",
+   "va": 368620,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGenericD1Ev",
+   "va": 297040,
+   "size": 92,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient25StartJavaHandlerForClientERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPKNS1_6vectorIS7_NS5_IS7_EEEERKN4base8FilePathESI_S9_RKNS1_3mapIS7_S7_NS1_4lessIS7_EENS5_INS1_4pairIS8_S7_EEEEEERSD_i",
+   "va": 283184,
+   "size": 128,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath7DirNameEv",
+   "va": 360284,
+   "size": 232,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneConditionC2ENS0_8OperatorEPNS_14PruneConditionES3_",
+   "va": 291684,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneCondition17ShouldPruneReportERKNS_19CrashReportDatabase6ReportE",
+   "va": 291484,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base13safe_strerrorEi",
+   "va": 365592,
+   "size": 204,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase25InitializeWithoutCreatingERKN4base8FilePathE",
+   "va": 307904,
+   "size": 140,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneConditionD0Ev",
+   "va": 291508,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE12find_last_ofEPKcmm",
+   "va": 360756,
+   "size": 124,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm",
+   "va": 359680,
+   "size": 152,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient16GetHandlerSocketEPiS1_",
+   "va": 280268,
+   "size": 80,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14PruneCondition10GetDefaultEv",
+   "va": 290996,
+   "size": 208,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric21PrepareNewCrashReportEPNSt6__ndk110unique_ptrINS_19CrashReportDatabase9NewReportENS1_14default_deleteIS4_EEEE",
+   "va": 297228,
+   "size": 364,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad12CrashpadInfoC1Ev",
+   "va": 285716,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN8crashpad26DatabaseSizePruneConditionE",
+   "va": 757104,
+   "size": 40,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE3putEc",
+   "va": 364636,
+   "size": 236,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric26FinishedWritingCrashReportENSt6__ndk110unique_ptrINS_19CrashReportDatabase9NewReportENS1_14default_deleteIS4_EEEEPNS_4UUIDE",
+   "va": 297592,
+   "size": 472,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings24GetLastUploadAttemptTimeEPl",
+   "va": 294496,
+   "size": 124,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings24SetLastUploadAttemptTimeEl",
+   "va": 294620,
+   "size": 180,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneConditionD2Ev",
+   "va": 291504,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base16HexStringToBytesERKNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPNS0_6vectorIhNS4_IhEEEE",
+   "va": 369228,
+   "size": 436,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneConditionC1Em",
+   "va": 291660,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReportD1Ev",
+   "va": 276012,
+   "size": 284,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGenericC2Ev",
+   "va": 297000,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClientD2Ev",
+   "va": 276968,
+   "size": 8,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric12DatabasePathEv",
+   "va": 300240,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad12CrashpadInfo25AddUserDataMinidumpStreamEjPKvm",
+   "va": 285756,
+   "size": 84,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageC1EPKcS2_ii",
+   "va": 362664,
+   "size": 212,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath6AppendERKS0_",
+   "va": 362116,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric17GetPendingReportsEPNSt6__ndk16vectorINS_19CrashReportDatabase6ReportENS1_9allocatorIS4_EEEE",
+   "va": 298240,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN8crashpad17AgePruneConditionE",
+   "va": 757144,
+   "size": 40,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient21StartHandlerForClientERKN4base8FilePathES4_S4_RKNSt6__ndk112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEERKNS5_3mapISB_SB_NS5_4lessISB_EENS9_INS5_4pairISC_SB_EEEEEERKNS5_6vectorISB_NS9_ISB_EEEEi",
+   "va": 284276,
+   "size": 244,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClientC1Ev",
+   "va": 276948,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8SettingsD2Ev",
+   "va": 291776,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric19CleanReportsInStateENS0_11ReportStateEl",
+   "va": 302036,
+   "size": 1084,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath19kExtensionSeparatorE",
+   "va": 625630,
+   "size": 1,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath11IsSeparatorEc",
+   "va": 360232,
+   "size": 52,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReport10InitializeERKN4base8FilePathEPS0_",
+   "va": 276332,
+   "size": 48,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReportC2Ev",
+   "va": 275852,
+   "size": 160,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathaSERKS0_",
+   "va": 359852,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8SettingsC1Ev",
+   "va": 291760,
+   "size": 16,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging15ErrnoLogMessageD1Ev",
+   "va": 364912,
+   "size": 208,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base14HexStringToIntERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPi",
+   "va": 368644,
+   "size": 584,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11UTF16ToUTF8EPKDsmPNSt6__ndk112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE",
+   "va": 370392,
+   "size": 148,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath20RemoveFinalExtensionEv",
+   "va": 361368,
+   "size": 252,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8internal16ScopedFILECloserclEP7__sFILE",
+   "va": 362468,
+   "size": 152,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReport13AddAttachmentERKNSt6__ndk112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE",
+   "va": 273504,
+   "size": 1092,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "install_signal_handler_java",
+   "va": 106888,
+   "size": 420,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImplD1Ev",
+   "va": 370572,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath16kParentDirectoryE",
+   "va": 625627,
+   "size": 3,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings29OpenForWritingAndReadSettingsEPNS0_4DataE",
+   "va": 291980,
+   "size": 364,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageC2EPKcS2_iPNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE",
+   "va": 363856,
+   "size": 304,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings10InitializeERKN4base8FilePathE",
+   "va": 291804,
+   "size": 176,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReportD1Ev",
+   "va": 272352,
+   "size": 272,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base10ReadFromFDEiPcm",
+   "va": 370612,
+   "size": 148,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN8crashpad19CrashReportDatabase12UploadReportE",
+   "va": 757024,
+   "size": 32,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath14FinalExtensionEv",
+   "va": 361008,
+   "size": 360,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImpl4LockEv",
+   "va": 370604,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath10IsAbsoluteEv",
+   "va": 362120,
+   "size": 92,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric21GetReportForUploadingERKNS_4UUIDEPNSt6__ndk110unique_ptrIKNS_19CrashReportDatabase12UploadReportENS4_14default_deleteIS8_EEEEb",
+   "va": 298264,
+   "size": 328,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEE",
+   "va": 750312,
+   "size": 128,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN8crashpad23BuildHandlerArgvStringsERKN4base8FilePathES3_S3_RKNSt6__ndk112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEERKNS4_3mapISA_SA_NS4_4lessISA_EENS8_INS4_4pairISB_SA_EEEEEERKNS4_6vectorISA_NS8_ISA_EEEERKNSM_IS1_NS8_IS1_EEEE",
+   "va": 294916,
+   "size": 1344,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base13StringToInt64ERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPl",
+   "va": 367760,
+   "size": 444,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging11InitLoggingERKNS_15LoggingSettingsE",
+   "va": 362620,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric13RequestUploadERKNS_4UUIDE",
+   "va": 299368,
+   "size": 464,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings12ReadSettingsEiPNS0_4DataEb",
+   "va": 292692,
+   "size": 428,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric16SkipReportUploadERKNS_4UUIDENS_7Metrics18CrashSkippedReasonE",
+   "va": 298592,
+   "size": 480,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "install_signal_handler_linker",
+   "va": 106532,
+   "size": 356,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneConditionD1Ev",
+   "va": 291476,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImplC2Ev",
+   "va": 370564,
+   "size": 8,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient23StartJavaHandlerAtCrashERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPKNS1_6vectorIS7_NS5_IS7_EEEERKN4base8FilePathESI_S9_RKNS1_3mapIS7_S7_NS1_4lessIS7_EENS5_INS1_4pairIS8_S7_EEEEEERSD_",
+   "va": 280468,
+   "size": 152,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_edata",
+   "va": 776536,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase20RecordUploadCompleteENSt6__ndk110unique_ptrIKNS0_12UploadReportENS1_14default_deleteIS4_EEEERKNS1_12basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE",
+   "va": 276380,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base21WriteUnicodeCharacterEjPNSt6__ndk112basic_stringIDsNS0_11char_traitsIDsEENS0_9allocatorIDsEEEE",
+   "va": 372028,
+   "size": 276,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase6ReportC1Ev",
+   "va": 272112,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathD2Ev",
+   "va": 359832,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReportC2Ev",
+   "va": 272148,
+   "size": 108,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath17kCurrentDirectoryE",
+   "va": 625625,
+   "size": 2,
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneConditionC2Ei",
+   "va": 291548,
+   "size": 112,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient16DumpWithoutCrashEP8ucontext",
+   "va": 284520,
+   "size": 136,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageD1Ev",
+   "va": 364160,
+   "size": 476,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneConditionD0Ev",
+   "va": 291304,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings11GetClientIDEPNS_4UUIDE",
+   "va": 293856,
+   "size": 124,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient29StartHandlerWithLinkerAtCrashERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_bPKNS1_6vectorIS7_NS5_IS7_EEEERKN4base8FilePathESI_S9_RKNS1_3mapIS7_S7_NS1_4lessIS7_EENS5_INS1_4pairIS8_S7_EEEEEERSD_",
+   "va": 283312,
+   "size": 160,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneCondition17ShouldPruneReportERKNS_19CrashReportDatabase6ReportE",
+   "va": 291340,
+   "size": 136,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC1Ev",
+   "va": 359592,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient31StartHandlerWithLinkerForClientERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_bPKNS1_6vectorIS7_NS5_IS7_EEEERKN4base8FilePathESI_S9_RKNS1_3mapIS7_S7_NS1_4lessIS7_EENS5_INS1_4pairIS8_S7_EEEEEERSD_i",
+   "va": 283984,
+   "size": 152,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReport10InitializeEPS0_RKN4base8FilePathERKNSt6__ndk112basic_stringIcNS7_11char_traitsIcEENS7_9allocatorIcEEEE",
+   "va": 272756,
+   "size": 280,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base20PrepareForUTF8OutputIwEEvPKT_mPNSt6__ndk112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE",
+   "va": 370760,
+   "size": 60,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN8crashpad8Settings17GetUploadsEnabledEPb",
+   "va": 294168,
+   "size": 128,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base15safe_strerror_rEiPcm",
+   "va": 365324,
+   "size": 104,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneConditionD2Ev",
+   "va": 291204,
+   "size": 100,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8base_icu21utf8_nextCharSafeBodyEPKhPiiia",
+   "va": 372304,
+   "size": 584,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePathneERKS0_",
+   "va": 360060,
+   "size": 172,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGenericD0Ev",
+   "va": 297132,
+   "size": 88,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base20ReadUnicodeCharacterEPKciPiPj",
+   "va": 371232,
+   "size": 280,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base13RandGeneratorEm",
+   "va": 366436,
+   "size": 124,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings13WriteSettingsEiRKNS0_4DataE",
+   "va": 293596,
+   "size": 260,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric13CleanDatabaseEl",
+   "va": 299832,
+   "size": 408,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePath31StripTrailingSeparatorsInternalEv",
+   "va": 360516,
+   "size": 240,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGenericD2Ev",
+   "va": 297040,
+   "size": 92,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient19StartHandlerAtCrashERKN4base8FilePathES4_S4_RKNSt6__ndk112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEERKNS5_3mapISB_SB_NS5_4lessISB_EENS9_INS5_4pairISC_SB_EEEEEERKNS5_6vectorISB_NS9_ISB_EEEERKNSN_IS2_NS9_IS2_EEEE",
+   "va": 284136,
+   "size": 140,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base20ReadUnicodeCharacterEPKDsiPiPj",
+   "va": 371512,
+   "size": 144,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings24OpenForReadingAndWritingENS_13FileWriteModeEb",
+   "va": 294840,
+   "size": 76,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImpl6UnlockEv",
+   "va": 370608,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase23RemoveAttachmentsByUUIDERKNS_4UUIDE",
+   "va": 276588,
+   "size": 360,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11UTF16ToUTF8ERKNS_16BasicStringPieceINSt6__ndk112basic_stringIDsNS1_11char_traitsIDsEENS1_9allocatorIDsEEEEEE",
+   "va": 370540,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZStlsRNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEERKNS_12basic_stringIDsNS1_IDsEENS_9allocatorIDsEEEE",
+   "va": 365120,
+   "size": 180,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath8BaseNameEv",
+   "va": 360880,
+   "size": 128,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric16WriteNewMetadataERKN4base8FilePathE",
+   "va": 307156,
+   "size": 236,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__end__",
+   "va": 781904,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessageC2EPKcS2_ii",
+   "va": 362664,
+   "size": 212,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneConditionD1Ev",
+   "va": 291504,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePatheqERKS0_",
+   "va": 359888,
+   "size": 172,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReportD0Ev",
+   "va": 276296,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient16CrashWithoutDumpERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE",
+   "va": 284656,
+   "size": 160,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGenericC1Ev",
+   "va": 297000,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8internal28ScopedLockedFileHandleTraits4FreeEi",
+   "va": 291712,
+   "size": 48,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric20CleaningReadMetadataERKN4base8FilePathEPNS_19CrashReportDatabase6ReportE",
+   "va": 305288,
+   "size": 196,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base17RandBytesAsStringEm",
+   "va": 366656,
+   "size": 252,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase15AttachmentsPathERKNS_4UUIDE",
+   "va": 274596,
+   "size": 252,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClientD1Ev",
+   "va": 276968,
+   "size": 8,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric19RecordUploadAttemptEPNS_19CrashReportDatabase12UploadReportEbRKNSt6__ndk112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE",
+   "va": 300252,
+   "size": 576,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad12CrashpadInfo15GetCrashpadInfoEv",
+   "va": 285624,
+   "size": 92,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad12CrashpadInfoC2Ev",
+   "va": 285716,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient12StartHandlerERKN4base8FilePathES4_S4_RKNSt6__ndk112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEERKNS5_3mapISB_SB_NS5_4lessISB_EENS9_INS5_4pairISC_SB_EEEEEERKNS5_6vectorISB_NS9_ISB_EEEEbbRKNSN_IS2_NS9_IS2_EEEE",
+   "va": 277032,
+   "size": 780,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric12DeleteReportERKNS_4UUIDE",
+   "va": 299072,
+   "size": 296,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings26MakeScopedLockedFileHandleEiNS_11FileLockingERKN4base8FilePathE",
+   "va": 292344,
+   "size": 240,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings14OpenForReadingEv",
+   "va": 294800,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad24PruneCrashReportDatabaseEPNS_19CrashReportDatabaseEPNS_14PruneConditionE",
+   "va": 285840,
+   "size": 1580,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReportD2Ev",
+   "va": 276012,
+   "size": 284,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneConditionC2Em",
+   "va": 291660,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric19GetCompletedReportsEPNSt6__ndk16vectorINS_19CrashReportDatabase6ReportENS1_9allocatorIS4_EEEE",
+   "va": 298252,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_Z7PrintToRKN4base8FilePathEPNSt6__ndk113basic_ostreamIcNS3_11char_traitsIcEEEE",
+   "va": 362212,
+   "size": 64,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC1ERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE",
+   "va": 359608,
+   "size": 72,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric24CleanOrphanedAttachmentsEv",
+   "va": 303120,
+   "size": 780,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric10InitializeERKN4base8FilePathEb",
+   "va": 307392,
+   "size": 372,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8SettingsD1Ev",
+   "va": 291776,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase19AttachmentsRootPathEv",
+   "va": 276408,
+   "size": 180,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReportC1Ev",
+   "va": 275852,
+   "size": 160,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11UTF8ToUTF16ERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEE",
+   "va": 370368,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings19OpenAndReadSettingsEPNS0_4DataE",
+   "va": 293980,
+   "size": 188,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start",
+   "va": 776536,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base14StringToUint64ERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPm",
+   "va": 368204,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClientC2Ev",
+   "va": 276948,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start__",
+   "va": 776536,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric17LookUpCrashReportERKNS_4UUIDEPNS_19CrashReportDatabase6ReportE",
+   "va": 298064,
+   "size": 176,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging20SetLogMessageHandlerEPFbiPKcimRKNSt6__ndk112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEE",
+   "va": 362640,
+   "size": 12,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_end",
+   "va": 781904,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging10LogMessage4InitEPKc",
+   "va": 362876,
+   "size": 980,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient30InitializeSignalStackForThreadEv",
+   "va": 278324,
+   "size": 804,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base13StringAppendVEPNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPKcSt9__va_list",
+   "va": 369836,
+   "size": 384,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base10RandUint64Ev",
+   "va": 365796,
+   "size": 80,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26DatabaseSizePruneCondition17ShouldPruneReportERKNS_19CrashReportDatabase6ReportE",
+   "va": 291512,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8SettingsC2Ev",
+   "va": 291760,
+   "size": 16,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base20PrepareForUTF8OutputIDsEEvPKT_mPNSt6__ndk112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE",
+   "va": 370820,
+   "size": 60,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase12UploadReport21InitializeAttachmentsEv",
+   "va": 275060,
+   "size": 792,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging15ErrnoLogMessageD2Ev",
+   "va": 364912,
+   "size": 208,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric14ReportsInStateENS0_11ReportStateEPNSt6__ndk16vectorINS_19CrashReportDatabase6ReportENS2_9allocatorIS5_EEEE",
+   "va": 306264,
+   "size": 892,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_bss_end__",
+   "va": 781904,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal19ScopedFDCloseTraits4FreeEi",
+   "va": 362276,
+   "size": 192,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "CrashpadHandlerMain",
+   "va": 108856,
+   "size": 472,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImplD2Ev",
+   "va": 370572,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base12StringToUintERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPj",
+   "va": 367348,
+   "size": 412,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings15RecoverSettingsEiPNS0_4DataE",
+   "va": 293120,
+   "size": 320,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_end__",
+   "va": 781904,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient30SetFirstChanceExceptionHandlerEPFbiP7siginfoP8ucontextE",
+   "va": 284816,
+   "size": 16,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase9NewReportD2Ev",
+   "va": 272352,
+   "size": 272,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathC2ERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE",
+   "va": 359608,
+   "size": 72,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base25PrepareForUTF16Or32OutputINSt6__ndk112basic_stringIDsNS1_11char_traitsIDsEENS1_9allocatorIDsEEEEEEvPKcmPT_",
+   "va": 370880,
+   "size": 352,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZN4base12StringPrintfEPKcz",
+   "va": 369664,
+   "size": 172,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad26CrashReportDatabaseGeneric12ReadMetadataERKN4base8FilePathEPNS_19CrashReportDatabase6ReportE",
+   "va": 305484,
+   "size": 628,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad19CrashReportDatabase10InitializeERKN4base8FilePathE",
+   "va": 307764,
+   "size": 140,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNK4base8FilePath6AppendERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE",
+   "va": 361620,
+   "size": 496,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad14CrashpadClient16SetHandlerSocketEN4base13ScopedGenericIiNS1_8internal19ScopedFDCloseTraitsEEEi",
+   "va": 280348,
+   "size": 120,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad17AgePruneConditionD0Ev",
+   "va": 291480,
+   "size": 4,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad8Settings17SetUploadsEnabledEb",
+   "va": 294296,
+   "size": 200,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11StringToIntERKNS_16BasicStringPieceINSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEEPi",
+   "va": 366908,
+   "size": 440,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8internal8LockImplC1Ev",
+   "va": 370564,
+   "size": 8,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN7logging15ErrnoLogMessageC1EPKcS2_iii",
+   "va": 364872,
+   "size": 40,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base11GetPageSizeEv",
+   "va": 365300,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN8crashpad20BinaryPruneConditionC1ENS0_8OperatorEPNS_14PruneConditionES3_",
+   "va": 291684,
+   "size": 28,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZN4base8FilePathD1Ev",
+   "va": 359832,
+   "size": 20,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "imports": [
+  "read",
+  "__memset_chk",
+  "fstat",
+  "getpagesize",
+  "memcpy",
+  "fopen",
+  "gettimeofday",
+  "writev",
+  "memchr",
+  "getpriority",
+  "opendir",
+  "execvp",
+  "freelocale",
+  "__ctype_get_mb_cur_max",
+  "__strncpy_chk2",
+  "getopt_long",
+  "__android_log_buf_write",
+  "strtold_l",
+  "towlower",
+  "mbrtowc",
+  "rename",
+  "pthread_mutex_destroy",
+  "close",
+  "inflate",
+  "epoll_create1",
+  "__system_property_get",
+  "syslog",
+  "wmemmove",
+  "sigaltstack",
+  "strftime",
+  "pthread_join",
+  "getsockopt",
+  "timezone",
+  "strtoll_l",
+  "fcntl",
+  "lstat",
+  "pthread_mutex_trylock",
+  "wcslen",
+  "__android_log_write",
+  "iswalpha",
+  "__memmove_chk",
+  "clock_gettime",
+  "readlink",
+  "sscanf",
+  "free",
+  "tzset",
+  "sigemptyset",
+  "waitpid",
+  "uselocale",
+  "sysconf",
+  "strchr",
+  "calloc",
+  "pthread_key_delete",
+  "mkdir",
+  "strcmp",
+  "malloc",
+  "strxfrm",
+  "raise",
+  "wmemset",
+  "sched_getscheduler",
+  "ftruncate",
+  "pthread_cond_destroy",
+  "isxdigit",
+  "daylight",
+  "getpid",
+  "__sF",
+  "pthread_setspecific",
+  "mbrlen",
+  "__strchr_chk",
+  "posix_memalign",
+  "execve",
+  "zError",
+  "memmove",
+  "pthread_once",
+  "feof",
+  "strlen",
+  "wcscoll",
+  "mbsnrtowcs",
+  "isupper",
+  "gettid",
+  "deflate",
+  "iswcntrl",
+  "mktime",
+  "fclose",
+  "sendmsg",
+  "__open_2",
+  "realloc",
+  "strtod",
+  "iswpunct",
+  "isalnum",
+  "fprintf",
+  "munmap",
+  "mbtowc",
+  "deflateInit2_",
+  "ldexp",
+  "strncmp",
+  "getaddrinfo",
+  "fputc",
+  "wmemcpy",
+  "iswdigit",
+  "strtol",
+  "socketpair",
+  "deflateInit_",
+  "flock",
+  "towupper",
+  "freeaddrinfo",
+  "pthread_mutex_unlock",
+  "connect",
+  "strcoll",
+  "fsync",
+  "pthread_cond_wait",
+  "inflateEnd",
+  "execv",
+  "poll",
+  "pthread_cond_timedwait",
+  "pthread_create",
+  "pthread_cond_broadcast",
+  "mmap",
+  "epoll_wait",
+  "sched_getparam",
+  "vsnprintf",
+  "android_set_abort_message",
+  "iswblank",
+  "newlocale",
+  "vasprintf",
+  "isspace",
+  "syscall",
+  "recvmsg",
+  "memset",
+  "pthread_mutex_init",
+  "fork",
+  "pthread_cond_signal",
+  "deflateEnd",
+  "stat",
+  "pthread_getspecific",
+  "iswprint",
+  "getuid",
+  "islower",
+  "abort",
+  "strsignal",
+  "pread64",
+  "getppid",
+  "optarg",
+  "__cxa_atexit",
+  "closelog",
+  "atoi",
+  "setsockopt",
+  "inflateInit_",
+  "vfprintf",
+  "iswlower",
+  "iswspace",
+  "dirfd",
+  "strerror_r",
+  "eventfd",
+  "rmdir",
+  "strtoull_l",
+  "ptrace",
+  "__memcpy_chk",
+  "sigaction",
+  "memcmp",
+  "write",
+  "__errno",
+  "optind",
+  "tolower",
+  "wcrtomb",
+  "pthread_mutex_lock",
+  "iswxdigit",
+  "toupper",
+  "mprotect",
+  "strtoll",
+  "readdir",
+  "__cxa_finalize",
+  "strnlen",
+  "wcsnrtombs",
+  "fflush",
+  "strtoul",
+  "pthread_key_create",
+  "__cmsg_nxthdr",
+  "__vsnprintf_chk",
+  "_exit",
+  "setsid",
+  "lseek",
+  "socket",
+  "time",
+  "uname",
+  "__stack_chk_fail",
+  "wcsxfrm",
+  "tzname",
+  "unlink",
+  "mbsrtowcs",
+  "strtof",
+  "fputs",
+  "iswupper",
+  "epoll_ctl",
+  "vsscanf",
+  "statfs",
+  "atoll",
+  "dl_iterate_phdr",
+  "geteuid",
+  "open",
+  "__read_chk",
+  "__strlen_chk",
+  "prctl",
+  "fscanf",
+  "strrchr",
+  "localtime_r",
+  "closedir",
+  "openlog",
+  "strtoull"
+ ],
+ "importDetails": [
+  {
+   "name": "read",
+   "type": "FUNC",
+   "bind": "LOCAL"
+  },
+  {
+   "name": "__memset_chk",
+   "type": "FUNC",
+   "bind": "LOCAL"
+  },
+  {
+   "name": "fstat",
+   "type": "FUNC",
+   "bind": "LOCAL"
+  },
+  {
+   "name": "getpagesize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memcpy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fopen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "gettimeofday",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "writev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memchr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getpriority",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "opendir",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "execvp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "freelocale",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__ctype_get_mb_cur_max",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__strncpy_chk2",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getopt_long",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__android_log_buf_write",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtold_l",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "towlower",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mbrtowc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "rename",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_destroy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "close",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "inflate",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "epoll_create1",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__system_property_get",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "syslog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wmemmove",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sigaltstack",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strftime",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_join",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getsockopt",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "timezone",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoll_l",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fcntl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "lstat",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_trylock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wcslen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__android_log_write",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswalpha",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__memmove_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "clock_gettime",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "readlink",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sscanf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "free",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "tzset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sigemptyset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "waitpid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "uselocale",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sysconf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strchr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "calloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_key_delete",
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "mkdir",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strcmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "malloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strxfrm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "raise",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wmemset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sched_getscheduler",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "ftruncate",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_cond_destroy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "isxdigit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "daylight",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getpid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__sF",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_setspecific",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mbrlen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__strchr_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "posix_memalign",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "execve",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "zError",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memmove",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_once",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "feof",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strlen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wcscoll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mbsnrtowcs",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "isupper",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "gettid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "deflate",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswcntrl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mktime",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fclose",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sendmsg",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__open_2",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "realloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtod",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswpunct",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "isalnum",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "munmap",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mbtowc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "deflateInit2_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "ldexp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strncmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getaddrinfo",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fputc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wmemcpy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswdigit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtol",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "socketpair",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "deflateInit_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "flock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "towupper",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "freeaddrinfo",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_unlock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "connect",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strcoll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fsync",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_cond_wait",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "inflateEnd",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "execv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "poll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_cond_timedwait",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_create",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_cond_broadcast",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mmap",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "epoll_wait",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sched_getparam",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vsnprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "android_set_abort_message",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswblank",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "newlocale",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vasprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "isspace",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "syscall",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "recvmsg",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_init",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fork",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_cond_signal",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "deflateEnd",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "stat",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_getspecific",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswprint",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getuid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "islower",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "abort",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strsignal",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pread64",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getppid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "optarg",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_atexit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "closelog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "atoi",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "setsockopt",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "inflateInit_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vfprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswlower",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswspace",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dirfd",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strerror_r",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "eventfd",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "rmdir",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoull_l",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "ptrace",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__memcpy_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sigaction",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memcmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "write",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__errno",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "optind",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "tolower",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wcrtomb",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_lock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswxdigit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "toupper",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mprotect",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "readdir",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_finalize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strnlen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wcsnrtombs",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fflush",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoul",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_key_create",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cmsg_nxthdr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__vsnprintf_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_exit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "setsid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "lseek",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "socket",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "time",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "uname",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__stack_chk_fail",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "wcsxfrm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "tzname",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "unlink",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mbsrtowcs",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtof",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fputs",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "iswupper",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "epoll_ctl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vsscanf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "statfs",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "atoll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dl_iterate_phdr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "geteuid",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "open",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__read_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__strlen_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "prctl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fscanf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strrchr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "localtime_r",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "closedir",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "openlog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoull",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "relocationCount": 2844,
+ "relocationTypes": {
+  ".rela.dyn:ABS64": 26,
+  ".rela.dyn:GLOB_DAT": 17,
+  ".rela.dyn:RELATIVE": 2522,
+  ".rela.plt:JUMP_SLOT": 279
+ },
+ "fdeCount": 1971,
+ "pltStubCount": 279
+}

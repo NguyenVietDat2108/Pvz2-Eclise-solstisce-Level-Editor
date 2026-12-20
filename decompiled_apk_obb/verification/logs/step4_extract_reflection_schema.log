@@ -1,0 +1,10 @@
+pass1 libPVZ2.so: 8839 candidate functions, 10980 registrations, 2592 classes with getRtClass, 0 failed (44.0s)
+pass1 libSnowie.so: 383 candidate functions, 374 registrations, 112 classes with getRtClass, 0 failed (1.7s)
+pass2 libPVZ2.so: 2326 candidate functions, 2636 class registrations, 142 enum registrations (2.4s)
+pass2 libSnowie.so: 117 candidate functions, 122 class registrations, 2 enum registrations (0.1s)
+pass3: 2758 buildSymbols functions (5.4s)
+construct probe: 2703 functions (0.7s)
+obb scan: 742 objclasses, 112 package files, 1513 level files (12.4s)
+pass4: 2683 construct functions emulated (117.6s)
+schema: 3037 classes ({'libPVZ2.so': 2913, 'libSnowie.so': 124}), 142 enums, 8160 own fields, 8 unresolved types, 733/742 objclasses covered, 9 not in binary; wrote decompiled_apk_obb\compiled_editor_schema.json (32580596 bytes) + static copy + report
+PIPELINE_REPORT {"step": "extract_reflection_schema", "ok": true, "dropped": 0, "unresolved": 3186, "warnings": ["12 class problems (see report.classProblems)", "2 enum problems (see report.enumProblems)"], "classes": 3037, "enums": 142, "seconds": 186.6}

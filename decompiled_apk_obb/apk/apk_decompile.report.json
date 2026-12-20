@@ -1,0 +1,271 @@
+{
+ "step": "decompile_full_apk",
+ "ok": true,
+ "dropped": 0,
+ "unresolved": 0,
+ "warnings": [
+  "libSnowie.so: 9 vtable-like groups point at imported type_info objects (listed in vtables report)"
+ ],
+ "unresolvedItems": [],
+ "counts": {
+  "apkEntries": 718,
+  "xmlDecoded": 264,
+  "gzDecompressed": 1,
+  "dexFiles": 4,
+  "nativeLibraries": 8
+ },
+ "native": {
+  "libPVZ2.so": {
+   "listingLinesWithMarkerWords": [
+    {
+     "line": 61109,
+     "pc": "0xa8ce4c",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "a8ce4c:  910fa400  add x0, x0, #0x3e9                       ; \"\\nCDN Request skipped.\\nIncoming push key \"",
+     "file": "functions_asm/libPVZ2_0a540e0-0a8eab4.asm"
+    },
+    {
+     "line": 61112,
+     "pc": "0xa8ce58",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "a8ce58:  97f0227a  bl 0x695840                              ; call sub_695840(x0=\"\\nCDN Request skipped.\\nIncoming push key \")",
+     "file": "functions_asm/libPVZ2_0a540e0-0a8eab4.asm"
+    },
+    {
+     "line": 61800,
+     "pc": "0xcd841c",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cd841c:  91158c00  add x0, x0, #0x563                       ; \"Next Request Skipped: %s\\n\"",
+     "file": "functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm"
+    },
+    {
+     "line": 61802,
+     "pc": "0xcd8424",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cd8424:  941ff4d0  bl 0x14d5764                             ; call sub_14d5764(x0=\"Next Request Skipped: %s\\n\")",
+     "file": "functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm"
+    },
+    {
+     "line": 28953,
+     "pc": "0x14993dc",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "14993dc:  911c2800  add x0, x0, #0x70a                       ; \"Penalty skipped [override %d%% %s]\"",
+     "file": "functions_asm/libPVZ2_147e1e0-14b8b78.asm"
+    },
+    {
+     "line": 28955,
+     "pc": "0x14993e4",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "14993e4:  9400f0e0  bl 0x14d5764                             ; call sub_14d5764(x0=\"Penalty skipped [override %d%% %s]\", x3=arg3, x4=arg4, x5=arg5, x6=arg6, x7=arg7)",
+     "file": "functions_asm/libPVZ2_147e1e0-14b8b78.asm"
+    },
+    {
+     "line": 1821,
+     "pc": "0x16cbbc8",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "16cbbc8:  97b9b67e  bl 0x5395c0                              ; call ftruncate@plt(x0=arg0[0x28], x1=arg1, x2=arg2, x3=arg3, x4=arg4, x5=arg5, x6=arg6, x7=arg7)",
+     "file": "functions_asm/libPVZ2_16ca164-1704b18.asm"
+    },
+    {
+     "line": 1823,
+     "pc": "0x16cbbd0",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "16cbbd0:  97b998a4  bl 0x531e60                              ; call __errno@plt(x0=ret:ftruncate@plt)",
+     "file": "functions_asm/libPVZ2_16ca164-1704b18.asm"
+    },
+    {
+     "line": 14607,
+     "pc": "0x178b260",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "178b260:  91119821  add x1, x1, #0x466                       ; \"Truncating incorrect tRNS chunk length\"",
+     "file": "functions_asm/libPVZ2_177d718-17b8b58.asm"
+    },
+    {
+     "line": 14609,
+     "pc": "0x178b268",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "178b268:  97ffc93b  bl 0x177d754                             ; call sub_177d754(x0=arg0, x1=\"Truncating incorrect tRNS chunk length\")",
+     "file": "functions_asm/libPVZ2_177d718-17b8b58.asm"
+    }
+   ],
+   "decodeSeconds": 41.9,
+   "categories": {
+    "animRigs": 291,
+    "projectiles": 115,
+    "zombieActions": 86,
+    "zombies": 225,
+    "plants": 681,
+    "plantActions": 0,
+    "gridItems": 98,
+    "boardAndCore": 105,
+    "levelModules": 335,
+    "uiAndTransitions": 380,
+    "other": 2408
+   },
+   "counts": {
+    "functions": 83032,
+    "fdeFunctions": 73181,
+    "noFdeFunctions": 9851,
+    "instructions": 5849574,
+    "undecodableWords": 40159,
+    "typeinfos": 5307,
+    "typeinfoKinds": {
+     "class": 602,
+     "si_class": 4513,
+     "vmi_class": 180,
+     "function": 6,
+     "pointer_to_member": 1,
+     "pointer": 5
+    },
+    "vtableGroups": 6001,
+    "primaryVtables": 4724,
+    "secondaryVtableGroups": 1268,
+    "extraPrimaryVtableGroups": 9,
+    "externalTypeinfoGroups": 0,
+    "classesWithVtable": 4724,
+    "pltStubs": 3713,
+    "chunks": 97,
+    "relocations": 208658,
+    "relativeRelocations": 195998
+   },
+   "categoryFiles": {
+    "animRigs": "animRigs_decompiled.json",
+    "projectiles": "projectiles_decompiled.json",
+    "zombieActions": "zombieActions_decompiled.json",
+    "zombies": "zombies_decompiled.json",
+    "plants": "plants_decompiled.json",
+    "plantActions": "plantActions_decompiled.json",
+    "gridItems": "gridItems_decompiled.json",
+    "boardAndCore": "boardAndCore_decompiled.json",
+    "levelModules": "levelModules_decompiled.json",
+    "uiAndTransitions": "uiAndTransitions_decompiled.json",
+    "other": "other_decompiled.json"
+   },
+   "seconds": 47.1,
+   "source": {
+    "path": "libPVZ2.so",
+    "size": 39167576,
+    "sha256": "b4afa77869d54bd8aa31630ad6980ff4ddb4e2e25812fb0c09386615a2ece60a",
+    "crc32": "8615fba6"
+   }
+  },
+  "libSnowie.so": {
+   "listingLinesWithMarkerWords": [
+    {
+     "line": 26462,
+     "pc": "0xc9e90",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "c9e90:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 28319,
+     "pc": "0xcbab0",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cbab0:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 28333,
+     "pc": "0xcbae8",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cbae8:  913bdc63  add x3, x3, #0xef7                       ; \"truncated sleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 28609,
+     "pc": "0xcbf14",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cbf14:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 28619,
+     "pc": "0xcbf3c",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cbf3c:  913bdc63  add x3, x3, #0xef7                       ; \"truncated sleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 29209,
+     "pc": "0xcc868",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cc868:  913bdc63  add x3, x3, #0xef7                       ; \"truncated sleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 29229,
+     "pc": "0xcc8b8",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cc8b8:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 29746,
+     "pc": "0xcd0a8",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cd0a8:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 30114,
+     "pc": "0xcd650",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cd650:  9130a463  add x3, x3, #0xc29                       ; \"truncated uleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    },
+    {
+     "line": 30124,
+     "pc": "0xcd678",
+     "origin": "binary string literal or symbol name in the annotation",
+     "text": "cd678:  913bdc63  add x3, x3, #0xef7                       ; \"truncated sleb128 expression\"",
+     "file": "functions_asm/libSnowie_00b132c-00cd8c0.asm"
+    }
+   ],
+   "decodeSeconds": 1.5,
+   "categories": {
+    "animRigs": 0,
+    "projectiles": 2,
+    "zombieActions": 0,
+    "zombies": 6,
+    "plants": 13,
+    "plantActions": 0,
+    "gridItems": 5,
+    "boardAndCore": 6,
+    "levelModules": 10,
+    "uiAndTransitions": 2,
+    "other": 92
+   },
+   "counts": {
+    "functions": 1779,
+    "fdeFunctions": 1777,
+    "noFdeFunctions": 2,
+    "instructions": 149863,
+    "undecodableWords": 0,
+    "typeinfos": 153,
+    "typeinfoKinds": {
+     "class": 32,
+     "si_class": 121
+    },
+    "vtableGroups": 139,
+    "primaryVtables": 136,
+    "secondaryVtableGroups": 3,
+    "extraPrimaryVtableGroups": 0,
+    "externalTypeinfoGroups": 9,
+    "classesWithVtable": 136,
+    "pltStubs": 116,
+    "chunks": 3,
+    "relocations": 2857,
+    "relativeRelocations": 2481
+   },
+   "seconds": 1.7,
+   "source": {
+    "path": "libSnowie.so",
+    "size": 866848,
+    "sha256": "eb43793a422d3e007749e3dcbf53530d1822e6824d01f863d05bf79f7731f1f3",
+    "crc32": "65fa9e5b"
+   }
+  }
+ },
+ "elapsedSeconds": 77.02
+}

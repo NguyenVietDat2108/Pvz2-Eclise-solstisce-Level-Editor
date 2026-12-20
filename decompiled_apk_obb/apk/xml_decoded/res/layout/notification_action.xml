@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="0" android:id="@0x7f08002f" android:paddingLeft="4.76837e-07dp" android:layout_width="0dp" android:layout_height="5.72205e-06dp" android:layout_weight="1" android:paddingStart="4.76837e-07dp" style="@0x7f0f0166">
+  <ImageView android:layout_gravity="0x800013" android:id="@0x7f080032" android:layout_width="@0x7f060068" android:layout_height="@0x7f060068" android:scaleType="7">
+  </ImageView>
+  <TextView android:textColor="#ffcccccc" android:ellipsize="3" android:layout_gravity="0x800013" android:id="@0x7f080039" android:paddingLeft="4.76837e-07dp" android:clickable="false" android:layout_width="-2" android:layout_height="-2" android:singleLine="true" android:paddingStart="4.76837e-07dp" style="@0x7f0f0167">
+  </TextView>
+</LinearLayout>

@@ -1,0 +1,11 @@
+package com.vungle.warren.model;
+// SourceFile: ReportDBAdapter.java from classes2.dex
+class ReportDBAdapter$2 extends com.google.gson.reflect.TypeToken {
+    final com.vungle.warren.model.ReportDBAdapter this$0;
+
+    <init>(com.vungle.warren.model.ReportDBAdapter):void {
+        // registers=2, insnsUnits=6, instructions=3, tries=0
+        // field-ref: com.vungle.warren.model.ReportDBAdapter$2->this$0:com.vungle.warren.model.ReportDBAdapter
+        // invoke: com.google.gson.reflect.TypeToken.<init>():void
+    }
+}

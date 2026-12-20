@@ -1,0 +1,109 @@
+{
+ "step": "decompile_native_libs",
+ "ok": true,
+ "dropped": 0,
+ "unresolved": 0,
+ "warnings": [],
+ "unresolvedItems": [],
+ "libs": {
+  "libSnowie.so": {
+   "classesWritten": 136,
+   "classFilesByGroup": {
+    "projectiles": 2,
+    "zombies": 6,
+    "plants": 13,
+    "gridItems": 5,
+    "boardAndCore": 6,
+    "levelModules": 10,
+    "uiAndTransitions": 2,
+    "other": 92
+   },
+   "classHelpersAttached": 93,
+   "chunkCppFilesWritten": 3,
+   "oldCppFilesRemoved": 136,
+   "functionsRendered": 1779,
+   "functionsRequested": 1779,
+   "instructionsRendered": 149863,
+   "asmStatements": 0,
+   "embeddedRodataWords": 0,
+   "unliftedRegSites": 0,
+   "fdeAsmStatements": 0,
+   "nonFdeAsmStatements": 0,
+   "switchesRecovered": 23,
+   "unwindBlocksSeparated": 2469,
+   "hintInstructions": 252,
+   "frameInstructions": 10612,
+   "linesWithMarkerWords": [],
+   "seconds": 1.9
+  },
+  "libPVZ2.so": {
+   "classesWritten": 4724,
+   "classFilesByGroup": {
+    "animRigs": 291,
+    "boardAndCore": 105,
+    "gridItems": 98,
+    "levelModules": 335,
+    "other": 2408,
+    "plants": 681,
+    "projectiles": 115,
+    "uiAndTransitions": 380,
+    "zombieActions": 86,
+    "zombies": 225
+   },
+   "classHelpersAttached": 33826,
+   "chunkCppFilesWritten": 97,
+   "oldCppFilesRemoved": 4724,
+   "functionsRendered": 83032,
+   "functionsRequested": 83032,
+   "instructionsRendered": 5849574,
+   "asmStatements": 0,
+   "embeddedRodataWords": 40159,
+   "unliftedRegSites": 0,
+   "fdeAsmStatements": 0,
+   "nonFdeAsmStatements": 0,
+   "switchesRecovered": 818,
+   "unwindBlocksSeparated": 88488,
+   "hintInstructions": 2181,
+   "frameInstructions": 541249,
+   "linesWithMarkerWords": [
+    {
+     "file": "libPVZ2_decompiled/functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp",
+     "line": 42740,
+     "text": "auto call_38_1 = sub_695840(\"\\nCDN Request skipped.\\nIncoming push key \", x21, /* sret_x8= */ &local_18);"
+    },
+    {
+     "file": "libPVZ2_decompiled/functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp",
+     "line": 44667,
+     "text": "auto call_28_1 = sub_14d5764(\"Next Request Skipped: %s\\n\", /* sret_x8= */ &local_40);"
+    },
+    {
+     "file": "libPVZ2_decompiled/functions_cpp/libPVZ2_147e1e0-14b8b78.cpp",
+     "line": 19349,
+     "text": "auto call_1_1 = sub_14d5764(\"Penalty skipped [override %d%% %s]\", ((int32_t)((farg2 * 100.0f))), (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), (farg2 * 100.0f), /* sret_x8= */ sp);"
+    },
+    {
+     "file": "libPVZ2_decompiled/functions_cpp/libPVZ2_16ca164-1704b18.cpp",
+     "line": 1281,
+     "text": "auto call_1_1 = ftruncate@plt();"
+    },
+    {
+     "file": "libPVZ2_decompiled/functions_cpp/libPVZ2_177d718-17b8b58.cpp",
+     "line": 11476,
+     "text": "auto call_13_1 = sub_177d754(arg0, \"Truncating incorrect tRNS chunk length\");"
+    },
+    {
+     "file": "libPVZ2_decompiled/cpp_classes/other/EA_IO_FileStream.cpp",
+     "line": 211,
+     "text": "auto call_1_1 = ftruncate@plt();"
+    },
+    {
+     "file": "libPVZ2_decompiled/cpp_classes/other/LawnApp.cpp",
+     "line": 17294,
+     "text": "sub_695840(\"\\nCDN Request skipped.\\nIncoming push key \", x21, /* sret_x8= */ &local_18);"
+    }
+   ],
+   "seconds": 62.2
+  }
+ },
+ "elapsedSeconds": 65.3
+}

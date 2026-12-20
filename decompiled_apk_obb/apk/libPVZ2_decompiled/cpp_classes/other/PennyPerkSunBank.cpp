@@ -1,0 +1,147 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: PennyPerkSunBank | VTable: 0x24c9a58 (15 virtual slots) | type_info 0x24c9ad0
+// C++ name: PennyPerkSunBank
+// Inheritance (RTTI primary bases): PennyPerkSunBank -> PennyPerk -> GameObject -> Sexy::RtObject
+// Output group: other
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class PennyPerkSunBank : public PennyPerk {
+public:
+    // Member Fields (2 RtClass / accessed offsets):
+    int32_t i32_10; // +0x10
+    uint8_t u8_20; // +0x20
+
+    // vtable[0] @ 0x137a684 (4 bytes, 1 instructions)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_137a5d4(this);
+        // 0x137a684..0x137a688: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0x137a7c8 (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x137a7c8..0x137a7d0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[3] @ 0x137cbbc (60 bytes, 15 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_PennyPerk;
+        RtWeakPtr_Reset_0x14d9154((this + 0x18));
+        GameObject_vfunc_2_0x8ae3f4(this);
+        return operator_delete@plt(this);
+        // 0x137cbbc..0x137cbf8: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[14] @ 0x137a8c8 (280 bytes, 70 instructions)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0;
+        this->u8_20 = 1;
+        x20 = (int64_t)(call_0_3);
+        x19 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        auto call_4_3 = sub_ce4d8c();
+        auto v4_4 = (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x20) + 0xb8)) + (this->i32_10 << 2)))) + ((int32_t)(*(int32_t*)((char*)(call_4_3) + 0x184))));
+        auto call_4_5 = sub_ce4d8c();
+        auto call_4_6 = sub_abad94(call_4_5, ((int32_t)(v4_4)));
+        x0 = (int64_t)(call_4_6);
+        return x0;
+        // 0x137a8c8..0x137a9e0: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xabad94 (164 bytes, 41 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto sub_abad94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
+        *(int32_t*)((char*)(arg0) + 0x184) = ((int32_t)(((int32_t)(arg1))));
+        auto vcall_0_1 = ((RtObject*)(*(int64_t*)(0x2513070)))->vfunc_3(0x5fe6c0);
+        *(int32_t*)((char*)(*(int64_t*)(0x2513070)) + 0x50) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(*(int64_t*)(0x2513070)) + 0x50))) + 1)));
+        x0 = (int64_t)(vcall_0_1);
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(*(int64_t*)(0x2513070)) + 0x50))) + 1));
+        x19 = (int64_t)(*(int64_t*)(0x2513070));
+        x20 = (int64_t)(((int32_t)(arg1)));
+        x21 = (int64_t)(*(int64_t*)(vcall_0_1));
+        x22 = (int64_t)(*(int64_t*)((char*)(vcall_0_1) + 0x8));
+        if (*(int64_t*)(x0) != *(int64_t*)((char*)(x0) + 0x8)) {
+            do {
+                auto vcall_1_1 = x21->vfunc_5(((int32_t)x20));
+                x0 = (int64_t)(vcall_1_1);
+                x21 = (int64_t)((x21 + 48));
+            } while (x22 != x21);
+            x8 = (int64_t)(*(int32_t*)((char*)(x19) + 0x50));
+        }
+        *(int32_t*)((char*)(x19) + 0x50) = ((int32_t)((((int32_t)x8) - 1)));
+        if ((((int32_t)x8) - 1) != 0) {
+            return x0;
+        }
+        return sub_96c98c(x19);
+        // 0xabad94..0xabae38: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x137a5d4 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    auto sub_137a5d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591db0));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x2591db0) = call_1_1;
+            x2 = (int64_t)(*(int64_t*)(&g_data_0x2591d48));
+            x19 = (int64_t)(call_1_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
+            if (x2 == 0) {
+                auto call_2_1 = sub_163a068();
+                *(int64_t*)((char*)(x23) + 0xd48) = call_2_1;
+                auto call_2_2 = sub_8add74();
+                call_2_1->vfunc_8("PennyPerk", call_2_2, g_data_0x1374480);
+                sub_13744f0();
+                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd48));
+            }
+            ((auto(*)(...))(x22))(x19, "PennyPerkSunBank", x2, g_data_0x137a688);
+            sub_137a708();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591db0));
+        }
+        return x0;
+        // 0x137a5d4..0x137a684: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x137a708 (192 bytes, 48 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto sub_137a708(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        x0 = (int64_t)(call_0_1);
+        if (x0 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "PennyPerkSunBank";
+                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x137a7d0, 40, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0x137a708..0x137a7c8: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (15 slots of 0x24c9a58) ---
+    //   [0] 0x137a684  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [1] 0x137a7c8  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [2] 0x137cb88  inherited, implemented by PennyPerk; introduced by Sexy::RtObject
+    //   [3] 0x137cbbc  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [4] 0x163a0b8  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [5] 0x163a0ec  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [6] 0x8ae788  inherited, implemented by GameObject; introduced by Sexy::RtObject
+    //   [7] 0x5b20fc  inherited, implemented by GameObject; introduced by GameObject
+    //   [8] 0x5b2100  inherited, implemented by GameObject; introduced by GameObject
+    //   [9] 0x5b2104  inherited, implemented by GameObject; introduced by GameObject
+    //   [10] 0x5b0630  inherited, implemented by GameObject; introduced by GameObject
+    //   [11] 0x5b2108  inherited, implemented by GameObject; introduced by GameObject
+    //   [12] 0x5b210c  inherited, implemented by GameObject; introduced by GameObject
+    //   [13] 0x1374a0c  inherited, implemented by PennyPerk; introduced by PennyPerk
+    //   [14] 0x137a8c8  own implementation (rendered above); introduced by PennyPerk
+};

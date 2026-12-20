@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="0" android:id="@0x7f0800bb" android:layout_width="-1" android:layout_height="-1">
+  <TextView android:textAppearance="?0x01010041" android:textColor="?0x01010036" android:gravity="0x10" android:id="@0x7f0800ba" android:visibility="2" android:layout_width="-2" android:layout_height="-1" android:layout_marginBottom="2.38419e-07dp" android:drawablePadding="0dp">
+  </TextView>
+  <ImageView android:layout_gravity="0x10" android:id="@0x7f0800bc" android:focusable="true" android:layout_width="-2" android:layout_height="-1" android:contentDescription="@0x7f0e0016" style="?0x7f03000b">
+  </ImageView>
+  <LinearLayout android:orientation="0" android:id="@0x7f0800be" android:layout_width="-2" android:layout_height="-1" android:layout_marginLeft="9.53674e-07dp" android:layout_marginRight="9.53674e-07dp" android:layout_weight="1" android:layoutDirection="3">
+    <ImageView android:layout_gravity="0x10" android:id="@0x7f0800c0" android:visibility="2" android:layout_width="@0x7f060029" android:layout_height="-2" android:scaleType="7" style="@0x7f0f00bc">
+    </ImageView>
+    <LinearLayout android:layout_gravity="0x10" android:orientation="0" android:id="@0x7f0800c1" android:layout_width="-2" android:layout_height="-1" android:layout_weight="1">
+      <view android:ellipsize="3" android:layout_gravity="0x10" android:id="@0x7f0800c2" android:background="@null" android:paddingLeft="@0x7f06002a" android:paddingRight="@0x7f06002b" android:layout_width="0dp" android:layout_height="4.29153e-06dp" android:singleLine="true" android:layout_weight="1" android:inputType="0x90001" android:dropDownAnchor="@0x7f0800be" android:imeOptions="0x3" android:dropDownHeight="-2" android:dropDownHorizontalOffset="0dp" android:dropDownVerticalOffset="0dp" class="androidx.appcompat.widget.SearchView$SearchAutoComplete">
+      </view>
+      <ImageView android:layout_gravity="0x10" android:id="@0x7f0800bd" android:background="?0x7f0300de" android:paddingLeft="9.53674e-07dp" android:paddingRight="9.53674e-07dp" android:focusable="true" android:layout_width="-2" android:layout_height="-1" android:contentDescription="@0x7f0e0014">
+      </ImageView>
+    </LinearLayout>
+    <LinearLayout android:orientation="0" android:id="@0x7f0800d5" android:layout_width="-2" android:layout_height="-1">
+      <ImageView android:layout_gravity="0x10" android:id="@0x7f0800bf" android:background="?0x7f0300de" android:paddingLeft="1.90735e-06dp" android:paddingRight="1.90735e-06dp" android:focusable="true" android:visibility="2" android:layout_width="-2" android:layout_height="-1" android:contentDescription="@0x7f0e0017">
+      </ImageView>
+      <ImageView android:layout_gravity="0x10" android:id="@0x7f0800c3" android:background="?0x7f0300de" android:paddingLeft="1.90735e-06dp" android:paddingRight="1.90735e-06dp" android:focusable="true" android:visibility="2" android:layout_width="-2" android:layout_height="-1" android:contentDescription="@0x7f0e0018">
+      </ImageView>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

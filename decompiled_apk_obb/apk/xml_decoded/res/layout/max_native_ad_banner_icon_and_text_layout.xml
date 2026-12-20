@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="0" android:layout_width="-2" android:layout_height="-1" android:layout_toLeftOf="@0x7f080094" android:layout_alignParentLeft="true" android:layout_toStartOf="@0x7f080094" android:layout_alignParentStart="true">
+  <FrameLayout android:id="@0x7f080097" style="@0x7f0f00bf">
+    <ImageView android:id="@0x7f080096" style="@0x7f0f00bf">
+    </ImageView>
+  </FrameLayout>
+  <LinearLayout android:layout_gravity="0x10" android:orientation="1" android:id="@0x7f080092" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="4.76837e-07dp" android:layout_marginRight="4.76837e-07dp">
+    <RelativeLayout android:layout_width="-2" android:layout_height="-2">
+      <TextView android:id="@0x7f08009a" android:layout_marginBottom="1.19209e-07dp" android:layout_toLeftOf="@0x7f0800a3" android:layout_alignParentLeft="true" android:layout_toStartOf="@0x7f0800a3" android:layout_alignParentStart="true" style="@0x7f0f0179">
+      </TextView>
+      <FrameLayout android:id="@0x7f0800a3" android:layout_width="-2" android:layout_height="-2" android:layout_alignParentRight="true" android:layout_alignParentEnd="true">
+      </FrameLayout>
+    </RelativeLayout>
+    <LinearLayout android:orientation="0" android:layout_width="-2" android:layout_height="-2">
+      <TextView style="@0x7f0f0177">
+      </TextView>
+      <TextView android:id="@0x7f080093" style="@0x7f0f0178">
+      </TextView>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

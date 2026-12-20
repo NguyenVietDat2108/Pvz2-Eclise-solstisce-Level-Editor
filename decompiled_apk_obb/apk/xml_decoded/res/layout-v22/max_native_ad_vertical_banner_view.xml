@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="1" android:layout_width="3.8147e-05dp" android:layout_height="5.96046e-06dp">
+  <RelativeLayout android:id="@0x7f080080" android:layout_width="5.96046e-06dp" android:layout_height="3.8147e-05dp" android:transformPivotX="2.98023e-06dp" android:transformPivotY="2.98023e-06dp" android:rotation="270">
+    <LinearLayout android:orientation="1" android:layout_width="-1" android:layout_height="-2" android:layout_above="@0x7f080094" android:layout_alignParentTop="true">
+      <FrameLayout android:id="@0x7f0800a3" android:layout_width="-2" android:layout_height="-2">
+      </FrameLayout>
+      <FrameLayout android:id="@0x7f080097" style="@0x7f0f00bf">
+        <ImageView android:id="@0x7f080096" style="@0x7f0f00bf">
+        </ImageView>
+      </FrameLayout>
+      <TextView android:layout_margin="2.38419e-07dp" style="@0x7f0f0177">
+      </TextView>
+      <TextView android:id="@0x7f08009a" android:paddingLeft="2.38419e-07dp" android:paddingRight="2.38419e-07dp" android:layout_width="-1" android:layout_height="-2" android:paddingHorizontal="2.38419e-07dp" style="@0x7f0f017b">
+      </TextView>
+      <TextView android:id="@0x7f080093" android:paddingLeft="2.38419e-07dp" android:paddingRight="2.38419e-07dp" android:layout_width="-1" android:layout_height="-2" android:paddingHorizontal="2.38419e-07dp" style="@0x7f0f017a">
+      </TextView>
+    </LinearLayout>
+    <Button android:textSize="1.43051e-06sp" android:id="@0x7f080094" android:padding="1.19209e-07dp" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="1.19209e-07dp" android:layout_marginRight="1.19209e-07dp" android:layout_marginBottom="3.57628e-07dp" android:minWidth="0dp" android:minHeight="0dp" android:singleLine="false" android:layout_alignParentLeft="true" android:layout_alignParentRight="true" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" android:layout_alignParentStart="true" android:layout_alignParentEnd="true" android:layout_marginHorizontal="1.19209e-07dp" style="@0x7f0f0170">
+    </Button>
+  </RelativeLayout>
+</LinearLayout>

@@ -1,0 +1,302 @@
+{
+ "step": "compile_apk_engine_js",
+ "ok": true,
+ "dropped": 0,
+ "unresolved": 49,
+ "warnings": [
+  "PROJECTILETYPES.json: objclass BoomFlowerPlantfoodProjectileProps key commentcollision not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass BowlingBulbProjectileProps key BounceAngleInDegrees not registered by the class (objects 9)",
+  "PROJECTILETYPES.json: objclass BowlingBulbProjectileProps key InitialPierceChance not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass BowlingBulbProjectileProps key PierceChanceReductionPerHit not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass GrapeshotProjectileProps key BounceAngleInDegrees not registered by the class (objects 2)",
+  "PROJECTILETYPES.json: objclass HeathSeekerProjectileProps key FinalHitDamageMultiplier not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass HeathSeekerProjectileProps key MaxTargetHits not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass HollyKnightLeafProps key Lifetime not registered by the class (objects 2)",
+  "PROJECTILETYPES.json: objclass HollyKnightLeafProps key MaxRotationsPerSecond not registered by the class (objects 2)",
+  "PROJECTILETYPES.json: objclass InfernoPFProjectileProps key InitialPositionOffset not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass InfernoProjectileProps key InitialPositionOffset not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key KnockBackDistance not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key KnockBackHeight not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key KnockBackTime not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key PoisonAndSlowDuration not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key PoisonDPS not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass PoisonPeashooterPlantFoodProjectileProps key SpeedPercentDecrease not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass ProjectilePropertySheet key Lifetime not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass ProjectilePropertySheet key MaxRotationsPerSecond not registered by the class (objects 2)",
+  "PROJECTILETYPES.json: objclass SnowieProjectileProps key Lifetime not registered by the class (objects 1)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key BounceAngleInDegrees not registered by the class (objects 7)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key BounceOutwardTendency not registered by the class (objects 7)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key KnockbackChance not registered by the class (objects 7)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key KnockbackDistance not registered by the class (objects 7)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key TumbleStunChance not registered by the class (objects 7)",
+  "PROJECTILETYPES.json: objclass TumbleweedProjectileProps key TumbleStunDuration not registered by the class (objects 7)",
+  "ZOMBIEACTIONS.json: objclass ZombieDropActionDefinition key AnimationToPlay not registered by the class (objects 4)",
+  "ZOMBIEACTIONS.json: objclass ZombieIdleActionDefinition key AnimationToPlay not registered by the class (objects 1)",
+  "ZOMBIEACTIONS.json: objclass ZombieProjectileActionDefinition key ApexHeight not registered by the class (objects 11)",
+  "ZOMBIEACTIONS.json: objclass ZombieProjectileActionDefinition key TimeUntilHit not registered by the class (objects 11)",
+  "ZOMBIEACTIONS.json: objclass ZombieRomanMedusaPetrifyActionDefinition key SoundOnActivate not registered by the class (objects 1)",
+  "ZOMBIEACTIONS.json: objclass ZombossFireActionDefinition key FireTargetTileWeight not registered by the class (objects 3)"
+ ],
+ "sections": {
+  "board": {
+   "computed": true,
+   "seconds": 27.5
+  },
+  "rigs": {
+   "computed": true,
+   "seconds": 130.3
+  },
+  "objects": {
+   "computed": true,
+   "seconds": 1.0
+  }
+ },
+ "seconds": 160.2,
+ "unresolvedItems": [
+  {
+   "section": "board",
+   "subject": "camera.runtimeDeviceArtScale",
+   "reason": "SexyAppBase::Scale ([app + 0x980]) multiplier is set at runtime from active OpenGL viewport resolution"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#38 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#56 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#66 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#76 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#93 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#94 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#111 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#112 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#122 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#132 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#144 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#156 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#174 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#188 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#200 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#213 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#226 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#238 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#260 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#278 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#296 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#310 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#311 objclass ZombossRiftBeachDiveActionDefinition",
+   "reason": "objclass not registered in libPVZ2.so / libSnowie.so"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#312 objclass ZombossRiftBeachDiveActionDefinition",
+   "reason": "objclass not registered in libPVZ2.so / libSnowie.so"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#324 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#333 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#342 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#350 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#358 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#367 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#382 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#383 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#396 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#397 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#410 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#411 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#413 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#435 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#436 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#458 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#459 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#476 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#477 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#493 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#494 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#502 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#639 objclass None",
+   "reason": "objclass not in schema"
+  },
+  {
+   "section": "zombieActions",
+   "subject": "ZOMBIEACTIONS.json#750 objclass None",
+   "reason": "objclass not in schema"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+package androidx.core.view;
+// SourceFile: InputDeviceCompat.java from classes.dex
+public final class InputDeviceCompat {
+    public static final int SOURCE_ANY;
+    public static final int SOURCE_CLASS_BUTTON;
+    public static final int SOURCE_CLASS_JOYSTICK;
+    public static final int SOURCE_CLASS_MASK;
+    public static final int SOURCE_CLASS_NONE;
+    public static final int SOURCE_CLASS_POINTER;
+    public static final int SOURCE_CLASS_POSITION;
+    public static final int SOURCE_CLASS_TRACKBALL;
+    public static final int SOURCE_DPAD;
+    public static final int SOURCE_GAMEPAD;
+    public static final int SOURCE_HDMI;
+    public static final int SOURCE_JOYSTICK;
+    public static final int SOURCE_KEYBOARD;
+    public static final int SOURCE_MOUSE;
+    public static final int SOURCE_ROTARY_ENCODER;
+    public static final int SOURCE_STYLUS;
+    public static final int SOURCE_TOUCHPAD;
+    public static final int SOURCE_TOUCHSCREEN;
+    public static final int SOURCE_TOUCH_NAVIGATION;
+    public static final int SOURCE_TRACKBALL;
+    public static final int SOURCE_UNKNOWN;
+
+    private <init>():void {
+        // registers=1, insnsUnits=4, instructions=2, tries=0
+        // invoke: java.lang.Object.<init>():void
+    }
+}

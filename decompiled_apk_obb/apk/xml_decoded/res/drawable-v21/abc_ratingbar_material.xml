@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:id="@0x01020000" android:drawable="@0x7f07002d">
+  </item>
+  <item android:id="@0x0102000f" android:drawable="@0x7f070030">
+  </item>
+  <item android:id="@0x0102000d">
+    <bitmap android:src="@0x7f07002d" android:tileModeX="1">
+    </bitmap>
+  </item>
+</layer-list>

@@ -1,0 +1,22 @@
+package com.google.android.gms.ads.internal.offline.buffering;
+// SourceFile: com.google.android.gms:play-services-ads-lite@@20.5.0 from classes.dex
+public class OfflinePingSender extends androidx.work.Worker {
+    private final com.google.android.gms.internal.ads.zzbze zza;
+
+    public <init>(android.content.Context, androidx.work.WorkerParameters):void {
+        // registers=4, insnsUnits=19, instructions=9, tries=0
+        // type-ref: com.google.android.gms.internal.ads.zzbvd
+        // field-ref: com.google.android.gms.ads.internal.offline.buffering.OfflinePingSender->zza:com.google.android.gms.internal.ads.zzbze
+        // invoke: androidx.work.Worker.<init>(android.content.Context, androidx.work.WorkerParameters):void
+        // invoke: com.google.android.gms.internal.ads.zzber.zzb():com.google.android.gms.internal.ads.zzbep
+        // invoke: com.google.android.gms.internal.ads.zzbvd.<init>():void
+        // invoke: com.google.android.gms.internal.ads.zzbep.zzr(android.content.Context, com.google.android.gms.internal.ads.zzbvg):com.google.android.gms.internal.ads.zzbze
+    }
+    public final doWork():androidx.work.ListenableWorker$Result {
+        // registers=2, insnsUnits=15, instructions=8, tries=1
+        // field-ref: com.google.android.gms.ads.internal.offline.buffering.OfflinePingSender->zza:com.google.android.gms.internal.ads.zzbze
+        // invoke: com.google.android.gms.internal.ads.zzbze.zzg():void
+        // invoke: androidx.work.ListenableWorker$Result.success():androidx.work.ListenableWorker$Result
+        // invoke: androidx.work.ListenableWorker$Result.failure():androidx.work.ListenableWorker$Result
+    }
+}

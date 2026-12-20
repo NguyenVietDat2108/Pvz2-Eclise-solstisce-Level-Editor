@@ -1,0 +1,20 @@
+package kotlin.collections.unsigned;
+// SourceFile: _UArrays.kt from classes2.dex
+final class UArraysKt___UArraysKt$withIndex$3 extends kotlin.jvm.internal.Lambda implements kotlin.jvm.functions.Function0 {
+    final byte[] $this_withIndex;
+
+    <init>(byte[]):void {
+        // registers=2, insnsUnits=7, instructions=4, tries=0
+        // field-ref: kotlin.collections.unsigned.UArraysKt___UArraysKt$withIndex$3->$this_withIndex:byte[]
+        // invoke: kotlin.jvm.internal.Lambda.<init>(int):void
+    }
+    public invoke():java.lang.Object {
+        // registers=2, insnsUnits=5, instructions=3, tries=0
+        // invoke: kotlin.collections.unsigned.UArraysKt___UArraysKt$withIndex$3.invoke():java.util.Iterator
+    }
+    public final invoke():java.util.Iterator {
+        // registers=2, insnsUnits=7, instructions=4, tries=0
+        // field-ref: kotlin.collections.unsigned.UArraysKt___UArraysKt$withIndex$3->$this_withIndex:byte[]
+        // invoke: kotlin.UByteArray.iterator-impl(byte[]):java.util.Iterator
+    }
+}

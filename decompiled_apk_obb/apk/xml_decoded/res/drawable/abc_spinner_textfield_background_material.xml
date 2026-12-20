@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetLeft="@0x7f060019" android:insetRight="@0x7f060019" android:insetTop="@0x7f060019" android:insetBottom="@0x7f060019">
+  <selector>
+    <item android:state_checked="false" android:state_pressed="false">
+      <layer-list>
+        <item android:drawable="@0x7f07005b">
+        </item>
+        <item android:drawable="@0x7f07004d">
+        </item>
+      </layer-list>
+    </item>
+    <item>
+      <layer-list>
+        <item android:drawable="@0x7f07005a">
+        </item>
+        <item android:drawable="@0x7f07004d">
+        </item>
+      </layer-list>
+    </item>
+  </selector>
+</inset>

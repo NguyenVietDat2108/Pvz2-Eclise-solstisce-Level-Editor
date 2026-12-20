@@ -1,0 +1,147 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: PowerupTutorialIntroProperties | VTable: 0x2437ab0 (18 virtual slots) | type_info 0x2437b40
+// C++ name: PowerupTutorialIntroProperties
+// Inheritance (RTTI primary bases): PowerupTutorialIntroProperties -> StandardLevelIntroProperties -> IntroModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
+// Output group: levelModules (RTTI root LevelModuleProperties)
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class PowerupTutorialIntroProperties : public StandardLevelIntroProperties {
+public:
+    // vtable[0] @ 0xde2c20 (100 bytes, 25 instructions)
+    // strings: ["PowerupTutorialIntroProperties"]
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x2585ef0) = call_1_1;
+            auto call_1_2 = sub_9e3d14();
+            call_1_1->vfunc_8("PowerupTutorialIntroProperties", call_1_2, g_data_0xde2c84);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef0));
+        }
+        return x0;
+        // 0xde2c20..0xde2c84: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0xde2cec (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0xde2cec..0xde2cf4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[3] @ 0xdeb8f4 (36 bytes, 9 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        LevelModuleProperties_vfunc_2_0x5f50ac(this);
+        return operator_delete@plt(this);
+        // 0xdeb8f4..0xdeb918: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[13] @ 0xde2cf4 (296 bytes, 74 instructions)
+    // strings: ["PowerupTutorial"]
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_8 = 0;
+        LevelModuleProperties_vfunc_13_0x11c7bdc();
+        std::string sso_8 = "PowerupTutorial";
+        auto call_0_2 = sub_5cc9b8(arg1, &local_20, &sso_8);
+        x0 = (int64_t)(call_0_2);
+        x20 = (int64_t)(call_0_2);
+        if (*(int64_t*)(x0) != 0) {
+            loc_de2d70: // loop header
+            return x0;
+        }
+        auto call_5_1 = operator_new@plt(56);
+        local_18 = 0;
+        local_8 = 0;
+        *(int64_t*)(call_5_1) = 0;
+        *(int64_t*)((char*)(call_5_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_5_1) + 0x30) = local_18;
+        *(__int128*)((char*)(call_5_1) + 0x20) = *(__int128*)(&local_8);
+        *(int64_t*)((char*)(call_5_1) + 0x10) = local_20;
+        *(int64_t*)(x20) = call_5_1;
+        x8 = (int64_t)(call_5_1);
+        x9 = (int64_t)(*(int64_t*)(*(int64_t*)(arg1)));
+        if (x9 != 0) {
+            *(int64_t*)(arg1) = x9;
+            x8 = (int64_t)(*(int64_t*)(x20));
+        }
+        auto call_7_1 = sub_5ad004(*(int64_t*)((char*)(arg1) + 0x8), x8);
+        *(int64_t*)((char*)(arg1) + 0x10) = (*(int64_t*)((char*)(arg1) + 0x10) + 1);
+        x0 = (int64_t)(call_7_1);
+        if (((local_8) & 1) != 0) goto loc_de2d68;
+        goto loc_de2d70;
+        // 0xde2cf4..0xde2e1c: 74 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
+    }
+
+    // vtable[14] @ 0xdeb918 (104 bytes, 26 instructions)
+    // strings: ["PowerupTutorialIntro"]
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef8));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x2585ef8) = call_1_1;
+            auto call_1_2 = sub_9e4680();
+            call_1_1->vfunc_8("PowerupTutorialIntro", call_1_2, g_data_0xde2eec);
+            sub_de2f2c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2585ef8));
+        }
+        return x0;
+        // 0xdeb918..0xdeb980: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xde2f2c (312 bytes, 78 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto sub_de2f2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        if (call_0_1 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "PowerupHandAction";
+                x0->vfunc_5(sp, g_data_0xde3274, 56, 0);
+            }
+        }
+        auto call_4_1 = sub_1624024();
+        x0 = (int64_t)(call_4_1);
+        if (x0 != 0) {
+            auto call_5_1 = sub_162413c();
+            x0 = (int64_t)(call_5_1);
+            if (x0 != 0) {
+                sso_0 = "PowerupTutorialIntro";
+                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xde3624, 296, 0);
+                x0 = (int64_t)(vcall_6_1);
+            }
+        }
+        return x0;
+        // 0xde2f2c..0xde3064: 78 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (18 slots of 0x2437ab0) ---
+    //   [0] 0xde2c20  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [1] 0xde2cec  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [2] 0x5f50ac  inherited, implemented by LevelModuleProperties; introduced by Sexy::RtObject
+    //   [3] 0xdeb8f4  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [4] 0x163a0b8  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [5] 0x163a0ec  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [6] 0x8ae788  inherited, implemented by GameObject; introduced by Sexy::RtObject
+    //   [7] 0x5b20fc  inherited, implemented by GameObject; introduced by GameObject
+    //   [8] 0x5b2100  inherited, implemented by GameObject; introduced by GameObject
+    //   [9] 0x5b2104  inherited, implemented by GameObject; introduced by GameObject
+    //   [10] 0x5b0630  inherited, implemented by GameObject; introduced by GameObject
+    //   [11] 0x5b2108  inherited, implemented by GameObject; introduced by GameObject
+    //   [12] 0x5b210c  inherited, implemented by GameObject; introduced by GameObject
+    //   [13] 0xde2cf4  own implementation (rendered above); introduced by PropertySheetBase
+    //   [14] 0xdeb918  own implementation (rendered above); introduced by LevelModuleProperties
+    //   [15] 0x5f5238  inherited, implemented by LevelModuleProperties; introduced by LevelModuleProperties
+    //   [16] 0x5f5254  inherited, implemented by LevelModuleProperties; introduced by LevelModuleProperties
+    //   [17] 0x11c7eac  inherited, implemented by LevelModuleProperties; introduced by LevelModuleProperties
+};

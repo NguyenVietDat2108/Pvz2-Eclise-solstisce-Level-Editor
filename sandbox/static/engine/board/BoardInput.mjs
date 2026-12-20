@@ -50,6 +50,23 @@ export function installBoardInput() {
       return targetPlant.extraProps || null;
     },
 
+    _tryShovelSweepCell(col, row) {
+      if (this._canShovelPlantAt(col, row)) {
+        this.digAt(col, row, false);
+        this._shovelScoopTimer = 0.18;
+        return true;
+      }
+      if (this.godSandbox && Array.isArray(this.activeDinos)) {
+        const dIdx = this.activeDinos.findIndex((dn) => dn && dn.row === row);
+        if (dIdx >= 0) {
+          this.activeDinos.splice(dIdx, 1);
+          this._shovelScoopTimer = 0.18;
+          return true;
+        }
+      }
+      return false;
+    },
+
     _canShovelPlantAt(col, row) {
       if (!Array.isArray(this.plants) || !this.plants.length) return false;
       for (let i = 0; i < this.plants.length; i++) {
@@ -210,8 +227,9 @@ export function installBoardInput() {
       for (let fi = 0; fi < this.flyingCoins.length; fi++) {
         const fc = this.flyingCoins[fi];
         if (fc && fc.mode === "ground") {
-          if (fc.tx === undefined) fc.tx = 1118;
-          if (fc.ty === undefined) fc.ty = 41;
+          const isGemFc = fc.kind === "gem";
+          if (fc.tx === undefined) fc.tx = isGemFc ? 880.5 : 1051.5;
+          if (fc.ty === undefined) fc.ty = isGemFc ? 32.0 : 32.5;
         }
       }
       if (!this.groundCoins || !this.groundCoins.length) return 0;
@@ -223,14 +241,15 @@ export function installBoardInput() {
           this.groundCoins.splice(i, 1);
           continue;
         }
+        const isGemGc = gc.kind === "gem";
         if (!gc.collecting && typeof this._collectGroundCoin === "function") {
           this._collectGroundCoin(gc);
           const stillIdx = this.groundCoins.indexOf(gc);
           if (stillIdx !== -1) this.groundCoins.splice(stillIdx, 1);
           const lastFc = this.flyingCoins[this.flyingCoins.length - 1];
           if (lastFc && lastFc.mode === "ground") {
-            lastFc.tx = 1118;
-            lastFc.ty = 41;
+            lastFc.tx = isGemGc ? 880.5 : 1051.5;
+            lastFc.ty = isGemGc ? 32.0 : 32.5;
           }
           swept++;
         } else {
@@ -243,10 +262,14 @@ export function installBoardInput() {
             sy: gc.y,
             x: gc.x - camX,
             y: gc.y,
-            tx: 1118,
-            ty: 41,
+            tx: isGemGc ? 880.5 : 1051.5,
+            ty: isGemGc ? 32.0 : 32.5,
+            popAnim: gc.popAnim || "",
+            obbScale: gc.obbScale || gc.scale || (gc.kind === "gem" ? 0.86 : (Number(gc.val || 10) >= 50 ? 0.95 : 0.78)),
+            bankPopScale: 1.0,
             kind: gc.kind || (Number(gc.val || 10) >= 50 ? "gold" : "silver"),
             val: gc.val || 10,
+            gemVal: gc.kind === "gem" ? Math.max(1, Number(gc.gemVal || 1)) : 0,
             delay: 0,
             t: 0,
           });
@@ -315,15 +338,59 @@ export function installBoardInput() {
             if (window.PvZ2Audio) window.PvZ2Audio.onBoardSliderChanged(this);
             return;
           }
+          if (drag.kind === "shovel_sweep" && this.mode === "battle" && !this.paused && c.valid) {
+            if (c.col !== drag.lastCol || c.row !== drag.lastRow) {
+              drag.lastCol = c.col;
+              drag.lastRow = c.row;
+              if (this._tryShovelSweepCell(c.col, c.row)) {
+                drag.dugAny = true;
+              }
+            }
+          }
+        }
+
+        // Right-click press-and-hold continuous shovel / eraser sweep
+        if (this._rightClickSweep && c.valid) {
+          if (c.col !== this._rightClickSweep.lastCol || c.row !== this._rightClickSweep.lastRow) {
+            this._rightClickSweep.lastCol = c.col;
+            this._rightClickSweep.lastRow = c.row;
+            if (this._rightClickSweep.mode === "setup" && this.mode === "setup") {
+              if (this.hooks.onSetupRightClick) {
+                this.hooks.onSetupRightClick(c);
+                this._shovelScoopTimer = 0.18;
+              }
+            } else if (this._rightClickSweep.mode === "battle" && this.mode === "battle" && !this.paused) {
+              this._tryShovelSweepCell(c.col, c.row);
+            }
+          }
         }
 
         if (this.mode === "setup") {
           if (this.isPaintingSetup && c.valid && this.hooks.onSetupCellPaint) {
-            this.hooks.onSetupCellPaint(c.col, c.row);
+            const cellKey = `${c.col},${c.row}`;
+            if (cellKey !== this._lastSetupPaintKey) {
+              this._lastSetupPaintKey = cellKey;
+              const aBr = this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
+              if (aBr && aBr.kind === "eraser") this._shovelScoopTimer = 0.18;
+              this.hooks.onSetupCellPaint(c.col, c.row);
+            }
           }
           return;
         }
         if (this.paused || this.battlePhase === "objectives_modal" || (this.outcome && this.outcome !== "win")) return;
+
+        // God-Sandbox press-and-hold brush & 'Xẻng xóa' (eraser) continuous drag across cells in Battle mode
+        if (this.isPaintingSandbox && c.valid && this.godSandbox && this.hooks.getActiveBrush) {
+          const sbBr = this.hooks.getActiveBrush();
+          if (sbBr && (sbBr.kind === "eraser" || sbBr.kind === "plant" || sbBr.kind === "grid" || sbBr.kind === "mold")) {
+            const sbKey = `${c.col},${c.row}`;
+            if (sbKey !== this._lastSandboxPaintKey) {
+              this._lastSandboxPaintKey = sbKey;
+              if (sbBr.kind === "eraser") this._shovelScoopTimer = 0.18;
+              this.applySandboxDrop(sbBr, c.col, c.row);
+            }
+          }
+        }
 
         for (const s of this.suns) {
           if (!s.collected && !s.collecting && !s.isBomb && Math.hypot(s.x - c.wx, s.y - c.wy) < 54) {
@@ -355,6 +422,10 @@ export function installBoardInput() {
       this.canvas.addEventListener("mouseleave", () => {
         this.hoverCell = null;
         this.isPaintingSetup = false;
+        this.isPaintingSandbox = false;
+        this._lastSetupPaintKey = "";
+        this._lastSandboxPaintKey = "";
+        this._rightClickSweep = null;
       });
 
       this.canvas.addEventListener("wheel", (ev) => {
@@ -430,9 +501,17 @@ export function installBoardInput() {
 
       this.canvas.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
+        const nowCtx = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        if (this._rightClickSweep || (this._suppressContextUntil && nowCtx < this._suppressContextUntil)) {
+          this._suppressContextUntil = 0;
+          return;
+        }
         const c = this._toCanvasCoords(ev);
         if (this.mode === "setup") {
-          if (this.hooks.onSetupRightClick) this.hooks.onSetupRightClick(c);
+          if (this.hooks.onSetupRightClick) {
+            this.hooks.onSetupRightClick(c);
+            this._shovelScoopTimer = 0.18;
+          }
           return;
         }
         if (this.battlePhase === "chooser" && !this.paused) {
@@ -557,6 +636,8 @@ export function installBoardInput() {
             }
             if (activeBr) {
               this.isPaintingSetup = true;
+              this._lastSetupPaintKey = `${c.col},${c.row}`;
+              if (activeBr.kind === "eraser") this._shovelScoopTimer = 0.18;
               if (this.hooks.onSetupCellDown) this.hooks.onSetupCellDown(c.col, c.row);
               return;
             }
@@ -716,9 +797,10 @@ export function installBoardInput() {
                 return;
               }
               if (this._hitRect(c.sx, c.sy, OBJ_WIN_CONT_RECT)) {
-                this._playSfx("Play_UI_Menu_Leave_Release");
+                this._playSfx("Play_UI_Menu_Button_Continue_Release");
                 if (this.hooks.onExitToSetup) this.hooks.onExitToSetup();
                 else this.setMode("setup", this.editorRef);
+                return;
               }
             }
             return;
@@ -833,6 +915,16 @@ export function installBoardInput() {
                 const pDmg = Number(chCfg.sunBombPlantDamage || (this.sunBombProps && this.sunBombProps.plantDamage) || 1000);
                 const zRadPx = Number((this.sunBombProps && this.sunBombProps.zombieRadius) || 80) * BOARD_TO_PX;
                 const pRadPx = Number((this.sunBombProps && this.sunBombProps.plantRadius) || 25) * BOARD_TO_PX;
+                this._getPam("popanim", "POPANIM_EFFECTS_SUN_BOMB");
+                this.splats.push({
+                  pam: "POPANIM_EFFECTS_SUN_BOMB",
+                  clip: "attack",
+                  x: s.x,
+                  y: s.y,
+                  scale: (CELL_H / 152.0) / 0.78,
+                  elapsed: 0,
+                  dur: 2.25,
+                });
                 this.explosions.push({ x: s.x, y: s.y, t: 0.55, scale: 1.15 });
                 this._playSfx("Play_Zomb_Future_SunBomb_Attack_Explo");
                 for (const z of this.zombies) {
@@ -1079,13 +1171,17 @@ export function installBoardInput() {
             this.toolMode = null;
           }
           if (this.toolMode === "shovel") {
-            if (this._canShovelPlantAt(c.col, c.row)) {
-              this.digAt(c.col, c.row, false);
-            } else if (this.godSandbox && Array.isArray(this.activeDinos)) {
-              const dIdx = this.activeDinos.findIndex((dn) => dn && dn.row === c.row);
-              if (dIdx >= 0) this.activeDinos.splice(dIdx, 1);
-            }
-            this.toolMode = null;
+            const didDigFirst = this._tryShovelSweepCell(c.col, c.row);
+            // Keep shovel armed while mouse/touch stays held so player can sweep across multiple plants in one hold!
+            this.dragInteraction = {
+              kind: "shovel_sweep",
+              lastCol: c.col,
+              lastRow: c.row,
+              dugAny: didDigFirst,
+              startX: c.sx,
+              startY: c.sy,
+              moved: false,
+            };
             return;
           }
           if (this.toolMode === "pf") {
@@ -1255,6 +1351,11 @@ export function installBoardInput() {
             }
           }
           if (activeSandboxBr) {
+            if (activeSandboxBr.kind === "eraser" || activeSandboxBr.kind === "plant" || activeSandboxBr.kind === "grid" || activeSandboxBr.kind === "mold") {
+              this.isPaintingSandbox = true;
+              this._lastSandboxPaintKey = `${c.col},${c.row}`;
+            }
+            if (activeSandboxBr.kind === "eraser") this._shovelScoopTimer = 0.18;
             this.applySandboxDrop(activeSandboxBr, c.col, c.row);
           }
         } else if (c.onStreet && activeSandboxBr && activeSandboxBr.kind === "zombie") {
@@ -1278,6 +1379,14 @@ export function installBoardInput() {
           return;
         }
         this.isPaintingSetup = false;
+        this.isPaintingSandbox = false;
+        this._lastSetupPaintKey = "";
+        this._lastSandboxPaintKey = "";
+        if (this._rightClickSweep) {
+          const nowUp = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+          this._suppressContextUntil = nowUp + 120;
+          this._rightClickSweep = null;
+        }
         const wasSeedDragging = Boolean(this.isDraggingSeedPacket);
         this.isDraggingSeedPacket = false;
         if (!this.dragInteraction) return;
@@ -1435,6 +1544,35 @@ export function installBoardInput() {
           return;
         }
 
+        if (this.mode === "battle" && drag.kind === "shovel_sweep") {
+          if (!drag.dugAny) {
+            this._playSfx("Play_UI_Button_Click_Release");
+          }
+          this.toolMode = null;
+          return;
+        }
+        if (this.mode === "battle" && drag.kind === "shovel") {
+          // libPVZ2.so ShovelCursor::vfunc_7 @ 0x1460734:
+          // - Release inside HUD_SHOVEL_RECT without dragging out -> stays armed (tap-to-arm)
+          // - Drag out and release back inside HUD_SHOVEL_RECT -> disarms into holder
+          // - Drag out onto lawn cell -> digs plant at release cell and disarms
+          if (this._hitRect(c.sx, c.sy, HUD_SHOVEL_RECT)) {
+            if (drag.moved) {
+              this._playSfx("Play_UI_Button_Click_Release");
+              this.toolMode = null;
+            }
+            return;
+          }
+          if (c.valid) {
+            if (!this._tryShovelSweepCell(c.col, c.row)) {
+              this._playSfx("Play_UI_Button_Click_Release");
+            }
+          } else {
+            this._playSfx("Play_UI_Button_Click_Release");
+          }
+          this.toolMode = null;
+          return;
+        }
         if (this.mode === "battle" && drag.moved && drag.kind === "pf") {
           const refreshIdx = this.seedPackets.findIndex((pk, pi) => this._hitRect(c.sx, c.sy, this._getSeedPacketRect(pi, pk)));
           if (refreshIdx >= 0 && this._tryPlantFoodRefreshPacket(this.seedPackets[refreshIdx])) {
@@ -1442,28 +1580,21 @@ export function installBoardInput() {
             return;
           }
         }
-        if (this.mode === "battle" && drag.moved) {
+        if (this.mode === "battle" && drag.moved && drag.kind === "pf") {
           if (c.valid) {
-            if (drag.kind === "pf") {
-              if (this._canApplyPlantFoodAt(c.col, c.row)) {
-                this.triggerPlantFoodAt(c.col, c.row);
-              } else {
-                this._playSfx("Play_UI_Game_Nitro_Fail");
-              }
-              this.toolMode = null;
-            } else if (drag.kind === "shovel") {
-              if (this._canShovelPlantAt(c.col, c.row)) {
-                this.digAt(c.col, c.row, false);
-              } else {
-                this._playSfx("Play_UI_Button_Click_Release");
-              }
+            if (this._canApplyPlantFoodAt(c.col, c.row)) {
+              this.triggerPlantFoodAt(c.col, c.row);
+            } else {
+              this._playSfx("Play_UI_Game_Nitro_Fail");
+            }
+            this.toolMode = null;
+          } else {
+            const pfHitUp = { ...HUD_PF_RECT, w: this._getPlantFoodBankWidth() };
+            if (!this._hitRect(c.sx, c.sy, pfHitUp)) {
+              this._playSfx("Play_UI_Game_PlantFood_Disarm");
+              this.selectedSeedIdx = -1;
               this.toolMode = null;
             }
-          } else if (c.sx >= LAWN_X - 40 && Math.hypot(c.sx - drag.startX, c.sy - drag.startY) > 70) {
-            if (drag.kind === "pf") this._playSfx("Play_UI_Game_PlantFood_Disarm");
-            else if (drag.kind === "shovel") this._playSfx("Play_UI_Button_Click_Release");
-            this.selectedSeedIdx = -1;
-            this.toolMode = null;
           }
         }
       };
@@ -1474,6 +1605,38 @@ export function installBoardInput() {
           const cm = this._toCanvasCoords(ev);
           if (cm.valid && typeof this.cyclePlantTierAt === "function") {
             this.cyclePlantTierAt(cm.col, cm.row);
+          }
+          return;
+        }
+        if (ev.button === 2) {
+          const cm = this._toCanvasCoords(ev);
+          this.mousePos = { x: cm.sx, y: cm.sy };
+          if (this.mode === "setup") {
+            const isPickG = this.hooks.isPickingGravestone ? this.hooks.isPickingGravestone() : false;
+            if (cm.valid && !isPickG && this.hooks.onSetupRightClick) {
+              ev.preventDefault();
+              this.hooks.onSetupRightClick(cm);
+              this._shovelScoopTimer = 0.18;
+              this._rightClickSweep = { mode: "setup", lastCol: cm.col, lastRow: cm.row };
+            }
+            return;
+          }
+          if (
+            this.mode === "battle" &&
+            !this.paused &&
+            (this.battlePhase === "playing" || this.battlePhase === "last_stand_setup") &&
+            this.selectedSeedIdx === -1 &&
+            this.toolMode === null &&
+            !this.dragInteraction &&
+            !this.isDraggingSeedPacket &&
+            !this.aimingArtilleryPlant &&
+            !this.swappingEscapeRoot &&
+            cm.valid
+          ) {
+            ev.preventDefault();
+            this._tryShovelSweepCell(cm.col, cm.row);
+            this._rightClickSweep = { mode: "battle", lastCol: cm.col, lastRow: cm.row };
+            return;
           }
           return;
         }
@@ -1511,7 +1674,7 @@ export function installBoardInput() {
         }
       }, { passive: false });
       window.addEventListener("touchend", (ev) => {
-        if (this.dragInteraction || this.isPaintingSetup || this._pendingUiBtn) {
+        if (this.dragInteraction || this.isPaintingSetup || this.isPaintingSandbox || this._pendingUiBtn) {
           handlePointerUp(ev);
         } else {
           this._ptrHeld = false;

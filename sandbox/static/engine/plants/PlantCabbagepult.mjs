@@ -184,7 +184,7 @@ export class PlantCabbagepult extends PlantFramework {
     const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
     for (let i = 0; i < gridItems.length; i++) {
       const g = gridItems[i];
-      if (!g || !g.destructible || !(g.hp > 0)) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || !(g.hp > 0)) continue;
       const gx = g.worldX ?? (lawnX + (g.col + 0.5) * cellW);
       // Non-Zombie target branch (0xe259e0): passes s9 = 25.0f Z offset to sub_e2571c
       if (this.cppLaunchSinglePfMegaCabbage(board, { isGridTarget: true, x: gx, row: g.row, speed: 0, eating: true }, 25.0, ctx)) {

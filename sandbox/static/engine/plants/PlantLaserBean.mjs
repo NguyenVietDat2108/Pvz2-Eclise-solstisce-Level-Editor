@@ -66,7 +66,7 @@ function cppHasValidLaneTarget(board, plant) {
   if (Array.isArray(board.gridItems)) {
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== plant.row) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== plant.row) continue;
       const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
       if (gx >= footX - 8.0 && gx <= maxReach) return true;
     }
@@ -76,7 +76,7 @@ function cppHasValidLaneTarget(board, plant) {
 
 function cppDamageDestructibleGridItem(board, g, gi, dmg, gridIdx) {
   // sub_8051ec (0x8051ec): GridItem destructible check & damage dispatch
-  if (!board || !g || !g.destructible || Number(g.hp || 0) <= 0) return false;
+  if (!board || !g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0) return false;
   g.hp -= Number(dmg || 0);
   if (g.hp <= 0) {
     const gm = gridIdx && gridIdx.byId && gridIdx.byId.get(String(g.id || "").toLowerCase());
@@ -186,7 +186,7 @@ export class PlantLaserBean extends PlantFramework {
     if (Array.isArray(b.gridItems)) {
       for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
         const g = b.gridItems[gi];
-        if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
         const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
         if (gx >= minReach && gx <= maxReach) {
           cppDamageDestructibleGridItem(b, g, gi, dmg, gridIdx);
@@ -282,7 +282,7 @@ export class PlantLaserBean extends PlantFramework {
       const gridIdxLb = typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null;
       for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
         const g = b.gridItems[gi];
-        if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
         const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
         if (gx < lbFootX - 10.0 || gx > tipMaxX) continue;
         if (this.m_hitEntities.includes(g)) continue;

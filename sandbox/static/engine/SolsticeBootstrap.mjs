@@ -1,9 +1,9 @@
 /**
- * SolsticeBootstrap.mjs
+ * SolsticeBootstrap.mjs (?v=288)
  * Pure ES6 Module Bootstrap for PvZ2 / ECLISE Solstice 1.0.2 60FPS Sandbox & Level Editor.
  * Deterministic binary load sequence matching libPVZ2.so & libSnowie.so RTTI hierarchy,
- * plus full registration of all 497 per-entity ES6 .mjs classes (187 Plants, 132 Zombies,
- * 60 GridItems, 75 Projectiles, 43 ZombieActions).
+ * plus full registration of all per-entity & level-module ES6 .mjs classes (Plants, Zombies,
+ * GridItems, Projectiles, ZombieActions, BoardEntities, LevelModules, ChallengeUI & JukeboxWidget).
  */
 import { hydrateCompiledBinaryRigs } from "./anim/CompiledBinaryRigs.mjs";
 import { installSexyRtObject } from "./core/SexyRtObject.mjs";
@@ -24,6 +24,8 @@ import { installCollectable } from "./collectables/Collectable.mjs";
 import { installBoardUpdate } from "./board/BoardUpdate.mjs";
 import { installBoardRender } from "./board/BoardRender.mjs";
 import { installBoardHud } from "./ui/BoardHud.mjs";
+import { installChallengeUI } from "./ui/ChallengeUI.mjs";
+import { installJukeboxWidget } from "./ui/JukeboxWidget.mjs";
 
 import * as PlantRegistry from "./plants/PlantRegistry.mjs";
 import * as ZombieRegistry from "./zombies/ZombieRegistry.mjs";
@@ -32,6 +34,7 @@ import * as ProjectileRegistry from "./projectiles/ProjectileRegistry.mjs";
 import * as ZombieActionRegistry from "./zombieActions/ZombieActionRegistry.mjs";
 import * as AnimRigRegistry from "./anim/rigs/AnimRigRegistry.mjs";
 import * as BoardEntityRegistry from "./boardEntities/BoardEntityRegistry.mjs";
+import * as LevelModuleRegistry from "./levelModules/LevelModuleRegistry.mjs";
 import { installCppCores } from "./core/CppCores.mjs";
 
 export function bootSolsticeEngine() {
@@ -57,12 +60,18 @@ export function bootSolsticeEngine() {
   installBoardUpdate();
   installBoardRender();
   installBoardHud();
+  installChallengeUI();
+  installJukeboxWidget();
 
-  // C++ class cores (core/CppCores.mjs): copy the vfunc_N / cpp* methods of the class modules onto the live classes;
-  // the board calls them only with ?engine=cpp
+  // C++ class cores (core/CppCores.mjs): copy the vfunc_N / cpp* methods of the class modules onto the live classes
   if (g.PvZ2Apk && g.PvZ2Apk.RtClassRegistry) {
-    installCppCores(g.PvZ2Apk.RtClassRegistry, [{ classes: ZombieRegistry.CLASS_REGISTRY }, { classes: GridItemRegistry.CLASS_REGISTRY },
-      { classes: AnimRigRegistry.CLASS_REGISTRY }, { classes: BoardEntityRegistry.CLASS_REGISTRY }]);
+    installCppCores(g.PvZ2Apk.RtClassRegistry, [
+      { classes: ZombieRegistry.CLASS_REGISTRY },
+      { classes: GridItemRegistry.CLASS_REGISTRY },
+      { classes: AnimRigRegistry.CLASS_REGISTRY },
+      { classes: BoardEntityRegistry.CLASS_REGISTRY },
+      { classes: LevelModuleRegistry.CLASS_REGISTRY },
+    ]);
   }
 
   g.PvZ2Es6Classes = Object.freeze({
@@ -73,6 +82,7 @@ export function bootSolsticeEngine() {
     zombieActions: ZombieActionRegistry,
     animRigs: AnimRigRegistry,
     boardEntities: BoardEntityRegistry,
+    levelModules: LevelModuleRegistry,
   });
 
   g.__SOLSTICE_ENGINE_V209_BOOTED__ = true;

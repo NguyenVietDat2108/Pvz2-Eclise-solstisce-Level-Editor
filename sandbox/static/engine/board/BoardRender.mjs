@@ -355,6 +355,7 @@ export function installBoardRender() {
           : (peer && Array.isArray(peer.classChain) && peer.classChain.length ? peer.classChain : (g.gridClass ? [g.gridClass] : []));
         const chainSet = new Set(rawChain);
         const rawOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};
+        const rawTypeOd = (g.obb && g.obb.type && g.obb.type.objdata) || {};
         const peerOd = (!g.obb || !g.obb.props) && peer && peer.obb && peer.obb.props && peer.obb.props.objdata
           ? peer.obb.props.objdata
           : {};
@@ -364,7 +365,18 @@ export function installBoardRender() {
         const heightVal = od.Height !== undefined ? od.Height : cdef.Height;
         const isPortal = chainSet.has("GridItemZombiePortal");
         const isArcade = chainSet.has("GridItemEightiesArcadeCabinet");
+        const isEntityTargeting = chainSet.has("GridItemEntityTargeting") || chainSet.has("GridItemBreakableTarget");
         const isGravestone = chainSet.has("GridItemGravestone") || chainSet.has("GridItemZombieTimeSpawner") || chainSet.has("GridItemGravestoneZombieTimeSpawner");
+        const isAnimatedGravestone = Boolean(od.IsAnimated)
+          || isEntityTargeting
+          || chainSet.has("GridItemGravestoneZombieTimeSpawner")
+          || chainSet.has("GridItemZombieTimeSpawner")
+          || /^spend_\d+$/i.test(lowId);
+        const isZombiePotion = chainSet.has("GridItemZombiePotion") || /^zombiepotion/i.test(lowId);
+        const isButter = chainSet.has("GridItemButter") || lowId === "butter" || lowId === "plantfoodbutter";
+        const isOil = chainSet.has("GridItemOil") || lowId === "oil";
+        const isLava = chainSet.has("GridItemLava") || lowId === "lava";
+        const isDusklobberFlower = chainSet.has("GridItemDusklobberFlower") || lowId === "dusklobberflower";
         const isSauceTarget = chainSet.has("Sauced_GridItemPlantConditionTarget");
         const isZombieCondTarget = chainSet.has("GridItemZombieConditionTarget") || chainSet.has("ZombossIceAgeGlacierBlock");
         const isPlantCondTarget = chainSet.has("GridItemPlantConditionTarget") || isSauceTarget;
@@ -375,8 +387,13 @@ export function installBoardRender() {
         const isScoreTile = chainSet.has("GridItemScoreTile");
         const isRailcart = chainSet.has("GridItemRailcart");
         const isPlank = chainSet.has("GridItemPlank");
+        const isProtectorShield = chainSet.has("GridItemProtectorShield") || chainSet.has("GridItemProtectorShieldSegment") || lowId === "protectorshield" || lowId === "protectorshieldsegment";
         const isInfinutShield = chainSet.has("GridItemInfinutShieldSegment") || lowId === "holoshield";
-        const isGroundPass = heightVal === "ground" && !isPortal && !isArcade;
+        const isGroundPass = heightVal === "ground" && !isPortal && !isArcade && !isEntityTargeting;
+        // GridItemGravestone::vfunc_66 @ 0x804eb8 & GridItemAnimation::vfunc_66 return ArtCenter over GridItemAnimationProps default {100,115}
+        const explicitRawOff = rawOd.PopAnimRenderOffset || peerOd.PopAnimRenderOffset || null;
+        const explicitArtCenter = rawOd.ArtCenter || rawTypeOd.ArtCenter || peerOd.ArtCenter || cdef.ArtCenter || null;
+        const resolvedPopAnimRenderOffset = explicitRawOff || explicitArtCenter || g.popAnimRenderOffset || od.PopAnimRenderOffset || (peer && peer.popAnimRenderOffset) || null;
         const isFullCellTile = heightVal === "ground";
         const phases = (od.DamagePhases && Array.isArray(od.DamagePhases.Phases)) ? od.DamagePhases.Phases : null;
         const isFreezeEncase = isPlantCondTarget && Boolean(phases && phases.length > 0);
@@ -431,11 +448,19 @@ export function installBoardRender() {
           isScoreTile,
           isRailcart,
           isPlank,
+          isProtectorShield,
           isTriggerTile,
+          isAnimatedGravestone,
+          isEntityTargeting,
+          isZombiePotion,
+          isButter,
+          isOil,
+          isLava,
+          isDusklobberFlower,
           isSap: chainSet.has("GridItemSap"),
           isSeeds: chainSet.has("GridItemBombegranateSeeds") || lowId === "bombegranateseeds",
           props: od,
-          popAnimRenderOffset: g.popAnimRenderOffset || od.PopAnimRenderOffset || od.ArtCenter || (peer && peer.popAnimRenderOffset) || null,
+          popAnimRenderOffset: resolvedPopAnimRenderOffset,
           damagePhases: phases,
           damageStateCount: typeof od.DamageStateCount === "number" ? od.DamageStateCount : (typeof g.damageStateCount === "number" ? g.damageStateCount : 0),
           damageLayerRoot: typeof od.DamageLayerRoot === "string" ? od.DamageLayerRoot : (g.damageLayerRoot || null),
@@ -542,6 +567,13 @@ export function installBoardRender() {
         isInfinutShield: lowId === "holoshield",
         isGoldOrPowerTile: false,
         isTriggerTile: false,
+        isAnimatedGravestone: /^spend_\d+$/i.test(lowId) || lowId === "iz_sheepforce",
+        isEntityTargeting: lowId === "iz_sheepforce",
+        isZombiePotion: /^zombiepotion/i.test(lowId),
+        isButter: lowId === "butter" || lowId === "plantfoodbutter",
+        isOil: lowId === "oil",
+        isLava: lowId === "lava",
+        isDusklobberFlower: lowId === "dusklobberflower",
         isSeeds: lowId === "bombegranateseeds",
         damagePhases: g.damagePhases || null,
         damageStateCount: g.damageStateCount || 0,
@@ -582,9 +614,23 @@ export function installBoardRender() {
         (fallbackPref && fallbackPref !== pref ? this._getImg(`/api/asset/ui/${fallbackPref}_MID.png`) : null);
       const rBot = this._getImg(`/api/asset/ui/${pref}_BOTTOM.png`) ||
         (fallbackPref && fallbackPref !== pref ? this._getImg(`/api/asset/ui/${fallbackPref}_BOTTOM.png`) : null);
-      const cartImg = this._getImg(`/api/asset/ui/${pref}_MINING_CART.png`) ||
-        (fallbackPref && fallbackPref !== pref ? this._getImg(`/api/asset/ui/${fallbackPref}_MINING_CART.png`) : null);
+      const cartImg = this._h5_getRailcartCartSprite(pref, fallbackPref);
       return { rTop, rMid, rBot, cartImg };
+    },
+
+    _h5_getRailcartCartSprite(pref, fallbackPref = "") {
+      if (pref) {
+        const direct = this._getImg(`/api/asset/ui/${pref}_MINING_CART.png`);
+        if (direct) return direct;
+      }
+      if (fallbackPref && fallbackPref !== pref) {
+        const fb = this._getImg(`/api/asset/ui/${fallbackPref}_MINING_CART.png`);
+        if (fb) return fb;
+      }
+      const preferFrontlawn = String(pref || "").toUpperCase().indexOf("FUTURE") !== -1 || String(pref || "").toUpperCase().indexOf("FRONTLAWN") !== -1;
+      return preferFrontlawn
+        ? (this._getImg("/api/asset/ui/IMAGE_RAILCART_FRONTLAWN_MINING_CART.png") || this._getImg("/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png"))
+        : (this._getImg("/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png") || this._getImg("/api/asset/ui/IMAGE_RAILCART_FRONTLAWN_MINING_CART.png"));
     },
 
     _h5_hasStageClass(clsName) {
@@ -747,7 +793,17 @@ export function installBoardRender() {
     },
 
     _h5_resolvePortalPam(pt) {
+      if (pt && pt.popAnim) {
+        const explicitPam = this._getPam("popanim", pt.popAnim);
+        if (explicitPam) return explicitPam;
+      }
       const lk = this._h5_ensureRenderLookups();
+      const rawGridId = pt && pt.gridId ? String(pt.gridId).toLowerCase() : "";
+      const meta = (lk && rawGridId && lk.gridMetaById) ? lk.gridMetaById.get(rawGridId) : null;
+      if (meta && meta.popAnim) {
+        const metaPam = this._getPam("popanim", meta.popAnim);
+        if (metaPam) return metaPam;
+      }
       const worldKey = String((pt && (pt.portalWorld || pt.portalType)) || "").toLowerCase();
       const gridId = (pt && pt.gridId) || (lk && worldKey ? lk.portalGridIdByWorld.get(worldKey) : null);
       if (gridId) {
@@ -781,18 +837,9 @@ export function installBoardRender() {
       return { pam, rigTarget, spec };
     },
 
-    _h5_resolveDinoPamAnchor(rigTarget, dPam, dClip, dFlipX) {
+    _h5_resolveDinoPamAnchor(rigTarget, dPam, _dClip, _dFlipX) {
       const unitScale = (!dPam || dPam.format === "solstice-pam/2") ? 2.0 : 1.0;
       const cCls = String((rigTarget && rigTarget.creatureClass) || "");
-      const lowClip = String(dClip || "").toLowerCase();
-      // Pterodactyl airborne clips (fly, grab, drop, charm_fly_up) have body centered around tx ~ +23 ([-126..+172])
-      // rather than perched ArtCenter.x * 2 = 180; anchoring X at 23.0 when mirrored rightward avoids a 240px jump!
-      if (
-        cCls === "DinosaurPterodactyl" &&
-        /^(?:fly|grab|drop|fly_charmed|grab_charmed|drop_charmed|charm_fly_up_enter|charm_fly_up)$/.test(lowClip)
-      ) {
-        return [dFlipX < 0 ? 23.0 : 96.0, 120.0];
-      }
       const ac = (rigTarget && rigTarget.artCenter) ||
         (cCls === "DinosaurRaptor" ? { x: 98, y: 125 }
           : cCls === "DinosaurTyrannosaurus" ? { x: 90, y: 135 }
@@ -1479,7 +1526,8 @@ export function installBoardRender() {
       if (!clip || nFrames <= 0) return null;
 
       const fps = clip.fps || pam.fps || 30;
-      const exactF = Math.max(0, elapsedSec) * fps;
+      const safeElapsedSec = (typeof elapsedSec === "number" && Number.isFinite(elapsedSec)) ? elapsedSec : 0;
+      const exactF = Math.max(0, safeElapsedSec) * fps;
       const rawIdx = Math.floor(exactF);
       const lowClipName = String(clipName || "").toLowerCase();
       const forceOneShot = modeOverride
@@ -2134,6 +2182,27 @@ export function installBoardRender() {
       return { pam, clip: "idle", t: this.animTime + (p.animOffset || 0) };
     },
 
+    _h5_wrapPortraitFilterForPam(pam, baseFilter) {
+      const pamTag = String((pam && (pam.popAnim || pam.id)) || "").toUpperCase();
+      if (pamTag.includes("SHEEPFORCE")) {
+        // Exclude 3480-unit lane-wide drifting sheep beam sprites (chainIdx=1, spriteIdx=-1) from card portraits so the 135x193 Sheep Amulet stone fills the card cleanly
+        return (chainIdx, spriteIdx) => {
+          if (spriteIdx < 0 && Array.isArray(pam.chains) && Array.isArray(pam.chains[chainIdx]) && pam.chains[chainIdx].length === 0) {
+            return false;
+          }
+          return baseFilter ? baseFilter(chainIdx, spriteIdx) : true;
+        };
+      }
+      if (pamTag.includes("MODERN_PORTAL")) {
+        // Exclude 346x492 faint outer ambient glow (chainIdx=0 root halo & light_beam_blue/lightbeam_main sprites 21,22) from 84x84 card thumbnails so the 110x250 world rift fills the card
+        return (chainIdx, spriteIdx) => {
+          if (spriteIdx < 0 || spriteIdx === 21 || spriteIdx === 22) return false;
+          return baseFilter ? baseFilter(chainIdx, spriteIdx) : true;
+        };
+      }
+      return baseFilter;
+    },
+
     _getPamPlantVisualBounds(pam, cacheKey, filterFn, clipName = "idle") {
       if (!pam || !pam.images) return null;
       if (!this._pamBoundsCache) this._pamBoundsCache = new Map();
@@ -2227,7 +2296,7 @@ export function installBoardRender() {
           if (c[7] <= 0.05) continue;
           const chainIdx = c[8];
           const spriteIdx = c.length > 10 ? c[10] : -1;
-          if (filterFn && !filterFn(chainIdx, spriteIdx)) {
+          if (filterFn && !filterFn(chainIdx, spriteIdx, c[0], c)) {
             continue;
           }
           const imIdx = c[0];
@@ -2406,8 +2475,9 @@ export function installBoardRender() {
         ? rigApi.resolvePreviewIdleClip(plantCat, pam)
         : "idle";
       // PVZ2UIGameObjectCard::sub_90cb5c (0x90cc70): size plant portrait from core body bounds + SeedChooserBigScale
-      const baseCacheKey = `${String(plantCat.id).toLowerCase()}:base_v91:${previewClip}`;
-      const bnd = this._getPamPlantVisualBounds(pam, baseCacheKey, baseFilterFn, previewClip);
+      const portraitBaseFilterFn = this._h5_wrapPortraitFilterForPam(pam, baseFilterFn);
+      const baseCacheKey = `${String(plantCat.id).toLowerCase()}:base_v280:${previewClip}`;
+      const bnd = this._getPamPlantVisualBounds(pam, baseCacheKey, portraitBaseFilterFn, previewClip);
       const baseMul = clamp((Number(plantCat.chooserScale) || 1.25) * 0.78, 0.58, 1.16);
       let finalMul = baseMul;
       let localPivotX = boxRect.w * 0.5;
@@ -2464,6 +2534,7 @@ export function installBoardRender() {
 
       const prevOffX = this._renderOffsetX;
       this._renderOffsetX = 0;
+      const portraitDrawFilterFn = this._h5_wrapPortraitFilterForPam(pam, filterFn);
       const drew = this._drawPamRig(
         octx,
         pam,
@@ -2473,7 +2544,7 @@ export function installBoardRender() {
         (localPivotY + topExtra) * 2,
         finalMul * 2,
         1.0,
-        filterFn,
+        portraitDrawFilterFn,
         1.0,
         null,
         0,
@@ -2534,11 +2605,23 @@ export function installBoardRender() {
       const now = Number(this.animTime) || 0;
       // The starting tide is already in place for the seed chooser preview; only TidalChange waves move the sea, gliding
       // ~3 columns per second behind the big wave
+      const dtTide = clamp(now - (this._tideVisT ?? now), 0, 0.1);
       if (this.mode !== "battle" || this.battlePhase !== "playing" || typeof this._tideVisN !== "number" ||
         !Number.isFinite(this._tideVisN)) {
         this._tideVisN = targetN;
+        this._tideTransition = null;
+      } else if (this._tideTransition && this._tideTransition.dur > 0) {
+        // TidalChangeWaveAction (0x7c0388 -> sub_80cbb8 @ 0x80cbb8): 4.0f ease-in-out transition
+        this._tideTransition.elapsed = (this._tideTransition.elapsed || 0) + dtTide;
+        const uT = clamp(this._tideTransition.elapsed / this._tideTransition.dur, 0, 1);
+        const easeT = uT * uT * (3 - 2 * uT);
+        this._tideVisN = this._tideTransition.startN + (this._tideTransition.endN - this._tideTransition.startN) * easeT;
+        if (uT >= 1) {
+          this._tideVisN = targetN;
+          this._tideTransition = null;
+        }
       } else {
-        const step = 3.0 * clamp(now - (this._tideVisT ?? now), 0, 0.1);
+        const step = 2.25 * dtTide;
         this._tideVisN = this._tideVisN < targetN
           ? Math.min(targetN, this._tideVisN + step)
           : Math.max(targetN, this._tideVisN - step);
@@ -2572,14 +2655,15 @@ export function installBoardRender() {
       drawLayer("POPANIM_BACKGROUNDS_WAVE_UPPERLAYER", "water", 330 + 576 - 64 * seaN, 276);
 
       if (this._h5_hasStageClass("BeachStageProperties")) {
-        // Same isotropic mapping as the backdrop drawn above (y = -142.5 + art * zoom), so these sit exactly on the
-        // copies baked into the beach texture; x follows the lawn columns
+        // BeachStage::sub_12b3bb8 (0x12b3bb8): drawn in 768p stage midPiece (+278.5 in 1975x768 composite) space so
+        // BEACH_ROCKS (Scale(153.5), Scale(6)) and BEACH_BOARDWALK (Scale(-41), Scale(404)) sit dead-on the baked backdrop
         const zoom = (CELL_W / 64.0) / (768.0 / 600.0);
+        const stageX = (bx) => STAGE_DRAW_X + (278.5 + bx * (768.0 / 600.0)) * zoom;
         const stageY = (by) => STAGE_DRAW_Y + by * (768.0 / 600.0) * zoom;
         const rocks = this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_BEACH_ROCKS.png");
         const walk = this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_BEACH_BOARDWALK.png");
-        if (rocks && rocks.width > 1) ctx.drawImage(rocks, toSX(153.5), stageY(6), rocks.width * zoom, rocks.height * zoom);
-        if (walk && walk.width > 1) ctx.drawImage(walk, toSX(-41), stageY(404), walk.width * zoom, walk.height * zoom);
+        if (rocks && rocks.width > 1) ctx.drawImage(rocks, stageX(153.5), stageY(6), rocks.width * zoom, rocks.height * zoom);
+        if (walk && walk.width > 1) ctx.drawImage(walk, stageX(-41), stageY(404), walk.width * zoom, walk.height * zoom);
       }
 
       // HighTideSign (render layer 151002), spawned when TideProperties.ShowTideMarker (default true): the blue arrow
@@ -2600,21 +2684,37 @@ export function installBoardRender() {
     // offset (-100, -78). IgnoreWaterLine zombies (flyers, projectiles...) skip all of it.
     _h5_zombieTideSubmersion(z, isFlying) {
       if (!z || isFlying || typeof this._tideSeaEdgeX !== "number") return null;
-      if (z.mowedDown || z.dying || (z.riseTimer && z.riseTimer > 0) || (z.airDropTimer && z.airDropTimer > 0)) return null;
-      const depthFrac = clamp((Number(z.x) - this._tideSeaEdgeX) / (40 * CELL_W / 64), 0, 1);
-      if (depthFrac <= 0) return null;
+      if (
+        z.mowedDown ||
+        (z.airDropTimer && z.airDropTimer > 0) ||
+        z.launchArc ||
+        z._pteroGrabbedBy ||
+        z.swingState ||
+        z.parachutePhase ||
+        (typeof z.zHeightBoard === "number" && z.zHeightBoard > 0.5)
+      ) {
+        return null;
+      }
+      // BoardRegionTideWater::vfunc_16 (0x80d9a8, sub_7ca638(5) @ 0x7ca69c = 3u^2 - 2u^3) + RealObject::vfunc_32 (0x10b0454) + Zombie::vfunc_31 (0xc56e18)
+      const u = clamp((Number(z.x) - this._tideSeaEdgeX) / (40.0 * CELL_W / 64.0), 0, 1);
+      if (u <= 0) return null;
+      const depthFrac = u * u * (3.0 - 2.0 * u);
       const zc = this.zombieMap ? this.zombieMap.get(String(z.id || "").toLowerCase()) : null;
-      const od = (zc && zc.obb && zc.obb.props && zc.obb.props.objdata) || {};
+      const od = (z.obb && z.obb.props && z.obb.props.objdata) || (zc && zc.obb && zc.obb.props && zc.obb.props.objdata) || {};
       if (od.IgnoreWaterLine === true) return null;
       const pctRaw = Number(od.MaxTideLoweredPercent);
-      const pct = Number.isFinite(pctRaw) && pctRaw >= 0 ? pctRaw : 0.4;
+      const pct = Number.isFinite(pctRaw) && pctRaw > 0 ? pctRaw : 0.4;
       const hBU = Number(od.HitRect && od.HitRect.mHeight) || 95;
-      const scale = (z.artScale || 1.0);
+      const shrinkMul = z.shrunk ? (Number(z.shrunkenScale) || 0.5) : 1.0;
+      const scale = (Number(z.artScale) > 0 ? Number(z.artScale) : 1.0) * shrinkMul;
+      const chain = Array.isArray(z.classChain) ? z.classChain : ((zc && zc.classChain) || []);
+      const isGarg = Boolean(z.isGarg || (zc && zc.isGarg) || chain.includes("ZombieGargantuar"));
+      const isImp = !isGarg && Boolean(z.isImp || (zc && zc.isImp) || chain.includes("ZombieImp"));
       return {
         depthFrac,
-        lowerPx: depthFrac * pct * hBU * (CELL_H / 76) * scale,
-        rippleId: z.isGarg ? "POPANIM_BACKGROUNDS_WATER_GARGANTUAR_RIPPLE"
-          : (z.isImp ? "POPANIM_BACKGROUNDS_WATER_IMP_RIPPLE" : "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE"),
+        lowerPx: depthFrac * pct * hBU * (CELL_H / 76.0) * scale,
+        rippleId: isGarg ? "POPANIM_BACKGROUNDS_WATER_GARGANTUAR_RIPPLE"
+          : (isImp ? "POPANIM_BACKGROUNDS_WATER_IMP_RIPPLE" : "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE"),
       };
     },
 
@@ -2707,17 +2807,18 @@ export function installBoardRender() {
           const isTrans = jamEl < 1.0;
           const envSpec = { eightiesJamGenre: this.activeJam || "none", prevEightiesJamGenre: isTrans ? (this._jamEnvPrevJam || "") : "" };
           const envTopFilter = window.SolsticeAnimRig.buildEffectRigLayerFilter(envSpec, envTopPam);
+          // EightiesStage::sub_10f2688 (0x10f2688): 600p Board (-470.5f, -61.5f), scale = 1.0375f, origin [0, 0]
           this._drawPamRig(
             ctx,
             envTopPam,
             isTrans ? "transition" : "animation_loop",
             isTrans ? jamEl : (jamEl - 1.0),
-            STAGE_DRAW_X,
-            STAGE_DRAW_Y,
-            (0.5 * stageZoom) / PAM_SCALE,
+            LAWN_X + ((-470.5 - 200.0) / 64.0) * CELL_W,
+            LAWN_Y + ((-61.5 - 160.0) / 76.0) * CELL_H,
+            (1.0375 * (CELL_H / 152.0)) / PAM_SCALE,
             1.0,
             envTopFilter,
-            1.0,
+            (CELL_W / 64.0) / (CELL_H / 76.0),
             [0, 0],
             0,
             null,
@@ -2747,13 +2848,29 @@ export function installBoardRender() {
         this._h5_drawTideWater(ctx);
       }
       if (this.activeTideWave) {
+        // BeachStageEventZombieSpawner::sub_12b44b8 (0x12b44b8): centered [195,195] 1536p background PAM
+        // Wave_Big_870x1262 spans 1575 PAM units -> 1575 * (600/1536) = 615 BU (~579px = exact 5-row lawn height!)
         const waveBigPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_WAVE_BIG");
-        const progW = clamp(this.activeTideWave.elapsed / Math.max(0.2, this.activeTideWave.dur), 0, 1);
-        const startX = LAWN_X + COLS * CELL_W + 80;
-        const endX = LAWN_X + this.activeTideWave.targetCol * CELL_W;
-        const curWaveX = startX + (endX - startX) * Math.min(1, progW * 1.25);
-        const waveFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, waveBigPam) : null;
-        this._drawPamRig(ctx, waveBigPam, progW > 0.78 ? "wave_crash" : "wave", this.activeTideWave.elapsed, curWaveX, LAWN_Y + ROWS * CELL_H * 0.5, 0.92, 0.92, waveFilter);
+        if (waveBigPam) {
+          const wbScaleMul = (CELL_H / 152.0) / PAM_SCALE;
+          const wbAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
+          const waveFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, waveBigPam) : null;
+          const tgtCol = clamp(Number(this.activeTideWave.targetCol ?? this.tideCol ?? 5), 0, COLS);
+          const waterLeftScreenX = LAWN_X + tgtCol * CELL_W;
+          const waveCenterY = LAWN_Y + ((260.0 / 76.0)) * CELL_H;
+          if (this.activeTideWave.mode === "wave_crash") {
+            const crashX = waterLeftScreenX + (300.0 / 64.0) * CELL_W;
+            this._drawPamRig(ctx, waveBigPam, "wave_crash", this.activeTideWave.elapsed, crashX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, { _isOneShotSplat: true });
+          } else {
+            const progW = clamp(this.activeTideWave.elapsed / Math.max(0.2, this.activeTideWave.dur), 0, 1);
+            const startX = LAWN_X + (COLS + 2.5) * CELL_W;
+            const endX = waterLeftScreenX + (180.0 / 64.0) * CELL_W;
+            const curWaveX = startX + (endX - startX) * Math.min(1, progW / 0.62);
+            const wClip = progW >= 0.62 ? "wave_crash" : "wave";
+            const wTime = progW >= 0.62 ? (this.activeTideWave.elapsed - 0.62 * this.activeTideWave.dur) : this.activeTideWave.elapsed;
+            this._drawPamRig(ctx, waveBigPam, wClip, wTime, curWaveX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, progW >= 0.62 ? { _isOneShotSplat: true } : { _forceLoopClip: true });
+          }
+        }
       }
 
       // 3. Setup mode 9x5 grid & spawn cell highlights
@@ -2921,38 +3038,154 @@ export function installBoardRender() {
         ctx.lineWidth = 1;
       }
 
-      // 5. Mold colonies
+      // 4b. libSnowie ElevationModule / SlopeModule 3D terrace shading & Ground-Layer PROTECT_TILE (RenderOrder 300500 + row)
+      if (typeof this.getTileElevationBu === "function") {
+        const bpxYElev = CELL_H / 76.0;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const elevBu = this.getTileElevationBu(c, r);
+            if (elevBu > 0.5) {
+              const liftPx = elevBu * bpxYElev;
+              const tx = LAWN_X + c * CELL_W;
+              const ty = LAWN_Y + r * CELL_H - liftPx;
+              ctx.save();
+              ctx.fillStyle = "rgba(30, 41, 59, 0.34)";
+              ctx.fillRect(tx, ty + CELL_H, CELL_W, liftPx);
+              ctx.fillStyle = "rgba(248, 250, 252, 0.14)";
+              ctx.fillRect(tx, ty, CELL_W, CELL_H);
+              ctx.strokeStyle = "rgba(226, 232, 240, 0.42)";
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(tx + 0.5, ty + 0.5, CELL_W - 1, CELL_H - 1);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      {
+        const protCells = new Map();
+        const chProt = (this.state && this.state.challenges && this.state.challenges.protectPlants) || [];
+        for (let pi = 0; pi < chProt.length; pi++) {
+          const entry = chProt[pi];
+          if (!entry) continue;
+          const pc = Number(entry.col ?? entry.GridX ?? entry.gridX ?? -1);
+          const pr = Number(entry.row ?? entry.GridY ?? entry.gridY ?? -1);
+          if (pc >= 0 && pc < COLS && pr >= 0 && pr < ROWS) {
+            protCells.set(`${pc}:${pr}`, { col: pc, row: pr });
+          }
+        }
+        if (Array.isArray(this.plants)) {
+          for (let pi = 0; pi < this.plants.length; pi++) {
+            const p = this.plants[pi];
+            if (p && p.hp > 0 && this._h5_isPlantEndangered(p)) {
+              const pRowVis = p.cartRef ? (p.cartRef.rowPos ?? p.cartRef.row) : p.row;
+              protCells.set(`${p.col}:${pRowVis.toFixed(2)}`, { col: p.col, row: pRowVis });
+            }
+          }
+        }
+        if (protCells.size > 0) {
+          const protectPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_PROTECT_TILE");
+          const prFilter = rigApi && protectPam ? rigApi.buildEffectRigLayerFilter(null, protectPam) : null;
+          const prScaleY = (CELL_H / 159.5) / PAM_SCALE;
+          const prScaleXMul = (CELL_W / 134.8) / (CELL_H / 159.5);
+          for (const cell of protCells.values()) {
+            const elevPx = typeof this.getTileElevationBu === "function"
+              ? this.getTileElevationBu(cell.col, Math.round(cell.row)) * (CELL_H / 76.0)
+              : 0;
+            const cx = LAWN_X + (cell.col + 0.5) * CELL_W;
+            const cy = LAWN_Y + (cell.row + 0.5) * CELL_H - elevPx;
+            const isDanger = Boolean(this._endangeredDangerCells && this._endangeredDangerCells.has(`${cell.col}:${Math.round(cell.row)}`));
+            if (!this._drawPamRig(ctx, protectPam, "animation", this.animTime, cx, cy, prScaleY, 0.96, prFilter, prScaleXMul, [193.5, 229.8])) {
+              ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+              ctx.fillRect(LAWN_X + cell.col * CELL_W + 3, LAWN_Y + cell.row * CELL_H + 3 - elevPx, CELL_W - 6, CELL_H - 6);
+            }
+            if (isDanger) {
+              const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((this.animTime || 0) * 11.0));
+              ctx.save();
+              ctx.strokeStyle = `rgba(239, 68, 68, ${(0.85 * pulse).toFixed(3)})`;
+              ctx.fillStyle = `rgba(239, 68, 68, ${(0.22 * pulse).toFixed(3)})`;
+              ctx.lineWidth = 3.5;
+              ctx.fillRect(LAWN_X + cell.col * CELL_W + 2, LAWN_Y + cell.row * CELL_H + 2 - elevPx, CELL_W - 4, CELL_H - 4);
+              ctx.strokeRect(LAWN_X + cell.col * CELL_W + 2, LAWN_Y + cell.row * CELL_H + 2 - elevPx, CELL_W - 4, CELL_H - 4);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // 5. Mold colonies (MoldColonyChallenge @ 0x131e110 -> sub_131ea44 @ 0x131ea44 -> sub_a76358 @ 0xa76358 -> sub_131d6a8 @ 0x131d6a8):
+      // When a PlantCursor moves onto any mold colony with intent to plant, ALL mold colonies flatten synchronously ("zombies", loop=0, holding frame 112),
+      // restoring "idle" when moved off/deselected, and playing "win" on victory!
       if (this.mold) {
-        const moldPam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
+        const stgLowMold = String(this.stageId || "").toLowerCase();
+        const wantAltMold = /(dark|night|egypt|west|cowboy|dino)/.test(stgLowMold);
+        const moldAltPam = wantAltMold ? this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD_ALT") : null;
+        const moldBasePam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_MOLD");
+        const moldPam = (moldAltPam && this._isPamAtlasReady(moldAltPam)) ? moldAltPam : moldBasePam;
         const moldImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png");
         const moldFilter = rigApi && moldPam ? rigApi.buildEffectRigLayerFilter(null, moldPam) : null;
+
+        const nextMoldState = typeof this._syncMoldVisualState === "function"
+          ? this._syncMoldVisualState()
+          : (this._moldVisualState || 0);
+        const nowMoldT = Number(this.animTime || 0);
+        const moldElapsed = Math.max(0, nowMoldT - (this._moldStateStartT || 0));
+        let moldClip = "idle";
+        let moldOneShot = false;
+        if (nextMoldState === 3 && rigApi && moldPam && rigApi.hasClip && rigApi.hasClip(moldPam, "win")) {
+          moldClip = "win";
+        } else if (nextMoldState === 2 && rigApi && moldPam && rigApi.hasClip && rigApi.hasClip(moldPam, "fail")) {
+          moldClip = "fail";
+          moldOneShot = true;
+        } else if (nextMoldState === 1 && rigApi && moldPam && rigApi.hasClip && rigApi.hasClip(moldPam, "zombies")) {
+          if (moldElapsed >= (5.0 / 30.0) && rigApi.hasClip(moldPam, "zombies_idle")) {
+            moldClip = "zombies_idle";
+            moldOneShot = false;
+          } else {
+            moldClip = "zombies";
+            moldOneShot = true;
+          }
+        }
+
+        const moldScaleMul = (CELL_H / 152.0) / PAM_SCALE;
+        const moldAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
+        const moldOpts = moldOneShot ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true };
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (this.mold[r] && this.mold[r][c]) {
               const mx = LAWN_X + (c + 0.5) * CELL_W;
-              const my = LAWN_Y + (r + 0.56) * CELL_H;
-              if (!this._drawPamRig(ctx, moldPam, "idle", this.animTime + (r * 0.25 + c * 0.15), mx, my, 0.88, 1.0, moldFilter) && moldImg) {
-                ctx.drawImage(moldImg, LAWN_X + c * CELL_W + 2, LAWN_Y + r * CELL_H + 24, CELL_W - 4, CELL_H - 28);
+              const my = LAWN_Y + (r + 0.5) * CELL_H;
+              const tMold = moldOneShot ? moldElapsed : (nowMoldT + (r * 0.25 + c * 0.15));
+              if (!this._drawPamRig(ctx, moldPam, moldClip, tMold, mx, my, moldScaleMul, 1.0, moldFilter, moldAnisoX, [195.0, 195.0], 0, null, moldOpts) && moldImg) {
+                const flatSquash = nextMoldState === 1 ? 0.52 : 1.0;
+                const dh = Math.round((CELL_H - 28) * flatSquash);
+                ctx.drawImage(moldImg, LAWN_X + c * CELL_W + 2, LAWN_Y + r * CELL_H + (CELL_H - 4 - dh), CELL_W - 4, dh);
               }
             }
           }
         }
       }
 
-      // 6. Star challenge flower line
+      // 6. Star challenge flower line (7-clip state machine: idle, zombies->zombies_idle, fail->fail_idle, win->win_idle)
       const fl = Number((this.state && this.state.challenges && this.state.challenges.zombieDistance) || 0);
       const flowerVis = !this.flowerTrampled || (this.flowerFadeTimer && this.flowerFadeTimer > 0);
       if (fl > 0 && flowerVis) {
         const fx = LAWN_X + fl * CELL_W;
         const flowerPam = this._getPam("popanim", "POPANIM_EFFECTS_STAR_OBJECTIVE_FLOWER");
-        const fClip = this.flowerTrampled ? "fail_idle" : "idle";
+        const rawFState = this._flowerLineState || (this.flowerTrampled ? "fail_idle" : (this.outcome === "win" ? "win_idle" : "idle"));
+        const fClip = (rigApi && flowerPam && rigApi.hasClip && rigApi.hasClip(flowerPam, rawFState))
+          ? rawFState
+          : (this.flowerTrampled ? "fail_idle" : "idle");
+        const isOneShotFlower = fClip === "zombies" || fClip === "fail" || fClip === "win";
+        const fTime = isOneShotFlower ? (this._flowerStateElapsed || 0) : (this.animTime || 0);
         const fAlpha = this.flowerTrampled && this.flowerFadeTimer > 0 ? clamp(this.flowerFadeTimer / 5.0, 0, 1) : 1.0;
         const fFilter = rigApi && flowerPam ? rigApi.buildEffectRigLayerFilter(null, flowerPam) : null;
         ctx.save();
         ctx.globalAlpha = fAlpha;
         for (let r = 0; r < ROWS; r++) {
           const fy = LAWN_Y + (r + 0.58) * CELL_H;
-          if (!this._drawPamRig(ctx, flowerPam, fClip, this.animTime + r * 0.2, fx, fy, 0.78, fAlpha, fFilter)) {
+          const rowTime = isOneShotFlower ? fTime : (fTime + r * 0.2);
+          if (!this._drawPamRig(ctx, flowerPam, fClip, rowTime, fx, fy, 0.78, fAlpha, fFilter, 1.0, null, 0, null, isOneShotFlower ? { _isOneShotSplat: true } : null)) {
             ctx.strokeStyle = "#fde047";
             ctx.strokeRect(fx - 3, LAWN_Y + r * CELL_H, 6, CELL_H);
           }
@@ -3070,12 +3303,39 @@ export function installBoardRender() {
           : (this.plants.some((p) => p.col === g.col && p.row === g.row) ||
               this.zombies.some((z) => z.row === g.row && !this._isZombieOffGround(z) && Math.floor((z.x - LAWN_X) / CELL_W) === g.col));
 
-        const resolvedGroundPamId = g.popAnim || meta.popAnim || null;
+        const lowGroundId = String(g.id || "").toLowerCase();
+        const isHatStandCone = lowGroundId === "hatstand_cone";
+        const isHatStandBucket = lowGroundId === "hatstand_bucket";
+        let hasCoPlacedHatStandPeer = false;
+        if ((isHatStandCone || isHatStandBucket) && Array.isArray(this.gridItems)) {
+          const peerCode = isHatStandCone ? "hatstand_bucket" : "hatstand_cone";
+          hasCoPlacedHatStandPeer = this.gridItems.some(
+            (og) => og && og !== g && og.col === g.col && og.row === g.row && String(og.id || "").toLowerCase() === peerCode
+          );
+        }
+        // In Night Lost City levels (Solstice_Codenames_1.0.2.txt), hatstand_cone & hatstand_bucket are stacked on the same tile:
+        // hatstand_bucket hides its BOULDERTILE at (99999999, 99999999) when co-placed with hatstand_cone, while solo placement renders the Bucket Stand!
+        if (isHatStandBucket && hasCoPlacedHatStandPeer) {
+          continue;
+        }
+        const resolvedGroundPamId = isHatStandBucket
+          ? "POPANIM_BACKGROUNDS_HATSTAND"
+          : (g.popAnim || meta.popAnim || null);
         const gPam = (resolvedGroundPamId ? this._getPam("popanim", resolvedGroundPamId) : null) || this._getPam("grid", g.id);
         if (gPam) {
-          let gClip = rigApi ? rigApi.selectGridItemClip(g, gPam, occupied) : (g.popAnimIdleAnim || "idle");
-          let gTime = this.animTime + (g.animOffset || 0);
-          let gBlend = { _forceLoopClip: true };
+          const isSetupGround = this.mode === "setup";
+          const effGroundSpawnEl = isSetupGround ? 99 : (typeof g.spawnElapsed === "number" ? g.spawnElapsed : 99);
+          const gForGroundClip = (isSetupGround && g.spawnElapsed !== 99) ? Object.assign({}, g, { spawnElapsed: 99 }) : g;
+          let gClip = rigApi ? rigApi.selectGridItemClip(gForGroundClip, gPam, occupied) : (g.popAnimIdleAnim || "idle");
+          const lowGroundClip = String(gClip || "").toLowerCase();
+          const isGroundOneShotIntro = !isSetupGround && (
+            lowGroundClip === "spawn" ||
+            lowGroundClip === "end" ||
+            ((meta.isOil || meta.isDusklobberFlower) && (lowGroundClip === "animation" || lowGroundClip === "animation4" || lowGroundClip === "animation3" || lowGroundClip === "animation6"))
+          );
+          const safeGroundAnimOff = (typeof g.animOffset === "number" && Number.isFinite(g.animOffset)) ? g.animOffset : 0;
+          let gTime = isGroundOneShotIntro ? effGroundSpawnEl : (this.animTime + safeGroundAnimOff);
+          let gBlend = isGroundOneShotIntro ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true };
           if (isGoldTileGrid && String(gClip || "").toLowerCase() === "active" && (g.goldPulseTimer || 0) > 0) {
             gTime = Math.max(0, (49.0 / 30.0) - Number(g.goldPulseTimer || 0));
             gBlend = { _isOneShotSplat: true, _noRigBlend: true };
@@ -3104,53 +3364,92 @@ export function installBoardRender() {
             }
           }
           const gRawOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};
-          const groundOff = g.popAnimRenderOffset || meta.popAnimRenderOffset || gRawOd.PopAnimRenderOffset || gRawOd.ArtCenter || null;
+          const rawGroundOff = isHatStandBucket
+            ? { x: 86, y: 129 }
+            : (meta.popAnimRenderOffset || gRawOd.PopAnimRenderOffset || gRawOd.ArtCenter || g.popAnimRenderOffset || null);
+          const groundOff = (rawGroundOff && Math.abs(Number(rawGroundOff.x || 0)) < 50000 && Math.abs(Number(rawGroundOff.y || 0)) < 50000)
+            ? rawGroundOff
+            : null;
           let gCustomAnc = (groundOff && Number.isFinite(Number(groundOff.x)) && Number.isFinite(Number(groundOff.y)))
             ? [Number(groundOff.x) * 2.0, Number(groundOff.y) * 2.0]
             : null;
           const isSapTile = Boolean(
             meta.isSap ||
+            meta.isButter ||
             g.gridClass === "GridItemSap" ||
-            (Array.isArray(g.classChain) && g.classChain.includes("GridItemSap"))
+            g.gridClass === "GridItemButter" ||
+            (Array.isArray(g.classChain) && (g.classChain.includes("GridItemSap") || g.classChain.includes("GridItemButter")))
           );
           if (isSapTile && gPam.clips) {
-            const gAge = Math.max(0, Number(g.timer ?? g.age ?? 0));
-            const sapLife = Math.max(
-              1.5,
-              Number((g.props && g.props.Lifetime) || (meta.props && meta.props.Lifetime) || 7.0)
-            );
-            if (gAge >= 0.4333) {
-              g._sapIntroDone = true;
-            }
-            if (!g._sapIntroDone && gAge < 0.4333 && gPam.clips.animation) {
-              gClip = "animation";
-              gTime = gAge;
-              gBlend = { _isOneShotSplat: true, _noRigBlend: true };
-            } else if (gAge >= sapLife - 1.0 && gPam.clips.animation3) {
-              gClip = "animation3";
-              gTime = Math.max(0, gAge - (sapLife - 1.0));
-              gBlend = { _isOneShotSplat: true, _noRigBlend: true };
-            } else if (gPam.clips.animation2) {
-              gClip = "animation2";
-              gTime = 0;
-              gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+            if (this.mode === "setup") {
+              if (gPam.clips.animation2) {
+                gClip = "animation2";
+                gTime = 0;
+                gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+              }
+            } else {
+              const gAge = Math.max(0, Number(g.timer ?? g.age ?? g.spawnElapsed ?? 0));
+              const sapLife = Math.max(
+                1.5,
+                Number((g.props && g.props.Lifetime) || (meta.props && meta.props.Lifetime) || 7.0)
+              );
+              if (gAge >= 0.4333) {
+                g._sapIntroDone = true;
+              }
+              if (!g._sapIntroDone && gAge < 0.4333 && gPam.clips.animation) {
+                gClip = "animation";
+                gTime = gAge;
+                gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+              } else if (gAge >= sapLife - 1.0 && gPam.clips.animation3) {
+                gClip = "animation3";
+                gTime = Math.max(0, gAge - (sapLife - 1.0));
+                gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+              } else if (gPam.clips.animation2) {
+                gClip = "animation2";
+                gTime = 0;
+                gBlend = { _isOneShotSplat: true, _noRigBlend: true };
+              }
             }
           }
-          const gFilter = rigApi ? rigApi.buildGridItemLayerFilter(g, gPam) : null;
+          const baseGroundFilter = rigApi ? rigApi.buildGridItemLayerFilter(g, gPam) : null;
+          let gFilter = baseGroundFilter;
+          if ((isHatStandCone || isHatStandBucket) && !hasCoPlacedHatStandPeer) {
+            // HATSTAND.PAM frame 0 (bouldertile_up): imgIdx 0 = wooden stand, imgIdx 2 = metal bucket, imgIdx 3 = orange cone
+            const hiddenHatImgIdx = isHatStandCone ? 2 : 3;
+            gFilter = (chIdx, spIdx, imIdx, callArr) => {
+              if (imIdx === hiddenHatImgIdx) return false;
+              return baseGroundFilter ? baseGroundFilter(chIdx, spIdx, imIdx, callArr) : true;
+            };
+          }
+          if ((isHatStandCone || isHatStandBucket) && this.mode === "setup") {
+            gClip = "bouldertile_up";
+            gTime = 0;
+          }
+          const groundRs = (isHatStandCone || isHatStandBucket)
+            ? { x: 1.15, y: 1.15 }
+            : ((meta.props && meta.props.PopAnimRenderScale) || gRawOd.PopAnimRenderScale || null);
+          const gRsX = groundRs && Number.isFinite(Number(groundRs.x)) ? Number(groundRs.x) : 1.0;
+          const gRsY = groundRs && Number.isFinite(Number(groundRs.y)) ? Number(groundRs.y) : 1.0;
           // libPVZ2.so GridItemAnimation::Draw: origin = (col*64 + 232, row*76 + 222) - PopAnimRenderOffset
           const gPivotY = gCustomAnc
             ? (y + (62.0 / 76.0) * CELL_H)
             : ((meta.isGoldOrPowerTile || meta.isTriggerTile || isSapTile) ? cy : (y + CELL_H * 0.72));
-          const gScale = gCustomAnc
-            ? ((CELL_H / 152.0) / PAM_SCALE)
-            : (isSapTile ? 1.0 : 0.94);
-          const gScaleXMul = gCustomAnc ? ((CELL_W / 64.0) / (CELL_H / 76.0)) : 1.0;
+          const gScale = (gCustomAnc ? ((CELL_H / 152.0) / PAM_SCALE) : (isSapTile ? 1.0 : 0.94)) * gRsY;
+          const gScaleXMul = (gCustomAnc ? ((CELL_W / 64.0) / (CELL_H / 76.0)) : 1.0) * (gRsX / Math.max(0.001, gRsY));
           if (this._drawPamRig(ctx, gPam, gClip, gTime, cx, gPivotY, gScale, 1.0, gFilter, gScaleXMul, gCustomAnc, 0, null, gBlend)) {
             continue;
           }
         }
         if (meta.isScoreTile) {
-          this._h5_drawScoreTilePlate(ctx, x, y, CELL_W, CELL_H, meta.scoreMultiplier || 2, g.id);
+          // libPVZ2.so GridItemScoreTile::vfunc_61 @ 0xa0e6e4: when PopAnim === "" (score_2x/3x/5x_tile, score_20/50/100),
+          // no PopAnimRig is rendered in battle (levels co-place markertile). In setup (DESIGN) mode, render the authentic OBB
+          // POPANIM_BACKGROUNDS_MARKERTILE diamond rig + UI_PERKS_RIFT_ICON_MOARSCORE badge instead of any synthetic rectangle filler.
+          if (this.mode === "setup") {
+            const hasCoPlacedMarker = Array.isArray(this.gridItems) && this.gridItems.some(
+              (og) => og && og !== g && og.col === g.col && og.row === g.row && String(og.id || "").toLowerCase() === "markertile"
+            );
+            this._h5_drawObbScoreTile(ctx, x, y, CELL_W, CELL_H, meta.scoreMultiplier || 2, g.id, hasCoPlacedMarker);
+          }
           continue;
         }
 
@@ -3244,7 +3543,11 @@ export function installBoardRender() {
           let mBlend = null;
           if (m.active) {
             const actT = m.activeTime || 0;
-            if (m._waterMode && rigApi && mowerPam && rigApi.hasClip && rigApi.hasClip(mowerPam, "attack2")) {
+            if (m._seaPlunge && rigApi && mowerPam && rigApi.hasClip && rigApi.hasClip(mowerPam, "animation")) {
+              mClip = "animation";
+              mElapsed = m._seaPlungeElapsed || 0;
+              mBlend = { _isOneShotSplat: true };
+            } else if (m._waterMode && rigApi && mowerPam && rigApi.hasClip && rigApi.hasClip(mowerPam, "attack2")) {
               mClip = "attack2";
               mElapsed = actT;
             } else {
@@ -3256,12 +3559,20 @@ export function installBoardRender() {
                 mElapsed = actT;
                 mBlend = { _isOneShotSplat: true };
               } else {
-                mClip = (rigApi && mowerPam && rigApi.firstExistingClip && rigApi.firstExistingClip(mowerPam, ["animation", "attack", "idle"])) || "attack";
+                const runCandidates = (rigApi && mowerPam && rigApi.hasClip && rigApi.hasClip(mowerPam, "attack"))
+                  ? ["attack", "animation", "idle"]
+                  : ["animation", "attack", "idle"];
+                mClip = (rigApi && mowerPam && rigApi.firstExistingClip && rigApi.firstExistingClip(mowerPam, runCandidates)) || "attack";
                 mElapsed = Math.max(0, actT - transDur);
               }
             }
           }
           if (showMowerBody) {
+            if (m.active && m._waterMode) {
+              const ripplePam = this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE");
+              const ripFilter = rigApi && ripplePam ? rigApi.buildEffectRigLayerFilter(null, ripplePam) : null;
+              this._drawPamRig(ctx, ripplePam, "ripple", this.animTime || 0, mPivotX, mPivotY - 6, (CELL_H / 152.0) / PAM_SCALE, 0.90, ripFilter, (CELL_W / 64.0) / (CELL_H / 76.0), [200.0, 156.0]);
+            }
             const mFilter = rigApi && mowerPam ? rigApi.buildEffectRigLayerFilter(m, mowerPam) : null;
             if (!this._drawPamRig(ctx, mowerPam, mClip, mElapsed, mPivotX, mPivotY, mowerScale, 1.0, mFilter, 1.0, mowerAnchor, 0, null, mBlend)) {
               if (mowerImg) ctx.drawImage(mowerImg, mPivotX - 52, mPivotY - 82, 104, 76);
@@ -3444,12 +3755,31 @@ export function installBoardRender() {
               // Encased plant renders icePlantBackPam behind the plant and icePlantFrontPam in front of the plant; skip duplicate pre-plant front-facet draw
               continue;
             }
-            const resolvedObsPamId = g.popAnim || (meta && meta.popAnim) || null;
-            let gPam = (resolvedObsPamId ? this._getPam("popanim", resolvedObsPamId) : null) || this._getPam("grid", g.id);
-            if (!gPam && meta && meta.isGravestone) {
+            const lowStandingId = String(g.id || "").toLowerCase();
+            const isStandingHatCone = lowStandingId === "hatstand_cone";
+            const isStandingHatBucket = lowStandingId === "hatstand_bucket";
+            let hasCoPlacedStandingHatPeer = false;
+            if ((isStandingHatCone || isStandingHatBucket) && Array.isArray(this.gridItems)) {
+              const peerStandingCode = isStandingHatCone ? "hatstand_bucket" : "hatstand_cone";
+              hasCoPlacedStandingHatPeer = this.gridItems.some(
+                (og) => og && og !== g && og.col === g.col && og.row === g.row && String(og.id || "").toLowerCase() === peerStandingCode
+              );
+            }
+            if (isStandingHatBucket && hasCoPlacedStandingHatPeer) {
+              continue;
+            }
+            const isPortalGrid = Boolean((meta && meta.isPortal) || g.portalWorld || g._isPortalEntity);
+            const resolvedObsPamId = (isStandingHatCone || isStandingHatBucket)
+              ? "POPANIM_BACKGROUNDS_HATSTAND"
+              : (g.popAnim || (meta && meta.popAnim) || null);
+            let gPam = isPortalGrid
+              ? (this._h5_resolvePortalPam({ gridId: g.id, portalWorld: g.portalWorld || (meta && meta.portalWorld), popAnim: resolvedObsPamId }) || (resolvedObsPamId ? this._getPam("popanim", resolvedObsPamId) : null) || this._getPam("grid", g.id))
+              : ((resolvedObsPamId ? this._getPam("popanim", resolvedObsPamId) : null) || this._getPam("grid", g.id));
+            let gPamTint = null;
+            if (!gPam && meta && meta.isGravestone && lowStandingId !== "gravestone_cowboy") {
               const primaryEntry = this._pamCache && resolvedObsPamId ? this._pamCache.get(`popanim:${String(resolvedObsPamId).toUpperCase()}`) : null;
               if (primaryEntry && !primaryEntry.loading && !primaryEntry.ok) {
-                gPam = this._getPam("popanim", "POPANIM_GRAVESTONES_DARK_NOOP") || this._getPam("popanim", "POPANIM_GRAVESTONES_EGYPT_HIEROGLYPH");
+                gPam = this._getPam("popanim", "POPANIM_GRAVESTONES_DARK_NOOP") || this._getPam("popanim", "POPANIM_GRAVESTONES_TUTORIAL_GRAVESTONE") || this._getPam("popanim", "POPANIM_GRAVESTONES_EGYPT_HIEROGLYPH");
               }
             }
             const vasePamId = (meta && meta.isVase && g.vaseVisualType === "plant" && meta.props && meta.props.PopAnimPlant)
@@ -3460,11 +3790,35 @@ export function installBoardRender() {
             if (vasePamId) {
               gPam = this._getPam("popanim", vasePamId) || gPam;
             }
-            const gClip = rigApi && gPam ? rigApi.selectGridItemClip(g, gPam, false) : (g.popAnimIdleAnim || "idle");
-            const gFilter = rigApi && gPam ? rigApi.buildGridItemLayerFilter(g, gPam) : null;
+            const isSetupStanding = this.mode === "setup";
+            const gForStandingClip = (isSetupStanding || isPortalGrid)
+              ? Object.assign({}, g, {
+                  spawnElapsed: isSetupStanding ? 99 : (typeof g.spawnElapsed === "number" ? g.spawnElapsed : 99),
+                  _isPortalEntity: isPortalGrid || Boolean(g._isPortalEntity),
+                  portalWorld: g.portalWorld || (meta && meta.portalWorld) || null,
+                })
+              : g;
+            const gClip = (isStandingHatCone || isStandingHatBucket)
+              ? ((g._triggered && this.mode !== "setup") ? "bouldertile_down" : "bouldertile_up")
+              : (rigApi && gPam ? rigApi.selectGridItemClip(gForStandingClip, gPam, false) : (g.popAnimIdleAnim || "idle"));
+            const baseStandingFilter = rigApi && gPam ? rigApi.buildGridItemLayerFilter(gForStandingClip, gPam) : null;
+            let gFilter = baseStandingFilter;
+            if ((isStandingHatCone || isStandingHatBucket) && !hasCoPlacedStandingHatPeer) {
+              const hiddenStandingHatImg = isStandingHatCone ? 2 : 3;
+              gFilter = (chIdx, spIdx, imIdx, callArr) => {
+                if (imIdx === hiddenStandingHatImg) return false;
+                return baseStandingFilter ? baseStandingFilter(chIdx, spIdx, imIdx, callArr) : true;
+              };
+            }
             const gLowClip = String(gClip || "").toLowerCase();
             const isInfinutShield = Boolean((meta && meta.isInfinutShield) || String(g.id || "").toLowerCase() === "holoshield");
-            const isIntroClip = (
+            const isZombiePotionGrid = Boolean(
+              (meta && meta.isZombiePotion) ||
+              g.isZombiePotion ||
+              /^zombiepotion/i.test(String(g.id || "")) ||
+              (gPam && String(gPam.popAnim || "").toUpperCase().indexOf("MINIGAME_POTION") !== -1)
+            );
+            const isIntroClip = !isSetupStanding && (
               gLowClip === "spawn" ||
               gLowClip === "intro" ||
               gLowClip === "rise" ||
@@ -3474,6 +3828,7 @@ export function installBoardRender() {
               gLowClip === "freeze_start" ||
               gLowClip === "seed_land" ||
               gLowClip === "plantfood_shieldon" ||
+              (isZombiePotionGrid && gLowClip === "animation") ||
               (gLowClip === "animation2" && g._slammedIntro && (g.spawnElapsed || 0) < (25.0 / 30.0)) ||
               (gLowClip === "animation2" && String(g.popAnimIdleAnim || "").toLowerCase() === "animation3" && (g.spawnElapsed || 0) < (29.0 / 30.0)) ||
               (gLowClip === "animation" && String(g.popAnimIdleAnim || "").toLowerCase() === "animation2" && (g.spawnElapsed || 0) < (50.0 / 30.0)) ||
@@ -3485,43 +3840,64 @@ export function installBoardRender() {
               gLowClip === "blast" ||
               gLowClip === "heal" ||
               gLowClip === "rattle" ||
-              gLowClip === "opening"
+              gLowClip === "opening" ||
+              gLowClip === "end"
             );
-            const gTime = isIntroClip
-              ? (g.spawnElapsed || 0)
-              : (gLowClip === "seed_attack"
-                  ? (g._seedAttackElapsed || 0)
-                  : (gLowClip === "flash"
-                      ? Math.max(0, Number(g._speakerFlashElapsed || 0))
-                      : (gLowClip === "blast"
-                          ? Math.max(0, (7.0 / 30.0) - Number(g._speakerBlastTimer || 0))
-                          : (gLowClip === "heal"
-                              ? Math.max(0, (45.0 / 30.0) - Number(g._staffHealTimer || 0))
-                              : (gLowClip === "rattle"
-                                  ? Math.max(0, Number(g._spawnerRattleElapsed || 0))
-                                  : (gLowClip === "opening"
-                                      ? Math.max(0, Number(g._spawnerOpeningElapsed || 0))
-                                      : (this.animTime + (g.animOffset || 0))))))));
-            const gRowBlend = (isIntroClip || isActionPulseClip)
-              ? { _isOneShotSplat: true, _noRigBlend: true }
-              : { _forceLoopClip: true };
             const isSeedGrid = Boolean((meta && meta.isSeeds) || String(g.id || "").toLowerCase() === "bombegranateseeds");
             const isGraveGrid = Boolean(meta && meta.isGravestone);
+            // GravestoneAnimRig::vfunc_32 @ 0x14966e0: IsAnimated === false calls sub_9dbce4 (w2=0 = PlayOnce, no loop);
+            // IsAnimated === true (sheepforce, gravestone_future, tent, backpack, spend_*) and iz_sheepforce call sub_9dbedc (w2=1 = PlayLoop).
+            const isStaticOneShotGrave = Boolean(isGraveGrid && !(meta && meta.isAnimatedGravestone) && !isIntroClip && !isActionPulseClip);
+            const gTime = isStaticOneShotGrave
+              ? 0
+              : (isIntroClip
+                  ? (g.spawnElapsed || 0)
+                  : (gLowClip === "seed_attack"
+                      ? (g._seedAttackElapsed || 0)
+                      : (gLowClip === "flash"
+                          ? Math.max(0, Number(g._speakerFlashElapsed || 0))
+                          : (gLowClip === "blast"
+                              ? Math.max(0, (7.0 / 30.0) - Number(g._speakerBlastTimer || 0))
+                              : (gLowClip === "heal"
+                                  ? Math.max(0, (45.0 / 30.0) - Number(g._staffHealTimer || 0))
+                                  : (gLowClip === "rattle"
+                                      ? Math.max(0, Number(g._spawnerRattleElapsed || 0))
+                                      : (gLowClip === "opening"
+                                          ? Math.max(0, Number(g._spawnerOpeningElapsed || 0))
+                                          : (this.animTime + ((typeof g.animOffset === "number" && Number.isFinite(g.animOffset)) ? g.animOffset : 0)))))))));
+            const gRowBlend = (isIntroClip || isActionPulseClip || isStaticOneShotGrave)
+              ? { _isOneShotSplat: true, _noRigBlend: true }
+              : { _forceLoopClip: true };
             const isOctoGrid = Boolean(meta && meta.isOctoTarget);
             const isSauceGrid = Boolean(meta && meta.isSauceTarget);
             const gRawPropsOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};
             const gRawTypeOd = (g.obb && g.obb.type && g.obb.type.objdata) || {};
             const gArtC = gRawPropsOd.ArtCenter || gRawTypeOd.ArtCenter || null;
             const isVaseGrid = Boolean(meta && meta.isVase);
-            const gRenderOff = (meta && meta.popAnimRenderOffset)
-              || gRawPropsOd.PopAnimRenderOffset
-              || gArtC
-              || (isVaseGrid ? { x: 97.5, y: 125 } : null)
-              || (isInfinutShield ? { x: 100, y: 120 } : null)
-              || (isSeedGrid ? { x: 98, y: 122 } : null)
-              || (isPlantIceGrid ? { x: 105, y: 125 } : null)
-              || ((isOctoGrid || isSauceGrid) ? { x: 99, y: 115 } : null)
-              || (isGraveGrid ? { x: 98, y: 127 } : null);
+            const isAmberPortalGrid = Boolean(isPortalGrid && gPam && String(gPam.popAnim || "").toUpperCase().indexOf("PORTAL_AMBER") !== -1);
+            const portalWorldLow = String(g.portalWorld || (meta && meta.portalWorld) || "").toLowerCase().trim();
+            const rawStandingOff = (isStandingHatCone || isStandingHatBucket)
+              ? { x: 86, y: 129 }
+              : (isAmberPortalGrid
+                  ? null
+                  : ((isPortalGrid && (portalWorldLow === "dark" || portalWorldLow === "darkages"))
+                      ? { x: 105, y: 115 }
+                      : ((meta && meta.popAnimRenderOffset)
+                      || gRawPropsOd.PopAnimRenderOffset
+                      || gArtC
+                      || g.popAnimRenderOffset
+                      || (isPortalGrid ? { x: 96, y: 125 } : null)
+                      || (isVaseGrid ? { x: 97.5, y: 125 } : null)
+                      || (isInfinutShield ? { x: 100, y: 120 } : null)
+                      || (isSeedGrid ? { x: 98, y: 122 } : null)
+                      || (isPlantIceGrid ? { x: 105, y: 125 } : null)
+                      || ((meta && meta.isArcadeCabinet) ? { x: 105, y: 115 } : null)
+                      || ((meta && meta.isSpeaker) ? { x: 97, y: 123 } : null)
+                      || ((isOctoGrid || isSauceGrid) ? { x: 99, y: 115 } : null)
+                      || (isGraveGrid ? { x: 98, y: 127 } : null))));
+            const gRenderOff = (rawStandingOff && Math.abs(Number(rawStandingOff.x || 0)) < 50000 && Math.abs(Number(rawStandingOff.y || 0)) < 50000)
+              ? rawStandingOff
+              : null;
             const useExplicitGridAnc = Boolean(
               gRenderOff &&
               Number.isFinite(Number(gRenderOff.x)) &&
@@ -3530,24 +3906,21 @@ export function installBoardRender() {
             const gCustomAnc = useExplicitGridAnc
               ? [Number(gRenderOff.x) * 2.0, Number(gRenderOff.y) * 2.0]
               : null;
-            const gFootY = isGraveGrid
-              ? (y + CELL_H * 0.75)
-              : (useExplicitGridAnc
-                  ? (LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H)
-                  : ((meta && meta.isPortal) ? (LAWN_Y + (g.row + 0.56) * CELL_H) : (y + CELL_H * 0.78)));
-            const gScale = isGraveGrid
-              ? 0.84
-              : (isInfinutShield
-                  ? ((CELL_H / 152.0) / PAM_SCALE)
-                  : ((isSeedGrid || isPlantIceGrid || isOctoGrid || isSauceGrid)
-                      ? 0.96
-                      : (useExplicitGridAnc ? ((CELL_H / 152.0) / PAM_SCALE) : ((meta && meta.isPortal) ? 0.82 : 0.92))));
-            const gObsScaleX = (useExplicitGridAnc && !isGraveGrid && !isSeedGrid && !isPlantIceGrid && !isOctoGrid && !isSauceGrid)
+            // libPVZ2.so GridItemAnimation::Draw @ 0x76e288: board origin = (col*64 + 232, row*76 + 222) -> row + 62/76 at 1:1 scale
+            const gFootY = useExplicitGridAnc
+              ? (LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H)
+              : (isPortalGrid ? (LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H) : (y + CELL_H * 0.78));
+            const gScale = (useExplicitGridAnc || isInfinutShield || isGraveGrid || isPortalGrid || isSeedGrid || isPlantIceGrid || isOctoGrid || isSauceGrid)
+              ? ((CELL_H / 152.0) / PAM_SCALE)
+              : 0.92;
+            const gObsScaleX = (useExplicitGridAnc || isGraveGrid || isPortalGrid || isSeedGrid || isPlantIceGrid || isOctoGrid || isSauceGrid)
               ? ((CELL_W / 64.0) / (CELL_H / 76.0))
               : 1.0;
             // GridItem PopAnimRenderScale (props +0xd0) scales the PopAnim about PopAnimRenderOffset: eggs 1.4 x 1.55,
             // battlez gravestones 1.2 x 1.3, hatstand 1.15; hidden spawner gravestones use 0 x 0 and draw nothing
-            const gRs = (meta && meta.props && meta.props.PopAnimRenderScale) || gRawPropsOd.PopAnimRenderScale || null;
+            const gRs = (isStandingHatCone || isStandingHatBucket)
+              ? { x: 1.15, y: 1.15 }
+              : ((meta && meta.props && meta.props.PopAnimRenderScale) || gRawPropsOd.PopAnimRenderScale || null);
             const gRsX = gRs && Number.isFinite(Number(gRs.x)) ? Number(gRs.x) : 1.0;
             const gRsY = gRs && Number.isFinite(Number(gRs.y)) ? Number(gRs.y) : 1.0;
             if (gRsX <= 0.001 || gRsY <= 0.001) {
@@ -3565,7 +3938,7 @@ export function installBoardRender() {
               if (gbElNow >= 0.34) {
                 const gbChewU = clamp((gbElNow - 0.34) / Math.max(0.5, gbTot - 0.34), 0, 1);
                 const gbScaleNow = 1.18 * Number(gbEater.baseScale || 1.0);
-                const gbDrawYNow = (y + CELL_H * 0.75) + (-4.0 + 144.0 * Math.pow(gbChewU, 1.05));
+                const gbDrawYNow = (LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H) + (-12.0 + 152.0 * Math.pow(gbChewU, 1.05));
                 const gbCrownTopY = gbDrawYNow - 108.0 * (PAM_SCALE * gbScaleNow);
                 const graveTopY = Math.min(gFootY + 8.0, gbCrownTopY + 8.0);
                 ctx.save();
@@ -3619,21 +3992,35 @@ export function installBoardRender() {
               ctx.translate(0, -gFootY);
             }
             let skipSubSegmentHpBar = false;
-            let drewGridPam = this._drawPamRig(ctx, gPam, gClip, gTime, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gFilter, gObsScaleX * (gRsX / gRsY), gCustomAnc, 0, null, gRowBlend);
+            const gHpFrac = (Number(g.maxHp) > 0 && Number.isFinite(Number(g.hp))) ? (Number(g.hp) / Number(g.maxHp)) : 1.0;
+            let drewGridPam = lowStandingId === "gravestone_cowboy"
+              ? this._h5_drawCowboyGravestoneRig(ctx, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gObsScaleX * (gRsX / gRsY), gHpFrac, gCustomAnc)
+              : this._drawPamRig(ctx, gPam, gClip, gTime, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gFilter, gObsScaleX * (gRsX / gRsY), gCustomAnc, 0, gPamTint, gRowBlend);
             if (!drewGridPam) {
               const railPref = meta && meta.isRailcart ? (meta.imagePrefix || "IMAGE_RAILCART_COWBOY") : null;
-              const cartSprite = railPref ? this._getImg(`/api/asset/ui/${railPref}_MINING_CART.png`) : null;
+              const cartSprite = railPref ? this._h5_getRailcartCartSprite(railPref) : null;
               const plankSprite = (meta && meta.isPlank) ? this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK.png") : null;
               if (cartSprite) {
                 ctx.drawImage(cartSprite, x + 8, y + 8, CELL_W - 16, CELL_H - 12);
               } else if (plankSprite) {
                 ctx.drawImage(plankSprite, x, y + 4, CELL_W, CELL_H - 8);
+              } else if (meta && meta.isProtectorShield) {
+                const isSeg = lowStandingId === "protectorshieldsegment";
+                this._h5_drawProtectorShieldCell(ctx, x, y, CELL_W, CELL_H, isSeg);
               } else if (meta && meta.isScoreTile) {
-                this._h5_drawScoreTilePlate(ctx, x, y, CELL_W, CELL_H, meta.scoreMultiplier || 2, g.id);
+                if (this.mode === "setup") {
+                  this._h5_drawObbScoreTile(ctx, x, y, CELL_W, CELL_H, meta.scoreMultiplier || 2, g.id, false);
+                }
               } else {
                 const gImg = this._getImg(`/api/asset/grid/${g.id}.png`);
                 if (gImg) {
-                  if (isGraveGrid) {
+                  const gNw = Number(gImg.naturalWidth || gImg.width || 0);
+                  const gNh = Number(gImg.naturalHeight || gImg.height || 0);
+                  if (gNw > gNh * 1.6 && gNh > 1) {
+                    const drawH = Math.min(CELL_H * 0.92, gNh);
+                    const drawW = Math.round(drawH * (gNw / gNh));
+                    ctx.drawImage(gImg, footX - drawW * 0.5, gFootY - drawH, drawW, drawH);
+                  } else if (isGraveGrid) {
                     ctx.drawImage(gImg, footX - 36, gFootY - 92, 72, 94);
                   } else {
                     ctx.drawImage(gImg, x + 7, y + 4, CELL_W - 14, CELL_H - 4);
@@ -3835,15 +4222,7 @@ export function installBoardRender() {
                 ? 3
                 : (this._isPlantFrozenSolid(p) ? 3 : (p.frostStage || 0)));
 
-          if (!isBackVineOnly && this._h5_isPlantEndangered(p)) {
-            const protectPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_PROTECT_TILE");
-            const tileY = LAWN_Y + (pRowPos + 0.52) * CELL_H;
-            const prFilter = rigApi && protectPam ? rigApi.buildEffectRigLayerFilter(null, protectPam) : null;
-            if (!this._drawPamRig(ctx, protectPam, "animation", this.animTime, footX, tileY, 0.95, 0.96, prFilter)) {
-              ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
-              ctx.fillRect(LAWN_X + p.col * CELL_W + 3, LAWN_Y + pRowPos * CELL_H + 3, CELL_W - 6, CELL_H - 6);
-            }
-          }
+          // PROTECT_TILE is now rendered in the ground-tile pass (RenderOrder 300500 + row) underneath plant shadows
 
           const onBareOceanWater = p.col >= this.tideCol && (p.isPad || !this.plants.some((pad) => pad !== p && pad.col === p.col && pad.row === p.row && pad.isPad));
           const isActivelySheeped = Boolean(p.sheepedBy && p.sheepedBy.hp > 0 && this.zombies.includes(p.sheepedBy) && (typeof p._sheepElapsed !== "number" || p._sheepElapsed >= (8.0 / 30.0)));
@@ -4130,7 +4509,7 @@ export function installBoardRender() {
           const plantOffYPx = isHpPlant
             ? hpResolvedOffBU * (CELL_H / 76.0)
             : 0;
-          const gbBaseFootY = footY + (0.75 - PLANT_CELL_Y) * CELL_H;
+          const gbBaseFootY = footY + ((62.0 / 76.0) - PLANT_CELL_Y) * CELL_H;
           const gbTotDur = isGbPlant
             ? Math.max(1.0, Number(p._gbTotalDur || ((p.actionElapsed || 0) + Math.max(0, p.actionTimer || 0)) || 5.0))
             : 5.0;
@@ -4139,7 +4518,7 @@ export function installBoardRender() {
             ? clamp((gbElPlant - 0.34) / Math.max(0.5, gbTotDur - 0.34), 0, 1)
             : 0;
           const gbVerticalOffPx = isGbPlant
-            ? (this.mode === "setup" ? 0 : (-4.0 + 144.0 * Math.pow(gbEatProg, 1.05)))
+            ? (this.mode === "setup" ? -10.0 : (-12.0 + 152.0 * Math.pow(gbEatProg, 1.05)))
             : 0;
           const drawPlantY = (isGbPlant ? gbBaseFootY : footY) + (p.squashLiftY || 0) - relocLiftPx + (typeof p._parrotLiftOffsetY === "number" ? p._parrotLiftOffsetY : 0) + plantOffYPx + gbVerticalOffPx;
           let drawPlantAlpha = typeof p.squashAlpha === "number" ? p.squashAlpha : 1.0;
@@ -4510,7 +4889,24 @@ export function installBoardRender() {
             const lovePam = this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_BOOMBOX_POWER_OF_LOVE");
             if (lovePam) {
               const loveFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, lovePam) : null;
-              this._drawPamRig(ctx, lovePam, "animation", (this.animTime || 0) + p.col * 0.21 + p.row * 0.13, footX, footY - 46, 0.88, 0.96, loveFilter, 1.0, [195.0, 195.0], 0, null, { _forceLoopClip: true, _noRigBlend: true });
+              // Plant::OnConditionAdded (Plant.cpp:6673..6712): SetCentered [195,195] at Plant::m_position (row + 62/76) + z=+20.0 BU
+              const loveY = LAWN_Y + (pRowPos + (62.0 - 20.0) / 76.0) * CELL_H - (p.cartRef ? 10 : 0) + bgNudgeY;
+              this._drawPamRig(
+                ctx,
+                lovePam,
+                "animation",
+                (this.animTime || 0) + p.col * 0.21 + p.row * 0.13,
+                footX,
+                loveY,
+                (CELL_H / 152.0) / PAM_SCALE,
+                0.98,
+                loveFilter,
+                (CELL_W / 64.0) / (CELL_H / 76.0),
+                [195.0, 195.0],
+                0,
+                null,
+                { _forceLoopClip: true, _noRigBlend: true }
+              );
             }
           }
 
@@ -4701,7 +5097,7 @@ export function installBoardRender() {
             if (dzTideSub) {
               ctx.save();
               ctx.beginPath();
-              ctx.rect(dz.x - 400, dzBaseFootY - 1200, 800, 1200);
+              ctx.rect(dz.x - 400, dzBaseFootY - 1200, 800, 1200 + 5.0 * (CELL_H / 76.0));
               ctx.clip();
             }
             const dzResolvedAnc = zpam ? this._h5_resolvePamAnchor(zpam, dzCustomAnc) : null;
@@ -4735,7 +5131,9 @@ export function installBoardRender() {
           const isPrevPt = this.mode === "setup";
           const rawPtWorld = String(pt.portalWorld || pt.portalType || "").toLowerCase().trim();
           const isClosingPt = !isPrevPt && Boolean(pt._portalClosing);
-          const ptSpawnEl = isPrevPt ? (2.0 + (this.animTime || 0)) : (pt.elapsed || 0);
+          const ptSpawnEl = isPrevPt
+            ? (2.0 + (this.animTime || 0))
+            : (typeof pt._spawnAnimElapsed === "number" ? pt._spawnAnimElapsed : (pt.elapsed || 0));
           const ptSpec = {
             _isPortalEntity: true,
             _portalClosing: isClosingPt,
@@ -4803,6 +5201,10 @@ export function installBoardRender() {
         for (const dn of dinoRenderList) {
           if (!dn || dn.row !== row) continue;
           if (dn.isStreetPreview && !dn.visible) continue;
+          // DinosaurPterodactyl (vfunc_13 @ 0xd560ac): render carried zombie immediately behind Pterodactyl's talons/wings
+          if (!dn.isSetupPreview && !dn.isStreetPreview && dn._carriedZombie && dn._carriedZombie._pteroGrabbedBy === dn && dn._carriedZombie.hp > 0) {
+            this._drawZombieEntity(ctx, dn._carriedZombie, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
+          }
           const isMainRow = true;
           const { pam: dPam, rigTarget } = this._h5_resolveDinoSpecAndPam(dn);
           const dFootY = LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H - (!dn.isSetupPreview && !dn.isStreetPreview ? Number(dn._flyLiftY || 0) : 0);
@@ -4846,11 +5248,21 @@ export function installBoardRender() {
         const zList = this.mode === "setup"
           ? (this.streetPreviewZombies || [])
           : (isPrePlay ? [...(this.streetPreviewZombies || []), ...(this.zombies || []).filter((zz) => zz.isPreplaced)] : (this.zombies || []));
+        const rowZombiesSorted = [];
         for (const z of zList) {
-          if (z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
-          const zVisRow = !isPrePlay && typeof z.visualRow === "number" ? z.visualRow : z.row;
+          if (!z || z.isUnderDancerPiano || z._pteroGrabbedBy || z.row < 0 || z.row >= ROWS) continue;
+          const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
           if (clamp(Math.round(zVisRow), 0, ROWS - 1) !== row) continue;
           if (!isPrePlay && typeof z._pamRenderLayer === "number" && z._pamRenderLayer !== 0) continue; // drawn in the layered passes
+          rowZombiesSorted.push(z);
+        }
+        rowZombiesSorted.sort((a, b) => {
+          const av = typeof a.visualRow === "number" ? a.visualRow : a.row;
+          const bv = typeof b.visualRow === "number" ? b.visualRow : b.row;
+          return (av - bv) || ((a.x || 0) - (b.x || 0));
+        });
+        for (let rzi = 0; rzi < rowZombiesSorted.length; rzi++) {
+          const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
         }
 
@@ -4893,12 +5305,12 @@ export function installBoardRender() {
             envBtmPam,
             isTrans ? "transition" : "animation_loop",
             isTrans ? jamEl : (jamEl - 1.0),
-            STAGE_DRAW_X,
-            STAGE_DRAW_Y,
-            (0.5 * stageZoom) / PAM_SCALE,
+            LAWN_X + ((-470.5 - 200.0) / 64.0) * CELL_W,
+            LAWN_Y + ((-61.5 - 160.0) / 76.0) * CELL_H,
+            (1.0375 * (CELL_H / 152.0)) / PAM_SCALE,
             1.0,
             envBtmFilter,
-            1.0,
+            (CELL_W / 64.0) / (CELL_H / 76.0),
             [0, 0],
             0,
             null,
@@ -4911,17 +5323,37 @@ export function installBoardRender() {
         if (lz._pamRenderLayer > 0) this._drawZombieEntity(ctx, lz, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
       }
 
-      // 9b. Full-lane frost wind gusts
+      // 9b. Full-lane frost wind gusts (FrostWindWaveAction::sub_134a2c8 @ 0x134a2c8):
+      // FROSTBITE_CHILL_WIND already sweeps internally across the entire 9-column row (X=[639..2386] -> [-1598..1969] -> [-685..32])!
+      // Stationary anchor at col = (fromLeft ? 9 : 0), Mirror = (fromLeft ? -1 : +1), playback speed = 0.8f
       if (this.activeFrostWinds && this.activeFrostWinds.length) {
         const chillWindPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_CHILL_WIND");
         const windFilter = rigApi && chillWindPam ? rigApi.buildEffectRigLayerFilter(null, chillWindPam) : null;
+        const windScaleMul = (CELL_H / 152.0) / PAM_SCALE;
+        const windAnisoBase = (CELL_W / 64.0) / (CELL_H / 76.0);
         for (const fw of (this.activeFrostWinds || [])) {
           if (fw.delay > 0) continue;
-          const wy = LAWN_Y + (fw.row + 0.50) * CELL_H;
-          const fromLeft = fw.dir === "left";
-          const wx = fromLeft ? (LAWN_X + COLS * CELL_W + 24) : (LAWN_X - 24);
+          const fromLeft = String(fw.dir || "right").toLowerCase() === "left";
+          const anchorCol = fromLeft ? 9 : 0;
+          const wx = LAWN_X + (anchorCol + 0.5) * CELL_W;
+          const wy = LAWN_Y + (fw.row + 62.0 / 76.0) * CELL_H;
           const flipWind = fromLeft ? -1.0 : 1.0;
-          this._drawPamRig(ctx, chillWindPam, "animation", fw.elapsed * 1.04, wx, wy, 0.88, 0.95, windFilter, flipWind, [40.0, 175.0], 0);
+          this._drawPamRig(
+            ctx,
+            chillWindPam,
+            "animation",
+            (fw.elapsed || 0) * 0.8,
+            wx,
+            wy,
+            windScaleMul,
+            0.95,
+            windFilter,
+            windAnisoBase * flipWind,
+            [148.0, 218.0],
+            0,
+            null,
+            { _isOneShotSplat: true, _noRigBlend: true }
+          );
         }
       }
 
@@ -5398,25 +5830,57 @@ export function installBoardRender() {
       ctx.translate(-camX + shakeX, shakeY);
       this._renderOffsetX = -camX + shakeX;
 
+      const pamBaseScaleY = (CELL_H / 152.0) / PAM_SCALE;
+      const pamAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
       const sunPam = this._getPam("popanim", "POPANIM_EFFECTS_SUN");
       const sunBombPam = this._getPam("popanim", "POPANIM_EFFECTS_SUN_BOMB");
+      const sunBombBeamPam = this._getPam("popanim", "POPANIM_EFFECTS_SUN_BOMB_BEAM");
       const hudSunIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SUN.png");
       const sunFilter = rigApi && sunPam ? rigApi.buildEffectRigLayerFilter(null, sunPam) : null;
       const sunBombFilter = rigApi && sunBombPam ? rigApi.buildEffectRigLayerFilter(null, sunBombPam) : null;
-      for (const s of (this.suns || [])) {
+      const sunBombBeamFilter = rigApi && sunBombBeamPam ? rigApi.buildEffectRigLayerFilter(null, sunBombBeamPam) : null;
+      for (const s of (this.mode === "setup" ? [] : (this.suns || []))) {
         const sunAlpha = (!s.collecting && s.life < 0.30) ? clamp(s.life / 0.30, 0, 1) : 1.0;
         if (s.isBomb) {
-          if (!this._drawPamRig(ctx, sunBombPam, "idle", s.age, s.x, s.y, 0.64, sunAlpha, sunBombFilter)) {
-            this._drawPamRig(ctx, sunPam, "animation", s.age, s.x, s.y, 0.64, sunAlpha, sunFilter, 1.0, null, 0, "#a855f7");
+          if (sunBombBeamPam) {
+            const bClip = s.age < 0.36 ? "animation" : "animation2";
+            this._drawPamRig(ctx, sunBombBeamPam, bClip, s.age, s.x, s.y - 72, pamBaseScaleY * 0.90, sunAlpha * 0.92, sunBombBeamFilter, pamAnisoX);
+          }
+          const sunEffectBase = pamBaseScaleY; // solstice-pam/2 1200p POPANIM_EFFECTS_SUN (83.8px @ Scale=1.0) & SUN_BOMB
+          if (!this._drawPamRig(ctx, sunBombPam, "animation", s.age, s.x, s.y, sunEffectBase, sunAlpha, sunBombFilter, pamAnisoX)) {
+            this._drawPamRig(ctx, sunPam, "animation", s.age, s.x, s.y, sunEffectBase, sunAlpha, sunFilter, pamAnisoX, null, 0, "#a855f7");
+          }
+        } else if (s._wasSunBomb && sunBombPam) {
+          const sunEffectBase = pamBaseScaleY;
+          const defT = Number(s._defuseElapsed || 0);
+          if (!s.collecting && defT < 0.45 && sunBombBeamPam) {
+            this._drawPamRig(ctx, sunBombBeamPam, "animation3", defT, s.x, s.y - 52, sunEffectBase * 0.90, sunAlpha * (1 - defT / 0.45), sunBombBeamFilter, pamAnisoX, null, 0, null, { _isOneShotSplat: true });
+          }
+          const collectProgB = s.collecting ? clamp(Number(s.collectProgress || 0), 0, 1) : 0;
+          const effBombSunRatio = s.collecting ? (1.0 + (0.84 - 1.0) * collectProgB) : 1.0;
+          const arriveFadeB = (s.collecting && collectProgB > 0.88) ? clamp((1.0 - collectProgB) / 0.12, 0.25, 1.0) : 1.0;
+          const defClip = (!s.collecting && defT < 0.53) ? "transition" : "normalSunIdle";
+          const defElapsed = (!s.collecting && defT < 0.53) ? defT : Math.max(0, defT - 0.53);
+          if (!this._drawPamRig(ctx, sunBombPam, defClip, defElapsed, s.x, s.y, sunEffectBase * effBombSunRatio, sunAlpha * arriveFadeB, sunBombFilter, pamAnisoX, null, 0, null, (!s.collecting && defT < 0.53) ? { _isOneShotSplat: true } : { _forceLoopClip: true })) {
+            this._drawPamRig(ctx, sunPam, "animation", s.age, s.x, s.y, sunEffectBase * effBombSunRatio, sunAlpha * arriveFadeB, sunFilter, pamAnisoX);
           }
         } else {
-          const sunScale = s.scale || (s.val <= 10 ? 0.42 : s.val <= 25 ? 0.66 : s.val >= 75 ? 1.05 : 0.84);
+          // OBB COLLECTABLETYPES sun Scale in 1200p solstice-pam/2 space (pamBaseScaleY): sun_small 0.45, sun_medium 0.78, sun 1.0 (83.8px), sun_large 1.3
+          // Collectable::vfunc_54 (0x650fc0): interpolates scale smoothly from lawn Scale -> 0.84 (70.0 / 83.8 = exact 70x71 IMAGE_UI_HUD_INGAME_SUN!) during flight!
+          const lawnSunRatio = s.scale || (s.val <= 10 ? 0.45 : s.val <= 25 ? 0.78 : s.val >= 75 ? 1.30 : 1.0);
+          const collectProg = s.collecting ? clamp(Number(s.collectProgress || 0), 0, 1) : 0;
+          const targetHudRatio = 0.84;
+          const effSunRatio = s.collecting
+            ? (lawnSunRatio + (targetHudRatio - lawnSunRatio) * collectProg)
+            : lawnSunRatio;
+          const arriveFade = (s.collecting && collectProg > 0.88) ? clamp((1.0 - collectProg) / 0.12, 0.25, 1.0) : 1.0;
+          const sunScale = effSunRatio * pamBaseScaleY;
           const sClip = (s.raStealTime || 0) > 0.5 ? "red" : (s.raStealTime || 0) > 0 ? "transition_red" : "animation";
-          if (!this._drawPamRig(ctx, sunPam, sClip, s.age, s.x, s.y, sunScale, sunAlpha, sunFilter)) {
+          if (!this._drawPamRig(ctx, sunPam, sClip, s.age, s.x, s.y, sunScale, sunAlpha * arriveFade, sunFilter, pamAnisoX)) {
             if (hudSunIcon) {
-              const d = Math.round(108 * sunScale);
+              const d = Math.round(70 * effSunRatio);
               ctx.save();
-              ctx.globalAlpha = sunAlpha;
+              ctx.globalAlpha = sunAlpha * arriveFade;
               ctx.drawImage(hudSunIcon, s.x - d / 2, s.y - d / 2, d, d);
               ctx.restore();
             }
@@ -5424,31 +5888,39 @@ export function installBoardRender() {
         }
       }
 
-      // 11a. Collectable coins & PlantFood pickups
+      // 11a. Collectable coins, gems & sprouts in 1200p solstice-pam/2 space (pamBaseScaleY):
+      // silver 0.78 (size=[45,45], anchor=[22.7, 23.6]), gold 0.95, gem_diamond 0.86 (size=[200,200], anchor=[76.5, 79.5])
       if (this.groundCoins && this.groundCoins.length) {
         const coinSilverPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_SILVER");
         const coinGoldPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_GOLD");
+        const coinDiamondPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_DIAMOND");
         const fallbackCoinImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_COIN.png");
+        const coinEffectBase = pamBaseScaleY;
         for (const gc of (this.groundCoins || [])) {
           if (gc.delay > 0) continue;
           const cAlpha = gc.life < 0.30 ? clamp(gc.life / 0.30, 0, 1) : 1.0;
-          const isGold = gc.kind === "gold" || gc.val >= 50;
-          const cPam = gc.popAnim ? this._getPam("popanim", gc.popAnim) : (isGold ? coinGoldPam : coinSilverPam);
-          const cScale = gc.scale || (isGold ? 0.56 : 0.48);
+          const isGem = gc.kind === "gem" || gc.popAnim === "POPANIM_EFFECTS_COIN_DIAMOND";
+          const isSprout = gc.kind === "sprout" || gc.popAnim === "POPANIM_ZENGARDEN_SPROUT" || gc.popAnim === "POPANIM_ZEN_GARDEN_SPROUTDOOBER";
+          const isGold = !isGem && !isSprout && (gc.kind === "gold" || gc.val >= 50);
+          const cPam = gc.popAnim
+            ? this._getPam("popanim", gc.popAnim)
+            : (isGem ? coinDiamondPam : (isGold ? coinGoldPam : coinSilverPam));
+          const obbCoinScale = gc.obbScale || gc.scale || (isSprout ? 2.0 : (isGem ? 0.86 : (isGold ? 0.95 : 0.78)));
+          const cScaleMul = obbCoinScale * coinEffectBase;
+          const cClip = isGem
+            ? "idle"
+            : (isSprout && rigApi && cPam && rigApi.hasClip && rigApi.hasClip(cPam, "idle") ? "idle" : "animation");
+          const cAnchor = isGem ? [76.5, 79.5] : (isSprout ? [25.0, 25.0] : [22.7, 23.6]);
           const cFilter = rigApi && cPam ? rigApi.buildEffectRigLayerFilter(gc, cPam) : null;
           if (shadowImg) {
-            ctx.save(); ctx.globalAlpha = 0.24 * cAlpha; ctx.drawImage(shadowImg, gc.x - 16, gc.targetY + 4, 32, 9); ctx.restore();
+            const shW = isGem ? 38 : (isGold ? 32 : 26);
+            ctx.save(); ctx.globalAlpha = 0.24 * cAlpha; ctx.drawImage(shadowImg, gc.x - shW * 0.5, gc.targetY + 12, shW, 8); ctx.restore();
           }
-          if (!this._drawPamRig(ctx, cPam, "animation", gc.age, gc.x, gc.y, cScale, cAlpha, cFilter, 1.0, [22.5, 22.5], 0, null, { _forceLoopClip: true, _noRigBlend: true }) && fallbackCoinImg) {
-            const d = isGold ? 44 : 36;
+          if (!this._drawPamRig(ctx, cPam, cClip, gc.age, gc.x, gc.y, cScaleMul, cAlpha, cFilter, pamAnisoX, cAnchor, 0, null, { _forceLoopClip: true, _noRigBlend: true }) && fallbackCoinImg) {
+            const d = isGem ? 54 : (isGold ? 52 : 44);
             ctx.save();
             ctx.globalAlpha = cAlpha;
             ctx.drawImage(fallbackCoinImg, gc.x - d * 0.5, gc.y - d * 0.5, d, d);
-            if (!isGold) {
-              ctx.globalCompositeOperation = "lighter";
-              ctx.globalAlpha = cAlpha * 0.28;
-              ctx.drawImage(fallbackCoinImg, gc.x - d * 0.5, gc.y - d * 0.5, d, d);
-            }
             ctx.restore();
           }
         }
@@ -5590,6 +6062,13 @@ export function installBoardRender() {
               ctx.restore();
             }
           }
+          const twinklePam = this._getPam("popanim", "POPANIM_EFFECTS_PRIZE_TWINKLE");
+          if (twinklePam) {
+            const twFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, twinklePam) : null;
+            this._drawPamRig(ctx, twinklePam, "animation", bag.elapsed || 0, bag.x, bag.y - 26, pamBaseScaleY, 0.92, twFilter, pamAnisoX);
+          }
+        } else if (bag.fancyCollect && typeof this._renderFancyRewardShowcase === "function") {
+          this._renderFancyRewardShowcase(ctx, W, H, bag);
         } else {
           if (bagImg && bag.collectElapsed < 0.42) {
             const uS = clamp(bag.collectElapsed / 0.42, 0, 1);
@@ -5601,14 +6080,15 @@ export function installBoardRender() {
           }
           const coinGoldPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_GOLD");
           const cgFilter = rigApi && coinGoldPam ? rigApi.buildEffectRigLayerFilter(null, coinGoldPam) : null;
+          const bagGoldScaleMul = 0.95 * pamBaseScaleY;
           for (const cn of bag.coins || []) {
             if (cn.delay > 0 || cn.banked) continue;
-            const flipW = Math.max(0.18, Math.abs(Math.cos((cn.t || 0) * Math.PI * 4.0)));
             const cxW = cn.x + camX;
-            if (!this._drawPamRig(ctx, coinGoldPam, "animation", cn.t || 0, cxW, cn.y, 0.62, 1.0, cgFilter, flipW, [22.5, 22.5], 0, null, { _forceLoopClip: true, _noRigBlend: true })) {
+            const fpBag = clamp(Number(cn.flyProgress || 0), 0, 1);
+            const bagBankPop = fpBag > 0.82 ? (1.0 + 0.16 * Math.sin(Math.PI * ((fpBag - 0.82) / 0.18))) : 1.0;
+            if (!this._drawPamRig(ctx, coinGoldPam, "animation", cn.t || 0, cxW, cn.y, bagGoldScaleMul * bagBankPop, 1.0, cgFilter, pamAnisoX, [22.7, 23.6], 0, null, { _forceLoopClip: true, _noRigBlend: true })) {
               if (coinSpriteWorld) {
-                const dw = 48 * flipW;
-                ctx.drawImage(coinSpriteWorld, cxW - dw * 0.5, cn.y - 24, dw, 48);
+                ctx.drawImage(coinSpriteWorld, cxW - 26, cn.y - 26, 52, 52);
               }
             }
           }
@@ -5617,6 +6097,8 @@ export function installBoardRender() {
       if (this.flyingCoins && this.flyingCoins.length) {
         const coinSilverPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_SILVER");
         const coinGoldPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_GOLD");
+        const coinDiamondPam = this._getPam("popanim", "POPANIM_EFFECTS_COIN_DIAMOND");
+        const coinEffectBase = pamBaseScaleY;
         for (const cn of (this.flyingCoins || [])) {
           if (cn.delay > 0) continue;
           const cxW = cn.x + camX;
@@ -5626,16 +6108,27 @@ export function installBoardRender() {
             wg.addColorStop(0, "rgba(255, 255, 255, 0.72)");
             wg.addColorStop(1, "rgba(255, 255, 255, 0)");
             ctx.fillStyle = wg;
-            ctx.fillRect(cxW - 8, cn.y + 4, 16, 48);
+            ctx.fillRect(cxW - 7, cn.y + 4, 14, 48);
             ctx.restore();
           }
-          const cScale = (cn.kind === "gold" ? 0.56 : 0.48) * (cn.scale || 1.0);
+          const isGem = cn.kind === "gem" || cn.popAnim === "POPANIM_EFFECTS_COIN_DIAMOND";
+          const isGold = !isGem && cn.kind === "gold";
+          const startScale = cn.obbScale || (isGem ? 0.86 : (isGold ? 0.95 : 0.78));
+          const endScale = cn.targetBankScale || (isGem ? 0.68 : 0.82);
+          const flyProg = clamp(Number(cn.flyProgress || 0), 0, 1);
+          const curObbScale = startScale + (endScale - startScale) * flyProg;
+          const popMul = cn.bankPopScale || 1.0;
+          const cScaleMul = curObbScale * coinEffectBase * popMul;
           const cAlpha = cn.alpha ?? 1.0;
-          const cPam = cn.kind === "gold" ? coinGoldPam : coinSilverPam;
+          const cPam = cn.popAnim
+            ? this._getPam("popanim", cn.popAnim)
+            : (isGem ? coinDiamondPam : (isGold ? coinGoldPam : coinSilverPam));
+          const cClip = isGem ? "idle" : "animation";
+          const cAnchor = isGem ? [76.5, 79.5] : [22.7, 23.6];
           const cFilter = rigApi && cPam ? rigApi.buildEffectRigLayerFilter(cn, cPam) : null;
-          if (!this._drawPamRig(ctx, cPam, "animation", cn.t || 0, cxW, cn.y, cScale, cAlpha, cFilter, 1.0, [22.5, 22.5], 0, null, { _forceLoopClip: true, _noRigBlend: true })) {
+          if (!this._drawPamRig(ctx, cPam, cClip, cn.t || 0, cxW, cn.y, cScaleMul, cAlpha, cFilter, pamAnisoX, cAnchor, 0, null, { _forceLoopClip: true, _noRigBlend: true })) {
             if (coinSpriteWorld) {
-              const dw = 42 * (cn.scale || 1.0);
+              const dw = (isGem ? 54 : (isGold ? 52 : 44)) * popMul;
               ctx.save();
               ctx.globalAlpha = cAlpha;
               ctx.drawImage(coinSpriteWorld, cxW - dw * 0.5, cn.y - dw * 0.5, dw, dw);
@@ -5656,9 +6149,12 @@ export function installBoardRender() {
         ctx.restore();
       }
 
-      // 12. In-game HUD
+      // 12. In-game HUD + Live ChallengeUI Progress Trackers
       if (this.mode === "setup" || (!this.winObjectivesResult && !(this.endLevelBag && this.endLevelBag.collected && (this.endLevelBag.collectElapsed || 0) >= 5.6))) {
         this._renderPvz2Hud(ctx);
+        if (typeof this._renderLiveChallengeHud === "function") {
+          this._renderLiveChallengeHud(ctx);
+        }
       }
 
       // 12a. Intro pan level description
@@ -5732,7 +6228,288 @@ export function installBoardRender() {
         }
       }
       this._uiBtnRects = this._uiBtnRectsNext;
+      const nowRenderMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      const dtRenderSec = this._lastShovelRenderMs ? Math.min(0.08, Math.max(0, (nowRenderMs - this._lastShovelRenderMs) / 1000.0)) : 0.016;
+      this._lastShovelRenderMs = nowRenderMs;
+      if ((this._shovelScoopTimer || 0) > 0) {
+        this._shovelScoopTimer = Math.max(0, this._shovelScoopTimer - dtRenderSec);
+      }
+      this._h5_syncCanvasCursorRole();
       ctx.textAlign = "left";
+    },
+
+    _h5_syncCanvasCursorRole() {
+      const cvs = this.canvas;
+      if (!cvs || !cvs.classList || typeof cvs.classList.toggle !== "function") return;
+      let role = "normal";
+      const mx = this.mousePos ? this.mousePos.x : -999;
+      const my = this.mousePos ? this.mousePos.y : -999;
+      const hc = this.hoverCell;
+      const drag = this.dragInteraction;
+      const br = (this.hooks && typeof this.hooks.getActiveBrush === "function") ? this.hooks.getActiveBrush() : null;
+      const isPickGrav = Boolean(this.hooks && typeof this.hooks.isPickingGravestone === "function" && this.hooks.isPickingGravestone());
+      const shConst = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
+      const hit = (r) => Boolean(r && typeof this._hitRect === "function" && mx >= 0 && my >= 0 && this._hitRect(mx, my, r));
+
+      if (drag && (drag.kind === "cart_slide" || drag.kind === "move_plant" || drag.kind === "pan_swipe" || drag.kind === "escape_swap" || drag.kind === "beghouled_drag")) {
+        role = "move";
+      } else if (this.chooserZenGardenOpen || this.loseZenGardenOpen) {
+        if (hit({ x: 18, y: 14, w: 156, h: 56 })) role = "pointer";
+      } else if (this.chooserAlmanacOpen && typeof this._getAlmanacLayout === "function") {
+        const lay = this._getAlmanacLayout();
+        if (hit(lay.closeBtn) || hit(lay.tabPlants) || hit(lay.tabZombies) || hit(lay.tabUpgrades)) {
+          role = "pointer";
+        } else if (this.almanacTab === "upgrades") {
+          for (let ti = 0; ti < 3; ti++) {
+            if (typeof this._getAlmanacTierCardRect === "function" && hit(this._getAlmanacTierCardRect(ti))) {
+              role = (typeof this._isChooserPlantTierLocked === "function" && this._isChooserPlantTierLocked("")) ? "not-allowed" : "pointer";
+              break;
+            }
+          }
+        } else if (this.almanacTab === "zombies") {
+          if (hit(lay.gridWell) && typeof this._getAlmanacZombiePool === "function") {
+            const zPool = this._getAlmanacZombiePool();
+            const scrollX = this.almanacZombieScroll || 0;
+            for (let i = 0; i < zPool.length; i++) {
+              const rx = Math.round(lay.zGridX0 + i * lay.zPitchX - scrollX);
+              if (hit({ x: rx, y: lay.zGridY0, w: lay.zCardW, h: lay.zCardH })) {
+                role = "pointer";
+                break;
+              }
+            }
+          }
+        } else {
+          const pPool = typeof this._getAlmanacPlantPool === "function" ? this._getAlmanacPlantPool() : [];
+          const pLow = String(this.almanacSelectedPlantId || this.chooserInspectedId || (pPool[0] && pPool[0].id) || "").toLowerCase();
+          const pCat = (this.plantMap && this.plantMap.get(pLow)) || pPool[0] || null;
+          const hasCostumes = Boolean(pLow && !(pCat && pCat.isImitater) && typeof this.getPlantCostumeOptions === "function" && this.getPlantCostumeOptions(pLow).length > 0);
+          if (hit(lay.switchTierBtn) || (hasCostumes && hit(lay.previewBox))) {
+            role = "pointer";
+          } else if (hit(lay.gridWell)) {
+            const scrollX = this.almanacGridScroll || 0;
+            for (let i = 0; i < pPool.length; i++) {
+              const col = Math.floor(i / lay.gridRows);
+              const row = i % lay.gridRows;
+              const rx = Math.round(lay.gridX0 + col * lay.pitchX - scrollX);
+              const ry = lay.gridY0 + row * lay.pitchY;
+              if (hit({ x: rx, y: ry, w: lay.cardW, h: lay.cardH })) {
+                role = "pointer";
+                break;
+              }
+            }
+          }
+        }
+      } else if (this.mode === "battle" && this.paused) {
+        if (this.confirmRestartModal) {
+          if (hit(shConst.RESTART_CANCEL_RECT) || hit(shConst.RESTART_CONFIRM_RECT)) role = "pointer";
+        } else if (
+          hit(shConst.PAUSE_EXIT_RECT) ||
+          hit(shConst.PAUSE_RESTART_RECT) ||
+          hit(shConst.PAUSE_RESUME_RECT) ||
+          hit(shConst.PAUSE_MUSIC_TRACK) ||
+          hit(shConst.PAUSE_SFX_TRACK) ||
+          hit(shConst.HUD_PAUSE_RECT) ||
+          (Array.isArray(this._uiBtnRects) && this._uiBtnRects.some((r) => hit(r)))
+        ) {
+          role = "pointer";
+        }
+      } else if (this.mode === "battle" && this.outcome) {
+        if (this.outcome === "win") {
+          if (this.winTravelLogOpen) {
+            if (hit({ x: 1054, y: 10, w: 61, h: 61 }) || hit({ x: 320, y: 16, w: 196, h: 50 }) || hit({ x: 528, y: 16, w: 196, h: 50 }) || hit({ x: 736, y: 16, w: 196, h: 50 })) {
+              role = "pointer";
+            }
+          } else if (hit(shConst.OBJ_WIN_LOG_RECT) || hit(shConst.OBJ_WIN_CONT_RECT) || (Array.isArray(this._uiBtnRects) && this._uiBtnRects.some((r) => hit(r)))) {
+            role = "pointer";
+          }
+        } else {
+          const isBrainsLose = !(!this.loseZombie && this.challengeFailedReason);
+          const minBtnT = isBrainsLose ? 9.63 : 5.90;
+          if ((this.loseElapsed || 0) >= minBtnT && (hit({ x: 634, y: 654, w: 75, h: 72 }) || hit({ x: 754, y: 653, w: 198, h: 85 }) || hit({ x: 412, y: 662, w: 177, h: 62 }) || hit(shConst.LOSE_EXIT_RECT) || hit(shConst.LOSE_RESTART_RECT))) {
+            role = "pointer";
+          }
+        }
+      } else if (this.mode === "battle" && this.battlePhase === "objectives_modal") {
+        if (hit(shConst.OBJ_CONT_RECT) || (Array.isArray(this._uiBtnRects) && this._uiBtnRects.some((r) => hit(r)))) {
+          role = "pointer";
+        }
+      } else if (this.mode === "battle" && this.battlePhase === "chooser") {
+        // Pre-Battle Seed Chooser Tray, Selected Seed Slots & "LET'S ROCK!" Button
+        const cSlide = Math.max(0, Math.min(1, Number(this.chooserSlide ?? 1)));
+        const cEase = 1 - Math.pow(1 - cSlide, 3);
+        const panelOffY = Math.round((1 - cEase) * 740);
+        const btnOffY = this.chooserViewingLawn ? 0 : Math.round((1 - cEase) * 112);
+        const rockR = shConst.CHOOSER_ROCK_RECT ? { x: shConst.CHOOSER_ROCK_RECT.x, y: shConst.CHOOSER_ROCK_RECT.y + btnOffY, w: shConst.CHOOSER_ROCK_RECT.w, h: shConst.CHOOSER_ROCK_RECT.h } : null;
+        const reloadR = shConst.CHOOSER_RELOAD_RECT ? { x: shConst.CHOOSER_RELOAD_RECT.x, y: shConst.CHOOSER_RELOAD_RECT.y + btnOffY, w: shConst.CHOOSER_RELOAD_RECT.w, h: shConst.CHOOSER_RELOAD_RECT.h } : null;
+
+        if (this.tierUpgradeModal) {
+          if (hit(shConst.TIER_MODAL_CONT_RECT) || hit(shConst.CHOOSER_SWITCH_TIER_RECT)) {
+            role = "pointer";
+          }
+        } else if (hit(rockR) || hit(shConst.CHOOSER_ROCK_RECT)) {
+          role = (typeof this._canStartRockChooser === "function" && this._canStartRockChooser()) ? "pointer" : "not-allowed";
+        } else if (hit(reloadR) || hit(shConst.CHOOSER_RELOAD_RECT) || hit(shConst.HUD_ZG_RECT) || hit(shConst.HUD_ALMANAC_RECT) || hit(shConst.HUD_PAUSE_RECT) || hit(shConst.HUD_VIEW_ZOMBIES_RECT)) {
+          role = "pointer";
+        } else {
+          // 1) Left-hand chosen Seed Bank tray slots
+          let matchedLeftSlot = false;
+          if (Array.isArray(this.seedPackets) && typeof this._getSeedPacketRect === "function") {
+            for (let i = 0; i < this.seedPackets.length; i++) {
+              const pkt = this.seedPackets[i];
+              if (pkt && hit(this._getSeedPacketRect(i, pkt))) {
+                role = pkt.locked ? "not-allowed" : "pointer";
+                matchedLeftSlot = true;
+                break;
+              }
+            }
+          }
+          // 2) Main Seed Chooser Panel controls & plant packet grid tray
+          if (!matchedLeftSlot && !this.chooserViewingLawn && cSlide >= 0.35 && mx >= 0 && my >= 0) {
+            const py = my - panelOffY;
+            const hitPanel = (r) => Boolean(r && typeof this._hitRect === "function" && this._hitRect(mx, py, r));
+            const insp = String(this.chooserInspectedId || this._defaultChooserPlantId || "").toLowerCase();
+            const inspCat = (this.plantMap && this.plantMap.get(insp)) || null;
+            const boostsDisabled = Boolean(this.state && this.state.meta && this.state.meta.disablePlantBoosts);
+            const hasCostumes = Boolean(insp && !(inspCat && inspCat.isImitater) && typeof this.getPlantCostumeOptions === "function" && this.getPlantCostumeOptions(insp).length > 0);
+
+            if (hitPanel(shConst.CHOOSER_FAV_RECT) || hitPanel(shConst.CHOOSER_SORT_RECT)) {
+              role = "pointer";
+            } else if (hitPanel(shConst.CHOOSER_SWITCH_TIER_RECT)) {
+              const tierLocked = (inspCat && inspCat.isImitater)
+                ? (typeof this._isChooserPlantTierLocked === "function" && this._isChooserPlantTierLocked(""))
+                : (!insp || (typeof this._isChooserPlantTierLocked === "function" && this._isChooserPlantTierLocked(insp)));
+              role = tierLocked ? "not-allowed" : "pointer";
+            } else if (!boostsDisabled && !(inspCat && inspCat.isImitater) && insp && hitPanel(shConst.CHOOSER_BOOST_RECT)) {
+              role = "pointer";
+            } else if (hasCostumes && (hitPanel(shConst.CHOOSER_PREVIEW_RECT) || hitPanel(shConst.CHOOSER_COSTUME_RECT))) {
+              role = "pointer";
+            } else if (typeof this._hitChooserGridPlant === "function") {
+              const gp = this._hitChooserGridPlant(mx, py);
+              if (gp) {
+                const gLow = String(gp.id || "").toLowerCase();
+                if (gp.isBanned) {
+                  role = "not-allowed";
+                } else if (gp.isImitater) {
+                  const existingIm = Array.isArray(this.seedPackets) ? this.seedPackets.findIndex((s) => !s.locked && Boolean(s.imitaterOf)) : -1;
+                  if (existingIm !== -1) {
+                    role = "pointer";
+                  } else if (Array.isArray(this.seedPackets) && this.seedPackets.length > 0 && this.seedPackets.length < (this.maxSeedSlots || 7)) {
+                    const prev = this.seedPackets[this.seedPackets.length - 1];
+                    const copyTarget = prev.imitaterOf || prev.id;
+                    const copyCat = this.plantMap && this.plantMap.get(String(copyTarget).toLowerCase());
+                    role = (copyCat && copyCat.cannotBeImitated) ? "not-allowed" : "pointer";
+                  } else {
+                    role = "not-allowed";
+                  }
+                } else {
+                  const existingIdx = Array.isArray(this.seedPackets) ? this.seedPackets.findIndex((s) => !s.imitaterOf && String(s.id || "").toLowerCase() === gLow) : -1;
+                  if (existingIdx !== -1) {
+                    role = this.seedPackets[existingIdx].locked ? "not-allowed" : "pointer";
+                  } else if (Array.isArray(this.seedPackets) && this.seedPackets.length < (this.maxSeedSlots || 7)) {
+                    role = "pointer";
+                  } else {
+                    role = "not-allowed";
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (
+        this.mode === "battle" &&
+        (this.toolMode === "shovel" || (drag && (drag.kind === "shovel" || drag.kind === "shovel_sweep")) || (this._rightClickSweep && this._rightClickSweep.mode === "battle"))
+      ) {
+        if (hc && hc.valid) {
+          const hasAnyP = Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.col === hc.col && p.row === hc.row);
+          if (hasAnyP && typeof this._canShovelPlantAt === "function" && !this._canShovelPlantAt(hc.col, hc.row)) {
+            role = "not-allowed";
+          } else {
+            role = "crosshair";
+          }
+        } else {
+          role = "crosshair";
+        }
+      } else if (this.mode === "battle" && (this.toolMode === "pf" || (drag && drag.kind === "pf"))) {
+        if (hc && hc.valid) {
+          const hasAnyP = Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.col === hc.col && p.row === hc.row);
+          if (hasAnyP && typeof this._canApplyPlantFoodAt === "function" && !this._canApplyPlantFoodAt(hc.col, hc.row)) {
+            role = "not-allowed";
+          } else {
+            role = "crosshair";
+          }
+        } else {
+          role = "crosshair";
+        }
+      } else if (this.mode === "battle" && this.selectedSeedIdx >= 0 && this.selectedSeedIdx < (this.seedPackets ? this.seedPackets.length : 0)) {
+        const pkt = this.seedPackets[this.selectedSeedIdx];
+        if (hc && hc.valid && pkt && typeof this._w6c_canBattlePlantAtCell === "function" && !this._w6c_canBattlePlantAtCell(pkt.imitaterOf || pkt.id, hc.col, hc.row)) {
+          role = "not-allowed";
+        } else {
+          role = "crosshair";
+        }
+      } else if (this.aimingArtilleryPlant || isPickGrav || (br && (this.mode === "setup" || this.godSandbox))) {
+        role = "crosshair";
+      } else if (mx >= 0 && my >= 0) {
+        const wx = mx + (this.cameraX || 0);
+        const wy = my;
+        const overCart = typeof this._hitMinecartWorld === "function" && this._hitMinecartWorld(wx, wy);
+        const overSetupPlant = this.mode === "setup" && hc && hc.valid && this.editorRef && this.editorRef.lawn && Array.isArray(this.editorRef.lawn.plants) &&
+          this.editorRef.lawn.plants.some((p) => p && p.col === hc.col && p.row === hc.row);
+        if (overCart || overSetupPlant) {
+          role = "move";
+        } else if (typeof this._hitRect === "function") {
+          const overLastStandRock = this.mode === "battle" && this.battlePhase === "last_stand_setup" &&
+            (hit({ x: 992, y: 692, w: 234, h: 64 }) || hit(shConst.CHOOSER_ROCK_RECT));
+          const overUiBtn = Array.isArray(this._uiBtnRects) && this._uiBtnRects.some((r) => hit(r));
+          const overTopRightHud = this.mode === "battle" && (hit(shConst.HUD_PAUSE_RECT) || hit(shConst.HUD_FAST_RECT));
+          const overShovelHud = Boolean(this.mode === "battle" && !this.isWhackAZombie && !this.isBeghouled && hit(shConst.HUD_SHOVEL_RECT));
+          const overPfHud = Boolean(this.mode === "battle" && !this.isBeghouled && this.pfUnlocked !== false && hit(shConst.HUD_PF_RECT));
+          let seedSlotRole = null;
+          if (this.mode === "battle" && !this.isWhackAZombie && !this.isBeghouled && Array.isArray(this.seedPackets) && typeof this._getSeedPacketRect === "function") {
+            for (let i = 0; i < this.seedPackets.length; i++) {
+              const pkt = this.seedPackets[i];
+              if (pkt && hit(this._getSeedPacketRect(i, pkt))) {
+                if (this.seedMode === "conveyor") {
+                  seedSlotRole = "pointer";
+                } else {
+                  const cdRem = Number(pkt.cooldownRem || 0);
+                  const cost = Number(pkt.cost || 0);
+                  const enoughSun = Boolean(this.infSun || (Number(this.sun || 0) >= cost));
+                  seedSlotRole = (cdRem <= 0.01 && enoughSun && !pkt.disabledInLevel) ? "pointer" : "not-allowed";
+                }
+                break;
+              }
+            }
+          }
+          const overManualMower = Boolean(
+            this.mode === "battle" &&
+            this.battlePhase === "playing" &&
+            this.manualMowersEnabled &&
+            (this.mowerUnlimited || this.infSun || (this.manualMowerLaunchesRem ?? 0) > 0) &&
+            typeof this._hitIdleLawnMower === "function" &&
+            this._hitIdleLawnMower(wx, wy)
+          );
+          const overEndBag = Boolean(this.mode === "battle" && this.endLevelBag && !this.endLevelBag.collected && Math.hypot(this.endLevelBag.x - wx, this.endLevelBag.y - wy) < 62);
+          const overSunOrDrop = this.mode === "battle" && (
+            (Array.isArray(this.suns) && this.suns.some((s) => s && !s.collected && !s.collecting && Math.hypot(s.x - wx, s.y - wy) < 50)) ||
+            (Array.isArray(this.groundCoins) && this.groundCoins.some((gc) => gc && !gc.collecting && Math.hypot(gc.x - wx, gc.y - wy) < 44)) ||
+            (Array.isArray(this.pfDrops) && this.pfDrops.some((pf) => pf && !pf.collecting && Math.hypot(pf.x - wx, pf.y - wy) < 56))
+          );
+          if (seedSlotRole) {
+            role = seedSlotRole;
+          } else if (overLastStandRock || overUiBtn || overTopRightHud || overShovelHud || overPfHud || overManualMower || overEndBag || overSunOrDrop) {
+            role = "pointer";
+          }
+        }
+      }
+
+      if (this._lastCanvasCurRole !== role) {
+        this._lastCanvasCurRole = role;
+        cvs.classList.toggle("sol-canvas-pointer", role === "pointer");
+        cvs.classList.toggle("sol-canvas-crosshair", role === "crosshair");
+        cvs.classList.toggle("sol-canvas-move", role === "move");
+        cvs.classList.toggle("sol-canvas-not-allowed", role === "not-allowed");
+      }
     },
 
     _h5_hasZombieCondEnum(z, enumVal) {
@@ -6163,30 +6940,190 @@ export function installBoardRender() {
       );
     },
 
-    _h5_drawScoreTilePlate(ctx, x, y, w, h, mult, rawId) {
+    _h5_getScoreTileTierSpec(mult, rawId) {
       const m = Number(mult) || 2;
-      const palette = m >= 5
-        ? { fill: "rgba(239, 68, 68, 0.34)", rim: "#f87171", txt: "#fef08a", lbl: "5X" }
-        : (m >= 3
-            ? { fill: "rgba(249, 115, 22, 0.34)", rim: "#fb923c", txt: "#fffbeb", lbl: "3X" }
-            : (m === 2 && !/100/.test(String(rawId || ""))
-                ? { fill: "rgba(234, 179, 8, 0.32)", rim: "#facc15", txt: "#fef9c3", lbl: "2X" }
-                : { fill: "rgba(56, 189, 248, 0.28)", rim: "#38bdf8", txt: "#e0f2fe", lbl: /100/.test(String(rawId || "")) ? "+100" : (/50/.test(String(rawId || "")) ? "+50" : "+20") }));
+      const lowId = String(rawId || "").toLowerCase();
+      if (m >= 5) return { tint: "#f43f5e", txt: "#fef08a", lbl: "5x" };
+      if (m >= 3) return { tint: "#fb923c", txt: "#fffbeb", lbl: "3x" };
+      if (lowId.indexOf("score_100") !== -1) return { tint: "#38bdf8", txt: "#e0f2fe", lbl: "+100%" };
+      if (lowId.indexOf("score_50") !== -1) return { tint: "#38bdf8", txt: "#e0f2fe", lbl: "+50%" };
+      if (lowId.indexOf("score_20") !== -1) return { tint: "#38bdf8", txt: "#e0f2fe", lbl: "+20%" };
+      return { tint: "#fde047", txt: "#fef9c3", lbl: "2x" };
+    },
+
+    _h5_drawObbScoreTile(ctx, x, y, w, h, mult, rawId, skipMarkerBase = false) {
+      const spec = this._h5_getScoreTileTierSpec(mult, rawId);
+      const markerPam = this._getPam("popanim", "POPANIM_BACKGROUNDS_MARKERTILE") || this._getPam("grid", "markertile");
+      const moarImg = this._getImg("/api/asset/ui/IMAGE_UI_PERKS_RIFT_ICON_MOARSCORE.png");
+      if (markerPam && Array.isArray(markerPam.images)) {
+        for (let ii = 0; ii < markerPam.images.length; ii++) {
+          const imM = markerPam.images[ii];
+          if (imM && imM.atlas && !this._h5_isDummyPamImage(imM)) this._getImg(`/api/atlas/${imM.atlas}.png`);
+        }
+      }
+      const prevOff = this._renderOffsetX;
+      this._renderOffsetX = 0;
+      let drewBase = false;
+      if (!skipMarkerBase && markerPam && this._isPamAtlasReady(markerPam)) {
+        const scY = (h / 152.0) / PAM_SCALE;
+        const scXMul = (w / 64.0) / (h / 76.0);
+        const pivotX = x + w * 0.5;
+        const pivotY = y + (62.0 / 76.0) * h;
+        drewBase = this._drawPamRig(
+          ctx, markerPam, "active_idle", (this.animTime || 0),
+          pivotX, pivotY, scY, 0.96, null, scXMul, [192.0, 278.0], 0, spec.tint, { _forceLoopClip: true }
+        );
+      }
+      this._renderOffsetX = prevOff;
+      if (!skipMarkerBase && !drewBase) {
+        const mImg = this._getImg("/api/asset/grid/markertile.png");
+        if (mImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(mImg, x + 2, y + 2, w - 4, h - 4);
+          ctx.restore();
+        }
+      }
+      if (moarImg) {
+        const iconH = Math.round(h * 0.50);
+        const iconW = Math.round(iconH * (90.0 / 128.0));
+        ctx.save();
+        ctx.drawImage(moarImg, x + (w - iconW) * 0.5, y + h * 0.14, iconW, iconH);
+        ctx.restore();
+      }
+      if (drewBase || skipMarkerBase || moarImg) {
+        const fontPx = Math.max(16, Math.round(h * 0.24));
+        ctx.save();
+        ctx.font = `900 ${fontPx}px PvZTerror, PvZCafeteria, Trebuchet MS, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(3.5, fontPx * 0.22);
+        ctx.strokeStyle = "rgba(15, 18, 28, 0.92)";
+        const ty = moarImg ? (y + h * 0.74) : (y + h * 0.52);
+        ctx.strokeText(spec.lbl, x + w * 0.5, ty);
+        ctx.fillStyle = spec.txt;
+        ctx.fillText(spec.lbl, x + w * 0.5, ty);
+        ctx.restore();
+      }
+      return Boolean(drewBase && moarImg);
+    },
+
+    _h5_getCowboyGravestonePlankCalls(cwPam, hpRatio = 1.0) {
+      if (!cwPam || !Array.isArray(cwPam.frames) || cwPam.frames.length < 106) return null;
+      const stageIndices = [105];
+      if (hpRatio > 0.25) stageIndices.push(70);
+      if (hpRatio > 0.50) stageIndices.push(30);
+      if (hpRatio > 0.75) stageIndices.push(0);
+      const calls = [];
+      for (let si = 0; si < stageIndices.length; si++) {
+        const fCalls = cwPam.frames[stageIndices[si]];
+        if (!Array.isArray(fCalls)) continue;
+        for (let ci = 0; ci < fCalls.length; ci++) {
+          const dc = fCalls[ci];
+          const imIdx = dc[0];
+          // Exclude flying splinter (0) and dust/burst effects (1, 2, 10); keep the 10 intact wooden RIP planks
+          if (imIdx === 0 || imIdx === 1 || imIdx === 2 || imIdx === 10) continue;
+          calls.push(dc);
+        }
+      }
+      return calls.length > 0 ? calls : null;
+    },
+
+    _h5_drawCowboyGravestoneRig(ctx, posX, posY, scaleMul = 1.0, alphaMul = 1.0, scaleXMul = 1.0, hpRatio = 1.0, customAnchor = null) {
+      const cwPam = this._getPam("popanim", "POPANIM_EFFECTS_TOMBSTONE_COWBOY_DAMAGE");
+      if (!cwPam || !Array.isArray(cwPam.images) || !cwPam.images.length) return false;
+      for (let ii = 0; ii < cwPam.images.length; ii++) {
+        const imC = cwPam.images[ii];
+        if (imC && imC.atlas && !this._h5_isDummyPamImage(imC)) {
+          this._getImg(`/api/atlas/${imC.atlas}.png`);
+        }
+      }
+      if (!this._isPamAtlasReady(cwPam)) return false;
+      const calls = this._h5_getCowboyGravestonePlankCalls(cwPam, hpRatio);
+      if (!calls) return false;
+      const anc = Array.isArray(customAnchor) && customAnchor.length >= 2 ? customAnchor : [196.0, 254.0];
+      const ancX = Number(anc[0]);
+      const ancY = Number(anc[1]);
+      const sy = PAM_SCALE * (scaleMul || 1.0);
+      const sx = sy * (scaleXMul || 1.0);
+      const pivotX = posX + (this._renderOffsetX || 0);
+      const pivotY = posY;
+      let drewAny = false;
       ctx.save();
-      ctx.fillStyle = palette.fill;
-      ctx.strokeStyle = palette.rim;
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
-      ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-      ctx.font = "900 26px PvZCafeteria, Trebuchet MS, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(0,0,0,0.72)";
-      ctx.strokeText(palette.lbl, x + w * 0.5, y + h * 0.52);
-      ctx.fillStyle = palette.txt;
-      ctx.fillText(palette.lbl, x + w * 0.5, y + h * 0.52);
+      for (let i = 0; i < calls.length; i++) {
+        const dc = calls[i];
+        const im = cwPam.images[dc[0]];
+        if (!im || this._h5_isDummyPamImage(im)) continue;
+        const atlasImg = im.atlas ? this._getImg(`/api/atlas/${im.atlas}.png`) : null;
+        if (!atlasImg) continue;
+        ctx.globalCompositeOperation = dc[9] ? "lighter" : "source-over";
+        ctx.globalAlpha = Math.max(0, Math.min(1, (dc[7] ?? 1.0) * alphaMul));
+        ctx.setTransform(
+          sx * dc[1],
+          sy * dc[2],
+          sx * dc[3],
+          sy * dc[4],
+          sx * (dc[5] - ancX) + pivotX,
+          sy * (dc[6] - ancY) + pivotY
+        );
+        ctx.drawImage(atlasImg, im.sx ?? im.ax, im.sy ?? im.ay, im.sw ?? im.aw, im.sh ?? im.ah, 0, 0, im.aw, im.ah);
+        drewAny = true;
+      }
       ctx.restore();
+      return drewAny;
+    },
+
+    _h5_drawProtectorShieldCell(ctx, x, y, w, h, isSegment = false, fixedPhaseSec = null) {
+      // Exact binary port of libPVZ2.so ProtectorShieldSlice::Render (sub_10d3394 @ 0x10d3394..0x10d3b68):
+      // 9 staggered 3D quarter-dome holographic '[' ribs (i = 0..8, period = 5.0s, step = 5/9 = 0.5555556s)
+      // sweeping forward & downward along (dx = dxSpan * (1 - easeOut(u)), dy = -dySpan * (1 - easeIn(u)), alpha = 0.1 + 0.9 * easeOut(u))
+      const cornerImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_ZOMBIE_PROTECTOR_ENERGY_SHIELD_ENERGY_SHIELD_BOX_CORNER.png");
+      const sideImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_ZOMBIE_PROTECTOR_ENERGY_SHIELD_ENERGY_SHIELD_BOX_SIDE.png");
+      const botImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_ZOMBIE_PROTECTOR_ENERGY_SHIELD_ENERGY_SHIELD_BOX_BOTTOM_CORNER.png");
+      if (!sideImg || (!isSegment && !cornerImg)) return false;
+
+      const minDim = Math.min(w, h);
+      const cs = Math.max(10, Math.round(minDim * (isSegment ? 0.15 : 0.155)));
+      const ribH = Math.max(cs * 2 + 4, Math.round(h * (isSegment ? 0.44 : 0.64)));
+      const dxSpan = w * (isSegment ? 0.30 : 0.34);
+      const dySpan = h * (isSegment ? 0.24 : 0.27);
+      // Center the 3D dome bounding box [0 .. dxSpan + cs] x [-dySpan .. ribH] neatly inside (x, y, w, h)
+      const totalVisW = dxSpan + cs;
+      const totalVisH = ribH + dySpan;
+      const baseX = x + (w - totalVisW) * 0.5;
+      const baseY = y + dySpan + (h - totalVisH) * 0.5;
+
+      const curT = typeof fixedPhaseSec === "number" ? fixedPhaseSec : Number(this.animTime || 0);
+      const ribs = [];
+      for (let i = 0; i < 9; i++) {
+        const rawMod = ((i * (5.0 / 9.0) + curT) % 5.0 + 5.0) % 5.0;
+        ribs.push(rawMod / 5.0);
+      }
+      ribs.sort((a, b) => a - b); // Back-to-front (u: 0 -> 1) per sub_10d4710 @ 0x10d357c
+
+      const bCorner = botImg || cornerImg;
+      ctx.save();
+      for (let ri = 0; ri < ribs.length; ri++) {
+        const u = ribs[ri];
+        const eIn = u * u; // sub_7ca638(1, u) @ 0x7ca658
+        const sm = u * u * (3.0 - 2.0 * u);
+        const eOut = 1.0 - (1.0 - sm) * (1.0 - sm); // sub_7ca638(3, u)
+        const rx = Math.round(baseX + dxSpan * (1.0 - eOut));
+        const ry = Math.round(baseY - dySpan * (1.0 - eIn));
+        ctx.globalAlpha = Math.max(0.05, Math.min(1.0, 0.10 + 0.90 * eOut));
+        if (!isSegment && cornerImg && bCorner) {
+          const midH = Math.max(2, ribH - cs * 2);
+          ctx.drawImage(cornerImg, rx, ry, cs, cs);
+          ctx.drawImage(sideImg, rx, ry + cs, cs, midH);
+          ctx.drawImage(bCorner, rx, ry + cs + midH, cs, cs);
+        } else {
+          // GridItemProtectorShieldSegment (middle row slice in sub_10d3050: hasTopCap=0, hasBottomCap=0)
+          ctx.drawImage(sideImg, rx, ry, cs, ribH);
+        }
+      }
+      ctx.restore();
+      return true;
     },
 
     getGridItemPortraitDataUrl(gridId, w = 88, h = 88) {
@@ -6206,34 +7143,113 @@ export function installBoardRender() {
       const octx = cvs.getContext("2d");
       if (!octx) return "";
       if (meta.isScoreTile) {
-        this._h5_drawScoreTilePlate(octx, 12, 16, cvs.width - 24, cvs.height - 32, meta.scoreMultiplier || 2, gridId);
+        const ready = this._h5_drawObbScoreTile(octx, 10, 10, cvs.width - 20, cvs.height - 20, meta.scoreMultiplier || 2, gridId, false);
+        if (!ready) return "";
         const out = cvs.toDataURL("image/png");
-        this._gridPortraitDataUrls.set(cacheKey, out);
+        if (out) this._gridPortraitDataUrls.set(cacheKey, out);
+        return out;
+      }
+      if (meta.isProtectorShield) {
+        const ready = this._h5_drawProtectorShieldCell(octx, 8, 8, cvs.width - 16, cvs.height - 16, low === "protectorshieldsegment", 0.18);
+        if (!ready) return "";
+        const out = cvs.toDataURL("image/png");
+        if (out) this._gridPortraitDataUrls.set(cacheKey, out);
+        return out;
+      }
+      if (low === "gravestone_cowboy") {
+        const cwPam = this._getPam("popanim", "POPANIM_EFFECTS_TOMBSTONE_COWBOY_DAMAGE");
+        if (!cwPam) return "";
+        const calls = this._h5_getCowboyGravestonePlankCalls(cwPam, 1.0);
+        if (!calls) return "";
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let ci = 0; ci < calls.length; ci++) {
+          const dc = calls[ci];
+          const im = cwPam.images[dc[0]];
+          if (!im || this._h5_isDummyPamImage(im)) continue;
+          const iw = im.aw || 1, ih = im.ah || 1;
+          const pts = [
+            [dc[5], dc[6]],
+            [dc[1] * iw + dc[5], dc[2] * iw + dc[6]],
+            [dc[3] * ih + dc[5], dc[4] * ih + dc[6]],
+            [dc[1] * iw + dc[3] * ih + dc[5], dc[2] * iw + dc[4] * ih + dc[6]],
+          ];
+          for (let pk = 0; pk < 4; pk++) {
+            if (pts[pk][0] < minX) minX = pts[pk][0];
+            if (pts[pk][0] > maxX) maxX = pts[pk][0];
+            if (pts[pk][1] < minY) minY = pts[pk][1];
+            if (pts[pk][1] > maxY) maxY = pts[pk][1];
+          }
+        }
+        if (!Number.isFinite(minX)) return "";
+        const visW = Math.max(20, maxX - minX) * PAM_SCALE;
+        const visH = Math.max(20, maxY - minY) * PAM_SCALE;
+        const pad = Math.round(cvs.width * 0.09);
+        const sc = Math.min(2.35, (cvs.width - pad * 2) / visW, (cvs.height - pad * 2) / visH);
+        const prevOff = this._renderOffsetX;
+        this._renderOffsetX = 0;
+        const drewCw = this._h5_drawCowboyGravestoneRig(
+          octx,
+          cvs.width * 0.5,
+          cvs.height * 0.51,
+          sc,
+          1.0,
+          1.0,
+          1.0,
+          [(minX + maxX) * 0.5, (minY + maxY) * 0.5]
+        );
+        this._renderOffsetX = prevOff;
+        if (!drewCw) return "";
+        const out = cvs.toDataURL("image/png");
+        if (out) this._gridPortraitDataUrls.set(cacheKey, out);
         return out;
       }
       if (meta.isRailcart) {
         const pref = meta.imagePrefix || "IMAGE_RAILCART_COWBOY";
-        const cImg = this._getImg(`/api/asset/ui/${pref}_MINING_CART.png`);
+        const trackMid = this._getImg(`/api/asset/ui/${pref}_MID.png`);
+        const cImg = this._h5_getRailcartCartSprite(pref);
         if (!cImg) return "";
-        octx.drawImage(cImg, 20, 14, cvs.width - 40, cvs.height - 28);
+        if (trackMid) {
+          const tw = Math.round(cvs.width * 0.62);
+          const th = Math.round(cvs.height * 0.84);
+          octx.save();
+          octx.globalAlpha = 0.88;
+          octx.drawImage(trackMid, (cvs.width - tw) * 0.5, (cvs.height - th) * 0.5, tw, th);
+          octx.restore();
+        }
+        const cNw = Number(cImg.naturalWidth || cImg.width || 73);
+        const cNh = Number(cImg.naturalHeight || cImg.height || 94);
+        const scCart = Math.min((cvs.width - 34) / Math.max(1, cNw), (cvs.height - 24) / Math.max(1, cNh));
+        const dw = Math.round(cNw * scCart);
+        const dh = Math.round(cNh * scCart);
+        octx.drawImage(cImg, (cvs.width - dw) * 0.5, (cvs.height - dh) * 0.5, dw, dh);
         const out = cvs.toDataURL("image/png");
-        this._gridPortraitDataUrls.set(cacheKey, out);
+        if (out) this._gridPortraitDataUrls.set(cacheKey, out);
         return out;
       }
       if (meta.isPlank) {
         const pImg = this._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK.png");
         if (!pImg) return "";
-        octx.drawImage(pImg, 12, 24, cvs.width - 24, cvs.height - 48);
+        const pNw = Number(pImg.naturalWidth || pImg.width || 370);
+        const pNh = Number(pImg.naturalHeight || pImg.height || 156);
+        const scPlank = Math.min((cvs.width - 16) / Math.max(1, pNw), (cvs.height - 24) / Math.max(1, pNh));
+        const dw = Math.round(pNw * scPlank);
+        const dh = Math.round(pNh * scPlank);
+        octx.drawImage(pImg, (cvs.width - dw) * 0.5, (cvs.height - dh) * 0.5, dw, dh);
         const out = cvs.toDataURL("image/png");
-        this._gridPortraitDataUrls.set(cacheKey, out);
+        if (out) this._gridPortraitDataUrls.set(cacheKey, out);
         return out;
       }
-      let pamId = gEntity.popAnim || meta.popAnim || "";
+      const isHatStandConePortrait = low === "hatstand_cone";
+      const isHatStandBucketPortrait = low === "hatstand_bucket";
+      let pamId = (isHatStandConePortrait || isHatStandBucketPortrait)
+        ? "POPANIM_BACKGROUNDS_HATSTAND"
+        : (gEntity.popAnim || meta.popAnim || "");
       let gpam = (pamId ? this._getPam("popanim", pamId) : null) || this._getPam("grid", gridId);
+      let portraitTint = null;
       if (!gpam && meta.isGravestone && pamId) {
         const pe = this._pamCache ? this._pamCache.get(`popanim:${String(pamId).toUpperCase()}`) : null;
         if (pe && !pe.loading && !pe.ok) {
-          gpam = this._getPam("popanim", "POPANIM_GRAVESTONES_DARK_NOOP") || this._getPam("popanim", "POPANIM_GRAVESTONES_EGYPT_HIEROGLYPH");
+          gpam = this._getPam("popanim", "POPANIM_GRAVESTONES_DARK_NOOP") || this._getPam("popanim", "POPANIM_GRAVESTONES_TUTORIAL_GRAVESTONE") || this._getPam("popanim", "POPANIM_GRAVESTONES_EGYPT_HIEROGLYPH");
         }
       }
       if (!gpam) return "";
@@ -6248,21 +7264,32 @@ export function installBoardRender() {
       if (!this._isPamAtlasReady(gpam)) return "";
       if (meta.isPortal) gEntity._isPortalEntity = true;
       const rigApi = window.SolsticeAnimRig;
-      const gClip = rigApi ? rigApi.selectGridItemClip(gEntity, gpam, false) : "idle";
-      const gFilter = rigApi ? rigApi.buildGridItemLayerFilter(gEntity, gpam) : null;
+      const gClip = (isHatStandConePortrait || isHatStandBucketPortrait)
+        ? "bouldertile_up"
+        : (rigApi ? rigApi.selectGridItemClip(gEntity, gpam, false) : "idle");
+      const rawFilter = rigApi ? rigApi.buildGridItemLayerFilter(gEntity, gpam) : null;
+      let gFilter = this._h5_wrapPortraitFilterForPam(gpam, rawFilter);
+      if (isHatStandConePortrait || isHatStandBucketPortrait) {
+        const hiddenHatImg = isHatStandConePortrait ? 2 : 3;
+        const prevFilter = gFilter;
+        gFilter = (chIdx, spIdx, imIdx, callArr) => {
+          if (imIdx === hiddenHatImg) return false;
+          return prevFilter ? prevFilter(chIdx, spIdx, imIdx, callArr) : true;
+        };
+      }
       const sampleTime = meta.isPortal ? 1.7 : (meta.isBoostTile ? 0.45 : 0.25);
-      const bnd = this._getPamPlantVisualBounds(gpam, `grid_thumb_v151:${low}:${gClip}:${gEntity.portalWorld || ""}`, gFilter, gClip);
+      const bnd = this._getPamPlantVisualBounds(gpam, `grid_thumb_v283:${low}:${gClip}:${gEntity.portalWorld || ""}`, gFilter, gClip);
       if (!bnd) return "";
       const visW = Math.max(20, bnd.maxX - bnd.minX) * PAM_SCALE;
       const visH = Math.max(20, bnd.maxY - bnd.minY) * PAM_SCALE;
-      const pad = Math.round(cvs.width * 0.09);
-      const sc = Math.min(2.2, (cvs.width - pad * 2) / visW, (cvs.height - pad * 2) / visH);
+      const pad = Math.round(cvs.width * 0.08);
+      const sc = Math.min(2.35, (cvs.width - pad * 2) / visW, (cvs.height - pad * 2) / visH);
       const effS = PAM_SCALE * sc;
       const dx = cvs.width * 0.5 - ((bnd.minX + bnd.maxX) * 0.5) * effS;
       const dy = cvs.height * 0.52 - ((bnd.minY + bnd.maxY) * 0.5) * effS;
       const prevOff = this._renderOffsetX;
       this._renderOffsetX = 0;
-      const drew = this._drawPamRig(octx, gpam, gClip, sampleTime, dx, dy, sc, 1.0, gFilter, 1.0, null, 0, null, { _forceLoopClip: true });
+      const drew = this._drawPamRig(octx, gpam, gClip, sampleTime, dx, dy, sc, 1.0, gFilter, 1.0, null, 0, portraitTint, { _forceLoopClip: true });
       this._renderOffsetX = prevOff;
       if (!drew) return "";
       const out = cvs.toDataURL("image/png");
@@ -6298,7 +7325,7 @@ export function installBoardRender() {
       const lk = this._h5_ensureRenderLookups();
       const shadowImg = (assets && assets.shadowImg) || this._getImg("/api/asset/ui/IMAGE_PLANTSHADOW.png");
       const iceTrapImg = this._getImg("/api/asset/sprite/IMAGE_ICETRAP.png");
-      const zVisRow = (!isPreviewZombies && typeof z.visualRow === "number") ? z.visualRow : z.row;
+      const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
       let zAlpha = typeof z.loseAlpha === "number" ? z.loseAlpha : 1.0;
       if (!isPreviewZombies && z && z._thymeWarp) {
         const tw = z._thymeWarp;
@@ -6329,6 +7356,7 @@ export function installBoardRender() {
       const baseFootY = groundFootY - dynamicElevPx;
       let footY = baseFootY;
       const kelpSinkProg = !isPreviewZombies ? clamp(Number(z._kelpSinkProg || 0), 0, 1) : 0;
+      const tideSub = forceIdle ? null : this._h5_zombieTideSubmersion(z, isFlying);
       if (z.airDropTimer && z.airDropTimer > 0) {
         const adTotDur = Math.max(0.2, Number(z.airDropDur || z._airDropTotalDur || 1.5));
         const uDrop = clamp(1.0 - (z.airDropTimer / adTotDur), 0, 1);
@@ -6337,9 +7365,8 @@ export function installBoardRender() {
       } else if (z.riseTimer && z.riseTimer > 0) {
         if (z.riseTimer > (z.riseDur || 0.60)) return;
         const emergeFrac = clamp((z.riseTimer || 0) / Math.max(0.1, z.riseDur || 0.60), 0, 1);
-        footY = baseFootY + 76 * emergeFrac;
+        footY = baseFootY + (tideSub ? 56 : 76) * emergeFrac;
       }
-      const tideSub = forceIdle ? null : this._h5_zombieTideSubmersion(z, isFlying);
       if (tideSub) footY += tideSub.lowerPx;
       if (kelpSinkProg > 0) {
         footY += 108.0 * Math.pow(kelpSinkProg, 1.32);
@@ -6347,12 +7374,9 @@ export function installBoardRender() {
       }
       const condVis = this._h5_computeZombieConditionVisualState(z, forceIdle);
       const rawArtScale = (typeof z.artScale === "number" && z.artScale > 0) ? z.artScale : 1.0;
-      const isTallStreetBossOrGarg = Boolean(isPreviewZombies && (z.isGarg || /^ZombieZombossMech/.test(String(z.zombieClass || ""))));
-      const effArtScale = isPreviewZombies && rawArtScale > 1.55 ? (1.38 + (rawArtScale - 1.55) * 0.22) : (isTallStreetBossOrGarg ? rawArtScale * 0.84 : rawArtScale);
+      // Preserve 1:1 stature on street preview zombies (never shrink Gargantuars by 0.84x, which pulled their head down to water chin-level!)
+      const effArtScale = (isPreviewZombies && rawArtScale > 1.65) ? (1.45 + (rawArtScale - 1.65) * 0.25) : rawArtScale;
       const zScale = condVis.scaleMul * effArtScale;
-      if (isPreviewZombies && (isTallStreetBossOrGarg || effArtScale >= 1.38)) {
-        footY = Math.max(262, footY);
-      }
 
       // Mowed-down zombie in this.zombies: headless & armless, rotated horizontally, pinned low at (z.x, footY - 10)
       if (z.mowedDown && !isPreviewZombies && !forceIdle) {
@@ -6413,28 +7437,31 @@ export function installBoardRender() {
         return;
       }
       if (z.stormKind && z.targetX !== null) {
-        const rearId = z.stormKind === "snowstorm" ? "POPANIM_EFFECTS_SNOWSTORM_REAR" : "POPANIM_EFFECTS_SANDSTORM_REAR";
+        const isSnowSt = z.stormKind === "snowstorm";
+        const rearId = isSnowSt ? "POPANIM_EFFECTS_SNOWSTORM_REAR" : "POPANIM_EFFECTS_SANDSTORM_REAR";
         const rearPam = this._getPam("popanim", rearId);
         const rearFilter = rigApi && rearPam ? rigApi.buildEffectRigLayerFilter(null, rearPam) : null;
-        const sClip = (z.stormElapsed || 0) < 0.32 ? "intro" : "loop";
-        const rearStormY = baseFootY - 50.0 * (CELL_H / 76.0);
-        const rearStormAnc = this._h5_resolveCenteredEffectPamAnchor(rearPam);
-        this._drawPamRig(ctx, rearPam, sClip, z.stormElapsed || 0, z.x, rearStormY, 1.06, 0.96, rearFilter, 1.0, rearStormAnc);
-      }
-
-      if (z.airDropTimer && z.airDropTimer > 0 && z.isParachuteDrop) {
-        ctx.save();
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(z.x - 28, footY - 128); ctx.lineTo(z.x - 8, footY - 78);
-        ctx.moveTo(z.x + 28, footY - 128); ctx.lineTo(z.x + 8, footY - 78);
-        ctx.stroke();
-        ctx.fillStyle = "#d97706";
-        ctx.beginPath();
-        ctx.arc(z.x, footY - 126, 32, Math.PI, 0);
-        ctx.fill();
-        ctx.restore();
+        const segDur = isSnowSt ? (20.0 / 30.0) : (20.0 / 60.0);
+        const isOutroSt = typeof z.stormEmergeTimer === "number" && z.x <= z.targetX + 1.5 && z.stormEmergeTimer <= segDur;
+        const sClip = isOutroSt ? "outro" : ((z.stormElapsed || 0) < segDur ? "intro" : "loop");
+        const sTime = isOutroSt ? Math.max(0, segDur - z.stormEmergeTimer) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
+        const rearStormAnc = [137.5, 160.0];
+        this._drawPamRig(
+          ctx,
+          rearPam,
+          sClip,
+          sTime,
+          z.x,
+          baseFootY - 50.0 * bpxY,
+          zPamBaseScaleY,
+          0.96,
+          rearFilter,
+          zPamAnisoX,
+          rearStormAnc,
+          0,
+          null,
+          sClip === "loop" ? { _forceLoopClip: true } : { _isOneShotSplat: true }
+        );
       }
 
       const zpam = z.isGumObstacle
@@ -6523,15 +7550,16 @@ export function installBoardRender() {
       if (z.riseTimer && z.riseTimer > 0) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(z.x - 140, baseFootY - 260, 280, 266);
+        ctx.rect(z.x - 180, baseFootY - 320, 360, 320 + 5.0 * bpxY);
         ctx.clip();
       }
       const clipAtWaterSurface = Boolean(tideSub || kelpSinkProg > 0);
       if (clipAtWaterSurface) {
-        // Everything under the water surface (the zombie's ground line) is hidden while it wades or is dragged under by Tangle Kelp
+        // RealObject::vfunc_30 (0x10b0198): wading water clip rect bottom sits at m_position.y + 5.0f BU (baseFootY + 5.0 * bpxY),
+        // wrapping seamlessly inside the WATER_*_RIPPLE inner ring at m_position.y
         ctx.save();
         ctx.beginPath();
-        ctx.rect(z.x - 400, baseFootY - 1200, 800, 1200);
+        ctx.rect(z.x - 450, baseFootY - 1200, 900, 1200 + 5.0 * bpxY);
         ctx.clip();
       }
       const zTint = condVis.tintKey;
@@ -6621,10 +7649,39 @@ export function installBoardRender() {
       if (snorkelDivePx > 0.1) {
         footY += snorkelDivePx;
       }
+      if (!isGlitterJamming && z) {
+        z._glitterJamStartTime = null;
+      } else if (isGlitterJamming && z && typeof z._glitterJamStartTime !== "number") {
+        z._glitterJamStartTime = Number(this.time || this.animTime || 0);
+      }
+      const glitterJamEl = (isGlitterJamming && z && typeof z._glitterJamStartTime === "number")
+        ? Math.max(0, Number(this.time || this.animTime || 0) - z._glitterJamStartTime)
+        : 0;
+      const glitterIntroDur = 15.0 / 30.0;
+      const glitterClip = glitterJamEl < glitterIntroDur ? "intro" : "animation";
+      const glitterClipT = glitterJamEl < glitterIntroDur ? glitterJamEl : (glitterJamEl - glitterIntroDur);
+      const glitterDrawX = pamDrawX + zFlipX * 285.0 * (CELL_W / 64.0) * zScale;
+      const glitterDrawY = footY + 78.0 * bpxY * zScale;
       if (isGlitterJamming && !isInvisiHidden) {
         const glBackPam = this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_EFFECT_BACK");
         if (glBackPam) {
-          this._drawPamRig(ctx, glBackPam, "animation", this.animTime || 0, pamDrawX + 18 * zFlipX, footY - 40, zScale * 1.02, zAlpha * 0.72, null, -zFlipX, [0, 0], 0, null, { _forceLoopClip: true, _noRigBlend: true });
+          const glBackFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, glBackPam) : null;
+          this._drawPamRig(
+            ctx,
+            glBackPam,
+            glitterClip,
+            glitterClipT,
+            glitterDrawX,
+            glitterDrawY,
+            zScale * zPamBaseScaleY,
+            zAlpha,
+            glBackFilter,
+            zPamAnisoX * zFlipX,
+            [310.425, 275.55],
+            0,
+            null,
+            glitterClip === "intro" ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true }
+          );
         }
       }
       if (z._pamInvisible) {
@@ -6689,7 +7746,23 @@ export function installBoardRender() {
       if (isGlitterJamming && !isInvisiHidden) {
         const glFrontPam = this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_EFFECT_FRONT");
         if (glFrontPam) {
-          this._drawPamRig(ctx, glFrontPam, "animation", this.animTime || 0, pamDrawX + 18 * zFlipX, footY - 40, zScale * 1.02, zAlpha * 0.78, null, -zFlipX, [0, 0], 0, null, { _forceLoopClip: true, _noRigBlend: true });
+          const glFrontFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, glFrontPam) : null;
+          this._drawPamRig(
+            ctx,
+            glFrontPam,
+            glitterClip,
+            glitterClipT,
+            glitterDrawX,
+            glitterDrawY,
+            zScale * zPamBaseScaleY,
+            zAlpha,
+            glFrontFilter,
+            zPamAnisoX * zFlipX,
+            [310.425, 275.55],
+            0,
+            null,
+            glitterClip === "intro" ? { _isOneShotSplat: true, _noRigBlend: true } : { _forceLoopClip: true, _noRigBlend: true }
+          );
         }
       }
 
@@ -7150,13 +8223,31 @@ export function installBoardRender() {
         }
       }
       if (z.stormKind && z.targetX !== null) {
-        const topId = z.stormKind === "snowstorm" ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP";
+        const isSnowSt = z.stormKind === "snowstorm";
+        const topId = isSnowSt ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP";
         const topPam = this._getPam("popanim", topId);
         const topFilter = rigApi && topPam ? rigApi.buildEffectRigLayerFilter(null, topPam) : null;
-        const sClip = (z.stormElapsed || 0) < 0.32 ? "intro" : "loop";
-        const topStormY = baseFootY - 50.0 * (CELL_H / 76.0);
-        const topStormAnc = this._h5_resolveCenteredEffectPamAnchor(topPam);
-        this._drawPamRig(ctx, topPam, sClip, z.stormElapsed || 0, z.x, topStormY, 1.06, 0.96, topFilter, 1.0, topStormAnc);
+        const segDur = isSnowSt ? (20.0 / 30.0) : (20.0 / 60.0);
+        const isOutroSt = typeof z.stormEmergeTimer === "number" && z.x <= z.targetX + 1.5 && z.stormEmergeTimer <= segDur;
+        const sClip = isOutroSt ? "outro" : ((z.stormElapsed || 0) < segDur ? "intro" : "loop");
+        const sTime = isOutroSt ? Math.max(0, segDur - z.stormEmergeTimer) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
+        const topStormAnc = [137.5, 160.0];
+        this._drawPamRig(
+          ctx,
+          topPam,
+          sClip,
+          sTime,
+          z.x,
+          baseFootY - 50.0 * bpxY,
+          zPamBaseScaleY,
+          0.96,
+          topFilter,
+          zPamAnisoX,
+          topStormAnc,
+          0,
+          null,
+          sClip === "loop" ? { _forceLoopClip: true } : { _isOneShotSplat: true }
+        );
       }
       if ((z.iceBlockTimer || 0) > 0) {
         // Cond 31 (POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE) or Cond 57 (POPANIM_EFFECTS_ICEBLOOM_ICE_BLOCK_ZOMBIE)
@@ -7262,7 +8353,7 @@ export function installBoardRender() {
       if (this.swappingEscapeRoot && this.plants.includes(this.swappingEscapeRoot)) {
         return { plantId: this.swappingEscapeRoot.id, isErase: false, isEscapeSwap: true };
       }
-      if (this.toolMode === "shovel") return { plantId: null, isErase: true };
+      if (this.toolMode === "shovel" || (this._rightClickSweep && this._rightClickSweep.mode === "battle")) return { plantId: null, isErase: true };
       if (this.toolMode === "pf") return { plantId: null, isErase: false };
       if (this.selectedSeedIdx >= 0 && this.selectedSeedIdx < this.seedPackets.length) {
         const pkt = this.seedPackets[this.selectedSeedIdx];
@@ -7381,9 +8472,23 @@ export function installBoardRender() {
           this._drawHeldCursorPlant(ctx, this.swappingEscapeRoot.id, mx, my, false);
           return;
         }
-        if (this.toolMode === "shovel") {
+        const isBattleEraserBrush = Boolean(this.godSandbox && this.hooks && this.hooks.getActiveBrush && this.hooks.getActiveBrush() && this.hooks.getActiveBrush().kind === "eraser" && mx >= LAWN_X - 40);
+        const isBattleRightSweep = Boolean(this._rightClickSweep && this._rightClickSweep.mode === "battle");
+        if (this.toolMode === "shovel" || isBattleEraserBrush || isBattleRightSweep) {
           const shIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png");
-          if (shIcon) ctx.drawImage(shIcon, mx - 22, my - 42, 98, 56);
+          if (shIcon) {
+            const scoopU = clamp((this._shovelScoopTimer || 0) / 0.18, 0, 1);
+            const scoopPulse = Math.sin(scoopU * Math.PI);
+            const heldTilt = (this._ptrHeld || isBattleRightSweep) ? -0.14 : 0;
+            const rot = heldTilt - 0.38 * scoopPulse;
+            const thrustX = -8 * scoopPulse;
+            const thrustY = 7 * scoopPulse;
+            ctx.save();
+            ctx.translate(mx + thrustX, my + thrustY);
+            ctx.rotate(rot);
+            ctx.drawImage(shIcon, -22, -42, 98, 56);
+            ctx.restore();
+          }
           return;
         }
         if (this.toolMode === "pf") {

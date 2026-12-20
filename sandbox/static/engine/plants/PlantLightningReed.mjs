@@ -69,7 +69,7 @@ function cppCollectReedTargets(board, p, tierProps, footprintPacked) {
   const grids = Array.isArray(board && board.gridItems) ? board.gridItems : [];
   for (let gi = 0; gi < grids.length; gi++) {
     const g = grids[gi];
-    if (!g || !g.destructible || g.hp <= 0 || g._linkedShieldPool) continue;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g._linkedShieldPool) continue;
     if (g.row < minRow || g.row > maxRow || g.col < minCol || g.col > maxCol) continue;
     const gx600 = LAWN_ORIGIN_X_600 + (g.col + 0.5) * CELL_W_600;
     const gy600 = LAWN_ORIGIN_Y_600 + (g.row + 62.0 / 76.0) * CELL_H_600;

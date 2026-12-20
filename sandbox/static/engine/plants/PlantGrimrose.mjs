@@ -245,9 +245,9 @@ function cppSpawnGrimroseTentacleStrike(inst, sim, plant, targetZombie, prof, ti
   cppEnsureGrimroseState(inst);
   if (!sim || !targetZombie || targetZombie.hp <= 0 || !sim.zombies.includes(targetZombie)) return false;
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) ? window.PvZ2ApkShared : null;
-  const lawnY = shared ? shared.LAWN_Y : 130;
-  const cellH = shared ? shared.CELL_H : 96;
-  const zCellY = (shared && typeof shared.ZOMBIE_CELL_Y === "number") ? shared.ZOMBIE_CELL_Y : 0.78;
+  const lawnY = shared ? shared.LAWN_Y : 101.0;
+  const cellH = shared ? shared.CELL_H : 115.8;
+  const zCellY = (shared && typeof shared.ZOMBIE_CELL_Y === "number") ? shared.ZOMBIE_CELL_Y : (62.0 / 76.0);
   if (typeof sim._getPam === "function") {
     sim._getPam("popanim", "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
   }
@@ -255,11 +255,13 @@ function cppSpawnGrimroseTentacleStrike(inst, sim, plant, targetZombie, prof, ti
     sim.splats.push({
       pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT",
       clip: "gravebuster_dirt_anim",
+      pamAnchor: [80.0, 136.0],
+      pamAnchorInPamUnits: true,
       x: targetZombie.x,
       y: lawnY + (targetZombie.row + zCellY) * cellH,
-      scale: 0.85,
+      scale: (cellH / 152.0) / 0.78,
       elapsed: 0,
-      dur: 0.45,
+      dur: 0.55,
     });
   }
   const undraggable = cppIsZombieUndraggableForGrimrose(sim, targetZombie, tierProps);

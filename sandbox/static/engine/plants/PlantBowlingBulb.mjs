@@ -164,7 +164,7 @@ function cppHasTargetInActionRange(self, board, p) {
   }
   return (
     (Array.isArray(board.zombies) && board.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x >= footX - 10.0)) ||
-    (Array.isArray(board.gridItems) && board.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (lawnX + (g.col + 0.5) * cellW)) >= footX))
+    (Array.isArray(board.gridItems) && board.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (lawnX + (g.col + 0.5) * cellW)) >= footX))
   );
 }
 

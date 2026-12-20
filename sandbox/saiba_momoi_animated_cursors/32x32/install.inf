@@ -1,0 +1,54 @@
+; Saiba Momoi 32px - Right-click this file and select "Install" (Chuột phải -> Install)
+[Version]
+signature="$CHICAGO$"
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg    = Scheme.Reg
+
+[DestinationDirs]
+Scheme.Cur = 10,"%CUR_DIR%"
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors\Schemes","%SCHEME_NAME%",,"%10%\%CUR_DIR%\%pointer%,%10%\%CUR_DIR%\%help%,%10%\%CUR_DIR%\%working%,%10%\%CUR_DIR%\%work%,%10%\%CUR_DIR%\%cross%,%10%\%CUR_DIR%\%text%,%10%\%CUR_DIR%\%hand%,%10%\%CUR_DIR%\%unavail%,%10%\%CUR_DIR%\%vert%,%10%\%CUR_DIR%\%horz%,%10%\%CUR_DIR%\%dgn1%,%10%\%CUR_DIR%\%dgn2%,%10%\%CUR_DIR%\%move%,%10%\%CUR_DIR%\%alternate%,%10%\%CUR_DIR%\%link%"
+HKCU,"Control Panel\Cursors",,0x00020000,"%SCHEME_NAME%"
+HKCU,"Control Panel\Cursors",Arrow,0x00020000,"%10%\%CUR_DIR%\%pointer%"
+HKCU,"Control Panel\Cursors",Help,0x00020000,"%10%\%CUR_DIR%\%help%"
+HKCU,"Control Panel\Cursors",AppStarting,0x00020000,"%10%\%CUR_DIR%\%working%"
+HKCU,"Control Panel\Cursors",Wait,0x00020000,"%10%\%CUR_DIR%\%work%"
+HKCU,"Control Panel\Cursors",Crosshair,0x00020000,"%10%\%CUR_DIR%\%cross%"
+HKCU,"Control Panel\Cursors",IBeam,0x00020000,"%10%\%CUR_DIR%\%text%"
+HKCU,"Control Panel\Cursors",No,0x00020000,"%10%\%CUR_DIR%\%unavail%"
+HKCU,"Control Panel\Cursors",SizeAll,0x00020000,"%10%\%CUR_DIR%\%move%"
+HKCU,"Control Panel\Cursors",Hand,0x00020000,"%10%\%CUR_DIR%\%link%"
+HKCU,"Control Panel\Cursors",UpArrow,0x00020000,"%10%\%CUR_DIR%\%alternate%"
+
+[Scheme.Cur]
+"01_Normal_Select.ani"
+"02_Precision_Select.ani"
+"03_Busy.ani"
+"04_Text_Select.ani"
+"05_Move.ani"
+"06_Link_Select.ani"
+"07_Unavailable.ani"
+"08_Help_Select.ani"
+"09_Working_In_Background.ani"
+
+[Strings]
+CUR_DIR     = "Cursors\Saiba_Momoi_32px"
+SCHEME_NAME = "Saiba Momoi 32px"
+pointer     = "01_Normal_Select.ani"
+help        = "08_Help_Select.ani"
+working     = "09_Working_In_Background.ani"
+work        = "03_Busy.ani"
+cross       = "02_Precision_Select.ani"
+text        = "04_Text_Select.ani"
+hand        = "01_Normal_Select.ani"
+unavail     = "07_Unavailable.ani"
+vert        = "05_Move.ani"
+horz        = "05_Move.ani"
+dgn1        = "05_Move.ani"
+dgn2        = "05_Move.ani"
+move        = "05_Move.ani"
+alternate   = "06_Link_Select.ani"
+link        = "06_Link_Select.ani"

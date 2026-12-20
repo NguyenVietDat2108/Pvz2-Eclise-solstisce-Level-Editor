@@ -163,14 +163,16 @@ export function installProjectileRuntime() {
           .sort((a, b) => b.col - a.col)[0];
         if (hitSonicP) {
           const hx = LAWN_X + (hitSonicP.col + 0.5) * CELL_W;
-          const hy = LAWN_Y + (prRow + PLANT_CELL_Y) * CELL_H;
+          const hy = LAWN_Y + (prRow + 62.0 / 76.0) * CELL_H;
           board._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT");
           board.splats.push({
             pam: "POPANIM_EFFECTS_ZOMBIE_80S_GARGANTUAR_SONICWAVE_PLANT_HIT",
             clip: "animation",
+            pamAnchor: [195.0, 195.0],
+            pamAnchorInPamUnits: true,
             x: hx,
             y: hy,
-            scale: 1.0,
+            scale: (CELL_H / 152.0) / 0.78,
             elapsed: 0,
             dur: 18.0 / 30.0,
           });
@@ -755,6 +757,9 @@ export function installProjectileRuntime() {
     },
 
     _makeProjectileFromPlant(p, px, py, row, vx, vy, dmgMult = 1.0, customSpec = null, targetZ = null) {
+      const _ownerLaunchElevBu = (p && typeof this.getTileElevationBu === "function")
+        ? Number(this.getTileElevationBu(p.col, p.row) || 0)
+        : 0;
       const fwChain = (p && p.frameworkChain) || [];
       const isKernel = this._h2_hasItem(fwChain, "PlantKernelpult");
       const isButter = isKernel && !!p.nextIsButter;
@@ -1326,6 +1331,7 @@ export function installProjectileRuntime() {
           },
         });
       }
+      pr.launchElevBu = _ownerLaunchElevBu;
       if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
         window.PvZ2Apk.RtClassRegistry.promoteEntity(pr, "Projectile", this);
       }
@@ -1400,7 +1406,7 @@ export function installProjectileRuntime() {
       if (allowGrid) {
         for (let gi = 0; gi < this.gridItems.length; gi++) {
           const g = this.gridItems[gi];
-          if (!g || !g.destructible || g.hp <= 0) continue;
+          if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0) continue;
           const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
           const gGroundY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
           const gHalfW = 24 * BOARD_TO_PX;

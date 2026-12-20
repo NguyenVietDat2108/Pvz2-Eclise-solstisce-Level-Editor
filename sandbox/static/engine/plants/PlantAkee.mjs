@@ -74,7 +74,7 @@ function cppFindLanePfTarget(board, row) {
     .sort((a, b) => a.x - b.x)[0];
   if (laneZ) return laneZ;
   const laneG = (board.gridItems || [])
-    .filter((g) => g && g.destructible && Number(g.hp || 0) > 0 && g.row === row)
+    .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && Number(g.hp || 0) > 0 && g.row === row)
     .map((g) => ({
       isGridTarget: true,
       gridRef: g,

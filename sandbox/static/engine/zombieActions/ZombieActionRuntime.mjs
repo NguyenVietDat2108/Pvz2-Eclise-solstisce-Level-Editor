@@ -116,15 +116,19 @@ export function installZombieActionRuntime() {
     // ZombieWalkActionHandler::vfunc_16 @ 0x1057d44, ZombieWalkActionHandler::vfunc_17 @ 0x10581f0, ZombieWalkActionHandler::vfunc_18 @ 0x10585d8
     Reg.ensureRegisteredClass("ZombieWalkActionHandler", "ZombieActionHandler");
     // ZombossBeachDiveActionDefinition::vfunc_15 @ 0xad63b0
-    Reg.defineVirtualMethods("ZombossBeachDiveActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossBeachDiveActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossBeachDiveCore === "function") {
+      globalThis.__pvz2InstallZombossBeachDiveCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossBeachDiveActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossBeachDiveActionHandler::vfunc_16 @ 0xad73d0, ZombossBeachDiveActionHandler::vfunc_17 @ 0xad7758
     Reg.ensureRegisteredClass("ZombossBeachDiveActionHandler", "ZombieActionHandler");
     // ZombossCoverUpActionDefinition::vfunc_15 @ 0xb945c8
-    Reg.defineVirtualMethods("ZombossCoverUpActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossCoverUpActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossCoverUpCore === "function") {
+      globalThis.__pvz2InstallZombossCoverUpCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossCoverUpActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossCoverUpActionHandler::vfunc_13 @ 0xb94e2c, ZombossCoverUpActionHandler::vfunc_16 @ 0xb94bc8, ZombossCoverUpActionHandler::vfunc_17 @ 0xb94dbc, ZombossCoverUpActionHandler::vfunc_18 @ 0xb94e28
     Reg.ensureRegisteredClass("ZombossCoverUpActionHandler", "ZombieActionHandler");
     // ZombossDarkFireBreathActionDefinition::vfunc_15 @ 0xafffa8
@@ -152,21 +156,27 @@ export function installZombieActionRuntime() {
     // ZombossDarkWalkActionHandler::vfunc_16 @ 0xb04fb8, ZombossDarkWalkActionHandler::vfunc_17 @ 0xb0506c
     Reg.ensureRegisteredClass("ZombossDarkWalkActionHandler", "ZombossWalkActionHandler");
     // ZombossDinoLaserActionDefinition::vfunc_15 @ 0xb0ed4c
-    Reg.defineVirtualMethods("ZombossDinoLaserActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossDinoLaserActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossDinoLaserCore === "function") {
+      globalThis.__pvz2InstallZombossDinoLaserCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossDinoLaserActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossDinoLaserActionHandler::vfunc_14 @ 0xb10a7c, ZombossDinoLaserActionHandler::vfunc_16 @ 0xb0fc58, ZombossDinoLaserActionHandler::vfunc_17 @ 0xb10c64, ZombossDinoLaserActionHandler::vfunc_18 @ 0xb12014
     Reg.ensureRegisteredClass("ZombossDinoLaserActionHandler", "ZombieActionHandler");
     // ZombossDinoWalkActionDefinition::vfunc_15 @ 0xb123e0
-    Reg.defineVirtualMethods("ZombossDinoWalkActionDefinition", "ZombossWalkActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossDinoWalkActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossDinoWalkCore === "function") {
+      globalThis.__pvz2InstallZombossDinoWalkCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossDinoWalkActionDefinition", "ZombossWalkActionDefinition");
+    }
     // ZombossDinoWalkActionHandler::vfunc_16 @ 0xb12b24, ZombossDinoWalkActionHandler::vfunc_17 @ 0xb12bd8
     Reg.ensureRegisteredClass("ZombossDinoWalkActionHandler", "ZombossWalkActionHandler");
     // ZombossDropSandbagActionDefinition::vfunc_15 @ 0xbb6604
-    Reg.defineVirtualMethods("ZombossDropSandbagActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossDropSandbagActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossDropSandbagCore === "function") {
+      globalThis.__pvz2InstallZombossDropSandbagCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossDropSandbagActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossDropSandbagActionHandler::vfunc_13 @ 0xbb79b0, ZombossDropSandbagActionHandler::vfunc_16 @ 0xbb6ea4, ZombossDropSandbagActionHandler::vfunc_17 @ 0xbb7720
     Reg.ensureRegisteredClass("ZombossDropSandbagActionHandler", "ZombieActionHandler");
     // ZombossDropZombieActionDefinition::vfunc_15 @ 0xbb34c8
@@ -178,39 +188,51 @@ export function installZombieActionRuntime() {
     // ZombossDropZombieActionHandler::vfunc_16 @ 0xbb40f0, ZombossDropZombieActionHandler::vfunc_17 @ 0xbb4c9c, ZombossDropZombieActionHandler::vfunc_18 @ 0xbb5804
     Reg.ensureRegisteredClass("ZombossDropZombieActionHandler", "ZombieActionHandler");
     // ZombossEightiesDropSpeakerActionDefinition::vfunc_15 @ 0xb3d890
-    Reg.defineVirtualMethods("ZombossEightiesDropSpeakerActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossEightiesDropSpeakerActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossEightiesDropSpeakerCore === "function") {
+      globalThis.__pvz2InstallZombossEightiesDropSpeakerCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossEightiesDropSpeakerActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossEightiesDropSpeakerActionHandler::vfunc_16 @ 0xb3f034, ZombossEightiesDropSpeakerActionHandler::vfunc_17 @ 0xb3f230
     Reg.ensureRegisteredClass("ZombossEightiesDropSpeakerActionHandler", "ZombieActionHandler");
     // ZombossEightiesFireSpeakerRayActionDefinition::vfunc_15 @ 0xb3f7c8
-    Reg.defineVirtualMethods("ZombossEightiesFireSpeakerRayActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossEightiesFireSpeakerRayActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossEightiesFireSpeakerRayCore === "function") {
+      globalThis.__pvz2InstallZombossEightiesFireSpeakerRayCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossEightiesFireSpeakerRayActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossEightiesFireSpeakerRayActionHandler::vfunc_16 @ 0xb3fe40, ZombossEightiesFireSpeakerRayActionHandler::vfunc_17 @ 0xb401c4
     Reg.ensureRegisteredClass("ZombossEightiesFireSpeakerRayActionHandler", "ZombieActionHandler");
     // ZombossEightiesSwapJamActionDefinition::vfunc_15 @ 0xb405f8
-    Reg.defineVirtualMethods("ZombossEightiesSwapJamActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossEightiesSwapJamActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossEightiesSwapJamCore === "function") {
+      globalThis.__pvz2InstallZombossEightiesSwapJamCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossEightiesSwapJamActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossEightiesSwapJamActionHandler::vfunc_16 @ 0xb40a74, ZombossEightiesSwapJamActionHandler::vfunc_17 @ 0xb40cf4
     Reg.ensureRegisteredClass("ZombossEightiesSwapJamActionHandler", "ZombieActionHandler");
     // ZombossFanPullActionDefinition::vfunc_15 @ 0xad840c
-    Reg.defineVirtualMethods("ZombossFanPullActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossFanPullActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossFanPullCore === "function") {
+      globalThis.__pvz2InstallZombossFanPullCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossFanPullActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossFanPullActionHandler::vfunc_16 @ 0xad90cc, ZombossFanPullActionHandler::vfunc_17 @ 0xad9424, ZombossFanPullActionHandler::vfunc_18 @ 0xad9ad4
     Reg.ensureRegisteredClass("ZombossFanPullActionHandler", "ZombieActionHandler");
     // ZombossFireActionDefinition::vfunc_15 @ 0x7067d8
-    Reg.defineVirtualMethods("ZombossFireActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossFireActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossFireCore === "function") {
+      globalThis.__pvz2InstallZombossFireCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossFireActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossFireActionHandler::vfunc_16 @ 0x708960, ZombossFireActionHandler::vfunc_17 @ 0x708ef8, ZombossFireActionHandler::vfunc_18 @ 0x708f94
     Reg.ensureRegisteredClass("ZombossFireActionHandler", "ZombieActionHandler");
     // ZombossFreezingWindRowActionDefinition::vfunc_15 @ 0xb962bc
-    Reg.defineVirtualMethods("ZombossFreezingWindRowActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossFreezingWindRowActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossFreezingWindRowCore === "function") {
+      globalThis.__pvz2InstallZombossFreezingWindRowCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossFreezingWindRowActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossFreezingWindRowActionHandler::vfunc_13 @ 0xb96ea4, ZombossFreezingWindRowActionHandler::vfunc_16 @ 0xb96c9c, ZombossFreezingWindRowActionHandler::vfunc_17 @ 0xb96e98, ZombossFreezingWindRowActionHandler::vfunc_18 @ 0xb96e9c
     Reg.ensureRegisteredClass("ZombossFreezingWindRowActionHandler", "ZombieActionHandler");
     // ZombossHelmLostActionDefinition::vfunc_15 @ 0xb95358
@@ -238,15 +260,19 @@ export function installZombieActionRuntime() {
     // ZombossJumpActionHandler::vfunc_16 @ 0x6fd990, ZombossJumpActionHandler::vfunc_17 @ 0x6fe2b4, ZombossJumpActionHandler::vfunc_18 @ 0x6fe4dc
     Reg.ensureRegisteredClass("ZombossJumpActionHandler", "ZombieActionHandler");
     // ZombossRushActionDefinition::vfunc_15 @ 0x704c58
-    Reg.defineVirtualMethods("ZombossRushActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossRushActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossRushCore === "function") {
+      globalThis.__pvz2InstallZombossRushCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossRushActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossRushActionHandler::vfunc_16 @ 0x705634, ZombossRushActionHandler::vfunc_17 @ 0x705ba8, ZombossRushActionHandler::vfunc_18 @ 0x705e5c
     Reg.ensureRegisteredClass("ZombossRushActionHandler", "ZombieActionHandler");
     // ZombossSharkMinionAttackActionDefinition::vfunc_15 @ 0xadb8ec
-    Reg.defineVirtualMethods("ZombossSharkMinionAttackActionDefinition", "ZombieActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossSharkMinionAttackActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossSharkMinionAttackCore === "function") {
+      globalThis.__pvz2InstallZombossSharkMinionAttackCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossSharkMinionAttackActionDefinition", "ZombieActionDefinition");
+    }
     // ZombossSharkMinionAttackActionHandler::vfunc_16 @ 0xadc164
     Reg.ensureRegisteredClass("ZombossSharkMinionAttackActionHandler", "ZombieActionHandler");
     // ZombossSpawnActionDefinition::vfunc_15 @ 0x6ff18c
@@ -258,9 +284,11 @@ export function installZombieActionRuntime() {
     // ZombossSpawnActionHandler::vfunc_14 @ 0x701d88, ZombossSpawnActionHandler::vfunc_16 @ 0x7002f4, ZombossSpawnActionHandler::vfunc_17 @ 0x700ec4, ZombossSpawnActionHandler::vfunc_18 @ 0x701630
     Reg.ensureRegisteredClass("ZombossSpawnActionHandler", "ZombieActionHandler");
     // ZombossSpawnDinoActionDefinition::vfunc_15 @ 0xb0d21c
-    Reg.defineVirtualMethods("ZombossSpawnDinoActionDefinition", "ZombossSummonActionDefinition", {
-      createActionHandler() { const h = Reg.construct("ZombossSpawnDinoActionHandler"); if (h) h.m_definition = this; return h; },
-    });
+    if (typeof globalThis.__pvz2InstallZombossSpawnDinoCore === "function") {
+      globalThis.__pvz2InstallZombossSpawnDinoCore(Reg);
+    } else {
+      Reg.ensureRegisteredClass("ZombossSpawnDinoActionDefinition", "ZombossSummonActionDefinition");
+    }
     // ZombossSpawnDinoActionHandler::vfunc_16 @ 0xb0de68, ZombossSpawnDinoActionHandler::vfunc_17 @ 0xb0e538
     Reg.ensureRegisteredClass("ZombossSpawnDinoActionHandler", "ZombossSummonActionHandler");
     // ZombossSpawnGlacierColumnActionDefinition::vfunc_15 @ 0xb936e8

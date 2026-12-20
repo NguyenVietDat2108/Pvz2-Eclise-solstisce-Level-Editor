@@ -10,6 +10,36 @@
  */
 import { ZombieAnimRig_Basic } from "./ZombieAnimRig_Basic.mjs";
 
+const SURFER_HEAD_DROP_LAYERS = Object.freeze([
+  "zombie_skull",
+  "zombie_hair1",
+  "zombie_hair2",
+  "zombie_hair3",
+  "zombie_hair4",
+  "zombie_jaw",
+  "zombie_hair",
+  "zombie_skull_surf",
+  "zombiehair_5",
+]);
+const SURFER_ARM_DROP_LAYERS = Object.freeze([
+  "zombie_arm_outer_lower",
+  "zombie_hand_outer_01",
+  "zombie_hand_outer_02",
+  "zombie_hand_outer_03",
+]);
+const SURFER_BODY_DAMAGE_LAYERS = Object.freeze([
+  "zombie_arm_outer_upper",
+  "zombie_arm_outer_upper_bone",
+]);
+
+function hasBeachSurfboard(rig, stateCtx) {
+  if (stateCtx && stateCtx.entity && stateCtx.entity.hasBoard !== undefined) {
+    return Boolean(stateCtx.entity.hasBoard);
+  }
+  return Boolean(rig && rig._hasSurfboard);
+}
+
+
 export class ZombieAnimRig_BeachSurfer extends ZombieAnimRig_Basic {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -19,5 +49,46 @@ export class ZombieAnimRig_BeachSurfer extends ZombieAnimRig_Basic {
     boundEntityIds: ["beach_surfer", "beach_surfer_template", "iz_surfer"],
   });
 
-  static clipGetterSlots = Object.freeze([]);
+  static clipGetterSlots = Object.freeze([59, 63]);
+
+  // ZombieAnimRig_BeachSurfer::vfunc_32 @ 0xad3f94
+  playZombieIdleAnim(request) {
+    this._boardVisible = hasBeachSurfboard(this, request);
+    if (typeof super.playZombieIdleAnim === "function") {
+      return super.playZombieIdleAnim(request);
+    }
+    return false;
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_55 @ 0xad4124
+  getZombieHeadDropLayers() {
+    return SURFER_HEAD_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_56 @ 0xad4398
+  getZombieArmDropLayers() {
+    return SURFER_ARM_DROP_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_57 @ 0xad452c
+  getZombieBodyDamageLayers() {
+    return SURFER_BODY_DAMAGE_LAYERS;
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_59 @ 0xad3e8c
+  getZombieWalkClipName(stateCtx, pam) {
+    return hasBeachSurfboard(this, stateCtx) ? "walk_board" : "walk";
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_63 @ 0xad3ef0
+  getZombieDieClipName(stateCtx, pam) {
+    const state = (stateCtx && stateCtx.entity && stateCtx.entity.state) ?? this._zombieState;
+    if ((state | 0) === 6) return "surf_die";
+    return hasBeachSurfboard(this, stateCtx) ? "die_board" : "die";
+  }
+
+  // ZombieAnimRig_BeachSurfer::vfunc_66 @ 0xbff294
+  supportsZombieStandardLocomotion() {
+    return false;
+  }
 }

@@ -105,8 +105,8 @@ export class DinosaurStegosaurus extends Dinosaur {
   }
 
   // DinosaurStegosaurus::vfunc_29 @ 0x1356df0
-  updateObject(dt) {
-    return dt;
+  updateEntity(dt) {
+    return typeof super.updateObject === "function" ? super.updateObject(dt) : dt;
   }
 
   // DinosaurStegosaurus::vfunc_49 @ 0x1356df4
@@ -128,7 +128,13 @@ export class DinosaurStegosaurus extends Dinosaur {
 
   // DinosaurStegosaurus::vfunc_58 @ 0x1354d98
   enterStateCrsIdle() {
-    return undefined;
+    // Shifts BoardEntity X by -100.0f via vfunc_13(x - 100.0f, y, z)
+    const nextX = Number(this.x ?? 0) - 100.0;
+    if (typeof this.setPosition === "function") {
+      return this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
+    }
+    this.x = nextX;
+    return nextX;
   }
 
   // DinosaurStegosaurus::vfunc_59 @ 0x1354e04
@@ -143,12 +149,20 @@ export class DinosaurStegosaurus extends Dinosaur {
 
   // DinosaurStegosaurus::vfunc_61 @ 0x1354e0c
   enterStateCrsWalk() {
-    return undefined;
+    // Positions Stegosaurus at (float)(this->i32_80 - 100) via BoardEntity::vfunc_13
+    const anchorX = Math.trunc(Number(this.targetX ?? this.homeX ?? this.x ?? 0));
+    const nextX = anchorX - 100;
+    if (typeof this.setPosition === "function") {
+      return this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
+    }
+    this.x = nextX;
+    return nextX;
   }
 
   // DinosaurStegosaurus::vfunc_62 @ 0x1354e74
   updateStateCrsWalk() {
-    return undefined;
+    // Mirrors sub_d435fc(this, 8, 0)
+    return setStegoState(this, 8, false);
   }
 
   // DinosaurStegosaurus::vfunc_63 @ 0x1354e80
@@ -157,7 +171,7 @@ export class DinosaurStegosaurus extends Dinosaur {
   }
 
   // DinosaurStegosaurus::vfunc_67 @ 0x1356d68
-  onCreatureCellEntered() {
+  checkPerfumeCharmInCell() {
     const props = getStegoProps(this);
     this._stegoTossesRemaining = props.numTimesToToss;
     this._stegoCollectedZombies = [];
@@ -199,7 +213,8 @@ export class DinosaurStegosaurus extends Dinosaur {
 
   // DinosaurStegosaurus::vfunc_93 @ 0x1357434
   onDinoActionCompleted() {
-    return undefined;
+    // Mirrors sub_d435fc(this, 13, 0) -> transition to state 13 (CS_StegoWithdraw)
+    return setStegoState(this, 13, false);
   }
 
   // DinosaurStegosaurus::vfunc_95 @ 0x135718c

@@ -6,7 +6,6 @@
  */
 import { Creature } from "./Creature.mjs";
 
-const DINO_TYPE_MASK = 8;
 const DINO_STATE_ACTIVE_READY = 2;
 const DINO_STATE_ACTIVE_ACTION = 3;
 const DINO_STATE_RUN_AWAY = 4;
@@ -32,12 +31,12 @@ export class Dinosaur extends Creature {
   });
 
   // Dinosaur::vfunc_46 @ 0xc670c0
-  getBoardEntityTypeMask(...args) {
-    return DINO_TYPE_MASK;
+  getEntityTypeBitmask(...args) {
+    return 8;
   }
 
   // Dinosaur::vfunc_67 @ 0x111cb70
-  onCreatureCellEntered(...args) {
+  checkPerfumeCharmInCell(...args) {
     if (this.hasReachedHomeColumn()) this.enterStateCSDinoRunAway();
     return this;
   }

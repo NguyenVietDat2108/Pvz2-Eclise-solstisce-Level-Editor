@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Solstice Level Editor &amp; 60FPS Sandbox</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23facc15' stroke='%23ca8a04' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23fef08a'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/style.css?v=281" />
-  <link rel="stylesheet" href="/level_settings.css?v=281" />
+  <link rel="stylesheet" href="/style.css?v=289" />
+  <link rel="stylesheet" href="/level_settings.css?v=289" />
 </head>
 <body>
   <!-- DESKTOP COMMAND BAR -->
@@ -25,13 +25,12 @@
       <input id="inpElmXlsxFile" type="file" accept=".xlsx" class="hidden" />
       <button id="btnUndo" class="mbtn" title="Hoàn tác (Ctrl+Z)" disabled>↶</button>
       <button id="btnRedo" class="mbtn" title="Làm lại (Ctrl+Y)" disabled>↷</button>
-      <button id="btnAdbPush" class="mbtn" title="Đẩy Custom.json sang thiết bị qua ADB nếu có kết nối">Đẩy ADB</button>
       <button id="btnDecompiledModal" class="mbtn" title="Duyệt toàn bộ mã nguồn APK (718 tệp, libPVZ2.so, libSnowie.so, DEX) &amp; OBB (5,711 tệp) đã biên dịch">Mã nguồn APK/OBB</button>
       <button id="btnLevelSettings" class="mbtn" title="Mở trình chỉnh màn: cài đặt, lõi ELM, tổng kết và JSON (Ctrl+,)">Cài đặt màn</button>
       <button id="btnOpenAlmanac" class="mbtn" title="Mở Almanac chuẩn PvZ2 xem chỉ số theo từng Tier">Almanac</button>
       <div class="dd" id="ddUpgrades">
         <button type="button" class="mbtn dd-btn cup-btn" title="Cúp nâng cấp hồ sơ (Sun khởi đầu, ô hạt, Plant Food, xẻng hoàn Sun, First Aid, máy cắt cỏ) — dùng cho cả Thiết kế &amp; Vào trận">
-          <img src="/api/asset/ui/IMAGE_WORLDMAP_COMMON_UPGRADE_STARTING_SUN.png?v=281" alt="" /> Cúp nâng cấp <span class="dd-badge" id="lblUpgradeCount"></span><span class="dd-caret">▾</span>
+          <img src="/api/asset/ui/IMAGE_WORLDMAP_COMMON_UPGRADE_STARTING_SUN.png?v=289" alt="" /> Cúp nâng cấp <span class="dd-badge" id="lblUpgradeCount"></span><span class="dd-caret">▾</span>
         </button>
         <div class="dd-panel cup-panel" id="panelUpgrades"></div>
       </div>
@@ -42,6 +41,7 @@
 
     <div class="menu-right">
       <span id="statusBanner" class="status-txt">Đang nạp OBB...</span>
+      <button id="btnJukeboxModal" type="button" class="mbtn" title="Mở Wwise Jukebox: nghe thử &amp; khóa nhạc Sân, 5 pha đợt quái, MiniGame_A/B, Ambient và 80s Jam">🎵 Hộp nhạc</button>
       <button id="btnAudioToggle" type="button" class="mbtn audio-pill" title="Bật / Tắt âm thanh PvZ2 (chỉnh chi tiết trong Menu Tạm dừng)">🔊 Âm thanh</button>
       <span class="sep"></span>
       <div class="mode-switch lang-switch" title="Editor language / Ngôn ngữ editor">
@@ -65,17 +65,17 @@
       <div id="editToolbar" class="subbar">
         <div class="sub-left">
           <button class="tbtn active" data-tool="cursor" id="toolCursor" title="Chọn / Kéo di chuyển cây đã đặt trên sân">Con trỏ</button>
-          <button class="tbtn" data-tool="eraser" title="Xóa đối tượng tại ô (hoặc Chuột phải)">
-            <img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png?v=281" alt="" /> Xẻng xóa
+          <button class="tbtn" data-tool="eraser" title="Xóa đối tượng (hỗ trợ Nhấn giữ & Quét liên tục hoặc giữ Chuột phải)">
+            <img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png?v=289" alt="" /> Xẻng xóa
           </button>
           <button class="tbtn" data-tool="mold" title="Quét Nấm mốc cấm trồng cây">
-            <img src="/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png?v=281" alt="" /> Nấm mốc
+            <img src="/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png?v=289" alt="" /> Nấm mốc
           </button>
           <button class="tbtn" data-tool="rail" title="Click các ô cùng cột để nối đường ray">
-            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MID.png?v=281" alt="" /> Đường ray
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MID.png?v=289" alt="" /> Đường ray
           </button>
           <button class="tbtn" data-tool="cart" title="Đặt xe goòng lên đường ray">
-            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png?v=281" alt="" /> Xe goòng
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png?v=289" alt="" /> Xe goòng
           </button>
           <span class="sep"></span>
           <label class="mchk" title="Bật / Tắt nhanh 5 máy cắt cỏ đầu sân (tự cập nhật vào Modules của màn)">
@@ -85,9 +85,11 @@
           <div class="dd" id="ddEditView">
             <button type="button" class="tbtn dd-btn" title="Tuỳ chọn hiển thị: lưới ô và thanh máu">Hiển thị <span class="dd-badge" data-dd-count></span><span class="dd-caret">▾</span></button>
             <div class="dd-panel">
-              <label class="mchk"><input type="checkbox" id="chkShowGrid" checked /> Lưới 9x5</label>
+              <label class="mchk"><input type="checkbox" id="chkShowGrid" /> Lưới 9x5</label>
               <label class="mchk" title="Hiện hoặc ẩn thanh máu thực vật và quái"><input type="checkbox" id="chkShowHpBarsEdit" /> Thanh máu</label>
               <label class="mchk" title="Toggle Lawn Zoom-Out của libSnowie (1.15x so với mặc định 1.20x)"><input type="checkbox" id="chkUseLawnZoomEdit" /> Thu nhỏ sân (1.15x)</label>
+              <label class="mchk" title="Bật hoặc tắt con trỏ chuột tuỳ chỉnh (.cur / .ani / .png)"><input type="checkbox" id="chkCustomCursor" /> Con trỏ tuỳ chỉnh</label>
+              <button type="button" id="btnOpenCursorCfg" class="tbtn sol-cur-menu-btn" data-dd-close>Cài đặt con trỏ...</button>
             </div>
           </div>
         </div>
@@ -138,6 +140,7 @@
               <label class="mchk"><input type="checkbox" id="chkInfSun" /> Vô hạn Sun</label>
               <label class="mchk" title="Hiện hoặc ẩn thanh máu thực vật và quái"><input type="checkbox" id="chkShowHpBars" /> Thanh máu</label>
               <label class="mchk" title="Toggle Lawn Zoom-Out của libSnowie (1.15x so với mặc định 1.20x)"><input type="checkbox" id="chkUseLawnZoom" /> Thu nhỏ sân (1.15x)</label>
+              <button type="button" id="btnOpenCursorCfgPlay" class="tbtn sol-cur-menu-btn" data-dd-close>Cài đặt con trỏ...</button>
             </div>
           </div>
           <button id="btnSimCycleTier" class="tbtn" title="Đổi nhanh bậc Tier (T1 -> T2 -> T3) cho cọ đang chọn, gói hạt và cây trên sân (hoặc Shift+Click vào cây)">Đổi Tier: T1</button>
@@ -165,7 +168,7 @@
           <div id="tileInspector" class="tile-inspector hidden"></div>
           <div id="serverOfflineBanner" class="server-offline-banner hidden">
             <strong>Mất kết nối máy chủ Sandbox (:8766)</strong>
-            <span>Hãy chạy <code>START_NEW_SANDBOX_8766.bat</code> (hoặc <code>python sandbox/server.py --port 8766</code>). Trang sẽ tự nạp lại ngay khi cổng 8766 mở lại...</span>
+            <span><span>Hãy chạy</span> <code>START_NEW_SANDBOX_8766.bat</code> <span>(hoặc</span> <code>python sandbox/server.py --port 8766</code><span>). Trang sẽ tự nạp lại ngay khi cổng 8766 mở lại...</span></span>
           </div>
         </div>
       </section>
@@ -196,21 +199,21 @@
           <div id="plantTierBar" class="tier-strip">
             <span class="tlbl">Bậc cây:</span>
             <button class="tier-btn active" data-level="0" data-tier="1" title="Bậc I (Đồng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png?v=281" alt="" /> Tier I
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png?v=289" alt="" /> Tier I
             </button>
             <button class="tier-btn" data-level="1" data-tier="2" title="Bậc II (Bạc) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png?v=281" alt="" /> Tier II
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png?v=289" alt="" /> Tier II
             </button>
             <button class="tier-btn" data-level="2" data-tier="3" title="Bậc III (Vàng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png?v=281" alt="" /> Tier III
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png?v=289" alt="" /> Tier III
             </button>
           </div>
 
           <!-- Default Row selector & quick wave target when browsing Zombies -->
           <div id="zombieQuickBar" class="zmb-quick-strip hidden">
-            <span>Đợt đang chọn: <strong id="lblQuickWave">#1</strong></span>
+            <span><span>Đợt đang chọn:</span> <strong id="lblQuickWave">#1</strong></span>
             <span class="zmb-delay-wrap">
-              Hàng mặc định:
+              <span>Hàng mặc định:</span>
               <select id="selBrushRow" title="Giá trị trường Row khi thêm quái vào WaveAction">
                 <option value="">Trống (Ngẫu)</option>
                 <option value="prev">Cùng hàng trước (prev)</option>
@@ -225,7 +228,7 @@
 
           <!-- Dinosaur wave target & Charmed toggle -->
           <div id="dinoQuickBar" class="zmb-quick-strip hidden">
-            <span>Đợt đang chọn: <strong id="lblQuickDinoWave">#1</strong></span>
+            <span><span>Đợt đang chọn:</span> <strong id="lblQuickDinoWave">#1</strong></span>
             <label class="mchk" title="Trong trận (Đặt tự do): thả khủng long đã thuần hóa (Charmed) hoặc thuần hóa khủng long đang đứng trên hàng">
               <input type="checkbox" id="chkDinoCharmed" /> Thuần hóa (Charmed)
             </label>
@@ -248,7 +251,7 @@
       <div id="dockWavesPane" class="dock-pane wave-pane-scroll">
         <div class="wave-hdr-bar">
           <div class="wave-hdr-top">
-            <span class="w-bar-title">DANH SÁCH ĐỢT (<span id="lblWaveCount">0</span>)</span>
+            <span class="w-bar-title"><span>DANH SÁCH ĐỢT</span> (<span id="lblWaveCount">0</span>)</span>
             <span class="mono-pts" id="lblSelectedWavePoints">0 pts</span>
             <div class="wave-hdr-btns">
               <button id="btnAddWave" class="tbtn">+ Đợt</button>
@@ -287,14 +290,12 @@
         </div>
 
         <div class="prop-section-hdr amb-hdr-row">
-          <span>WAVE ACTIONS TRONG ĐỢT <span id="lblCurWaveTitle">#1</span></span>
+          <span><span>WAVE ACTIONS TRONG ĐỢT</span> <span id="lblCurWaveTitle">#1</span></span>
           <select id="addWaveActionSelect" class="msel amb-sel" title="Thêm bất kỳ lớp WaveActionProperties nào từ libPVZ2.so hoặc libSnowie.so">
             <option value="">+ Thêm WaveAction...</option>
           </select>
         </div>
-        <div class="wave-hint-note">
-          Bảo toàn thứ tự <code>Waves[].actions</code>, hỗ trợ <code>Row: "prev"</code>, <code>AdditionalPlantfood</code>, <code>DynamicPlantfood</code>, <code>ZombieSpawnerPattern</code> và mọi trường C++ Reflection.
-        </div>
+        <div class="wave-hint-note"><span>Bảo toàn thứ tự Waves[].actions, hỗ trợ Row: "prev", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern và mọi trường C++ Reflection.</span></div>
 
         <div id="waveActionsContainer" class="wave-actions-list"></div>
       </div>
@@ -355,19 +356,19 @@
         </table>
         <div class="seed-buckets-wrap">
           <div id="boxPresetSeeds" class="slot-box">
-            <div class="slot-hdr">Cây khóa sẵn trên khay (<span id="cntPreset">0</span>/<span id="lblMaxPresetSlots">8</span>) — <span>Chọn Cây rồi click vào đây</span></div>
+            <div class="slot-hdr"><span>Cây khóa sẵn trên khay</span> (<span id="cntPreset">0</span>/<span id="lblMaxPresetSlots">8</span>) — <span>Chọn Cây rồi click vào đây</span></div>
             <div id="listPresetSeeds" class="slot-list"></div>
           </div>
           <div id="boxExcludeSeeds" class="slot-box">
-            <div class="slot-hdr">Cây cấm dùng (<span id="cntExclude">0</span>)</div>
+            <div class="slot-hdr"><span>Cây cấm dùng</span> (<span id="cntExclude">0</span>)</div>
             <div id="listExcludeSeeds" class="slot-list"></div>
           </div>
           <div id="boxIncludeSeeds" class="slot-box">
-            <div class="slot-hdr">Chỉ cho phép (<span id="cntInclude">0</span>)</div>
+            <div class="slot-hdr"><span>Chỉ cho phép</span> (<span id="cntInclude">0</span>)</div>
             <div id="listIncludeSeeds" class="slot-list"></div>
           </div>
           <div id="boxConveyorSeeds" class="slot-box hidden">
-            <div class="slot-hdr">Băng chuyền dọc (<span id="cntConveyor">0</span>) — <span>Chọn cọ Cây rồi click vào đây</span></div>
+            <div class="slot-hdr"><span>Băng chuyền dọc</span> (<span id="cntConveyor">0</span>) — <span>Chọn cọ Cây rồi click vào đây</span></div>
             <div id="listConveyorSeeds" class="slot-list"></div>
           </div>
         </div>
@@ -392,7 +393,7 @@
             <tr><td>Tổng Plant Food</td><td><input type="text" id="inpEscPF" placeholder="auto" /></td></tr>
           </table>
           <div id="boxEscPool" class="slot-box">
-            <div class="slot-hdr">Bể Quái Escalation (<span id="cntEscPool">0</span>) — <span>Chọn Quái rồi click vào đây</span></div>
+            <div class="slot-hdr"><span>Bể Quái Escalation</span> (<span id="cntEscPool">0</span>) — <span>Chọn Quái rồi click vào đây</span></div>
             <div id="listEscPool" class="slot-list"></div>
           </div>
         </div>
@@ -464,7 +465,7 @@
         </table>
         <div class="seed-buckets-wrap">
           <div id="boxProtectPlants" class="slot-box">
-            <div class="slot-hdr">Cây cần bảo vệ (<span id="cntProtectPlants">0</span>) — <span>Chọn trên sân rồi bấm [Bảo vệ]</span></div>
+            <div class="slot-hdr"><span>Cây cần bảo vệ</span> (<span id="cntProtectPlants">0</span>) — <span>Chọn trên sân rồi bấm [Bảo vệ]</span></div>
             <div id="listProtectPlants" class="slot-list"></div>
           </div>
         </div>
@@ -480,6 +481,7 @@
           <button id="btnRefreshJson" class="tbtn">Biên dịch JSON</button>
           <button id="btnApplyRawJson" class="tbtn warn-flat">Áp dụng vào sân</button>
           <button id="btnCopyJson" class="tbtn">Sao chép</button>
+          <button id="btnAdbPush" class="tbtn" title="Đẩy Custom.json sang giả lập qua ADB nếu có kết nối">Đẩy giả lập</button>
           <span id="jsonMetaLabel" class="sch-prov json-meta-lbl">Tự đồng bộ</span>
         </div>
         <div id="validationBox" class="val-strip ok">Hợp lệ</div>
@@ -563,11 +565,265 @@
     </div>
   </div>
 
-    <script type="module" src="/engine/SolsticeBootstrap.mjs?v=281"></script>
-  <script type="module" src="/i18n.js?v=281"></script>
-  <script type="module" src="/elm_engine.js?v=281"></script>
-  <script type="module" src="/schema_inspector.js?v=281"></script>
-  <script type="module" src="/level_settings.js?v=281"></script>
-  <script type="module" src="/app.js?v=281"></script>
+  <!-- CUSTOM HARDWARE OS CURSOR DIALOG (ALL 9 ANIMATED CURSOR STATES) -->
+  <div id="cursorConfigModal" class="dlg-backdrop hidden">
+    <div class="dlg-window sol-cur-dlg">
+      <div class="dlg-titlebar">
+        <span>Cài đặt đủ 9 trạng thái con trỏ chuột động (.ANI / .WEBP / .CUR / .PNG / Lưới 3×3)</span>
+        <div style="display:inline-flex;align-items:center;gap:6px">
+          <div class="mode-switch lang-switch" title="Editor language / Ngôn ngữ editor">
+            <button type="button" class="sw-btn" data-lang-btn="en">EN</button>
+            <button type="button" class="sw-btn" data-lang-btn="vi">VI</button>
+          </div>
+          <button id="btnCloseCursorModal" class="dlg-close">X</button>
+        </div>
+      </div>
+      <div class="sol-cur-body">
+        <div class="sol-cur-top-toggles">
+          <label class="mchk"><input type="checkbox" id="chkCustomCursorModal" /> <span>Bật con trỏ tuỳ chỉnh</span> (<span id="lblLoadedCursorCount">0/9</span>)</label>
+          <label class="mchk" title="Áp dụng toàn bộ trạng thái con trỏ động (Thường, Ngắm/Xẻng, Di chuyển, Cấm, Nút...) trên sân 9x5"><input type="checkbox" id="chkCursorOnCanvas" checked /> <span>Áp dụng trên sân cỏ (Canvas)</span></label>
+          <label class="mchk" title="Giữ nguyên độ phân giải gốc của tệp .cur / .ani (tối đa 128×128 px)"><input type="checkbox" id="chkCursorKeepNative" checked /> <span>Giữ kích thước gốc (.cur/.ani)</span></label>
+          <label class="mchk" title="Tắt làm mịn khi thu phóng cho con trỏ Pixel Art"><input type="checkbox" id="chkCursorCrisp" checked /> <span>Pixel sắc nét</span></label>
+        </div>
+
+        <div class="sol-cur-batch-bar">
+          <input type="file" id="inpFileCurBatch" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" multiple class="hidden" />
+          <button type="button" id="btnBatchUploadCursors" class="tbtn primary">Nạp nhanh cả bộ 9 trạng thái (.ani / .webp hoặc ảnh 3×3)...</button>
+          <span class="sol-cur-batch-hint"><span>Ctrl+A chọn cả 9 tệp</span> <code>01..09.ani</code> <span>(hoặc chọn thẳng tệp</span> <code>.webp</code> <span>lưới 3×3) để tự gán đủ 9 trạng thái!</span></span>
+        </div>
+
+        <div class="sol-cur-size-row">
+          <span>Kích thước ảnh (.webp/.png/.gif):</span>
+          <input type="range" id="rngCursorSize" min="24" max="96" step="2" value="48" />
+          <strong id="lblCursorSizeVal">48 px</strong>
+        </div>
+
+        <div class="sol-cur-grid">
+          <div class="sol-cur-left-pane">
+            <div class="sol-cur-slots-grid">
+            <div class="sol-cur-slot-card" id="curSlotCard_normal" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_normal" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">01. Chọn thường (Normal)</div>
+                  <div id="lblCursorNormalInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurNormal" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurNormal" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurNormal" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_crosshair" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_crosshair" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">02. Ngắm / Cọ & Xẻng (+)</div>
+                  <div id="lblCursorCrosshairInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurCrosshair" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurCrosshair" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurCrosshair" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_wait" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_wait" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">03. Đang bận / Chờ (Busy)</div>
+                  <div id="lblCursorWaitInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurWait" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurWait" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurWait" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_text" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_text" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">04. Nhập chữ (Text / I)</div>
+                  <div id="lblCursorTextInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurText" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurText" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurText" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_move" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_move" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">05. Kéo / Di chuyển (Move)</div>
+                  <div id="lblCursorMoveInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurMove" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurMove" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurMove" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_pointer" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_pointer" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">06. Bấm nút / Thẻ (Pointer)</div>
+                  <div id="lblCursorPointerInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurPointer" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurPointer" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurPointer" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_notAllowed" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_notAllowed" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">07. Không khả dụng (Cấm)</div>
+                  <div id="lblCursorNotAllowedInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurNotAllowed" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurNotAllowed" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurNotAllowed" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_help" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_help" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">08. Trợ giúp (Help ?)</div>
+                  <div id="lblCursorHelpInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurHelp" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurHelp" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurHelp" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            <div class="sol-cur-slot-card" id="curSlotCard_progress" title="Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải">
+              <div class="sol-cur-slot-top">
+                <img id="imgCurThumb_progress" class="sol-cur-thumb hidden" alt="" />
+                <div class="sol-cur-slot-txt">
+                  <div class="sol-cur-slot-hdr">09. Chạy nền (Background)</div>
+                  <div id="lblCursorProgressInfo" class="sol-cur-slot-meta">Mặc định hệ thống</div>
+                </div>
+              </div>
+              <div class="sol-cur-slot-btns">
+                <input type="file" id="inpFileCurProgress" accept=".cur,.ani,.ico,.png,.webp,.svg,.gif" class="hidden" />
+                <button type="button" id="btnUploadCurProgress" class="tbtn">Chọn...</button>
+                <button type="button" id="btnClearCurProgress" class="tbtn danger-flat">Xoá</button>
+              </div>
+            </div>
+            </div>
+
+            <div class="sol-cur-test-pad">
+              <div class="sol-cur-test-title">Vùng thử trực tiếp đủ 9 trạng thái hoạt ảnh (Rê chuột qua từng ô để kiểm tra):</div>
+              <div class="sol-cur-test-grid9">
+                <span class="sol-cur-test-pill sol-cur-test-normal">01. Thường</span>
+                <span class="sol-cur-test-pill sol-cur-test-crosshair">02. Ngắm / Xẻng (+)</span>
+                <span class="sol-cur-test-pill sol-cur-test-wait">03. Đang bận</span>
+                <input type="text" class="sol-cur-test-inp" value="04. Văn bản (I)" readonly />
+                <span class="sol-cur-test-pill sol-cur-test-move">05. Di chuyển</span>
+                <button type="button" class="tbtn sol-cur-test-btn">06. Nút bấm</button>
+                <button type="button" class="tbtn sol-cur-test-not-allowed" disabled>07. Cấm (X)</button>
+                <span class="sol-cur-test-pill sol-cur-test-help" data-cur-role="help" title="Trợ giúp (?)">08. Trợ giúp (?)</span>
+                <span class="sol-cur-test-pill sol-cur-test-progress">09. Chạy nền</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sol-cur-hotspot-col">
+            <div class="sol-cur-active-lbl" id="lblActiveHotspotSlot">01. Chọn thường (Normal)</div>
+            <div class="sol-cur-tab-grid9">
+              <button type="button" id="btnCurTabNormal" class="src-tab active" title="01. Chọn thường">01</button>
+              <button type="button" id="btnCurTabCrosshair" class="src-tab" title="02. Ngắm / Xẻng">02</button>
+              <button type="button" id="btnCurTabWait" class="src-tab" title="03. Đang bận">03</button>
+              <button type="button" id="btnCurTabText" class="src-tab" title="04. Văn bản">04</button>
+              <button type="button" id="btnCurTabMove" class="src-tab" title="05. Di chuyển">05</button>
+              <button type="button" id="btnCurTabPointer" class="src-tab" title="06. Nút bấm">06</button>
+              <button type="button" id="btnCurTabNotAllowed" class="src-tab" title="07. Cấm">07</button>
+              <button type="button" id="btnCurTabHelp" class="src-tab" title="08. Trợ giúp">08</button>
+              <button type="button" id="btnCurTabProgress" class="src-tab" title="09. Chạy nền">09</button>
+            </div>
+            <canvas id="curHotspotCanvas" width="160" height="160" title="Nhấp lên ảnh phóng đại để chọn toạ độ mũi nhọn (Hotspot X, Y)"></canvas>
+            <div class="sol-cur-xy-row">
+              <label>X: <input type="number" id="inpCurHotX" min="0" max="127" value="0" /></label>
+              <label>Y: <input type="number" id="inpCurHotY" min="0" max="127" value="0" /></label>
+            </div>
+            <div class="sol-cur-hint">Nhấp thẻ bên trái hoặc số 01–09 để xem hoạt ảnh & đặt mũi click Hotspot.</div>
+          </div>
+        </div>
+
+        <div class="sol-cur-footer">
+          <button type="button" id="btnResetCursorSystem" class="tbtn danger-flat">Khôi phục mặc định hệ thống</button>
+          <span class="sol-cur-note">Hoạt ảnh 60Hz phần cứng OS · Đủ 9 trạng thái · Hỗ trợ kéo-thả tệp trực tiếp vào hộp thoại</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WWISE INTERACTIVE JUKEBOX MODAL -->
+  <div id="jukeboxModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:600px">
+      <div class="modal-hdr">
+        <h3>🎵 Hộp nhạc Wwise &amp; Điều phối 5 Pha Nhạc Động</h3>
+        <button type="button" class="mbtn" data-close-jukebox title="Đóng cửa sổ Hộp nhạc">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;padding:14px 16px">
+        <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:9px 12px;font-size:12.5px">
+          <strong style="color:#38bdf8">Trạng thái phát trực tiếp:</strong>
+          <div id="jukeboxNowPlaying" style="margin-top:4px;color:#e2e8f0;font-family:monospace">(Đang chờ vào trận / Audition)</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+            <span>Sân thế giới (StageModule):</span>
+            <select id="jbStageSelect" class="msel" style="width:100%"></select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+            <span>Chủ đề nhạc / Minigame:</span>
+            <select id="jbThemeSelect" class="msel" style="width:100%"></select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+            <span>Pha cường độ đợt quái:</span>
+            <select id="jbPhaseSelect" class="msel" style="width:100%"></select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+            <span>Nhạc Jam thập niên 80 (80s Jam):</span>
+            <select id="jbJamSelect" class="msel" style="width:100%"></select>
+          </label>
+        </div>
+        <label class="mchk" style="font-size:12.5px">
+          <input type="checkbox" id="jbAmbientCheck" checked /> Bật kênh âm thanh môi trường sân (AmbientAudioSuffix)
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px">
+          <button type="button" id="btnJbResetAuto" class="mbtn">Khôi phục Tự động OBB</button>
+          <button type="button" id="btnJbStopPreview" class="mbtn">Dừng nghe thử</button>
+          <button type="button" id="btnJbApplyToLevel" class="mbtn">Ghi vào JSON màn</button>
+          <button type="button" id="btnJbAudition" class="mbtn accent">▶ Nghe thử ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/i18n.js?v=289"></script>
+  <script type="module" src="/engine/SolsticeBootstrap.mjs?v=289"></script>
+  <script type="module" src="/custom_cursor.mjs?v=289"></script>
+  <script type="module" src="/elm_engine.js?v=289"></script>
+  <script type="module" src="/schema_inspector.js?v=289"></script>
+  <script type="module" src="/level_settings.js?v=289"></script>
+  <script type="module" src="/app.js?v=289"></script>
 </body>
 </html>

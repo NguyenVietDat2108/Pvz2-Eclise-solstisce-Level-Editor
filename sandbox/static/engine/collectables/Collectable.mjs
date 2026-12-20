@@ -323,39 +323,7 @@ export function installCollectable() {
         }
       }
 
-      if (this.endLevelBag && this.endLevelBag.collected && Array.isArray(this.endLevelBag.coins)) {
-        const bag = this.endLevelBag;
-        bag.collectElapsed = (bag.collectElapsed || 0) + dt;
-        const idx = this._h2_ensureCollectableIndex();
-        const fallbackVal = idx.endBag.coinValue || 100;
-        for (let bi = bag.coins.length - 1; bi >= 0; bi--) {
-          const bc = bag.coins[bi];
-          if (!bc) continue;
-          if (bc.delay > 0) {
-            bc.delay = Math.max(0, bc.delay - dt);
-            continue;
-          }
-          bc.t = (bc.t || 0) + dt;
-          const fanD = 0.36;
-          const flyD = 0.48;
-          if (bc.t < fanD) {
-            const uf = clamp(bc.t / fanD, 0, 1);
-            const ef = 1 - Math.pow(1 - uf, 2);
-            bc.x = bc.sx + (bc.fanX - bc.sx) * ef;
-            bc.y = bc.sy + (bc.fanY - bc.sy) * ef;
-          } else {
-            const ub = clamp((bc.t - fanD) / flyD, 0, 1);
-            const eb = 1 - Math.pow(1 - ub, 2);
-            bc.x = bc.fanX + (1118 - bc.fanX) * eb;
-            bc.y = bc.fanY + (41 - bc.fanY) * eb;
-            if (ub >= 1 && !bc.banked) {
-              bc.banked = true;
-              this.coins = (this.coins || 0) + (bc.val || fallbackVal);
-              this.coinPulseTimer = 0.24;
-            }
-          }
-        }
-      }
+      // Single authoritative endLevelBag stepper lives in BoardUpdate._stepVictoryOutro (prevents 2x double-speed bug)
     },
 
     _stepFlyingCoins(dt) {
@@ -393,15 +361,16 @@ export function installCollectable() {
           const flyD = fc.flyDur || 0.65;
           const u = clamp(fc.t / flyD, 0, 1);
           const e = 1 - Math.pow(1 - u, 2);
+          fc.flyProgress = e;
           const sx = fc.sx ?? (fc.wx - camX);
           const sy = fc.sy ?? fc.wy;
-          const tx = fc.tx ?? 1118;
-          const ty = fc.ty ?? 41;
+          const tx = fc.tx ?? (fc.kind === "gem" ? 880.5 : 1051.5);
+          const ty = fc.ty ?? (fc.kind === "gem" ? 32.0 : 32.5);
           fc.x = sx + (tx - sx) * e;
           fc.y = sy + (ty - sy) * e;
           if (fc.t >= flyD) {
             const pT = clamp((fc.t - flyD) / 0.15, 0, 1);
-            fc.scale = 1.0 + 0.40 * pT;
+            fc.bankPopScale = 1.0 + 0.28 * pT;
             fc.alpha = 1.0 - pT;
             if (!fc._banked) {
               fc._banked = true;
@@ -416,18 +385,31 @@ export function installCollectable() {
             if (pT >= 1) this.flyingCoins.splice(i, 1);
           }
         } else {
-          const riseD = 0.40;
-          const flyD = 0.35;
+          // CoinShowerSequence::vfunc_14 @ 0x5f552c: 1.0s rise+hover before curved Bezier arc to CoinBank
+          const hoverTotal = typeof fc.hoverDur === "number" ? fc.hoverDur : 1.0;
+          const riseD = Math.min(0.38, hoverTotal * 0.45);
+          const flyD = typeof fc.flyDur === "number" ? fc.flyDur : 0.48;
+          const riseAmt = fc.riseH || 100;
           if (fc.t < riseD) {
-            const ur = clamp(fc.t / riseD, 0, 1);
+            const ur = clamp(fc.t / Math.max(0.05, riseD), 0, 1);
             fc.x = fc.sx;
-            fc.y = fc.sy - (fc.riseH || 100) * (1 - (1 - ur) * (1 - ur));
+            fc.y = fc.sy - riseAmt * (1 - (1 - ur) * (1 - ur));
+          } else if (fc.t < hoverTotal) {
+            const uh = (fc.t - riseD) / Math.max(0.05, hoverTotal - riseD);
+            fc.x = fc.sx;
+            fc.y = fc.sy - riseAmt - Math.sin(uh * Math.PI) * 7.0;
           } else {
-            const uf = clamp((fc.t - riseD) / flyD, 0, 1);
+            const uf = clamp((fc.t - hoverTotal) / Math.max(0.05, flyD), 0, 1);
             const ef = 1 - Math.pow(1 - uf, 2);
-            const syTop = fc.sy - (fc.riseH || 100);
-            fc.x = fc.sx + ((fc.tx ?? 1118) - fc.sx) * ef;
-            fc.y = syTop + ((fc.ty ?? 41) - syTop) * ef;
+            fc.flyProgress = ef;
+            const syTop = fc.sy - riseAmt;
+            const tx = fc.tx ?? 1051.5;
+            const ty = fc.ty ?? 32.5;
+            const ctrlX = (fc.sx + tx) * 0.5 + 34;
+            const ctrlY = Math.min(syTop, ty) - 46;
+            const inv = 1 - ef;
+            fc.x = inv * inv * fc.sx + 2 * inv * ef * ctrlX + ef * ef * tx;
+            fc.y = inv * inv * syTop + 2 * inv * ef * ctrlY + ef * ef * ty;
             if (uf >= 1) {
               if (fc.kind === "gem") {
                 this.gems = (this.gems || 0) + Math.max(1, Number(fc.gemVal || 1));
@@ -435,6 +417,7 @@ export function installCollectable() {
               } else {
                 this.coins = (this.coins || 0) + (fc.val || baseCoinVal);
                 this.coinPulseTimer = 0.24;
+                this._playSfx("Play_UI_Game_Reward_Coin");
               }
               this.flyingCoins.splice(i, 1);
             }
@@ -554,22 +537,27 @@ export function installCollectable() {
       const sfx = gc.collectSound || (isGem ? idx.gemSpec.collectSound : idx.lowCoin.collectSound);
       if (sfx) this._playSfx(sfx);
       if (!this.flyingCoins) this.flyingCoins = [];
+      const resolvedKind = gc.kind || (gc.val >= idx.highThreshold ? "gold" : "silver");
+      const resolvedObbScale = gc.obbScale || gc.scale || (isGem ? 0.86 : (resolvedKind === "gold" ? 0.95 : 0.78));
       this.flyingCoins.push({
         mode: "ground",
         wx: gc.x,
         wy: gc.y,
         sx: gc.x - camX,
         sy: gc.y,
-        tx: 1118,
-        ty: 41,
+        tx: isGem ? 880.5 : 1051.5,
+        ty: isGem ? 32.0 : 32.5,
         flyDur: 0.65,
+        flyProgress: 0,
         spinPeriod: gc.spinPeriod || 1.35,
         popAnim: gc.popAnim || "",
         x: gc.x - camX,
         y: gc.y,
-        scale: gc.scale || 1.0,
+        obbScale: resolvedObbScale,
+        targetBankScale: isGem ? 0.78 : 0.95,
+        bankPopScale: 1.0,
         alpha: 1.0,
-        kind: gc.kind || (gc.val >= idx.highThreshold ? "gold" : "silver"),
+        kind: resolvedKind,
         val: isGem ? 0 : (gc.val || idx.lowCoin.coinValue),
         gemVal: isGem ? Math.max(1, Number(gc.gemVal || 1)) : 0,
         delay: 0,
@@ -651,9 +639,11 @@ export function installCollectable() {
             wy: pfd.y,
             sx: pfd.x - camX,
             sy: pfd.y,
-            tx: 1118,
-            ty: 41,
+            tx: 1051.5,
+            ty: 32.5,
             flyDur: 0.65,
+            obbScale: 0.95,
+            targetBankScale: 0.95,
             spinPeriod: 1.35,
             x: pfd.x - camX,
             y: pfd.y,
@@ -728,12 +718,18 @@ export function installCollectable() {
       const camX = this.cameraX || 0;
       const bx = bag.x - camX;
       const by = bag.y - 26;
-      const coinCount = endSpec.contentsCount > 0 ? endSpec.contentsCount : 3;
+      const rewardParam = String((bag.isBigMoneybag ? "big_moneybag" : "") || (this.state && this.state.meta && (this.state.meta.firstRewardParam || this.state.meta.rewardParam)) || "").toLowerCase();
+      const matchedBag = rewardParam ? idx.byId.get(rewardParam) : null;
+      const coinCount = (matchedBag && matchedBag.contentsCount > 0)
+        ? matchedBag.contentsCount
+        : (rewardParam === "big_moneybag" ? 10 : (endSpec.contentsCount > 0 ? endSpec.contentsCount : 3));
       const coinVal = endSpec.coinValue || 100;
+      const fanSpanX = coinCount > 4 ? 104 : 48;
       for (let i = 0; i < coinCount; i++) {
         const rel = coinCount > 1 ? (i / (coinCount - 1)) * 2 - 1 : 0;
-        const fanDx = Math.round(rel * 46);
-        const fanDy = Math.round(-78 + Math.abs(rel) * 24);
+        const rowTier = coinCount > 5 ? (i % 2) * 18 : 0;
+        const fanDx = Math.round(rel * fanSpanX);
+        const fanDy = Math.round(-82 + Math.abs(rel) * 26 - rowTier);
         bag.coins.push({
           sx: bx,
           sy: by,
@@ -742,7 +738,7 @@ export function installCollectable() {
           x: bx,
           y: by,
           t: 0,
-          delay: 0.07,
+          delay: 0.05 + i * 0.035,
           val: coinVal,
           banked: false,
         });
@@ -762,8 +758,8 @@ export function installCollectable() {
           const fc = this.flyingCoins[fi];
           if (!fc) continue;
           fc.delay = 0;
-          if (fc.tx == null) fc.tx = 1118;
-          if (fc.ty == null) fc.ty = 41;
+          if (fc.tx == null) fc.tx = fc.kind === "gem" ? 880.5 : 1051.5;
+          if (fc.ty == null) fc.ty = fc.kind === "gem" ? 32.0 : 32.5;
           if (fc.mode === "ground" && !fc.flyDur) fc.flyDur = 0.65;
         }
       }

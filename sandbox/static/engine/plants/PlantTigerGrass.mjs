@@ -197,7 +197,7 @@ function cppFindLaneTriggerTarget(self, board, p, actionIndex, props) {
       }
       const okGrid = typeof board._h4_isBiteableObstacleGridItem === "function"
         ? board._h4_isBiteableObstacleGridItem(g)
-        : Boolean(g.destructible && !g._linkedShieldPool);
+        : Boolean((g.destructible && g.hasDirectHitRect !== false) && !g._linkedShieldPool);
       if (!okGrid) {
         continue;
       }
@@ -436,7 +436,7 @@ function cppStepActiveTigerLifecycle(self, board, p, dt, props) {
       }
       const okGrid = typeof board._h4_isBiteableObstacleGridItem === "function"
         ? board._h4_isBiteableObstacleGridItem(g)
-        : Boolean(g.destructible && !g._linkedShieldPool);
+        : Boolean((g.destructible && g.hasDirectHitRect !== false) && !g._linkedShieldPool);
       if (!okGrid) {
         continue;
       }

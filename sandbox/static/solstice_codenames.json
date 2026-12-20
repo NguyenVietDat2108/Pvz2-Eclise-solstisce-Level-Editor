@@ -1516,394 +1516,610 @@
       "order": 4
     },
     {
-      "codename": "gravestone_pirate",
-      "label": "Pirate Gravestone",
-      "group": "Gravestones",
-      "order": 5
-    },
-    {
       "codename": "gravestone_cowboy",
       "label": "West Gravestone",
       "group": "Gravestones",
-      "order": 6
+      "order": 5
     },
     {
       "codename": "gravestone_future",
       "label": "Future Gravestone",
       "group": "Gravestones",
-      "order": 7
+      "order": 6
     },
     {
       "codename": "egg",
       "label": "Egg",
       "group": "Gravestones",
+      "order": 7
+    },
+    {
+      "codename": "gravestone_battlez_sun",
+      "label": "Dark Gravestone (Big Sun)",
+      "group": "Gravestones",
       "order": 8
+    },
+    {
+      "codename": "gravestone_lostcity",
+      "label": "Lost City Gravestone",
+      "group": "Gravestones",
+      "order": 9
     },
     {
       "codename": "flame_spreader_trap",
       "label": "Flame Trap Tile",
       "group": "Trap Tiles",
-      "order": 9
+      "order": 10
     },
     {
       "codename": "boulder_trap_falling_forward",
       "label": "Boulder Trap Tile",
       "group": "Trap Tiles",
-      "order": 10
+      "order": 11
     },
     {
       "codename": "protectionrune",
       "label": "Protection Rune",
       "group": "Trap Tiles",
-      "order": 11
+      "order": 12
     },
     {
       "codename": "shootertile",
       "label": "Gun Tile",
       "group": "Trap Tiles",
-      "order": 12
+      "order": 13
     },
     {
       "codename": "hatstand_cone",
       "label": "Hat Stand (Cone)",
       "group": "Trap Tiles",
-      "order": 13
+      "order": 14
     },
     {
       "codename": "hatstand_bucket",
       "label": "Hat Stand (Bucket)",
       "group": "Trap Tiles",
-      "order": 14
-    },
-    {
-      "codename": "zombieportal_future_basic1",
-      "label": "Future Portal: Basic1",
-      "group": "Portals",
       "order": 15
     },
     {
-      "codename": "zombieportal_future_basic2",
-      "label": "Future Portal: Basic2",
+      "codename": "zombieportal_egypt",
+      "label": "Ancient Egypt Portal",
       "group": "Portals",
       "order": 16
     },
     {
-      "codename": "zombieportal_future_cone1",
-      "label": "Future Portal: Cone1",
+      "codename": "zombieportal_egypt_2",
+      "label": "Ancient Egypt Portal 2",
       "group": "Portals",
       "order": 17
     },
     {
-      "codename": "zombieportal_future_cone2",
-      "label": "Future Portal: Cone2",
+      "codename": "zombieportal_pirate",
+      "label": "Pirate Seas Portal",
       "group": "Portals",
       "order": 18
+    },
+    {
+      "codename": "zombieportal_west",
+      "label": "Wild West Portal",
+      "group": "Portals",
+      "order": 19
+    },
+    {
+      "codename": "zombieportal_chicken",
+      "label": "Wild West Portal: Chicken",
+      "group": "Portals",
+      "order": 20
+    },
+    {
+      "codename": "zombieportal_future",
+      "label": "Far Future Portal",
+      "group": "Portals",
+      "order": 21
+    },
+    {
+      "codename": "zombieportal_future_2",
+      "label": "Far Future Portal 2",
+      "group": "Portals",
+      "order": 22
+    },
+    {
+      "codename": "zombieportal_dark",
+      "label": "Dark Ages Portal",
+      "group": "Portals",
+      "order": 23
+    },
+    {
+      "codename": "zombieportal_beach",
+      "label": "Big Wave Beach Portal",
+      "group": "Portals",
+      "order": 24
+    },
+    {
+      "codename": "zombieportal_iceage",
+      "label": "Frostbite Caves Portal",
+      "group": "Portals",
+      "order": 25
+    },
+    {
+      "codename": "zombieportal_lostcity",
+      "label": "Lost City Portal",
+      "group": "Portals",
+      "order": 26
+    },
+    {
+      "codename": "zombieportal_eighties",
+      "label": "Neon Mixtape Tour Portal",
+      "group": "Portals",
+      "order": 27
+    },
+    {
+      "codename": "zombieportal_dino",
+      "label": "Jurassic Marsh Portal",
+      "group": "Portals",
+      "order": 28
+    },
+    {
+      "codename": "zombieportal_modern",
+      "label": "Modern Day Portal",
+      "group": "Portals",
+      "order": 29
+    },
+    {
+      "codename": "zombieportal_rome",
+      "label": "Roman Rift Portal",
+      "group": "Portals",
+      "order": 30
+    },
+    {
+      "codename": "zombieportal_circus1",
+      "label": "Carnival Portal",
+      "group": "Portals",
+      "order": 31
+    },
+    {
+      "codename": "zombieportal_dangerroom_egypt",
+      "label": "Danger Room Portal: Egypt",
+      "group": "Portals",
+      "order": 32
+    },
+    {
+      "codename": "zombieportal_dangerroom_pirate",
+      "label": "Danger Room Portal: Pirate",
+      "group": "Portals",
+      "order": 33
+    },
+    {
+      "codename": "zombieportal_dangerroom_west",
+      "label": "Danger Room Portal: West",
+      "group": "Portals",
+      "order": 34
+    },
+    {
+      "codename": "zombieportal_dangerroom_future",
+      "label": "Danger Room Portal: Future",
+      "group": "Portals",
+      "order": 35
+    },
+    {
+      "codename": "zombieportal_dangerroom_dark",
+      "label": "Danger Room Portal: Dark Ages",
+      "group": "Portals",
+      "order": 36
+    },
+    {
+      "codename": "zombieportal_dangerroom_beach",
+      "label": "Danger Room Portal: Beach",
+      "group": "Portals",
+      "order": 37
+    },
+    {
+      "codename": "zombieportal_dangerroom_iceage",
+      "label": "Danger Room Portal: Frostbite",
+      "group": "Portals",
+      "order": 38
+    },
+    {
+      "codename": "zombieportal_dangerroom_lostcity",
+      "label": "Danger Room Portal: Lost City",
+      "group": "Portals",
+      "order": 39
+    },
+    {
+      "codename": "zombieportal_dangerroom_eighties",
+      "label": "Danger Room Portal: 80s",
+      "group": "Portals",
+      "order": 40
+    },
+    {
+      "codename": "zombieportal_dangerroom_dino",
+      "label": "Danger Room Portal: Jurassic",
+      "group": "Portals",
+      "order": 41
+    },
+    {
+      "codename": "zombieportal_future_basic1",
+      "label": "Future Portal: Basic 1",
+      "group": "Portals",
+      "order": 42
+    },
+    {
+      "codename": "zombieportal_future_basic2",
+      "label": "Future Portal: Basic 2",
+      "group": "Portals",
+      "order": 43
+    },
+    {
+      "codename": "zombieportal_future_cone1",
+      "label": "Future Portal: Cone 1",
+      "group": "Portals",
+      "order": 44
+    },
+    {
+      "codename": "zombieportal_future_cone2",
+      "label": "Future Portal: Cone 2",
+      "group": "Portals",
+      "order": 45
     },
     {
       "codename": "zombieportal_future_bucket",
       "label": "Future Portal: Bucket",
       "group": "Portals",
-      "order": 19
+      "order": 46
     },
     {
       "codename": "zombieportal_future_pack1",
-      "label": "Future Portal: Pack1",
+      "label": "Future Portal: Pack 1",
       "group": "Portals",
-      "order": 20
+      "order": 47
     },
     {
       "codename": "zombieportal_future_pack2",
-      "label": "Future Portal: Pack2",
+      "label": "Future Portal: Pack 2",
       "group": "Portals",
-      "order": 21
+      "order": 48
     },
     {
       "codename": "zombieportal_future_shield",
       "label": "Future Portal: Shield",
       "group": "Portals",
-      "order": 22
+      "order": 49
     },
     {
       "codename": "zombieportal_future_jetpack",
       "label": "Future Portal: Jetpack",
       "group": "Portals",
-      "order": 23
+      "order": 50
     },
     {
       "codename": "zombieportal_future_mechcone",
-      "label": "Future Portal: Mechcone",
+      "label": "Future Portal: Mech Cone",
       "group": "Portals",
-      "order": 24
+      "order": 51
     },
     {
       "codename": "zombieportal_future_mechdisco",
-      "label": "Future Portal: Mechdisco",
+      "label": "Future Portal: Mech Disco",
       "group": "Portals",
-      "order": 25
+      "order": 52
     },
     {
       "codename": "zombieportal_future_mechfootball",
-      "label": "Future Portal: Mechfootball",
+      "label": "Future Portal: Mech Football",
       "group": "Portals",
-      "order": 26
+      "order": 53
+    },
+    {
+      "codename": "zombieportal_dark_basic1",
+      "label": "Dark Portal: Basic 1",
+      "group": "Portals",
+      "order": 54
+    },
+    {
+      "codename": "zombieportal_dark_basic2",
+      "label": "Dark Portal: Basic 2",
+      "group": "Portals",
+      "order": 55
+    },
+    {
+      "codename": "zombieportal_dark_cone1",
+      "label": "Dark Portal: Cone 1",
+      "group": "Portals",
+      "order": 56
+    },
+    {
+      "codename": "zombieportal_dark_cone2",
+      "label": "Dark Portal: Cone 2",
+      "group": "Portals",
+      "order": 57
+    },
+    {
+      "codename": "zombieportal_dark_bucket",
+      "label": "Dark Portal: Bucket",
+      "group": "Portals",
+      "order": 58
+    },
+    {
+      "codename": "zombieportal_dark_knight1",
+      "label": "Dark Portal: Knight 1",
+      "group": "Portals",
+      "order": 59
+    },
+    {
+      "codename": "zombieportal_dark_knight2",
+      "label": "Dark Portal: Knight 2",
+      "group": "Portals",
+      "order": 60
+    },
+    {
+      "codename": "zombieportal_dark_wizard",
+      "label": "Dark Portal: Wizard",
+      "group": "Portals",
+      "order": 61
+    },
+    {
+      "codename": "zombieportal_dark_jester",
+      "label": "Dark Portal: Jester",
+      "group": "Portals",
+      "order": 62
     },
     {
       "codename": "vase",
       "label": "Vase",
       "group": "Other",
-      "order": 27
+      "order": 63
     },
     {
       "codename": "vase_egg",
       "label": "Eggbreaker Vase",
       "group": "Other",
-      "order": 28
+      "order": 64
     },
     {
       "codename": "vase_firework",
       "label": "Firebreaker Vase",
       "group": "Other",
-      "order": 29
+      "order": 65
     },
     {
       "codename": "goldtile",
       "label": "Gold Tile",
       "group": "Other",
-      "order": 30
+      "order": 66
     },
     {
       "codename": "backpack",
       "label": "Backpack",
       "group": "Other",
-      "order": 31
+      "order": 67
     },
     {
       "codename": "tent",
       "label": "Tent",
       "group": "Other",
-      "order": 32
+      "order": 68
     },
     {
       "codename": "zombiepotion_speed",
       "label": "Potion (Speed)",
       "group": "Other",
-      "order": 33
+      "order": 69
     },
     {
       "codename": "zombiepotion_toughness",
       "label": "Potion (Toughness)",
       "group": "Other",
-      "order": 34
+      "order": 70
     },
     {
       "codename": "plank",
       "label": "Plank",
       "group": "Other",
-      "order": 35
+      "order": 71
     },
     {
       "codename": "railcart_cowboy",
       "label": "Minecart (Cowboy)",
       "group": "Other",
-      "order": 36
+      "order": 72
     },
     {
       "codename": "railcart_tutorial",
       "label": "Minecart (Modern)",
       "group": "Other",
-      "order": 37
+      "order": 73
     },
     {
       "codename": "railcart_egypt",
       "label": "Minecart (Egypt)",
       "group": "Other",
-      "order": 38
+      "order": 74
     },
     {
       "codename": "railcart_pirate",
       "label": "Minecart (Pirate)",
       "group": "Other",
-      "order": 39
+      "order": 75
     },
     {
       "codename": "railcart_future",
       "label": "Minecart (Future)",
       "group": "Other",
-      "order": 40
+      "order": 76
     },
     {
       "codename": "holoshield",
       "label": "Infi-nut Shield",
       "group": "Other",
-      "order": 41
+      "order": 77
     },
     {
       "codename": "protectorshield",
       "label": "Shield Zombie Shield",
       "group": "Other",
-      "order": 42
+      "order": 78
     },
     {
       "codename": "protectorshieldsegment",
       "label": "Shield Zombie Shield (Segment)",
       "group": "Other",
-      "order": 43
+      "order": 79
     },
     {
       "codename": "powertile_alpha",
       "label": "Power Tile (Alpha)",
       "group": "Other",
-      "order": 44
+      "order": 80
     },
     {
       "codename": "powertile_beta",
       "label": "Power Tile (Beta)",
       "group": "Other",
-      "order": 45
+      "order": 81
     },
     {
       "codename": "powertile_gamma",
       "label": "Power Tile (Gamma)",
       "group": "Other",
-      "order": 46
+      "order": 82
     },
     {
       "codename": "powertile_delta",
       "label": "Power Tile (Delta)",
       "group": "Other",
-      "order": 47
+      "order": 83
     },
     {
       "codename": "powertile_epsilon",
       "label": "Power Tile (Epsilon)",
       "group": "Other",
-      "order": 48
+      "order": 84
     },
     {
       "codename": "planttarget_iceblock",
       "label": "Ice Block (Plant)",
       "group": "Other",
-      "order": 49
+      "order": 85
     },
     {
       "codename": "zombietarget_iceblock",
       "label": "Ice Block (Zombie)",
       "group": "Other",
-      "order": 50
+      "order": 86
     },
     {
       "codename": "zombietarget_birthday_present",
       "label": "Birthday Present",
       "group": "Other",
-      "order": 51
+      "order": 87
     },
     {
       "codename": "slider_up",
       "label": "Slider (Up)",
       "group": "Other",
-      "order": 52
+      "order": 88
     },
     {
       "codename": "slider_down",
       "label": "Slider (Down)",
       "group": "Other",
-      "order": 53
+      "order": 89
     },
     {
       "codename": "slider_up_modern",
       "label": "Modern Day Slider (Up)",
       "group": "Other",
-      "order": 54
+      "order": 90
     },
     {
       "codename": "slider_down_modern",
       "label": "Modern Day Slider (Down)",
       "group": "Other",
-      "order": 55
+      "order": 91
     },
     {
       "codename": "eightiesarcadecabinet",
       "label": "Arcade Cabinet",
       "group": "Other",
-      "order": 56
+      "order": 92
     },
     {
       "codename": "speaker",
       "label": "Speaker",
       "group": "Other",
-      "order": 57
+      "order": 93
     },
     {
       "codename": "lilypad",
       "label": "Lily Pad",
       "group": "Other",
-      "order": 58
+      "order": 94
     },
     {
       "codename": "surfboard",
       "label": "Surfboard",
       "group": "Other",
-      "order": 59
+      "order": 95
     },
     {
       "codename": "planttarget_squid",
       "label": "Octopus",
       "group": "Other",
-      "order": 60
+      "order": 96
     },
     {
       "codename": "sap",
       "label": "Sap-fling's Sap",
       "group": "Other",
-      "order": 61
+      "order": 97
     },
     {
       "codename": "plantfoodsap",
       "label": "Sap-fling's Sap (Plant Food)",
       "group": "Other",
-      "order": 62
+      "order": 98
     },
     {
       "codename": "crater",
       "label": "Crater",
       "group": "Other",
-      "order": 63
+      "order": 99
     },
     {
       "codename": "crater_timed",
       "label": "Timed Crater",
       "group": "Other",
-      "order": 64
+      "order": 100
     },
     {
       "codename": "whitecrater",
       "label": "Invisible Crater",
       "group": "Other",
-      "order": 65
+      "order": 101
     },
     {
       "codename": "markertile",
       "label": "Marker Tile",
       "group": "Other",
-      "order": 66
+      "order": 102
     },
     {
       "codename": "score_2x_tile",
       "label": "Score 2x Tile",
       "group": "Other",
-      "order": 67
+      "order": 103
     },
     {
       "codename": "score_3x_tile",
       "label": "Score 3x Tile",
       "group": "Other",
-      "order": 68
+      "order": 104
     },
     {
       "codename": "score_5x_tile",
       "label": "Score 5x Tile",
       "group": "Other",
-      "order": 69
+      "order": 105
     }
   ],
   "plants": [

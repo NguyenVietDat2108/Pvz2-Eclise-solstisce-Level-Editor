@@ -130,7 +130,7 @@ function cppHasPokraTargetInRange(board, p) {
   const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
   for (let gi = 0; gi < gridItems.length; gi++) {
     const g = gridItems[gi];
-    if (!g || !g.destructible || Number(g.hp || 0) <= 0 || Number(g.row || 0) !== Number(p.row || 0)) continue;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || Number(g.row || 0) !== Number(p.row || 0)) continue;
     const { lawnX, cellW } = cppGetPokraLayoutMetrics();
     const gx = g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW);
     if (gx >= minScreenX && gx <= maxScreenX) return true;
@@ -295,7 +295,7 @@ function cppExecutePokraJabHit(self, board) {
   const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
   for (let gi = gridItems.length - 1; gi >= 0; gi--) {
     const g = gridItems[gi];
-    if (!g || !g.destructible || Number(g.hp || 0) <= 0 || Number(g.row || 0) !== Number(p.row || 0)) continue;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || Number(g.row || 0) !== Number(p.row || 0)) continue;
     const { lawnX, cellW } = cppGetPokraLayoutMetrics();
     const gx = g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW);
     if (gx < minScreenX || gx > maxScreenX) continue;

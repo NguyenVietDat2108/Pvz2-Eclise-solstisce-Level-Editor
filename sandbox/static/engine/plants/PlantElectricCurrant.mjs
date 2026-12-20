@@ -339,7 +339,7 @@ function cppCollectFenceTargets(board, fence) {
     }
     for (let gi = (board.gridItems || []).length - 1; gi >= 0; gi--) {
       const g = board.gridItems[gi];
-      if (g && g.destructible && g.hp > 0 && g.row === pa.row && g.col >= minCol && g.col <= maxCol) {
+      if (g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === pa.row && g.col >= minCol && g.col <= maxCol) {
         gridIndices.push(gi);
       }
     }
@@ -357,7 +357,7 @@ function cppCollectFenceTargets(board, fence) {
     }
     for (let gi = (board.gridItems || []).length - 1; gi >= 0; gi--) {
       const g = board.gridItems[gi];
-      if (g && g.destructible && g.hp > 0 && g.col === pa.col && g.row >= minRow && g.row <= maxRow) {
+      if (g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.col === pa.col && g.row >= minRow && g.row <= maxRow) {
         gridIndices.push(gi);
       }
     }

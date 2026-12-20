@@ -82,8 +82,7 @@ function cppExecuteBombegranateExplosionAndSeeds(self, board) {
   const p = cppResolvePlantEntity(self);
   const b = board || (p && p.m_board) || null;
   if (!p || !b) return 0;
-  b.boardShakeTimer = Math.max(Number(b.boardShakeTimer || 0), 0.24);
-  b.boardShakeMag = Math.max(Number(b.boardShakeMag || 0), 4.5);
+  // User request: disable screen shake when using Bombegranate (sub_abb580 passes 0.0f duration).
   if (typeof b._executeInstantPlant === "function") {
     b._executeInstantPlant(p);
   }

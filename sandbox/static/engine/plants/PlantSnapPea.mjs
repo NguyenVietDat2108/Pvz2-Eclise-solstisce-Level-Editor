@@ -365,7 +365,7 @@ export class PlantSnapPea extends PlantFramework {
     const gItems = Array.isArray(board.gridItems) ? board.gridItems : [];
     for (let i = 0; i < gItems.length; i++) {
       const g = gItems[i];
-      if (!g || g.row !== p.row || !g.destructible || !(g.hp > 0)) continue;
+      if (!g || g.row !== p.row || (!g.destructible || g.hasDirectHitRect === false) || !(g.hp > 0)) continue;
       const gx = typeof g.worldX === "number" ? g.worldX : (coords.lawnX + (Number(g.col || 0) + 0.5) * coords.cellW);
       if (gx >= coords.footX - 10 && gx <= maxX) {
         return 1;

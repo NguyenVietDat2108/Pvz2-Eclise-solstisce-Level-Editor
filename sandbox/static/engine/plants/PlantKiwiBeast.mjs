@@ -180,7 +180,7 @@ function cppHasKiwiTargetInRadius(fw, board, props) {
   if (Array.isArray(board.gridItems)) {
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || g.hp <= 0) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0) continue;
       if (Math.abs(Number(g.row || 0) - Number(p.row || 0)) > reachRows) continue;
       const gx = g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW);
       if (Math.abs(gx - footX) <= reachX) return true;

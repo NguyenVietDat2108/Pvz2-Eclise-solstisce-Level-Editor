@@ -68,8 +68,7 @@ function cppExecuteCherryBombDetonation(self, board) {
   if (typeof b._playSfx === "function") {
     b._playSfx("Play_CherryBomb");
   }
-  b.boardShakeTimer = Math.max(Number(b.boardShakeTimer || 0), 0.24);
-  b.boardShakeMag = Math.max(Number(b.boardShakeMag || 0), 4.5);
+  // User request: disable screen shake when using Cherry Bomb (sub_abb580 passes 0.0f duration).
 
   if (typeof b._executeInstantPlant === "function") {
     b._executeInstantPlant(p);

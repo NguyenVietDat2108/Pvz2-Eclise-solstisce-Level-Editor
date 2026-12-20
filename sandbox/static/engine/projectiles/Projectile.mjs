@@ -375,7 +375,7 @@ export class Projectile extends BoardEntity {
     if (this.hitsGridItems && Array.isArray(board.gridItems)) {
       for (let i = 0; i < board.gridItems.length; i++) {
         const gi = board.gridItems[i];
-        if (!gi || gi.isDead || !gi.blocksStraightProjectiles || gi.row !== this.row) continue;
+        if (!gi || gi.isDead || gi.hasDirectHitRect === false || !gi.blocksStraightProjectiles || gi.row !== this.row) continue;
         if (this.hitEntityUids.has(gi.uid)) continue;
         if (boxesOverlap600p(projBox, gi.getHitRect600p())) {
           this.hitEntityUids.add(gi.uid);

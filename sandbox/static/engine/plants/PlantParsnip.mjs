@@ -187,7 +187,7 @@ function cppQueryParsnipAction0Target(p, board, dirCode = 2) {
   if (Array.isArray(board.gridItems)) {
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row) continue;
       const gx = typeof g.worldX === "number" ? g.worldX : (pos.lawnX + (Number(g.col || 0) + 0.5) * pos.cellW);
       if (gx >= minX && gx <= maxX && gx < bestGx) {
         bestGx = gx;

@@ -10,6 +10,11 @@
  */
 import { ZombieAnimRig } from "./AnimRigBase.mjs";
 
+const DARK_KING_ARM_DROP_LAYERS = Object.freeze([
+  "king_arm_front_lower",
+  "king_hand_front",
+]);
+
 export class ZombieAnimRig_DarkKing extends ZombieAnimRig {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -20,4 +25,9 @@ export class ZombieAnimRig_DarkKing extends ZombieAnimRig {
   });
 
   static clipGetterSlots = Object.freeze([]);
+
+  // ZombieAnimRig_DarkKing::vfunc_56 @ 0xafbc84
+  getZombieArmDropLayers(stateCtx, pam) {
+    return DARK_KING_ARM_DROP_LAYERS;
+  }
 }

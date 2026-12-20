@@ -1,10 +1,9 @@
 /**
  * CollectableSun.mjs
- * libPVZ2.so CollectableSun. Shell: its own C++ vtable slots are not ported yet.
+ * libPVZ2.so CollectableSun — ported ES6 board entity module.
  * RTTI Inheritance: CollectableSun -> Collectable -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x2395208 (65 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libSnowie references (if applicable): sub_40c18
  */
 import { Collectable } from "./Collectable.mjs";
 
@@ -15,4 +14,17 @@ export class CollectableSun extends Collectable {
     virtualSlotCount: 65,
     rttiChain: ["CollectableSun", "Collectable", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
+
+  // CollectableSun::vfunc_49 @ 0x75ade4
+  onSpawned(...args) {
+    this.m_spawned = true;
+    this.m_value = this.m_value ?? 25;
+    return this;
+  }
+
+  // CollectableSun::vfunc_53 @ 0x75a964
+  onCollectableSpawnedHook(...args) {
+    this.m_autoCollectFlag = 0;
+    return;
+  }
 }

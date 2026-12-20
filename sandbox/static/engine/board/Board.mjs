@@ -2,6 +2,7 @@
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
  * ============================================================================ */
+import { resolveStaticWwiseBgmPlan } from "../audio/WwiseBgmTable.mjs";
 import {
   VIEWPORT_SPACE,
   getViewportUseLawnZoom,
@@ -43,7 +44,7 @@ export function installBoard() {
     BOARD_TO_PX = vp.BOARD_TO_SCREEN_X;
   });
 
-  const ASSET_VER = "v153";
+  const ASSET_VER = "v288";
   const PAM_SCALE = 0.78;
   let _pamUidCounter = 0;
 
@@ -255,9 +256,19 @@ export function installBoard() {
       this._prewarmCoreUiAndEffectAssets();
 
       this.mode = "setup";
-      this.showGrid = true;
+      this.showGrid = false;
       this.showStreetPreview = false;
       this.showHpBars = false;
+      try {
+        const vpRaw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem("solstice.viewPrefs.v1") : null;
+        if (vpRaw) {
+          const vpObj = JSON.parse(vpRaw);
+          if (vpObj && typeof vpObj === "object") {
+            if (typeof vpObj.showGrid === "boolean") this.showGrid = vpObj.showGrid;
+            if (typeof vpObj.showHpBars === "boolean") this.showHpBars = vpObj.showHpBars;
+          }
+        }
+      } catch (_e) {}
       this.cameraX = 0;
       this.cameraTargetX = 0;
       this.running = false;
@@ -521,11 +532,32 @@ export function installBoard() {
     // The live stage module takes the level's C++ stage class (LEVELMODULES.json <X>StageProperties -> <X>Stage, e.g.
     // EgyptStage; StageModuleProperties -> StageModule), so the boardEntities stage modules' ported slots reach it
     _promoteStageModuleToLevelStage() {
+      if (typeof window !== "undefined") window.__solsticeActiveBoard = this;
       const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
       if (!Reg || typeof Reg.promoteToClass !== "function" || !this.m_stageModule) return;
+      const stgLow = String(this.stageId || "").toLowerCase();
       const chain = this.stageInfo && Array.isArray(this.stageInfo.classChain) ? this.stageInfo.classChain : [];
       const propsCls = chain.find((c) => /Stage(Module)?Properties$/.test(String(c || ""))) || "";
-      Reg.promoteToClass(this.m_stageModule, propsCls ? propsCls.replace(/Properties$/, "") : "StageModule", "StageModule", this);
+      let targetCls = propsCls ? propsCls.replace(/Properties$/, "") : "StageModule";
+      if (/beach.*night/.test(stgLow) || propsCls === "BeachNightStageProperties") {
+        targetCls = "BeachNightStage";
+      } else if ((targetCls === "StageModule" || !Reg.getClass(targetCls)) && /west|cowboy/.test(stgLow)) {
+        targetCls = "WestStage";
+      } else if ((targetCls === "StageModule" || !Reg.getClass(targetCls)) && /iceage/.test(stgLow)) {
+        targetCls = "IceAgeStage";
+      }
+      Reg.promoteToClass(this.m_stageModule, targetCls, "StageModule", this);
+      if (typeof this.m_stageModule.initObject === "function") {
+        this.m_stageModule.initObject(this);
+      }
+    }
+
+    getTileElevationBu(col, row) {
+      const lm = typeof window !== "undefined" && window.PvZ2Es6Classes && window.PvZ2Es6Classes.levelModules;
+      if (lm && lm.ElevationModule) {
+        return lm.ElevationModule.computeTileElevationBu(this, col, row);
+      }
+      return 0;
     }
 
     _screenToBoardY(py) {
@@ -1941,6 +1973,7 @@ export function installBoard() {
           basicZombieTypeName: (stg && stg.basicZombieTypeName) || modObb.BasicZombieTypeName || "",
           railcartDefaultTypeName: (stg && stg.railcartDefaultTypeName) || modObb.RailcartDefaultTypeName || "",
           gravestoneDefaultTypeName: (stg && stg.gravestoneDefaultTypeName) || modObb.GravestoneDefaultTypeName || "",
+          disabledStreetCells: Array.isArray(modObb.DisabledStreetCells) ? modObb.DisabledStreetCells : [],
           plankExcludePlants: plankList,
         };
         if (!this._defaultRailcartType && enrichedStage.railcartDefaultTypeName) {
@@ -3322,23 +3355,47 @@ export function installBoard() {
       const vUrl = url.startsWith("/api/") && !url.includes("?") ? `${url}?v=${ASSET_VER}` : url;
       let entry = this._imgCache.get(vUrl);
       const nowMs = Date.now();
-      if (entry && entry.failedAt && (entry.retries || 0) < 3 && (nowMs - entry.failedAt) > 3500) {
+      const bindImgHandlers = (imgObj, ent) => {
+        imgObj.onload = () => {
+          const nw = Number(imgObj.naturalWidth || imgObj.width || 0);
+          const nh = Number(imgObj.naturalHeight || imgObj.height || 0);
+          if (nw <= 1 && nh <= 1) {
+            ent.ok = false;
+            ent.empty = true;
+            ent.failedAt = 0;
+          } else {
+            ent.ok = true;
+            ent.empty = false;
+            ent.failedAt = 0;
+          }
+        };
+        imgObj.onerror = () => { ent.failedAt = Date.now(); };
+      };
+      if (entry && !entry.empty && entry.failedAt && (entry.retries || 0) < 3 && (nowMs - entry.failedAt) > 3500) {
         const retryCount = (entry.retries || 0) + 1;
         const img = new Image();
-        entry = { img, ok: false, retries: retryCount, failedAt: 0 };
-        img.onload = () => { entry.ok = true; entry.failedAt = 0; };
-        img.onerror = () => { entry.failedAt = Date.now(); };
+        entry = { img, ok: false, empty: false, retries: retryCount, failedAt: 0 };
+        bindImgHandlers(img, entry);
         img.src = vUrl + (vUrl.includes("?") ? "&" : "?") + "_rt=" + retryCount;
         this._imgCache.set(vUrl, entry);
       } else if (!entry) {
         const img = new Image();
-        entry = { img, ok: false, retries: 0, failedAt: 0 };
-        img.onload = () => { entry.ok = true; entry.failedAt = 0; };
-        img.onerror = () => { entry.failedAt = Date.now(); };
+        entry = { img, ok: false, empty: false, retries: 0, failedAt: 0 };
+        bindImgHandlers(img, entry);
         img.src = vUrl;
         this._imgCache.set(vUrl, entry);
       }
-      return entry.ok ? entry.img : null;
+      if (entry && entry.ok && entry.img) {
+        const nw = Number(entry.img.naturalWidth || entry.img.width || 0);
+        const nh = Number(entry.img.naturalHeight || entry.img.height || 0);
+        if (nw <= 1 && nh <= 1) {
+          entry.ok = false;
+          entry.empty = true;
+          return null;
+        }
+        return entry.img;
+      }
+      return null;
     }
 
     _getPam(kind, id) {
@@ -3353,7 +3410,7 @@ export function installBoard() {
         fetch(`/api/pam/${kind}/${encodeURIComponent(cleanId)}.json?v=${ASSET_VER}`)
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
-            if (data && data.images) {
+            if (data && Array.isArray(data.images) && data.images.length > 0 && data.clips && Object.keys(data.clips).length > 0) {
               this._h1_normalizePam(data);
               for (const im of data.images) {
                 if (im.atlas) this._getImg(`/api/atlas/${im.atlas}.png`);
@@ -3367,7 +3424,7 @@ export function installBoard() {
             entry.loading = false;
           });
       }
-      return entry.ok ? entry.data : null;
+      return (entry.ok && entry.data && Array.isArray(entry.data.images) && entry.data.images.length > 0) ? entry.data : null;
     }
 
     _isPamAtlasReady(pam) {
@@ -4619,7 +4676,22 @@ export function installBoard() {
       this.streetPreviewDinos.sort((a, b) => a.row - b.row);
     }
 
-    resetWithState(editorState) {
+    // GridItem::vfunc_20 @ 0x806550: degenerate HitRect (64 + HitRectOffsetWidth <= 0, e.g. gravestone_tutorial -200 -> -136)
+  // cannot be directly targeted or collided by straight/homing/lobbed projectiles, only damaged by radial splash / AoE.
+  _canDirectHitGridItem(g) {
+    if (!g || !g.destructible || (typeof g.hp === "number" && g.hp <= 0)) return false;
+    if (g.hasDirectHitRect === false) return false;
+    const lowId = String(g.id || "").trim().toLowerCase();
+    if (lowId === "gravestone_tutorial") return false;
+    const props = g.props || (g.obb && g.obb.props && g.obb.props.objdata) || null;
+    if (props) {
+      if (64 + Math.trunc(Number(props.HitRectOffsetWidth || 0)) <= 0) return false;
+      if (Math.trunc(Number(props.HitRectOffsetX || 0)) <= -1000) return false;
+    }
+    return true;
+  }
+
+  resetWithState(editorState) {
       if (window.PvZ2Audio && typeof window.PvZ2Audio.stopAllSfx === "function") {
         window.PvZ2Audio.stopAllSfx(0.015);
       }
@@ -4655,6 +4727,10 @@ export function installBoard() {
       this.streetPreviewZombies = [];
       this.projectiles = [];
       this.splats = [];
+      this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_GRASS");
+      this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_DIRT");
+      this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_PIRATE");
+      this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_FUTURE");
       this.gridItems = [];
       this.decorGridItems = [];
       this.deadPlantGraveyard = [];
@@ -5225,29 +5301,48 @@ export function installBoard() {
         }
       }
 
-      for (let idx = 0; idx < list.length && idx < 16; idx++) {
-        const pz = list[idx];
-        if (!pz || !pz.id) continue;
-        const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || {
-          id: pz.id,
-          hp: 190,
-          armorHp: 0,
-          armorType: "",
-        };
-        this._getPam("zombie", zcat.id);
-        this._getImg(`/api/asset/zombie/${zcat.id}.png`);
-        const isTallSetupPrev = Boolean(zcat.isGarg || /^ZombieZombossMech/.test(String(zcat.zombieClass || "")) || (zcat.artScale && zcat.artScale >= 1.6));
-        const r = (pz.row >= 1 && pz.row <= ROWS)
-          ? (pz.row - 1)
-          : (isTallSetupPrev ? [2, 3, 1, 4][idx % 4] : [1, 3, 2, 4, 0][idx % ROWS]);
-        const delayShift = Math.min(54, pz.delay * 4);
-        const colSlot = Math.floor(idx / ROWS);
-        const wx = 1412 + colSlot * 44 + ((idx * 21) % 24) + delayShift;
-        this.streetPreviewZombies.push(
-          this._makeStreetPreviewZombie(zcat, r, Math.min(1605, wx), pz.pf, pz.delay, (idx * 0.37) % 3.0, pz.spec)
-        );
+      if (this.mode === "battle" && typeof this._buildBattleStreetPreview === "function") {
+        this._buildBattleStreetPreview();
+      } else {
+        const setupCandidates = [];
+        for (let idx = 0; idx < list.length && setupCandidates.length < 14; idx++) {
+          const pz = list[idx];
+          if (!pz || !pz.id) continue;
+          const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || {
+            id: pz.id,
+            hp: 190,
+            armorHp: 0,
+            armorType: "",
+          };
+          this._getPam("zombie", zcat.id);
+          this._getImg(`/api/asset/zombie/${zcat.id}.png`);
+          const forcedRow = (pz.row >= 1 && pz.row <= ROWS) ? (pz.row - 1) : null;
+          setupCandidates.push({ zcat, spec: pz.spec, pf: pz.pf, delay: pz.delay, forcedRow });
+        }
+        const placedSetup = typeof this._assignStreetGridCells === "function"
+          ? this._assignStreetGridCells(setupCandidates)
+          : setupCandidates.map((it, idx) => ({
+              ...it,
+              wx: LAWN_X + COLS * CELL_W + 68 + Math.floor(idx / ROWS) * 44 + ((idx * 21) % 24),
+              visRow: it.forcedRow != null ? it.forcedRow : [1, 3, 2, 0, 3.5][idx % ROWS],
+            }));
+        for (let idx = 0; idx < placedSetup.length; idx++) {
+          const it = placedSetup[idx];
+          const spz = this._makeStreetPreviewZombie(
+            it.zcat,
+            Math.round(it.visRow),
+            it.wx,
+            it.pf,
+            it.delay,
+            (idx * 0.37) % 3.0,
+            it.spec
+          );
+          spz.visualRow = it.visRow;
+          spz.m_isStreetZombie = true;
+          this.streetPreviewZombies.push(spz);
+        }
+        this.streetPreviewZombies.sort((a, b) => (a.visualRow ?? a.row) - (b.visualRow ?? b.row) || a.x - b.x);
       }
-      this.streetPreviewZombies.sort((a, b) => a.row - b.row || a.x - b.x);
       if (this.mode === "battle") {
         if (this.seedMode === "chooser") {
           // StandardLevelIntro ("SpawnStreetDinos" sub_6f1368): wait until camera arrives at Seed Chooser before walking dinos in!
@@ -5422,6 +5517,9 @@ export function installBoard() {
           this.chooserSlide = 1;
           this.seedBankSlide = 1;
           this.hudSlide = 1;
+          if (this.suns && this.suns.length) this.suns.length = 0;
+          if (this.groundCoins && this.groundCoins.length) this.groundCoins.length = 0;
+          if (this.plantFoodDrops && this.plantFoodDrops.length) this.plantFoodDrops.length = 0;
         } else if (this.battlePhase === "objectives_modal") {
           this.cameraX = 0;
           this.cameraTargetX = 0;
@@ -6342,66 +6440,187 @@ export function installBoard() {
         });
     }
 
-    _desiredBgmTrack(board) {
-      if (!board) return { key: "", url: "" };
+    setJukeboxOverride(ov, board = null) {
+      this.jukeboxOverride = ov && ov.active ? { ...ov } : null;
+      if (board) this.syncBoardState(board);
+      return this.jukeboxOverride;
+    }
+
+    _resolveStageAmbientEvent(stageId, board = null) {
+      const stgLow = String(stageId || "").toLowerCase();
+      const modObb = (board && board.stageInfo && board.stageInfo.moduleObb) || {};
+      let suf = String(modObb.AmbientAudioSuffix || (board && board.m_stageModule && board.m_stageModule.m_ambientAudioSuffix) || "");
+      if (!suf) {
+        // Fallback StageModuleProperties::AmbientAudioSuffix values from LEVELMODULES.json
+        if (stgLow.includes("egypt")) suf = "Egypt_Wind_BG";
+        else if (stgLow.includes("pirate")) suf = "PVZ_Pirate_BG_WaterBubble_LP_02";
+        else if (stgLow.includes("west") || stgLow.includes("cowboy")) suf = "WildWest_Wind";
+        else if (stgLow.includes("tutorial") || stgLow.includes("frontlawn")) suf = "Amb_Tutorial_Garden_BG_LP";
+      }
+      if (!suf) return "";
+      // StageModule::sub_8216d8 @ 0x8216d8 concatenates "Play_" + AmbientAudioSuffix
+      return suf.startsWith("Play_") ? suf : `Play_${suf}`;
+    }
+
+    _resolveAutoMinigameMusicType(board, stageId) {
+      if (!board) return "";
       const st = board.state || {};
-      const meta = st.meta || {};
-      const stageId = String(board.stageId || meta.stage || "TutorialStage").trim();
-      if (board.chooserZenGardenOpen || board.loseZenGardenOpen) {
-        const zgKey = "zengarden";
-        const zgUrl = this.hasBackendBgmApi
-          ? `/api/audio/bgm?track=${encodeURIComponent(zgKey)}&stage=${encodeURIComponent(stageId)}&phase=zengarden`
-          : "";
-        return { key: zgUrl ? zgKey : "", url: zgUrl };
+      const ch = st.challenges || {};
+      // StageModule::sub_81f0b4 MiniGameMusicEnableList auto-routing:
+      // Ultimate Battle (MiniGame_A): Last Stand, Column Like You See 'Em, Danger Room / Portal Combat
+      if (ch.lastStand || board.isColumnMinigame || board.isDangerRoom) {
+        return "MiniGame_A";
       }
-      if (board.mode !== "battle") {
-        if (board.chooserAlmanacOpen) {
-          const almKey = `chooser:${stageId.toLowerCase()}`;
-          const almUrl = this.hasBackendBgmApi
-            ? `/api/audio/bgm?track=${encodeURIComponent(almKey)}&stage=${encodeURIComponent(stageId)}&phase=chooser`
-            : "";
-          return { key: almUrl ? almKey : "", url: almUrl };
-        }
-        return { key: "", url: "" };
+      // Demonstration Mini-Game (MiniGame_B): Bowling, Vasebreaker, Beghouled, Whack-a-Zombie, I,Zombie
+      if (board.isBowlingMinigame || board.isVaseBreaker || board.isBeghouled || board.isWhackAZombie || board.isIZombie) {
+        return "MiniGame_B";
       }
-      if (board.outcome === "win" || board.outcome === "lose") return { key: "", url: "" };
-      const hasZomboss = Array.isArray(board.zombies) && board.zombies.some((z) => z && (z.isBoss || /^ZombieZombossMech/.test(String(z.zombieClass || ""))));
-      const activeJam = String(board.activeJam || "").toLowerCase();
       if (board.m_stageModule && typeof board.m_stageModule.startStageWorldMusic === "function" && board._stageMusicResolvedStageId !== stageId) {
         board._stageMusicResolvedStageId = stageId;
         board._resolvedStageMusic = board.m_stageModule.startStageWorldMusic(board, { dryRun: true });
       }
-      const stageMusicOv = (board._resolvedStageMusic && board._resolvedStageMusic.minigameOverridePath) || "";
-      const musicType = String(meta.musicType || meta.music || stageMusicOv || "").trim();
+      return (board._resolvedStageMusic && board._resolvedStageMusic.minigameOverridePath) || "";
+    }
+
+    resolveEffectiveMusicPlan(board) {
+      if (!board) return { trackKey: "", url: "", musicType: "", musicPhase: "", ambientKey: "", jamGenre: "" };
+      const st = board.state || {};
+      const meta = st.meta || {};
+      const jb = this.jukeboxOverride && this.jukeboxOverride.active ? this.jukeboxOverride : null;
+      const stageId = (jb && jb.stageId && jb.stageId !== "auto")
+        ? String(jb.stageId)
+        : String(board.stageId || meta.stage || "TutorialStage").trim();
+      const ambientKey = (!jb || jb.ambientEnabled !== false) ? this._resolveStageAmbientEvent(stageId, board) : "";
+
+      if ((jb && jb.theme === "zengarden") || board.chooserZenGardenOpen || board.loseZenGardenOpen) {
+        const zgStatic = resolveStaticWwiseBgmPlan({ stageId, isZenGarden: true });
+        const zgUrl = (zgStatic && zgStatic.url) || (this.hasBackendBgmApi
+          ? `/api/audio/bgm?track=zengarden&stage=${encodeURIComponent(stageId)}&phase=zengarden`
+          : "");
+        return {
+          trackKey: zgUrl ? "zengarden" : "",
+          url: zgUrl,
+          introUrl: (zgStatic && zgStatic.introUrl) || "",
+          loopUrls: (zgStatic && Array.isArray(zgStatic.loopUrls)) ? zgStatic.loopUrls : null,
+          loopStartSec: (zgStatic && typeof zgStatic.loopStartSec === "number") ? zgStatic.loopStartSec : null,
+          loopEndSec: (zgStatic && typeof zgStatic.loopEndSec === "number") ? zgStatic.loopEndSec : null,
+          musicType: "zengarden",
+          musicPhase: "zengarden",
+          ambientKey: "",
+          jamGenre: "",
+        };
+      }
+
+      if (board.mode !== "battle" && !(jb && jb.auditionInSetup)) {
+        if (board.chooserAlmanacOpen) {
+          const almKey = `chooser:${stageId.toLowerCase()}`;
+          const almStatic = resolveStaticWwiseBgmPlan({ stageId, musicPhase: "chooser" });
+          const almUrl = (almStatic && almStatic.url) || (this.hasBackendBgmApi
+            ? `/api/audio/bgm?track=${encodeURIComponent(almKey)}&stage=${encodeURIComponent(stageId)}&phase=chooser`
+            : "");
+          return {
+            trackKey: almUrl ? almKey : "",
+            url: almUrl,
+            introUrl: (almStatic && almStatic.introUrl) || "",
+            loopUrls: (almStatic && Array.isArray(almStatic.loopUrls)) ? almStatic.loopUrls : null,
+            loopStartSec: (almStatic && typeof almStatic.loopStartSec === "number") ? almStatic.loopStartSec : null,
+            loopEndSec: (almStatic && typeof almStatic.loopEndSec === "number") ? almStatic.loopEndSec : null,
+            musicType: "",
+            musicPhase: "chooser",
+            ambientKey: "",
+            jamGenre: "",
+          };
+        }
+        return { trackKey: "", url: "", musicType: "", musicPhase: "", ambientKey: "", jamGenre: "" };
+      }
+      if (!jb && (board.outcome === "win" || board.outcome === "lose")) {
+        return { trackKey: "", url: "", musicType: "", musicPhase: "", ambientKey: "", jamGenre: "" };
+      }
+
+      const bossEnt = Array.isArray(board.zombies)
+        ? board.zombies.find((z) => z && (z.isBoss || z.isZombossMech || /^ZombieZombossMech/.test(String(z.zombieClass || ""))))
+        : null;
+      const hasZomboss = (jb && jb.theme === "zomboss") || Boolean(board.isZombossBattle) || Boolean(bossEnt);
+      const activeJam = String((jb && jb.jam !== undefined ? jb.jam : board.activeJam) || "").toLowerCase();
+      const autoMg = this._resolveAutoMinigameMusicType(board, stageId);
+      const songOverride = String(board._levelSongOverrideMusicType || board._levelSongOverride || "");
+      let musicType = "";
+      if (jb && jb.theme && jb.theme !== "auto") {
+        musicType = (jb.theme === "world" || jb.theme === "zomboss") ? "" : jb.theme;
+      } else {
+        musicType = String(songOverride || meta.musicType || meta.music || autoMg || "").trim();
+      }
+
       const phase = String(board.battlePhase || "");
-      const isChooserPhase =
+      // MusicDelayForLastStandStart: keep pre-battle chooser music active during last_stand_setup until LET'S ROCK!
+      const delayForLastStand = Boolean(board._levelSongOverrideMusicDelay);
+      const isChooserPhase = !(jb && jb.auditionInSetup) && (
         phase === "objectives_modal" ||
         phase === "intro_pan" ||
         phase === "chooser" ||
         phase === "chooser_outro" ||
-        phase === "last_stand_setup";
-      const musicPhase = isChooserPhase ? "chooser" : String(board._musicWavePhase || "gamestart");
+        (delayForLastStand && phase === "last_stand_setup")
+      );
+      let musicPhase;
+      if (jb && jb.phase && jb.phase !== "auto") {
+        musicPhase = String(jb.phase);
+      } else if (isChooserPhase) {
+        musicPhase = "chooser";
+      } else if (hasZomboss && !(activeJam && activeJam !== "jam_none" && activeJam !== "none")) {
+        const zbIdx = Math.max(0, Math.trunc(Number((bossEnt && (bossEnt.zombossStageIdx ?? bossEnt.i32_488)) || 0)));
+        musicPhase = zbIdx >= 2 ? "wave3" : (zbIdx === 1 ? "wave2" : "wave1");
+      } else {
+        musicPhase = String(board._musicWavePhase || "gamestart");
+      }
 
       let trackKey = "";
-      if (isChooserPhase) {
-        trackKey = `chooser:${stageId.toLowerCase()}`;
+      if (musicPhase === "chooser") {
+        trackKey = `chooser:${stageId.toLowerCase()}:${musicType.toLowerCase()}`;
       } else if (activeJam && activeJam !== "jam_none" && activeJam !== "none") {
         trackKey = `jam:${activeJam}`;
       } else if (hasZomboss) {
         trackKey = `zomboss:${stageId.toLowerCase()}:${musicPhase}`;
       } else if (musicType) {
-        trackKey = `music:${musicType.toLowerCase()}:${musicPhase}`;
+        trackKey = `music:${stageId.toLowerCase()}:${musicType.toLowerCase()}:${musicPhase}`;
       } else {
         trackKey = `stage:${stageId.toLowerCase()}:${musicPhase}`;
       }
 
-      let url = "";
-      if (this.hasBackendBgmApi) {
+      const staticPlan = resolveStaticWwiseBgmPlan({
+        stageId,
+        musicType,
+        musicPhase,
+        jamGenre: activeJam,
+        isZomboss: hasZomboss,
+        isZenGarden: false,
+      });
+      let url = (staticPlan && staticPlan.url) || "";
+      if (!url && this.hasBackendBgmApi) {
         url = `/api/audio/bgm?track=${encodeURIComponent(trackKey)}&stage=${encodeURIComponent(stageId)}&music=${encodeURIComponent(musicType)}&jam=${encodeURIComponent(activeJam)}&phase=${encodeURIComponent(musicPhase)}`;
-      } else if (trackKey.startsWith("zomboss") && this.wavBaseRoute && this.bankWavRels.has("ZOMBOSS_MUSIC")) {
+      } else if (!url && trackKey.startsWith("zomboss") && this.wavBaseRoute && this.bankWavRels.has("ZOMBOSS_MUSIC")) {
         url = this.wavBaseRoute + this.bankWavRels.get("ZOMBOSS_MUSIC")[0];
       }
-      return { key: url ? trackKey : "", url };
+      return {
+        trackKey,
+        url,
+        introUrl: (staticPlan && staticPlan.introUrl) || "",
+        loopUrls: (staticPlan && Array.isArray(staticPlan.loopUrls)) ? staticPlan.loopUrls : null,
+        loopStartSec: (staticPlan && typeof staticPlan.loopStartSec === "number") ? staticPlan.loopStartSec : null,
+        loopEndSec: (staticPlan && typeof staticPlan.loopEndSec === "number") ? staticPlan.loopEndSec : null,
+        stageId,
+        musicType,
+        musicPhase,
+        ambientKey,
+        jamGenre: activeJam,
+        isMinigameAuto: Boolean(!meta.musicType && autoMg),
+        isJukeboxOverride: Boolean(jb),
+      };
+    }
+
+    _desiredBgmTrack(board) {
+      const plan = this.resolveEffectiveMusicPlan(board);
+      this.ambientCurrentKey = plan.ambientKey || "";
+      return { key: plan.url ? plan.trackKey : "", url: plan.url, plan };
     }
 
     syncBoardState(board) {
@@ -6419,16 +6638,44 @@ export function installBoard() {
       }
       if (typeof Audio === "undefined") return;
 
-      const stopBgmNode = () => {
-        if (this.bgmIntroNode) {
-          try { this.bgmIntroNode.stop(0); } catch (_e) {}
-          try { this.bgmIntroNode.disconnect(); } catch (_e) {}
-          this.bgmIntroNode = null;
-        }
-        if (this.bgmSourceNode) {
-          try { this.bgmSourceNode.stop(0); } catch (_e) {}
-          try { this.bgmSourceNode.disconnect(); } catch (_e) {}
+      const stopBgmNode = (crossfadeSec = 0) => {
+        const ctxNow = this.ctx;
+        if (crossfadeSec > 0.01 && ctxNow && this.bgmTrackGain && (this.bgmSourceNode || this.bgmIntroNode)) {
+          const retiringGain = this.bgmTrackGain;
+          const retiringSrc = this.bgmSourceNode;
+          const retiringIntro = this.bgmIntroNode;
+          this.bgmTrackGain = null;
           this.bgmSourceNode = null;
+          this.bgmIntroNode = null;
+          try {
+            const t0 = ctxNow.currentTime;
+            const curve = new Float32Array(17);
+            for (let ci = 0; ci <= 16; ci++) {
+              curve[ci] = Math.cos((ci / 16) * Math.PI * 0.5);
+            }
+            retiringGain.gain.cancelScheduledValues(t0);
+            retiringGain.gain.setValueCurveAtTime(curve, t0, crossfadeSec);
+          } catch (_e) {}
+          setTimeout(() => {
+            try { if (retiringIntro) { retiringIntro.stop(0); retiringIntro.disconnect(); } } catch (_e1) {}
+            try { if (retiringSrc) { retiringSrc.stop(0); retiringSrc.disconnect(); } } catch (_e2) {}
+            try { retiringGain.disconnect(); } catch (_e3) {}
+          }, Math.ceil(crossfadeSec * 1000) + 25);
+        } else {
+          if (this.bgmIntroNode) {
+            try { this.bgmIntroNode.stop(0); } catch (_e) {}
+            try { this.bgmIntroNode.disconnect(); } catch (_e) {}
+            this.bgmIntroNode = null;
+          }
+          if (this.bgmSourceNode) {
+            try { this.bgmSourceNode.stop(0); } catch (_e) {}
+            try { this.bgmSourceNode.disconnect(); } catch (_e) {}
+            this.bgmSourceNode = null;
+          }
+          if (this.bgmTrackGain) {
+            try { this.bgmTrackGain.disconnect(); } catch (_e) {}
+            this.bgmTrackGain = null;
+          }
         }
         if (this.bgmAudio && !this.bgmAudio.paused) {
           this.bgmAudio.pause();
@@ -6447,7 +6694,7 @@ export function installBoard() {
         this.stopSfx("Stop_Zen_Garden_Music", 0.02);
       }
 
-      // VictoryOutroModule.cpp (Play_WinMusic) & PointOfLossModule.cpp (Play_LoseMusic)
+      // VictoryOutroModule.cpp (Set_Switch_Music_WinGame) & PointOfLossModule.cpp (Set_Switch_Music_LoseGame)
       if (board.mode === "battle" && (board.outcome === "win" || board.outcome === "lose")) {
         if (board._playedOutcomeStinger !== board.outcome) {
           board._playedOutcomeStinger = board.outcome;
@@ -6455,6 +6702,40 @@ export function installBoard() {
           this.bgmCurrentKey = "";
           this.bgmTargetUrl = "";
           this.stopAllSfx(0.02, true);
+          const stOut = board.state || {};
+          const metaOut = stOut.meta || {};
+          const stgOut = String(board.stageId || metaOut.stage || "TutorialStage").trim();
+          const autoMgOut = this._resolveAutoMinigameMusicType(board, stgOut);
+          const mtOut = String(board._levelSongOverride || metaOut.musicType || metaOut.music || autoMgOut || "").trim();
+          const isZbOut = Boolean(board.isZombossBattle) ||
+            (Array.isArray(board.zombies) && board.zombies.some((z) => z && (z.isBoss || z.isZombossMech || /^ZombieZombossMech/.test(String(z.zombieClass || "")))));
+          const stingerPlan = resolveStaticWwiseBgmPlan({
+            stageId: stgOut,
+            musicType: mtOut,
+            musicPhase: board.outcome === "win" ? "wingame" : "losegame",
+            isZomboss: isZbOut,
+          });
+          if (stingerPlan && stingerPlan.url && !this.muted && this.musicVol > 0.001) {
+            const ctxSt = this._ensureContext();
+            if (ctxSt && this.bgmGain && typeof fetch === "function" && this.unlocked) {
+              fetch(stingerPlan.url)
+                .then((r) => (r && r.ok ? r.arrayBuffer() : Promise.reject()))
+                .then((ab) => ctxSt.decodeAudioData(ab))
+                .then((buf) => {
+                  if (board.outcome !== board._playedOutcomeStinger || this.muted) return;
+                  const sNode = ctxSt.createBufferSource();
+                  sNode.buffer = buf;
+                  sNode.loop = false;
+                  this.bgmGain.gain.value = clamp(this.musicVol * 0.88, 0, 1);
+                  sNode.connect(this.bgmGain);
+                  sNode.start(0);
+                })
+                .catch(() => {
+                  this.playSfx(board.outcome === "win" ? "Play_WinMusic" : "Play_LoseMusic", board);
+                });
+              return;
+            }
+          }
           this.playSfx(board.outcome === "win" ? "Play_WinMusic" : "Play_LoseMusic", board);
           return;
         }
@@ -6483,7 +6764,7 @@ export function installBoard() {
         }
         this.bgmPaused = false;
         if (this.bgmCurrentKey !== want.key || this.bgmTargetUrl !== want.url) {
-          stopBgmNode();
+          const hadPlayingTrack = Boolean(this.bgmSourceNode || this.bgmIntroNode);
           this.bgmCurrentKey = want.key;
           this.bgmTargetUrl = want.url;
           const reqId = ++this.bgmReqToken;
@@ -6496,43 +6777,84 @@ export function installBoard() {
           };
           const startBufferLoop = (bgmEntry) => {
             if (!bgmEntry || !bgmEntry.buffer || reqId !== this.bgmReqToken || this.muted || this.musicVol <= 0.001 || board.paused) return;
-            stopBgmNode();
+            const xfadeSec = hadPlayingTrack ? 0.18 : 0.0;
+            stopBgmNode(xfadeSec);
             try {
               if (ctx.state === "suspended" && this.unlocked) ctx.resume().catch(() => {});
               this.bgmGain.gain.value = clamp(this.musicVol * 0.85, 0, 1);
               const t0 = ctx.currentTime;
+              const trackGain = ctx.createGain();
+              if (xfadeSec > 0.01) {
+                const inCurve = new Float32Array(17);
+                for (let ci = 0; ci <= 16; ci++) {
+                  inCurve[ci] = Math.sin((ci / 16) * Math.PI * 0.5);
+                }
+                trackGain.gain.setValueCurveAtTime(inCurve, t0, xfadeSec);
+              } else {
+                trackGain.gain.value = 1.0;
+              }
+              trackGain.connect(this.bgmGain);
+              this.bgmTrackGain = trackGain;
               let loopStartAt = t0;
               if (bgmEntry.introBuffer && bgmEntry.introBuffer.duration > 0.05) {
                 const introSrc = ctx.createBufferSource();
                 introSrc.buffer = bgmEntry.introBuffer;
                 introSrc.loop = false;
-                introSrc.connect(this.bgmGain);
+                introSrc.connect(trackGain);
                 introSrc.start(t0);
                 this.bgmIntroNode = introSrc;
                 loopStartAt = t0 + bgmEntry.introBuffer.duration;
               }
-              const src = ctx.createBufferSource();
-              src.buffer = bgmEntry.buffer;
-              src.loop = true;
-              const bufDur = bgmEntry.buffer.duration || 0;
-              if (typeof bgmEntry.loopStartSec === "number" && bgmEntry.loopStartSec >= 0 && bgmEntry.loopStartSec < bufDur - 0.05) {
-                src.loopStart = bgmEntry.loopStartSec;
+              const loopBufs = Array.isArray(bgmEntry.loopBuffers) && bgmEntry.loopBuffers.length > 1
+                ? bgmEntry.loopBuffers
+                : [bgmEntry.buffer];
+              if (loopBufs.length === 1) {
+                const src = ctx.createBufferSource();
+                src.buffer = loopBufs[0];
+                src.loop = true;
+                const bufDur = loopBufs[0].duration || 0;
+                if (typeof bgmEntry.loopStartSec === "number" && bgmEntry.loopStartSec >= 0 && bgmEntry.loopStartSec < bufDur - 0.05) {
+                  src.loopStart = bgmEntry.loopStartSec;
+                }
+                if (typeof bgmEntry.loopEndSec === "number" && bgmEntry.loopEndSec > (src.loopStart || 0) + 0.05 && bgmEntry.loopEndSec <= bufDur + 0.05) {
+                  src.loopEnd = Math.min(bufDur, bgmEntry.loopEndSec);
+                }
+                src.connect(trackGain);
+                src.start(loopStartAt);
+                this.bgmSourceNode = src;
+              } else {
+                const scheduleSeqItem = (seqIdx, startAt) => {
+                  if (reqId !== this.bgmReqToken || this.bgmTrackGain !== trackGain || this.muted || board.paused) return;
+                  const segBuf = loopBufs[seqIdx % loopBufs.length];
+                  const segSrc = ctx.createBufferSource();
+                  segSrc.buffer = segBuf;
+                  segSrc.loop = false;
+                  segSrc.connect(trackGain);
+                  const fireAt = Math.max(ctx.currentTime, startAt);
+                  segSrc.onended = () => {
+                    if (reqId === this.bgmReqToken && this.bgmTrackGain === trackGain && !this.muted && !board.paused) {
+                      scheduleSeqItem((seqIdx + 1) % loopBufs.length, ctx.currentTime);
+                    }
+                  };
+                  segSrc.start(fireAt);
+                  this.bgmSourceNode = segSrc;
+                };
+                scheduleSeqItem(0, loopStartAt);
               }
-              if (typeof bgmEntry.loopEndSec === "number" && bgmEntry.loopEndSec > (src.loopStart || 0) + 0.05 && bgmEntry.loopEndSec <= bufDur + 0.05) {
-                src.loopEnd = Math.min(bufDur, bgmEntry.loopEndSec);
-              }
-              src.connect(this.bgmGain);
-              src.start(loopStartAt);
-              this.bgmSourceNode = src;
             } catch (_e) {}
           };
-          const cachedBgm = this.bgmBufferCache.get(want.url);
+          const planMeta = want.plan || {};
+          const cacheKeyBgm = `${want.key}::${want.url}`;
+          const cachedBgm = this.bgmBufferCache.get(cacheKeyBgm);
           if (cachedBgm && cachedBgm.buffer) {
             startBufferLoop(cachedBgm);
           } else {
-            let hdrLoopStart = null;
-            let hdrLoopEnd = null;
-            let hdrIntroUrl = "";
+            let hdrLoopStart = typeof planMeta.loopStartSec === "number" ? planMeta.loopStartSec : null;
+            let hdrLoopEnd = typeof planMeta.loopEndSec === "number" ? planMeta.loopEndSec : null;
+            let hdrIntroUrl = String(planMeta.introUrl || "").trim();
+            const extraLoopUrls = Array.isArray(planMeta.loopUrls) && planMeta.loopUrls.length > 1
+              ? planMeta.loopUrls.slice(1)
+              : [];
             fetch(want.url)
               .then((r) => {
                 const ct = (r && r.headers && r.headers.get("content-type")) || "";
@@ -6559,13 +6881,25 @@ export function installBoard() {
                     }
                   } catch (_ie) {}
                 }
+                const loopBuffers = [stereoBuf];
+                for (let eli = 0; eli < extraLoopUrls.length; eli++) {
+                  try {
+                    const er = await fetch(extraLoopUrls[eli]);
+                    if (er && er.ok) {
+                      const eab = await er.arrayBuffer();
+                      const eRaw = await ctx.decodeAudioData(eab);
+                      loopBuffers.push(normalizeStereo(eRaw));
+                    }
+                  } catch (_ee) {}
+                }
                 const entryObj = {
                   buffer: stereoBuf,
+                  loopBuffers,
                   introBuffer: introStereo,
                   loopStartSec: Number.isFinite(hdrLoopStart) ? hdrLoopStart : null,
                   loopEndSec: Number.isFinite(hdrLoopEnd) ? hdrLoopEnd : null,
                 };
-                this.bgmBufferCache.set(want.url, entryObj);
+                this.bgmBufferCache.set(cacheKeyBgm, entryObj);
                 startBufferLoop(entryObj);
               })
               .catch(() => {

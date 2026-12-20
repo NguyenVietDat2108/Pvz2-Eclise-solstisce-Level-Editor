@@ -69,6 +69,12 @@ export class DinosaurTyrannosaurus extends Dinosaur {
 
   // DinosaurTyrannosaurus::vfunc_58 @ 0x10e1e64
   enterStateCrsIdle() {
+    const nextX = Number(this.x ?? 0) - 100.0;
+    if (typeof this.setPosition === "function") {
+      this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
+    } else {
+      this.x = nextX;
+    }
     bindTyrannoClipCallback(this, "onIdleContinued", () => this.updateStateCrsIdle());
     return "onIdleContinued";
   }
@@ -86,12 +92,20 @@ export class DinosaurTyrannosaurus extends Dinosaur {
 
   // DinosaurTyrannosaurus::vfunc_61 @ 0x10e2104
   enterStateCrsWalk() {
-    return undefined;
+    // Positions Tyrannosaurus at (float)(this->i32_80 - 100) via BoardEntity::vfunc_13
+    const anchorX = Math.trunc(Number(this.targetX ?? this.homeX ?? this.x ?? 0));
+    const nextX = anchorX - 100;
+    if (typeof this.setPosition === "function") {
+      return this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
+    }
+    this.x = nextX;
+    return nextX;
   }
 
   // DinosaurTyrannosaurus::vfunc_62 @ 0x10e216c
   updateStateCrsWalk() {
-    return undefined;
+    // Mirrors sub_d435fc(this, 8, 0)
+    return setTyrannoState(this, 8, false);
   }
 
   // DinosaurTyrannosaurus::vfunc_63 @ 0x10e2178
@@ -171,7 +185,35 @@ export class DinosaurTyrannosaurus extends Dinosaur {
 
   // DinosaurTyrannosaurus::vfunc_100 @ 0x10e26d8
   updateStateCSTyrannoWait() {
-    return undefined;
+    // Mirrors 0x10e26d8: checks timeout/action limits (sub_d45224 / sub_111ca2c -> state 13 withdraw),
+    // scans targetable zombies via vfunc_94, enters eat state 11 immediately when charmed (sub_111c72c),
+    // or schedules/fires roar state 10 after RoarDelay (+0x138, default 5.0s in DinoTyrannosaurus@PropertySheets).
+    const FLT_MAX = 3.4028235e38;
+    const maxRoars = Number(this.props?.MaxTimesToRoar ?? 2);
+    const maxEats = Number(this.props?.MaxZombiesToEat ?? 5);
+    if (this.exiting || (Number(this._roarsUsed || 0) >= maxRoars) || (Number(this._eatsUsed || 0) >= maxEats)) {
+      return setTyrannoState(this, 13, false);
+    }
+    const targets = this.collectTargetableZombiesInRect(this.getActionTriggerRect());
+    if (targets.length === 0) {
+      this._roarTriggerTime = FLT_MAX;
+      return FLT_MAX;
+    }
+    if (this.charmed) {
+      return setTyrannoState(this, 11, false);
+    }
+    const curTime = Number(this.board?.time ?? this.board?.elapsed ?? 0);
+    const triggerAt = typeof this._roarTriggerTime === "number" ? this._roarTriggerTime : FLT_MAX;
+    if (curTime >= triggerAt) {
+      this._roarTriggerTime = FLT_MAX;
+      this._roarsUsed = Number(this._roarsUsed || 0) + 1;
+      return setTyrannoState(this, 10, false);
+    }
+    if (triggerAt >= FLT_MAX) {
+      const roarDelay = Number(this.props?.RoarDelay ?? 5.0);
+      this._roarTriggerTime = curTime + roarDelay;
+    }
+    return this._roarTriggerTime;
   }
 
   // DinosaurTyrannosaurus::vfunc_101 @ 0x10e2998

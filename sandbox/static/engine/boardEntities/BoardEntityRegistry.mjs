@@ -1,9 +1,11 @@
 /**
  * BoardEntityRegistry.mjs
  * The boardAndCore C++ classes with own vtable slots (mowers, dinosaurs, collectables, particles, effects, stages:
- * 60 classes) -> their ES6 modules; installCppCores copies the ported slot methods onto the live classes.
+ * 63 classes including WestStage, IceAgeStage, and libSnowie BeachNightStage) -> their ES6 modules;
+ * installCppCores copies the ported slot methods onto the live classes.
  */
 import { AnimatePuffballBurst } from "./AnimatePuffballBurst.mjs";
+import { BeachNightStage } from "./BeachNightStage.mjs";
 import { BeachStage } from "./BeachStage.mjs";
 import { BlueberryZapCloud } from "./BlueberryZapCloud.mjs";
 import { CarnivalStage } from "./CarnivalStage.mjs";
@@ -49,6 +51,7 @@ import { GridSquareLaser } from "./GridSquareLaser.mjs";
 import { GridSquareMoonFlowerGlow } from "./GridSquareMoonFlowerGlow.mjs";
 import { HeroesStage } from "./HeroesStage.mjs";
 import { HighTideSign } from "./HighTideSign.mjs";
+import { IceAgeStage } from "./IceAgeStage.mjs";
 import { JoustStage } from "./JoustStage.mjs";
 import { LawnMower } from "./LawnMower.mjs";
 import { LightningBolt } from "./LightningBolt.mjs";
@@ -61,11 +64,13 @@ import { RayEntity } from "./RayEntity.mjs";
 import { SharkMinion } from "./SharkMinion.mjs";
 import { StageModule } from "./StageModule.mjs";
 import { StickybombBomb } from "./StickybombBomb.mjs";
+import { WestStage } from "./WestStage.mjs";
 import { ZombieParticle } from "./ZombieParticle.mjs";
 import { ZombossRocket } from "./ZombossRocket.mjs";
 
 export const CLASS_REGISTRY = Object.freeze({
   AnimatePuffballBurst,
+  BeachNightStage,
   BeachStage,
   BlueberryZapCloud,
   CarnivalStage,
@@ -111,6 +116,7 @@ export const CLASS_REGISTRY = Object.freeze({
   GridSquareMoonFlowerGlow,
   HeroesStage,
   HighTideSign,
+  IceAgeStage,
   JoustStage,
   LawnMower,
   LightningBolt,
@@ -123,6 +129,7 @@ export const CLASS_REGISTRY = Object.freeze({
   SharkMinion,
   StageModule,
   StickybombBomb,
+  WestStage,
   ZombieParticle,
   ZombossRocket,
 });

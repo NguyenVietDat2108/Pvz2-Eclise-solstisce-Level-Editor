@@ -72,7 +72,7 @@ function cppIsTargetEntityAlive(board, targetRec) {
       g &&
       Array.isArray(board.gridItems) &&
       board.gridItems.includes(g) &&
-      g.destructible &&
+      (g.destructible && g.hasDirectHitRect !== false) &&
       g.hp > 0
     );
   }
@@ -100,7 +100,7 @@ function cppCollectEligibleBoardTargets(board, excludeSet = null) {
   if (Array.isArray(board.gridItems)) {
     for (let i = 0; i < board.gridItems.length; i++) {
       const g = board.gridItems[i];
-      if (!g || !g.destructible || g.hp <= 0) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0) continue;
       if (excludeSet && excludeSet.has(g)) continue;
       grids.push(g);
     }

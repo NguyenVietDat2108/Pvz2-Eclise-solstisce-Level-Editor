@@ -194,7 +194,7 @@ export class PlantKernelpult extends PlantFramework {
           : [];
         const gPool = Array.isArray(b.gridItems)
           ? b.gridItems
-              .filter((g) => g && g.destructible && g.hp > 0)
+              .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
               .map((g) => ({
                 isGridTarget: true,
                 x: g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW),

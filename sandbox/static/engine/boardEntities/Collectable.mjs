@@ -133,8 +133,8 @@ export class Collectable extends BoardEntity {
     this._dropState = "collecting";
     this._collectStartX = Number(this.x ?? 0);
     this._collectStartY = Number(this.y ?? 0);
-    this._collectTargetX = Number(ctx?.targetX ?? this._collectTargetX ?? 1118);
-    this._collectTargetY = Number(ctx?.targetY ?? this._collectTargetY ?? 41);
+    this._collectTargetX = Number(ctx?.targetX ?? this._collectTargetX ?? 1051.5);
+    this._collectTargetY = Number(ctx?.targetY ?? this._collectTargetY ?? 32.5);
     this._collectElapsed = 0;
     this._collectDuration = Number(this._collectDuration ?? 0.65);
     this.enterStateCSCollecting();

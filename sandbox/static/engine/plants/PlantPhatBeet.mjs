@@ -167,7 +167,7 @@ function cppHasBeetsRadiusTargets(self, board) {
   });
   if (hasZ) return true;
   return Array.isArray(board.gridItems) && board.gridItems.some((g) => {
-    if (!g || !g.destructible || g.hp <= 0 || Math.abs(g.row - p.row) > 1) return false;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || Math.abs(g.row - p.row) > 1) return false;
     const gx = g.worldX ?? (lawnX + (g.col + 0.5) * cellW);
     return Math.abs(gx - footX) <= spanPx;
   });

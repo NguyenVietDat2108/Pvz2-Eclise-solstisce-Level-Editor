@@ -6,6 +6,367 @@
   // Vietnamese original is remembered so switching back restores it. A MutationObserver handles everything rendered later.
 
   const DICT = {
+
+    // === v284 Complete Bilingual UI & 9-State Animated Cursor Config ===
+    "Lưu tệp (Ctrl+S)": "Save file (Ctrl+S)",
+    "Hoàn tác (Ctrl+Z)": "Undo (Ctrl+Z)",
+    "Làm lại (Ctrl+Y)": "Redo (Ctrl+Y)",
+    "Cúp nâng cấp hồ sơ (Sun khởi đầu, ô hạt, Plant Food, xẻng hoàn Sun, First Aid, máy cắt cỏ) — dùng cho cả Thiết kế & Vào trận":
+      "Profile upgrades (starting sun, seed slots, Plant Food, shovel refund, First Aid, mowers) — active in both Design & Battle",
+    "Bật / Tắt âm thanh PvZ2 (chỉnh chi tiết trong Menu Tạm dừng)": "Toggle PvZ2 audio (fine-tune in the Pause Menu)",
+    "🔊 Âm thanh": "🔊 Audio",
+    "🔇 Tắt tiếng": "🔇 Muted",
+    "Xóa đối tượng (hỗ trợ Nhấn giữ & Quét liên tục hoặc giữ Chuột phải)":
+      "Delete objects (supports Press-and-Hold continuous sweep or holding Right-Click)",
+    "Kích hoạt Event thật của màn (kèm tên Zom + Hàng/Cột) hoặc Event thử nhanh ngay trên sân 60FPS":
+      "Trigger actual level events (with Zombie names + Row/Col) or quick sandbox test events on the 60FPS lawn",
+    "Xem chi tiết toàn bộ Event của màn: tên từng Zombie, Hàng (R1..R5), Cột (C1..C9), Plant Food và kích hoạt 1 chạm":
+      "Inspect all level events: Zombie names, Row (R1..R5), Col (C1..C9), Plant Food, and 1-click trigger",
+    "Trong trận (Đặt tự do): thả khủng long đã thuần hóa (Charmed) hoặc thuần hóa khủng long đang đứng trên hàng":
+      "In battle (Free placement): spawn a charmed dinosaur or charm an active dinosaur on that lane",
+    "FlagWaveInterval (Số đợt mỗi Cờ)": "FlagWaveInterval (waves per Flag)",
+    "Đổi nhanh bậc Tier (T1 -> T2 -> T3) cho cọ đang chọn, gói hạt và cây trên sân (hoặc Shift+Click vào cây)":
+      "Cycle Tier (T1 -> T2 -> T3) for the active brush, seed packets, and lawn plants (or Shift+Click a plant)",
+    "Đổi Tier: T1": "Switch Tier: T1",
+    "Đổi Tier: T2": "Switch Tier: T2",
+    "Đổi Tier: T3": "Switch Tier: T3",
+    "Mất kết nối máy chủ Sandbox (:8766)": "Lost connection to Sandbox server (:8766)",
+    "Hãy chạy": "Please run",
+    "(hoặc": "(or",
+    "). Trang sẽ tự nạp lại ngay khi cổng 8766 mở lại...": "). The page will reload automatically once port 8766 is back online...",
+    "Đợt đang chọn:": "Selected wave:",
+    "Hàng mặc định:": "Default row:",
+    "DANH SÁCH ĐỢT": "WAVE LIST",
+    "WAVE ACTIONS TRONG ĐỢT": "WAVE ACTIONS IN WAVE",
+    "Bảo toàn thứ tự Waves[].actions, hỗ trợ Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern và mọi trường C++ Reflection.":
+      "Preserves Waves[].actions order; supports Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern, and all C++ Reflection fields.",
+    "Cây khóa sẵn trên khay": "Locked pre-picked plants",
+    "Cây cấm dùng": "Banned plants (Blacklist)",
+    "Chỉ cho phép": "Allowed plants only (Whitelist)",
+    "Băng chuyền dọc": "Conveyor belt packets",
+    "Bể Quái Escalation": "Escalation zombie pool",
+    "Cây cần bảo vệ": "Endangered plants to protect",
+
+    // 9-State Animated Cursor Configuration Modal
+    "Bật hoặc tắt con trỏ chuột tuỳ chỉnh (.cur / .ani / .png)": "Enable or disable custom mouse cursors (.cur / .ani / .webp / .png)",
+    "Con trỏ tuỳ chỉnh": "Custom cursor",
+    "Cài đặt con trỏ...": "Cursor settings...",
+    "Cài đặt đủ 9 trạng thái con trỏ chuột động (.ANI / .WEBP / .CUR / .PNG / Lưới 3×3)":
+      "9-State Animated Mouse Cursor Settings (.ANI / .WEBP / .CUR / .PNG / 3×3 Sheet)",
+    "Bật con trỏ tuỳ chỉnh": "Enable custom cursors",
+    "Áp dụng toàn bộ trạng thái con trỏ động (Thường, Ngắm/Xẻng, Di chuyển, Cấm, Nút...) trên sân 9x5":
+      "Apply all animated cursor states (Normal, Aim/Shovel, Move, Unavailable, Select...) on the 9x5 lawn",
+    "Áp dụng trên sân cỏ (Canvas)": "Apply on lawn (Canvas)",
+    "Giữ nguyên độ phân giải gốc của tệp .cur / .ani (tối đa 128×128 px)": "Keep native resolution of .cur / .ani files (up to 128×128 px)",
+    "Giữ kích thước gốc (.cur/.ani)": "Keep native size (.cur/.ani)",
+    "Tắt làm mịn khi thu phóng cho con trỏ Pixel Art": "Disable interpolation for crisp Pixel Art cursors",
+    "Pixel sắc nét": "Crisp pixels",
+    "Nạp nhanh cả bộ 9 trạng thái (.ani / .webp hoặc ảnh 3×3)...":
+      "Quick-load all 9 cursor states (.ani / .webp or 3×3 sprite sheet)...",
+    "Ctrl+A chọn cả 9 tệp": "Press Ctrl+A to select all 9 files",
+    "(hoặc chọn thẳng tệp": "(or pick a",
+    "lưới 3×3) để tự gán đủ 9 trạng thái!": "3×3 sprite sheet) to auto-assign all 9 states!",
+    "Kích thước ảnh (.webp/.png/.gif):": "Raster size (.webp/.png/.gif):",
+    "Nhấp thẻ này để xem hoạt ảnh & chỉnh điểm mũi Hotspot bên phải":
+      "Click this card to preview animation & adjust the Hotspot tip on the right",
+    "Chọn...": "Browse...",
+    "Xoá": "Clear",
+    "Mặc định hệ thống": "System default",
+    "Chưa nạp tệp con trỏ": "No cursor file loaded",
+    "01. Chọn thường (Normal)": "01. Normal Select",
+    "Chọn thường (Normal)": "Normal Select",
+    "01. Chọn thường": "01. Normal Select",
+    "01. Thường": "01. Normal",
+    "02. Ngắm / Cọ & Xẻng (+)": "02. Precision / Brush & Shovel (+)",
+    "Ngắm / Cọ & Xẻng (+)": "Precision / Brush & Shovel (+)",
+    "02. Ngắm / Xẻng (+)": "02. Aim / Shovel (+)",
+    "02. Ngắm / Xẻng": "02. Aim / Shovel",
+    "02. Ngắm (+)": "02. Precision (+)",
+    "03. Đang bận / Chờ (Busy)": "03. Busy / Wait",
+    "Đang bận / Chờ (Busy)": "Busy / Wait",
+    "03. Đang bận": "03. Busy",
+    "03. Bận": "03. Busy",
+    "04. Nhập chữ (Text / I)": "04. Text Select (I-Beam)",
+    "Nhập chữ (Text / I-Beam)": "Text Select (I-Beam)",
+    "04. Văn bản (I)": "04. Text (I)",
+    "04. Văn bản": "04. Text",
+    "04. Chữ (I)": "04. Text (I)",
+    "05. Kéo / Di chuyển (Move)": "05. Move / Drag",
+    "Kéo / Di chuyển (Move)": "Move / Drag",
+    "05. Di chuyển": "05. Move",
+    "05. Kéo": "05. Move",
+    "06. Bấm nút / Thẻ (Pointer)": "06. Link / Button Select (Pointer)",
+    "Bấm nút / Thẻ (Pointer)": "Link / Button Select (Pointer)",
+    "06. Nút bấm": "06. Select (Btn)",
+    "07. Không khả dụng (Cấm)": "07. Unavailable (Not Allowed)",
+    "Không khả dụng (Cấm)": "Unavailable (Not Allowed)",
+    "07. Cấm (X)": "07. Disabled (X)",
+    "07. Cấm": "07. Unavailable",
+    "08. Trợ giúp (Help ?)": "08. Help Select (?)",
+    "Trợ giúp (Help ?)": "Help Select (?)",
+    "08. Trợ giúp (?)": "08. Help (?)",
+    "08. Trợ giúp": "08. Help",
+    "Trợ giúp (?)": "Help (?)",
+    "09. Chạy nền (Background)": "09. Working in Background",
+    "Chạy nền (Background)": "Working in Background",
+    "09. Chạy nền": "09. Background",
+    "Vùng thử trực tiếp đủ 9 trạng thái hoạt ảnh (Rê chuột qua từng ô để kiểm tra):":
+      "Live 9-state animated cursor test pad (hover over each tile to verify):",
+    "Nhấp lên ảnh phóng đại để chọn toạ độ mũi nhọn (Hotspot X, Y)":
+      "Click on the magnified preview to set the exact click tip (Hotspot X, Y)",
+    "Nhấp thẻ bên trái hoặc số 01–09 để xem hoạt ảnh & đặt mũi click Hotspot.":
+      "Click a slot card on the left or tabs 01–09 to preview animation & set Hotspot X/Y.",
+    "Khôi phục mặc định hệ thống": "Reset all to system defaults",
+    "Hoạt ảnh 60Hz phần cứng OS · Đủ 9 trạng thái · Hỗ trợ kéo-thả tệp trực tiếp vào hộp thoại":
+      "OS hardware cursor animation · All 9 states · Drag & drop files directly into this dialog",
+    "Đã nạp con trỏ": "Loaded cursor",
+    "Đã tách tự động đủ 9 trạng thái chuột động từ lưới 3×3": "Auto-sliced all 9 animated cursor states from 3×3 sheet",
+    "Đã nạp nhanh": "Batch-loaded",
+    "trạng thái con trỏ động!": "animated cursor states!",
+    "Lỗi đọc tệp con trỏ": "Failed to read cursor file",
+    "Lỗi đọc bộ con trỏ": "Failed to read cursor pack",
+    "Đã khôi phục toàn bộ 9 trạng thái con trỏ về mặc định hệ thống.": "Reset all 9 cursor states to system defaults.",
+
+    // Upgrades, Dropdowns, WaveActions & Inspector strings in app.js
+    "+25 Sun khởi đầu": "+25 starting Sun",
+    "Ô hạt thứ 7": "7th seed slot",
+    "Ô hạt thứ 8": "8th seed slot",
+    "Trồng đè cây phòng thủ bị hỏng để hồi đầy máu": "Plant over damaged defensive plants to restore full HP",
+    "Giữ máy cắt cỏ để phóng, 1 lần mỗi màn": "Hold a lawn mower to launch manually (once per level)",
+    "Phóng máy cắt cỏ thủ công không giới hạn": "Unlimited manual lawn mower launches",
+    "Mở khoá Plant Food; bỏ tick thì không có PF (không ô PF, không lá PF, không dùng được)":
+      "Unlock Plant Food; uncheck to disable PF completely (no PF bar, no PF drops, cannot use PF)",
+    "Hoàn lại 25% giá Sun khi đào cây": "Refund 25% Sun cost when shoveling a plant",
+    "Hoàn lại 50% giá Sun khi đào cây": "Refund 50% Sun cost when shoveling a plant",
+    "Hoàn lại 75% giá Sun khi đào cây": "Refund 75% Sun cost when shoveling a plant",
+    "+1 ô chứa Plant Food": "+1 Plant Food slot",
+    "+1 Plant Food khởi đầu": "+1 starting Plant Food",
+    "Màn chơi tặng": "Awarded by mod levels",
+    "Không màn nào tặng (có trong dữ liệu gốc)": "Unused in campaign (present in OBB data)",
+    "Tất cả": "All",
+    "Bỏ hết": "None",
+    "Mặc định": "Default",
+    "Áp dụng & Chơi lại": "Apply & Restart",
+    "Áp dụng Sun khởi đầu & ô hạt từ đầu màn": "Apply starting Sun & seed slots from level start",
+    "(Mặc định sân cỏ gốc)": "(Default base lawn stage)",
+    "(Không dùng module mở đầu)": "(No intro module)",
+    "(Không dùng xe cỏ)": "(No lawn mowers)",
+    "(Không đặt Loot)": "(No loot module)",
+    "(Mặc định theo Sân)": "(Default for stage)",
+    "(Tắt / Không gắn SunDropper)": "(Disabled / No SunDropper)",
+    "(Tắt)": "(Off)",
+    "+ Thêm WaveAction...": "+ Add WaveAction...",
+    "Sự kiện của màn (Tên Zom + Hàng/Cột)": "Level Events (Zombie Names + Row/Col)",
+    "Thử nhanh Sandbox (Vị trí chuẩn OBB)": "Quick Sandbox Tests (Authentic OBB Coords)",
+    "Ground Ambush (Trồi đất) [R? C4..C7]": "Ground Ambush [R? C4..C7]",
+    "Necromancy (Trồi mộ) [GridItems / R2C6, R4C7]": "Necromancy [GridItems / R2C6, R4C7]",
+    "Sandstorm (Bão cát) [R? C5..C8]": "Sandstorm [R? C5..C8]",
+    "Snowstorm (Bão tuyết) [R? C5..C8]": "Snowstorm [R? C5..C8]",
+    "Frost Wind (Gió lạnh) [R1..R5 ←]": "Frost Wind [R1..R5 ←]",
+    "Parachute Rain (Nhảy dù) [LostPilot R? C4..C8 x4]": "Parachute Rain [LostPilot R? C4..C8 x4]",
+    "Raiding Party (Đu dây) [Swashbuckler R? C5..C6 x4]": "Raiding Party [Swashbuckler R? C5..C6 x4]",
+    "Bug Bot Rain (Thả máy) [FutureImp R? C4..C8 x5]": "Bug Bot Rain [FutureImp R? C4..C8 x5]",
+    "Low Tide (Thủy triều) [Tide->C5 + Basic R? C5..C8 x3]": "Low Tide [Tide->C5 + Basic R? C5..C8 x3]",
+    "World Portal (Cổng rạn) [R3C7]": "World Portal [R3C7]",
+    "Đóng ✕": "Close ✕",
+    "Màn hiện tại không có Event phụ ngoài đợt quái chính. Nhấn vào đây hoặc nút Event màn để đóng.":
+      "This level has no secondary wave events besides main zombie spawns. Click here or Level Events to close.",
+    "Kích hoạt ngay": "Trigger now",
+    "Hiệu ứng sân / Không triệu hồi quái trực tiếp": "Stage effect / No direct zombie spawns",
+    "Giáp": "Armor",
+    "Ô này đã có cây cùng lớp — hãy dùng Xẻng/Tẩy trước khi đặt cây khác.":
+      "This tile already has a plant in the same layer — use the Shovel/Eraser first.",
+    "Ô đích đã có cây cùng lớp — không thể đặt đè hai cây cùng lớp.":
+      "Destination tile already has a plant in the same layer — cannot stack same-layer plants.",
+    "Đổi trang phục hiển thị của cây này": "Cycle visual costume for this plant",
+    "Nhập trực tiếp chỉ số Level PLANTLEVELS (-1..1502)": "Enter exact PLANTLEVELS index (-1..1502)",
+    "Level: Trống": "Level: None",
+    "Đóng băng": "Frozen",
+    "Bảo vệ": "Endangered",
+    "Xóa": "Delete",
+    "Đóng": "Close",
+    "Mảng 5 làn": "5-Lane Array",
+    "Chọn ô": "Pick tiles",
+    "Xong chọn": "Done picking",
+    "Bấm vào ô trên sân bên trái để chọn trực tiếp Hàng / Cột cho sự kiện này":
+      "Click lawn tiles on the left to pick Row / Column coordinates for this event",
+    "Hàng:": "Row:",
+    "Quái:": "Zombie:",
+    "Cột:": "Col:",
+    "Nhóm:": "Group:",
+    "Cột đáp:": "Landing cols:",
+    "Bão:": "Storm:",
+    "Cột trồi lên:": "Spawn cols:",
+    "Loại cổng:": "Portal type:",
+    "Khủng long:": "Dinosaur:",
+    "Làn:": "Lane:",
+    "Số đợt tồn tại:": "Duration (waves):",
+    "Hướng gió lạnh:": "Wind direction:",
+    "Hàng thổi:": "Wind row:",
+    "Kiểu thủy triều:": "Tide mode:",
+    "Số cột nước (từ phải):": "Water columns (from right):",
+    "Nhạc Jam (Eighties NotificationEvents):": "80s Jam (NotificationEvents):",
+    "Điều khiển làn rơi/đáp trong Sandbox mà không làm bẩn schema RTON gốc":
+      "Controls drop/landing lane in Sandbox without polluting native RTON schema",
+    "Điều khiển cột đáp dây thừng trong Sandbox": "Controls rope-swing landing columns in Sandbox",
+    "Ngẫu": "Rand",
+    "Click khi đang cầm cọ Quái (hoặc kéo-thả Quái vào thẻ này) để đổi loại Quái":
+      "Click while holding a Zombie brush (or drag a Zombie onto this chip) to change Zombie type",
+    "Bão cát (sandstorm)": "Sandstorm (sandstorm)",
+    "Bão tuyết (snowstorm)": "Snowstorm (snowstorm)",
+    "Chọn cột": "Pick column",
+    "Chọn ô trên sân": "Pick tile on lawn",
+    "Chọn làn trên sân": "Pick lane on lawn",
+    "Raptor (Đá quái tiến lên)": "Raptor (Kicks zombies forward)",
+    "Stegosaurus (Quất đuôi sang làn ngẫu nhiên)": "Stegosaurus (Fling zombies to random lanes)",
+    "Pterodactyl (Quắp quái ra cột 1 đi ngược)": "Pterodactyl (Carries zombie to col 1 walking backward)",
+    "T. Rex (Gầm tăng tốc cả làn)": "T. Rex (Roars to speed up lane)",
+    "Ankylosaurus (Đập quái đẩy dây cây)": "Ankylosaurus (Knocks zombie into plant row)",
+    "0 = dùng Timeout mặc định trong OBB (30s-45s)": "0 = use default OBB timeout (30s–45s)",
+    "Phải → Trái (right)": "Right → Left (right)",
+    "Trái → Phải (left)": "Left → Right (left)",
+    "Tuyệt đối (absolute)": "Absolute (absolute)",
+    "Tương đối (relative)": "Relative (relative)",
+    "— Giữ nguyên Jam hiện tại —": "— Keep current Jam —",
+    "jam_punk (Punk — Punk Zombie + tốc độ)": "jam_punk (Punk — Punk Zombie + speed)",
+    "jam_pop (SynthPop — Glitter cầu vồng)": "jam_pop (SynthPop — Glitter rainbow)",
+    "jam_8bit (8-Bit — Arcade đẩy máy game)": "jam_8bit (8-Bit — Arcade push)",
+    "jam_metal (Hair Metal — Gargantuar sóng âm)": "jam_metal (Hair Metal — Gargantuar shockwave)",
+    "jam_none (Tắt nhạc Jam)": "jam_none (Stop Jam music)",
+    "Màn chơi hiện có 0 đợt. Bấm": "This level currently has 0 waves. Click",
+    "[+ Đợt]": "[+ Wave]",
+    "để thêm đợt mới.": "to add a wave.",
+    "Quái (Thứ tự gốc)": "Zombie (Native Order)",
+    "SL": "Qty",
+    "Thao tác": "Actions",
+    "Trống (Ngẫu)": "Blank (Random)",
+    "Đưa lên": "Move up",
+    "Đưa xuống": "Move down",
+    "Xóa dòng này": "Delete row",
+    "Đổi Level (Trống / -1 / 0 / 1 / 2)": "Cycle Level (None / -1 / 0 / 1 / 2)",
+    "Đổi Level": "Cycle Level",
+    "(không có)": "(none)",
+    "JSON không hợp lệ:": "Invalid JSON:",
+    "LỖI:": "ERROR:",
+    "Đã hoàn tác (Undo).": "Undid last change.",
+    "Đã làm lại (Redo).": "Redid change.",
+    "Xác nhận màn mới?": "Confirm new level?",
+    "Giá trị JSON (vd: 100, true, \"abc\", [])": "JSON value (e.g. 100, true, \"abc\", [])",
+    "Lỗi cập nhật Schema:": "Schema update error:",
+    "[OBB extra key — ngoài C++ Reflection]": "[OBB extra key — outside C++ Reflection]",
+    "Đang nạp bảng C++ Reflection (3,037 lớp)...": "Loading C++ Reflection table (3,037 classes)...",
+
+    // Level Settings (level_settings.js) full bilingual dictionary
+    "Cài đặt màn": "Level Settings",
+    "Mở trình chỉnh màn: cài đặt, lõi ELM, tổng kết và JSON (Ctrl+,)":
+      "Open Level Settings: properties, ELM studio, summary & JSON (Ctrl+,)",
+    "Tìm cài đặt: tên, khóa JSON, mô tả...": "Search settings: name, JSON key, description...",
+    "Giao diện": "Inspector",
+    "Đóng (Esc)": "Close (Esc)",
+    "Màn chơi": "Level & Economy",
+    "Sân và stage": "Lawn & Stage",
+    "Bộ bài": "Seed Bank",
+    "Đợt quái": "Waves",
+    "Sự kiện (18)": "Events (18)",
+    "Mục tiêu": "Objectives",
+    "Tổng kết": "Summary",
+    "Từ điển giá": "Cost Dictionary",
+    "Module khác": "Extra Modules",
+    "Thông tin màn và kinh tế": "Level info & economy",
+    "Stage, module mở đầu và xe cắt cỏ": "Stage, intro module & lawn mowers",
+    "ELM: thiết lập đầu màn": "ELM: initial lawn setup",
+    "Bộ bài và giới hạn ô bài": "Seed bank & slot limits",
+    "Nhịp đợt và Escalation": "Wave pacing & Escalation",
+    "Điều kiện kích hoạt đợt kế tiếp": "Next-wave trigger thresholds",
+    "Lõi ELM: Point Guide và ma trận đợt": "ELM Core: Point Guide & wave matrix",
+    "Ma trận": "5-Row Matrix",
+    "Danh sách đợt và action": "Wave list & actions",
+    "Mục tiêu và chế độ": "Objectives & minigame modes",
+    "Trường phụ của module": "Extra module fields",
+    "Schema đầy đủ": "Full C++ Schema",
+    "Xem khóa này trong JSON": "Jump to this key in JSON",
+    "Chưa có dữ liệu đợt.": "No wave data yet.",
+    "Đợt có điểm dùng lớn hơn ngân sách Point Guide": "Waves whose used points exceed the Point Guide budget",
+    "Tính cả quái Sự kiện": "Include Event zombies",
+    "Số zombie (đợt và sự kiện)": "Zombie counts (waves & events)",
+    "Giá": "Cost",
+    "Hàng 1": "Row 1",
+    "Hàng 2": "Row 2",
+    "Hàng 3": "Row 3",
+    "Hàng 4": "Row 4",
+    "Hàng 5": "Row 5",
+    "Ngẫu nhiên": "Random",
+    "Tổng": "Total",
+    "Phân bố điểm theo hàng": "Point distribution by row",
+    "Ngẫu nhiên:": "Random:",
+    "Tổng:": "Total:",
+    "Theo từng đợt": "Wave-by-wave breakdown",
+    "Đợt": "Wave",
+    "Ghi chú đợt": "Wave note",
+    "Sự kiện": "Events",
+    "Cờ": "Flag",
+    "Đã dùng": "Used",
+    "Ngân sách": "Budget",
+    "Còn dư": "Rem",
+    "Tên màn hiện khi vào trận; để trống thì bỏ khóa.": "Level title shown at start; leave blank to omit key.",
+    "Dòng mô tả phụ dưới tên màn.": "Subtitle description shown under the level name.",
+    "Số thứ tự màn trong thế giới.": "Stage number within the world.",
+    "Phần thưởng khi thắng (RTID).": "Victory reward module (RTID).",
+    "Nhạc nền; để trống thì theo stage.": "Background music; leave blank for stage default.",
+    "Sun lúc bắt đầu màn.": "Starting Sun at level start.",
+    "Plant Food có sẵn lúc bắt đầu.": "Starting Plant Food count.",
+    "Cấp sức mạnh của quái.": "Global zombie level.",
+    "Tốc độ rơi Sun từ trời.": "Sky Sun dropper cadence.",
+    "Module kích hoạt nhạc Jam (Neon Mixtape).": "80s Neon Mixtape Jam activator module.",
+    "Bỏ hẳn module Sun rơi.": "Remove sky Sun dropper module completely.",
+    "Cấm dùng boost cây.": "Disable Zen Garden / pre-battle plant boosts.",
+    "Cấm mua Plant Food trong trận.": "Disable buying Plant Food with coins.",
+    "Stage của màn (LEVELMODULES).": "Lawn stage module (LEVELMODULES).",
+    "Module mở đầu màn.": "Pre-battle intro sequence module.",
+    "Loại xe cắt cỏ.": "Lawn mower module.",
+    "Tự chọn, khóa sẵn hoặc băng chuyền (ConveyorSeedBankProperties).": "Chooser, Pre-picked/Preset, or Conveyor belt.",
+    "Ghi đè số ô bài.": "Override maximum seed slots.",
+    "Số đợt của màn.": "Declared total wave count.",
+    "Cứ bao nhiêu đợt thì có một đợt cờ (điểm ×2.5).": "Waves per Flag wave (×2.5 budget).",
+    "Số giây trước đợt 1.": "Countdown seconds before Wave 1.",
+    "Số giây trước đợt 1 khi dùng băng chuyền.": "Countdown seconds before Wave 1 in Conveyor levels.",
+    "Tỉ lệ máu quái còn lại tối thiểu để gọi đợt kế.": "Minimum remaining wave HP fraction to trigger next wave.",
+    "Tỉ lệ máu quái còn lại tối đa để gọi đợt kế.": "Maximum remaining wave HP fraction to trigger next wave.",
+    "Đợt cờ không có zombie cầm cờ.": "Suppress Flag Zombie spawn on Flag waves.",
+    "Bật module Escalation (đợt cộng thêm điểm theo thời gian).": "Enable Escalation procedural wave generator.",
+    "Số cờ của Escalation.": "Escalation flag count.",
+    "Số đợt mỗi cờ.": "Waves per flag in Escalation.",
+    "Điểm khởi đầu.": "Starting wave points.",
+    "Điểm cộng thêm mỗi đợt.": "Point increment added per wave.",
+    "Số Plant Food rơi.": "Total Plant Food drops to distribute.",
+    "Tên mục tiêu qua màn.": "Custom objective header title.",
+    "Mô tả mục tiêu qua màn.": "Custom objective description banner.",
+    "Chế độ Last Stand (dựng thế trận trước khi quái tới).": "Last Stand mode (set up defenses before waves start).",
+    "Sun cho Last Stand.": "Starting Sun budget for Last Stand.",
+    "Plant Food cho Last Stand.": "Starting Plant Food for Last Stand.",
+    "Sun nổ khi rơi.": "Purple Sun Bombs explode if tapped too early.",
+    "Sát thương Sun nổ lên cây.": "Sun Bomb explosion damage to plants.",
+    "Sát thương Sun nổ lên quái.": "Sun Bomb explosion damage to zombies.",
+    "Bỏ xe cắt cỏ.": "Remove all lawn mowers.",
+    "Mục tiêu không mất xe cắt cỏ.": "Star challenge: do not lose any lawn mowers.",
+    "Mục tiêu không dùng Plant Food.": "Star challenge: do not use Plant Food.",
+    "Quái không được vượt vạch hoa.": "Star challenge: do not let zombies trample the flowers.",
+    "Phải sản xuất đủ Sun.": "Star challenge: produce at least X Sun.",
+    "Không được tiêu quá số Sun.": "Star challenge: spend no more than X Sun.",
+    "Không tiêu Sun trong số giây đầu.": "Star challenge: do not spend Sun for X seconds.",
+    "Không mất quá số cây.": "Star challenge: lose no more than X plants.",
+    "Không có quá số cây cùng lúc.": "Star challenge: have no more than X simultaneous plants.",
+    "Số quái phải hạ trong thời gian.": "Star challenge: defeat X zombies within Y seconds.",
+    "Thời gian để hạ số quái đó.": "Time window (seconds) to defeat those zombies.",
+    "Giới hạn thời gian màn.": "Level survival / completion time limit (seconds).",
+    "Điểm số cần đạt.": "Target score required to win.",
+    "Số hiệu ứng phải gây lên quái.": "Number of status conditions to apply to zombies.",
+    "Loại quái phải hạ.": "Specific zombie codename(s) required to defeat.",
+    "Số quái loại đó phải hạ.": "Count of specific zombies to defeat.",
+    "Loại vật cản phải phá.": "Specific grid item codename required to destroy.",
+    "Số vật cản phải phá.": "Count of specific grid items to destroy.",
+    "Số cây phải bảo vệ.": "Number of endangered plants to protect.",
+
     "Màn mới": "New level",
     "Mở màn...": "Open level...",
     "Tên tệp JSON lưu trong thư mục solstisce": "JSON file name saved in the solstisce folder",
@@ -30,7 +391,9 @@
     "Nhập .xlsx": "Import .xlsx",
     "Xuất .xlsx": "Export .xlsx",
     "Đẩy Custom.json sang thiết bị qua ADB nếu có kết nối": "Push Custom.json to the device over ADB when connected",
+    "Đẩy Custom.json sang giả lập qua ADB nếu có kết nối": "Push Custom.json to the emulator over ADB when connected",
     "Đẩy ADB": "ADB push",
+    "Đẩy giả lập": "Emulator push",
     "Duyệt toàn bộ mã nguồn APK (718 tệp, libPVZ2.so, libSnowie.so, DEX) & OBB (5,711 tệp) đã biên dịch":
       "Browse all decompiled APK source (718 files, libPVZ2.so, libSnowie.so, DEX) & OBB (5,711 files)",
     "Mã nguồn APK/OBB": "APK/OBB source",
@@ -189,6 +552,22 @@
     "Máu kích Max": "Trigger HP max",
     "Trễ Cờ(s)": "Flag delay (s)",
     "Chu kỳ Cờ": "Flag interval",
+    "🎵 Hộp nhạc": "🎵 Jukebox",
+    "Mở Wwise Jukebox: nghe thử & khóa nhạc Sân, 5 pha đợt quái, MiniGame_A/B, Ambient và 80s Jam":
+      "Open Wwise Jukebox: audition & lock Stage music, 5 wave phases, MiniGame_A/B, Ambient, and 80s Jams",
+    "🎵 Hộp nhạc Wwise & Điều phối 5 Pha Nhạc Động": "🎵 Wwise Jukebox & 5-Phase Dynamic Music Router",
+    "Đóng cửa sổ Hộp nhạc": "Close Jukebox modal",
+    "Trạng thái phát trực tiếp:": "Live Playback Telemetry:",
+    "(Đang chờ vào trận / Audition)": "(Idle — enter 60FPS battle or click Audition)",
+    "Sân thế giới (StageModule):": "World Stage (StageModule):",
+    "Chủ đề nhạc / Minigame:": "Music Theme / Minigame:",
+    "Pha cường độ đợt quái:": "Wave Intensity Phase:",
+    "Nhạc Jam thập niên 80 (80s Jam):": "Neon Mixtape 80s Jam:",
+    "Bật kênh âm thanh môi trường sân (AmbientAudioSuffix)": "Enable stage ambient loop channel (AmbientAudioSuffix)",
+    "Khôi phục Tự động OBB": "Reset to OBB Auto",
+    "Dừng nghe thử": "Stop Audition",
+    "Ghi vào JSON màn": "Apply to Level JSON",
+    "▶ Nghe thử ngay": "▶ Audition Live",
     "🔊 Âm thanh": "🔊 Audio",
     "🔇 Tắt tiếng": "🔇 Muted",
     "Áp dụng & Chơi lại": "Apply & Restart",
@@ -376,6 +755,37 @@
     "Lỗi lưu tệp!": "Save failed!",
     "Lỗi lưu tệp": "Save failed",
     "Đang đẩy Custom.json qua ADB...": "Pushing Custom.json over ADB...",
+    "Đang đẩy Custom.json sang giả lập...": "Pushing Custom.json to emulator...",
+    "Con trỏ tuỳ chỉnh": "Custom cursor",
+    "Bật hoặc tắt con trỏ chuột tuỳ chỉnh (.cur / .ani / .png)": "Enable or disable custom mouse cursor (.cur / .ani / .png)",
+    "Cài đặt con trỏ...": "Cursor settings...",
+    "Cài đặt con trỏ chuột tuỳ chỉnh (.CUR / .ANI / .PNG / .WEBP / .SVG)": "Custom Mouse Cursor Settings (.CUR / .ANI / .PNG / .WEBP / .SVG)",
+    "Bật con trỏ tuỳ chỉnh": "Enable custom cursor",
+    "Áp dụng trên sân cỏ (Canvas)": "Apply on lawn (Canvas)",
+    "Áp dụng con trỏ tuỳ chỉnh cả khi rê chuột trên sân cỏ 9x5": "Use custom cursor when hovering over the 9x5 lawn canvas",
+    "Giữ kích thước gốc (.cur/.ani)": "Keep native size (.cur/.ani)",
+    "Giữ nguyên độ phân giải gốc của tệp .cur / .ani (tối đa 128×128 px)": "Preserve native pixel dimensions of .cur / .ani files (up to 128×128 px)",
+    "Pixel sắc nét": "Crisp pixel art",
+    "Tắt làm mịn khi thu phóng cho con trỏ Pixel Art": "Disable bilinear smoothing when scaling pixel-art cursors",
+    "Kích thước ảnh (.png/.webp/.svg):": "Image size (.png/.webp/.svg):",
+    "1. Con trỏ thường (Normal)": "1. Normal cursor",
+    "2. Con trỏ bấm (Pointer / Nút)": "2. Pointer / Button cursor",
+    "Mặc định hệ thống": "System default",
+    "Chọn tệp...": "Choose file...",
+    "Xoá": "Clear",
+    "Vùng thử con trỏ trực tiếp": "Live cursor test pad",
+    "Thử trỏ nút bấm": "Hover test button",
+    "Thử trỏ ô nhập chữ...": "Hover text input...",
+    "Điểm mũi: Thường": "Hotspot: Normal",
+    "Điểm mũi: Bấm": "Hotspot: Pointer",
+    "Nhấp lên ảnh phóng đại để chọn toạ độ mũi nhọn (Hotspot X, Y)": "Click on the magnified preview to set hotspot coordinates (X, Y)",
+    "Nhấp trực tiếp vào khung phóng đại để đặt mũi click (tự đọc sẵn từ tệp .cur / .ani).": "Click directly on the magnifier to pick the click hotspot (auto-read from .cur / .ani).",
+    "Khôi phục mặc định hệ thống": "Reset to system default",
+    "Render phần cứng OS (0ms trễ · Lưu tự động trên trình duyệt)": "OS hardware cursor (0ms latency · Auto-saved in browser)",
+    "Chưa nạp tệp con trỏ": "No cursor file loaded",
+    "Đã nạp con trỏ": "Loaded cursor",
+    "Lỗi đọc tệp con trỏ": "Failed to read cursor file",
+    "Đã khôi phục con trỏ mặc định hệ thống.": "Restored system default cursor.",
     "Chưa kết nối ADB.": "ADB is not connected.",
     "Không có ADB": "No ADB",
     "Không tìm thấy công cụ ADB trên máy.": "ADB tool was not found on this machine.",
@@ -544,6 +954,92 @@
 
   // Dynamic strings composed by app.js / schema_inspector.js / server.py / apk_classes
   const RULES = [
+
+    // === v284 Dynamic Status, Wave, ELM, Cursor & Level Settings Patterns ===
+    [/^APK (\d+\/\d+) \+ OBB (\d+\/\d+) \| (\d+) cây \| (\d+) quái \| (\d+) màn$/, (_, a, o, p, z, l) => `APK ${a} + OBB ${o} | ${p} plants | ${z} zombies | ${l} levels`],
+    [/^Đã kích hoạt: (.+)$/, (_, s) => `Triggered: ${s}`],
+    [/^Đã kích hoạt Event: (.+)$/, (_, s) => `Triggered event: ${s}`],
+    [/^Đã thêm khủng long (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Added dinosaur ${n} -> Row ${r} (Wave ${w})`],
+    [/^Đã thả khủng long (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Dropped dinosaur ${n} -> Row ${r} (Wave ${w})`],
+    [/^Đã thêm (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Added ${n} -> Row ${r} (Wave ${w})`],
+    [/^Đã thả (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Dropped ${n} -> Row ${r} (Wave ${w})`],
+    [/^Cọ: \[Chọn ô trên sân — Đợt #(\d+)\]$/, (_, w) => `Brush: [Pick lawn tiles — Wave #${w}]`],
+    [/^Cọ: (.+)$/, (_, s) => `Brush: ${s}`],
+    [/^Đổi Tier: T(\d+)$/, (_, t) => `Switch Tier: T${t}`],
+    [/^Trang phục \((\d+\/\d+)\)$/, (_, c) => `Costume (${c})`],
+    [/^Đã lưu: (.+)$/, (_, f) => `Saved: ${f}`],
+    [/^Đã đẩy sang giả lập -> (.+)$/, (_, d) => `Pushed to emulator -> ${d}`],
+    [/^\+(\d+) trễ$/, (_, n) => `+${n} queued`],
+    [/^W (\d+\/\d+) \+(\d+) trễ$/, (_, w, q) => `W ${w} +${q} queued`],
+    [/^Quái: (\d+)(?: \((.+)\))?$/, (_, n, hp) => hp ? `Zombies: ${n} (${hp})` : `Zombies: ${n}`],
+    [/^Thất bại: (.+)$/, (_, r) => `Failed: ${r}`],
+    [/^Sun SX:(\d+) \| Tiêu:(\d+)$/, (_, p, u) => `Sun Prod:${p} | Spent:${u}`],
+    [/^Gọi sự kiện \((\d+) Event màn\)\.\.\.$/, (_, n) => `Trigger event (${n} level events)...`],
+    [/^Event của màn \((\d+)\)$/, (_, n) => `Level Events (${n})`],
+    [/^Đang đọc bảng tính ELM: (.+)\.\.\.$/, (_, f) => `Reading ELM workbook: ${f}...`],
+    [/^Đã nhập ELM \.xlsx: (.+) \((\d+) đợt, (\d+) quái, Ramp (.*)\)$/, (_, f, w, z, r) => `Imported ELM .xlsx: ${f} (${w} waves, ${z} zombies, Ramp ${r})`],
+    [/^Lỗi đọc ELM \.xlsx: (.+)$/, (_, e) => `ELM .xlsx import error: ${e}`],
+    [/^Đã xuất bảng tính ELM: (.+)$/, (_, f) => `Exported ELM workbook: ${f}`],
+    [/^Lỗi xuất ELM \.xlsx: (.+)$/, (_, e) => `ELM .xlsx export error: ${e}`],
+    [/^Đã nạp JSON từ ô Level Code!D9 \((\d+) đợt\)\.$/, (_, w) => `Loaded JSON from Level Code!D9 (${w} waves).`],
+    [/^Lỗi cú pháp JSON D9: (.+)$/, (_, e) => `D9 JSON syntax error: ${e}`],
+    [/^Tất cả nhóm \((\d+)\)$/, (_, n) => `All groups (${n})`],
+    [/^\((\d+) bậc\)$/, (_, n) => `(${n} tiers)`],
+    [/^Giá: (.+) Sun \| Máu: (.+) \| Hồi: (.+)s \| Khởi hồi: (.+)s(.*)$/, (_, c, hp, cd, scd, rest) => {
+      const r = rest.replace(/\| Choáng: ([0-9.]+)s/g, "| Stun: $1s").replace(/\| Sát thương: /g, "| Dmg: ");
+      return `Cost: ${c} Sun | HP: ${hp} | Recharge: ${cd}s | Start CD: ${scd}s${r}`;
+    }],
+    [/^Máu: (.+) \+ (\d+) \((.+)\)(.*)$/, (_, hp, ahp, albl, rest) => {
+      const lbl = albl === "Giáp" ? "Armor" : albl;
+      return `HP: ${hp} + ${ahp} (${lbl})${rest}`;
+    }],
+    [/^DinoType: "([^"]+)" \| Tốc: ([^|]+) \| Cột kích hoạt: ([^|]+) \| Số lượt: ([^|]+) \| Timeout: (.+)$/, (_, dt, spd, ax, mu, to) =>
+      `DinoType: "${dt}" | Speed: ${spd.trim()} | Trigger col: ${ax.trim()} | Max uses: ${mu.trim()} | Timeout: ${to.trim()}`],
+    [/^Đợt #(\d+)(\[Cờ ×2\.5\]| \[Cờ ×2\.5\])? — ELM: ([^/]+)\/([^ ]+) đ \(([^)]+) dư\) · (\d+) quái$/, (_, w, fl, u, t, rem, z) =>
+      `Wave #${w}${fl ? " [Flag ×2.5]" : ""} — ELM: ${u}/${t} pts (${rem} rem) · ${z} zombies`],
+    [/^Hàng (\d+)( \(int\))?$/, (_, r, sfx) => `Row ${r}${sfx || ""}`],
+    [/^Hàng (\d+): (.+)$/, (_, r, v) => `Row ${r}: ${v}`],
+    [/^Hàng (\d+):$/, (_, r) => `Row ${r}:`],
+    [/^Ngẫu nhiên: (.+)$/, (_, v) => `Random: ${v}`],
+    [/^Đợt (\d+): (.+)$/, (_, w, v) => `Wave ${w}: ${v}`],
+    [/^Chọn ô \((\d+)\)$/, (_, n) => `Pick tiles (${n})`],
+    [/^Dùng chung x(\d+)$/, (_, n) => `Shared ×${n}`],
+    [/^LỖI CÚ PHÁP JSON \(dòng (\d+), cột (\d+)\): (.+)$/, (_, l, c, d) => `JSON SYNTAX ERROR (line ${l}, col ${c}): ${d}`],
+    [/^LevelDefinition\.fields đang đặt \((\d+)\):$/, (_, n) => `LevelDefinition.fields set (${n}):`],
+    [/^WaveManagerProperties\.fields đang đặt \((\d+)\):$/, (_, n) => `WaveManagerProperties.fields set (${n}):`],
+    [/^Hợp lệ chuẩn OBB Solstice \((\d+) objects\)$/, (_, n) => `Valid OBB Solstice JSON (${n} objects)`],
+    [/^Hợp lệ \(Cảnh báo: (.+)\)$/, (_, w) => `Valid (Warning: ${w})`],
+    [/^Tự đồng bộ \((\d+) dòng · (.+)\)$/, (_, l, sz) => `Auto-synced (${l} lines · ${sz})`],
+    [/^Mã nguồn APK \(718\/718 tệp\) & OBB \(2,324 RSGP \/ 5,711 tệp\) — (\d+) tệp mã nguồn khả dụng$/, (_, n) =>
+      `Decompiled APK (718/718 files) & OBB (2,324 RSGP / 5,711 files) — ${n} source files indexed`],
+    [/^Hiển thị (\d+) \/ (\d+) khớp$/, (_, a, b) => `Showing ${a} / ${b} matches`],
+    [/^(\d+) \/ (\d+) tệp$/, (_, a, b) => `${a} / ${b} files`],
+    [/^(.+) · (\d+) dòng$/, (_, sz, l) => `${sz} · ${l} lines`],
+    [/^Đã tải toàn bộ: (.+)$/, (_, s) => `Loaded full file: ${s}`],
+    [/^Đã nhảy tới dòng (\d+)\.$/, (_, l) => `Jumped to line ${l}.`],
+    [/^Đã nhảy tới định nghĩa (.+) tại dòng (\d+)\.$/, (_, v, l) => `Jumped to definition ${v} at line ${l}.`],
+    [/^Đã mở: (.+) \((\d+) đợt\)$/, (_, p, w) => `Opened: ${p} (${w} waves)`],
+    [/^Lỗi kết nối server \(:8766\): (.+)$/, (_, e) => `Server connection error (:8766): ${e}`],
+    [/^(\d+) đợt$/, (_, n) => `${n} waves`],
+    [/^(\d+) cờ$/, (_, n) => `${n} flags`],
+    [/^Điểm (.+) \/ (.+)$/, (_, u, t) => `Pts ${u} / ${t}`],
+    [/^(\d+) đợt vượt ngân sách$/, (_, n) => `${n} over-budget waves`],
+    [/^(\d+) đợt trống$/, (_, n) => `${n} empty waves`],
+    [/^Theo danh sách Zombies Present của ELM \((\d+)\)$/, (_, n) => `Filtered by ELM Zombies Present (${n})`],
+    [/^\[(\d+) phần tử\]$/, (_, n) => `[${n} items]`],
+    [/^Không nạp được \/api\/schema: (.+)$/, (_, e) => `Failed to load /api/schema: ${e}`],
+    [/^\+ Tạo LevelModule cục bộ \((\d+) lớp C\+\+\)\.\.\.$/, (_, n) => `+ Create local LevelModule (${n} C++ classes)...`],
+    [/^\+ Gắn @LevelModules có sẵn \((\d+) gói OBB\)\.\.\.$/, (_, n) => `+ Attach shared @LevelModules (${n} OBB modules)...`],
+    [/^\+ Thêm lớp StarChallenge \((\d+) chuẩn \/ (\d+) tổng\)\.\.\.$/, (_, a, b) => `+ Add StarChallenge class (${a} standard / ${b} total)...`],
+    [/^Đợt #(\d+) \((\d+) actions\)$/, (_, w, a) => `Wave #${w} (${a} actions)`],
+    [/^\+ Thêm WaveAction \((\d+) lớp\)\.\.\.$/, (_, n) => `+ Add WaveAction (${n} classes)...`],
+    [/^Đã thêm (.+) vào Đợt #(\d+)$/, (_, c, w) => `Added ${c} to Wave #${w}`],
+    [/^Mọi object @CurrentLevel \((\d+)\)$/, (_, n) => `All @CurrentLevel objects (${n})`],
+    [/^Tên lớp C\+\+ \((\d+) lớp khởi tạo được\)\.\.\.$/, (_, n) => `C++ class name (${n} instantiable classes)...`],
+    [/^DANH SÁCH LEVELDEFINITION\.MODULES \((\d+)\)$/, (_, n) => `LEVELDEFINITION.MODULES LIST (${n})`],
+    [/^Đã xóa object #(\d+)$/, (_, n) => `Deleted object #${n}`],
+    [/^(\d+) ô$/, (_, n) => `${n} slots`],
+
     [/^Đã thêm (.+) -> Hàng (.+) \(Đợt (\d+)\)$/, "Added $1 -> row $2 (wave $3)"],
     [/^Đã thả (.+) -> Hàng (.+) \(Đợt (\d+)\)$/, "Dropped $1 -> row $2 (wave $3)"],
     [/^Đã thêm (.+) -> Hàng (\d+), Trễ ([\d.]+)s \(Đợt (\d+)\)$/, "Added $1 -> row $2, delay $3s (wave $4)"],
@@ -556,6 +1052,7 @@
     [/^Cọ: (.*)$/, "Brush: $1"],
     [/^Đã lưu: (.+)$/, "Saved: $1"],
     [/^Đã đẩy ADB -> (.+)$/, "Pushed over ADB -> $1"],
+    [/^Đã đẩy sang giả lập -> (.+)$/, "Pushed to emulator -> $1"],
     [/^W (\d+\/\d+) \(([^)]*)\+(\d+) trễ\)$/, "W $1 ($2+$3 delayed)"],
     [/^Quái: (\d+) \((.+) HP\)(.*)$/, "Zombies: $1 ($2 HP)$3"],
     [/^\+(\d+) trễ$/, "+$1 delayed"],
@@ -649,7 +1146,7 @@
   ];
 
   const VI_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;
-  const ATTRS = ["title", "placeholder", "label", "aria-label"];
+  const ATTRS = ["title", "placeholder", "label", "aria-label", "value"];
   const STORE_KEY = "solstice_editor_lang";
 
   function translate(vi) {
@@ -707,7 +1204,9 @@
     const cur = node.nodeValue;
     if (!cur) return;
     if (setText.get(node) === cur) return;
-    if (!VI_RE.test(cur)) return;
+    const normCheck = cur.replace(/\s+/g, " ").trim();
+    if (!normCheck) return;
+    if (!Object.prototype.hasOwnProperty.call(DICT, normCheck) && !VI_RE.test(normCheck)) return;
     const en = translate(cur);
     if (en == null) return;
     const lead = cur.match(/^\s*/)[0];
@@ -722,8 +1221,11 @@
   function doAttrs(el) {
     if (isInsideRawCode(el)) return;
     for (const a of ATTRS) {
+      if (a === "value" && !(el.tagName === "INPUT" && el.hasAttribute && el.hasAttribute("readonly"))) continue;
       const v = (el.getAttribute && el.getAttribute(a)) || (a === "label" && el.label ? String(el.label) : null);
-      if (!v || !VI_RE.test(v)) continue;
+      if (!v) continue;
+      const normV = v.replace(/\s+/g, " ").trim();
+      if (!Object.prototype.hasOwnProperty.call(DICT, normV) && !VI_RE.test(normV)) continue;
       const en = translate(v);
       if (en == null) continue;
       const m = origAttr.get(el) || {};
@@ -733,6 +1235,7 @@
       origAttr.set(el, m);
       if (el.setAttribute) el.setAttribute(a, en);
       if (a === "label" && "label" in el) el.label = en;
+      if (a === "value" && "value" in el) el.value = en;
     }
   }
 
@@ -778,6 +1281,7 @@
           for (const a of Object.keys(m)) {
             if (n.setAttribute) n.setAttribute(a, m[a]);
             if (a === "label" && "label" in n) n.label = m[a];
+            if (a === "value" && "value" in n) n.value = m[a];
           }
         }
         origAttr.delete(n);
@@ -822,9 +1326,18 @@
       nativeConfirm(lang === "en" && typeof msg === "string" && VI_RE.test(msg) ? translate(msg) ?? msg : msg);
   }
 
+  function tr(str) {
+    if (typeof str !== "string" || !str) return str;
+    if (lang !== "en") return str;
+    return translate(str) ?? str;
+  }
+
   function init() {
-    document.querySelectorAll("[data-lang-btn]").forEach((b) => {
-      b.addEventListener("click", () => setLang(b.dataset.langBtn));
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("[data-lang-btn]") : null;
+      if (btn && btn.dataset && btn.dataset.langBtn) {
+        setLang(btn.dataset.langBtn);
+      }
     });
     obs.observe(document.body, {
       subtree: true,
@@ -836,7 +1349,7 @@
     setLang(lang);
   }
 
-  window.SolsticeI18n = { setLang, getLang: () => lang, translate };
+  window.SolsticeI18n = { setLang, getLang: () => lang, translate, tr };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

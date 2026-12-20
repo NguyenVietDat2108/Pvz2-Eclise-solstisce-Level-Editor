@@ -130,8 +130,15 @@ export class GridItemPowerTile extends GridItemAnimation {
     }
     const props = getPowerTileProps(this);
     this._powerActive = false;
-    this.popAnimName = props.PopAnim || "POPANIM_BACKGROUNDS_TILE_LINKTILE_01";
     this.tileClass = String(props.TileClass || this.tileClass || "alpha");
+    const linkMap = {
+      alpha: "POPANIM_BACKGROUNDS_LINKTILE_01",
+      beta: "POPANIM_BACKGROUNDS_LINKTILE_02",
+      gamma: "POPANIM_BACKGROUNDS_LINKTILE_03",
+      delta: "POPANIM_BACKGROUNDS_LINKTILE_04",
+      epsilon: "POPANIM_BACKGROUNDS_LINKTILE_05",
+    };
+    this.popAnimName = props.PopAnim || linkMap[this.tileClass] || "POPANIM_BACKGROUNDS_LINKTILE_01";
     playPowerTileClip(this, board, "animation");
     return true;
   }

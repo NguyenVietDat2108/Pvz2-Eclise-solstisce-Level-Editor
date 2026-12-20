@@ -532,7 +532,7 @@ export class PlantRedStinger extends PlantFramework {
         const gridIdx = typeof b._h2_ensureGridIndex === "function" ? b._h2_ensureGridIndex() : null;
         for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
           const g = b.gridItems[gi];
-          if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row || g.col < p.col) {
+          if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row || g.col < p.col) {
             continue;
           }
           g.hp -= pulseDmg;

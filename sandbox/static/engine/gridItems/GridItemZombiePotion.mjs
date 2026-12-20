@@ -7,6 +7,7 @@
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
 import { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./GridItem.mjs";
+import { VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 
 const PLANTING_RESTRICTION_ZOMBIE_POTION = 37;
 
@@ -65,14 +66,24 @@ function applyNextPotionStack(self, zombie, board) {
 function spawnPotionBurst(self, board, pamName, clipName) {
   if (!board || !pamName) return;
   if (!Array.isArray(board.splats)) return;
+  const bx = Number(self.boardX ?? gridToBoardX(self.col ?? 0));
+  const by = Number(self.boardY ?? gridToBoardY(self.row ?? 0));
+  const lawnX = Number(board.LAWN_X ?? VIEWPORT_SPACE.LAWN_X);
+  const lawnY = Number(board.LAWN_Y ?? VIEWPORT_SPACE.LAWN_Y);
+  const cellW = Number(board.CELL_W ?? VIEWPORT_SPACE.CELL_W);
+  const cellH = Number(board.CELL_H ?? VIEWPORT_SPACE.CELL_H);
+  const pamScale = Number(board.PAM_SCALE ?? VIEWPORT_SPACE.PAM_SCALE ?? 0.78);
+  const sx = Number.isFinite(self.worldX) ? self.worldX : (lawnX + ((bx - 200.0) / 64.0) * cellW);
+  const sy = lawnY + ((by - 160.0) / 76.0) * cellH;
   board.splats.push({
     pam: pamName,
-    clip: clipName,
-    x: self.boardX ?? gridToBoardX(self.col ?? 0),
-    y: self.boardY ?? gridToBoardY(self.row ?? 0),
-    scale: 1.0,
+    clip: clipName || "animation",
+    x: sx,
+    y: sy,
+    scale: (cellH / 152.0) / pamScale,
     elapsed: 0,
-    dur: 0.45,
+    dur: 51.0 / 30.0,
+    _isOneShotSplat: true,
   });
 }
 
@@ -88,18 +99,30 @@ export class GridItemZombiePotion extends GridItemAnimation {
 
   constructor(catalogRecord, options = {}) {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "GridItemZombiePotion" });
+    this.isZombiePotion = true;
+    this.spawnElapsed = typeof options.spawnElapsed === "number" ? options.spawnElapsed : 0;
     this._introPlayed = false;
+    this._idleStarted = false;
   }
 
-  // GridItemZombiePotion::vfunc_29 @ 0xd82f28
+  // GridItemZombiePotion::vfunc_29 @ 0xd82f28 -> completion callback @ 0xd83190
   updateObject(board, dt) {
     if (typeof super.updateObject === "function") {
       super.updateObject(board, dt);
     }
+    const stepDt = Math.max(0, Number(dt || 0));
+    this.spawnElapsed = (typeof this.spawnElapsed === "number" ? this.spawnElapsed : 0) + stepDt;
     if (!this._introPlayed) {
-      // Binary gates on u8_140 == 0 and board flag 0x310, then plays "animation" via sub_9dbce4 -> libSnowie sub_9d714.
+      // Binary gates on u8_140 == 0 and board flag 0x310, then plays "animation" ONCE (w2=0 via sub_9dbce4).
       this._introPlayed = true;
       playPotionAnimClip(this, board, "animation");
+    }
+    const lowId = String(this.id || "").toLowerCase();
+    const introDur = lowId.includes("toughness") || lowId.includes("power") ? (99.0 / 30.0) : (49.0 / 30.0);
+    if (!this._idleStarted && this.spawnElapsed >= introDur) {
+      // Completion callback 0xd83190 transitions rig to looping "animation2" (w2=1).
+      this._idleStarted = true;
+      playPotionAnimClip(this, board, "animation2");
     }
   }
 
@@ -123,7 +146,7 @@ export class GridItemZombiePotion extends GridItemAnimation {
       }
       spawnPotionBurst(this, board, props.PopAnimDestroyed || "", "animation");
     }
-    playPotionAnimClip(this, board, "animation");
+    // In GridItemZombiePotion::vfunc_35 @ 0xd828bc, "animation" is played on the spawned Effect_PopAnim burst, not on `this`.
     if (typeof super.applyDamage === "function") {
       return super.applyDamage(damageInfo, board);
     }

@@ -183,8 +183,8 @@ export class GridItemGravestone extends GridItemAnimation {
     const ext = resolveGravestoneExtents(this);
     const col = Number(this.m_gridCol ?? this.col ?? 0);
     const row = Number(this.m_gridRow ?? this.row ?? 0);
-    const offX = Number(props.CollisionRectOffsetX ?? props.offX ?? 0);
-    const extraW = Number(props.CollisionRectWidthBonus ?? props.w ?? 0);
+    const offX = Math.trunc(Number(props.HitRectOffsetX ?? props.CollisionRectOffsetX ?? props.offX ?? 0));
+    const extraW = Math.trunc(Number(props.HitRectOffsetWidth ?? props.CollisionRectWidthBonus ?? props.w ?? 0));
     const mX = Math.trunc((ext.mX * 0.5 - 0.5) * 64 + col * 64 + 232) - ext.mX * 32 + offX;
     const mY = row * 76 + ext.mY * -38 + 197;
     const mWidth = extraW + ext.mX * 64;

@@ -677,7 +677,7 @@ export class PlantChomper extends PlantFramework {
       const biteable =
         typeof board._h4_isBiteableObstacleGridItem === "function"
           ? Boolean(board._h4_isBiteableObstacleGridItem(g))
-          : Boolean(g.destructible && g.hp > 0);
+          : Boolean((g.destructible && g.hasDirectHitRect !== false) && g.hp > 0);
       if (!biteable) continue;
       const gWorldX = g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW);
       const gBx =

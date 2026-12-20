@@ -1,10 +1,9 @@
 /**
  * CollectableWorldKey.mjs
- * libPVZ2.so CollectableWorldKey. Shell: its own C++ vtable slots are not ported yet.
+ * libPVZ2.so CollectableWorldKey — ported ES6 board entity module.
  * RTTI Inheritance: CollectableWorldKey -> Collectable -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x2491b10 (65 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libSnowie references (if applicable): sub_40c18
  */
 import { Collectable } from "./Collectable.mjs";
 
@@ -15,4 +14,9 @@ export class CollectableWorldKey extends Collectable {
     virtualSlotCount: 65,
     rttiChain: ["CollectableWorldKey", "Collectable", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
+
+  // CollectableWorldKey::vfunc_53 @ 0x10c752c
+  onCollectableSpawnedHook(...args) {
+    return;
+  }
 }

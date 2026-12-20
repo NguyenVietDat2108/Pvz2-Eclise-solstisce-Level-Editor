@@ -96,6 +96,7 @@ function cppExecuteParsnipProjectileChomp(proj, board) {
   if (Array.isArray(board.gridItems)) {
     for (let i = 0; i < board.gridItems.length; i++) {
       const gi = board.gridItems[i];
+      if (!gi || gi.hasDirectHitRect === false) continue;
       if (!gi || gi.isDead || gi.row !== proj.row) continue;
       if (typeof gi.getHitRect600p === "function" && boxesOverlap600p(rect, gi.getHitRect600p())) {
         if (typeof gi.takeDamage === "function") {

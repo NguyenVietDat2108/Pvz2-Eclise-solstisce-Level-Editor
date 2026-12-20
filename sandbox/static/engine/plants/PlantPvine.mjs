@@ -125,7 +125,7 @@ function cppFindLaneTarget(board, p) {
   if (!best && Array.isArray(board.gridItems)) {
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row) continue;
       const gx = g.worldX ?? (lawnX + (g.col + 0.5) * cellW);
       if (gx >= footX && gx <= maxX && gx < bestX) {
         best = g;

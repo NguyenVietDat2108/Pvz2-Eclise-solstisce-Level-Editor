@@ -985,7 +985,7 @@ export function installBoardUpdate() {
       }
       for (let gi = 0; gi < this.gridItems.length; gi++) {
         const ng = this.gridItems[gi];
-        if (!ng || ng === hitEntity || !ng.destructible || ng.hp <= 0 || ng.row !== row || pr.hitSet.has(ng)) continue;
+        if (!ng || ng === hitEntity || !ng.destructible || ng.hasDirectHitRect === false || ng.hp <= 0 || ng.row !== row || pr.hitSet.has(ng)) continue;
         if (typeof this._h4_isBiteableObstacleGridItem === "function" && !this._h4_isBiteableObstacleGridItem(ng)) continue;
         const ngX = ng.worldX ?? (LAWN_X + (ng.col + 0.5) * CELL_W);
         if (ngX >= refX - overlapSlackPx && ngX <= refX + searchRad) {
@@ -2683,7 +2683,7 @@ export function installBoardUpdate() {
       if (mask.allowGrid) {
         for (let gi = 0; gi < this.gridItems.length; gi++) {
           const g = this.gridItems[gi];
-          if (!g || !g.destructible || g.hp <= 0) continue;
+          if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0) continue;
           const gx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
           const gGroundY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
           const hyGrid = 24 * bpxY;
@@ -3603,10 +3603,8 @@ export function installBoardUpdate() {
         const coinsPerMower = Math.max(1, Number(vo.coinsPerMower || 1)) * (this._hasAccountUpgrade("valuable_mowers") ? 2 : 1);
         const endDelay = typeof vo.additionalEndingDelay === "number" ? vo.additionalEndingDelay : 2.0;
 
-        const tgtCoin = {
-          x: HUD_COIN_RECT ? HUD_COIN_RECT.x + HUD_COIN_RECT.w * 0.53 : 1118,
-          y: HUD_COIN_RECT ? HUD_COIN_RECT.y + HUD_COIN_RECT.h * 0.54 : 41,
-        };
+        // Exact center of HUD gold coin icon (BoardHud.mjs:1246 translate(1051.5, 32.5))
+        const tgtCoin = { x: 1051.5, y: 32.5 };
         for (const cn of bag.coins || []) {
           if (cn.delay > 0) {
             cn.delay = Math.max(0, cn.delay - dt);
@@ -3614,40 +3612,52 @@ export function installBoardUpdate() {
           }
           cn.t = (cn.t || 0) + dt;
           if (!cn.banked) {
-            if (cn.t < 0.35) {
-              const uFan = clamp(cn.t / 0.35, 0, 1);
+            if (cn.t < 0.40) {
+              const uFan = clamp(cn.t / 0.40, 0, 1);
               const eFan = 1 - (1 - uFan) * (1 - uFan);
               cn.x = cn.sx + (cn.fanX - cn.sx) * eFan;
               cn.y = cn.sy + (cn.fanY - cn.sy) * eFan;
-            } else if (cn.t < 0.95) {
-              const drift = (cn.t - 0.35) / 0.60;
+            } else if (cn.t < 1.00) {
+              const drift = (cn.t - 0.40) / 0.60;
               cn.x = cn.fanX;
-              cn.y = cn.fanY - 34 * drift;
+              cn.y = cn.fanY - 35 * drift;
             } else {
-              const uFly = clamp((cn.t - 0.95) / 0.60, 0, 1);
+              const uFly = clamp((cn.t - 1.00) / 0.55, 0, 1);
               const eFly = 1 - Math.pow(1 - uFly, 2);
-              const flyStartY = cn.fanY - 34;
+              cn.flyProgress = eFly;
+              const flyStartY = cn.fanY - 35;
               cn.x = cn.fanX + (tgtCoin.x - cn.fanX) * eFly;
               cn.y = flyStartY + (tgtCoin.y - flyStartY) * eFly;
               if (uFly >= 1) {
                 cn.banked = true;
                 this.coins = (this.coins || 0) + (cn.val || caches.collectables.bagCoinVal);
                 this.coinPulseTimer = 0.24;
+                this._playSfx("Play_UI_Game_Reward_Coin");
               }
             }
           }
         }
 
-        if (!bag.mowerShowerDone) bag.mowerShowerDone = new Set();
-        for (const m of this.mowers) {
-          if (m.used || m.active || m._convertedToCoin || bag.mowerShowerDone.has(m.row)) continue;
-          const trigT = showerStart + m.row * showerGap;
+        if (!bag.mowerShowerOrder) {
+          const intact = (this.mowers || [])
+            .filter((m) => m && !m.used && !m.active && !m._convertedToCoin)
+            .sort((a, b) => a.row - b.row);
+          bag.mowerShowerOrder = intact.map((m, idx) => ({ mower: m, idx }));
+          bag.mowerShowerDone = new Set();
+        }
+        const bpxYMower = CELL_H / 76.0;
+        for (const item of bag.mowerShowerOrder) {
+          const m = item.mower;
+          if (!m || m.used || m.active || m._convertedToCoin || bag.mowerShowerDone.has(m.row)) continue;
+          const trigT = showerStart + item.idx * showerGap;
           if (bag.collectElapsed >= trigT) {
             bag.mowerShowerDone.add(m.row);
             m._convertedToCoin = true;
             m.used = true;
+            this._playSfx("Play_UI_Game_Mower_Appear_Single");
             const mx = m.x;
-            const my = LAWN_Y + (m.row + 0.65) * CELL_H;
+            // LawnMower::sub_c69e58 (0xc69e58): MOWER_SPAWN anchored at (posX - 98.0f, posY - 130.0f) BU from ground baseline
+            const mowerGroundY = LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H;
             this._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
             this.splats.push({
               pam: "POPANIM_EFFECTS_MOWER_SPAWN",
@@ -3655,23 +3665,33 @@ export function installBoardUpdate() {
               pamAnchor: [0, 0],
               pamAnchorInPamUnits: true,
               x: mx - 98.0 * BOARD_TO_PX,
-              y: my - 98.0 * (CELL_H / 76.0),
-              scale: 1.0,
+              y: mowerGroundY - 130.0 * bpxYMower,
+              scale: (CELL_H / 152.0) / 0.78,
               elapsed: 0,
               dur: 1.25,
             });
             const camX = this.cameraX || 0;
+            // CoinShowerSequence (0x5f552c): CoinInitialHeight = 40 BU, CoinRiseHeight = 100 BU, CoinRiseTime = 0.4s, CoinCollectTime = 0.35s
+            const coinStartY = mowerGroundY - 40.0 * bpxYMower;
+            const risePx = riseH * bpxYMower;
             for (let ci = 0; ci < coinsPerMower; ci++) {
               this.flyingCoins.push({
-                sx: mx - camX + ci * 12,
-                sy: my - 22,
-                x: mx - camX + ci * 12,
-                y: my - 22,
+                mode: "mower_shower",
+                sx: mx - camX + ci * 16,
+                sy: coinStartY,
+                x: mx - camX + ci * 16,
+                y: coinStartY,
                 tx: tgtCoin.x,
                 ty: tgtCoin.y,
                 t: 0,
-                delay: ci * 0.08,
-                riseH,
+                delay: ci * 0.10,
+                riseH: risePx,
+                hoverDur: 1.0,
+                flyDur: 0.35,
+                flyProgress: 0,
+                obbScale: 0.78,
+                targetBankScale: 0.95,
+                popAnim: "POPANIM_EFFECTS_COIN_SILVER",
                 val: caches.collectables.silverCoinVal,
                 kind: "silver",
               });
@@ -3679,16 +3699,27 @@ export function installBoardUpdate() {
           }
         }
 
-        const whiteoutStart = showerStart + ROWS * showerGap + endDelay;
-        if (bag.collectElapsed >= whiteoutStart && !this.winObjectivesResult) {
+        const totalShowerMowers = bag.mowerShowerOrder ? bag.mowerShowerOrder.length : 0;
+        const whiteoutStart = showerStart + totalShowerMowers * showerGap + endDelay;
+        if (bag.collectElapsed >= whiteoutStart && !this.winObjectivesResult && !bag._exitedNoObj) {
+          if (!bag._playedDissolveSfx) {
+            bag._playedDissolveSfx = true;
+            this._playSfx("Play_UI_Map_Screen_Dissolve");
+          }
           this.winWhiteElapsed = bag.collectElapsed - whiteoutStart;
           if (this.winWhiteElapsed >= 1.0) {
-            if (typeof this._hasSpecialLevelObjectives === "function" && this._hasSpecialLevelObjectives()) {
+            const hasObjSummary = typeof this._hasSpecialLevelObjectives === "function" && this._hasSpecialLevelObjectives();
+            if (hasObjSummary) {
               this.winObjectivesResult = true;
-            } else if (this.hooks && this.hooks.onExitToSetup) {
-              this.hooks.onExitToSetup();
-            } else {
-              this.setMode("setup", this.editorRef);
+              this._playSfx("Play_Prize_Menu");
+            } else if (this.winWhiteElapsed >= 1.12) {
+              // VictoryOutroModule (SPEC A12.4): non-objective levels have NO post-win summary dialog after 1.0s whiteout
+              bag._exitedNoObj = true;
+              if (this.hooks && typeof this.hooks.onExitToSetup === "function") {
+                this.hooks.onExitToSetup();
+              } else {
+                this.setMode("setup", this.editorRef);
+              }
             }
           }
         }
@@ -3815,6 +3846,7 @@ export function installBoardUpdate() {
 
       // 8. LawnMowers (APK_COMPILED_RIGS.board.lawnMower + LawnMowerProperties + StarChallengeSaveMowersProps)
       this._h4_stepMowers(dt, ch, caches);
+      this._h4_stepObjectiveVisualStates(dt, ch);
 
       // 9. Dying Zombies (full die clip + 0.50s linear alpha fade) & Squished Plants decay
       this.squishedPlants = this.squishedPlants || [];
@@ -4615,8 +4647,8 @@ export function installBoardUpdate() {
             dn.clip = dn.facingRight
               ? (dn.charmed ? "walk_right_charmed" : "walk_right")
               : (dn.charmed ? "walk_left_charmed" : "walk_left");
-            const minPx = LAWN_X + leftCol * CELL_W;
-            const maxPx = LAWN_X + rightPatrolCol * CELL_W;
+            const minPx = LAWN_X + (leftCol + 0.5) * CELL_W;
+            const maxPx = LAWN_X + (rightPatrolCol + 0.5) * CELL_W;
             dn.x += (dn.facingRight ? 1 : -1) * walkPxPerSec * dt;
             if (!dn.facingRight && dn.x <= minPx) {
               dn.x = minPx;
@@ -4675,7 +4707,6 @@ export function installBoardUpdate() {
           const annoyingGridX = Number(dProps.ZombieAnnoyingGridX ?? 8.0);
           const tailStaggerPx = Number(dProps.ZombieTailStaggerX ?? 20.0) * BOARD_TO_PX;
           dn.x = LAWN_X + 7.5 * CELL_W;
-          dn.homeX = dn.x;
 
           if (dn.phase === "enter") {
             dn.phase = dn.charmed ? "tail_enter" : "head_enter";
@@ -4684,6 +4715,8 @@ export function installBoardUpdate() {
             dn.phase = "tail_idle";
             dn.m_isHead = false;
           }
+          dn.x += dn.m_isHead ? (-100.0 * BOARD_TO_PX) : 0;
+          dn.homeX = dn.x;
 
           if (shouldTimeoutExit || (dn._actionsUsed >= maxTosses && (dn.phase === "tail_idle" || dn.phase === "head_wait"))) {
             this._h4_releaseStegoTailGrabbed(dn);
@@ -4949,7 +4982,7 @@ export function installBoardUpdate() {
           const minCol = Number(dProps.MinimumX ?? 5.0);
           const maxCol = Number(dProps.MaximumX ?? 8.0);
           const perchX = LAWN_X + 9.0 * CELL_W;
-          const flyPxPerSec = Math.max(150, Number(dProps.MovementSpeed || 145) * BOARD_TO_PX);
+          const flyPxPerSec = Number(dProps.MovementSpeed || 145) * BOARD_TO_PX;
           const grabErrPx = Math.max(8, Number(dProps.GrabbingRangeError ?? 5) * BOARD_TO_PX * 1.5);
 
           if (shouldTimeoutExit || (dn._actionsUsed >= maxCarry && (dn.phase === "idle" || dn.phase === "return_perch"))) {
@@ -4987,6 +5020,7 @@ export function installBoardUpdate() {
               dn.phaseElapsed = 0;
             }
           } else if (dn.phase === "swoop") {
+            // DinosaurPterodactyl::vfunc_100 (0xd58324): flies continuously at MovementSpeed (145.0 BU/s) to grab target
             dn._flyLiftY = 0;
             const tz = dn._targetZombie;
             if (!tz || tz.hp <= 0 || !this.zombies.includes(tz) || tz.hypnotized) {
@@ -4994,20 +5028,31 @@ export function installBoardUpdate() {
               dn.phase = dn.charmed ? "charm_offscreen" : "fly_out_left";
               dn.phaseElapsed = 0;
             } else {
-              dn.facingRight = dn.charmed ? true : (tz.x > dn.x + 4);
+              dn.facingRight = dn.charmed ? true : false;
               dn.clip = dn.charmed ? "fly_charmed" : "fly";
-              dn.x += Math.sign(tz.x - dn.x) * Math.min(Math.abs(tz.x - dn.x), flyPxPerSec * dt);
-              if (Math.abs(tz.x - dn.x) <= grabErrPx) {
+              const dirSign = dn.charmed ? 1 : -1;
+              dn.x += dirSign * flyPxPerSec * dt;
+              const reachedTarget = dn.charmed ? (dn.x >= tz.x - grabErrPx) : (dn.x <= tz.x + grabErrPx);
+              if (reachedTarget) {
                 dn.x = tz.x;
                 dn._carriedZombie = tz;
                 tz._pteroGrabbedBy = dn;
+                if (typeof tz.cppOnPterodactylGrab === "function") {
+                  tz.cppOnPterodactylGrab();
+                }
+                tz._pteroGrabElapsed = 0;
+                tz.zHeightBoard = 0;
                 tz.eating = false;
                 tz._gsActive = false;
-                dn.phase = "carry";
+                dn.phase = dn.charmed ? "carry" : "grab";
+                dn.phaseElapsed = 0;
+              } else if ((!dn.charmed && dn.x <= LAWN_X - 5.5 * CELL_W) || (dn.charmed && dn.x >= LAWN_X + 14.5 * CELL_W)) {
+                dn._targetZombie = null;
+                dn.phase = dn.charmed ? "charm_offscreen" : "fly_out_left";
                 dn.phaseElapsed = 0;
               }
             }
-          } else if (dn.phase === "carry") {
+          } else if (dn.phase === "grab" || dn.phase === "carry" || dn.phase === "carry_fly") {
             const cz = dn._carriedZombie;
             if (!cz || cz.hp <= 0 || !this.zombies.includes(cz)) {
               if (cz) {
@@ -5019,22 +5064,25 @@ export function installBoardUpdate() {
               dn.phase = dn.charmed ? "charm_offscreen" : "fly_out_left";
               dn.phaseElapsed = 0;
             } else if (dn.charmed) {
-              // DinosaurPterodactyl.cpp: grab_charmed -> charm_fly_up_enter -> charm_fly_up (lifts STRAIGHT UP at 145 BU/s, 0 horizontal drift)
+              // DinosaurPterodactyl.cpp: grab_charmed (61f) -> charm_fly_up_enter (21f) -> charm_fly_up (145 BU/s straight up, vfunc_13 moves cz by exact delta!)
               dn.facingRight = true;
-              if (dn.phaseElapsed < 0.65) {
+              cz._pteroGrabElapsed = (cz._pteroGrabElapsed || 0) + dt;
+              const czPamCh = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(cz) : (cz.assetId || cz.id));
+              const hasNativeGrabCh = Boolean(czPamCh && czPamCh.clips && (czPamCh.clips.grab || czPamCh.clips.grab_idle));
+              if (dn.phaseElapsed < (20.0 / 30.0)) {
                 dn.clip = "grab_charmed";
                 dn._flyLiftY = 0;
-              } else if (dn.phaseElapsed < 1.35) {
+              } else if (dn.phaseElapsed < (41.0 / 30.0)) {
                 dn.clip = "charm_fly_up_enter";
-                const uUp = (dn.phaseElapsed - 0.65) / 0.70;
+                const uUp = (dn.phaseElapsed - (20.0 / 30.0)) / (21.0 / 30.0);
                 dn._flyLiftY = 46.0 * uUp;
               } else {
                 dn.clip = "charm_fly_up";
-                const uFly = dn.phaseElapsed - 1.35;
+                const uFly = dn.phaseElapsed - (41.0 / 30.0);
                 dn._flyLiftY = 46.0 + flyPxPerSec * uFly;
               }
               cz.x = dn.x;
-              cz.zHeightBoard = 40 + (dn._flyLiftY || 0) / Math.max(1, CELL_H / 76.0);
+              cz.zHeightBoard = (hasNativeGrabCh ? 0 : 34.0) + (dn._flyLiftY || 0) / Math.max(1, CELL_H / 76.0);
               cz.eating = false;
               if ((dn._flyLiftY || 0) >= 340 || dn.phaseElapsed >= 3.2) {
                 cz._pteroGrabbedBy = null;
@@ -5056,31 +5104,55 @@ export function installBoardUpdate() {
                 dn.phaseElapsed = 0;
               }
             } else {
+              // DinosaurPterodactyl::vfunc_103 (0xd58a70) -> vfunc_106 (0xd58c18):
+              // Flies continuously LEFT at 145.0 BU/s during BOTH "grab" (61f) and "fly" ("carry_fly") with ZERO pause!
+              // vfunc_13 (0xd560ac) locks carried ZombieDinoBasic at (dn.x, m_position.z = 0) because ZombieDinoBasic "grab"/"grab_idle"
+              // already places the caveman inside Pterodactyl's talons relative to ArtCenter {90, 125}!
               dn.facingRight = false;
-              dn.clip = "grab";
               dn._flyLiftY = 0;
-              // C++ drop X = 270.0 BU = 200 + 1.09375 * 64 -> LAWN_X + 1.09375 * CELL_W (col 1)
-              const dropTargetX = LAWN_X + 1.09375 * CELL_W;
-              if (dn.phaseElapsed >= 0.40) {
-                dn.x = Math.max(dropTargetX, dn.x - flyPxPerSec * dt);
+              cz._pteroGrabElapsed = (cz._pteroGrabElapsed || 0) + dt;
+              const grabClipDur = 61.0 / 30.0;
+              if (dn.phase === "grab" && dn.phaseElapsed >= grabClipDur) {
+                dn.phase = "carry_fly";
+                dn.phaseElapsed = 0;
               }
+              dn.clip = dn.phase === "grab" ? "grab" : "fly";
+              const dropTargetX = LAWN_X + ((270.0 - 200.0) / 64.0) * CELL_W; // 270.0 BU = col 1.09375
+              dn.x = Math.max(dropTargetX, dn.x - flyPxPerSec * dt);
+              const czPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(cz) : (cz.assetId || cz.id));
+              const hasNativeGrab = Boolean(czPam && czPam.clips && (czPam.clips.grab || czPam.clips.grab_idle));
               cz.x = dn.x;
-              cz.zHeightBoard = 38;
+              cz.zHeightBoard = hasNativeGrab ? 0 : (34.0 * clamp((cz._pteroGrabElapsed || 0) / 0.35, 0, 1));
               cz.eating = false;
-              if (dn.x <= dropTargetX + 2) {
+              if (dn.x <= dropTargetX + 0.5) {
+                // Transition immediately to vfunc_108/109 ("drop"): detach cz at 270.0 BU playing "drop" on ground while Pterodactyl keeps flying left!
                 dn.x = dropTargetX;
                 cz.x = dropTargetX;
+                cz._pteroGrabbedBy = null;
+                if (typeof cz.cppOnPterodactylDrop === "function") {
+                  cz.cppOnPterodactylDrop();
+                }
+                cz._pteroCarried = true;
+                cz.zHeightBoard = 0;
+                cz.walkingRight = true;
+                cz.hypnotized = false;
+                cz._gsActive = false;
+                cz._pteroDropTimer = hasNativeGrab ? (36.0 / 30.0) : 0;
+                cz._pteroDropElapsed = 0;
+                dn._carriedZombie = null;
+                dn.acted = true;
+                dn._actionsUsed++;
+                dn._actionCd = Math.max(2.5, Number(dProps.NumSecondsToCooldownAfterCarryingZombie ?? 10.0));
                 dn.phase = "drop";
                 dn.phaseElapsed = 0;
-                dn._stepFired = false;
               }
             }
           } else if (dn.phase === "fly_out_left") {
-            // Uncharmed Pterodactyl continues flying LEFT offscreen after dropping zombie at col 1, waits 10s cooldown, then re-enters perch via enter_idle!
+            // DinosaurPterodactyl::vfunc_111/112 (0xd59318): continues flying LEFT at 145 BU/s until x <= -152.0f BU (LAWN_X - 5.5 * CELL_W)
             dn.facingRight = false;
             dn._flyLiftY = 0;
             dn.clip = "fly";
-            if (dn.x > LAWN_X - 2.6 * CELL_W) {
+            if (dn.x > LAWN_X - 5.5 * CELL_W) {
               dn.x -= flyPxPerSec * dt;
             } else if (dn._actionsUsed >= maxCarry || dn._forceExit || (canDinoTimeout && dn.elapsed >= totalDur)) {
               this.activeDinos.splice(i, 1);
@@ -5110,29 +5182,12 @@ export function installBoardUpdate() {
               }
             }
           } else if (dn.phase === "drop") {
+            // DinosaurPterodactyl::vfunc_109 (0xd59170): plays "drop" (59f) WHILE CONTINUOUSLY FLYING LEFT at 145.0 BU/s!
             dn.facingRight = false;
             dn._flyLiftY = 0;
             dn.clip = dn.charmed ? "drop_charmed" : "drop";
-            const cz = dn._carriedZombie;
-            if (!dn._stepFired && dn.phaseElapsed >= 0.45) {
-              dn._stepFired = true;
-              if (cz && cz.hp > 0 && this.zombies.includes(cz)) {
-                cz._pteroGrabbedBy = null;
-                cz._pteroCarried = true;
-                cz.zHeightBoard = 0;
-                cz.walkingRight = true;
-                cz.hypnotized = false;
-                cz._gsActive = false;
-              }
-              dn._carriedZombie = null;
-              dn.acted = true;
-              dn._actionsUsed++;
-              dn._actionCd = Math.max(2.5, Number(dProps.NumSecondsToCooldownAfterCarryingZombie ?? 10.0));
-            } else if (cz && cz._pteroGrabbedBy === dn) {
-              cz.x = dn.x;
-              cz.zHeightBoard = Math.max(0, 38 * (1.0 - dn.phaseElapsed / 0.45));
-            }
-            if (dn.phaseElapsed >= (59.0 / 30.0) * 0.72) {
+            dn.x -= flyPxPerSec * dt;
+            if (dn.phaseElapsed >= (59.0 / 30.0) || dn.x <= LAWN_X - 5.5 * CELL_W) {
               dn.phase = "fly_out_left";
               dn.phaseElapsed = 0;
             }
@@ -5213,7 +5268,7 @@ export function installBoardUpdate() {
           // DinosaurTyrannosaurus.cpp: EatGridX is int32 (6 from 6.5), EatRect={mX:0, mWidth:64} covers [col 6.0 .. 7.0]
           const eatColStart = Math.trunc(Number(dProps.EatGridX ?? 6));
           const eatWidthCols = Math.max(1.0, Number((dProps.EatRect && dProps.EatRect.mWidth) ?? 64) / 64.0);
-          dn.x = LAWN_X + 7.5 * CELL_W;
+          dn.x = LAWN_X + 7.5 * CELL_W - 100.0 * BOARD_TO_PX;
           dn.homeX = dn.x;
 
           if (shouldTimeoutExit || (dn._actionsUsed >= maxUses && dn.phase === "idle")) {
@@ -5371,7 +5426,7 @@ export function installBoardUpdate() {
         const minRangeCol = Number(dProps.AttackRangeMinX ?? 3.0);
         const maxRangeCol = clamp(actGridX + 0.55, 7.2, 8.35);
         const maxGridDist = Math.max(1, Number(dProps.MaxGridDistanceToFling ?? 3));
-        dn.x = LAWN_X + 8.5 * CELL_W;
+        dn.x = LAWN_X + 8.5 * CELL_W - 60.0 * BOARD_TO_PX;
         dn.homeX = dn.x;
 
         if (shouldTimeoutExit) {
@@ -5482,6 +5537,7 @@ export function installBoardUpdate() {
       for (let i = this.activePortals.length - 1; i >= 0; i--) {
         const pt = this.activePortals[i];
         pt.elapsed = (pt.elapsed || 0) + dt;
+        pt._spawnAnimElapsed = (typeof pt._spawnAnimElapsed === "number" ? pt._spawnAnimElapsed : pt.elapsed) + dt;
         pt.spawnTimer = (typeof pt.spawnTimer === "number" ? pt.spawnTimer : 1.25) - dt;
         pt.spawned = pt.spawned || pt.spawnedCount || 0;
         const pKey = String(pt.portalGridId || pt.portalType || "").toLowerCase();
@@ -5512,6 +5568,7 @@ export function installBoardUpdate() {
               : 3.2);
           pt.spawnTimer = Math.max(0.25, intervalSec);
           pt.spawned++;
+          pt._spawnAnimElapsed = 0;
           const zid = this._h4_pickWeightedZombieFromPortal(pMeta, pt);
           if (zid) {
             const offPx = Number((pMeta && pMeta.props && pMeta.props.ZombieSpawnPointOffset) || 0) * BOARD_TO_PX;
@@ -5819,8 +5876,6 @@ export function installBoardUpdate() {
           const bxSk = this._screenToBoardX(z.x);
           return bxSk >= 262.0 && bxSk <= 774.0;
         });
-      const bankTargetX = (HUD_SUN_HIT ? HUD_SUN_HIT.x + 38 : 48) + (this.cameraX || 0);
-      const bankTargetY = HUD_SUN_HIT ? HUD_SUN_HIT.y + 34 : 34;
 
       for (let i = this.suns.length - 1; i >= 0; i--) {
         const s = this.suns[i];
@@ -5836,10 +5891,21 @@ export function installBoardUpdate() {
             s.collectStartX = s.x;
             s.collectStartY = s.y;
           }
-          const u = clamp(s.collectElapsed / 0.80, 0, 1);
+          const u = clamp(s.collectElapsed / 0.78, 0, 1);
           const e = 1 - Math.pow(1 - u, 2);
-          s.x = s.collectStartX + (bankTargetX - s.collectStartX) * e;
-          s.y = s.collectStartY + (bankTargetY - s.collectStartY) * e;
+          s.collectProgress = e;
+
+          const visScale = Number(s.visualScale ?? 1.0);
+          const pamBaseY = (this.CELL_H / 152.0) / window.PvZ2ApkShared.PAM_SCALE;   // ≈ 0.9763 ở CELL_H=115.8
+          const pxPerPam = pamBaseY * visScale;
+          const offX = -0.4501 * pxPerPam;
+          const offY = -62.1001 * pxPerPam;
+          const tgtX = 48.0 + (this.cameraX || 0) - offX;   // ≈ 48.44 + cameraX
+          const tgtY = 34.5 - offY;                         // ≈ 95.13
+
+          s.x = s.collectStartX + (tgtX - s.collectStartX) * e;
+          s.y = s.collectStartY + (tgtY - s.collectStartY) * e;
+
           if (u >= 1) {
             const nextSun = this.sun + s.val;
             this.sun = clamp(nextSun, 0, sunCap);
@@ -5892,10 +5958,16 @@ export function installBoardUpdate() {
           const nextY = s.y + 92 * dt;
           s.y = Math.min(s.targetY, nextY);
         } else if (s.isBomb) {
+          // CollectableSunBomb::vfunc_56 @ 0xa805d0 -> sub_a80078: defuse upon safe ground landing
           s.isBomb = false;
+          s._wasSunBomb = true;
+          s._defuseElapsed = 0;
           this._playSfx("Play_Zomb_Future_SunBomb_Defuse");
         }
-        if (this.autoSun && !s.collecting && !s.isBomb) {
+        if (s._wasSunBomb && !s.isBomb) {
+          s._defuseElapsed = (s._defuseElapsed || 0) + dt;
+        }
+        if (this.autoSun && !s.collecting && !s.isBomb && (!s._wasSunBomb || (s._defuseElapsed || 0) >= 0.55)) {
           this._collectSun(s);
         }
         s.life -= dt;
@@ -6112,11 +6184,27 @@ export function installBoardUpdate() {
             return true;
           }
           if (!this.endLevelBag) {
-            const lastPos = this.lastKilledZombiePos || { x: LAWN_X + 6.5 * CELL_W, y: LAWN_Y + 2.6 * CELL_H };
-            const sx = clamp(lastPos.x, LAWN_X + 120, LAWN_X + COLS * CELL_W - 60);
-            const sy = clamp(lastPos.y, LAWN_Y + 80, LAWN_Y + ROWS * CELL_H - 35);
-            const landX = clamp(Math.min(sx - 165, LAWN_X + 4.5 * CELL_W), LAWN_X + 110, LAWN_X + 6.5 * CELL_W);
-            const landY = clamp(Math.min(sy, LAWN_Y + 2.1 * CELL_H), LAWN_Y + 95, LAWN_Y + 3.6 * CELL_H);
+            // Auto-sweep remaining suns, ground coins, and Plant Food orbs when final zombie dies
+            if (Array.isArray(this.suns)) {
+              for (let si = 0; si < this.suns.length; si++) {
+                const so = this.suns[si];
+                if (so && !so.collecting && !so.isBomb) this._collectSun(so);
+              }
+            }
+            if (Array.isArray(this.pfDrops)) {
+              for (let pi = this.pfDrops.length - 1; pi >= 0; pi--) {
+                const pfd = this.pfDrops[pi];
+                if (pfd && !pfd.collecting) this._collectPfDrop(pfd, false);
+              }
+            }
+            const metaRw = String((this.state && this.state.meta && (this.state.meta.firstRewardType || this.state.meta.rewardType)) || "");
+            const isFancyReward = /^(worldtrophy|worldkey|note|seed_packet|sprout)/i.test(metaRw);
+            const lastPos = this.lastKilledZombiePos || { x: LAWN_X + 6.5 * CELL_W, y: LAWN_Y + 2.4 * CELL_H };
+            const sx = clamp(lastPos.x, LAWN_X + 120, LAWN_X + COLS * CELL_W - 40);
+            const sy = clamp(lastPos.y, LAWN_Y + 75, LAWN_Y + ROWS * CELL_H - 30);
+            // VictoryOutroModule (SPEC A12.1): moneybag arcs over 1.35s to canonical center-lawn landing spot (895, 295)
+            const landX = Math.round(LAWN_X + 4.44 * CELL_W);
+            const landY = Math.round(LAWN_Y + 1.68 * CELL_H);
             this.endLevelBag = {
               x: sx,
               y: sy,
@@ -6129,6 +6217,8 @@ export function installBoardUpdate() {
               elapsed: 0,
               collected: false,
               collectElapsed: 0,
+              fancyCollect: isFancyReward,
+              rewardType: metaRw,
               coins: [],
             };
           } else {
@@ -6351,7 +6441,8 @@ export function installBoardUpdate() {
     },
 
     _h4_isBiteableObstacleGridItem(g) {
-      if (!g || !g.destructible || !(g.hp > 0)) return false;
+      if (!g || !g.destructible || !(g.hp > 0) || g.hasDirectHitRect === false) return false;
+      if (typeof this._canDirectHitGridItem === "function" && !this._canDirectHitGridItem(g)) return false;
       const gm = typeof this._h4_getGridMeta === "function" ? this._h4_getGridMeta(g) : null;
       if (gm) {
         if (gm.isPlantBacked || gm.isLilyPad || gm.isSeeds || gm.isPotion) return false;
@@ -7067,7 +7158,7 @@ export function installBoardUpdate() {
             }
             for (let giGu = this.gridItems.length - 1; giGu >= 0; giGu--) {
               const gGu = this.gridItems[giGu];
-              if (!gGu || !gGu.destructible || gGu.hp <= 0 || gGu.row !== p.row || stGu.hitSet.has(gGu)) continue;
+              if (!gGu || !gGu.destructible || gGu.hasDirectHitRect === false || gGu.hp <= 0 || gGu.row !== p.row || stGu.hitSet.has(gGu)) continue;
               const gxGu = gGu.worldX ?? (LAWN_X + (gGu.col + 0.5) * CELL_W);
               if (gxGu + 26 >= minChompX && gxGu - 26 <= maxChompX) {
                 stGu.hitSet.add(gGu);
@@ -7192,8 +7283,8 @@ export function installBoardUpdate() {
               clip: "gravebuster_dirt_fade",
               x: gx,
               y: LAWN_Y + (p.row + 0.75) * CELL_H + 6.0,
-              scale: 1.02,
-              pamAnchor: [79.0, 146.0],
+              scale: (CELL_H / 152.0) / 0.78,
+              pamAnchor: [80.0, 136.0],
               pamAnchorInPamUnits: true,
               elapsed: 0,
               dur: Math.max(10.0 / 30.0, Number(pProps.DirtFadeTime || 0.5)),
@@ -8999,7 +9090,7 @@ export function installBoardUpdate() {
             }
             for (let gi = 0; gi < this.gridItems.length; gi++) {
               const g = this.gridItems[gi];
-              if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+              if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0 || g.row !== p.row) continue;
               const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
               if (gx >= minScreenXPk && gx <= maxScreenXPk) return true;
             }
@@ -9031,7 +9122,7 @@ export function installBoardUpdate() {
             }
             for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
               const g = this.gridItems[gi];
-              if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+              if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0 || g.row !== p.row) continue;
               const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
               if (gx < minScreenXPk || gx > maxScreenXPk) continue;
               g.hp -= jabDmg;
@@ -10351,7 +10442,7 @@ export function installBoardUpdate() {
               const minTargetX = hasNegSpeedAct ? (LAWN_X - 24) : (footXMulti - 10);
               const hasTargetInLane = (
                 this.zombies.some((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row && z.x >= minTargetX && z.x <= LAWN_X + (COLS + 0.5) * CELL_W) ||
-                this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minTargetX)
+                this.gridItems.some((g) => g && g.destructible && g.hasDirectHitRect !== false && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minTargetX)
               );
               if (hasTargetInLane) {
                 p.fireTimer = Math.max(0.2, Number(p.fireInterval || 1.5));
@@ -10770,7 +10861,7 @@ export function installBoardUpdate() {
                 if (cMaskB.allowGrid) {
                   for (let giB = 0; giB < this.gridItems.length; giB++) {
                     const gB = this.gridItems[giB];
-                    if (!gB || !gB.destructible || gB.hp <= 0 || gB.row !== pr.row) continue;
+                    if (!gB || !gB.destructible || gB.hasDirectHitRect === false || gB.hp <= 0 || gB.row !== pr.row) continue;
                     if (pr.hitSet && pr.hitSet.has(gB)) continue;
                     const gxB = gB.worldX != null ? gB.worldX : (LAWN_X + (gB.col + 0.5) * CELL_W);
                     if (gxB >= pr.x - 4.0 && gxB <= maxTurnX) {
@@ -11072,6 +11163,21 @@ export function installBoardUpdate() {
             pr.x += stepDx;
             pr.y += stepDy;
             pr.groundY = prevGroundY + stepDy;
+          }
+          // libSnowie ElevationModule / SlopeModule: straight non-lobbed projectiles hit elevated terrain steps >= 28 BU
+          if (!pr.lob && !pr.skyStrike && !pr.isHomingLeaf && !pr.pierceTerrain && typeof this.getTileElevationBu === "function") {
+            const pColNow = Math.floor((pr.x - LAWN_X) / CELL_W);
+            const pRowNow = clamp(Math.round(pr.row || 0), 0, ROWS - 1);
+            if (pColNow >= 0 && pColNow < COLS) {
+              const tileElevBu = this.getTileElevationBu(pColNow, pRowNow);
+              const launchElevBu = Number(pr.launchElevBu || 0);
+              if (tileElevBu - launchElevBu >= 28.0) {
+                this._h4_spawnProjectileImpactSplat(pr, pr.x, pr.y, null);
+                this._playSfx("Play_Splat");
+                this.projectiles.splice(i, 1);
+                continue;
+              }
+            }
           }
           if (ax !== 0) pr.vx = (pr.vx || 0) + ax * dt;
           if (ay !== 0) pr.vy = (pr.vy || 0) + ay * dt;
@@ -11827,7 +11933,7 @@ export function installBoardUpdate() {
             } else {
               if (cMask.allowGrid && !pr.lob) {
                 const hitEGiIdx = this.gridItems.findIndex((g) => {
-                  if (!g || !g.destructible || g.hp <= 0 || g.row !== prRow || pr.hitSet.has(g)) return false;
+                  if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0 || g.row !== prRow || pr.hitSet.has(g)) return false;
                   const gmHit = this._h4_getGridMeta(g);
                   const isHoloHit = Boolean((gmHit && gmHit.isInfinutShield) || String(g.id || "").toLowerCase() === "holoshield");
                   const gx = g.worldX != null
@@ -12033,7 +12139,7 @@ export function installBoardUpdate() {
           let consumedByGrid = false;
           for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
             const g = this.gridItems[gi];
-            if (!g || !g.destructible || g.hp <= 0 || pr.hitSet.has(g)) continue;
+            if (!g || !g.destructible || g.hasDirectHitRect === false || (typeof this._canDirectHitGridItem === "function" && !this._canDirectHitGridItem(g)) || g.hp <= 0 || pr.hitSet.has(g)) continue;
             if (pr.bloomerang) {
               if (pr.bloomPhase === 0 && pr.hitSet.size >= (pr.maxPierceHits || 3)) continue;
               if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(g)) continue;
@@ -13855,14 +13961,172 @@ export function installBoardUpdate() {
       return z.id;
     },
 
+    _h4_stepObjectiveVisualStates(dt, ch) {
+      // 1. StarChallengeZombieDistance 7-clip state machine (idle, zombies->zombies_idle, fail->fail_idle, win->win_idle)
+      const flD = Number((ch && ch.zombieDistance) || 0);
+      if (flD > 0) {
+        const flX = LAWN_X + flD * CELL_W;
+        const warnDistPx = 80.0 * BOARD_TO_PX;
+        const curSt = this._flowerLineState || "idle";
+        this._flowerStateElapsed = (this._flowerStateElapsed || 0) + dt;
+        const isWon = this.outcome === "win" || Boolean(this.endLevelBag);
+        if (this.flowerTrampled) {
+          if (curSt !== "fail" && curSt !== "fail_idle") {
+            this._flowerLineState = "fail";
+            this._flowerStateElapsed = 0;
+          } else if (curSt === "fail" && this._flowerStateElapsed >= 0.48) {
+            this._flowerLineState = "fail_idle";
+          }
+        } else if (isWon) {
+          if (curSt !== "win" && curSt !== "win_idle") {
+            this._flowerLineState = "win";
+            this._flowerStateElapsed = 0;
+          } else if (curSt === "win" && this._flowerStateElapsed >= 0.55) {
+            this._flowerLineState = "win_idle";
+          }
+        } else {
+          const zNear = Array.isArray(this.zombies) && this.zombies.some((z) =>
+            z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized &&
+            !z.flying && !z.isSpawnedFlying && z.x >= flX - CELL_W * 0.5 && z.x <= flX + warnDistPx
+          );
+          if (zNear) {
+            if (curSt === "idle") {
+              this._flowerLineState = "zombies";
+              this._flowerStateElapsed = 0;
+              if ((this._objFlashCooldown || 0) <= 0) {
+                this._objFlashCooldown = 1.25;
+                this._playSfx("Play_UI_Game_Objective_Flash");
+              }
+            } else if (curSt === "zombies" && this._flowerStateElapsed >= 0.40) {
+              this._flowerLineState = "zombies_idle";
+            }
+          } else if (curSt === "zombies" || curSt === "zombies_idle") {
+            this._flowerLineState = "idle";
+            this._flowerStateElapsed = 0;
+          }
+        }
+      }
+      if ((this._objFlashCooldown || 0) > 0) {
+        this._objFlashCooldown = Math.max(0, this._objFlashCooldown - dt);
+      }
+
+      // 2. ProtectThePlantChallengeModule endangered plant danger pulse & alert SFX
+      const protList = Array.isArray(ch && ch.protectPlants) ? ch.protectPlants : [];
+      let dangerNow = false;
+      const dangerCells = new Set();
+      if (Array.isArray(this.zombies)) {
+        for (let zi = 0; zi < this.zombies.length; zi++) {
+          const z = this.zombies[zi];
+          if (!z || z.hp <= 0 || z.bleedingOut || z.hypnotized) continue;
+          const zCol = Math.floor((z.x - LAWN_X) / CELL_W);
+          if (z.eating && z.eatTargetPlant && typeof this._h5_isPlantEndangered === "function" && this._h5_isPlantEndangered(z.eatTargetPlant)) {
+            dangerNow = true;
+            dangerCells.add(`${z.eatTargetPlant.col}:${z.eatTargetPlant.row}`);
+          } else {
+            for (let pi = 0; pi < protList.length; pi++) {
+              const pr = protList[pi];
+              const pc = Number(pr.col ?? pr.GridX ?? -1);
+              const prow = Number(pr.row ?? pr.GridY ?? -1);
+              if (prow === z.row && Math.abs(zCol - pc) <= 0 && z.eating) {
+                dangerNow = true;
+                dangerCells.add(`${pc}:${prow}`);
+              }
+            }
+          }
+        }
+      }
+      this._endangeredUnderAttack = dangerNow;
+      this._endangeredDangerCells = dangerCells;
+      if (typeof this._syncMoldVisualState === "function") {
+        this._syncMoldVisualState();
+      }
+      if (dangerNow && (this._objFlashCooldown || 0) <= 0) {
+        this._objFlashCooldown = 1.25;
+        this._playSfx("Play_UI_Game_Objective_Flash");
+      }
+    },
+
+    _syncMoldVisualState() {
+      if (!this.mold) {
+        this._moldVisualState = 0;
+        this._moldFlattenActive = false;
+        return 0;
+      }
+      const seedIdx = (typeof this.selectedSeedIdx === "number" && this.selectedSeedIdx >= 0)
+        ? this.selectedSeedIdx
+        : ((typeof this.selectedSeedIndex === "number" && this.selectedSeedIndex >= 0) ? this.selectedSeedIndex : -1);
+      const activeBrush = (this.hooks && typeof this.hooks.getActiveBrush === "function") ? this.hooks.getActiveBrush() : null;
+      const hasPlantCursorActive = Boolean(
+        !this.paused &&
+        !this.outcome &&
+        this.toolMode !== "shovel" &&
+        this.toolMode !== "pf" &&
+        ((seedIdx >= 0 && this.seedPackets && this.seedPackets[seedIdx]) ||
+          this.isDraggingSeedPacket ||
+          (this.dragInteraction && (this.dragInteraction.kind === "seed" || this.dragInteraction.kind === "seed_packet" || this.dragInteraction.kind === "conveyor_packet")) ||
+          (activeBrush && activeBrush.kind === "plant") ||
+          (this.setupBrush && this.setupBrush.kind === "plant"))
+      );
+      let hoverCol = -1;
+      let hoverRow = -1;
+      if (this.hoverCell && typeof this.hoverCell.col === "number" && typeof this.hoverCell.row === "number") {
+        hoverCol = this.hoverCell.col;
+        hoverRow = this.hoverCell.row;
+      } else {
+        const mPos = this.mousePos || null;
+        const rawX = typeof this.mouseWorldX === "number"
+          ? this.mouseWorldX
+          : ((mPos && typeof mPos.x === "number" ? mPos.x : (this.mouseX ?? -9999)) + (this.cameraX || 0));
+        const rawY = typeof this.mouseWorldY === "number"
+          ? this.mouseWorldY
+          : (mPos && typeof mPos.y === "number" ? mPos.y : (this.mouseY ?? -9999));
+        hoverCol = Math.floor((rawX - LAWN_X) / CELL_W);
+        hoverRow = Math.floor((rawY - LAWN_Y) / CELL_H);
+      }
+      const isHoveringMoldWithPlant = Boolean(
+        hasPlantCursorActive &&
+        hoverRow >= 0 && hoverRow < ROWS &&
+        hoverCol >= 0 && hoverCol < COLS &&
+        this.mold[hoverRow] && this.mold[hoverRow][hoverCol]
+      );
+      const nowMoldT = Number(this.animTime || 0);
+      const prevMoldState = this._moldVisualState || 0;
+      const nextMoldState = this.outcome === "win" ? 3 : (this._moldChallengeFailed ? 2 : (isHoveringMoldWithPlant ? 1 : 0));
+      if (nextMoldState !== prevMoldState) {
+        this._moldVisualState = nextMoldState;
+        this._moldStateStartT = nowMoldT;
+      }
+      this._moldFlattenActive = (nextMoldState === 1);
+      return nextMoldState;
+    },
+
     _h4_stepMowers(dt, ch, caches) {
       const mowerSpeedPx = caches.board.mowerBoardSpeed * BOARD_TO_PX;
       const despawnScreenX = this._h4_boardToScreenX(caches.board.mowerDespawnBoardX);
       const parkScreenX = this._h4_boardToScreenX(caches.board.mowerParkedBoardX);
       const explodeCol = typeof this.mowerExplodeCol === "number" ? this.mowerExplodeCol : caches.board.defaultExplodeGridX;
+      const rigApi = typeof window !== "undefined" ? window.PvZ2PopAnimRig : null;
+      const activeMowerPop = this.mowerPopAnim || "";
+      const mowerPam = activeMowerPop ? this._getPam("popanim", activeMowerPop) : null;
+      const isPirate = Boolean(this.isPirateStage || (this.stageInfo && this.stageInfo.isPirateStage) || /pirate/i.test(String(this.stageId || "")));
 
       for (const m of this.mowers) {
         if (!m.active && !m.used && !m.entering) {
+          // Weighted idle clip rotation (e.g. IceageMowers MowerIdleAnimWeights: [500, 5, 2] -> idle / idle2 / idle3)
+          if (mowerPam && rigApi && rigApi.hasClip && (rigApi.hasClip(mowerPam, "idle2") || rigApi.hasClip(mowerPam, "idle3"))) {
+            m._idleCycleTimer = (m._idleCycleTimer || 0) - dt;
+            if (m._idleCycleTimer <= 0) {
+              const weights = Array.isArray(m.idleAnimWeights) ? m.idleAnimWeights : (Array.isArray(this.mowerIdleWeights) ? this.mowerIdleWeights : [500, 5, 2]);
+              const has2 = Boolean(rigApi.hasClip(mowerPam, "idle2"));
+              const has3 = Boolean(rigApi.hasClip(mowerPam, "idle3"));
+              const w0 = Math.max(1, Number(weights[0] ?? 500));
+              const w1 = has2 ? Math.max(0, Number(weights[1] ?? 5)) : 0;
+              const w2 = has3 ? Math.max(0, Number(weights[2] ?? 2)) : 0;
+              const rPick = Math.random() * (w0 + w1 + w2); // MT19937 weighted idle selection
+              m.idleClip = rPick < w0 ? "idle" : (rPick < w0 + w1 ? "idle2" : (has3 ? "idle3" : "idle"));
+              m._idleCycleTimer = rigApi.getClipDuration ? rigApi.getClipDuration(mowerPam, m.idleClip, 1.4) : 1.4;
+            }
+          }
           if (m.holding) {
             m.holdCharge = (m.holdCharge || 0) + dt;
             if (m.holdCharge >= 1.0) {
@@ -13881,12 +14145,43 @@ export function installBoardUpdate() {
           m.respawnTimer = (m.respawnTimer || 0) + dt;
           if (m.respawnTimer >= (this.mowerEntryDur || 2.5)) {
             m.used = false;
+            m._seaPlunge = false;
+            m._seaPlungeElapsed = 0;
+            m._waterMode = false;
             m.respawnTimer = 0;
             m.x = m.parkX ?? parkScreenX;
+            this._playSfx("Play_UI_Game_Mower_Appear_Single");
+            // LawnMower::sub_c68d80 @ 0xc68d80: MOWER_SPAWN at (posX - 98.0f, posY - 130.0f) BU from ground baseline
+            const mPivotY = LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H;
+            this._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
+            this.splats.push({
+              pam: "POPANIM_EFFECTS_MOWER_SPAWN",
+              clip: "animation",
+              pamAnchor: [0, 0],
+              pamAnchorInPamUnits: true,
+              x: m.x - 98.0 * BOARD_TO_PX,
+              y: mPivotY - 130.0 * (CELL_H / 76.0),
+              scale: 1.0,
+              elapsed: 0,
+              dur: 1.25,
+            });
           }
         }
         if (m.active) {
           m.activeTime = (m.activeTime || 0) + dt;
+          if (m._seaPlunge) {
+            m._seaPlungeElapsed = (m._seaPlungeElapsed || 0) + dt;
+            m.x += mowerSpeedPx * 0.18 * dt;
+            const plungeDur = (rigApi && mowerPam && rigApi.getClipDuration)
+              ? rigApi.getClipDuration(mowerPam, "animation", 1.0)
+              : 1.0;
+            if (m._seaPlungeElapsed >= plungeDur) {
+              m.active = false;
+              m.used = true;
+              m._seaPlunge = false;
+            }
+            continue;
+          }
           if ((m.chompSlowTimer || 0) > 0) {
             m.chompSlowTimer = Math.max(0, m.chompSlowTimer - dt);
           }
@@ -13896,6 +14191,28 @@ export function installBoardUpdate() {
           }
           const effMowSpeedPx = (m.chompSlowTimer || 0) > 0 ? (mowerSpeedPx * 0.55) : mowerSpeedPx;
           m.x += effMowSpeedPx * dt;
+
+          // LawnMower::vfunc_29 @ 0xc6a08c -> Board::DoPitOfDoomEffects @ 0xaadbb0 -> BoardRegionDeepWater::vfunc_14 @ 0x11ded0c
+          const hasPlankBridge = Array.isArray(this.plankRows) && this.plankRows.includes(m.row);
+          if (isPirate && !hasPlankBridge && m.x >= LAWN_X + 5.0 * CELL_W) {
+            m._seaPlunge = true;
+            m._seaPlungeElapsed = 0;
+            this._playSfx("Play_Zombie_Splash");
+            this._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
+            const splashClip = Math.random() < 0.5 ? "water_splash_01" : "water_splash_02"; // BoardRegionDeepWater::vfunc_14 @ 0x11ded0c sub_5ccfd0(0,1)
+            this.splats.push({
+              pam: "POPANIM_EFFECTS_WATER_SPLASH",
+              clip: splashClip,
+              pamAnchor: [95.0, 90.0],
+              pamAnchorInPamUnits: false,
+              x: m.x + 18,
+              y: LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H,
+              scale: ((CELL_H / 76.0) * (600.0 / 1536.0)) / PAM_SCALE,
+              elapsed: 0,
+              dur: 0.75,
+            });
+            continue;
+          }
 
           if (explodeCol >= 0 && m.x >= LAWN_X + (explodeCol + 0.5) * CELL_W) {
             const my = LAWN_Y + (m.row + 0.5) * CELL_H;
@@ -13917,6 +14234,19 @@ export function installBoardUpdate() {
             if (z.flying && !z.balloonPopped && Number(z.hitRect && z.hitRect.mY) <= -50) continue;
             if (z.row === m.row && Math.abs(z.x - m.x) < 52) {
               if (typeof m.triggerLawnMowerLaunch === "function") m.triggerLawnMowerLaunch();
+              this._playSfx("Play_Splat");
+              this._getPam("popanim", "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT");
+              this.splats.push({
+                pam: "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT",
+                clip: "animation",
+                pamAnchor: [195.0, 195.0],
+                pamAnchorInPamUnits: true,
+                x: z.x,
+                y: LAWN_Y + (m.row + 0.62) * CELL_H,
+                scale: (CELL_H / 152.0) / 0.78,
+                elapsed: 0,
+                dur: 0.34,
+              });
               if (z.isBoss || z.isZombossMech) {
                 const my = LAWN_Y + (m.row + 0.5) * CELL_H;
                 this.explosions.push({ x: m.x, y: my, t: 0.55, scale: 1.15 });
@@ -17787,18 +18117,17 @@ export function installBoardUpdate() {
               z._pilotDropSfx = true;
               if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_LostCity_Pilot_Drop");
             }
-            const dropU = clamp(z.parachuteElapsed / (14.0 / 30.0), 0, 1);
-            z.zHeightBoard = 160.0 + (52.0 - 160.0) * dropU;
+            z.zHeightBoard = 0;
             z.parachuteTimer = (typeof z.parachuteTimer === "number" ? z.parachuteTimer : (47.0 / 30.0)) - dt * spdFactor;
             if (z.parachuteTimer <= 0 || z.parachuteElapsed >= (47.0 / 30.0)) {
               z.parachutePhase = "hang";
               z.parachuteElapsed = 0;
               z.parachuteHangNoEatTimer = Math.max(1.5, Number(z.parachuteHangNoEatTimer ?? zProps.HangingNoEatTimeUntilDrop ?? 6.0));
-              z.zHeightBoard = 52.0;
+              z.zHeightBoard = 0;
             }
           } else if (z.parachutePhase === "hang") {
             z._parachuteLanded = false;
-            z.zHeightBoard = 52.0;
+            z.zHeightBoard = 0;
             const pColNow = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
             const hangTargetP = this.plants
               .filter((p) => {
@@ -17832,8 +18161,7 @@ export function installBoardUpdate() {
               z._pilotCutImpactSfx = true;
               if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_LostCity_Pilot_Fall_Impact");
             }
-            const cutDropU = clamp(z.parachuteElapsed / (16.0 / 30.0), 0, 1);
-            z.zHeightBoard = 52.0 * (1.0 - cutDropU);
+            z.zHeightBoard = 0;
             if (z.parachuteElapsed >= (20.0 / 30.0)) {
               z._parachuteLanded = true;
               z.zHeightBoard = 0;
@@ -17846,6 +18174,11 @@ export function installBoardUpdate() {
             }
           }
           if (z.parachutePhase) continue;
+        }
+        if (z._pteroDropTimer && z._pteroDropTimer > 0) {
+          z._pteroDropElapsed = (z._pteroDropElapsed || 0) + dt * spdFactor;
+          z._pteroDropTimer = Math.max(0, z._pteroDropTimer - dt * spdFactor);
+          continue;
         }
         if (z._tentExitTimer && z._tentExitTimer > 0) {
           z._tentExitElapsed = (z._tentExitElapsed || 0) + dt * spdFactor;
@@ -17860,15 +18193,25 @@ export function installBoardUpdate() {
           z.zHeightBoard = z.airDropTimer > 0 ? (Number(z.airDropStartZBu || 600.0) * (1.0 - uAirDrop * uAirDrop)) : 0;
           if (z.airDropTimer <= 0) {
             z.zHeightBoard = 0;
-            this._getPam("popanim", "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
+            // EntityComponent_GroundEffect::sub_9070cc (0x9070cc): stage DirtSpawnEffectName at (-40, -58) BU -> pamAnchor [80.0, 136.0]
+            const stgLowBot = String(this.stageId || "").toLowerCase();
+            const botDirtPam = (this.stageInfo && this.stageInfo.moduleObb && this.stageInfo.moduleObb.DirtSpawnEffectName) ||
+              (this.m_stageModule && this.m_stageModule.m_dirtSpawnEffectName) ||
+              (/pirate/.test(stgLowBot) ? "POPANIM_EFFECTS_DIRT_SPAWN_PIRATE" :
+               /future/.test(stgLowBot) ? "POPANIM_EFFECTS_DIRT_SPAWN_FUTURE" :
+               /(egypt|west|cowboy|dino|beach|iceage)/.test(stgLowBot) ? "POPANIM_EFFECTS_DIRT_SPAWN_DIRT" :
+               "POPANIM_EFFECTS_DIRT_SPAWN_GRASS");
+            this._getPam("popanim", botDirtPam);
             this.splats.push({
-              pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT",
-              clip: "gravebuster_dirt_anim",
+              pam: botDirtPam,
+              clip: "tomb_dirt_anim",
+              pamAnchor: [80.0, 136.0],
+              pamAnchorInPamUnits: true,
               x: z.x,
               y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
-              scale: 0.85,
+              scale: (CELL_H / 152.0) / 0.78,
               elapsed: 0,
-              dur: 0.65,
+              dur: 20.0 / 30.0,
             });
             const adPam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
             const adRig = window.SolsticeAnimRig;
@@ -17914,16 +18257,6 @@ export function installBoardUpdate() {
             continue;
           } else {
             if (z.stormKind) {
-              const outroPam = z.stormKind === "snowstorm" ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP";
-              this.splats.push({
-                pam: outroPam,
-                clip: "outro",
-                x: z.x,
-                y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
-                scale: 1.0,
-                elapsed: 0,
-                dur: 0.45,
-              });
               z.stormKind = null;
             }
             z.targetX = null;
@@ -19792,7 +20125,7 @@ export function installBoardUpdate() {
           z._biteTickAcc = 0;
           if ((z.isAllStar || this._h4_hasExact(zChain, "ZombieModernAllStar")) && !z.tackled && zCol >= 0 && zCol < COLS) {
             const hitGiIdx = this.gridItems.findIndex(
-              (g) => g.destructible && g.col === zCol && g.row === z.row && Math.abs(z.x - (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W))) < 36
+              (g) => g.destructible && g.hasDirectHitRect !== false && g.col === zCol && g.row === z.row && Math.abs(z.x - (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W))) < 36
             );
             if (hitGiIdx !== -1) {
               z.tackled = true;

@@ -145,7 +145,7 @@ function cppApplyFlamethrowerLanePulse(board, p, props) {
   if (Array.isArray(board.gridItems)) {
     for (let gi = board.gridItems.length - 1; gi >= 0; gi--) {
       const fg = board.gridItems[gi];
-      if (!fg || !fg.destructible || fg.hp <= 0 || fg.row !== p.row) continue;
+      if (!fg || (!fg.destructible || fg.hasDirectHitRect === false) || fg.hp <= 0 || fg.row !== p.row) continue;
       if (fg.col >= p.col && fg.col <= p.col + numTiles) {
         fg.hp -= tickDmg;
         hitCount += 1;

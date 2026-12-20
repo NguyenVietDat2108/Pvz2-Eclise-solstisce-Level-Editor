@@ -132,7 +132,7 @@ function cppLaneHasTargetAhead(board, p, targetRow) {
   );
   if (hasZombie) return true;
   return Array.isArray(board.gridItems) && board.gridItems.some(
-    (g) => g && g.destructible && Number(g.hp || 0) > 0 && g.row === targetRow && Number(g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW)) > footX
+    (g) => g && (g.destructible && g.hasDirectHitRect !== false) && Number(g.hp || 0) > 0 && g.row === targetRow && Number(g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW)) > footX
   );
 }
 
@@ -415,7 +415,7 @@ export class PlantDandelion extends PlantFramework {
     if (Array.isArray(useBoard.gridItems)) {
       for (let i = 0; i < useBoard.gridItems.length; i++) {
         const g = useBoard.gridItems[i];
-        if (!g || !g.destructible || Number(g.hp || 0) <= 0) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0) continue;
         if (!this._pfTargetedEntities.has(g)) {
           const gx = Number(g.worldX ?? (lawnX + (Number(g.col || 0) + 0.5) * cellW));
           candidates.push({ ref: g, x: gx, row: Math.min(rows - 1, Math.max(0, Math.round(Number(g.row || 0)))) });

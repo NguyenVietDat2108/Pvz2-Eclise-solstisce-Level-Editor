@@ -287,7 +287,7 @@ function cppCountLinearBurstTargets(self, board, p, ctx = {}) {
       gridItemCount++;
       continue;
     }
-    if (g.destructible && (typeof g.hp !== "number" || g.hp > 0)) {
+    if ((g.destructible && g.hasDirectHitRect !== false) && (typeof g.hp !== "number" || g.hp > 0)) {
       gridItemCount++;
     }
   }

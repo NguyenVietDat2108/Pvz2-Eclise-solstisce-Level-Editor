@@ -4,9 +4,9 @@ export function installSeedBankModule() {
   if (_installSeedBankModule_done) return;
   _installSeedBankModule_done = true;
 
-  const { ROWS, PAM_SCALE, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W, SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT, CHOOSER_SORT_RECT, CHOOSER_PREVIEW_RECT, CHOOSER_COSTUME_RECT, CHOOSER_SWITCH_TIER_RECT, CHOOSER_BOOST_RECT, CHOOSER_GRID_RECT, CHOOSER_PKT_X0, CHOOSER_PKT_Y0, CHOOSER_CELL_W, CHOOSER_CELL_H, CHOOSER_RELOAD_RECT, CHOOSER_ROCK_RECT, TIER_MODAL_BOX, TIER_MODAL_CONT_RECT, TIER_T_SLIDE, TIER_T_CONTENT, TIER_T_COUNT0, TIER_T_COUNT_DUR, TIER_T_CONT, PVZ_TXT, clamp } = window.PvZ2ApkShared;
-  let { LAWN_X, LAWN_Y, CELL_H } = window.PvZ2ApkShared;
-  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_H = vp.CELL_H; }); }
+  const { COLS, ROWS, PAM_SCALE, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W, SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT, CHOOSER_SORT_RECT, CHOOSER_PREVIEW_RECT, CHOOSER_COSTUME_RECT, CHOOSER_SWITCH_TIER_RECT, CHOOSER_BOOST_RECT, CHOOSER_GRID_RECT, CHOOSER_PKT_X0, CHOOSER_PKT_Y0, CHOOSER_CELL_W, CHOOSER_CELL_H, CHOOSER_RELOAD_RECT, CHOOSER_ROCK_RECT, TIER_MODAL_BOX, TIER_MODAL_CONT_RECT, TIER_T_SLIDE, TIER_T_CONTENT, TIER_T_COUNT0, TIER_T_COUNT_DUR, TIER_T_CONT, PVZ_TXT, clamp } = window.PvZ2ApkShared;
+  let { LAWN_X, LAWN_Y, CELL_W, CELL_H } = window.PvZ2ApkShared;
+  if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; }); }
 
   // Fallback for LawnStrings COLOR_STAT ("^ff0000^") when the catalog carries no strings
   const ALMANAC_STAT_COLOR = "#ff0000";
@@ -596,46 +596,163 @@ export function installSeedBankModule() {
       return (this.seedPackets || []).length >= Math.max(1, required);
     },
 
+    _getEnabledStreetGridCells() {
+      // Board::PlaceStreetZombies (0xaa4070) 9x10 street grid (mX: 0..8, mY: 0..9) filtered by StageProperties.DisabledStreetCells
+      const modObb = (this.stageInfo && this.stageInfo.moduleObb) || {};
+      const rawDisabled = (this.stageInfo && Array.isArray(this.stageInfo.disabledStreetCells) && this.stageInfo.disabledStreetCells.length)
+        ? this.stageInfo.disabledStreetCells
+        : (Array.isArray(modObb.DisabledStreetCells) ? modObb.DisabledStreetCells : []);
+      const blocked = new Set();
+      if (rawDisabled.length > 0) {
+        for (let i = 0; i < rawDisabled.length; i++) {
+          const c = rawDisabled[i];
+          if (c && Number.isFinite(Number(c.mX)) && Number.isFinite(Number(c.mY))) {
+            blocked.add(`${Math.round(Number(c.mX))}:${Math.round(Number(c.mY))}`);
+          }
+        }
+      } else {
+        for (let mx = 0; mx <= 2; mx++) {
+          for (let my = 0; my <= 9; my++) blocked.add(`${mx}:${my}`);
+        }
+        for (let mx = 3; mx <= 8; mx++) blocked.add(`${mx}:9`);
+      }
+      const cells = [];
+      for (let my = 0; my <= 9; my++) {
+        for (let mx = 3; mx <= 8; mx++) {
+          if (!blocked.has(`${mx}:${my}`)) {
+            cells.push({ mX: mx, mY: my });
+          }
+        }
+      }
+      if (!cells.length) {
+        for (let my = 1; my <= 7; my++) {
+          for (let mx = 3; mx <= 6; mx++) cells.push({ mX: mx, mY: my });
+        }
+      }
+      return cells;
+    },
+
+    _assignStreetGridCells(entries) {
+      // Deterministic well-spaced placement across enabled 9x10 street cells (keeps Gargantuars off top HUD and Imps off disabled pier/LET'S ROCK!)
+      const enabled = this._getEnabledStreetGridCells();
+      const used = new Set();
+      const bpxX = CELL_W / 64.0;
+      const lawnRightX = LAWN_X + COLS * CELL_W;
+      const placed = [];
+
+      const rowOrderStd = [3, 5, 1, 7, 2, 6, 4, 0, 8];
+      const rowOrderTall = [4, 6, 3, 5, 2, 7];
+      const colOrder = [4, 5, 3, 6, 7, 8];
+
+      for (let idx = 0; idx < entries.length; idx++) {
+        const item = entries[idx];
+        const zcat = item.zcat;
+        const isTall = Boolean(zcat.isGarg || /^ZombieZombossMech/.test(String(zcat.zombieClass || "")) || (zcat.artScale && zcat.artScale >= 1.45));
+        const prefRows = (isTall && item.forcedRow == null) ? rowOrderTall : rowOrderStd;
+        let chosen = null;
+
+        if (typeof item.forcedRow === "number" && item.forcedRow >= 0 && item.forcedRow < ROWS) {
+          const targetMy = clamp(Math.round(item.forcedRow * 2), 0, 8);
+          for (let ci = 0; ci < colOrder.length && !chosen; ci++) {
+            const mx = colOrder[(ci + idx) % colOrder.length];
+            for (const dy of [0, 1, -1]) {
+              const my = targetMy + dy;
+              const hit = enabled.find((c) => c.mX === mx && c.mY === my && !used.has(`${c.mX}:${c.mY}`));
+              if (hit) { chosen = hit; break; }
+            }
+          }
+        }
+
+        if (!chosen) {
+          for (let ri = 0; ri < prefRows.length && !chosen; ri++) {
+            const my = prefRows[(ri + idx) % prefRows.length];
+            for (let ci = 0; ci < colOrder.length; ci++) {
+              const mx = colOrder[(ci + Math.floor(idx / 2) + ri) % colOrder.length];
+              const hit = enabled.find((c) => c.mX === mx && c.mY === my && !used.has(`${c.mX}:${c.mY}`));
+              if (hit) { chosen = hit; break; }
+            }
+          }
+        }
+        if (!chosen) {
+          chosen = enabled.find((c) => !used.has(`${c.mX}:${c.mY}`)) || enabled[idx % enabled.length];
+        }
+        used.add(`${chosen.mX}:${chosen.mY}`);
+
+        // Map street cell (mX in 3..8, mY in 0..8) to screen X and fractional visualRow:
+        // mX=3 starts +46 BU past lawn right edge (>= 40 BU tide dropoff so BeachStage street zombies get full depthFrac=1.0)
+        // mY=0..8 maps to visualRow 0.16..3.68 (strictly above bottom pier piling & LET'S ROCK! button at y=668)
+        const jitterBuX = ((idx * 13) % 11) - 5;
+        const streetBuOffsetX = 46.0 + (chosen.mX - 3) * 34.0 + jitterBuX;
+        const wx = Math.round(Math.min(lawnRightX + 336, lawnRightX + streetBuOffsetX * bpxX));
+        const visRow = clamp(0.14 + chosen.mY * 0.38, isTall ? 0.78 : 0.12, isTall ? 3.05 : 3.22);
+        placed.push({ ...item, wx, visRow, streetCell: chosen });
+      }
+      return placed;
+    },
+
     _buildBattleStreetPreview() {
       this.streetPreviewZombies = [];
       const seen = new Map();
       const specByKey = new Map();
+      const cleanAlias = (rawVal) => {
+        if (!rawVal) return "";
+        const s = String(rawVal).trim();
+        if (s.startsWith("RTID(") && s.endsWith(")")) {
+          const inner = s.slice(5, -1);
+          const at = inner.lastIndexOf("@");
+          return at >= 0 ? inner.slice(0, at) : inner;
+        }
+        return s;
+      };
       const addSeen = (rawId, cnt = 1, spec = null) => {
-        if (!rawId) return;
+        const cleanId = cleanAlias(rawId);
+        if (!cleanId) return;
         if (spec && (spec.isUnderDancerPiano || (typeof spec.row === "number" && spec.row > ROWS))) return;
-        const low = String(rawId).toLowerCase();
+        const low = cleanId.toLowerCase();
+        const zcat = this.zombieMap ? this.zombieMap.get(low) : null;
+        if (!zcat) return;
         const armorSig = (spec && Array.isArray(spec.customArmors) && spec.customArmors.length)
           ? ":" + spec.customArmors.map((a) => a.ref || a.id || "").join("+")
           : "";
-        const key = low + armorSig;
+        const key = zcat.id.toLowerCase() + armorSig;
         seen.set(key, (seen.get(key) || 0) + Math.max(1, cnt));
-        if (!specByKey.has(key)) specByKey.set(key, { low, spec });
+        if (!specByKey.has(key)) specByKey.set(key, { low: zcat.id.toLowerCase(), zcat, spec });
       };
 
-      const wavesSrc = (this.runtimeWaves && this.runtimeWaves.length)
-        ? this.runtimeWaves
-        : ((this.state && this.state.waves) || []);
+      const stateWaves = (this.state && Array.isArray(this.state.waves)) ? this.state.waves : [];
+      const rtWaves = (this.runtimeWaves && Array.isArray(this.runtimeWaves)) ? this.runtimeWaves : [];
+      const waveLen = Math.max(stateWaves.length, rtWaves.length);
 
-      for (let wi = 0; wi < wavesSrc.length; wi++) {
-        const w = wavesSrc[wi];
-        if (!w) continue;
-        const wz = w.zombies || [];
+      for (let wi = 0; wi < waveLen; wi++) {
+        const sw = stateWaves[wi] || null;
+        const rw = rtWaves[wi] || null;
+        const wz = (rw && Array.isArray(rw.zombies) && rw.zombies.length) ? rw.zombies : ((sw && sw.zombies) || []);
         for (let zi = 0; zi < wz.length; zi++) {
           const ze = wz[zi];
-          if (ze) addSeen(ze.id, ze.count || 1, ze);
+          if (ze) addSeen(ze.id || ze.Type, ze.count || 1, ze);
         }
-        const acts = w.actions || [];
-        if (wz.length === 0 && acts.length > 0) {
-          for (let ai = 0; ai < acts.length; ai++) {
-            const act = acts[ai];
-            const azList = (act && act.zombies) || [];
-            for (let zi = 0; zi < azList.length; zi++) {
-              const ze = azList[zi];
-              if (ze) addSeen(ze.id, ze.count || 1, ze);
-            }
+        const acts = (sw && Array.isArray(sw.actions) && sw.actions.length) ? sw.actions : ((rw && rw.actions) || []);
+        for (let ai = 0; ai < acts.length; ai++) {
+          const act = acts[ai];
+          if (!act) continue;
+          const cls = String(act.objclass || "");
+          const f = act.fields || act.objdata || {};
+          const azList = Array.isArray(act.zombies) && act.zombies.length ? act.zombies : (Array.isArray(f.Zombies) ? f.Zombies : []);
+          for (let zi = 0; zi < azList.length; zi++) {
+            const ze = azList[zi];
+            if (ze) addSeen(ze.id || ze.Type, ze.count || 1, ze.id ? ze : null);
+          }
+          if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
+            const zid = f.SpiderZombieName || f.ZombieName || (/Parachute/i.test(cls) ? "lostcity_lostpilot" : "future_imp");
+            addSeen(zid, Number(f.SpiderCount ?? f.ZombieCount ?? 2), null);
+          } else if (cls === "RaidingPartyZombieSpawnerProps") {
+            const swId = this._swashbucklerDefaultId || (typeof this._h3_pickZombieByCppClass === "function" && this._h3_pickZombieByCppClass("ZombieSwashbuckler")) || "swashbuckler";
+            addSeen(swId, Number(f.SwashbucklerCount ?? 3), null);
+          } else if (cls === "BeachStageEventZombieSpawnerProps") {
+            addSeen(f.ZombieName || "beach", Number(f.ZombieCount ?? 3), null);
           }
         }
-        const ambs = w.ambushes || [];
+        const ambs = (rw && rw.ambushes) || (sw && sw.ambushes) || [];
         for (let ai = 0; ai < ambs.length; ai++) {
           const amb = ambs[ai];
           if (!amb) continue;
@@ -645,9 +762,7 @@ export function installSeedBankModule() {
               if (sp) addSeen(sp.id, 1, sp);
             }
           } else if (Array.isArray(amb.zombies) && amb.zombies.length) {
-            for (let si = 0; si < amb.zombies.length; si++) {
-              addSeen(amb.zombies[si], 1, null);
-            }
+            for (let si = 0; si < amb.zombies.length; si++) addSeen(amb.zombies[si], 1, null);
           }
           if (amb.zombieId) addSeen(amb.zombieId, amb.count || 1, null);
           else if (amb.kind === "raiding_party" && this._swashbucklerDefaultId) {
@@ -663,30 +778,65 @@ export function installSeedBankModule() {
         }
       }
 
+      // Separate non-flag unique zombie types from flag zombies (PlaceStreetZombies prioritizes 1 of every unique non-flag type!)
+      const nonFlagKeys = [];
+      const flagKeys = [];
       let totalWaveZombies = 0;
-      for (const cnt of seen.values()) totalWaveZombies += cnt;
-      const maxPreview = seen.size <= 1 ? 1 : Math.min(4, Math.max(2, Math.floor(totalWaveZombies / 3) + 1));
-      const previewEntries = [];
-      for (const [key] of seen.entries()) {
+      for (const [key, cnt] of seen.entries()) {
+        totalWaveZombies += cnt;
         const info = specByKey.get(key);
         if (!info) continue;
-        previewEntries.push(info);
-        if (previewEntries.length >= maxPreview) break;
+        if (info.zcat && info.zcat.isFlag) flagKeys.push(key);
+        else nonFlagKeys.push(key);
       }
-      for (let idx = 0; idx < previewEntries.length; idx++) {
-        const entry = previewEntries[idx];
-        const zcat = this.zombieMap.get(entry.low);
-        if (!zcat) continue;
-        this._getPam("zombie", zcat.id);
-        const isTallPrev = Boolean(zcat.isGarg || /^ZombieZombossMech/.test(String(zcat.zombieClass || "")) || (zcat.artScale && zcat.artScale >= 1.6));
-        const r = isTallPrev ? [2, 3, 1, 4][idx % 4] : [1, 3, 2, 4, 0][idx % 5];
-        const wx = 1418 + idx * 46 + ((idx * 19) % 22);
-        this.streetPreviewZombies.push(
-          this._makeStreetPreviewZombie(zcat, r, Math.min(1635, wx), false, 0, (idx * 0.43) % 3.0, entry.spec)
+      const orderedKeys = nonFlagKeys.length > 0 ? nonFlagKeys : flagKeys;
+      const targetMax = orderedKeys.length <= 1
+        ? orderedKeys.length
+        : Math.min(10, Math.max(orderedKeys.length, Math.min(8, Math.floor(totalWaveZombies / 8) + 2)));
+
+      const rawCandidates = [];
+      // 1st pass: guarantee 1 representative for EVERY distinct zombie type in the level (up to 10)
+      for (let i = 0; i < orderedKeys.length && rawCandidates.length < 10; i++) {
+        const info = specByKey.get(orderedKeys[i]);
+        if (info) rawCandidates.push({ zcat: info.zcat, spec: info.spec, pf: false, delay: 0, forcedRow: null });
+      }
+      // 2nd pass: fill remaining preview slots weighted by most abundant basic/armored wave types (excluding Garg/Zomboss duplicates)
+      if (rawCandidates.length < targetMax && orderedKeys.length > 0) {
+        const abundant = orderedKeys
+          .slice()
+          .sort((a, b) => (seen.get(b) || 0) - (seen.get(a) || 0))
+          .filter((k) => {
+            const inf = specByKey.get(k);
+            return inf && inf.zcat && !inf.zcat.isGarg && !/^ZombieZombossMech/.test(String(inf.zcat.zombieClass || ""));
+          });
+        let ai = 0;
+        while (rawCandidates.length < targetMax && abundant.length > 0 && ai < 8) {
+          const info = specByKey.get(abundant[ai % abundant.length]);
+          if (info) rawCandidates.push({ zcat: info.zcat, spec: info.spec, pf: false, delay: 0, forcedRow: null });
+          ai++;
+        }
+      }
+
+      const assigned = this._assignStreetGridCells(rawCandidates);
+      for (let idx = 0; idx < assigned.length; idx++) {
+        const item = assigned[idx];
+        this._getPam("zombie", item.zcat.id);
+        const pz = this._makeStreetPreviewZombie(
+          item.zcat,
+          Math.round(item.visRow),
+          item.wx,
+          false,
+          0,
+          (idx * 0.43) % 3.0,
+          item.spec
         );
+        pz.visualRow = item.visRow;
+        pz.streetCell = item.streetCell;
+        pz.m_isStreetZombie = true;
+        this.streetPreviewZombies.push(pz);
       }
-      this.streetPreviewZombies.sort((a, b) => a.row - b.row || a.x - b.x);
-      // Prewarm inspected Seed Chooser plant + initial Almanac plant/zombie PAMs so previews open at final size immediately
+      this.streetPreviewZombies.sort((a, b) => (a.visualRow ?? a.row) - (b.visualRow ?? b.row) || a.x - b.x);
+
       if (Array.isArray(this.chooserPool)) {
         for (let pi = 0; pi < Math.min(12, this.chooserPool.length); pi++) {
           if (this.chooserPool[pi] && this.chooserPool[pi].id) this._getPam("plant", this.chooserPool[pi].id);
@@ -1168,7 +1318,12 @@ export function installSeedBankModule() {
         return;
       }
 
-      if (this._hitRect(c.sx, c.sy, CHOOSER_ROCK_RECT)) {
+      const cSlideHit = clamp(this.chooserSlide ?? 1, 0, 1);
+      const cEaseHit = 1 - Math.pow(1 - cSlideHit, 3);
+      const btnOffYHit = (this.battlePhase === "chooser" && this.chooserViewingLawn) ? 0 : Math.round((1 - cEaseHit) * 112);
+      const rockHitRect = { x: CHOOSER_ROCK_RECT.x, y: CHOOSER_ROCK_RECT.y + btnOffYHit, w: CHOOSER_ROCK_RECT.w, h: CHOOSER_ROCK_RECT.h };
+      const reloadHitRect = { x: CHOOSER_RELOAD_RECT.x, y: CHOOSER_RELOAD_RECT.y + btnOffYHit, w: CHOOSER_RELOAD_RECT.w, h: CHOOSER_RELOAD_RECT.h };
+      if (this._hitRect(c.sx, c.sy, rockHitRect) || this._hitRect(c.sx, c.sy, CHOOSER_ROCK_RECT)) {
         if (this._canStartRockChooser()) {
           this.startRockTransition();
         } else {
@@ -1176,7 +1331,7 @@ export function installSeedBankModule() {
         }
         return;
       }
-      if (this._hitRect(c.sx, c.sy, CHOOSER_RELOAD_RECT)) {
+      if (this._hitRect(c.sx, c.sy, reloadHitRect) || this._hitRect(c.sx, c.sy, CHOOSER_RELOAD_RECT)) {
         this._playSfx("Play_UI_Menu_Recall_Release");
         this.flyingChooserCards = [];
         this.seedPackets = this.seedPackets.filter((s) => s.locked);
@@ -1833,11 +1988,11 @@ export function installSeedBankModule() {
         tabUpgrades: { x: 251, y: 5, w: 80, h: 105 },
         closeBtn: { x: 1222, y: 24, w: 68, h: 62 },
         dialog: { x: 42, y: 75, w: 1282, h: 696 },
-        leftCard: { x: 68, y: 100, w: 322, h: 374 }, // visible card body: x=73..385 (312px), y=106..467 (361px)
-        previewBox: { x: 91, y: 164, w: 276, h: 213 },
-        costumeBtn: { x: 321, y: 170, w: 40, h: 34 },
-        levelStrip: { x: 91, y: 320, w: 276, h: 34 }, // 23px above the previewBox bottom so the grass shows below it
-        switchTierBtn: { x: 90, y: 390, w: 278, h: 60 },
+        leftCard: { x: 68, y: 100, w: 322, h: 374 },      
+        previewBox: { x: 82, y: 164, w: 294, h: 220 },
+        costumeBtn: { x: 330, y: 170, w: 40, h: 34 },
+        levelStrip: { x: 82, y: 327, w: 294, h: 34 },
+        switchTierBtn: { x: 84, y: 395, w: 290, h: 62 },
         statPanel: { x: 405, y: 106, w: 888, h: 361 },
         statScrollTrack: { x: 1262, y: 114, w: 24, h: 345 },
         // Flush edge-to-edge recessed bottom selector tray tucked directly underneath DIALOGBORDER
@@ -3309,7 +3464,7 @@ export function installSeedBankModule() {
         deferredPlantPreview = { pBox, inspCat, almPreviewStage, lvlText };
 
         const canSwitch = Boolean(inspCat && (inspCat.isImitater ? !this._isChooserPlantTierLocked("") : maxT > 1));
-        this._drawPvz2Button(ctx, lay.switchTierBtn, "green", "Switch Tier", null, { disabled: !canSwitch, fontPx: 30 });
+        this._drawPvz2Button(ctx, lay.switchTierBtn, "green", "Switch Tier", null, { disabled: !canSwitch, fontPx: 33 });
 
         // Right Stat & Description Panel
         drawCardDropShadow(sp, 12);

@@ -85,7 +85,7 @@ function cppFindAppleMortarLaneTarget(board, p, dr) {
   const gridItems = Array.isArray(board.gridItems) ? board.gridItems : [];
   for (let i = 0; i < gridItems.length; i++) {
     const g = gridItems[i];
-    if (!g || !g.destructible || (typeof g.hp === "number" && g.hp <= 0) || g.row !== targetRow) continue;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || (typeof g.hp === "number" && g.hp <= 0) || g.row !== targetRow) continue;
     const gx = g.worldX ?? (c.lawnX + (g.col + 0.5) * c.cellW);
     if (gx <= footX || gx > maxRightPx) continue;
     if (gx < bestGx) {
@@ -155,7 +155,7 @@ export class PlantAppleMortar extends PlantFramework {
       (z) => cppIsAppleMortarZombieValid(board, p, z, maxRightPx) && z.row >= 0 && z.row < c.rows
     );
     const gTargets = (Array.isArray(board.gridItems) ? board.gridItems : [])
-      .filter((g) => g && g.destructible && (typeof g.hp !== "number" || g.hp > 0) && g.row >= 0 && g.row < c.rows)
+      .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && (typeof g.hp !== "number" || g.hp > 0) && g.row >= 0 && g.row < c.rows)
       .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (c.lawnX + (g.col + 0.5) * c.cellW), row: g.row, speed: 0, eating: true }));
     const allTargets = [...zTargets, ...gTargets];
 

@@ -242,7 +242,7 @@ function cppApplyFumeActionTargets(self, board, p, props, actionIdx, dmgInfo, dt
   const gridIdx = ctx.gridIdx || (typeof board._h2_ensureGridIndex === "function" ? board._h2_ensureGridIndex() : null);
   for (let gi = gridItems.length - 1; gi >= 0; gi--) {
     const g = gridItems[gi];
-    if (!g || !g.destructible || !(g.hp > 0) || g.row !== p.row) continue;
+    if (!g || (!g.destructible || g.hasDirectHitRect === false) || !(g.hp > 0) || g.row !== p.row) continue;
     const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
     if (gx < minReach || gx > maxReach) continue;
     hitCount += 1;

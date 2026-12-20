@@ -756,7 +756,8 @@ export function installWaveManagerModule() {
               z.parachuteHangNoEatTimer = Math.max(1.5, Number(lpProps.HangingNoEatTimeUntilDrop ?? 6.0));
               z.hangingAttackRectOffsetY = Number(lpProps.HangingAttackRectOffsetY ?? -30);
               z._parachuteLanded = false;
-              z.zHeightBoard = 160;
+              // ZombieLostCityLostPilot (Regime A PAM-authored hang_drop/hang_idle): m_position.z = 0 in libPVZ2.so
+              z.zHeightBoard = 0;
             } else {
               z.airDropDur = fallDur;
               z.airDropTimer = fallDur;
@@ -793,11 +794,20 @@ export function installWaveManagerModule() {
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
 
+        // BeachStageEventZombieSpawner::sub_12b44b8 (0x12b44b8): spawn centered POPANIM_BACKGROUNDS_WAVE_BIG "wave_crash"
+        // at (waterRegionLeftX + 300.0f, waterRegionTopY + 260.0f) BU and emerge seaweed-draped zombies from the surf!
+        this._getPam("popanim", "POPANIM_BACKGROUNDS_WAVE_BIG");
+        this.activeTideWave = {
+          elapsed: 0,
+          dur: 41.0 / 30.0,
+          targetCol: nextTideBase,
+          mode: "wave_crash",
+        };
         for (let i = 0; i < cnt; i++) {
           const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
           const pickRow = simRowsBeach.length > 0 ? simRowsBeach[i % simRowsBeach.length] : -1;
-          const delay = Math.floor(i / gSize) * gGap + (i % gSize) * 0.20;
-          const overrides = pfSet.has(i) ? { hasPf: true } : null;
+          const delay = 0.35 + Math.floor(i / gSize) * gGap + (i % gSize) * 0.20;
+          const overrides = { ...(pfSet.has(i) ? { hasPf: true } : {}), lowTideSpawn: true };
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieTotalHp(zid);
           if (delay <= 0.02) this._spawnRisingZombie(zid, col, pickRow, overrides);
@@ -934,7 +944,10 @@ export function installWaveManagerModule() {
         const useRandom = getField("RandomPlacement") !== false;
         const displacePlants = getField("DisplacePlants") !== false;
         const fxPam = String(getField("SpawnEffectAnimID") || "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
-        const fxClip = String(getField("SpawnEffectAnimPlay") || "gravebuster_dirt_anim");
+        const isDarkTombFx = fxPam === "POPANIM_EFFECTS_TOMBSTONE_DARK_SPAWN_EFFECT";
+        const fxClip = String(getField("SpawnEffectAnimPlay") || (isDarkTombFx ? "animation" : (fxPam.includes("DIRT_SPAWN") ? "tomb_dirt_anim" : "gravebuster_dirt_anim")));
+        const fxAnc = isDarkTombFx ? [200.0, 230.0] : [80.0, 136.0];
+        const fxDur = isDarkTombFx ? (40.0 / 30.0) : (fxPam.includes("DIRT_SPAWN") ? (20.0 / 30.0) : 0.95);
         if (fxPam) this._getPam("popanim", fxPam);
         const sfx = getField("SpawnSoundID") || (chain.has("SpawnGravestonesWaveActionProps") ? "Play_UI_Grave_Spawn" : "");
         if (sfx) this._playSfx(sfx);
@@ -957,11 +970,13 @@ export function installWaveManagerModule() {
               this.splats.push({
                 pam: fxPam,
                 clip: fxClip,
+                pamAnchor: fxAnc,
+                pamAnchorInPamUnits: true,
                 x: LAWN_X + (cell.col + 0.5) * CELL_W,
                 y: LAWN_Y + (cell.row + ZOMBIE_CELL_Y) * CELL_H,
-                scale: 1.0,
+                scale: (CELL_H / 152.0) / 0.78,
                 elapsed: 0,
-                dur: 0.95,
+                dur: fxDur,
               });
             }
           }
@@ -978,12 +993,14 @@ export function installWaveManagerModule() {
           const sameRowActive = this.activeFrostWinds.filter((fw) => fw.row === r).length;
           if (!this.frostWinds) this.frostWinds = this.activeFrostWinds;
           else if (this.frostWinds !== this.activeFrostWinds) this.frostWinds = this.activeFrostWinds;
+          // FrostWindWaveAction::sub_134a2c8 (0x134a2c8): 0.4f stagger between winds, 0.8f PAM playback speed (77f / 24fps = 3.21s)
+          const totalQueuedWinds = this.activeFrostWinds.length;
           this.activeFrostWinds.push({
             row: r,
             dir,
-            delay: sameRowActive * 0.85,
+            delay: totalQueuedWinds * 0.40 + sameRowActive * 0.35,
             elapsed: 0,
-            dur: 2.45,
+            dur: 3.21,
             applied: false,
           });
         }
@@ -994,15 +1011,21 @@ export function installWaveManagerModule() {
         const tc = getField("TidalChange") || {};
         const changeType = String(tc.ChangeType || "absolute").toLowerCase();
         const changeAmt = Number(tc.ChangeAmount ?? 0);
+        const prevTideCol = (typeof this.tideCol === "number" && this.tideCol <= COLS) ? this.tideCol : COLS;
         if (changeType === "relative") {
-          const curTide = typeof this.tideCol === "number" && this.tideCol <= COLS ? this.tideCol : COLS;
-          this.tideCol = clamp(curTide - changeAmt, 0, COLS);
+          this.tideCol = clamp(prevTideCol - changeAmt, 0, COLS);
         } else {
           this.tideCol = clamp(COLS - changeAmt, 0, COLS);
         }
         this._getPam("popanim", "POPANIM_BACKGROUNDS_WAVE_BIG");
         this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_TIDE_LINE");
-        this.activeTideWave = { elapsed: 0, dur: 1.55, targetCol: this.tideCol };
+        this._tideTransition = {
+          startN: COLS - prevTideCol,
+          endN: COLS - this.tideCol,
+          elapsed: 0,
+          dur: 4.0,
+        };
+        this.activeTideWave = { elapsed: 0, dur: 1.80, targetCol: this.tideCol, mode: "tidal_change" };
         return;
       }
 
@@ -1245,6 +1268,9 @@ export function installWaveManagerModule() {
         }
       }
 
+      if (isFlag && typeof window !== "undefined" && window.PvZ2Es6Classes && window.PvZ2Es6Classes.levelModules && window.PvZ2Es6Classes.levelModules.SpawnGravestoneZombiesOnFlagWavesModule) {
+        window.PvZ2Es6Classes.levelModules.SpawnGravestoneZombiesOnFlagWavesModule.triggerOnFlagWave(this);
+      }
       if (isFlag && !wc.suppressFlagZombie) {
         const flagIndex = Math.floor(wNum / flagIv);
         const vetOverrides = wc.fields && Array.isArray(wc.fields.FlagWaveVeteranOverrideTypes)
@@ -1328,15 +1354,18 @@ export function installWaveManagerModule() {
     _spawnStormZombie(zid, stormKind, targetCol, specOverrides = null) {
       const rowArg = (specOverrides && typeof specOverrides.row === "number") ? specOverrides.row : -1;
       const hasPf = !!(specOverrides && specOverrides.hasPf);
-      const z = this.spawnZombie(zid, rowArg, LAWN_X + COLS * CELL_W + 72, hasPf, specOverrides);
+      // StormZombieSpawner (sub_c4cbe0 @ 0xc4cbe0): starts at targetBoardX + 600.0f BU and glides to (col*64 + 232, row*76 + 222)
+      const tgtX = LAWN_X + (clamp(targetCol, 0, COLS - 1) + 0.5) * CELL_W;
+      const startX = Math.max(LAWN_X + COLS * CELL_W + 48, tgtX + 600.0 * BOARD_TO_PX);
+      const z = this.spawnZombie(zid, rowArg, startX, hasPf, specOverrides);
       if (z) {
         z.stormKind = stormKind;
-        z.stormWaitTimer = 2.40;
+        z.stormWaitTimer = 0.65;
         z.stormElapsed = 0;
-        z.stormSlideDur = 2.60;
-        z.stormEmergeTimer = 1.40;
-        z.targetX = LAWN_X + (clamp(targetCol, 0, COLS - 1) + 0.5) * CELL_W;
-        z.stormStartX = z.x;
+        z.stormSlideDur = 7.0;
+        z.stormEmergeTimer = stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
+        z.targetX = tgtX;
+        z.stormStartX = startX;
       }
     },
 
@@ -1353,19 +1382,49 @@ export function installWaveManagerModule() {
       const useCol = clamp(col, 0, COLS - 1);
       const z = this.spawnZombie(zid, row, LAWN_X + (useCol + 0.5) * CELL_W, hasPf, specOverrides);
       if (z) {
-        z.riseDirtDelay = 0.30;
+        const isLowTideWater = Boolean(specOverrides && specOverrides.lowTideSpawn && typeof this.tideCol === "number" && useCol >= this.tideCol);
+        if (specOverrides && specOverrides.lowTideSpawn) {
+          z._hasLowTideSeaweed = true;
+        }
+        z.riseDirtDelay = isLowTideWater ? 0.12 : 0.30;
         z.riseDur = 0.60;
-        z.riseTimer = 0.90;
-        this._getPam("popanim", "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
-        this.splats.push({
-          pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT",
-          clip: "gravebuster_dirt_anim",
-          x: z.x,
-          y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
-          scale: 1.05,
-          elapsed: 0,
-          dur: 0.95,
-        });
+        z.riseTimer = z.riseDirtDelay + z.riseDur;
+        if (isLowTideWater) {
+          this._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
+          this.splats.push({
+            pam: "POPANIM_EFFECTS_WATER_SPLASH",
+            clip: "water_splash_01",
+            pamAnchor: [195.0, 195.0],
+            pamAnchorInPamUnits: true,
+            x: z.x,
+            y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
+            scale: (CELL_H / 152.0) / 0.78,
+            elapsed: 0,
+            dur: 39.0 / 30.0,
+          });
+        } else {
+          const stgLowDirt = String(this.stageId || "").toLowerCase();
+          const stgObbDirt = (this.stageInfo && this.stageInfo.moduleObb && this.stageInfo.moduleObb.DirtSpawnEffectName) ||
+            (this.m_stageModule && this.m_stageModule.m_dirtSpawnEffectName) || "";
+          const resolvedDirtPam = stgObbDirt ||
+            (/pirate/.test(stgLowDirt) ? "POPANIM_EFFECTS_DIRT_SPAWN_PIRATE" :
+             /future/.test(stgLowDirt) ? "POPANIM_EFFECTS_DIRT_SPAWN_FUTURE" :
+             /(egypt|west|cowboy|dino|beach|iceage)/.test(stgLowDirt) ? "POPANIM_EFFECTS_DIRT_SPAWN_DIRT" :
+             "POPANIM_EFFECTS_DIRT_SPAWN_GRASS");
+          this._getPam("popanim", resolvedDirtPam);
+          // EntityComponent_GroundEffect::sub_9070cc @ 0x9070cc: {-40.0f, -58.0f} BU -> pamAnchor [80.0, 136.0]
+          this.splats.push({
+            pam: resolvedDirtPam,
+            clip: "tomb_dirt_anim",
+            pamAnchor: [80.0, 136.0],
+            pamAnchorInPamUnits: true,
+            x: z.x,
+            y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
+            scale: (CELL_H / 152.0) / 0.78,
+            elapsed: 0,
+            dur: 20.0 / 30.0,
+          });
+        }
       }
     },
 
@@ -1380,7 +1439,8 @@ export function installWaveManagerModule() {
       if (cCls === "DinosaurStegosaurus" || cCls === "DinosaurTyrannosaurus") {
         return LAWN_X + 7.5 * CELL_W;
       }
-      return isSetupPreview ? (LAWN_X + 8.5 * CELL_W) : (LAWN_X + 9.8 * CELL_W);
+      // DinosaurRaptor::vfunc_96: battle entry at 820.0 BU ((820 - 200)/64 = 9.6875 cols), setup preview at 744.0 BU (col 8.5)
+      return isSetupPreview ? (LAWN_X + 8.5 * CELL_W) : (LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W);
     },
 
     describeWaveActionDetailed(act, waveNum = 1, actIdx = 0, stateOverride = null) {

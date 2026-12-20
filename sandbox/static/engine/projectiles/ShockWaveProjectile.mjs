@@ -51,14 +51,13 @@ function applyShockWaveImpactToPlant(proj, board, hitPlant, laneRow) {
   const raw = (proj && proj.rawProps) || {};
   const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const lawnX = Number((b && b.LAWN_X) ?? shared.LAWN_X ?? 457.0);
-  const lawnY = Number((b && b.LAWN_Y) ?? shared.LAWN_Y ?? 107.36);
-  const cellW = Math.max(1.0, Number((b && b.CELL_W) ?? shared.CELL_W ?? 98.304));
-  const cellH = Math.max(1.0, Number((b && b.CELL_H) ?? shared.CELL_H ?? 116.736));
-  const plantCellY = Number(shared.PLANT_CELL_Y ?? (52.0 / 76.0));
+  const lawnY = Number((b && b.LAWN_Y) ?? shared.LAWN_Y ?? 101.0);
+  const cellW = Math.max(1.0, Number((b && b.CELL_W) ?? shared.CELL_W ?? 98.6));
+  const cellH = Math.max(1.0, Number((b && b.CELL_H) ?? shared.CELL_H ?? 115.8));
   const row = typeof laneRow === "number" && Number.isFinite(laneRow) ? laneRow : Number(hitPlant.row ?? proj.row ?? 0);
 
   const hx = lawnX + (Number(hitPlant.col || 0) + 0.5) * cellW;
-  const hy = lawnY + (row + plantCellY) * cellH;
+  const hy = lawnY + (row + 62.0 / 76.0) * cellH;
   const impPam = String(
     proj.impactPam ||
     raw.ImpactPAM ||
@@ -74,9 +73,11 @@ function applyShockWaveImpactToPlant(proj, board, hitPlant, laneRow) {
     b.splats.push({
       pam: impPam,
       clip: impClip,
+      pamAnchor: [195.0, 195.0],
+      pamAnchorInPamUnits: true,
       x: hx,
       y: hy,
-      scale: 1.0,
+      scale: (cellH / 152.0) / 0.78,
       elapsed: 0,
       dur: 18.0 / 30.0,
     });

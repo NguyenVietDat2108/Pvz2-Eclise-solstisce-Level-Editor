@@ -358,7 +358,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 10px 14px 14px;
   overflow: hidden;
 }
 
@@ -2135,3 +2135,254 @@ body {
 .sim-ev-panel { min-width: 420px; max-width: 540px; max-height: min(400px, calc(100vh - 110px)); overflow-y: auto; padding: 8px; }
 .dd.open > .dd-panel.sim-ev-panel { display: flex; flex-direction: column; gap: 6px; }
 .sim-ev-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid #2b3548; font-size: 11px; color: #cbd5e1; }
+
+/* ================= CUSTOM HARDWARE CURSOR DIALOG ================= */
+.sol-cur-menu-btn {
+  width: 100%;
+  margin-top: 4px;
+  justify-content: center;
+}
+.sol-cur-dlg {
+  width: 780px;
+  max-width: calc(100vw - 20px);
+  height: auto;
+  max-height: calc(100vh - 24px);
+}
+.sol-cur-batch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid #2563eb;
+}
+.sol-cur-batch-hint {
+  font-size: 11px;
+  color: #cbd5e1;
+  flex: 1;
+  min-width: 200px;
+}
+.sol-cur-left-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sol-cur-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.sol-cur-slot-card.active-slot {
+  border-color: #38bdf8;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.sol-cur-slot-card.has-cursor .sol-cur-slot-hdr {
+  color: #fde047;
+}
+.sol-cur-slot-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sol-cur-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #141820;
+  border: 1px solid #334155;
+  flex-shrink: 0;
+}
+.sol-cur-slot-txt {
+  min-width: 0;
+  flex: 1;
+}
+.sol-cur-active-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  text-align: center;
+}
+.sol-cur-tab-grid9 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+.sol-cur-tab-grid9 .src-tab {
+  font-size: 10.5px;
+  padding: 2px 3px;
+  text-align: center;
+}
+.sol-cur-test-grid9 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+.sol-cur-test-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+  background: #1e2430;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  user-select: none;
+}
+.sol-cur-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--bg-panel);
+  overflow-y: auto;
+}
+.sol-cur-top-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 6px 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+}
+.sol-cur-size-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+}
+.sol-cur-size-row input[type="range"] {
+  flex: 1;
+}
+.sol-cur-grid {
+  display: grid;
+  grid-template-columns: 1fr 196px;
+  gap: 10px;
+}
+.sol-cur-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sol-cur-slot-card {
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sol-cur-slot-hdr {
+  font-weight: 700;
+  color: #e5e7eb;
+}
+.sol-cur-slot-meta {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sol-cur-slot-btns {
+  display: flex;
+  gap: 5px;
+}
+.sol-cur-test-pad {
+  background: #181a1d;
+  border: 1px dashed var(--border-hi);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sol-cur-test-title {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.sol-cur-test-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sol-cur-test-inp {
+  flex: 1;
+  height: 22px;
+  background: var(--bg-inp);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0 6px;
+  font-size: 11px;
+}
+.sol-cur-hotspot-col {
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.sol-cur-tab-row {
+  display: flex;
+  width: 100%;
+  gap: 3px;
+}
+.sol-cur-tab-row .src-tab {
+  flex: 1;
+  font-size: 10.5px;
+  padding: 3px 4px;
+  text-align: center;
+}
+#curHotspotCanvas {
+  border: 1px solid var(--border-hi);
+  background: #1f2428;
+  width: 160px;
+  height: 160px;
+}
+.sol-cur-xy-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+.sol-cur-xy-row label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: Consolas, monospace;
+}
+.sol-cur-xy-row input[type="number"] {
+  width: 52px;
+  height: 21px;
+  background: var(--bg-inp);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0 4px;
+}
+.sol-cur-hint {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.3;
+}
+.sol-cur-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.sol-cur-note {
+  font-size: 10.5px;
+  color: var(--text-dim);
+}

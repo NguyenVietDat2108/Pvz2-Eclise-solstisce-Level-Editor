@@ -2299,8 +2299,8 @@ export function installPlantFrameworkRuntime() {
           clip: "gravebuster_dirt_anim",
           x: fxX,
           y: gbDirtY,
-          scale: 1.02,
-          pamAnchor: [79.0, 146.0],
+          scale: (CELL_H / 152.0) / 0.78,
+          pamAnchor: [80.0, 136.0],
           pamAnchorInPamUnits: true,
           clampToEnd: true,
           elapsed: 0,
@@ -4268,7 +4268,7 @@ export function installPlantFrameworkRuntime() {
         for (let k = 0; k < cands.length && k < dragCount; k++) {
           const gz = cands[k];
           this._getPam("popanim", "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
-          this.splats.push({ pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT", clip: "gravebuster_dirt_anim", x: gz.x, y: LAWN_Y + (gz.row + ZOMBIE_CELL_Y) * CELL_H, scale: 0.85, elapsed: 0, dur: 0.65 });
+          this.splats.push({ pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT", clip: "gravebuster_dirt_anim", x: gz.x, y: LAWN_Y + (gz.row + ZOMBIE_CELL_Y) * CELL_H, scale: (CELL_H / 152.0) / 0.78, pamAnchor: [80.0, 136.0], pamAnchorInPamUnits: true, elapsed: 0, dur: 0.65 });
           if (gz.isGarg) {
             this._damageZombie(gz, slapDmg, true, [], false, { damageFlags: ["bypass_shield"] });
           } else {
@@ -4530,9 +4530,8 @@ export function installPlantFrameworkRuntime() {
       }
 
       if (this._h2_hasItem(fwChain, "PlantBombegranate") && gridIdx && gridIdx.seedsMeta) {
-        // sub_f31d70 @ 0xf31d70 (sub_abb580 board shake) + sub_f31f00 @ 0xf31f00 (sub_9ba7f4 plantability & sub_aa20dc duplicate guard)
-        this.boardShakeTimer = Math.max(this.boardShakeTimer || 0, 0.24);
-        this.boardShakeMag = Math.max(this.boardShakeMag || 0, 4.5);
+        // sub_f31d70 @ 0xf31d70 + sub_f31f00 @ 0xf31f00 (sub_9ba7f4 plantability & sub_aa20dc duplicate guard)
+        // User request: disable screen shake when using Bombegranate (sub_abb580 passes 0.0f duration).
         const seedDmgVal = Number((prof && prof.suffixStats && prof.suffixStats.GridItemDamage) ?? tierProps.GridItemDamage ?? 200);
         const seedMetaId = gridIdx.seedsMeta.id;
         const seedMetaLow = String(seedMetaId).toLowerCase();
@@ -5755,7 +5754,7 @@ export function installPlantFrameworkRuntime() {
               const liveG = isSapPf
                 ? []
                 : this.gridItems
-                    .filter((g) => g && g.destructible && g.hp > 0)
+                    .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
                     .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
               const sapLawnGrid = [];
               if (isSapPf) {
@@ -7165,7 +7164,7 @@ export function installPlantFrameworkRuntime() {
 
           const liveTargets = [
             ...this.zombies.filter((z) => !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS),
-            ...this.gridItems.filter((g) => g && g.destructible && g.hp > 0).map((g) => ({ x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row })),
+            ...this.gridItems.filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0).map((g) => ({ x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row })),
           ];
           const usedCells = new Set();
           const chosenCells = [];
@@ -7783,7 +7782,7 @@ export function installPlantFrameworkRuntime() {
               }
               for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
                 const fg = this.gridItems[gi];
-                if (!fg || !fg.destructible || fg.hp <= 0 || fg.row !== p.row) continue;
+                if (!fg || (!fg.destructible || fg.hasDirectHitRect === false) || fg.hp <= 0 || fg.row !== p.row) continue;
                 if (fg.col >= p.col && fg.col <= p.col + numTilesF) {
                   fg.hp -= tickDmgF;
                   if (fg.hp <= 0) {
@@ -8450,7 +8449,7 @@ export function installPlantFrameworkRuntime() {
             if (!this._h2_hasItem(this.plants, p) || !pfSpecBh) return;
             const zPool = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
             const gPool = this.gridItems
-              .filter((g) => g && g.destructible && g.hp > 0)
+              .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
               .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
             const pool = [...zPool, ...gPool];
             for (let si = pool.length - 1; si > 0; si--) {
@@ -8569,7 +8568,7 @@ export function installPlantFrameworkRuntime() {
                 if (!this.plants.includes(p)) return;
                 const zPoolK = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
                 const gPoolK = this.gridItems
-                  .filter((g) => g && g.destructible && g.hp > 0)
+                  .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
                   .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
                 const targetsK = [...zPoolK, ...gPoolK];
                 for (let si = targetsK.length - 1; si > 0; si--) {
@@ -8641,7 +8640,7 @@ export function installPlantFrameworkRuntime() {
               .sort((a, b) => a.x - b.x)[0];
             const laneG = !laneZ
               ? this.gridItems
-                .filter((g) => g && g.destructible && g.hp > 0 && g.row === rr)
+                .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === rr)
                 .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))
                 .sort((a, b) => a.x - b.x)[0]
               : null;
@@ -9389,7 +9388,7 @@ export function installPlantFrameworkRuntime() {
             const gridIdxLb = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
             for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
               const g = this.gridItems[gi];
-              if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+              if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row) continue;
               const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
               if (gx >= lbFootX - 10 && gx <= maxReach) {
                 g.hp -= pfBeamDmg;
@@ -9849,7 +9848,7 @@ export function installPlantFrameworkRuntime() {
           const startZPx = Math.max(0, -pfSo[1]) * bpxY;
           const zTargets = this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
           const gTargets = this.gridItems
-            .filter((g) => g && g.destructible && g.hp > 0)
+            .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
             .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
           const allTargets = [...zTargets, ...gTargets];
           if (allTargets.length > 0) {
@@ -9940,7 +9939,7 @@ export function installPlantFrameworkRuntime() {
           if (!this.plants.includes(p)) return;
           const liveZ = this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
           const liveG = this.gridItems
-            .filter((g) => g && g.destructible && g.hp > 0)
+            .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
             .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true }));
           const pool = [...liveZ, ...liveG];
           const freshPool = pool.filter((cand) => !pickedSet.has(cand.ref || cand));
@@ -10044,7 +10043,7 @@ export function installPlantFrameworkRuntime() {
           const unhitTargets = [
             ...this.zombies.filter((z) => z && z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W && !hitTargets.has(z)),
             ...this.gridItems
-              .filter((g) => g && g.destructible && g.hp > 0 && !hitTargets.has(g))
+              .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && !hitTargets.has(g))
               .map((g) => ({ isGridTarget: true, ref: g, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true })),
           ];
           const quota = Math.max(minPerVolley, Math.ceil(unhitTargets.length / remVolleys));
@@ -10115,7 +10114,7 @@ export function installPlantFrameworkRuntime() {
         const targets = [
           ...this.zombies.filter((z) => z.hp > 0 && !z.isUnderDancerPiano && !z.hypnotized && z.row >= 0 && z.row < ROWS),
           ...this.gridItems
-            .filter((g) => g.destructible)
+            .filter((g) => (g.destructible && g.hasDirectHitRect !== false))
             .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: g.row, speed: 0, eating: true })),
         ];
         const rawPfLobCnt = Number(tierProps.PlantfoodProjectilesToFire || tierProps.PlantfoodPineconeCount || tierProps.PlantfoodTurkeysToLaunch || 0);
@@ -10637,7 +10636,7 @@ export function installPlantFrameworkRuntime() {
       if (allowGrid) {
         for (let gi = 0; gi < this.gridItems.length; gi++) {
           const g = this.gridItems[gi];
-          if (!g || !g.destructible || g.hp <= 0) continue;
+          if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0) continue;
           const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
           const gGroundY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
           const gHalfW = 24 * BOARD_TO_PX;
@@ -10701,7 +10700,7 @@ export function installPlantFrameworkRuntime() {
             const zCol = (z.x - LAWN_X) / CELL_W;
             return zCol >= minC - 0.15 && zCol <= maxC + 0.15;
           }) ||
-          this.gridItems.some((g) => g.destructible && g.row >= minR && g.row <= maxR && g.col >= minC && g.col < maxC)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row >= minR && g.row <= maxR && g.col >= minC && g.col < maxC)
         );
       }
       if (trig === "rect" && rr && typeof rr.mWidth === "number") {
@@ -10719,7 +10718,7 @@ export function installPlantFrameworkRuntime() {
       const trigMinX = this._h2_isLobberFramework(p.frameworkChain || [], pSpec) ? (footX - 36) : (footX - 10);
       return (
         this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x > trigMinX) ||
-        this.gridItems.some((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+        this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
       );
     },
 
@@ -10958,7 +10957,7 @@ export function installPlantFrameworkRuntime() {
         }
         const hasLaneZ = this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x >= footX - 10 && z.x <= LAWN_X + 8.95 * CELL_W);
         if (hasLaneZ) return true;
-        return this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= footX - 10);
+        return this.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= footX - 10);
       }
 
       if (this._h2_hasItem(fwChain, "PlantRedStinger")) {
@@ -10976,7 +10975,7 @@ export function installPlantFrameworkRuntime() {
       if (this._h2_hasItem(fwChain, "PlantArmamintPeashooter")) {
         return (
           this.zombies.some((z) => targetableZ(z) && z.x <= LAWN_X + 8.85 * CELL_W) ||
-          this.gridItems.some((g) => g && g.destructible && (typeof g.hp !== "number" || g.hp > 0) && g.row >= 0 && g.row < ROWS)
+          this.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && (typeof g.hp !== "number" || g.hp > 0) && g.row >= 0 && g.row < ROWS)
         );
       }
 
@@ -11056,7 +11055,7 @@ export function installPlantFrameworkRuntime() {
         const maxPnX = footX + rightBuPn * BOARD_TO_PX;
         return (
           this.zombies.some((z) => targetableZ(z) && !z.flying && z.row === p.row && z.x >= minPnX && z.x <= maxPnX) ||
-          this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minPnX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxPnX)
+          this.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minPnX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxPnX)
         );
       }
       if (this._h2_hasItem(fwChain, "PlantMagnifyingGrass")) {
@@ -11072,7 +11071,7 @@ export function installPlantFrameworkRuntime() {
         const maxPuffX = footX + reachBu * BOARD_TO_PX;
         return (
           this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x >= footX - 8 && z.x <= maxPuffX) ||
-          this.gridItems.some((g) => g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= footX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxPuffX)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= footX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxPuffX)
         );
       }
       if (this._h2_hasItem(fwChain, "PlantGumnut")) {
@@ -11111,7 +11110,7 @@ export function installPlantFrameworkRuntime() {
             if (!g || g.row !== p.row) return false;
             const ok = typeof this._h4_isBiteableObstacleGridItem === "function"
               ? this._h4_isBiteableObstacleGridItem(g)
-              : Boolean(g.destructible && g.hp > 0);
+              : Boolean((g.destructible && g.hasDirectHitRect !== false) && g.hp > 0);
             if (!ok) return false;
             const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
             return gx >= footX - chLeft && gx <= footX + chRight;
@@ -11128,7 +11127,7 @@ export function installPlantFrameworkRuntime() {
             return true;
           }
           return this.gridItems.some((g) => {
-            if (!g.destructible || g.row !== p.row) return false;
+            if ((!g.destructible || g.hasDirectHitRect === false) || g.row !== p.row) return false;
             const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
             return gx >= footX - tsLeft && gx <= footX + tsRight;
           });
@@ -11193,7 +11192,7 @@ export function installPlantFrameworkRuntime() {
           return true;
         }
         return this.gridItems.some((g) => {
-          if (!g || !g.destructible || (typeof g.hp === "number" && g.hp <= 0)) return false;
+          if (!g || (!g.destructible || g.hasDirectHitRect === false) || (typeof g.hp === "number" && g.hp <= 0)) return false;
           if (Math.abs(g.row - pRowSn) > rowSpanSn) return false;
           const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
           return gx >= minXSn - 16 * BOARD_TO_PX && gx <= maxXSn + 16 * BOARD_TO_PX;
@@ -11217,7 +11216,7 @@ export function installPlantFrameworkRuntime() {
         const rowSpan = kiwiMul >= 3 ? 2 : 1;
         return (
           this.zombies.some((z) => targetableZ(z) && Math.abs(z.row - p.row) <= rowSpan && z.x >= footX - rL && z.x <= footX + rR) ||
-          (isPhatChk && this.gridItems.some((g) => g && g.destructible && g.hp > 0 && Math.abs(g.row - p.row) <= rowSpan && Math.abs((g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) - footX) <= rR))
+          (isPhatChk && this.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && Math.abs(g.row - p.row) <= rowSpan && Math.abs((g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) - footX) <= rR))
         );
       }
       if (this._h2_hasItem(fwChain, "PlantFumeshroom")) {
@@ -11231,7 +11230,7 @@ export function installPlantFrameworkRuntime() {
         const maxFumeX = Math.min(LAWN_X + COLS * CELL_W + 24, footX + ((offTilesFm + widthTilesFm) * 64.0 + 20.0) * BOARD_TO_PX);
         return (
           this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x >= minFumeX && z.x <= maxFumeX) ||
-          this.gridItems.some((g) => g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minFumeX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxFumeX)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) >= minFumeX && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) <= maxFumeX)
         );
       }
       if (this._h2_hasItem(fwChain, "PlantStickybombRice")) {
@@ -11251,7 +11250,7 @@ export function installPlantFrameworkRuntime() {
         }
         return (
           this.zombies.some((z) => targetableZ(z) && Math.abs(z.row - p.row) <= 3 && z.x > footX - 3 * CELL_W) ||
-          this.gridItems.some((g) => g.destructible && Math.abs(g.row - p.row) <= 3 && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX - 3 * CELL_W)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && Math.abs(g.row - p.row) <= 3 && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX - 3 * CELL_W)
         );
       }
       if (
@@ -11261,7 +11260,7 @@ export function installPlantFrameworkRuntime() {
       ) {
         return (
           this.zombies.some((z) => targetableZ(z) && Math.abs(z.row - p.row) <= 1 && z.x > footX - 8) ||
-          this.gridItems.some((g) => g.destructible && Math.abs(g.row - p.row) <= 1 && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && Math.abs(g.row - p.row) <= 1 && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
         );
       }
       if (this._h2_hasItem(fwChain, "PlantSplitpea")) {
@@ -11270,7 +11269,7 @@ export function installPlantFrameworkRuntime() {
         }
         return (
           this.zombies.some((z) => targetableZ(z) && z.row === p.row) ||
-          this.gridItems.some((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
         );
       }
       if (this._h2_hasItem(fwChain, "PlantHomingThistle") || this._h2_hasItem(fwChain, "PlantDartichoke")) {
@@ -11278,7 +11277,7 @@ export function installPlantFrameworkRuntime() {
           const rowLim = p.shadowPowered ? 1 : 0;
           return (
             this.zombies.some((z) => targetableZ(z) && Math.abs(z.row - p.row) <= rowLim && z.x > footX - 10) ||
-            this.gridItems.some((g) => g.destructible && Math.abs(g.row - p.row) <= rowLim && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+            this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && Math.abs(g.row - p.row) <= rowLim && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
           );
         }
         // PlantHomingThistle::vfunc_21 (0xee08c4): board-wide or cached locked target lookup
@@ -11314,7 +11313,7 @@ export function installPlantFrameworkRuntime() {
         });
       }
       const laneZ = this.zombies.some((z) => targetableZ(z) && z.row === p.row && z.x > minDetectX);
-      const laneGi = this.gridItems.some((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX);
+      const laneGi = this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX);
       return laneZ || laneGi;
     },
 
@@ -11352,7 +11351,7 @@ export function installPlantFrameworkRuntime() {
         return zCands[0];
       }
       const gCands = this.gridItems
-        .filter((g) => g && g.destructible && g.hp > 0 && Math.abs(g.row - p.row) <= 1)
+        .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && Math.abs(g.row - p.row) <= 1)
         .map((g) => ({
           isGridTarget: true,
           gridRef: g,
@@ -11660,7 +11659,7 @@ export function installPlantFrameworkRuntime() {
         }
         for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
           const g = this.gridItems[gi];
-          if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+          if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row) continue;
           const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
           if (gx >= minPnX && gx <= maxPnX) {
             g.hp -= snipDmg;
@@ -11728,7 +11727,7 @@ export function installPlantFrameworkRuntime() {
               if (!gCand || gCand.row !== p.row) continue;
               const ok = typeof this._h4_isBiteableObstacleGridItem === "function"
                 ? this._h4_isBiteableObstacleGridItem(gCand)
-                : Boolean(gCand.destructible && gCand.hp > 0);
+                : Boolean((gCand.destructible && gCand.hasDirectHitRect !== false) && gCand.hp > 0);
               if (!ok) continue;
               const gx = gCand.worldX ?? (LAWN_X + (gCand.col + 0.5) * CELL_W);
               if (gx >= footX - leftR && gx <= footX + range) {
@@ -11993,7 +11992,7 @@ export function installPlantFrameworkRuntime() {
         for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
           const g = this.gridItems[gi];
           const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
-          if (g.destructible && g.hp > 0 && g.row === p.row && gx >= minReach && gx <= maxReach) {
+          if ((g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && gx >= minReach && gx <= maxReach) {
             g.hp -= (p.dmg || 0);
             if (g.hp <= 0) {
               const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
@@ -12389,7 +12388,7 @@ export function installPlantFrameworkRuntime() {
           const rTarget = useBasketRel
             ? (
               this.zombies.filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === rr && z.x > footX - 36).sort((a, b) => a.x - b.x)[0] ||
-              this.gridItems.filter((g) => g.destructible && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX).map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))[0] ||
+              this.gridItems.filter((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX).map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))[0] ||
               null
             )
             : null;
@@ -12430,7 +12429,7 @@ export function installPlantFrameworkRuntime() {
         }
         const hasAnyLaneTarget = (
           this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row) ||
-          this.gridItems.some((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+          this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
         );
         if (!hasAnyLaneTarget) return false;
         const front = true;
@@ -12475,7 +12474,7 @@ export function installPlantFrameworkRuntime() {
               .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === rr && z.x > footX - 36)
               .sort((a, b) => a.x - b.x)[0] ||
               this.gridItems
-                .filter((g) => g.destructible && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+                .filter((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
                 .map((g) => ({ isGridTarget: true, x: g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W), row: rr, speed: 0, eating: true }))[0] ||
               null;
             const dPr = this._makeProjectileFromPlant(p, px, py, rr, projSpd, 0, 1.0, spec, rTgt);
@@ -12587,7 +12586,7 @@ export function installPlantFrameworkRuntime() {
       let targetObj = laneTargetZ;
       if (!targetObj && !isSapShot) {
         const gi = this.gridItems
-          .filter((g) => g.destructible && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+          .filter((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
           .sort((a, b) => (a.worldX ?? (LAWN_X + (a.col + 0.5) * CELL_W)) - (b.worldX ?? (LAWN_X + (b.col + 0.5) * CELL_W)))[0];
         if (gi) {
           targetObj = { isGridTarget: true, x: gi.worldX ?? (LAWN_X + (gi.col + 0.5) * CELL_W), row: p.row, speed: 0, eating: true, chillTimer: 0 };
@@ -13576,7 +13575,7 @@ export function installPlantFrameworkRuntime() {
       const gList = this.gridItems || [];
       for (let gi = 0; gi < gList.length; gi++) {
         const g = gList[gi];
-        if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row) continue;
         const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
         const gBx = 200.0 + ((gx - LAWN_X) / Math.max(1, bpxX * 64.0)) * 64.0;
         const gRect = { mX: Math.trunc(gBx - 24), mY: Math.trunc(posY - 56), mWidth: 48, mHeight: 56 };
@@ -15222,7 +15221,7 @@ export function installPlantFrameworkRuntime() {
               for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
                 const g = this.gridItems[gi];
                 const gx = g && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W));
-                if (g && g.destructible && g.hp > 0 && g.row === p.row && gx >= footX - 8 && gx <= maxReachFm) {
+                if (g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && gx >= footX - 8 && gx <= maxReachFm) {
                   g.hp -= sliceDmg;
                   if (g.hp <= 0) {
                     const gm = gridIdxFm && gridIdxFm.byId.get(String(g.id || "").toLowerCase());
@@ -15381,7 +15380,7 @@ export function installPlantFrameworkRuntime() {
             const maxCloseX = LAWN_X + (p.col + 3) * CELL_W;
             const hasCloseEnemy = (
               this.zombies.some((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === p.row && z.x >= minCloseX && z.x <= maxCloseX) ||
-              this.gridItems.some((g) => g && g.destructible && g.hp > 0 && g.row === p.row && g.col >= p.col && g.col < p.col + 3)
+              this.gridItems.some((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && g.col >= p.col && g.col < p.col + 3)
             );
             if (!hasCloseEnemy || (!p.bulbAmmo[0] && !p.bulbAmmo[1] && !p.bulbAmmo[2])) {
               p.bulbRegenTimer = (typeof p.bulbRegenTimer === "number" ? p.bulbRegenTimer : Number(tierProps.AmmoRefreshTime || 2.7)) - dt;
@@ -16284,7 +16283,7 @@ export function installPlantFrameworkRuntime() {
             if (!gPf || gPf.row !== p.row) continue;
             const ok = typeof this._h4_isBiteableObstacleGridItem === "function"
               ? this._h4_isBiteableObstacleGridItem(gPf)
-              : Boolean(gPf.destructible && gPf.hp > 0);
+              : Boolean((gPf.destructible && gPf.hasDirectHitRect !== false) && gPf.hp > 0);
             if (!ok) continue;
             const gx = gPf.worldX ?? (LAWN_X + (gPf.col + 0.5) * CELL_W);
             if (gx >= minX && gx <= footX + chRightPf) {
@@ -16413,7 +16412,7 @@ export function installPlantFrameworkRuntime() {
       const undrag = this._w6b_isZombieInChewExclude(tz, deathExcl);
       const slapDmg = Number((prof && prof.suffixStats.SlapDamage) ?? tierProps.SlapDamage ?? 1600);
       this._getPam("popanim", "POPANIM_EFFECTS_GRAVEBUSTER_DIRT");
-      this.splats.push({ pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT", clip: "gravebuster_dirt_anim", x: tz.x, y: LAWN_Y + (tz.row + ZOMBIE_CELL_Y) * CELL_H, scale: 0.85, elapsed: 0, dur: 0.55 });
+      this.splats.push({ pam: "POPANIM_EFFECTS_GRAVEBUSTER_DIRT", clip: "gravebuster_dirt_anim", pamAnchor: [80.0, 136.0], pamAnchorInPamUnits: true, x: tz.x, y: LAWN_Y + (tz.row + ZOMBIE_CELL_Y) * CELL_H, scale: (CELL_H / 152.0) / 0.78, elapsed: 0, dur: 0.55 });
       if (undrag) {
         this._damageZombie(tz, slapDmg, true, [], false, { damageFlags: ["bypass_shield"] });
       } else {
@@ -16562,7 +16561,7 @@ export function installPlantFrameworkRuntime() {
             }
             for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
               const g = this.gridItems[gi];
-              if (g && g.destructible && g.row === p.row && g.col >= p.col && g.col <= partnerRight.col) {
+              if (g && (g.destructible && g.hasDirectHitRect !== false) && g.row === p.row && g.col >= p.col && g.col <= partnerRight.col) {
                 g.hp -= segDmg;
                 if (g.hp <= 0) {
                   const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());
@@ -16589,7 +16588,7 @@ export function installPlantFrameworkRuntime() {
             }
             for (let gi = this.gridItems.length - 1; gi >= 0; gi--) {
               const g = this.gridItems[gi];
-              if (g && g.destructible && g.col === p.col && g.row >= p.row && g.row <= partnerDown.row) {
+              if (g && (g.destructible && g.hasDirectHitRect !== false) && g.col === p.col && g.row >= p.row && g.row <= partnerDown.row) {
                 g.hp -= segDmg;
                 if (g.hp <= 0) {
                   const gm = gridIdx && gridIdx.byId.get(String(g.id || "").toLowerCase());

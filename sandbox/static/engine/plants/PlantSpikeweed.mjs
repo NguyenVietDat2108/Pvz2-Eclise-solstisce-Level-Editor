@@ -279,7 +279,7 @@ export class PlantSpikeweed extends PlantFramework {
       if (doTileSpike && spikeDmg > 0.0 && Array.isArray(b.gridItems)) {
         for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
           const g = b.gridItems[gi];
-          if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
+          if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
           g.hp = Number(g.hp || 0) - spikeDmg;
           if (g.hp <= 0) {
             if (typeof b._recordDestroyedGridItem === "function") b._recordDestroyedGridItem(g.id);

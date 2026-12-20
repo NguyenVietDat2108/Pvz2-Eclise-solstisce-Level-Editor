@@ -60,7 +60,7 @@ function cppGetPlantBoardCoords(p) {
 }
 
 function cppIsBiteableGridObstacle(board, gi) {
-  if (!gi || !gi.destructible || Number(gi.hp || 0) <= 0 || gi._linkedShieldPool) {
+  if (!gi || (!gi.destructible || gi.hasDirectHitRect === false) || Number(gi.hp || 0) <= 0 || gi._linkedShieldPool) {
     return false;
   }
   const lowId = String(gi.id || gi.typeName || "").toLowerCase();

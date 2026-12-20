@@ -99,8 +99,14 @@ export class BlueberryZapCloud extends CloudBase {
   }
 
   // BlueberryZapCloud::vfunc_53 @ 0xf0c81c
-  updateCloudActive() {
-    return true;
+  updateCloudActive(dt = 0) {
+    // Mirrors 0xf0c81c: only delegates to CloudBase::vfunc_53 (0xa48308) when active flag u8_dc != 0
+    if (this.cloudActive || this.cloudState === "active" || this.u8_dc) {
+      if (typeof super.updateCloudActive === "function") {
+        return super.updateCloudActive(dt);
+      }
+    }
+    return this;
   }
 
   // BlueberryZapCloud::vfunc_54 @ 0xf0c56c

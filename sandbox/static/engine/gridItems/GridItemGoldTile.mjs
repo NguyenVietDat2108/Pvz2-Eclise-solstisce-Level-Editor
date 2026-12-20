@@ -48,9 +48,6 @@ function spawnGoldSun(self, board, amount) {
   } else if (typeof board.spawnSunCollectable === "function") {
     board.spawnSunCollectable(x, y, amt, true);
   }
-  if (typeof board._playSfx === "function") {
-    board._playSfx("Play_GoldTile_Sun");
-  }
 }
 
 export class GridItemGoldTile extends GridItemAnimation {

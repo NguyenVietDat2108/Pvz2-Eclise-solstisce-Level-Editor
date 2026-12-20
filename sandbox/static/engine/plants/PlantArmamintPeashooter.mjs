@@ -86,7 +86,7 @@ function cppCollectSlingPeaLaneTargets(board, p, baseRow, footX) {
     let closestGDist = Infinity;
     for (let gi = 0; gi < gridItems.length; gi++) {
       const g = gridItems[gi];
-      if (!g || !g.destructible || (typeof g.hp === "number" && g.hp <= 0) || g.row !== targetRow) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || (typeof g.hp === "number" && g.hp <= 0) || g.row !== targetRow) continue;
       const gx = g.worldX ?? (c.lawnX + (g.col + 0.5) * c.cellW);
       if (gx < minLeftPx || gx > maxRightPx) continue;
       const dist = Math.abs(gx - footX);

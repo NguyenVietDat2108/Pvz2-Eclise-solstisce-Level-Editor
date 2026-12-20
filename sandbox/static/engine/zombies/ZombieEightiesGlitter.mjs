@@ -233,10 +233,11 @@ function spawnGlitterPlantHitEffect(z, target, board) {
     b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_PLANT_HIT");
   }
   if (Array.isArray(b.splats)) {
-    const lawnX = Number(b.LAWN_X || 200);
-    const lawnY = Number(b.LAWN_Y || 160);
-    const cellW = Number(b.CELL_W || 80);
-    const cellH = Number(b.CELL_H || 95);
+    const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
+    const lawnX = Number(b.LAWN_X ?? shared.LAWN_X ?? 457.0);
+    const lawnY = Number(b.LAWN_Y ?? shared.LAWN_Y ?? 101.0);
+    const cellW = Number(b.CELL_W ?? shared.CELL_W ?? 98.6);
+    const cellH = Number(b.CELL_H ?? shared.CELL_H ?? 115.8);
     const tx =
       typeof target.x === "number"
         ? target.x
@@ -246,15 +247,17 @@ function spawnGlitterPlantHitEffect(z, target, board) {
     const ty =
       typeof target.y === "number"
         ? target.y
-        : lawnY + (Number(target.row ?? z.row ?? 0) + 0.72) * cellH;
+        : lawnY + (Number(target.row ?? z.row ?? 0) + 62.0 / 76.0) * cellH;
     b.splats.push({
       pam: "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_PLANT_HIT",
       clip: "animation",
+      pamAnchor: [195.0, 195.0],
+      pamAnchorInPamUnits: true,
       x: tx,
       y: ty,
-      scale: 0.95,
+      scale: (cellH / 152.0) / 0.78,
       elapsed: 0,
-      dur: 0.65,
+      dur: 25.0 / 30.0,
     });
   }
 }

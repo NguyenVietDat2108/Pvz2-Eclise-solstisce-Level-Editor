@@ -19,7 +19,7 @@ export class ZombieAnimRig_ZcorpRacerZombie extends ZombieAnimRig_Imp {
     boundEntityIds: ["zcorp_racer"],
   });
 
-  static clipGetterSlots = Object.freeze([55, 52, 53, 54]);
+  static clipGetterSlots = Object.freeze([58, 59, 61, 63]);
 
   // ZombieAnimRig_ZcorpRacerZombie::vfunc_44 @ 0xbf1dc0
   getZombieHeadParticleType() {

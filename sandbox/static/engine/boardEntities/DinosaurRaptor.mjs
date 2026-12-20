@@ -172,7 +172,7 @@ export class DinosaurRaptor extends Dinosaur {
   }
 
   // DinosaurRaptor::vfunc_67 @ 0x12216fc
-  onCreatureCellEntered() {
+  checkPerfumeCharmInCell() {
     // Resets flip/charm flags (u16_224 = 0) and reloads MaxKicks (+0x118) into i32_220
     const props = getRaptorProps(this);
     this._raptorPendingFlip = false;

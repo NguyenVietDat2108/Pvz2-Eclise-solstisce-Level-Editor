@@ -7,13 +7,12 @@
  *        Plant::GetDrawPosition (0xe442dc): plantPivotBoardY(row) = 212.0 + row * 76.0 (52.0 / 76.0)
  *        LawnMower parkedX (0xc68cc8): 168.0 BU (col -0.5); Lose line: 125.0 BU; House doorway: 0.0 BU
  *   2. 768p Art Pixel Space (SexyAppBase::Scale @ 0x6d0dc0 / 0x6d0dd4 = 768 / 600 = 1.28):
- *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with lawn top-left at (534.0, 204.8) px
+ *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with painted 9x5 lawn top-left at (535.886, 202.307) px
  *   3. 1200p PopAnim Space (solstice-pam/2 matrices: 2.0 PAM units per 600p Board Unit)
- *   4. 1366x768 Widescreen Viewport Screen Space (Board::sub_aa0c40 @ 0xaa0c40, sub_aa09e0 @ 0xaa09e0, sub_7bc090 @ 0x7bc090,
+ *   4. 1366x768 Widescreen Viewport Screen Space (obb_assets._build_lawn_rect & StageModule::vfunc_26 @ 0x823e78,
  *      and libSnowie UseLawnZoom hooks sub_80548 @ 0x80548, sub_807e8 @ 0x807e8, sub_af864 @ 0xaf864):
- *        Camera zoom pivot = (993.0, 692.0); isotropic bpx = 1.28 * zoom (PAM_ANISOTROPIC_X = 1.0):
- *        - Default (UseLawnZoom = false, zoom = 1.20, 1.536 px/BU):
- *            LAWN_X = 457.0, LAWN_Y = 107.36, CELL_W = 98.304, CELL_H = 116.736, STAGE_DRAW_X = -183.80, STAGE_DRAW_Y = -138.40
+ *        - Default (UseLawnZoom = false, zoom = 1.20361328125):
+ *            LAWN_X = 457.0, LAWN_Y = 101.0, CELL_W = 98.6, CELL_H = 115.8, STAGE_DRAW_X = -188.0, STAGE_DRAW_Y = -142.5
  *        - Solstice Zoom-Out (UseLawnZoom = true, zoom = 1.15, mX = +317 in 768p, 1.472 px/BU):
  *            LAWN_X = 510.0, LAWN_Y = 131.72, CELL_W = 94.208, CELL_H = 111.872, STAGE_DRAW_X = -104.10, STAGE_DRAW_Y = -103.80
  */
@@ -34,8 +33,9 @@ export const BOARD_SPACE = Object.freeze({
   ZOMBIE_DOORWAY_BOARD_X: 0.0,
   PAM_UNITS_PER_BOARD_UNIT: 2.0,
   SEXY_ART_SCALE: 1.28,
-  STAGE_COMPOSITE_LAWN_X_768: 534.0,
-  STAGE_COMPOSITE_LAWN_Y_768: 204.8,
+  STAGE_MID_OFFSET_X_768: 278.5,
+  STAGE_COMPOSITE_LAWN_X_768: 535.886,
+  STAGE_COMPOSITE_LAWN_Y_768: 202.307,
   CAMERA_PIVOT_X_768: 993.0,
   CAMERA_PIVOT_Y_768: 692.0,
   SNOWIE_ZOOM_OUT_MX_768: 317.0,
@@ -43,17 +43,40 @@ export const BOARD_SPACE = Object.freeze({
 
 export function computeViewportGeometry(useLawnZoom = false) {
   const isZoomOut = Boolean(useLawnZoom);
-  const zoom = isZoomOut ? 1.15 : 1.20;
   const pamScale = 0.78;
-  const bpx = BOARD_SPACE.SEXY_ART_SCALE * zoom; // Exact isotropic px/BU: 1.536 (1.20x) or 1.472 (1.15x)
-  const cellW = BOARD_SPACE.CELL_W * bpx;        // 98.304 (1.20x) or 94.208 (1.15x)
-  const cellH = BOARD_SPACE.CELL_H * bpx;        // 116.736 (1.20x) or 111.872 (1.15x)
-  const lawnArtX = BOARD_SPACE.LAWN_X * BOARD_SPACE.SEXY_ART_SCALE + (isZoomOut ? BOARD_SPACE.SNOWIE_ZOOM_OUT_MX_768 : (871.0 / 3.0));
-  const lawnArtY = BOARD_SPACE.LAWN_Y * BOARD_SPACE.SEXY_ART_SCALE;
-  const lawnX = Math.round((BOARD_SPACE.CAMERA_PIVOT_X_768 + zoom * (lawnArtX - BOARD_SPACE.CAMERA_PIVOT_X_768)) * 1000) / 1000;
-  const lawnY = Math.round((BOARD_SPACE.CAMERA_PIVOT_Y_768 + zoom * (lawnArtY - BOARD_SPACE.CAMERA_PIVOT_Y_768)) * 1000) / 1000;
-  const stageDrawX = Math.round((lawnX - BOARD_SPACE.STAGE_COMPOSITE_LAWN_X_768 * zoom) * 1000) / 1000;
-  const stageDrawY = Math.round((lawnY - BOARD_SPACE.STAGE_COMPOSITE_LAWN_Y_768 * zoom) * 1000) / 1000;
+  let zoom;
+  let lawnX;
+  let lawnY;
+  let cellW;
+  let cellH;
+  let stageDrawX;
+  let stageDrawY;
+
+  if (!isZoomOut) {
+    // Exact calibrated 1366x768 widescreen baseline (obb_assets._build_lawn_rect & StageModule::vfunc_26 @ 0x823e78):
+    // 1975x768 composite has midPiece at x=+278.5 and 9x5 painted lawn top-left at (535.886, 202.307) -> (457.0, 101.0) at (-188.0, -142.5)
+    lawnX = 457.0;
+    lawnY = 101.0;
+    cellW = 98.6;
+    cellH = 115.8;
+    zoom = (cellW / BOARD_SPACE.CELL_W) / BOARD_SPACE.SEXY_ART_SCALE;
+    stageDrawX = -188.0;
+    stageDrawY = -142.5;
+  } else {
+    zoom = 1.15;
+    const bpxZoom = BOARD_SPACE.SEXY_ART_SCALE * zoom;
+    cellW = Math.round(BOARD_SPACE.CELL_W * bpxZoom * 1000) / 1000;
+    cellH = Math.round(BOARD_SPACE.CELL_H * bpxZoom * 1000) / 1000;
+    const lawnArtX = BOARD_SPACE.LAWN_X * BOARD_SPACE.SEXY_ART_SCALE + BOARD_SPACE.SNOWIE_ZOOM_OUT_MX_768;
+    const lawnArtY = BOARD_SPACE.STAGE_COMPOSITE_LAWN_Y_768;
+    lawnX = Math.round((BOARD_SPACE.CAMERA_PIVOT_X_768 + zoom * (lawnArtX - BOARD_SPACE.CAMERA_PIVOT_X_768)) * 1000) / 1000;
+    lawnY = Math.round((BOARD_SPACE.CAMERA_PIVOT_Y_768 + zoom * (lawnArtY - BOARD_SPACE.CAMERA_PIVOT_Y_768)) * 1000) / 1000;
+    stageDrawX = Math.round((lawnX - BOARD_SPACE.STAGE_COMPOSITE_LAWN_X_768 * zoom) * 1000) / 1000;
+    stageDrawY = Math.round((lawnY - BOARD_SPACE.STAGE_COMPOSITE_LAWN_Y_768 * zoom) * 1000) / 1000;
+  }
+
+  const bpxX = cellW / BOARD_SPACE.CELL_W;
+  const bpxY = cellH / BOARD_SPACE.CELL_H;
   const loseLineX = Math.round((lawnX + ((BOARD_SPACE.ZOMBIE_LOSE_LINE_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
   const doorwayWalkX = Math.round((lawnX + ((BOARD_SPACE.ZOMBIE_DOORWAY_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
   const mowerParkedX = Math.round((lawnX + ((BOARD_SPACE.MOWER_PARKED_BOARD_X - BOARD_SPACE.LAWN_X) / BOARD_SPACE.CELL_W) * cellW) * 1000) / 1000;
@@ -76,10 +99,10 @@ export function computeViewportGeometry(useLawnZoom = false) {
     PAM_SCALE: pamScale,
     GROUND_CELL_RATIO_Y: 62.0 / 76.0,
     PLANT_CELL_RATIO_Y: 52.0 / 76.0,
-    BOARD_TO_SCREEN_X: bpx,
-    BOARD_TO_SCREEN_Y: bpx,
+    BOARD_TO_SCREEN_X: bpxX,
+    BOARD_TO_SCREEN_Y: bpxY,
     PAM_BASE_SCALE_Y: (cellH / 152.0) / pamScale,
-    PAM_ANISOTROPIC_X: 1.0,
+    PAM_ANISOTROPIC_X: bpxX / bpxY,
   });
 }
 

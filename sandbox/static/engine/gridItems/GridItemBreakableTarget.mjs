@@ -162,7 +162,9 @@ export class GridItemBreakableTarget extends GridItemAnimation {
   // GridItemBreakableTarget::vfunc_44 @ 0x1329538
   getRenderOrder() {
     // sub_abb938(401000, this->i32_124, -this->i32_120)
-    return 401000;
+    const row = (Number(this.row ?? this.gridY ?? 0) | 0);
+    const col = (Number(this.col ?? this.gridX ?? 0) | 0);
+    return 401000 + row * 16000 - col;
   }
 
   // GridItemBreakableTarget::vfunc_50 @ 0x9d0ccc

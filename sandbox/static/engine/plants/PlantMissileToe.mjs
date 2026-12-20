@@ -283,7 +283,7 @@ export class PlantMissileToe extends PlantFramework {
         : []),
       ...(Array.isArray(board.gridItems)
         ? board.gridItems
-          .filter((g) => g && g.destructible && g.hp > 0)
+          .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
           .map((g) => ({ x: g.worldX ?? (lawnX + (g.col + 0.5) * cellW), row: g.row }))
         : []),
     ];

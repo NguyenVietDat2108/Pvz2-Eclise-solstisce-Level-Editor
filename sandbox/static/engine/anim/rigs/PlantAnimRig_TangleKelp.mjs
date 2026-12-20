@@ -22,14 +22,23 @@ export class PlantAnimRig_TangleKelp extends PlantAnimRig {
   static clipGetterSlots = Object.freeze([]);
 
   // PlantAnimRig_TangleKelp::vfunc_47 @ 0xdf2974
-  getPlantPreviewClipName(stateCtx, pam) {
-    // Dispatches preview/attack clip via sub_9dbedc (libSnowie sub_9d540 @ 0x9d540) and sets i32_24c = 14
-    if (typeof this.playClip === "function") {
-      this.playClip("attack", 0);
-    }
-    if (this.i32_24c !== 14) {
-      this.i32_24c = 14;
+  initializePlantPreviewRig() {
+    this.bindPlantPreviewDelegate();
+    if (this.previewRigState !== 14) {
+      this.previewRigState = 1;
     }
     return 1;
+  }
+
+  // sub_9dbedc @ 0x9dbedc
+  bindPlantPreviewDelegate() {
+    if (typeof this.playClip !== "function") return -1;
+    const result = this.playClip("", 1, 0);
+    if (result !== -1) {
+      this.previewRigDelegate = Object.freeze({
+        type: "Sexy::Delegate3<std::string const&, std::string const&, int>",
+      });
+    }
+    return result;
   }
 }

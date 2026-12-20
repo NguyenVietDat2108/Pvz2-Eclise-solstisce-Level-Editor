@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const assetVerQuery = "?v=209";
+  const assetVerQuery = "?v=288";
   const syntaxHighlightByteCap = 655360;
   const decompLineHeightPx = 16.5;
   const validPacketFrameSet = new Set([
@@ -884,9 +884,10 @@
     const vp = $("stageViewport");
     const box = $("lawnStageBox");
     if (!vp || !box) return;
-    const pad = 6;
-    const availW = Math.max(240, vp.clientWidth - pad);
-    const availH = Math.max(140, vp.clientHeight - pad);
+    const padX = 28;
+    const padY = 24;
+    const availW = Math.max(240, vp.clientWidth - padX);
+    const availH = Math.max(140, vp.clientHeight - padY);
     const aspect = 1366 / 768;
     let w = availW;
     let h = w / aspect;
@@ -1667,9 +1668,69 @@
       };
     });
 
+    const VIEW_PREFS_STORE_KEY = "solstice.viewPrefs.v1";
+    const loadSavedViewPrefs = () => {
+      const out = { showGrid: false, showHpBars: false, useLawnZoom: false };
+      try {
+        const raw = window.localStorage.getItem(VIEW_PREFS_STORE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === "object") {
+            out.showGrid = Boolean(p.showGrid);
+            out.showHpBars = Boolean(p.showHpBars);
+            out.useLawnZoom = Boolean(p.useLawnZoom);
+          }
+        } else {
+          // First run without VIEW_PREFS_STORE_KEY: ensure UseLawnZoom also starts disabled by default
+          window.localStorage.removeItem("UseLawnZoom");
+        }
+      } catch (_e) {}
+      return out;
+    };
+    const saveViewPrefs = () => {
+      try {
+        const payload = {
+          showGrid: Boolean($("chkShowGrid") ? $("chkShowGrid").checked : (SIM && SIM.showGrid)),
+          showHpBars: Boolean($("chkShowHpBarsEdit") ? $("chkShowHpBarsEdit").checked : (SIM && SIM.showHpBars)),
+          useLawnZoom: Boolean($("chkUseLawnZoomEdit") ? $("chkUseLawnZoomEdit").checked : (SIM && SIM.useLawnZoom)),
+        };
+        window.localStorage.setItem(VIEW_PREFS_STORE_KEY, JSON.stringify(payload));
+      } catch (_e) {}
+    };
+    import(`/custom_cursor.mjs${assetVerQuery}`).then((mod) => {
+      if (mod && typeof mod.initCustomCursorSystem === "function") {
+        window.SolsticeCustomCursor = mod.initCustomCursorSystem({
+          setStatus,
+          onBadgeRefresh: refreshDropdownBadges,
+        });
+      }
+    }).catch(() => {});
+
+    const savedViewPrefs = loadSavedViewPrefs();
+    if ($("chkShowGrid")) $("chkShowGrid").checked = savedViewPrefs.showGrid;
+    if ($("chkShowHpBarsEdit")) $("chkShowHpBarsEdit").checked = savedViewPrefs.showHpBars;
+    if ($("chkShowHpBars")) $("chkShowHpBars").checked = savedViewPrefs.showHpBars;
+    if ($("chkUseLawnZoomEdit")) $("chkUseLawnZoomEdit").checked = savedViewPrefs.useLawnZoom;
+    if ($("chkUseLawnZoom")) $("chkUseLawnZoom").checked = savedViewPrefs.useLawnZoom;
+    if (SIM) {
+      SIM.showGrid = savedViewPrefs.showGrid;
+      SIM.showHpBars = savedViewPrefs.showHpBars;
+      if (Boolean(SIM.useLawnZoom) !== savedViewPrefs.useLawnZoom && typeof SIM.setUseLawnZoom === "function") {
+        SIM.setUseLawnZoom(savedViewPrefs.useLawnZoom, true);
+      } else if (typeof SIM.render === "function") {
+        SIM.render();
+      }
+    }
+    refreshDropdownBadges();
+
     $("chkQuickMowers").onchange = (e) => setLawnMowersEnabled(e.target.checked);
     $("chkShowGrid").onchange = (e) => {
-      if (SIM) SIM.showGrid = e.target.checked;
+      if (SIM) {
+        SIM.showGrid = Boolean(e.target.checked);
+        if (typeof SIM.render === "function") SIM.render();
+      }
+      saveViewPrefs();
+      refreshDropdownBadges();
     };
     $("chkShowStreetZombies").onchange = (e) => {
       if (SIM) SIM.setStreetPreview(e.target.checked);
@@ -1706,7 +1767,12 @@
       gravPickTarget = null;
       rawJsonEditedByUser = false;
       rawJsonDirtyFromEditor = true;
+      undoStack.length = 0;
+      redoStack.length = 0;
+      lastSnapshotJson = "";
       syncUIFromState();
+      captureEditorHistorySnapshot();
+      syncQuickFlagFromState();
       if (SIM.mode === "battle") SIM.resetWithState(STATE);
       setStatus("Đã tạo màn mới.");
     };
@@ -1748,20 +1814,22 @@
       a.click();
     };
 
-    $("btnAdbPush").onclick = async () => {
-      setStatus("Đang đẩy Custom.json qua ADB...");
-      const r = await fetch("/api/adb/push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state: STATE }),
-      });
-      const out = await r.json();
-      if (!r.ok || out.error) {
-        setStatus(out.error || "Chưa kết nối ADB.", true);
-        return;
-      }
-      setStatus(`Đã đẩy ADB -> ${out.device}`);
-    };
+    if ($("btnAdbPush")) {
+      $("btnAdbPush").onclick = async () => {
+        setStatus("Đang đẩy Custom.json sang giả lập...");
+        const r = await fetch("/api/adb/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: STATE }),
+        });
+        const out = await r.json();
+        if (!r.ok || out.error) {
+          setStatus(out.error || "Chưa kết nối ADB.", true);
+          return;
+        }
+        setStatus(`Đã đẩy sang giả lập -> ${out.device}`);
+      };
+    }
 
     $("btnSimPause").onclick = () => {
       SIM.paused = !SIM.paused;
@@ -1827,22 +1895,34 @@
       $("chkShowHpBars").onchange = (e) => {
         SIM.showHpBars = Boolean(e.target.checked);
         if ($("chkShowHpBarsEdit")) $("chkShowHpBarsEdit").checked = SIM.showHpBars;
+        if (SIM && typeof SIM.render === "function") SIM.render();
+        saveViewPrefs();
+        refreshDropdownBadges();
       };
     }
     if ($("chkShowHpBarsEdit")) {
       $("chkShowHpBarsEdit").onchange = (e) => {
-        if (SIM) SIM.showHpBars = Boolean(e.target.checked);
+        if (SIM) {
+          SIM.showHpBars = Boolean(e.target.checked);
+          if (typeof SIM.render === "function") SIM.render();
+        }
         if ($("chkShowHpBars")) $("chkShowHpBars").checked = Boolean(e.target.checked);
+        saveViewPrefs();
+        refreshDropdownBadges();
       };
     }
     const syncLawnZoomUi = (on) => {
       if ($("chkUseLawnZoom")) $("chkUseLawnZoom").checked = Boolean(on);
       if ($("chkUseLawnZoomEdit")) $("chkUseLawnZoomEdit").checked = Boolean(on);
+      refreshDropdownBadges();
     };
     if (SIM) {
       syncLawnZoomUi(SIM.useLawnZoom);
       if (SIM.hooks) {
-        SIM.hooks.onLawnZoomChanged = (on) => syncLawnZoomUi(on);
+        SIM.hooks.onLawnZoomChanged = (on) => {
+          syncLawnZoomUi(on);
+          saveViewPrefs();
+        };
       }
     }
     if ($("chkUseLawnZoom")) {
@@ -1850,6 +1930,7 @@
         const on = Boolean(e.target.checked);
         if (SIM && typeof SIM.setUseLawnZoom === "function") SIM.setUseLawnZoom(on);
         syncLawnZoomUi(on);
+        saveViewPrefs();
       };
     }
     if ($("chkUseLawnZoomEdit")) {
@@ -1857,6 +1938,7 @@
         const on = Boolean(e.target.checked);
         if (SIM && typeof SIM.setUseLawnZoom === "function") SIM.setUseLawnZoom(on);
         syncLawnZoomUi(on);
+        saveViewPrefs();
       };
     }
     $("btnSimAddSun").onclick = () => {
@@ -2504,18 +2586,21 @@
   function upgradeZombieCardPortraitAsync(imgEl, portraitId) {
     if (!imgEl || !portraitId || !SIM || typeof SIM.getZombiePortraitDataUrl !== "function") return;
     const trySwap = (attempt) => {
-      if (!imgEl.isConnected) return;
+      if (attempt > 0 && !imgEl.isConnected) return;
       const dataUrl = SIM.getZombiePortraitDataUrl(portraitId, 88, 112);
       if (dataUrl) {
+        imgEl.style.visibility = "visible";
+        imgEl.style.opacity = "1";
         if (imgEl.src !== dataUrl) imgEl.src = dataUrl;
         return;
       }
-      if (attempt < 18) {
+      if (attempt < 24) {
         setTimeout(() => trySwap(attempt + 1), 160);
       }
     };
     const immediate = SIM.getZombiePortraitDataUrl(portraitId, 88, 112);
     if (immediate) {
+      imgEl.style.visibility = "visible";
       imgEl.src = immediate;
     } else {
       const zCatObj = CATALOG && Array.isArray(CATALOG.zombies) ? CATALOG.zombies.find((z) => String(z.id).toLowerCase() === String(portraitId).toLowerCase()) : null;
@@ -2525,19 +2610,20 @@
     }
   }
 
-  const GRID_FORCE_LIVE_PORTRAIT_RE = /^(vase|boosttile|zombieportal|speaker|lava|wisp|whack_puddle|railcart_|score_|plank|gravestone_(cowboy|dino|iceage|eighties|shortcut))/i;
+  const GRID_FORCE_LIVE_PORTRAIT_RE = /^(vase|boosttile|zombieportal|speaker|lava|wisp|whack_puddle|railcart_|score_|plank|protectorshield|hatstand_|sheepforce|iz_sheepforce|markertile|gravestonesunondestruction|gravestone_(cowboy|dino|iceage|eighties|shortcut|battlez))/i;
   function upgradeGridCardPortraitAsync(imgEl, gridId, forceAttempt) {
     if (!imgEl || !gridId || !SIM || typeof SIM.getGridItemPortraitDataUrl !== "function") return;
     if (!forceAttempt && !GRID_FORCE_LIVE_PORTRAIT_RE.test(String(gridId))) return;
     const trySwap = (attempt) => {
-      if (!imgEl.isConnected) return;
+      if (attempt > 0 && !imgEl.isConnected) return;
       const dataUrl = SIM.getGridItemPortraitDataUrl(gridId, 84, 84);
       if (dataUrl) {
+        imgEl.style.visibility = "visible";
         imgEl.style.opacity = "1";
         if (imgEl.src !== dataUrl) imgEl.src = dataUrl;
         return;
       }
-      if (attempt < 20) setTimeout(() => trySwap(attempt + 1), 160);
+      if (attempt < 28) setTimeout(() => trySwap(attempt + 1), 160);
     };
     trySwap(0);
   }
@@ -2862,9 +2948,14 @@
         spImg.loading = "lazy";
         spImg.alt = "";
         spImg.addEventListener("error", () => upgradeGridCardPortraitAsync(spImg, item.id, true), { once: true });
+        spImg.addEventListener("load", () => {
+          if (spImg.naturalWidth <= 1 && spImg.naturalHeight <= 1 && !String(spImg.src || "").startsWith("data:")) {
+            spImg.style.visibility = "hidden";
+            upgradeGridCardPortraitAsync(spImg, item.id, true);
+          }
+        });
         attachPortraitImgGuard(spImg);
-        spImg.src = `/api/asset/grid/${item.id}.png${assetVerQuery}`;
-        upgradeGridCardPortraitAsync(spImg, item.id, false);
+        spImg.src = `/api/asset/grid/${String(item.id).toLowerCase()}.png${assetVerQuery}`;
         const tOdG = (item.obb && item.obb.type && item.obb.type.objdata) || {};
         const pOdG = (item.obb && item.obb.props && item.obb.props.objdata) || {};
         const pWorld = item.portalWorld || pOdG.World || "";
@@ -2878,6 +2969,7 @@
         }
         void tOdG;
         cell.appendChild(spImg);
+        upgradeGridCardPortraitAsync(spImg, item.id, false);
 
         const footVal =
           item.tileClass
@@ -6472,36 +6564,7 @@
       mainFlag.addEventListener("input", () => { qFlag.value = mainFlag.value; });
     }
 
-    // 4. Confirm before wiping unsaved edits on New Level
-    const newBtn = $("btnNewLevel");
-    if (newBtn) {
-      newBtn.addEventListener("click", (ev) => {
-        if (undoStack.length > 0 && newBtn.dataset.confirmArmed !== "1") {
-          ev.stopImmediatePropagation();
-          ev.preventDefault();
-          newBtn.dataset.confirmArmed = "1";
-          const prevTxt = newBtn.textContent;
-          newBtn.textContent = "Xác nhận màn mới?";
-          setTimeout(() => {
-            if (newBtn.dataset.confirmArmed === "1") {
-              delete newBtn.dataset.confirmArmed;
-              newBtn.textContent = prevTxt;
-            }
-          }, 3500);
-        } else if (undoStack.length > 0) {
-          delete newBtn.dataset.confirmArmed;
-          if (true) {
-            setTimeout(() => {
-              undoStack.length = 0;
-              redoStack.length = 0;
-              lastSnapshotJson = "";
-              captureEditorHistorySnapshot();
-              syncQuickFlagFromState();
-            }, 30);
-          }
-        }
-      }, true);
-    }
+    // 4. Instant New Level (1-click creation without confirmation gate)
 
     // 5. Global Desktop Keyboard Shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Escape, Space)
     window.addEventListener("keydown", (ev) => {

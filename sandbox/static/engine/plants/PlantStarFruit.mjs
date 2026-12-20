@@ -151,7 +151,7 @@ function cppScanStarFruitCorridors(board, p, footX, footY, prof, tableKind) {
     const gridIdx = board.gridItemIndex || (board.catalog && board.catalog.gridItemIndex) || null;
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || g.hp <= 0 || g._linkedShieldPool) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g._linkedShieldPool) continue;
       const gm = gridIdx && gridIdx.byId && gridIdx.byId.get(String(g.id || "").toLowerCase());
       if (gm && (gm.isSeeds || gm.isDusklobberFlower || gm.isWisp || gm.isInfinutShield || gm.isPlantBacked)) continue;
       const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);

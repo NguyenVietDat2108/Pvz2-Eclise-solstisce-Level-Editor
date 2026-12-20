@@ -248,7 +248,7 @@ export class PlantPuffshroom extends PlantFramework {
     if (hasZ) return true;
 
     const hasG = Array.isArray(b.gridItems) && b.gridItems.some((g) => {
-      if (!g || !g.destructible || g.hp <= 0 || g.row !== p.row || g._linkedShieldPool) return false;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || g.row !== p.row || g._linkedShieldPool) return false;
       const gx = typeof g.worldX === "number" ? g.worldX : (lawnX + (Number(g.col || 0) + 0.5) * cellW);
       return gx >= fx && gx <= maxPuffX;
     });

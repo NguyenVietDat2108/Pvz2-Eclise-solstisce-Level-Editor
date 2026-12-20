@@ -84,7 +84,7 @@ function cppScanSideTargets(self, board, p, punchBehind) {
       const cCol = candidateCols[ci];
       for (let gi = 0; gi < board.gridItems.length; gi++) {
         const g = board.gridItems[gi];
-        if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== p.row || g.col !== cCol) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row || g.col !== cCol) continue;
         const gBx = 232.0 + Number(g.col || 0) * 64.0;
         if (punchBehind ? (gBx <= plantBx + 4.0 && gBx >= minBx - 16.0) : (gBx >= plantBx - 4.0 && gBx <= maxBx + 16.0)) {
           if (!gridItems.includes(g)) {
@@ -412,7 +412,7 @@ export class PlantBonkchoy extends PlantFramework {
     if (Array.isArray(b.gridItems)) {
       for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
         const g = b.gridItems[gi];
-        if (!g || !g.destructible || Number(g.hp || 0) <= 0 || Math.abs(Number(g.row || 0) - Number(p.row || 0)) > rowSpan) {
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || Math.abs(Number(g.row || 0) - Number(p.row || 0)) > rowSpan) {
           continue;
         }
         const gBx = 232.0 + Number(g.col || 0) * 64.0;

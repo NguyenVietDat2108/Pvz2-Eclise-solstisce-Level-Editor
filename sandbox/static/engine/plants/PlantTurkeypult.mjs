@@ -73,7 +73,7 @@ function cppCollectBoardTargetsForPlantFood(board, rows, lawnX, cellW) {
   if (Array.isArray(board.gridItems)) {
     for (let i = 0; i < board.gridItems.length; i++) {
       const g = board.gridItems[i];
-      if (!g || !g.destructible || Number(g.hp || 0) <= 0) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0) continue;
       out.push({
         isGridTarget: true,
         gridRef: g,
@@ -122,7 +122,7 @@ function cppFindLaneNormalTarget(board, p, footX, lawnX, cellW, cols) {
   if (Array.isArray(board.gridItems)) {
     for (let i = 0; i < board.gridItems.length; i++) {
       const g = board.gridItems[i];
-      if (!g || !g.destructible || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row) continue;
       const gx = g.worldX ?? (lawnX + (g.col + 0.5) * cellW);
       if (gx < footX - 12) continue;
       if (!bestG || gx < bestG.x) {

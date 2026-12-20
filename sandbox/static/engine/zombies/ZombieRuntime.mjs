@@ -2816,7 +2816,7 @@ export function installZombieRuntime() {
         z.parachuteElapsed = 0;
         z.parachuteTimer = 47.0 / 30.0;
         z.parachuteHangNoEatTimer = Math.max(1.5, Number(getProp("HangingNoEatTimeUntilDrop") ?? 6.0));
-        z.zHeightBoard = cppPilot ? 0.0 : 160.0;
+        z.zHeightBoard = 0.0;
         z._parachuteLanded = false;
       }
       if (isJetpack && typeof z.setupFromProps === "function") {

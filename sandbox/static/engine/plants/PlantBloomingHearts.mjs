@@ -132,7 +132,7 @@ export class PlantBloomingHearts extends PlantFramework {
       : [];
     const gPool = Array.isArray(b.gridItems)
       ? b.gridItems
-        .filter((g) => g && g.destructible && g.hp > 0)
+        .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0)
         .map((g) => ({
           isGridTarget: true,
           gridEntity: g,
@@ -255,7 +255,7 @@ export class PlantBloomingHearts extends PlantFramework {
     let targetObj = laneTargetZ;
     if (!targetObj && Array.isArray(b.gridItems)) {
       const gi = b.gridItems
-        .filter((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (m.lawnX + (g.col + 0.5) * m.cellW)) > m.footX)
+        .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (m.lawnX + (g.col + 0.5) * m.cellW)) > m.footX)
         .sort((g1, g2) => (g1.worldX ?? (m.lawnX + (g1.col + 0.5) * m.cellW)) - (g2.worldX ?? (m.lawnX + (g2.col + 0.5) * m.cellW)))[0];
       if (gi) {
         targetObj = {

@@ -95,7 +95,7 @@ function cppHasRowEnemyTarget(board, row) {
   if (Array.isArray(board.gridItems)) {
     for (let gi = 0; gi < board.gridItems.length; gi++) {
       const g = board.gridItems[gi];
-      if (!g || !g.destructible || (g.hp ?? 0) <= 0 || g._linkedShieldPool) continue;
+      if (!g || (!g.destructible || g.hasDirectHitRect === false) || (g.hp ?? 0) <= 0 || g._linkedShieldPool) continue;
       if (g.row === row) return true;
     }
   }

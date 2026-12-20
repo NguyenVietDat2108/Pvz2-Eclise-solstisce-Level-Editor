@@ -116,7 +116,7 @@ export class AkeeProjectile extends Projectile {
 
     for (let gi = 0; gi < (board.gridItems || []).length; gi++) {
       const ng = board.gridItems[gi];
-      if (!ng || ng === hitEntity || !ng.destructible || Number(ng.hp || 0) <= 0 || ng.row !== useRow) continue;
+      if (!ng || ng === hitEntity || !(ng.destructible && ng.hasDirectHitRect !== false) || Number(ng.hp || 0) <= 0 || ng.row !== useRow) continue;
       if ((this.hitSet && this.hitSet.has(ng)) || this._targetsAlreadyHit.includes(ng)) continue;
       if (typeof board._h4_isBiteableObstacleGridItem === "function" && !board._h4_isBiteableObstacleGridItem(ng)) continue;
       const ngX = ng.worldX ?? (lawnX + (Number(ng.col || 0) + 0.5) * cellW);

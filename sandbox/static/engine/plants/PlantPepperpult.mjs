@@ -194,7 +194,7 @@ export class PlantPepperpult extends PlantFramework {
     if (chosenTargets.length < perVolleyCount && Array.isArray(b.gridItems)) {
       for (let i = 0; i < b.gridItems.length && chosenTargets.length < perVolleyCount; i++) {
         const g = b.gridItems[i];
-        if (!g || !g.destructible || g.hp <= 0 || this.m_pfTargetedEntities.includes(g)) continue;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || g.hp <= 0 || this.m_pfTargetedEntities.includes(g)) continue;
         this.m_pfTargetedEntities.push(g);
         chosenTargets.push({
           isGridTarget: true,
@@ -283,7 +283,7 @@ export class PlantPepperpult extends PlantFramework {
         .sort((a, z2) => a.x - z2.x)[0] || null;
       if (!tgt && Array.isArray(b.gridItems)) {
         const gi = b.gridItems
-          .filter((g) => g && g.destructible && g.hp > 0 && g.row === p.row && (g.worldX ?? (lawnX + (g.col + 0.5) * cellW)) > footX)
+          .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && g.row === p.row && (g.worldX ?? (lawnX + (g.col + 0.5) * cellW)) > footX)
           .sort((a, g2) => (a.worldX ?? (lawnX + (a.col + 0.5) * cellW)) - (g2.worldX ?? (lawnX + (g2.col + 0.5) * cellW)))[0];
         if (gi) {
           tgt = {

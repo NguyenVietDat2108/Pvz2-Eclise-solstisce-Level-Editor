@@ -119,12 +119,12 @@ export class ZombieDinoBasic extends ZombieBasic {
   // Delegate m_onPterodactylGrab (+0x450, registered in 0xb082d0): transitions into state 15 (ZS_Grabbed)
   cppOnPterodactylGrab() {
     if (!this.canInteractWithDino()) return false;
-    return this.cppSetState(ZDBS_STATE.GRABBED, true);
+    return this.cppSetState(ZDBS_STATE.GRABBED, false);
   }
 
   // Delegate m_onPterodactylDrop (+0x4a8, registered in 0xb082d0): transitions into state 16 (ZDBS_Dropping)
   cppOnPterodactylDrop() {
-    return this.cppSetState(ZDBS_STATE.DROPPING, true);
+    return this.cppSetState(ZDBS_STATE.DROPPING, false);
   }
 
   // Completion delegate "onGrabbedAnimationStopped" (bound in vfunc_153 @ 0xb08c9c -> 0xb08e18)

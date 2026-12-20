@@ -126,6 +126,10 @@
           <button type="button" class="lvs-seg-btn active" data-lvs-view="ui">Giao diện</button>
           <button type="button" class="lvs-seg-btn" data-lvs-view="json">JSON</button>
         </div>
+        <div class="mode-switch lang-switch" title="Editor language / Ngôn ngữ editor">
+          <button type="button" class="sw-btn" data-lang-btn="en">EN</button>
+          <button type="button" class="sw-btn" data-lang-btn="vi">VI</button>
+        </div>
         <button type="button" class="lvs-close" id="lvsClose" title="Đóng (Esc)">✕</button>
       </div>
       <div class="lvs-chips" id="lvsChips"></div>
@@ -546,6 +550,18 @@
     hooks = h || {};
     buildPanel(host);
     relocate();
+    if (window.SolsticeI18n && typeof window.SolsticeI18n.getLang === "function") {
+      const curL = window.SolsticeI18n.getLang();
+      host.querySelectorAll("[data-lang-btn]").forEach((b) => b.classList.toggle("active", b.dataset.langBtn === curL));
+    }
+    window.addEventListener("solstice-lang-changed", (ev) => {
+      const curL = (ev && ev.detail && ev.detail.lang) || (window.SolsticeI18n && window.SolsticeI18n.getLang()) || "en";
+      host.querySelectorAll("[data-lang-btn]").forEach((b) => b.classList.toggle("active", b.dataset.langBtn === curL));
+      if (isOpen) {
+        renderChips();
+        if (activeSection === "summary" && view === "ui") renderSummary();
+      }
+    });
     document.addEventListener("keydown", (e) => {
       const t = e.target && e.target.closest ? e.target : null;
       if ((e.ctrlKey || e.metaKey) && e.key === ",") {

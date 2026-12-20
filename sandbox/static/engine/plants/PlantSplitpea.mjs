@@ -98,7 +98,7 @@ function cppIsTargetableRowZombie(board, p, z) {
 
 function cppIsTargetableRowGridItem(p, g) {
   if (!p || !g || g.row !== p.row) return false;
-  if (!g.destructible || !(g.hp > 0) || g.isDead) return false;
+  if ((!g.destructible || g.hasDirectHitRect === false) || !(g.hp > 0) || g.isDead) return false;
   return true;
 }
 

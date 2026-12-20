@@ -1970,6 +1970,9 @@ export function installPopAnimRig() {
         lostcity: "lostcity",
         pirate: "pirate",
         west: "wildwest",
+        wildwest: "wildwest",
+        cowboy: "wildwest",
+        chicken: "wildwest",
         cowboy: "wildwest",
         wildwest: "wildwest",
       };
@@ -4152,6 +4155,26 @@ export function installPopAnimRig() {
   }
 
   function _computeGridDamageIndex(g, hpRatio, defaultStates) {
+    const phases = _extractGridDamagePhases(g);
+    if (Array.isArray(phases) && phases.length > 1) {
+      let chosenIdx = -1;
+      let bestThreshold = -Infinity;
+      let lowestIdx = 0;
+      let lowestThreshold = Infinity;
+      for (let i = 0; i < phases.length; i++) {
+        const ph = phases[i];
+        const startPct = (ph && typeof ph.StartAtHealthPercent === "number") ? ph.StartAtHealthPercent : 0.0;
+        if (startPct < lowestThreshold) {
+          lowestThreshold = startPct;
+          lowestIdx = i;
+        }
+        if (hpRatio + 1e-6 >= startPct && startPct >= bestThreshold) {
+          bestThreshold = startPct;
+          chosenIdx = i;
+        }
+      }
+      return chosenIdx >= 0 ? chosenIdx : lowestIdx;
+    }
     const od = g && g.obb && g.obb.props && g.obb.props.objdata;
     const gProps = (g && g.props) || null;
     const rawDsc = Number((g && g.damageStateCount) || (od && od.DamageStateCount) || (gProps && gProps.DamageStateCount) || 0);
@@ -4770,7 +4793,15 @@ export function installPopAnimRig() {
           sameClipRestarted = true;
         }
       }
-      if (clipChanged || sameClipRestarted) {
+      if (sameClipRestarted && !clipChanged) {
+        // PopAnim::Play (0x1545378): same-clip restart is a direct frame-0 cut,
+        // never a synthetic crossfade from the old tail.
+        slot.fromClip = "";
+        slot.blendSrcPoses = null;
+        slot.mBlendTicksTotal = 0;
+        slot.mBlendTicksCur = 0;
+        slot.mBlendDelay = 0;
+      } else if (clipChanged) {
         const outClip = slot.lastClip;
         const outElapsed = slot.lastElapsed;
         const outPlayLoop = slot.lastPlayLoop;
@@ -4893,8 +4924,8 @@ export function installPopAnimRig() {
     const chillRate = 1.0;
     const animTimeVal = (sim && typeof sim.animTime === "number") ? sim.animTime : 0;
     const rawIdleClock = modeStr === "setup"
-      ? (animTimeVal + (p.animOffset || 0))
-      : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + (p.animOffset || 0)));
+      ? (animTimeVal + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0))
+      : (typeof p.animClock === "number" ? p.animClock : (animTimeVal * chillRate + ((typeof p.animOffset === "number" && Number.isFinite(p.animOffset)) ? p.animOffset : 0)));
     const sel = _selectPlantClipAndTimeInner(sim, p, pam, modeStr, rawIdleClock);
     if (modeStr === "battle" && p && (p.frostStage || 0) < 3) {
       const st = _getOrCreateEntityRigState(p);
@@ -5925,7 +5956,7 @@ export function installPopAnimRig() {
 
     // Tangle Kelp ocean idle variations: strictly idle (52f), idle2 (52f), idle3 (52f) - NEVER Zen Garden fishbowl "water" or "zen_idle"!
     if (rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_TangleKelp")) {
-      const tkPool = ["idle", "idle2", "idle", "idle3"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
+      const tkPool = ["idle", "idle2", "idle3"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
       if (tkPool.length > 0) {
         if (!p._tkIdleClip || !tkPool.includes(p._tkIdleClip) || typeof p._tkIdleStartT !== "number" || idleT < p._tkIdleStartT) {
           p._tkIdleIdx = 0;
@@ -6713,18 +6744,21 @@ export function installPopAnimRig() {
       return { clip: _findActualClipKey(zpam, "born") || "born", t: z._aliveSec, forceOneShot: true };
     }
 
+    if (z._pteroDropTimer && z._pteroDropTimer > 0 && hasClip(zpam, "drop")) {
+      return { clip: _findActualClipKey(zpam, "drop") || "drop", t: Math.max(0, Number(z._pteroDropElapsed || 0)), forceOneShot: true };
+    }
     if (z._pteroGrabbedBy) {
       const pDn = z._pteroGrabbedBy;
-      const pEl = Math.max(0, Number(pDn.phaseElapsed || 0));
+      const gEl = Math.max(0, Number(typeof z._pteroGrabElapsed === "number" ? z._pteroGrabElapsed : (pDn.phaseElapsed || 0)));
       if (pDn.phase === "drop" && hasClip(zpam, "drop")) {
-        return { clip: _findActualClipKey(zpam, "drop") || "drop", t: pEl, forceOneShot: true };
+        return { clip: _findActualClipKey(zpam, "drop") || "drop", t: Math.max(0, Number(pDn.phaseElapsed || 0)), forceOneShot: true };
       }
       if (hasClip(zpam, "grab")) {
         const grabDur = getClipDuration(zpam, "grab", 61.0 / 30.0);
-        if (pEl < grabDur || !hasClip(zpam, "grab_idle")) {
-          return { clip: _findActualClipKey(zpam, "grab") || "grab", t: pEl, forceOneShot: true };
+        if (gEl < grabDur || !hasClip(zpam, "grab_idle")) {
+          return { clip: _findActualClipKey(zpam, "grab") || "grab", t: gEl, forceOneShot: true };
         }
-        return { clip: _findActualClipKey(zpam, "grab_idle") || "grab_idle", t: pEl - grabDur, forceLoop: true };
+        return { clip: _findActualClipKey(zpam, "grab_idle") || "grab_idle", t: gEl - grabDur, forceLoop: true };
       }
     }
     if (z.impPorterPitchState) {
@@ -7388,7 +7422,7 @@ export function installPopAnimRig() {
     }
     // Sauced_GridItemPlantConditionTarget (planttarget_sauce, POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT): animation (50f intro) -> animation2 (177f loop)
     if (g && entityIdle && String(entityIdle).toLowerCase() === "animation2" && hasClip(gpam, "animation") && hasClip(gpam, "animation2") && hasClip(gpam, "animation3")) {
-      const scIntroDur = getClipDuration(gpam, "animation", 50.0 / 30.0);
+      const scIntroDur = getClipDuration(gpam, "animation", 49.0 / 30.0, { oneShot: true });
       if (spawnEl < scIntroDur) return _findActualClipKey(gpam, "animation") || "animation";
       return _findActualClipKey(gpam, "animation2") || "animation2";
     }
@@ -7397,6 +7431,50 @@ export function installPopAnimRig() {
       const fzDur = getClipDuration(gpam, "freeze_start", 27.0 / 30.0);
       if (spawnEl < fzDur) return _findActualClipKey(gpam, "freeze_start") || "freeze_start";
       return _findActualClipKey(gpam, "freeze_idle") || "freeze_idle";
+    }
+    // GridItemZombiePotion::vfunc_29 @ 0xd82f28 -> cb @ 0xd83190: play "animation" (hand emerging from dirt) ONCE, then loop "animation2"
+    const gpamUpper = String(gpam.popAnim || "").toUpperCase();
+    const gIdLow = String((g && g.id) || "").toLowerCase();
+    const isZombiePotionGrid = Boolean(
+      (g && (g.isZombiePotion || g.gridClass === "GridItemZombiePotion" || (Array.isArray(g.classChain) && g.classChain.includes("GridItemZombiePotion")))) ||
+      /^zombiepotion/i.test(gIdLow) ||
+      gpamUpper.indexOf("MINIGAME_POTION") !== -1
+    );
+    if (isZombiePotionGrid && hasClip(gpam, "animation") && hasClip(gpam, "animation2")) {
+      const potIntroDur = getClipDuration(gpam, "animation", 49.0 / 30.0, { oneShot: true });
+      if (spawnEl < potIntroDur) return _findActualClipKey(gpam, "animation") || "animation";
+      return _findActualClipKey(gpam, "animation2") || "animation2";
+    }
+    // GridItemLava (POPANIM_EFFECTS_LAVAGUAVA_LAVA): spawn (12f) once -> loop (59f) -> end (50f)
+    if (hasClip(gpam, "spawn") && hasClip(gpam, "loop") && !hasClip(gpam, "portal_main_opening")) {
+      if (g && g._lavaClosing && hasClip(gpam, "end")) {
+        return _findActualClipKey(gpam, "end") || "end";
+      }
+      const lavaSpDur = getClipDuration(gpam, "spawn", 11.0 / 30.0, { oneShot: true });
+      if (spawnEl < lavaSpDur) return _findActualClipKey(gpam, "spawn") || "spawn";
+      return _findActualClipKey(gpam, "loop") || "loop";
+    }
+    // GridItemDusklobberFlower (POPANIM_EFFECTS_DUSKLOBBER_PROJECTILE_PF): animation (13f impact) once -> animation2 (68f loop)
+    if ((gIdLow === "dusklobberflower" || gpamUpper.indexOf("DUSKLOBBER_PROJECTILE_PF") !== -1) && hasClip(gpam, "animation") && hasClip(gpam, "animation2")) {
+      if (g && g._duskClosing && hasClip(gpam, "animation3")) {
+        return _findActualClipKey(gpam, "animation3") || "animation3";
+      }
+      const dlIntroDur = getClipDuration(gpam, "animation", 12.0 / 30.0, { oneShot: true });
+      if (spawnEl < dlIntroDur) return _findActualClipKey(gpam, "animation") || "animation";
+      return _findActualClipKey(gpam, "animation2") || "animation2";
+    }
+    // GridItemOil (POPANIM_EFFECTS_OLIVEPIT_OIL): animation (51f spread) once -> animation2 (28f puddle loop)
+    if ((gIdLow === "oil" || gpamUpper.indexOf("OLIVEPIT_OIL") !== -1) && hasClip(gpam, "animation") && hasClip(gpam, "animation2")) {
+      const use2xOil = Boolean(g && g._oil2x && hasClip(gpam, "animation4") && hasClip(gpam, "animation5"));
+      if (g && g._oilClosing) {
+        const endOil = use2xOil ? "animation6" : "animation3";
+        if (hasClip(gpam, endOil)) return _findActualClipKey(gpam, endOil) || endOil;
+      }
+      const oilIntro = use2xOil ? "animation4" : "animation";
+      const oilLoop = use2xOil ? "animation5" : "animation2";
+      const oilIntroDur = getClipDuration(gpam, oilIntro, 50.0 / 30.0, { oneShot: true });
+      if (spawnEl < oilIntroDur) return _findActualClipKey(gpam, oilIntro) || oilIntro;
+      return _findActualClipKey(gpam, oilLoop) || oilLoop;
     }
 
     if (

@@ -322,16 +322,22 @@ export class GridItem extends BoardEntity {
       this.isHealerStaff ||
       this.isCrater ||
       this.isZombieIceBlock;
+    const initProps = resolveGridPropertySheet(this, null);
+    const initHitRectW = 64 + Math.trunc(Number((initProps && initProps.HitRectOffsetWidth) || 0));
+    const initHitRectOffX = Math.trunc(Number((initProps && initProps.HitRectOffsetX) || 0));
+    this.hasDirectHitRect = initHitRectW > 0 && initHitRectOffX > -1000 && idLow !== "gravestone_tutorial";
     this.blocksStraightProjectiles =
-      this.isGravestone ||
-      this.isSurfboard ||
-      this.isTent ||
-      this.isBackpack ||
-      this.isHealerStaff ||
-      this.isPlantTrapBlock ||
-      this.isZombieIceBlock;
+      this.hasDirectHitRect && (
+        this.isGravestone ||
+        this.isSurfboard ||
+        this.isTent ||
+        this.isBackpack ||
+        this.isHealerStaff ||
+        this.isPlantTrapBlock ||
+        this.isZombieIceBlock
+      );
     this.isBiteableObstacle =
-      this.blocksStraightProjectiles || idLow.includes("arcade") || idLow.includes("speaker");
+      this.hasDirectHitRect && (this.blocksStraightProjectiles || idLow.includes("arcade") || idLow.includes("speaker"));
 
     this.portalWorld = portalWorld || this._inferPortalWorld();
     this.linkedShieldPool = linkedPool;

@@ -607,7 +607,7 @@ export class PlantToadstool extends PlantFramework {
       }
       const okGrid = typeof board._h4_isBiteableObstacleGridItem === "function"
         ? board._h4_isBiteableObstacleGridItem(g)
-        : Boolean(g.destructible && !g._linkedShieldPool);
+        : Boolean((g.destructible && g.hasDirectHitRect !== false) && !g._linkedShieldPool);
       if (!okGrid) {
         continue;
       }

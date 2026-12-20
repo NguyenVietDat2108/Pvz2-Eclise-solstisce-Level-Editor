@@ -123,7 +123,7 @@ function cppQueryThreeLaneTargets(self, board) {
 
   if (Array.isArray(board.gridItems)) {
     const gCands = board.gridItems
-      .filter((g) => g && g.destructible && g.hp > 0 && Math.abs(g.row - p.row) <= 1)
+      .filter((g) => g && (g.destructible && g.hasDirectHitRect !== false) && g.hp > 0 && Math.abs(g.row - p.row) <= 1)
       .map((g) => ({
         isGridTarget: true,
         gridRef: g,

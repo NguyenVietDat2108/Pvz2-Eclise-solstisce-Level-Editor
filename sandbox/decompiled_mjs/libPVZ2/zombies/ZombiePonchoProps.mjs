@@ -1,0 +1,59 @@
+/**
+ * ZombiePonchoProps extends ZombiePropertySheet
+ * Hierarchy: ZombiePonchoProps -> ZombiePropertySheet -> PropertySheetBase -> GameObject -> RtObject
+ */
+"use strict";
+
+export class ZombiePonchoProps extends ZombiePropertySheet {
+    constructor() {
+        super();
+        this.PonchoHealth = 20.0;
+        this.PlateProbability = 0.5;
+        this.PlateHealth = 1100.0;
+    }
+
+    getRtClass() {
+        return this.getStaticClass();
+    }
+
+    getObjectFlags() {
+        return 0;
+    }
+
+    destroyAndFree() {
+        super.destroy();
+        return Memory.release(this);
+    }
+
+    static getStaticClass() {
+        let rtClass = 0, rtClassNext = 0, rtClassAlt = 0;
+        let result = 0, workItem = 0, workItemNext = 0, workItemAlt = 0, workItemAux = 0;
+        result = Memory.readInt64(ZombiePonchoProps.staticDescriptorPrimary);
+        if (result == 0) {
+            rtClass = RtClass.create();
+            Memory.writeInt64(ZombiePonchoProps.staticDescriptorPrimary, rtClass);
+            workItem = Memory.readInt64(ZombiePonchoProps.staticDescriptorSecondary);
+            workItemNext = rtClass;
+            workItemAlt = Memory.readInt64((Memory.readInt64(rtClass)) + 64);
+            if (workItem == 0) {
+                rtClassNext = RtClass.create();
+                Memory.writeInt64(workItemAux, 1160, rtClassNext);
+                rtClassAlt = PropertySheetBase.getStaticClass();
+                rtClassNext.initializeRtClass("ZombiePropertySheet", rtClassAlt, ZombiePropertySheet.createInstance);
+                ZombieConditionImmunity.registerReflection();
+                workItem = Memory.readInt64(workItemAux, 1160);
+            }
+            FunctionPointer.invoke(workItemAlt)(workItemNext, "ZombiePonchoProps", workItem, ZombiePonchoProps.createInstance);
+            ZombiePonchoProps.registerReflection();
+            result = Memory.readInt64(ZombiePonchoProps.staticDescriptorPrimary);
+        }
+        return result;
+    }
+
+    static registerReflection() {
+        if (ReflectionRegistry.isEnabled()) {
+            ReflectionRegistry.registerClass("ZombiePonchoProps", 576);
+        }
+    }
+
+}

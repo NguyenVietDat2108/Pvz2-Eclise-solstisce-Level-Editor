@@ -1,0 +1,56 @@
+/**
+ * PlantGorse extends PlantPeanut
+ * Hierarchy: PlantGorse -> PlantPeanut -> PlantFramework -> RtObject
+ */
+"use strict";
+
+export class PlantGorse extends PlantPeanut {
+    constructor() {
+        super();
+    }
+
+    getRtClass() {
+        return;
+    }
+
+    getObjectFlags() {
+        return;
+    }
+
+    destroy() {
+        return;
+    }
+
+    destroyAndFree() {
+        return;
+    }
+
+    isInstanceOf() {
+        return;
+    }
+
+    registerOrSerializeFields() {
+        return;
+    }
+
+    onPostSerialize() {
+        return;
+    }
+
+    initializeFramework() {
+        return;
+    }
+
+    onPlantAddedToBoard() {
+        return;
+    }
+
+    onPlantRemovedFromBoard() {
+        return;
+    }
+
+    updatePlant() {
+        return;
+    }
+
+}

@@ -1,0 +1,447 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: ZombieTurkeypultBasic | VTable: 0x23ff8d8 (204 virtual slots) | type_info 0x23fff70
+// C++ name: ZombieTurkeypultBasic
+// Inheritance (RTTI primary bases): ZombieTurkeypultBasic -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
+// Output group: zombies (RTTI root Zombie)
+// Secondary vtable 0x23fff48 (offset_to_top -16, 4 slots): 0xc09fdc, 0xc0a064, 0x628260, 0xc4d8d8
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class ZombieTurkeypultBasic : public Zombie {
+public:
+    // Member Fields (7 RtClass / accessed offsets):
+    int64_t ptr_10; // +0x10
+    double f64_18; // +0x18
+    float f32_1c; // +0x1c
+    float f32_20; // +0x20
+    int64_t ptr_448; // +0x448
+    int64_t ptr_450; // +0x450
+    float f32_460; // +0x460
+
+    // vtable[0] @ 0xb81740 (104 bytes, 26 instructions)
+    // strings: ["ZombieTurkeypultBasic"]
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x257cc28));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x257cc28) = call_1_1;
+            auto call_1_2 = sub_c36fe4();
+            call_1_1->vfunc_8("ZombieTurkeypultBasic", call_1_2, g_data_0xb817a8);
+            sub_b8180c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x257cc28));
+        }
+        return x0;
+        // 0xb81740..0xb817a8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0xb818d4 (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0xb818d4..0xb818dc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[2] @ 0xc09e80 (136 bytes, 34 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        this->vtable = &vtable_ZombieTurkeypultBasic;
+        this->ptr_10 = (&vtable_ZombieTurkeypultBasic + 1664);
+        x20 = (int64_t)(this->ptr_448);
+        if (x20 != 0) {
+            x8 = (int64_t)(this->ptr_450);
+            if (x8 != x20) {
+                x21 = (int64_t)(x8);
+                do {
+                    x21 = (int64_t)((x21 - 0x18));
+                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                    }
+                    x8 = (int64_t)(x21);
+                } while (x20 != x8);
+                x0 = (int64_t)(this->ptr_448);
+                goto loc_c09eec;
+            }
+            x0 = (int64_t)(x20);
+            loc_c09eec:
+            this->ptr_450 = x20;
+            operator_delete@plt(x0);
+        }
+        return Zombie_vfunc_2_0xc3b2b0(this);
+        // 0xc09e80..0xc09f08: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // vtable[3] @ 0xc09f08 (144 bytes, 36 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        this->vtable = &vtable_ZombieTurkeypultBasic;
+        this->ptr_10 = (&vtable_ZombieTurkeypultBasic + 1664);
+        x20 = (int64_t)(this->ptr_448);
+        if (x20 != 0) {
+            x8 = (int64_t)(this->ptr_450);
+            if (x8 != x20) {
+                x21 = (int64_t)(x8);
+                do {
+                    x21 = (int64_t)((x21 - 0x18));
+                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                    }
+                    x8 = (int64_t)(x21);
+                } while (x20 != x8);
+                x0 = (int64_t)(this->ptr_448);
+                goto loc_c09f74;
+            }
+            x0 = (int64_t)(x20);
+            loc_c09f74:
+            this->ptr_450 = x20;
+            operator_delete@plt(x0);
+        }
+        Zombie_vfunc_2_0xc3b2b0(this);
+        return operator_delete@plt(this);
+        // 0xc09f08..0xc09f98: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // vtable[67] @ 0xc09f98 (68 bytes, 17 instructions)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    virtual auto vfunc_67(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((this + 1096));
+        x1 = (int64_t)(arg1);
+        if (x0 != x1) {
+            auto call_1_1 = sub_644574(x0, *(int64_t*)(x1), *(int64_t*)((char*)(x1) + 0x8));
+            x0 = (int64_t)(call_1_1);
+        }
+        this->f32_460 = farg0;
+        return x0;
+        // 0xc09f98..0xc09fdc: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[123] @ 0xb81bb4 (224 bytes, 56 instructions)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_123(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_18 = 0, local_8 = 0;
+        sub_c4c7b8(this, 0);
+        ZombieAnimRig* props_0_2 = Zombie_GetAnimRig_0x6de754(this);
+        sub_14d90e4(sp, 0);
+        local_8 = 0;
+        local_18 = 0;
+        props_0_2->vfunc_33(sp);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        auto call_2_1 = RtWeakPtr_Reset_0x14d9154(sp);
+        x0 = (int64_t)(call_2_1);
+        return x0;
+        // 0xb81bb4..0xb81c94: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // vtable[124] @ 0xb81c94 (472 bytes, 118 instructions)
+    // floats: [64,0]
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_124(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x22 = 0;
+        float s8 = 0.0f;
+        int64_t local_0 = 0, local_10 = 0, local_4 = 0, local_8 = 0;
+        Zombie_vfunc_124_0xc506b4(this);
+        auto vcall_0_2 = this->vfunc_76() /* Zombie::vfunc_76 */;
+        x0 = (int64_t)(vcall_0_2);
+        if (((x0) & 1) == 0) {
+            x20 = (int64_t)RtWeakPtr_Resolve((this + 1088));
+            auto call_5_2 = sub_c40cb8(this);
+            int64_t prev_x20_5 = x20;
+            x20 = (int64_t)(call_5_2);
+            s8 = (float)(*(float*)((char*)(prev_x20_5) + 0x40));
+            if (((int32_t)(*(uint8_t*)(*(int64_t*)((char*)(x20) + 0x50)))) != 0) {
+                x20->vfunc_3();
+                *(uint8_t*)(*(int64_t*)((char*)(x20) + 0x50)) = 0;
+            }
+            RtWeakPtr_Reset_0x14d9154(&local_10, (s8 * *(float*)((char*)(x20) + 0x38)), 64.0f);
+            auto call_7_2 = sub_c3e418(this);
+            int64_t prev_x20_7 = x20;
+            x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
+            s8 = (float)((((s8 * *(float*)((char*)(prev_x20_7) + 0x38)) * 64.0f) * call_7_2));
+            if (x20 == 0) {
+                auto call_8_1 = operator_new@plt(104);
+                memset@plt(call_8_1, 0, 104);
+                *(int64_t*)((char*)(x22) + 0x10) = call_8_1;
+                *(int64_t*)(call_8_1) = &vtable_TimeMgr;
+                x20 = (int64_t)(call_8_1);
+            }
+            *(float*)(&local_0) = ((s8 * *(float*)((char*)(x20) + 0x28)) + this->f32_18);
+            *(float*)(&local_4) = (0.0f + this->f32_1c);
+            *(float*)(&local_8) = (this->f32_20 + 0.0f);
+            auto vcall_9_1 = this->vfunc_13(sp, simd_pack_f32x2(((s8 * *(float*)((char*)(x20) + 0x28)) + this->f32_18), (0.0f + this->f32_1c)), this->f64_18, (this->f32_20 + 0.0f), 0.0f) /* BoardEntity::vfunc_13 */;
+            x0 = (int64_t)(vcall_9_1);
+        }
+        return x0;
+        // 0xb81c94..0xb81e6c: 118 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (2 unwind)
+    }
+
+    // vtable[125] @ 0xb81e6c (4 bytes, 1 instructions)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_125(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xb81e6c..0xb81e70: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[192] @ 0xb81e70 (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_192(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0xb81e70..0xb81e78: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[196] @ 0xb81e78 (236 bytes, 59 instructions)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    virtual auto vfunc_196(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0;
+        Zombie_vfunc_196_0xc50e60(this);
+        x0 = (int64_t)((sret_x8 + 96));
+        if (x0 != (this + 1096)) {
+            auto call_1_1 = sub_644574(x0, this->ptr_448, this->ptr_450);
+            x0 = (int64_t)(call_1_1);
+        }
+        *(int32_t*)((char*)(sret_x8) + 0x78) = ((int32_t)(this->i32_460));
+        return x0;
+        // 0xb81e78..0xb81f64: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 19 basic blocks (1 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xb8180c (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    static auto sub_b8180c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        x0 = (int64_t)(call_0_1);
+        if (x0 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "ZombieTurkeypultBasic";
+                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xb818dc, 1128, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0xb8180c..0xb818d4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc4c7b8 (28 bytes, 7 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c4c7b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto v0_1 = ((((arg1) & 1) != 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x170))) | 1))) : ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x170))) & 0xfffffffe))));
+        *(int32_t*)((char*)(arg0) + 0x170) = ((int32_t)(v0_1));
+        return;
+        // 0xc4c7b8..0xc4c7d4: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (204 slots of 0x23ff8d8) ---
+    //   [0] 0xb81740  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [1] 0xb818d4  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [2] 0xc09e80  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [3] 0xc09f08  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [4] 0x163a0b8  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [5] 0x163a0ec  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [6] 0x8ae788  inherited, implemented by GameObject; introduced by Sexy::RtObject
+    //   [7] 0xc3c6d8  inherited, implemented by Zombie; introduced by GameObject
+    //   [8] 0x5b2100  inherited, implemented by GameObject; introduced by GameObject
+    //   [9] 0xc3d1ec  inherited, implemented by Zombie; introduced by GameObject
+    //   [10] 0x5b0630  inherited, implemented by GameObject; introduced by GameObject
+    //   [11] 0xc3c288  inherited, implemented by Zombie; introduced by GameObject
+    //   [12] 0xc40854  inherited, implemented by Zombie; introduced by GameObject
+    //   [13] 0x628278  inherited, implemented by BoardEntity; introduced by RealObject
+    //   [14] 0x10b0008  inherited, implemented by RealObject; introduced by RealObject
+    //   [15] 0x62817c  inherited, implemented by BoardEntity; introduced by RealObject
+    //   [16] 0xc4f718  inherited, implemented by Zombie; introduced by RealObject
+    //   [17] 0x62808c  inherited, implemented by BoardEntity; introduced by RealObject
+    //   [18] 0xc4f624  inherited, implemented by Zombie; introduced by RealObject
+    //   [19] 0x10b0540  inherited, implemented by RealObject; introduced by RealObject
+    //   [20] 0xc4d9ac  inherited, implemented by Zombie; introduced by RealObject
+    //   [21] 0xc4d594  inherited, implemented by Zombie; introduced by RealObject
+    //   [22] 0x5b0644  inherited, implemented by RealObject; introduced by RealObject
+    //   [23] 0x5b064c  inherited, implemented by BoardEntity; introduced by RealObject
+    //   [24] 0xc41374  inherited, implemented by Zombie; introduced by RealObject
+    //   [25] 0x5b0664  inherited, implemented by RealObject; introduced by RealObject
+    //   [26] 0x5b0668  inherited, implemented by RealObject; introduced by RealObject
+    //   [27] 0xc4e098  inherited, implemented by Zombie; introduced by RealObject
+    //   [28] 0xc4f814  inherited, implemented by Zombie; introduced by RealObject
+    //   [29] 0xc3d7a0  inherited, implemented by Zombie; introduced by RealObject
+    //   [30] 0x10b0198  inherited, implemented by RealObject; introduced by RealObject
+    //   [31] 0xc56e18  inherited, implemented by Zombie; introduced by RealObject
+    //   [32] 0x10b0454  inherited, implemented by RealObject; introduced by RealObject
+    //   [33] 0xc49830  inherited, implemented by Zombie; introduced by ModularRealObject
+    //   [34] 0xc4c714  inherited, implemented by Zombie; introduced by ModularRealObject
+    //   [35] 0xc43b90  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [36] 0xc46b90  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [37] 0x5b067c  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [38] 0xc4779c  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [39] 0x5b0684  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [40] 0x5b0688  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [41] 0x5b0690  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [42] 0x5b0698  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [43] 0x628a1c  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [44] 0xc4d804  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [45] 0x62886c  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [46] 0xbfe40c  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [47] 0x5b06a8  inherited, implemented by BoardEntity; introduced by BoardEntity
+    //   [48] 0xbfe414  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [49] 0xc3d1f0  inherited, implemented by Zombie; introduced by BoardEntity
+    //   [50] 0xc40e28  inherited, implemented by Zombie; introduced by Zombie
+    //   [51] 0xbfe4d0  inherited, implemented by Zombie; introduced by Zombie
+    //   [52] 0xbfe4d8  inherited, implemented by Zombie; introduced by Zombie
+    //   [53] 0xc41108  inherited, implemented by Zombie; introduced by Zombie
+    //   [54] 0xc4126c  inherited, implemented by Zombie; introduced by Zombie
+    //   [55] 0xc45c8c  inherited, implemented by Zombie; introduced by Zombie
+    //   [56] 0xbfe4e0  inherited, implemented by Zombie; introduced by Zombie
+    //   [57] 0xc4cad4  inherited, implemented by Zombie; introduced by Zombie
+    //   [58] 0xbfe4e4  inherited, implemented by Zombie; introduced by Zombie
+    //   [59] 0xc4cc7c  inherited, implemented by Zombie; introduced by Zombie
+    //   [60] 0xc4c744  inherited, implemented by Zombie; introduced by Zombie
+    //   [61] 0xc41d18  inherited, implemented by Zombie; introduced by Zombie
+    //   [62] 0xc41d24  inherited, implemented by Zombie; introduced by Zombie
+    //   [63] 0xc41d30  inherited, implemented by Zombie; introduced by Zombie
+    //   [64] 0xbfe4e8  inherited, implemented by Zombie; introduced by Zombie
+    //   [65] 0xbfe4ec  inherited, implemented by Zombie; introduced by Zombie
+    //   [66] 0xbfe4f0  inherited, implemented by Zombie; introduced by Zombie
+    //   [67] 0xc09f98  own implementation (rendered above); introduced by Zombie
+    //   [68] 0xc49730  inherited, implemented by Zombie; introduced by Zombie
+    //   [69] 0xbfe500  inherited, implemented by Zombie; introduced by Zombie
+    //   [70] 0xb41448  inherited, implemented by Zombie; introduced by Zombie
+    //   [71] 0xb18758  inherited, implemented by Zombie; introduced by Zombie
+    //   [72] 0xb562ec  inherited, implemented by Zombie; introduced by Zombie
+    //   [73] 0xc554c0  inherited, implemented by Zombie; introduced by Zombie
+    //   [74] 0xc485ac  inherited, implemented by Zombie; introduced by Zombie
+    //   [75] 0xc493b4  inherited, implemented by Zombie; introduced by Zombie
+    //   [76] 0xc4cec8  inherited, implemented by Zombie; introduced by Zombie
+    //   [77] 0xc4ced8  inherited, implemented by Zombie; introduced by Zombie
+    //   [78] 0xbfe510  inherited, implemented by Zombie; introduced by Zombie
+    //   [79] 0xbfe518  inherited, implemented by Zombie; introduced by Zombie
+    //   [80] 0xbfe51c  inherited, implemented by Zombie; introduced by Zombie
+    //   [81] 0xc49078  inherited, implemented by Zombie; introduced by Zombie
+    //   [82] 0xc490ac  inherited, implemented by Zombie; introduced by Zombie
+    //   [83] 0xbfe520  inherited, implemented by Zombie; introduced by Zombie
+    //   [84] 0xbfe528  inherited, implemented by Zombie; introduced by Zombie
+    //   [85] 0xc56444  inherited, implemented by Zombie; introduced by Zombie
+    //   [86] 0xc56470  inherited, implemented by Zombie; introduced by Zombie
+    //   [87] 0xc4db44  inherited, implemented by Zombie; introduced by Zombie
+    //   [88] 0xc4de78  inherited, implemented by Zombie; introduced by Zombie
+    //   [89] 0xc4dfe4  inherited, implemented by Zombie; introduced by Zombie
+    //   [90] 0xc4d6e0  inherited, implemented by Zombie; introduced by Zombie
+    //   [91] 0xc41d10  inherited, implemented by Zombie; introduced by Zombie
+    //   [92] 0xc490e4  inherited, implemented by Zombie; introduced by Zombie
+    //   [93] 0xc5677c  inherited, implemented by Zombie; introduced by Zombie
+    //   [94] 0xc567cc  inherited, implemented by Zombie; introduced by Zombie
+    //   [95] 0xbfc95c  inherited, implemented by Zombie; introduced by Zombie
+    //   [96] 0xc56908  inherited, implemented by Zombie; introduced by Zombie
+    //   [97] 0xc4d2ec  inherited, implemented by Zombie; introduced by Zombie
+    //   [98] 0xc4d684  inherited, implemented by Zombie; introduced by Zombie
+    //   [99] 0xbfe530  inherited, implemented by Zombie; introduced by Zombie
+    //   [100] 0xbfe538  inherited, implemented by Zombie; introduced by Zombie
+    //   [101] 0xbfe540  inherited, implemented by Zombie; introduced by Zombie
+    //   [102] 0xbfe548  inherited, implemented by Zombie; introduced by Zombie
+    //   [103] 0xc4146c  inherited, implemented by Zombie; introduced by Zombie
+    //   [104] 0xbfe550  inherited, implemented by Zombie; introduced by Zombie
+    //   [105] 0xbfe558  inherited, implemented by Zombie; introduced by Zombie
+    //   [106] 0xbfe64c  inherited, implemented by Zombie; introduced by Zombie
+    //   [107] 0xc56f2c  inherited, implemented by Zombie; introduced by Zombie
+    //   [108] 0xc41910  inherited, implemented by Zombie; introduced by Zombie
+    //   [109] 0xbfe654  inherited, implemented by Zombie; introduced by Zombie
+    //   [110] 0xbfe65c  inherited, implemented by Zombie; introduced by Zombie
+    //   [111] 0xbfe664  inherited, implemented by Zombie; introduced by Zombie
+    //   [112] 0xbfe668  inherited, implemented by Zombie; introduced by Zombie
+    //   [113] 0xbfe66c  inherited, implemented by Zombie; introduced by Zombie
+    //   [114] 0xbfe670  inherited, implemented by Zombie; introduced by Zombie
+    //   [115] 0xbf3e04  inherited, implemented by Zombie; introduced by Zombie
+    //   [116] 0xbfe678  inherited, implemented by Zombie; introduced by Zombie
+    //   [117] 0xbfe680  inherited, implemented by Zombie; introduced by Zombie
+    //   [118] 0xac57c4  inherited, implemented by Zombie; introduced by Zombie
+    //   [119] 0xbfe688  inherited, implemented by Zombie; introduced by Zombie
+    //   [120] 0xc4ff48  inherited, implemented by Zombie; introduced by Zombie
+    //   [121] 0xc502cc  inherited, implemented by Zombie; introduced by Zombie
+    //   [122] 0xc50320  inherited, implemented by Zombie; introduced by Zombie
+    //   [123] 0xb81bb4  own implementation (rendered above); introduced by Zombie
+    //   [124] 0xb81c94  own implementation (rendered above); introduced by Zombie
+    //   [125] 0xb81e6c  own implementation (rendered above); introduced by Zombie
+    //   [126] 0xc50724  inherited, implemented by Zombie; introduced by Zombie
+    //   [127] 0xc5082c  inherited, implemented by Zombie; introduced by Zombie
+    //   [128] 0xc51700  inherited, implemented by Zombie; introduced by Zombie
+    //   [129] 0xc51704  inherited, implemented by Zombie; introduced by Zombie
+    //   [130] 0xc51930  inherited, implemented by Zombie; introduced by Zombie
+    //   [131] 0xc51970  inherited, implemented by Zombie; introduced by Zombie
+    //   [132] 0xc51980  inherited, implemented by Zombie; introduced by Zombie
+    //   [133] 0xc51be4  inherited, implemented by Zombie; introduced by Zombie
+    //   [134] 0xc51d10  inherited, implemented by Zombie; introduced by Zombie
+    //   [135] 0xc51d14  inherited, implemented by Zombie; introduced by Zombie
+    //   [136] 0xc52440  inherited, implemented by Zombie; introduced by Zombie
+    //   [137] 0xc52548  inherited, implemented by Zombie; introduced by Zombie
+    //   [138] 0xc5254c  inherited, implemented by Zombie; introduced by Zombie
+    //   [139] 0xc52978  inherited, implemented by Zombie; introduced by Zombie
+    //   [140] 0xc52a30  inherited, implemented by Zombie; introduced by Zombie
+    //   [141] 0xc52a34  inherited, implemented by Zombie; introduced by Zombie
+    //   [142] 0xc52b6c  inherited, implemented by Zombie; introduced by Zombie
+    //   [143] 0xc52bf8  inherited, implemented by Zombie; introduced by Zombie
+    //   [144] 0xc5303c  inherited, implemented by Zombie; introduced by Zombie
+    //   [145] 0xc531d0  inherited, implemented by Zombie; introduced by Zombie
+    //   [146] 0xc53698  inherited, implemented by Zombie; introduced by Zombie
+    //   [147] 0xc56158  inherited, implemented by Zombie; introduced by Zombie
+    //   [148] 0xc56260  inherited, implemented by Zombie; introduced by Zombie
+    //   [149] 0xc56440  inherited, implemented by Zombie; introduced by Zombie
+    //   [150] 0xc5369c  inherited, implemented by Zombie; introduced by Zombie
+    //   [151] 0xc53778  inherited, implemented by Zombie; introduced by Zombie
+    //   [152] 0xc53c80  inherited, implemented by Zombie; introduced by Zombie
+    //   [153] 0xc53c84  inherited, implemented by Zombie; introduced by Zombie
+    //   [154] 0xc53d24  inherited, implemented by Zombie; introduced by Zombie
+    //   [155] 0xc53d28  inherited, implemented by Zombie; introduced by Zombie
+    //   [156] 0xc5471c  inherited, implemented by Zombie; introduced by Zombie
+    //   [157] 0xc54928  inherited, implemented by Zombie; introduced by Zombie
+    //   [158] 0xc54a30  inherited, implemented by Zombie; introduced by Zombie
+    //   [159] 0xc53d2c  inherited, implemented by Zombie; introduced by Zombie
+    //   [160] 0xc54624  inherited, implemented by Zombie; introduced by Zombie
+    //   [161] 0xc54700  inherited, implemented by Zombie; introduced by Zombie
+    //   [162] 0xc54a70  inherited, implemented by Zombie; introduced by Zombie
+    //   [163] 0xc553b8  inherited, implemented by Zombie; introduced by Zombie
+    //   [164] 0xc55680  inherited, implemented by Zombie; introduced by Zombie
+    //   [165] 0xc55fac  inherited, implemented by Zombie; introduced by Zombie
+    //   [166] 0xc560d4  inherited, implemented by Zombie; introduced by Zombie
+    //   [167] 0xc56124  inherited, implemented by Zombie; introduced by Zombie
+    //   [168] 0xc3d644  inherited, implemented by Zombie; introduced by Zombie
+    //   [169] 0xac77dc  inherited, implemented by Zombie; introduced by Zombie
+    //   [170] 0xc4fbb0  inherited, implemented by Zombie; introduced by Zombie
+    //   [171] 0xb47700  inherited, implemented by Zombie; introduced by Zombie
+    //   [172] 0xc51fb0  inherited, implemented by Zombie; introduced by Zombie
+    //   [173] 0xc5274c  inherited, implemented by Zombie; introduced by Zombie
+    //   [174] 0xbfe690  inherited, implemented by Zombie; introduced by Zombie
+    //   [175] 0xbfe694  inherited, implemented by Zombie; introduced by Zombie
+    //   [176] 0xc52b68  inherited, implemented by Zombie; introduced by Zombie
+    //   [177] 0xbfe698  inherited, implemented by Zombie; introduced by Zombie
+    //   [178] 0xbfe69c  inherited, implemented by Zombie; introduced by Zombie
+    //   [179] 0xc484b4  inherited, implemented by Zombie; introduced by Zombie
+    //   [180] 0xc3e6e4  inherited, implemented by Zombie; introduced by Zombie
+    //   [181] 0xc4ccbc  inherited, implemented by Zombie; introduced by Zombie
+    //   [182] 0xc40e18  inherited, implemented by Zombie; introduced by Zombie
+    //   [183] 0xbfe6a0  inherited, implemented by Zombie; introduced by Zombie
+    //   [184] 0xb691c0  inherited, implemented by Zombie; introduced by Zombie
+    //   [185] 0xaead0c  inherited, implemented by Zombie; introduced by Zombie
+    //   [186] 0xad1440  inherited, implemented by Zombie; introduced by Zombie
+    //   [187] 0xc40e20  inherited, implemented by Zombie; introduced by Zombie
+    //   [188] 0xc46d20  inherited, implemented by Zombie; introduced by Zombie
+    //   [189] 0xbbcb88  inherited, implemented by Zombie; introduced by Zombie
+    //   [190] 0xbbcc78  inherited, implemented by Zombie; introduced by Zombie
+    //   [191] 0xbfe6a4  inherited, implemented by Zombie; introduced by Zombie
+    //   [192] 0xb81e70  own implementation (rendered above); introduced by Zombie
+    //   [193] 0xbfe6b4  inherited, implemented by Zombie; introduced by Zombie
+    //   [194] 0xc40f20  inherited, implemented by Zombie; introduced by Zombie
+    //   [195] 0xc41014  inherited, implemented by Zombie; introduced by Zombie
+    //   [196] 0xb81e78  own implementation (rendered above); introduced by Zombie
+    //   [197] 0xc51a40  inherited, implemented by Zombie; introduced by Zombie
+    //   [198] 0xc42e94  inherited, implemented by Zombie; introduced by Zombie
+    //   [199] 0xbfe6bc  inherited, implemented by Zombie; introduced by Zombie
+    //   [200] 0xbfe6c4  inherited, implemented by Zombie; introduced by Zombie
+    //   [201] 0xc50710  inherited, implemented by Zombie; introduced by Zombie
+    //   [202] 0xc502c8  inherited, implemented by Zombie; introduced by Zombie
+    //   [203] 0xc51018  inherited, implemented by Zombie; introduced by Zombie
+};

@@ -1,0 +1,13 @@
+package com.google.android.gms.games;
+// SourceFile: com.google.android.gms:play-services-games@@18.0.1 from classes.dex
+final class zzbj extends com.google.android.gms.games.internal.zzbq {
+    <init>(com.google.android.gms.games.RealTimeMultiplayerClient, com.google.android.gms.common.api.internal.ListenerHolder$ListenerKey):void {
+        // registers=3, insnsUnits=4, instructions=2, tries=0
+        // invoke: com.google.android.gms.games.internal.zzbq.<init>(com.google.android.gms.common.api.internal.ListenerHolder$ListenerKey):void
+    }
+    protected final zzb(com.google.android.gms.games.internal.zzd, com.google.android.gms.tasks.TaskCompletionSource):void {
+        // registers=3, insnsUnits=9, instructions=5, tries=0
+        // invoke: java.lang.Boolean.valueOf(boolean):java.lang.Boolean
+        // invoke: com.google.android.gms.tasks.TaskCompletionSource.setResult(java.lang.Object):void
+    }
+}

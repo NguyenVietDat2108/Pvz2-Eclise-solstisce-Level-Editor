@@ -1,0 +1,618 @@
+{
+ "file": "lib/arm64-v8a/libcrashlytics-handler.so",
+ "sizeBytes": 158648,
+ "machine": 183,
+ "elfType": 3,
+ "entry": 27296,
+ "segmentCount": 7,
+ "segments": [
+  {
+   "type": "LOAD",
+   "flags": 5,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 146404,
+   "memSize": 146404,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 147456,
+   "va": 147456,
+   "fileSize": 9056,
+   "memSize": 10208,
+   "align": 4096
+  },
+  {
+   "type": "DYNAMIC",
+   "flags": 6,
+   "offset": 155528,
+   "va": 155528,
+   "fileSize": 512,
+   "memSize": 512,
+   "align": 8
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 456,
+   "va": 456,
+   "fileSize": 36,
+   "memSize": 36,
+   "align": 4
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 146252,
+   "va": 146252,
+   "fileSize": 152,
+   "memSize": 152,
+   "align": 4
+  },
+  {
+   "type": "GNU_EH_FRAME",
+   "flags": 4,
+   "offset": 130072,
+   "va": 130072,
+   "fileSize": 2772,
+   "memSize": 2772,
+   "align": 4
+  },
+  {
+   "type": "GNU_STACK",
+   "flags": 6,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 0,
+   "memSize": 0,
+   "align": 16
+  }
+ ],
+ "sectionCount": 26,
+ "sections": [
+  {
+   "name": "",
+   "va": 0,
+   "offset": 0,
+   "size": 0,
+   "entsize": 0,
+   "type": "NULL",
+   "flags": 0
+  },
+  {
+   "name": ".note.gnu.build-id",
+   "va": 456,
+   "offset": 456,
+   "size": 36,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".hash",
+   "va": 496,
+   "offset": 496,
+   "size": 356,
+   "entsize": 4,
+   "type": "HASH",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.hash",
+   "va": 856,
+   "offset": 856,
+   "size": 72,
+   "entsize": 0,
+   "type": "GNU_HASH",
+   "flags": 2
+  },
+  {
+   "name": ".dynsym",
+   "va": 928,
+   "offset": 928,
+   "size": 1200,
+   "entsize": 24,
+   "type": "DYNSYM",
+   "flags": 2
+  },
+  {
+   "name": ".dynstr",
+   "va": 2128,
+   "offset": 2128,
+   "size": 598,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version",
+   "va": 2726,
+   "offset": 2726,
+   "size": 100,
+   "entsize": 2,
+   "type": "GNU_versym",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version_r",
+   "va": 2832,
+   "offset": 2832,
+   "size": 64,
+   "entsize": 0,
+   "type": "GNU_verneed",
+   "flags": 2
+  },
+  {
+   "name": ".rela.dyn",
+   "va": 2896,
+   "offset": 2896,
+   "size": 22920,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 2
+  },
+  {
+   "name": ".rela.plt",
+   "va": 25816,
+   "offset": 25816,
+   "size": 864,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 66
+  },
+  {
+   "name": ".plt",
+   "va": 26688,
+   "offset": 26688,
+   "size": 608,
+   "entsize": 16,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".text",
+   "va": 27296,
+   "offset": 27296,
+   "size": 93736,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".rodata",
+   "va": 121032,
+   "offset": 121032,
+   "size": 9037,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame_hdr",
+   "va": 130072,
+   "offset": 130072,
+   "size": 2772,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame",
+   "va": 132848,
+   "offset": 132848,
+   "size": 12592,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".gcc_except_table",
+   "va": 145440,
+   "offset": 145440,
+   "size": 812,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".note.android.ident",
+   "va": 146252,
+   "offset": 146252,
+   "size": 152,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".fini_array",
+   "va": 147456,
+   "offset": 147456,
+   "size": 16,
+   "entsize": 8,
+   "type": "FINI_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".data.rel.ro",
+   "va": 147472,
+   "offset": 147472,
+   "size": 8056,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".dynamic",
+   "va": 155528,
+   "offset": 155528,
+   "size": 512,
+   "entsize": 16,
+   "type": "DYNAMIC",
+   "flags": 3
+  },
+  {
+   "name": ".got",
+   "va": 156040,
+   "offset": 156040,
+   "size": 120,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".got.plt",
+   "va": 156160,
+   "offset": 156160,
+   "size": 312,
+   "entsize": 8,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".data",
+   "va": 156472,
+   "offset": 156472,
+   "size": 40,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".bss",
+   "va": 156512,
+   "offset": 156512,
+   "size": 1152,
+   "entsize": 0,
+   "type": "NOBITS",
+   "flags": 3
+  },
+  {
+   "name": ".comment",
+   "va": 0,
+   "offset": 156512,
+   "size": 220,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 48
+  },
+  {
+   "name": ".shstrtab",
+   "va": 0,
+   "offset": 156732,
+   "size": 248,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 0
+  }
+ ],
+ "exportCount": 9,
+ "importCount": 38,
+ "exports": [
+  {
+   "name": "_bss_end__",
+   "va": 157664,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "JNI_Init",
+   "va": 28116,
+   "size": 380,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_edata",
+   "va": 156512,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_end",
+   "va": 157664,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start",
+   "va": 156512,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_end__",
+   "va": 157664,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "JNI_OnLoad",
+   "va": 28080,
+   "size": 36,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__end__",
+   "va": 157664,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__bss_start__",
+   "va": 156512,
+   "size": 0,
+   "type": "NOTYPE",
+   "bind": "GLOBAL"
+  }
+ ],
+ "imports": [
+  "pthread_create",
+  "realloc",
+  "pthread_key_create",
+  "__vsnprintf_chk",
+  "pthread_once",
+  "__cxa_finalize",
+  "calloc",
+  "syslog",
+  "posix_memalign",
+  "__strlen_chk",
+  "abort",
+  "dl_iterate_phdr",
+  "android_set_abort_message",
+  "islower",
+  "__memmove_chk",
+  "__sF",
+  "fputc",
+  "__stack_chk_fail",
+  "pthread_setspecific",
+  "dlsym",
+  "openlog",
+  "__android_log_print",
+  "strcmp",
+  "pthread_mutex_lock",
+  "closelog",
+  "pthread_getspecific",
+  "memmove",
+  "isxdigit",
+  "strlen",
+  "vasprintf",
+  "dlopen",
+  "malloc",
+  "memcpy",
+  "memset",
+  "free",
+  "vfprintf",
+  "pthread_mutex_unlock",
+  "__cxa_atexit"
+ ],
+ "importDetails": [
+  {
+   "name": "pthread_create",
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "realloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_key_create",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__vsnprintf_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_once",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_finalize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "calloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "syslog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "posix_memalign",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__strlen_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "abort",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dl_iterate_phdr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "android_set_abort_message",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "islower",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__memmove_chk",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__sF",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fputc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__stack_chk_fail",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_setspecific",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dlsym",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "openlog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__android_log_print",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strcmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_lock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "closelog",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_getspecific",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memmove",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "isxdigit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strlen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vasprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dlopen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "malloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memcpy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "free",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "vfprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_mutex_unlock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_atexit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "relocationCount": 991,
+ "relocationTypes": {
+  ".rela.dyn:ABS64": 1,
+  ".rela.dyn:GLOB_DAT": 2,
+  ".rela.dyn:RELATIVE": 952,
+  ".rela.plt:JUMP_SLOT": 36
+ },
+ "fdeCount": 345,
+ "pltStubCount": 36
+}

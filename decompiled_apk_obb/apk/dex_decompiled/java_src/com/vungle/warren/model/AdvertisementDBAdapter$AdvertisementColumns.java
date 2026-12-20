@@ -1,0 +1,47 @@
+package com.vungle.warren.model;
+// SourceFile: AdvertisementDBAdapter.java from classes2.dex
+public  abstract interface AdvertisementDBAdapter$AdvertisementColumns implements com.vungle.warren.persistence.IdColumns {
+    public static final java.lang.String COLUMN_AD_CONFIG;
+    public static final java.lang.String COLUMN_AD_MARKET_ID;
+    public static final java.lang.String COLUMN_AD_REQUEST_START_TIMESTAMP;
+    public static final java.lang.String COLUMN_AD_TOKEN;
+    public static final java.lang.String COLUMN_AD_TYPE;
+    public static final java.lang.String COLUMN_APP_ID;
+    public static final java.lang.String COLUMN_ASSETS_FULLY_DOWNLOADED;
+    public static final java.lang.String COLUMN_ASSET_DOWNLOAD_DURATION;
+    public static final java.lang.String COLUMN_ASSET_DOWNLOAD_TIMESTAMP;
+    public static final java.lang.String COLUMN_BID_TOKEN;
+    public static final java.lang.String COLUMN_CACHEABLE_ASSETS;
+    public static final java.lang.String COLUMN_CAMPAIGN;
+    public static final java.lang.String COLUMN_CHECKPOINTS;
+    public static final java.lang.String COLUMN_COUNTDOWN;
+    public static final java.lang.String COLUMN_CTA_CLICK_AREA;
+    public static final java.lang.String COLUMN_CTA_DESTINATION_URL;
+    public static final java.lang.String COLUMN_CTA_OVERLAY_ENABLED;
+    public static final java.lang.String COLUMN_CTA_URL;
+    public static final java.lang.String COLUMN_DELAY;
+    public static final java.lang.String COLUMN_DYNAMIC_EVENTS_AND_URLS;
+    public static final java.lang.String COLUMN_ENABLE_OM_SDK;
+    public static final java.lang.String COLUMN_EXPIRE_TIME;
+    public static final java.lang.String COLUMN_MD5;
+    public static final java.lang.String COLUMN_MRAID_FILES;
+    public static final java.lang.String COLUMN_OM_SDK_EXTRA_VAST;
+    public static final java.lang.String COLUMN_PLACEMENT_ID;
+    public static final java.lang.String COLUMN_POSTROLL_BUNDLE_URL;
+    public static final java.lang.String COLUMN_REQUIRES_NON_MARKET_INSTALL;
+    public static final java.lang.String COLUMN_RETRY_COUNT;
+    public static final java.lang.String COLUMN_SERVER_REQUEST_TIMESTAMP;
+    public static final java.lang.String COLUMN_SHOW_CLOSE_DELAY;
+    public static final java.lang.String COLUMN_SHOW_CLOSE_INCENTIVISED;
+    public static final java.lang.String COLUMN_STATE;
+    public static final java.lang.String COLUMN_TEMPLATE_ID;
+    public static final java.lang.String COLUMN_TEMPLATE_SETTINGS;
+    public static final java.lang.String COLUMN_TEMPLATE_TYPE;
+    public static final java.lang.String COLUMN_TEMPLATE_URL;
+    public static final java.lang.String COLUMN_TT_DOWNLOAD;
+    public static final java.lang.String COLUMN_VIDEO_HEIGHT;
+    public static final java.lang.String COLUMN_VIDEO_IDENTIFIER;
+    public static final java.lang.String COLUMN_VIDEO_URL;
+    public static final java.lang.String COLUMN_VIDEO_WIDTH;
+    public static final java.lang.String TABLE_NAME;
+}

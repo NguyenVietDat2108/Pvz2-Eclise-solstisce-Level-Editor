@@ -1,0 +1,1504 @@
+{
+ "file": "lib/arm64-v8a/libSnowie.so",
+ "sizeBytes": 866848,
+ "machine": 183,
+ "elfType": 3,
+ "entry": 242468,
+ "segmentCount": 10,
+ "segments": [
+  {
+   "type": "PHDR",
+   "flags": 4,
+   "offset": 64,
+   "va": 64,
+   "fileSize": 560,
+   "memSize": 560,
+   "align": 8
+  },
+  {
+   "type": "LOAD",
+   "flags": 4,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 238372,
+   "memSize": 238372,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 5,
+   "offset": 238372,
+   "va": 242468,
+   "fileSize": 601340,
+   "memSize": 601340,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 839712,
+   "va": 847904,
+   "fileSize": 23568,
+   "memSize": 23568,
+   "align": 4096
+  },
+  {
+   "type": "LOAD",
+   "flags": 6,
+   "offset": 863280,
+   "va": 875568,
+   "fileSize": 1440,
+   "memSize": 67408,
+   "align": 4096
+  },
+  {
+   "type": "DYNAMIC",
+   "flags": 6,
+   "offset": 861416,
+   "va": 869608,
+   "fileSize": 480,
+   "memSize": 480,
+   "align": 8
+  },
+  {
+   "type": "GNU_RELRO",
+   "flags": 4,
+   "offset": 839712,
+   "va": 847904,
+   "fileSize": 23568,
+   "memSize": 24544,
+   "align": 1
+  },
+  {
+   "type": "GNU_EH_FRAME",
+   "flags": 4,
+   "offset": 160504,
+   "va": 160504,
+   "fileSize": 14300,
+   "memSize": 14300,
+   "align": 4
+  },
+  {
+   "type": "GNU_STACK",
+   "flags": 6,
+   "offset": 0,
+   "va": 0,
+   "fileSize": 0,
+   "memSize": 0,
+   "align": 0
+  },
+  {
+   "type": "NOTE",
+   "flags": 4,
+   "offset": 624,
+   "va": 624,
+   "fileSize": 152,
+   "memSize": 152,
+   "align": 4
+  }
+ ],
+ "sectionCount": 25,
+ "sections": [
+  {
+   "name": "",
+   "va": 0,
+   "offset": 0,
+   "size": 0,
+   "entsize": 0,
+   "type": "NULL",
+   "flags": 0
+  },
+  {
+   "name": ".note.android.ident",
+   "va": 624,
+   "offset": 624,
+   "size": 152,
+   "entsize": 0,
+   "type": "NOTE",
+   "flags": 2
+  },
+  {
+   "name": ".dynsym",
+   "va": 776,
+   "offset": 776,
+   "size": 4560,
+   "entsize": 24,
+   "type": "DYNSYM",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version",
+   "va": 5336,
+   "offset": 5336,
+   "size": 380,
+   "entsize": 2,
+   "type": "GNU_versym",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.version_r",
+   "va": 5716,
+   "offset": 5716,
+   "size": 96,
+   "entsize": 0,
+   "type": "GNU_verneed",
+   "flags": 2
+  },
+  {
+   "name": ".gnu.hash",
+   "va": 5816,
+   "offset": 5816,
+   "size": 204,
+   "entsize": 0,
+   "type": "GNU_HASH",
+   "flags": 2
+  },
+  {
+   "name": ".dynstr",
+   "va": 6020,
+   "offset": 6020,
+   "size": 7229,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 2
+  },
+  {
+   "name": ".rela.dyn",
+   "va": 13256,
+   "offset": 13256,
+   "size": 65784,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 2
+  },
+  {
+   "name": ".rela.plt",
+   "va": 79040,
+   "offset": 79040,
+   "size": 2784,
+   "entsize": 24,
+   "type": "RELA",
+   "flags": 66
+  },
+  {
+   "name": ".gcc_except_table",
+   "va": 81824,
+   "offset": 81824,
+   "size": 36084,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".rodata",
+   "va": 117920,
+   "offset": 117920,
+   "size": 42583,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 50
+  },
+  {
+   "name": ".eh_frame_hdr",
+   "va": 160504,
+   "offset": 160504,
+   "size": 14300,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".eh_frame",
+   "va": 174808,
+   "offset": 174808,
+   "size": 63564,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 2
+  },
+  {
+   "name": ".text",
+   "va": 242468,
+   "offset": 238372,
+   "size": 599452,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".plt",
+   "va": 841920,
+   "offset": 837824,
+   "size": 1888,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 6
+  },
+  {
+   "name": ".data.rel.ro",
+   "va": 847904,
+   "offset": 839712,
+   "size": 21648,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".fini_array",
+   "va": 869552,
+   "offset": 861360,
+   "size": 16,
+   "entsize": 0,
+   "type": "FINI_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".init_array",
+   "va": 869568,
+   "offset": 861376,
+   "size": 40,
+   "entsize": 0,
+   "type": "INIT_ARRAY",
+   "flags": 3
+  },
+  {
+   "name": ".dynamic",
+   "va": 869608,
+   "offset": 861416,
+   "size": 480,
+   "entsize": 16,
+   "type": "DYNAMIC",
+   "flags": 3
+  },
+  {
+   "name": ".got",
+   "va": 870088,
+   "offset": 861896,
+   "size": 432,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".got.plt",
+   "va": 870520,
+   "offset": 862328,
+   "size": 952,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".data",
+   "va": 875568,
+   "offset": 863280,
+   "size": 1440,
+   "entsize": 0,
+   "type": "PROGBITS",
+   "flags": 3
+  },
+  {
+   "name": ".bss",
+   "va": 880640,
+   "offset": 864720,
+   "size": 62336,
+   "entsize": 0,
+   "type": "NOBITS",
+   "flags": 3
+  },
+  {
+   "name": ".comment",
+   "va": 0,
+   "offset": 864720,
+   "size": 277,
+   "entsize": 1,
+   "type": "PROGBITS",
+   "flags": 48
+  },
+  {
+   "name": ".shstrtab",
+   "va": 0,
+   "offset": 864997,
+   "size": 246,
+   "entsize": 0,
+   "type": "STRTAB",
+   "flags": 0
+  }
+ ],
+ "exportCount": 25,
+ "importCount": 164,
+ "exports": [
+  {
+   "name": "_ZTCNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE0_NS_13basic_istreamIcS2_EE",
+   "va": 848336,
+   "size": 80,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTINSt6__ndk113basic_filebufIcNS_11char_traitsIcEEEE",
+   "va": 858480,
+   "size": 24,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTVNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEEE",
+   "va": 858352,
+   "size": 128,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTCNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE0_NS_14basic_iostreamIcS2_EE",
+   "va": 848216,
+   "size": 120,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTTNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 848136,
+   "size": 80,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTVNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 848016,
+   "size": 120,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTCNSt6__ndk114basic_ifstreamIcNS_11char_traitsIcEEEE0_NS_13basic_istreamIcS2_EE",
+   "va": 858248,
+   "size": 80,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTINSt6__ndk117bad_function_callE",
+   "va": 858592,
+   "size": 24,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTSNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEEE",
+   "va": 151586,
+   "size": 50,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTSNSt6__ndk117bad_function_callE",
+   "va": 151734,
+   "size": 31,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTTNSt6__ndk114basic_ifstreamIcNS_11char_traitsIcEEEE",
+   "va": 858216,
+   "size": 32,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTVNSt6__ndk114basic_ifstreamIcNS_11char_traitsIcEEEE",
+   "va": 858136,
+   "size": 80,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "JNI_OnLoad",
+   "va": 595772,
+   "size": 96,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 848496,
+   "size": 24,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTSNSt6__ndk115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 147390,
+   "size": 69,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTSNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 147318,
+   "size": 72,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZNSt6__ndk117bad_function_callD0Ev",
+   "va": 497564,
+   "size": 24,
+   "type": "FUNC",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTINSt6__ndk114basic_ifstreamIcNS_11char_traitsIcEEEE",
+   "va": 858328,
+   "size": 24,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTSNSt6__ndk114basic_ifstreamIcNS_11char_traitsIcEEEE",
+   "va": 151535,
+   "size": 51,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTVNSt6__ndk117bad_function_callE",
+   "va": 858616,
+   "size": 40,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "A64HookFunction",
+   "va": 683060,
+   "size": 208,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "A64HookFunctionV",
+   "va": 680456,
+   "size": 496,
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVNSt6__ndk115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 848520,
+   "size": 128,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTCNSt6__ndk118basic_stringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE16_NS_13basic_ostreamIcS2_EE",
+   "va": 848416,
+   "size": 80,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  },
+  {
+   "name": "_ZTINSt6__ndk115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+   "va": 848648,
+   "size": 24,
+   "type": "OBJECT",
+   "bind": "WEAK"
+  }
+ ],
+ "imports": [
+  "__cxa_atexit",
+  "__cxa_finalize",
+  "__register_atfork",
+  "powf",
+  "fmodf",
+  "cosf",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKcm",
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_length_errorEv",
+  "_ZNSt11logic_errorC2EPKc",
+  "_ZNSt12length_errorD1Ev",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE6sentryC1ERS3_b",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE4syncEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5imbueERKNS_6localeE",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5uflowEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6setbufEPcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsgetnEPcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsputnEPKcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9showmanycEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEC2Ev",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk14stofERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPm",
+  "_ZNSt6__ndk14stoiERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "_ZNSt6__ndk18ios_base4initEPv",
+  "_ZNSt6__ndk18ios_base5clearEj",
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED2Ev",
+  "_ZSt9terminatev",
+  "_ZTINSt6__ndk113basic_istreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEE",
+  "_ZTISt12length_error",
+  "_ZTVN10__cxxabiv117__class_type_infoE",
+  "_ZTVN10__cxxabiv120__si_class_type_infoE",
+  "_ZTVSt12length_error",
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZdlPv",
+  "_Znwm",
+  "__android_log_print",
+  "__cxa_allocate_exception",
+  "__cxa_begin_catch",
+  "__cxa_end_catch",
+  "__cxa_free_exception",
+  "__cxa_rethrow",
+  "__cxa_throw",
+  "__gxx_personality_v0",
+  "memchr",
+  "memcmp",
+  "memcpy",
+  "strcmp",
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_out_of_rangeEv",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKc",
+  "memset",
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_length_errorEv",
+  "strlen",
+  "memmove",
+  "_ZNSt6__ndk19to_stringEi",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm",
+  "_ZNKSt13runtime_error4whatEv",
+  "_ZNKSt6__ndk16locale9has_facetERNS0_2idE",
+  "_ZNKSt6__ndk16locale9use_facetERNS0_2idE",
+  "_ZNKSt9exception4whatEv",
+  "_ZNSt13runtime_errorC1EPKc",
+  "_ZNSt13runtime_errorC1ERKS_",
+  "_ZNSt13runtime_errorD1Ev",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7reserveEm",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk16localeC1ERKS0_",
+  "_ZNSt6__ndk16localeD1Ev",
+  "_ZNSt6__ndk17codecvtIcc9mbstate_tE2idE",
+  "_ZNSt6__ndk19to_stringEm",
+  "_ZNSt8bad_castC1Ev",
+  "_ZNSt8bad_castD1Ev",
+  "_ZNSt9exceptionD2Ev",
+  "_ZTISt8bad_cast",
+  "_ZTISt9exception",
+  "_ZdaPv",
+  "_Znam",
+  "__errno",
+  "__stack_chk_fail",
+  "dladdr",
+  "fclose",
+  "fflush",
+  "fopen",
+  "fread",
+  "fseek",
+  "fseeko",
+  "ftello",
+  "fwrite",
+  "localeconv",
+  "snprintf",
+  "strtod",
+  "strtoll",
+  "strtoull",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE10do_unshiftER9mbstate_tPcS4_RS4_",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE11do_encodingEv",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE13do_max_lengthEv",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE16do_always_noconvEv",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE5do_inER9mbstate_tPKcS5_RS5_PDiS7_RS7_",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE6do_outER9mbstate_tPKDiS5_RS5_PcS7_RS7_",
+  "_ZNKSt6__ndk114__codecvt_utf8IDiE9do_lengthER9mbstate_tPKcS5_m",
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_out_of_rangeEv",
+  "_ZNKSt6__ndk18ios_base6getlocEv",
+  "_ZNSt11range_errorD1Ev",
+  "_ZNSt13runtime_errorC2EPKc",
+  "_ZNSt6__ndk112__next_primeEm",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERl",
+  "_ZNSt6__ndk14stolERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "_ZNSt6__ndk15ctypeIcE2idE",
+  "_ZNSt6__ndk16locale5facet16__on_zero_sharedEv",
+  "_ZNSt6__ndk17codecvtIDic9mbstate_tED2Ev",
+  "_ZTINSt6__ndk114__codecvt_utf8IDiEE",
+  "_ZTISt11range_error",
+  "_ZTVSt11range_error",
+  "close",
+  "connect",
+  "getpagesize",
+  "inet_pton",
+  "lrand48",
+  "mincore",
+  "read",
+  "socket",
+  "sysconf",
+  "sysinfo",
+  "mprotect",
+  "_ZNSt6__ndk15stoulERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "dlopen",
+  "fgets",
+  "malloc",
+  "perror",
+  "strrchr",
+  "strstr",
+  "strtoul",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED2Ev",
+  "__sF",
+  "abort",
+  "fprintf",
+  "dl_iterate_phdr",
+  "free",
+  "pthread_rwlock_rdlock",
+  "pthread_rwlock_unlock",
+  "pthread_rwlock_wrlock"
+ ],
+ "importDetails": [
+  {
+   "name": "__cxa_atexit",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_finalize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__register_atfork",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "powf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fmodf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "cosf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKcm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_length_errorEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt11logic_errorC2EPKc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt12length_errorD1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE6sentryC1ERS3_b",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE4syncEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5imbueERKNS_6localeE",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5uflowEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6setbufEPcl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsgetnEPcl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsputnEPKcl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9showmanycEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEC2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk14stofERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk14stoiERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk18ios_base4initEPv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk18ios_base5clearEj",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZSt9terminatev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk113basic_istreamIcNS_11char_traitsIcEEEE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEEE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTISt12length_error",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN10__cxxabiv117__class_type_infoE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVN10__cxxabiv120__si_class_type_infoE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVSt12length_error",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZdlPv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_Znwm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__android_log_print",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_allocate_exception",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_begin_catch",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_end_catch",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_free_exception",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_rethrow",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__cxa_throw",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__gxx_personality_v0",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memchr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memcmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memcpy",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strcmp",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_out_of_rangeEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memset",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_length_errorEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strlen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "memmove",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk19to_stringEi",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt13runtime_error4whatEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk16locale9has_facetERNS0_2idE",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk16locale9use_facetERNS0_2idE",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt9exception4whatEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt13runtime_errorC1EPKc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt13runtime_errorC1ERKS_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt13runtime_errorD1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7reserveEm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk16localeC1ERKS0_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk16localeD1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk17codecvtIcc9mbstate_tE2idE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk19to_stringEm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt8bad_castC1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt8bad_castD1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt9exceptionD2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTISt8bad_cast",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTISt9exception",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZdaPv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_Znam",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__errno",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__stack_chk_fail",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dladdr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fclose",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fflush",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fopen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fread",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fseek",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fseeko",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "ftello",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fwrite",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "localeconv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "snprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtod",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoll",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoull",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE10do_unshiftER9mbstate_tPcS4_RS4_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE11do_encodingEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE13do_max_lengthEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE16do_always_noconvEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE5do_inER9mbstate_tPKcS5_RS5_PDiS7_RS7_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE6do_outER9mbstate_tPKDiS5_RS5_PcS7_RS7_",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk114__codecvt_utf8IDiE9do_lengthER9mbstate_tPKcS5_m",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_out_of_rangeEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNKSt6__ndk18ios_base6getlocEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt11range_errorD1Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt13runtime_errorC2EPKc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112__next_primeEm",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERl",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk14stolERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk15ctypeIcE2idE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk16locale5facet16__on_zero_sharedEv",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk17codecvtIDic9mbstate_tED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTINSt6__ndk114__codecvt_utf8IDiEE",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTISt11range_error",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZTVSt11range_error",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "close",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "connect",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "getpagesize",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "inet_pton",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "lrand48",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mincore",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "read",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "socket",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sysconf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "sysinfo",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "mprotect",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk15stoulERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dlopen",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fgets",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "malloc",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "perror",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strrchr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strstr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "strtoul",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED2Ev",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "__sF",
+   "type": "OBJECT",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "abort",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "fprintf",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "dl_iterate_phdr",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "free",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_rwlock_rdlock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_rwlock_unlock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  },
+  {
+   "name": "pthread_rwlock_wrlock",
+   "type": "FUNC",
+   "bind": "GLOBAL"
+  }
+ ],
+ "relocationCount": 2857,
+ "relocationTypes": {
+  ".rela.dyn:ABS64": 238,
+  ".rela.dyn:GLOB_DAT": 22,
+  ".rela.dyn:RELATIVE": 2481,
+  ".rela.plt:JUMP_SLOT": 116
+ },
+ "fdeCount": 1786,
+ "pltStubCount": 116
+}

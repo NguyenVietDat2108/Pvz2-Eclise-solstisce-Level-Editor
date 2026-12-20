@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="1" android:layout_width="-1" android:layout_height="-1">
+  <include android:id="@0x7f080089" android:layout_width="-1" android:layout_height="-2" android:layout_above="@0x7f08003e" android:layout_alignParentTop="true" layout="@0x7f0b0023">
+  </include>
+  <RelativeLayout android:id="@0x7f08003e" android:layout_width="-1" android:layout_height="1.19209e-05dp" android:layout_alignParentBottom="true">
+    <TextView android:id="@0x7f0800d3" android:layout_width="-2" android:layout_height="-2" android:layout_margin="1.43051e-06dp" android:layout_above="@0x7f08003c" android:layout_alignParentTop="true" android:layout_centerHorizontal="true">
+    </TextView>
+    <com.applovin.impl.mediation.debugger.ui.testmode.AdControlButton android:id="@0x7f08003c" android:layout_width="@0x7f060050" android:layout_height="@0x7f06004f" android:layout_marginBottom="1.43051e-06dp" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true">
+    </com.applovin.impl.mediation.debugger.ui.testmode.AdControlButton>
+  </RelativeLayout>
+</RelativeLayout>

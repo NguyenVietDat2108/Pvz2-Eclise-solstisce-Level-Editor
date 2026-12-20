@@ -1,0 +1,13 @@
+{"kind": "static_js_missing", "file": "sandbox/static/sim_engine.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_input.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_chooser_ui.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_griditems.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_plants.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_zombies.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_waves.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_collectables.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_step.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_render.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/sim_hud.js"}
+{"kind": "static_js_missing", "file": "sandbox/static/anim_rig_support.js"}
+{"kind": "index_html_sim_script_order", "expected": ["sim_engine.js", "sim_input.js", "sim_chooser_ui.js", "sim_griditems.js", "sim_plants.js", "sim_zombies.js", "sim_waves.js", "sim_collectables.js", "sim_step.js", "sim_render.js", "sim_hud.js"], "actual": []}

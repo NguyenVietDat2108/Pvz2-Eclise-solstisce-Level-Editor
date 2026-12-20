@@ -1,0 +1,48 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE | VTable: 0x242dc08 (5 virtual slots) | type_info 0x242dc30
+// C++ name: std::__ndk1::__shared_ptr_emplace<MapGadgetAwardFulfiller, std::__ndk1::allocator<MapGadgetAwardFulfiller> >
+// Inheritance (RTTI primary bases): NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE -> NSt6__ndk119__shared_weak_countE
+// Output group: other
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class std_ndk1_shared_ptr_emplace_MapGadgetAwardFulfiller_std_ndk1_allocator_MapGadgetAwardFulfiller : public std_shared_weak_count {
+public:
+    // vtable[0] @ 0xd634d4 (4 bytes, 1 instructions)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return std_shared_weak_count_shared_weak_count_dtor@plt(this);
+        // 0xd634d4..0xd634d8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0xd634d8 (36 bytes, 9 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        std_shared_weak_count_shared_weak_count_dtor@plt(this);
+        return operator_delete@plt(this);
+        // 0xd634d8..0xd634fc: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[2] @ 0xd634fc (12 bytes, 3 instructions)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ((RtObject*)((this + 0x18)))->vfunc_0();
+        // 0xd634fc..0xd63508: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[3] -> _ZNKSt6__ndk119__shared_weak_count13__get_deleterERKSt9type_info (imported function, no body in this module)
+
+    // vtable[4] @ 0xd63508 (4 bytes, 1 instructions)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    virtual auto vfunc_4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return operator_delete@plt(this);
+        // 0xd63508..0xd6350c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (5 slots of 0x242dc08) ---
+    //   [0] 0xd634d4  own or inherited (primary base outside this module); introduced by NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE
+    //   [1] 0xd634d8  own or inherited (primary base outside this module); introduced by NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE; deleting destructor (calls operator delete)
+    //   [2] 0xd634fc  own or inherited (primary base outside this module); introduced by NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE
+    //   [3] _ZNKSt6__ndk119__shared_weak_count13__get_deleterERKSt9type_info (imported)  own or inherited (primary base outside this module); introduced by NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE
+    //   [4] 0xd63508  own or inherited (primary base outside this module); introduced by NSt6__ndk120__shared_ptr_emplaceI23MapGadgetAwardFulfillerNS_9allocatorIS1_EEEE
+};

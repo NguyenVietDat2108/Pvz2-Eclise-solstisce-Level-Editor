@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@0x7f08007a" android:layout_width="@0x7f06006d" android:layout_height="@0x7f06006c">
+  <ImageView android:id="@0x7f080079" android:layout_width="-1" android:layout_height="-1" android:layout_marginTop="@0x7f06006a" android:layout_marginBottom="@0x7f06006a" android:scaleType="7" android:layout_marginStart="@0x7f06006a" android:layout_marginEnd="@0x7f06006a">
+  </ImageView>
+  <ImageView android:layout_gravity="0x800055" android:id="@0x7f0800b4" android:visibility="2" android:layout_width="@0x7f060070" android:layout_height="@0x7f060070" android:layout_marginBottom="9.53674e-07dp" android:scaleType="7" android:layout_marginEnd="9.53674e-07dp">
+  </ImageView>
+</FrameLayout>

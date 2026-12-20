@@ -1,0 +1,17 @@
+package com.google.android.gms.internal.ads;
+// SourceFile: com.google.android.gms:play-services-ads@@20.5.0 from classes2.dex
+public final class zzeqn implements com.google.android.gms.internal.ads.zzerx {
+    private final android.os.Bundle zza;
+
+    public <init>(android.os.Bundle):void {
+        // registers=2, insnsUnits=6, instructions=3, tries=0
+        // field-ref: com.google.android.gms.internal.ads.zzeqn->zza:android.os.Bundle
+        // invoke: java.lang.Object.<init>():void
+    }
+    public final zzf(java.lang.Object):void {
+        // registers=3, insnsUnits=10, instructions=5, tries=0
+        // type-ref: android.os.Bundle
+        // field-ref: com.google.android.gms.internal.ads.zzeqn->zza:android.os.Bundle
+        // invoke: android.os.Bundle.putAll(android.os.Bundle):void
+    }
+}

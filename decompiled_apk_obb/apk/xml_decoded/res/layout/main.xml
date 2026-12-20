@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="1" android:layout_width="-1" android:layout_height="-1">
+  <LinearLayout android:orientation="1" android:layout_width="-1" android:layout_height="-2" android:layout_weight="0">
+    <TextView android:textStyle="0x1" android:id="@0x7f0800d1" android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="5.96046e-07dp" android:layout_marginTop="1.19209e-06dp" android:layout_marginBottom="1.19209e-06dp">
+    </TextView>
+    <LinearLayout android:orientation="1" android:id="@0x7f08006b" android:layout_width="-1" android:layout_height="-2" android:layout_below="@0x7f0800d1">
+      <RelativeLayout android:layout_width="-1" android:layout_height="-2" android:layout_weight="1">
+        <TextView android:textSize="3.57628e-06sp" android:id="@0x7f0800a6" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="5.96046e-07dp" android:text="0MB / 0MB" android:layout_alignParentLeft="true" style="@0x01030046">
+        </TextView>
+        <TextView android:id="@0x7f0800a7" android:layout_width="-2" android:layout_height="-2" android:text="0%" android:layout_alignRight="@0x7f0800a9" style="@0x01030046">
+        </TextView>
+        <ProgressBar android:theme="@0x7f0f00a3" android:id="@0x7f0800a9" android:layout_width="-1" android:layout_height="-2" android:layout_marginLeft="1.19209e-06dp" android:layout_marginTop="1.19209e-06dp" android:layout_marginRight="1.19209e-06dp" android:layout_marginBottom="1.19209e-06dp" android:layout_weight="1" android:layout_below="@0x7f0800a6" style="@0x7f0f0156">
+        </ProgressBar>
+        <TextView android:id="@0x7f0800a8" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="5.96046e-07dp" android:layout_below="@0x7f0800a9" android:layout_alignParentLeft="true" style="@0x01030046">
+        </TextView>
+        <TextView android:id="@0x7f0800aa" android:layout_width="-2" android:layout_height="-2" android:layout_below="@0x7f0800a9" android:layout_alignRight="@0x7f0800a9" style="@0x01030046">
+        </TextView>
+      </RelativeLayout>
+      <LinearLayout android:orientation="0" android:id="@0x7f08006b" android:layout_width="-1" android:layout_height="-2">
+        <Button android:layout_gravity="0x10" android:id="@0x7f0800a5" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="1.19209e-06dp" android:layout_marginTop="1.19209e-06dp" android:layout_marginRight="5.96046e-07dp" android:layout_marginBottom="1.19209e-06dp" android:minWidth="1.19209e-05dp" android:minHeight="5.36442e-06dp" android:text="@0x7f0e006b" android:layout_weight="0">
+        </Button>
+        <Button android:layout_gravity="0x10" android:id="@0x7f080056" android:visibility="2" android:layout_width="-2" android:layout_height="-2" android:layout_marginLeft="5.96046e-07dp" android:layout_marginTop="1.19209e-06dp" android:layout_marginRight="5.96046e-07dp" android:layout_marginBottom="1.19209e-06dp" android:minWidth="1.19209e-05dp" android:minHeight="4.76837e-06dp" android:text="@0x7f0e0069" android:layout_weight="0">
+        </Button>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:orientation="1" android:id="@0x7f080045" android:visibility="2" android:layout_width="-1" android:layout_height="-1" android:layout_weight="1">
+    <TextView android:id="@0x7f0800e6" android:layout_width="-1" android:layout_height="-2" android:layout_margin="1.19209e-06dp" android:text="@0x7f0e006f">
+    </TextView>
+    <TextView android:id="@0x7f0800e7" android:layout_width="-1" android:layout_height="-2" android:layout_margin="1.19209e-06dp" android:text="@0x7f0e0070">
+    </TextView>
+    <LinearLayout android:orientation="0" android:id="@0x7f080055" android:layout_width="-1" android:layout_height="-2">
+      <Button android:layout_gravity="0x11" android:id="@0x7f0800ae" android:layout_width="-2" android:layout_height="-2" android:layout_margin="1.19209e-06dp" android:text="@0x7f0e006d">
+      </Button>
+      <Button android:layout_gravity="0x11" android:id="@0x7f0800f9" android:layout_width="-2" android:layout_height="-2" android:layout_margin="1.19209e-06dp" android:text="@0x7f0e006e">
+      </Button>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

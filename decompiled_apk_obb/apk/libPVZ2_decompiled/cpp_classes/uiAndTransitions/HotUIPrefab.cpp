@@ -1,0 +1,264 @@
+// Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
+// Class: HotUIPrefab | VTable: 0x24d3b50 (103 virtual slots) | type_info 0x24d3e90
+// C++ name: HotUIPrefab
+// Inheritance (RTTI primary bases): HotUIPrefab -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
+// Output group: uiAndTransitions (RTTI root Sexy::Widget)
+#pragma once
+#include "../../arm64_intrinsics.h"
+
+class HotUIPrefab : public HotUIWidget {
+public:
+    // Member Fields (1 RtClass / accessed offsets):
+    int64_t ptr_210; // +0x210
+
+    // vtable[0] @ 0x1416210 (104 bytes, 26 instructions)
+    // strings: ["HotUIPrefab"]
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2594158));
+        if (x0 == 0) {
+            auto call_1_1 = sub_163a068();
+            *(int64_t*)(&g_data_0x2594158) = call_1_1;
+            auto call_1_2 = sub_8b9b80();
+            call_1_1->vfunc_8("HotUIPrefab", call_1_2, g_data_0x1416278);
+            sub_14162c8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2594158));
+        }
+        return x0;
+        // 0x1416210..0x1416278: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[1] @ 0x1416390 (8 bytes, 2 instructions)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_1(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 0;
+        // 0x1416390..0x1416398: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[2] @ 0x1416524 (4 bytes, 1 instructions)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return HotUIWidget_vfunc_2_0x69d5cc(this);
+        // 0x1416524..0x1416528: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[3] @ 0x1416528 (36 bytes, 9 instructions) - deleting destructor (calls operator delete)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        HotUIWidget_vfunc_2_0x69d5cc(this);
+        return operator_delete@plt(this);
+        // 0x1416528..0x141654c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // vtable[32] @ 0x141654c (48 bytes, 12 instructions)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_32(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        Sexy_WidgetContainer_vfunc_32_0x163f0bc(this);
+        x0 = (int64_t)(this->ptr_210);
+        if (x0 != 0) {
+            auto call_1_1 = sub_81c54c();
+            this->ptr_210 = 0;
+            x0 = (int64_t)(call_1_1);
+        }
+        return x0;
+        // 0x141654c..0x141657c: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // vtable[95] @ 0x141657c (380 bytes, 95 instructions)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    virtual auto vfunc_95(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        auto call_0_1 = sub_6b0520(this);
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 0;
+        x8 = (int64_t)((call_0_1 + 560));
+        x20 = (int64_t)(call_0_1);
+        if ((((int32_t)(*(uint8_t*)((char*)(x20) + 0x230))) & 1) == 0) {
+            local_10 = (int64_t)(*(int64_t*)((char*)(x8) + 0x10));
+            *(__int128*)(&local_0) = *(__int128*)(x8);
+        } else {
+            x21 = (int64_t)(*(int64_t*)((char*)(x8) + 0x8));
+            if ((uint64_t)(x21) >= (uint64_t)(-16)) goto loc_14166d4;
+            x22 = (int64_t)(*(int64_t*)((char*)(x8) + 0x10));
+            if ((uint64_t)(x21) < (uint64_t)(23)) {
+                local_0 = (int64_t)(((int32_t)((x21 << 1))));
+                x23 = (int64_t)((sp | 1));
+                if (x21 != 0) goto loc_1416628;
+                goto loc_1416638;
+            }
+            auto call_6_1 = operator_new@plt(((x21 + 16) & 0xfffffffffffffff0));
+            local_0 = (int64_t)((((x21 + 16) & 0xfffffffffffffff0) | 1));
+            x23 = (int64_t)(call_6_1);
+            loc_1416628:
+            memcpy@plt(x23, x22, x21);
+            loc_1416638:
+            *(uint8_t*)((char*)(x23) + x21) = 0;
+        }
+        x8 = (int64_t)(local_0);
+        if (((((x8) & 1) == 0) ? ((uint64_t)(x8) >> 1) : local_8) != 0) {
+            auto call_10_1 = sub_163a83c((((((int32_t)x8) & 1) == 0) ? (sp | 1) : local_10));
+            x0 = (int64_t)(call_10_1);
+        } else {
+            auto call_11_1 = sub_81bcec();
+            x0 = (int64_t)(call_11_1);
+        }
+        auto vcall_12_1 = x0->vfunc_3();
+        this->ptr_210 = vcall_12_1;
+        sub_81c1b4(vcall_12_1, this, (x20 + 536));
+        auto call_12_3 = sub_81c4fc(this->ptr_210);
+        x0 = (int64_t)(call_12_3);
+        if (((local_0) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        loc_14166d4:
+        throw_length_error_0x5ac64c(sp);
+        // 0x141657c..0x14166f8: 95 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 20 basic blocks (1 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x81c1b4 (76 bytes, 19 instructions, role=helper_d1, classCallers=15)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto sub_81c1b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((arg0 + 208));
+        x2 = (int64_t)(arg2);
+        if (x0 != x2) {
+            auto v1_1 = (((((int32_t)(*(uint8_t*)(x2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x2)) >> 1) : *(int64_t*)((char*)(x2) + 0x8));
+            auto call_1_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(x2))) & 1) != 0) ? *(int64_t*)((char*)(x2) + 0x10) : (x2 + 1)), v1_1);
+            x0 = (int64_t)(call_1_2);
+        }
+        *(int64_t*)((char*)(arg0) + 0xc8) = arg1;
+        return x0;
+        // 0x81c1b4..0x81c200: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14162c8 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_14162c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        x0 = (int64_t)(call_0_1);
+        if (x0 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "HotUIPrefab";
+                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1416398, 536, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0x14162c8..0x1416390: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // --- Complete Virtual Slot Table (103 slots of 0x24d3b50) ---
+    //   [0] 0x1416210  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [1] 0x1416390  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [2] 0x1416524  own implementation (rendered above); introduced by Sexy::RtObject
+    //   [3] 0x1416528  own implementation (rendered above); introduced by Sexy::RtObject; deleting destructor (calls operator delete)
+    //   [4] 0x163a0b8  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [5] 0x163a0ec  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [6] 0x163a0f4  inherited, implemented by Sexy::RtObject; introduced by Sexy::RtObject
+    //   [7] 0x5af9b4  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [8] 0x163e4ac  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [9] 0x163e4bc  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [10] 0x163e4c8  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [11] 0x8bd8dc  inherited, implemented by HotUIWidget; introduced by Sexy::WidgetContainer
+    //   [12] 0x8bd900  inherited, implemented by HotUIWidget; introduced by Sexy::WidgetContainer
+    //   [13] 0x163e754  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [14] 0x163fb58  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [15] 0x163fb5c  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [16] 0x163e40c  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [17] 0x163f148  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [18] 0x163fbc8  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [19] 0x163fb60  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [20] 0x163ead0  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [21] 0x163eb20  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [22] 0x163eb84  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [23] 0x163ec70  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [24] 0x163ed60  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [25] 0x163ee94  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [26] 0x163efd8  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [27] 0x163f19c  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [28] 0x163f1c4  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [29] 0x163f1ec  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [30] 0x163f3d0  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [31] 0x163f050  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [32] 0x141654c  own implementation (rendered above); introduced by Sexy::WidgetContainer
+    //   [33] 0x8bda14  inherited, implemented by HotUIWidget; introduced by Sexy::WidgetContainer
+    //   [34] 0x163f4dc  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [35] 0x14cc4fc  inherited, implemented by Sexy::Widget; introduced by Sexy::WidgetContainer
+    //   [36] 0x163f630  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [37] 0x8bda60  inherited, implemented by HotUIWidget; introduced by Sexy::WidgetContainer
+    //   [38] 0x8bda48  inherited, implemented by HotUIWidget; introduced by Sexy::WidgetContainer
+    //   [39] 0x163faec  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [40] 0x163fae8  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [41] 0x163fb64  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [42] 0x5af9bc  inherited, implemented by Sexy::WidgetContainer; introduced by Sexy::WidgetContainer
+    //   [43] 0x14cc004  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [44] 0x14cc010  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [45] 0x14cc084  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [46] 0x14cc13c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [47] 0x14cc1f0  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [48] 0x14cc27c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [49] 0x14cc328  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [50] 0x14cc450  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [51] 0x14cc544  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [52] 0x14cc354  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [53] 0x14cc404  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [54] 0x14cc41c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [55] 0x14cc42c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [56] 0x14cc448  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [57] 0x14cc074  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [58] 0x14cc078  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [59] 0x14cc4e4  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [60] 0x14cc4f0  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [61] 0x14cc500  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [62] 0x14cc504  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [63] 0x14cc53c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [64] 0x14cc540  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [65] 0x14cc568  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [66] 0x14cc56c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [67] 0x14cc570  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [68] 0x14cc574  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [69] 0x14cc5b8  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [70] 0x14cc5bc  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [71] 0x14cc5c0  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [72] 0x14cc650  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [73] 0x14cc654  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [74] 0x14cc658  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [75] 0x14cc008  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [76] 0x14cd124  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [77] 0x14cd13c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [78] 0x14cd150  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [79] 0x14cd168  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [80] 0x14cd16c  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [81] 0x14cd170  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [82] 0x5af9d4  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [83] 0x14cc674  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [84] 0x14cc764  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [85] 0x14cc908  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [86] 0x14cca94  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [87] 0x14ccc28  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [88] 0x14ccd20  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [89] 0x14cccf0  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [90] 0x14cce80  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [91] 0x14cced4  inherited, implemented by Sexy::Widget; introduced by Sexy::Widget
+    //   [92] 0x8bc26c  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [93] 0x69d36c  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [94] 0x8bda40  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [95] 0x141657c  own implementation (rendered above); introduced by HotUIWidget
+    //   [96] 0x69d374  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [97] 0x69d378  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [98] 0x69d37c  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [99] 0x8bbf18  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [100] 0x69d380  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [101] 0x69d388  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+    //   [102] 0x69d390  inherited, implemented by HotUIWidget; introduced by HotUIWidget
+};

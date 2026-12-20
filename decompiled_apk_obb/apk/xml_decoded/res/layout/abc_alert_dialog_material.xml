@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AlertDialogLayout xmlns:android="http://schemas.android.com/apk/res/android" android:gravity="0x800033" android:orientation="1" android:id="@0x7f0800a4" android:layout_width="-1" android:layout_height="-2">
+  <include layout="@0x7f0b000a">
+  </include>
+  <FrameLayout android:id="@0x7f080062" android:layout_width="-1" android:layout_height="-2" android:minHeight="5.72205e-06dp">
+    <View android:layout_gravity="0x30" android:id="@0x7f0800b8" android:background="?0x7f030055" android:visibility="2" android:layout_width="-1" android:layout_height="1.19209e-07dp">
+    </View>
+    <androidx.core.widget.NestedScrollView android:id="@0x7f0800b9" android:clipToPadding="false" android:layout_width="-1" android:layout_height="-2">
+      <LinearLayout android:orientation="1" android:layout_width="-1" android:layout_height="-2">
+        <android.widget.Space android:id="@0x7f0800e9" android:visibility="2" android:layout_width="-1" android:layout_height="@0x7f060025">
+        </android.widget.Space>
+        <TextView android:id="@0x0102000b" android:paddingLeft="?0x7f030069" android:paddingRight="?0x7f030069" android:layout_width="-1" android:layout_height="-2" style="@0x7f0f00d8">
+        </TextView>
+        <android.widget.Space android:id="@0x7f0800e8" android:visibility="2" android:layout_width="-1" android:layout_height="@0x7f060025">
+        </android.widget.Space>
+      </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <View android:layout_gravity="0x50" android:id="@0x7f0800b7" android:background="?0x7f030055" android:visibility="2" android:layout_width="-1" android:layout_height="1.19209e-07dp">
+    </View>
+  </FrameLayout>
+  <FrameLayout android:id="@0x7f080064" android:layout_width="-1" android:layout_height="-2" android:minHeight="5.72205e-06dp">
+    <FrameLayout android:id="@0x7f080063" android:layout_width="-1" android:layout_height="-2">
+    </FrameLayout>
+  </FrameLayout>
+  <include android:layout_width="-1" android:layout_height="-2" layout="@0x7f0b0008">
+  </include>
+</androidx.appcompat.widget.AlertDialogLayout>

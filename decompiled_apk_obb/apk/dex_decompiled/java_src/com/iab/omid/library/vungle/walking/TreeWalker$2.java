@@ -1,0 +1,13 @@
+package com.iab.omid.library.vungle.walking;
+// from classes2.dex
+final class TreeWalker$2 implements java.lang.Runnable {
+    <init>():void {
+        // registers=1, insnsUnits=4, instructions=2, tries=0
+        // invoke: java.lang.Object.<init>():void
+    }
+    public run():void {
+        // registers=2, insnsUnits=8, instructions=4, tries=0
+        // invoke: com.iab.omid.library.vungle.walking.TreeWalker.getInstance():com.iab.omid.library.vungle.walking.TreeWalker
+        // invoke: com.iab.omid.library.vungle.walking.TreeWalker.b(com.iab.omid.library.vungle.walking.TreeWalker):void
+    }
+}

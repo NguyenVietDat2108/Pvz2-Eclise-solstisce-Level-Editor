@@ -1,0 +1,18 @@
+package com.google.obf;
+// SourceFile: IMASDK from classes2.dex
+final class fj$1 implements java.util.Comparator {
+    <init>():void {
+        // registers=1, insnsUnits=4, instructions=2, tries=0
+        // invoke: java.lang.Object.<init>():void
+    }
+    public a(java.lang.Comparable, java.lang.Comparable):int {
+        // registers=3, insnsUnits=5, instructions=3, tries=0
+        // invoke: java.lang.Comparable.compareTo(java.lang.Object):int
+    }
+    public compare(java.lang.Object, java.lang.Object):int {
+        // registers=3, insnsUnits=9, instructions=5, tries=0
+        // type-ref: java.lang.Comparable
+        // type-ref: java.lang.Comparable
+        // invoke: com.google.obf.fj$1.a(java.lang.Comparable, java.lang.Comparable):int
+    }
+}

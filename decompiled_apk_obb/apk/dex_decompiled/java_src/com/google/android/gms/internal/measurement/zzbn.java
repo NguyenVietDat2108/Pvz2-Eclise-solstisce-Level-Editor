@@ -1,0 +1,22 @@
+package com.google.android.gms.internal.measurement;
+// SourceFile: com.google.android.gms:play-services-measurement-base@@20.0.0 from classes.dex
+public class zzbn extends android.os.Binder implements android.os.IInterface {
+    protected <init>(java.lang.String):void {
+        // registers=2, insnsUnits=7, instructions=3, tries=0
+        // invoke: android.os.Binder.<init>():void
+        // invoke: com.google.android.gms.internal.measurement.zzbn.attachInterface(android.os.IInterface, java.lang.String):void
+    }
+    public asBinder():android.os.IBinder {
+        // registers=1, insnsUnits=1, instructions=1, tries=0
+    }
+    public onTransact(int, android.os.Parcel, android.os.Parcel, int):boolean {
+        // registers=6, insnsUnits=25, instructions=13, tries=0
+        // invoke: android.os.Binder.onTransact(int, android.os.Parcel, android.os.Parcel, int):boolean
+        // invoke: com.google.android.gms.internal.measurement.zzbn.getInterfaceDescriptor():java.lang.String
+        // invoke: android.os.Parcel.enforceInterface(java.lang.String):void
+        // invoke: com.google.android.gms.internal.measurement.zzbn.zza(int, android.os.Parcel, android.os.Parcel, int):boolean
+    }
+    protected zza(int, android.os.Parcel, android.os.Parcel, int):boolean {
+        // registers=5, insnsUnits=2, instructions=2, tries=0
+    }
+}

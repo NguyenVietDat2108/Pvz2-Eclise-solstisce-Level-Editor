@@ -1,0 +1,15 @@
+package com.facebook.ads.redexgen.X;
+// from assets.dex
+public final class M6 {
+    public static final int[] A00;
+
+    public static <clinit>():void {
+        // registers=3, insnsUnits=21, instructions=12, tries=1
+        // type-ref: int[]
+        // field-ref: com.facebook.ads.redexgen.X.M6->A00:int[]
+        // field-ref: com.facebook.ads.redexgen.X.M6->A00:int[]
+        // field-ref: com.facebook.ads.redexgen.X.M7->A04:com.facebook.ads.redexgen.X.M7
+        // invoke: com.facebook.ads.redexgen.X.M7.values():com.facebook.ads.redexgen.X.M7[]
+        // invoke: com.facebook.ads.redexgen.X.M7.ordinal():int
+    }
+}

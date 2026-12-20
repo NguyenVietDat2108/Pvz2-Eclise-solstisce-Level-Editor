@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:background="@0x0106000b" android:paddingLeft="?0x010103a3" android:paddingRight="?0x010103a4" android:layout_width="-1" android:layout_height="-2" android:minHeight="?0x0101004d" android:paddingStart="?0x010103bd" android:paddingEnd="?0x010103be">
+  <ImageView android:id="@0x7f08007e" android:paddingRight="?0x010103a4" android:layout_width="7.15256e-06dp" android:layout_height="7.15256e-06dp" android:layout_alignParentLeft="true" android:layout_centerVertical="true" android:contentDescription="@0x7f0e0020" android:paddingEnd="?0x010103be" android:layout_alignParentStart="true">
+  </ImageView>
+  <RelativeLayout android:layout_width="-1" android:layout_height="-2" android:layout_marginTop="9.53674e-07dp" android:layout_marginBottom="9.53674e-07dp" android:layout_toLeftOf="@0x7f080068" android:layout_toRightOf="@0x7f08007e" android:layout_centerVertical="true" android:layout_toStartOf="@0x7f080068" android:layout_toEndOf="@0x7f08007e">
+    <TextView android:textAppearance="?0x0101039e" android:textSize="@0x7f060051" android:textColor="@0x01060003" android:id="@0x01020014" android:layout_width="-1" android:layout_height="-2">
+    </TextView>
+    <TextView android:textAppearance="?0x0101039e" android:textColor="@0x01060007" android:id="@0x01020015" android:layout_width="-1" android:layout_height="-2" android:layout_below="@0x01020014" android:layout_alignLeft="@0x01020014" android:layout_alignStart="@0x01020014">
+    </TextView>
+  </RelativeLayout>
+  <ImageView android:id="@0x7f080068" android:layout_width="2.86102e-06dp" android:layout_height="2.86102e-06dp" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:contentDescription="@0x7f0e0020" android:layout_alignParentEnd="true">
+  </ImageView>
+</RelativeLayout>

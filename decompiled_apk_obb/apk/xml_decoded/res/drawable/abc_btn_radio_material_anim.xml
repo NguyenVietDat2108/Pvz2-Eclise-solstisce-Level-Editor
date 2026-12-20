@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:state_checked="true" android:id="@0x7f0800a2" android:drawable="@0x7f070089">
+  </item>
+  <item android:id="@0x7f0800a1" android:drawable="@0x7f070087">
+  </item>
+  <transition android:drawable="@0x7f07008a" android:toId="@0x7f0800a1" android:fromId="@0x7f0800a2">
+  </transition>
+  <transition android:drawable="@0x7f070088" android:toId="@0x7f0800a2" android:fromId="@0x7f0800a1">
+  </transition>
+</animated-selector>

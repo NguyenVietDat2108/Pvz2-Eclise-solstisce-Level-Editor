@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.browser.browseractions.BrowserActionsFallbackMenuView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_gravity="0x11" android:orientation="1" android:id="@0x7f080053" android:background="@0x7f050035" android:layout_width="-2" android:layout_height="-2" android:minWidth="3.33786e-05dp">
+  <TextView android:textSize="1.54972e-06sp" android:textStyle="0x1" android:textColor="@0x7f050038" android:ellipsize="3" android:gravity="0x11" android:id="@0x7f08004f" android:layout_width="-1" android:layout_height="-2" android:layout_marginTop="1.19209e-06dp" android:layout_marginBottom="1.19209e-06dp" android:maxLines="1" android:paddingStart="2.38419e-06dp" android:paddingEnd="2.38419e-06dp">
+  </TextView>
+  <View android:background="@0x7f050036" android:layout_width="-1" android:layout_height="1.19209e-07dp">
+  </View>
+  <ListView android:id="@0x7f080052" android:paddingTop="9.53674e-07dp" android:paddingBottom="9.53674e-07dp" android:layout_width="-1" android:layout_height="-2" android:divider="@null" android:dividerHeight="0dp">
+  </ListView>
+</androidx.browser.browseractions.BrowserActionsFallbackMenuView>

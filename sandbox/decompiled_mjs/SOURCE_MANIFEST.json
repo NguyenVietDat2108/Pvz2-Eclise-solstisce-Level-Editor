@@ -1,0 +1,55 @@
+{
+  "generator": "compile_cpp_human_source_v205.py",
+  "programmerAuthoredStyle": true,
+  "allGameplayBranchesIncluded": true,
+  "zeroMachineAddresses": true,
+  "zeroVfuncSlots": true,
+  "zeroRegisterScratchNames": true,
+  "zeroPcSwitchStateMachines": true,
+  "categories": {
+    "libPVZ2/plants": {
+      "files": 681,
+      "lines": 277932
+    },
+    "libPVZ2/projectiles": {
+      "files": 115,
+      "lines": 40938
+    },
+    "libPVZ2/animRigs": {
+      "files": 291,
+      "lines": 112196
+    },
+    "libPVZ2/boardAndCore": {
+      "files": 105,
+      "lines": 94751
+    },
+    "libPVZ2/levelModules": {
+      "files": 335,
+      "lines": 246685
+    },
+    "libPVZ2/gridItems": {
+      "files": 98,
+      "lines": 42589
+    },
+    "libPVZ2/zombieActions": {
+      "files": 86,
+      "lines": 62851
+    },
+    "libPVZ2/zombies": {
+      "files": 225,
+      "lines": 150488
+    },
+    "libSnowie": {
+      "files": 126,
+      "lines": 27643,
+      "activeHooks": 86
+    }
+  },
+  "totals": {
+    "mjsFilesGenerated": 2063,
+    "mjsLinesGenerated": 1058197,
+    "syntaxValidFiles": 2063,
+    "auditViolations": 0,
+    "elapsedSeconds": 304.85
+  }
+}

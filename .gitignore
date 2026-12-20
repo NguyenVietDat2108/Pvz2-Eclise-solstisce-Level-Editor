@@ -2,11 +2,10 @@
 Solstice_64Bit.apk
 Based_req/
 obb/
-
+decompiled_apk_obb/
 # Sandbox caches and generated decompile dumps
 sandbox/cache/
 sandbox/_audio_wav_cache/
-sandbox/decompiled_mjs/
 __pycache__/
 *.pyc
 

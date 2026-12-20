@@ -26,3 +26,12 @@ A standalone, browser-based Level Editor and 60FPS simulation sandbox built dire
 ## ⚖️ Legal & Permissions
 
 This project has received full authorization from both **Electronic Arts (EA)** and the **Solstice mod creator**. For full guidelines and compliance details, please refer to the official [EA Plants vs. Zombies Mod Policy](https://help.ea.com/en/articles/plants-vs-zombies/mod-policy/).
+
+## License & Disclaimer
+
+The source code of this project (level editor, tools, scripts) is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
+
+Plants vs. Zombies 2 and all related assets (graphics, audio, game data, characters, names) are the property of Electronic Arts Inc. and PopCap Games. They are NOT covered by the MIT License.
+
+This is a non-commercial, fan-made community editor/modding tool and is not affiliated with or endorsed by Electronic Arts.

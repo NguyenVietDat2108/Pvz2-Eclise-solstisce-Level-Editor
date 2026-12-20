@@ -296,7 +296,7 @@ export function selectZombieClipAndTime(zombie, pamDoc) {
       isCyclic: false,
     };
   }
-
+  
   if (zombie.isDying) {
     const dieClip = zombie.dieClipName || selectZombieDeathClip(zombie, pamDoc);
     const dur = getClipDurationSeconds(pamDoc, dieClip);

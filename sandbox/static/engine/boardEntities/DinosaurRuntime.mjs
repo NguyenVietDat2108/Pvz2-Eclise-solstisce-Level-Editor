@@ -300,9 +300,16 @@ export function stepDinos(sim, dt, caches) {
             dn._stepFired = false;
             dn.phase = "action";
             dn.phaseElapsed = 0;
+            dn.clip = dn.charmed
+              ? (dn.facingRight ? "kick_right_charmed" : "kick_left_charmed")
+              : "kick_left";
           } else {
             dn.phase = "patrol";
             dn.phaseElapsed = 0;
+            // Set the next clip on the same tick: otherwise the last turn clip leaks for a frame.
+            dn.clip = dn.facingRight
+              ? (dn.charmed ? "walk_right_charmed" : "walk_right")
+              : (dn.charmed ? "walk_left_charmed" : "walk_left");
           }
         }
       } else if (dn.phase === "action") {
@@ -350,7 +357,12 @@ export function stepDinos(sim, dt, caches) {
           dn.phase = dn._actionsUsed >= maxKicks ? "exit" : "patrol";
           if (dn.phase === "exit") dn._exiting = true;
           // Rest starts only AFTER the kick animation completes (the old value was consumed during the action).
-          if (dn.phase === "patrol") dn._actionCd = 0.55;
+          if (dn.phase === "patrol") {
+            dn._actionCd = 0.55;
+            dn.clip = dn.facingRight
+              ? (dn.charmed ? "walk_right_charmed" : "walk_right")
+              : (dn.charmed ? "walk_left_charmed" : "walk_left");
+          }
           dn.phaseElapsed = 0;
         }
       } else if (dn.phase === "patrol") {
@@ -465,10 +477,12 @@ export function stepDinos(sim, dt, caches) {
           dn._fastSwap = true;
           dn.phase = "head_withdraw";
           dn.phaseElapsed = 0;
+          dn.clip = "head_exit";
         } else if (dn.phaseElapsed >= (146.0 / 30.0)) {
           dn.phase = "head_wait";
           dn.phaseElapsed = 0;
           dn._idleSeqIdx = 0;
+          dn.clip = "idle_head1";
         }
       } else if (dn.phase === "head_wait") {
         dn.m_isHead = true;
@@ -494,6 +508,7 @@ export function stepDinos(sim, dt, caches) {
             dn._fastSwap = closestGx <= rangeEnd + 0.35;
             dn.phase = dn._fastSwap ? "head_withdraw" : "head_annoyed";
             dn.phaseElapsed = 0;
+            dn.clip = dn._fastSwap ? "head_exit" : "annoyed";
           }
         }
       } else if (dn.phase === "head_annoyed") {
@@ -514,6 +529,7 @@ export function stepDinos(sim, dt, caches) {
           dn.m_isHead = false;
           dn.phase = "tail_enter";
           dn.phaseElapsed = 0;
+          dn.clip = dn.charmed ? "tail_charmed_enter" : "tail_enter";
         }
       } else if (dn.phase === "tail_enter") {
         dn.m_isHead = false;
@@ -525,6 +541,7 @@ export function stepDinos(sim, dt, caches) {
           dn._fastSwap = false;
           dn.phase = "tail_idle";
           dn.phaseElapsed = 0;
+          dn.clip = dn.charmed ? "tail_idle_charmed" : "tail_idle";
         }
       } else if (dn.phase === "action" || dn.phase === "tail_action") {
         dn.m_isHead = false;
@@ -722,6 +739,7 @@ export function stepDinos(sim, dt, caches) {
             dn.phase = "idle";
             dn.phaseElapsed = 0;
             dn._idleSeqIdx = 0;
+            dn.clip = "idle_1";
           }
         } else {
           dn.x = LAWN_X - 1.8 * CELL_W;
@@ -871,8 +889,9 @@ export function stepDinos(sim, dt, caches) {
           sim.activeDinos.splice(i, 1);
           continue;
         } else if (dn._actionCd <= 0) {
-          dn.x = perchX;
-          dn.phase = "enter";
+          // Do not teleport back to perchX and replay enter_idle (visible pop/flicker).
+          // Fly back in using the existing return_perch state; it lands on idle naturally.
+          dn.phase = "return_perch";
           dn.phaseElapsed = 0;
         }
       } else if (dn.phase === "charm_offscreen") {
@@ -915,6 +934,7 @@ export function stepDinos(sim, dt, caches) {
           dn.phase = "idle";
           dn.phaseElapsed = 0;
           dn._idleSeqIdx = 0;
+          dn.clip = "idle_1";
         }
       } else if (dn.phase === "idle") {
         dn.facingRight = false;
@@ -996,6 +1016,7 @@ export function stepDinos(sim, dt, caches) {
           dn.phase = "idle";
           dn.phaseElapsed = 0;
           dn._idleSeqIdx = 0;
+          dn.clip = dn.charmed ? "idle_charmed" : "idle";
         }
       } else if (dn.phase === "enter") {
         dn.clip = "enter";
@@ -1018,6 +1039,7 @@ export function stepDinos(sim, dt, caches) {
           dn.phase = "idle";
           dn.phaseElapsed = 0;
           dn._idleSeqIdx = 0;
+          dn.clip = dn.charmed ? "idle_charmed" : "idle";
           dn._roarActivated = false;
           dn._roarDelayRem = Math.max(0.5, Number(dProps.RoarDelay ?? 5.0));
         }
@@ -1076,6 +1098,7 @@ export function stepDinos(sim, dt, caches) {
           if (dn.phase === "exit") dn._exiting = true;
           dn.phaseElapsed = 0;
           dn._idleSeqIdx = 0;
+          if (dn.phase === "idle") dn.clip = dn.charmed ? "idle_charmed" : "idle";
         }
       } else if (dn.phase === "idle") {
         if (dn.charmed) {
@@ -1161,6 +1184,7 @@ export function stepDinos(sim, dt, caches) {
         dn.phase = "idle";
         dn.phaseElapsed = 0;
         dn._idleSeqIdx = 0;
+        dn.clip = dn.charmed ? "idle_1_charmed" : "idle_1";
       }
     } else if (dn.phase === "action") {
       dn.clip = dn.charmed ? "attack_charmed" : "attack";
@@ -1217,6 +1241,7 @@ export function stepDinos(sim, dt, caches) {
         if (dn.phase === "exit") dn._exiting = true;
         dn.phaseElapsed = 0;
         dn._idleSeqIdx = 0;
+        if (dn.phase === "idle") dn.clip = dn.charmed ? "idle_1_charmed" : "idle_1";
       }
     } else if (dn.phase === "idle") {
       if (dn.charmed) {

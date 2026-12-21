@@ -4,23 +4,23 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "./shared/ViewportState.mjs";
-import { ensureUpdateCaches, getGridMeta } from "./data/UpdateCaches.mjs";
-import { makeTosserLaunchArc } from "./math/Collision2D.mjs";
-import { stepPlants } from "./pipelines/PlantPipeline.mjs";
-import { stepProjectiles } from "./pipelines/ProjectilePipeline.mjs";
-import { stepZombies } from "./pipelines/ZombiePipeline.mjs";
-import { stepAudioSubsystems } from "./systems/AudioSystem.mjs";
-import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveVisualStates, triggerObjectiveFail } from "./systems/ChallengeSystem.mjs";
-import { completeSporeshroomZombieConversion } from "./systems/ConditionsSystem.mjs";
-import { stepDinos } from "./systems/DinoSystem.mjs";
-import { stepSeedBankOrConveyor, stepSunAndCollectables } from "./systems/EconomySystem.mjs";
-import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "./systems/EffectsSystem.mjs";
-import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems } from "./systems/GridItemSystem.mjs";
-import { stepMowers } from "./systems/MowerSystem.mjs";
-import { cellHasLilyPad } from "./systems/PlantAbilitiesSystem.mjs";
-import { stepPortals } from "./systems/PortalSystem.mjs";
-import { stepWaveProgression } from "./systems/WaveSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { ensureUpdateCaches, getGridMeta } from "../core/UpdateCaches.mjs";
+import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { stepPlants } from "../plants/PlantPipeline.mjs";
+import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
+import { stepZombies } from "../zombies/ZombiePipeline.mjs";
+import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
+import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveVisualStates, triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
+import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem.mjs";
+import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
+import { stepSeedBankOrConveyor, stepSunAndCollectables } from "../levelModules/EconomySystem.mjs";
+import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "../anim/EffectsSystem.mjs";
+import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems } from "../gridItems/GridItemSystem.mjs";
+import { stepMowers } from "../boardEntities/MowerSystem.mjs";
+import { cellHasLilyPad } from "../plants/PlantAbilitiesSystem.mjs";
+import { stepPortals } from "../gridItems/PortalSystem.mjs";
+import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 
 export function stepBoard(sim, dt) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();

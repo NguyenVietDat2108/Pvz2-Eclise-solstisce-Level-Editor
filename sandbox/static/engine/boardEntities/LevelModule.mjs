@@ -6,7 +6,7 @@
  * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
  * promoteEntity: board.m_stageModule, board.m_seedBankModule, board.m_waveManagerModule).
  */
-import { LevelModule as BaseLevelModule } from "./BoardEntityBase.mjs";
+import { LevelModuleBase as BaseLevelModule } from "./BoardEntityBase.mjs";
 
 // sub_10b921c (0x10b921c): resolve owning Board host from LevelModule instance
 function resolveLevelModuleBoard(mod, boardArg) {

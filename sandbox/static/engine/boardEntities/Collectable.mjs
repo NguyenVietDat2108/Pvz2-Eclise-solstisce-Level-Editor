@@ -6,7 +6,7 @@
  * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
  * promoteEntity: the board's typed lists, or the creation site for classes without one).
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const COLLECTABLE_RENDER_ORDER_FALLBACK = 0;
 const COLLECTABLE_TYPE_MASK = 16;

@@ -4,23 +4,23 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { ZOMBIE_DEATH_FX_BY_CLASS } from "../data/ZombieDeathFx.mjs";
-import { boardToScreenX, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, getZombieWinConfig, plantHeightName, zombiePamId } from "../data/UpdateCaches.mjs";
-import { makeTosserLaunchArc } from "../math/Collision2D.mjs";
-import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } from "../math/RtidHelpers.mjs";
-import { triggerObjectiveFail } from "../systems/ChallengeSystem.mjs";
-import { clearZombieFatalHeadDropConditions, getCondSpeedFactor, stepChiliBeanFlatulence, tickZombieConditions } from "../systems/ConditionsSystem.mjs";
-import { pushAnkyloPlantChainLeft } from "../systems/DinoSystem.mjs";
-import { spawnPartDropGuaranteed } from "../systems/EffectsSystem.mjs";
-import { destroyGridItemWithEffects, shatterSurfboardAt } from "../systems/GridItemSystem.mjs";
-import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../systems/PlantAbilitiesSystem.mjs";
-import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "../systems/ZombieSpecialsSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { ZOMBIE_DEATH_FX_BY_CLASS } from "./ZombieDeathFx.mjs";
+import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, getZombieWinConfig, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
+import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
+import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
+import { pushAnkyloPlantChainLeft } from "../boardEntities/DinosaurRuntime.mjs";
+import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
+import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
+import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
+import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
 
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   // ZombiePianoSubsystem::vfunc_13 (0xc1bad4) & sub_c1c0ec (0xc1c0ec): live un-disabled ZombiePiano within boardX <= 800.0 BU keeps cowboys continuously dancing
-  const pianoMaxBoardScreenX = boardToScreenX(sim, 800.0);
+  const pianoMaxBoardScreenX = boardToScreenXFromSim(sim, 800.0);
   const pianoSources = sim.zombies.filter((pz) => {
     if (!pz || pz.hp <= 0 || pz.bleedingOut || pz.mowedDown) return false;
     if ((pz.freezeTimer || 0) > 0 || (pz.stunTimer || 0) > 0 || (pz.butterTimer || 0) > 0) return false;
@@ -66,7 +66,7 @@ export function stepZombies(sim, dt, ch, caches) {
     sim._pianoLaneSwapTimer = null;
   }
 
-  const mowerTriggerX = Math.max(LAWN_X - 24, boardToScreenX(sim, caches.board.mowerParkedBoardX) + 25);
+  const mowerTriggerX = Math.max(LAWN_X - 24, boardToScreenXFromSim(sim, caches.board.mowerParkedBoardX) + 25);
   const winCfg = getZombieWinConfig(sim);
   const loseScreenX = winCfg.screenX;
   const zombieDiesAtWinLine = winCfg.zombieDiesInstead;
@@ -769,7 +769,7 @@ export function stepZombies(sim, dt, ch, caches) {
         }
 
         tickZombieConditions(sim, z, dt, false);
-        const bleedCondSpd = getCondSpeedFactor(sim, z);
+        const bleedCondSpd = sim._getZombieConditionSpeedFactor(z);
         if (bleedCondSpd > 0) {
           z.animClock = (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0)) + dt * bleedCondSpd;
           if (!z.isStationaryActor && (z.speed || 0) > 0) {
@@ -1058,7 +1058,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       if (typeof z.isHeavyGargantuar === "function") z._canBeFlickedNow = z.isHeavyGargantuar(sim);
       if (typeof z.onArmDropped === "function") z._isValidPinchNow = z.onArmDropped(sim);
-      const gargCondSpd = getCondSpeedFactor(sim, z);
+      const gargCondSpd = sim._getZombieConditionSpeedFactor(z);
       if (gargCondSpd > 0) {
         if (z.m_gargState === 16) {
           z.updateStateGargantuarSmashing(dt * gargCondSpd, sim);
@@ -1088,7 +1088,7 @@ export function stepZombies(sim, dt, ch, caches) {
           ? slotObj.HealthPercentThrowImp
           : 0.5;
         const minThrowBoardX = Number(zProps.MinPosXThrowImp ?? z.minPosXThrowImp ?? 424);
-        const minThrowScreenX = boardToScreenX(sim, minThrowBoardX);
+        const minThrowScreenX = boardToScreenXFromSim(sim, minThrowBoardX);
         if (throwPct > 0 && z.hp < z.maxHp * throwPct && z.x > minThrowScreenX) {
           const explicitImp = zProps.ImpType ? String(zProps.ImpType).trim() : "";
           let resolvedExplicitImp = "";
@@ -1246,7 +1246,7 @@ export function stepZombies(sim, dt, ch, caches) {
       z.walkingRight = true;
       z.canTriggerWin = false;
       tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);
-      const hSpdMul = getCondSpeedFactor(sim, z);
+      const hSpdMul = sim._getZombieConditionSpeedFactor(z);
       if (hSpdMul <= 0) continue;
 
       // ZombieTigerGrassTiger step dispatch (0xb85818, 0xb85320, 0xb85328, 0xb84e0c, 0xb853bc, 0xb8543c)
@@ -1329,7 +1329,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.m_gargState = 16;
           z.enterStateGargantuarSmashing(1);
         }
-        applyEnemyReturnBite(enemyZ, getCondSpeedFactor(sim, enemyZ));
+        applyEnemyReturnBite(enemyZ, sim._getZombieConditionSpeedFactor(enemyZ));
         continue;
       }
 
@@ -1340,7 +1340,7 @@ export function stepZombies(sim, dt, ch, caches) {
       if (enemyZ && allyDps > 0) {
         sim._playZombieEatSfx(z, enemyZ, false);
         sim._damageZombie(enemyZ, allyDps * hSpdMul * dt, false, []);
-        applyEnemyReturnBite(enemyZ, getCondSpeedFactor(sim, enemyZ));
+        applyEnemyReturnBite(enemyZ, sim._getZombieConditionSpeedFactor(enemyZ));
       } else {
         const rawHypSpd = Number(z.speed ?? zProps.Speed ?? 0);
         const baseHypSpd = isHypnoChair ? Number(z.racerSpeed || zProps.RacerSpeed || 1.0) : Math.max(0, Number.isFinite(rawHypSpd) ? rawHypSpd : 0);
@@ -1387,7 +1387,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.eatAnimTime = 0;
         continue;
       }
-      const gumChewFactor = getCondSpeedFactor(sim, z, true);
+      const gumChewFactor = sim._getZombieConditionSpeedFactor(z, true);
       if (isGargEntity || isExactZombieGargantuar) {
         // Almanac rule: "Weakness: Gargantuars instantly dispose of gum" via smash animation
         if (!z._gumSmashActive) {
@@ -1479,7 +1479,7 @@ export function stepZombies(sim, dt, ch, caches) {
       sim.zombies.splice(i, 1);
       continue;
     }
-    const condSpdFactor = getCondSpeedFactor(sim, z);
+    const condSpdFactor = sim._getZombieConditionSpeedFactor(z);
     if (condSpdFactor <= 0) {
       if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
         // ZombieGargantuarMech::vfunc_212 (0xb4bb5c): EMPeach stun cancels active eye-laser beam immediately
@@ -2950,8 +2950,8 @@ export function stepZombies(sim, dt, ch, caches) {
             const bpxYC = CELL_H / 76.0;
             const barrelX = clamp(z.x - 65.0 * BOARD_TO_PX, LAWN_X + 20, LAWN_X + (COLS + 1.2) * CELL_W);
             const landBoardX = pwa.fallWater ? 568.0 : 504.0;
-            const landX = typeof boardToScreenX === "function"
-              ? boardToScreenX(sim, landBoardX)
+            const landX = typeof boardToScreenXFromSim === "function"
+              ? boardToScreenXFromSim(sim, landBoardX)
               : (LAWN_X + (clamp(Number(pwa.landCol ?? 4), 0, COLS - 1) + 0.25) * CELL_W);
             const shotHBu = Math.max(60, Number(zProps.ImpShotHeight ?? 95));
             const shotDur = Math.max(0.35, Number(zProps.ImpShotTime ?? 0.85));
@@ -3292,7 +3292,7 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z.cppDriveDefaultOctopus(dt, spdFactor, sim)) continue;
     }
 
-    // ZombieTombRaiser (engine state machine, see _h4_stepTombRaiser)
+    // ZombieTombRaiser (engine state machine, see stepTombRaiser)
     const isTombEntity = Boolean(z.isTombRaiser || hasExact(zChain, "ZombieTombRaiser"));
     if (isTombEntity && stepTombRaiser(sim, z, zProps, dt * spdFactor)) continue;
 
@@ -3453,7 +3453,7 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
 
-    if (isCannonZ && !z.isStationaryActor && z.x <= boardToScreenX(sim, 798.4)) {
+    if (isCannonZ && !z.isStationaryActor && z.x <= boardToScreenXFromSim(sim, 798.4)) {
       z.isStationaryActor = true;
     }
     const canRunSpecial = isCannonZ
@@ -4413,7 +4413,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
-    // ZombieLostCityBug: eat a tall plant, fly over the others (_h4_stepBugFlight)
+    // ZombieLostCityBug: eat a tall plant, fly over the others (stepBugFlight)
     if (z.isBug && !z.hypnotized && !z.bleedingOut && z.hp > 0 && !z.mowedDown) {
       if (cppOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieLostCityBug")) {
         z._cppLiveEatTarget = targetPlant || null;
@@ -5648,7 +5648,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
 
       // Bite interval flash (0.11s every ~0.28s bite tick) & Chill Condition Speed Factor (0.6x slows eating by 40%)
-      const biteCondFactor = getCondSpeedFactor(sim, z);
+      const biteCondFactor = sim._getZombieConditionSpeedFactor(z);
       let eatMult = (z.shrunk ? 0.5 : 1.0) * biteCondFactor;
       if (z.isNewspaper || hasExact(zChain, "ZombieModernNewspaper") || hasExact(zChain, "ZombieBigHeadNewspaper")) {
         if (!z._newspaperPropsSetup && typeof z.initObject === "function" && typeof z.setupFromProps === "function") {

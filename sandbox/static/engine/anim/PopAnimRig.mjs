@@ -7727,19 +7727,3 @@ export function installPopAnimRig() {
 }
 export default installPopAnimRig;
 
-export function getClipDurationSeconds(pam, clipName, fallback = 1.0) {
-  if (!pam || !pam.clips || !clipName) return fallback;
-  const c = pam.clips[clipName];
-  if (!c) return fallback;
-  const fps = Math.max(1, Number(c.fps || pam.fps || 30));
-  const frames = Math.max(1, Number(c.end ?? 0) - Number(c.start ?? 0) + 1);
-  return frames / fps;
-}
-
-export function selectZombieDeathClip(zombie, pam) {
-  const g = typeof window !== "undefined" ? window : globalThis;
-  if (g.SolsticeAnimRig && typeof g.SolsticeAnimRig.selectZombieDieClip === "function") {
-    return g.SolsticeAnimRig.selectZombieDieClip(zombie, pam);
-  }
-  return (pam && pam.clips && pam.clips.die) ? "die" : "idle";
-}

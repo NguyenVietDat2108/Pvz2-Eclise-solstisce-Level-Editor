@@ -4,7 +4,7 @@
  * RTTI Inheritance: StickybombBomb -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x24433b8 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 function getNowSeconds(entity) {
   return entity?.board?.time ?? entity?.m_board?.time ?? 0;

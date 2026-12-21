@@ -4,7 +4,7 @@
  * RTTI Inheritance: ElectricBoltEffect -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x24405a0 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const BOLT_STEP_RATE = 60;
 const BOLT_SEGMENT_DURATION = 0.25;

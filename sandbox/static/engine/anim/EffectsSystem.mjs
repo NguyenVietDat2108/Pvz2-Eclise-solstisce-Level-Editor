@@ -4,9 +4,9 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { getGridMeta } from "../data/UpdateCaches.mjs";
-import { isWarmPlantEntity } from "./PlantAbilitiesSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { getGridMeta } from "../core/UpdateCaches.mjs";
+import { isWarmPlantEntity } from "../plants/PlantAbilitiesSystem.mjs";
 
 export function stepBlueberryClouds(sim, dt) {
   const { CELL_H, CELL_W, LAWN_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();

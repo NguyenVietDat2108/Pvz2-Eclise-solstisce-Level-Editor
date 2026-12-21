@@ -201,118 +201,12 @@ export function installPlantFrameworkRuntime() {
             },
           });
         }
+        // The state machine now lives on the external PlantSpringbean class (PlantSpringbean.mjs);
+        // run it through updatePlantAbility instead of keeping a second copy in this file.
         if (typeof this.updatePlantAbility === "function") {
           return this.updatePlantAbility(board, dt, pProps, chillRate);
         }
-        const p = this.m_plant;
-        if (!p || (p.pfTimer || 0) > 0) return false;
-        const pamSb = board._getPam("plant", p.id);
-        const rigSb = window.SolsticeAnimRig;
-        if (typeof p._sbState !== "number" || p._sbState < 10 || p._sbState > 16) {
-          p._sbState = 10;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = 0;
-          p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-          p._sbIdleElapsed = 0;
-        }
-        if (p._sbState === 16) {
-          p._sbState = 10;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = 0;
-          p.reloadTimer = 0;
-        }
-        const stepDt = dt * (chillRate ?? 1.0);
-        if (p._sbState === 10) {
-          p.reloadTimer = 0;
-          const idleDurSb = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, p._sbIdleClip || "idle", 1.3333) : 1.3333;
-          p._sbIdleElapsed = (p._sbIdleElapsed || 0) + stepDt;
-          if (p._sbIdleElapsed >= idleDurSb) {
-            p._sbIdleElapsed -= idleDurSb;
-            p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-          }
-          if (board._h4_hasSpringbeanTriggerTarget(p, pProps)) {
-            const crouchDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "attack", 1.0) : 1.0;
-            p._sbState = 11;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = crouchDur;
-          }
-        } else if (p._sbState === 11) {
-          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-          if (p._sbPhaseRem <= 0) {
-            p._sbState = 12;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = 0;
-          }
-        }
-        if (p._sbState === 12) {
-          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-          const contactList = board._h4_findSpringbeanContactZombies(p);
-          if (contactList.length > 0) {
-            const bounceClipDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "attack2", 2.1667) : 2.1667;
-            let fireEvtSb = 0.10;
-            if (rigSb && pamSb && typeof rigSb.getClipCommandEvents === "function") {
-              const evsSb = rigSb.getClipCommandEvents(pamSb, "attack2", p) || [];
-              const actEvSb = evsSb.find((e) => e && (String(e.cmd || "").toLowerCase() === "use_action" || String(e.cmd || "").toLowerCase() === "use_special"));
-              if (actEvSb && Number(actEvSb.timeSec) >= 0 && Number(actEvSb.timeSec) <= 0.45) fireEvtSb = Number(actEvSb.timeSec);
-            }
-            p._sbState = 13;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = bounceClipDur;
-            p._sbBounceEvtSec = fireEvtSb;
-            p._sbInvulnSec = Math.max(0.32, fireEvtSb + 0.18);
-            if (fireEvtSb <= 0.02) {
-              p._sbBounceFired = true;
-              for (let ci = 0; ci < contactList.length; ci++) board._h4_bounceZombieWithSpringbean(p, contactList[ci], pProps, false);
-            } else {
-              p._sbBounceFired = false;
-            }
-          } else if (!board._h4_hasSpringbeanTriggerTarget(p, pProps)) {
-            const standUpDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "recover2", 0.8333) : 0.8333;
-            p._sbState = 15;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = standUpDur;
-          }
-        } else if (p._sbState === 13) {
-          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-          if (!p._sbBounceFired && p._sbPhaseElapsed >= (p._sbBounceEvtSec || 0)) {
-            p._sbBounceFired = true;
-            const contactNow = board._h4_findSpringbeanContactZombies(p);
-            for (let ci = 0; ci < contactNow.length; ci++) board._h4_bounceZombieWithSpringbean(p, contactNow[ci], pProps, false);
-          }
-          if (p._sbPhaseRem <= 0) {
-            const pcatSb = p.plantCat || (board.plantMap && board.plantMap.get(String(p.id || "").toLowerCase()));
-            const profSb = (pcatSb && typeof board._h2_resolvePlantTierProfile === "function") ? board._h2_resolvePlantTierProfile(pcatSb, p.tier || 1) : null;
-            const sleepDur = Math.max(0.5, Number((profSb && profSb.suffixStats && profSb.suffixStats.AttackRecoveryTime) ?? p.restCooldown ?? pProps.AttackRecoveryTime ?? 12.0));
-            p._sbState = 14;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = sleepDur;
-            p.reloadTimer = sleepDur;
-          }
-        } else if (p._sbState === 14) {
-          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-          p.reloadTimer = Math.max(0, p._sbPhaseRem);
-          if (p._sbPhaseRem <= 0) {
-            p.reloadTimer = 0;
-            const wakeDur = (rigSb && pamSb && rigSb.getClipDuration) ? rigSb.getClipDuration(pamSb, "recover2", 0.8333) : 0.8333;
-            p._sbState = 15;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = wakeDur;
-          }
-        } else if (p._sbState === 15) {
-          p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-          p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-          if (p._sbPhaseRem <= 0) {
-            p._sbState = 10;
-            p._sbPhaseElapsed = 0;
-            p._sbPhaseRem = 0;
-            p._sbIdleElapsed = 0;
-            p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-          }
-        }
-        return true;
+        return false;
       },
     });
 

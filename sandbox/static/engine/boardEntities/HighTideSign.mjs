@@ -4,7 +4,7 @@
  * RTTI Inheritance: HighTideSign -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23c40d0 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const HIGH_TIDE_RENDER_ORDER = 151002;
 const HIGH_TIDE_OFFSET_X = 9;

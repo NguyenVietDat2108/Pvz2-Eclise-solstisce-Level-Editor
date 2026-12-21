@@ -2927,7 +2927,7 @@ export function installZombieRuntime() {
           if (seg && seg.isCamel) train.push(seg);
         }
         // ZombieCamelSubSystem links every segment to the one ahead (ZombieCamel sub_b165e4 -> sub_10f4f68); the spacing
-        // rule (_stepCamelSpacingWait) reads the segment ahead and the one behind
+        // rule (stepCamelSpacingWait) reads the segment ahead and the one behind
         if (train.length > 1) {
           for (let k = 0; k < train.length; k++) {
             train[k]._camelTrain = true;

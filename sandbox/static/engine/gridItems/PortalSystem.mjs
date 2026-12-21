@@ -4,8 +4,8 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { sampleRangeVal } from "../math/RtidHelpers.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 
 export function pickWeightedZombieFromPortal(sim, portalMeta, portalState) {
   const statePool = portalState && Array.isArray(portalState.zombieTypesToSpawn) ? portalState.zombieTypesToSpawn : [];

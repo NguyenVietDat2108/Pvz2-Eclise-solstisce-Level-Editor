@@ -4,14 +4,14 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { boardToScreenX, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../data/UpdateCaches.mjs";
-import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../math/Collision2D.mjs";
-import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../math/RtidHelpers.mjs";
-import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../systems/ConditionsSystem.mjs";
-import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../systems/GridItemSystem.mjs";
-import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../systems/PlantAbilitiesSystem.mjs";
-import { tombGraveTileOk } from "../systems/ZombieSpecialsSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../core/Collision2D.mjs";
+import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
+import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
+import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
+import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
 
 // AkeeProjectile (0xe7fbe4): retarget nearest unhit zombie or destructible GridItem in m_rowBeingFiredAt
 // within m_targetingRadius, including overlapping/adjacent targets at the impact site (not in m_targetsAlreadyHit).
@@ -515,7 +515,7 @@ export function stepProjectiles(sim, dt, caches) {
   const halfAcc = caches.board.halfAccelFactor;
   // C++ class cores (core/CppCores.mjs): on only with ?engine=cpp
   const cppOn = Boolean(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn);
-  const maxCullScreenX = boardToScreenX(sim, caches.board.gridOriginX + caches.board.cullMaxBoard);
+  const maxCullScreenX = boardToScreenXFromSim(sim, caches.board.gridOriginX + caches.board.cullMaxBoard);
   const bpxY = CELL_H / 76.0;
 
   for (let i = sim.projectiles.length - 1; i >= 0; i--) {
@@ -1064,7 +1064,7 @@ export function stepProjectiles(sim, dt, caches) {
             const spdC = pr._caulipowerSpeedPx || (250 * BOARD_TO_PX);
             pr.row = cTgt.row;
             pr.visualRow = cVisRow;
-            // Keep 2D groundY strictly offset from pr.y so _h4_segHitsBox2D hits on EVERY cross-lane trajectory
+            // Keep 2D groundY strictly offset from pr.y so segHitsBox2D hits on EVERY cross-lane trajectory
             pr.groundY = pr.y + (tgtGroundPlaneY - tgtY);
             if (distC <= Math.max(18.0, spdC * dt * 1.35)) {
               pr.x = cTgt.x;
@@ -2467,7 +2467,7 @@ export function stepProjectiles(sim, dt, caches) {
                   const vxBoardT = Math.max(140.0, tossSpdBoard * Math.cos(tossTheta));
                   const vzBoardT = tossSpdBoard * Math.sin(tossTheta);
                   const tossDur = clamp((targetBoardX - curBoardX) / vxBoardT, 0.35, 1.50);
-                  const endPxT = boardToScreenX(sim, targetBoardX);
+                  const endPxT = boardToScreenXFromSim(sim, targetBoardX);
                   z.launchArc = {
                     startX: z.x,
                     endX: endPxT,

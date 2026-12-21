@@ -5,7 +5,7 @@
  * Binary VTable: 0x23b9080 (68 virtual slots)
  * libSnowie references (if applicable): sub_7fe90, sub_9d268
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const SHARK_STATE_INTRO_PAN = 0;
 const SHARK_STATE_HIDDEN = 1;

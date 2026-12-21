@@ -461,7 +461,7 @@ export function stepDinos(sim, dt, caches) {
         const hasApproachingEnter = dn.phaseElapsed >= 1.65 && sim.zombies.some((z) => {
           if (!isEligibleLaneZombie(z, false, false)) return false;
           const gx = (z.x - LAWN_X) / CELL_W;
-          return gx >= rangeStart - 0.25 && gx <= Math.max(annoyingGridX + 0.55, 8.85);
+          return gx >= rangeStart && gx <= annoyingGridX;
         });
         if (hasApproachingEnter) {
           dn._fastSwap = true;
@@ -489,7 +489,7 @@ export function stepDinos(sim, dt, caches) {
             const z = sim.zombies[zi];
             if (!isEligibleLaneZombie(z, false, false)) continue;
             const gx = (z.x - LAWN_X) / CELL_W;
-            if (gx >= rangeStart - 0.35 && gx <= Math.max(annoyingGridX + 0.55, 8.75)) {
+            if (gx >= rangeStart - 0.35 && gx <= annoyingGridX - 0.15) {
               hasApproaching = true;
               if (gx < closestGx) closestGx = gx;
             }
@@ -546,8 +546,6 @@ export function stepDinos(sim, dt, caches) {
             const gz = dn._grabbedTailZombies[k];
             if (!gz || gz.hp <= 0 || !sim.zombies.includes(gz) || gz.hypnotized) continue;
             const slotX = baseTailX + k * tailStaggerPx;
-            gz.x += (slotX - gz.x) * Math.min(1, dt * 10.0);
-            gz.launchLiftY = 22.0 * Math.sin(uCradle * Math.PI * 0.5);
             gz.eating = false;
             gz._gsActive = false;
           }

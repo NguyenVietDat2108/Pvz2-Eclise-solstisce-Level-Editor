@@ -1,0 +1,244 @@
+/**
+ * MowerSystem.mjs
+ * Lawn Mowers — LawnMower trigger detection, lane traversal, zombie crushing, and SaveMowers tracking.
+ * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
+ */
+
+import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
+import { boardToScreenX, getZombieMeta } from "../data/UpdateCaches.mjs";
+import { hasExact } from "../math/RtidHelpers.mjs";
+import { triggerObjectiveFail } from "./ChallengeSystem.mjs";
+import { spawnPartDropGuaranteed } from "./EffectsSystem.mjs";
+
+export function stepMowers(sim, dt, ch, caches) {
+  const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
+  const mowerSpeedPx = caches.board.mowerBoardSpeed * BOARD_TO_PX;
+  const despawnScreenX = boardToScreenX(sim, caches.board.mowerDespawnBoardX);
+  const parkScreenX = boardToScreenX(sim, caches.board.mowerParkedBoardX);
+  const explodeCol = typeof sim.mowerExplodeCol === "number" ? sim.mowerExplodeCol : caches.board.defaultExplodeGridX;
+  const rigApi = typeof window !== "undefined" ? globalThis.PvZ2PopAnimRig : null;
+  const activeMowerPop = sim.mowerPopAnim || "";
+  const mowerPam = activeMowerPop ? sim._getPam("popanim", activeMowerPop) : null;
+  const isPirate = Boolean(sim.isPirateStage || (sim.stageInfo && sim.stageInfo.isPirateStage) || /pirate/i.test(String(sim.stageId || "")));
+
+  for (const m of sim.mowers) {
+    if (!m.active && !m.used && !m.entering) {
+      // Weighted idle clip rotation (e.g. IceageMowers MowerIdleAnimWeights: [500, 5, 2] -> idle / idle2 / idle3)
+      if (mowerPam && rigApi && rigApi.hasClip && (rigApi.hasClip(mowerPam, "idle2") || rigApi.hasClip(mowerPam, "idle3"))) {
+        m._idleCycleTimer = (m._idleCycleTimer || 0) - dt;
+        if (m._idleCycleTimer <= 0) {
+          const weights = Array.isArray(m.idleAnimWeights) ? m.idleAnimWeights : (Array.isArray(sim.mowerIdleWeights) ? sim.mowerIdleWeights : [500, 5, 2]);
+          const has2 = Boolean(rigApi.hasClip(mowerPam, "idle2"));
+          const has3 = Boolean(rigApi.hasClip(mowerPam, "idle3"));
+          const w0 = Math.max(1, Number(weights[0] ?? 500));
+          const w1 = has2 ? Math.max(0, Number(weights[1] ?? 5)) : 0;
+          const w2 = has3 ? Math.max(0, Number(weights[2] ?? 2)) : 0;
+          const rPick = Math.random() * (w0 + w1 + w2); // MT19937 weighted idle selection
+          m.idleClip = rPick < w0 ? "idle" : (rPick < w0 + w1 ? "idle2" : (has3 ? "idle3" : "idle"));
+          m._idleCycleTimer = rigApi.getClipDuration ? rigApi.getClipDuration(mowerPam, m.idleClip, 1.4) : 1.4;
+        }
+      }
+      if (m.holding) {
+        m.holdCharge = (m.holdCharge || 0) + dt;
+        if (m.holdCharge >= 1.0) {
+          sim._activateMower(m, true);
+          if (ch.saveMowersChallenge && !sim.outcome) {
+            sim.mowersLostCount = (sim.mowersLostCount || 0) + 1;
+            triggerObjectiveFail(sim, "MOWER LOST!", "Don't lose any lawn mowers!");
+            return;
+          }
+        }
+      } else if ((m.holdCharge || 0) > 0) {
+        m.holdCharge = Math.max(0, m.holdCharge - dt * 3.0);
+      }
+    }
+    if (m.used && !m.active && (m.unlimitedMowers || sim.mowerUnlimited)) {
+      m.respawnTimer = (m.respawnTimer || 0) + dt;
+      if (m.respawnTimer >= (sim.mowerEntryDur || 2.5)) {
+        m.used = false;
+        m._seaPlunge = false;
+        m._seaPlungeElapsed = 0;
+        m._waterMode = false;
+        m.respawnTimer = 0;
+        m.x = m.parkX ?? parkScreenX;
+        sim._playSfx("Play_UI_Game_Mower_Appear_Single");
+        // LawnMower::sub_c68d80 @ 0xc68d80: MOWER_SPAWN at (posX - 98.0f, posY - 130.0f) BU from ground baseline
+        const mPivotY = LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H;
+        sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
+        sim.splats.push({
+          pam: "POPANIM_EFFECTS_MOWER_SPAWN",
+          clip: "animation",
+          pamAnchor: [0, 0],
+          pamAnchorInPamUnits: true,
+          x: m.x - 98.0 * BOARD_TO_PX,
+          y: mPivotY - 130.0 * (CELL_H / 76.0),
+          scale: 1.0,
+          elapsed: 0,
+          dur: 1.25,
+        });
+      }
+    }
+    if (m.active) {
+      m.activeTime = (m.activeTime || 0) + dt;
+      if (m._seaPlunge) {
+        m._seaPlungeElapsed = (m._seaPlungeElapsed || 0) + dt;
+        m.x += mowerSpeedPx * 0.18 * dt;
+        const plungeDur = (rigApi && mowerPam && rigApi.getClipDuration)
+          ? rigApi.getClipDuration(mowerPam, "animation", 1.0)
+          : 1.0;
+        if (m._seaPlungeElapsed >= plungeDur) {
+          m.active = false;
+          m.used = true;
+          m._seaPlunge = false;
+        }
+        continue;
+      }
+      if ((m.chompSlowTimer || 0) > 0) {
+        m.chompSlowTimer = Math.max(0, m.chompSlowTimer - dt);
+      }
+      if (!m._waterMode && sim.tideCol < COLS && m.x >= LAWN_X + sim.tideCol * CELL_W) {
+        m._waterMode = true;
+        sim._playSfx("Play_UI_Game_Mower_Beach_TurnOn");
+      }
+      const effMowSpeedPx = (m.chompSlowTimer || 0) > 0 ? (mowerSpeedPx * 0.55) : mowerSpeedPx;
+      m.x += effMowSpeedPx * dt;
+
+      // LawnMower::vfunc_29 @ 0xc6a08c -> Board::DoPitOfDoomEffects @ 0xaadbb0 -> BoardRegionDeepWater::vfunc_14 @ 0x11ded0c
+      const hasPlankBridge = Array.isArray(sim.plankRows) && sim.plankRows.includes(m.row);
+      if (isPirate && !hasPlankBridge && m.x >= LAWN_X + 5.0 * CELL_W) {
+        m._seaPlunge = true;
+        m._seaPlungeElapsed = 0;
+        sim._playSfx("Play_Zombie_Splash");
+        sim._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
+        const splashClip = Math.random() < 0.5 ? "water_splash_01" : "water_splash_02"; // BoardRegionDeepWater::vfunc_14 @ 0x11ded0c sub_5ccfd0(0,1)
+        sim.splats.push({
+          pam: "POPANIM_EFFECTS_WATER_SPLASH",
+          clip: splashClip,
+          pamAnchor: [95.0, 90.0],
+          pamAnchorInPamUnits: false,
+          x: m.x + 18,
+          y: LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H,
+          scale: ((CELL_H / 76.0) * (600.0 / 1536.0)) / PAM_SCALE,
+          elapsed: 0,
+          dur: 0.75,
+        });
+        continue;
+      }
+
+      if (explodeCol >= 0 && m.x >= LAWN_X + (explodeCol + 0.5) * CELL_W) {
+        const my = LAWN_Y + (m.row + 0.5) * CELL_H;
+        sim.explosions.push({ x: m.x, y: my, t: 0.55, scale: 1.15 });
+        for (const z of sim.zombies) {
+          if (!z.hypnotized && z.row === m.row && Math.abs(z.x - m.x) <= CELL_W * 1.5) {
+            sim._damageZombie(z, 1800, true, [], true, { damageFlags: ["ash_death", "fire"] });
+          }
+        }
+        m.active = false;
+        m.used = true;
+        continue;
+      }
+
+      for (let j = sim.zombies.length - 1; j >= 0; j--) {
+        const z = sim.zombies[j];
+        if (!z || z._thymeWarp || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.isUnderDancerPiano) continue;
+        // LawnMower::vfunc_29 (0xc6a08c): mower rect [posY - 38, posY + 22] misses unpopped high-altitude modern_balloon (HitRect.mY = -65)
+        if (z.flying && !z.balloonPopped && Number(z.hitRect && z.hitRect.mY) <= -50) continue;
+        if (z.row === m.row && Math.abs(z.x - m.x) < 52) {
+          if (typeof m.triggerLawnMowerLaunch === "function") m.triggerLawnMowerLaunch();
+          sim._playSfx("Play_Splat");
+          sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT");
+          sim.splats.push({
+            pam: "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT",
+            clip: "animation",
+            pamAnchor: [195.0, 195.0],
+            pamAnchorInPamUnits: true,
+            x: z.x,
+            y: LAWN_Y + (m.row + 0.62) * CELL_H,
+            scale: (CELL_H / 152.0) / 0.78,
+            elapsed: 0,
+            dur: 0.34,
+          });
+          if (z.isBoss || z.isZombossMech) {
+            const my = LAWN_Y + (m.row + 0.5) * CELL_H;
+            sim.explosions.push({ x: m.x, y: my, t: 0.55, scale: 1.15 });
+            sim._damageZombie(z, 1800, true, [], false, { damageFlags: ["crushing", "bypass_shield"] });
+            m.active = false;
+            m.used = true;
+            break;
+          }
+          m.chompSlowTimer = 0.18;
+          const zm = getZombieMeta(sim, z);
+          const zChain = (zm && zm.classChain) || [];
+          const zProps = (zm && zm.props) || {};
+          const explWhenMowed = Boolean(z.explodesWhenMowed || z.mowDestroyImmediately || zProps.ExplodesWhenMowed);
+          const normWhenMowed = Boolean(z.normalDeathWhenMowed || zProps.NormalDeathWhenMowed);
+
+          if (explWhenMowed) {
+            sim._dropZombieLootAndScoreOnce(z);
+            sim.lastKilledZombiePos = {
+              x: z.x,
+              y: LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H,
+            };
+            sim.zombies.splice(j, 1);
+          } else if (normWhenMowed) {
+            z.hp = 0;
+          } else {
+            sim._dropZombieLootAndScoreOnce(z);
+            sim.lastKilledZombiePos = {
+              x: z.x,
+              y: LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H,
+            };
+            const noLimbs = z.isStandaloneBarrel || z.isCannon || hasExact(zChain, "ZombiePirateBarrel") || hasExact(zChain, "ZombiePirateCannon");
+            const armFrac = typeof z.armDropFraction === "number" ? z.armDropFraction : Number(zProps.ArmDropFraction ?? 0.5);
+            if (armFrac >= 0 && !z._droppedArmFx && !noLimbs) {
+              z._droppedArmFx = true;
+              spawnPartDropGuaranteed(sim, z, "arm");
+            }
+            if (!z.skipHeadDropState && !z.headDropped && !z.keepHeadOnDie && !z.isGarg && !noLimbs) {
+              z.headDropped = true;
+              spawnPartDropGuaranteed(sim, z, "head");
+            }
+            z.mowedDown = true;
+            z.headDropped = true;
+            z.armDropped = true;
+            z.eating = false;
+            z.hp = 0;
+            z.armorHp = 0;
+            sim.mowedZombies = sim.mowedZombies || [];
+            sim.mowedZombies.push({
+              ...z,
+              mowedDown: true,
+              mowerRef: m,
+              x: m.x + 18,
+              row: m.row,
+              hp: 0,
+              armorHp: 0,
+              bleedingOut: true,
+              headDropped: true,
+              armDropped: true,
+              elapsed: 0,
+              dur: 0.38,
+            });
+            sim.zombies.splice(j, 1);
+          }
+        }
+      }
+      if (m.x > Math.max(despawnScreenX, LAWN_X + COLS * CELL_W + 120)) {
+        m.active = false;
+        m.used = true;
+      }
+    }
+  }
+
+  sim.mowedZombies = sim.mowedZombies || [];
+  for (let i = sim.mowedZombies.length - 1; i >= 0; i--) {
+    const mz = sim.mowedZombies[i];
+    mz.elapsed += dt;
+    if (mz.mowerRef && mz.mowerRef.active) {
+      mz.x = mz.mowerRef.x + 18;
+    }
+    if (mz.elapsed >= (mz.dur || 0.38)) {
+      sim.mowedZombies.splice(i, 1);
+    }
+  }
+}

@@ -1533,9 +1533,12 @@ export function installBoardRender() {
       const forceOneShot = modeOverride
         ? Boolean(modeOverride.forceOneShot)
         : Boolean(_blendEntity && (_blendEntity._isOneShotSplat || _blendEntity._rigPlayOneShot));
+      // A dying zombie entry is a { ...z } copy of the live zombie and inherits its _rigPlayLoop / _forceLoopClip (walk/idle loops).
+      // The die clip must never loop: wrapping past its last frame shows frame 0 (headless standing pose) during the alpha fade-out.
+      const isDyingEntityState = Boolean(_blendEntity && _blendEntity._isDyingZombie && !_blendEntity.sporeShrinkDeath);
       const forceLoop = modeOverride
         ? Boolean(modeOverride.forceLoop)
-        : Boolean(_blendEntity && (_blendEntity._forceLoopClip || _blendEntity._rigPlayLoop));
+        : Boolean(_blendEntity && !isDyingEntityState && (_blendEntity._forceLoopClip || _blendEntity._rigPlayLoop));
       const isPermanentPfIdleEntity = Boolean(
         _blendEntity &&
         !((_blendEntity.pfTimer || 0) > 0) &&
@@ -1625,7 +1628,6 @@ export function installBoardRender() {
           (!isActiveLoopingPfEntity && (_blendEntity.pfTimer || 0) > 0 && /^(?:plantfood_stage\d+|plantfood[1234]|pf_burrow|plant_active_burrow)$/.test(lowClipName))
         )
       );
-      const isDyingEntityState = Boolean(_blendEntity && _blendEntity._isDyingZombie && !_blendEntity.sporeShrinkDeath);
       const isDeathClipVariant = /(?:^|[_\s])(?:die\d*|death\d*|chair_crash|imp\s*fall)(?:$|[_\s])/.test(lowClipName);
       const isOneShotRole = (
         forceOneShot ||
@@ -1918,10 +1920,10 @@ export function installBoardRender() {
 
     _h5_shouldLoopClip(clipName, entity) {
       if (entity && (entity._isOneShotSplat || entity._rigPlayOneShot)) return false;
+      if (entity && entity._isDyingZombie && !entity.sporeShrinkDeath) return false;
       if (entity && (entity._forceLoopClip || entity._rigPlayLoop)) return true;
       const low = String(clipName || "").toLowerCase();
       if (!low || low === "idle_stage4") return false;
-      if (entity && entity._isDyingZombie && !entity.sporeShrinkDeath) return false;
       if (/(?:^|[_\s])(?:die\d*|death\d*|charred|electrocuted|spawn|rise|emerge|grow|plant|intro|outro|transition\d*|turn)(?:$|[_\s])/.test(low)) return false;
       return (
         /^(?:idle\d*|walk\d*|eat|water|loop|roll|fly|fly_charmed|charm_fly_up|grab_idle|stun_fx)$/.test(low) ||
@@ -7660,6 +7662,21 @@ export function installBoardRender() {
       const glitterIntroDur = 15.0 / 30.0;
       const glitterClip = glitterJamEl < glitterIntroDur ? "intro" : "animation";
       const glitterClipT = glitterJamEl < glitterIntroDur ? glitterJamEl : (glitterJamEl - glitterIntroDur);
+      // Clip PAM gốc chạy 30fps không nội suy. Renderer vẽ 60fps và nội suy giữa 2 khung, nếu ghép nhầm các dải cầu vồng
+      // thì khung ở giữa bị to nhỏ theo chiều dọc. Ép thời gian về đúng khung gốc (frac = 0) để chỉ vẽ khung chuẩn.
+      // Gõ window.GLITTER_RAINBOW_SMOOTH = true trong console để bật lại nội suy (so sánh).
+      let glTBack = glitterClipT;
+      let glTFront = glitterClipT;
+      if (isGlitterJamming && !(typeof window !== "undefined" && window.GLITTER_RAINBOW_SMOOTH)) {
+        const glSnapT = (pamX, t) => {
+          if (!pamX) return t;
+          const clipX = this._h5_resolvePamClipWithFallback(pamX, glitterClip);
+          const fpsX = (clipX && clipX.fps) || pamX.fps || 30;
+          return (Math.floor(Math.max(0, t) * fpsX + 1e-6) + 0.002) / fpsX;
+        };
+        glTBack = glSnapT(this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_EFFECT_BACK"), glitterClipT);
+        glTFront = glSnapT(this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_80S_GLITTER_EFFECT_FRONT"), glitterClipT);
+      }
       const glitterDrawX = pamDrawX + zFlipX * 285.0 * (CELL_W / 64.0) * zScale;
       const glitterDrawY = footY + 78.0 * bpxY * zScale;
       if (isGlitterJamming && !isInvisiHidden) {
@@ -7670,7 +7687,7 @@ export function installBoardRender() {
             ctx,
             glBackPam,
             glitterClip,
-            glitterClipT,
+            glTBack,
             glitterDrawX,
             glitterDrawY,
             zScale * zPamBaseScaleY,
@@ -7751,7 +7768,7 @@ export function installBoardRender() {
             ctx,
             glFrontPam,
             glitterClip,
-            glitterClipT,
+            glTFront,
             glitterDrawX,
             glitterDrawY,
             zScale * zPamBaseScaleY,

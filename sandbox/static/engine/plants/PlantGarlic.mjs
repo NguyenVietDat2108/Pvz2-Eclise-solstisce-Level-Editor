@@ -196,28 +196,26 @@ export class PlantGarlic extends PlantFramework {
       const lawnRightGa = lawnX + cols * cellW;
       const laneSmokeYGa = footY - 6.0 * bpxY;
       const spanPxGa = Math.max(cellW * 0.6, lawnRightGa - mouthXGa);
-      const stepPxGa = cellW * 1.18;
-      const segCountGa = Math.max(1, Math.ceil(spanPxGa / stepPxGa));
-      for (let si = 0; si < segCountGa; si++) {
-        const distGa = Math.min(spanPxGa - 18.0, si * stepPxGa);
-        b.splats.push({
-          pam: "POPANIM_EFFECTS_GARLIC_PROJECTILE",
-          clip: "animation",
-          x: Math.max(lawnX + (startColGa + 0.52) * cellW, mouthXGa + distGa),
-          y: laneSmokeYGa,
-          vx: 118.0,
-          maxRightX: lawnRightGa + 24.0,
-          delay: (si * stepPxGa) / 360.0,
-          scale: 0.88,
-          alpha: 0.82,
-          pamAnchor: [152.0, 238.0],
-          pamAnchorInPamUnits: true,
-          _cleanGarlicStream: true,
-          elapsed: 0,
-          dur: 76.0 / 30.0,
-          _fixedDuration: true,
-        });
-      }
+      const durGa = 76.0 / 30.0;
+
+      b.splats.push({
+        pam: "POPANIM_EFFECTS_GARLIC_PROJECTILE",
+        clip: "animation",
+        x: Math.max(lawnX + (startColGa + 0.52) * cellW, mouthXGa),
+        y: laneSmokeYGa,
+        vx: spanPxGa / durGa,          // bay hết làn trong đúng 1 lần chạy
+        maxRightX: lawnRightGa + 24.0,
+        delay: 0,
+        scale: 0.88,
+        alpha: 0.82,
+        pamAnchor: [152.0, 238.0],
+        pamAnchorInPamUnits: true,
+        _cleanGarlicStream: true,
+        elapsed: 0,
+        dur: durGa,
+        _fixedDuration: true,
+      });
+      
     }
 
     // sub_e3b6bc (0xe3b6bc) -> sub_86f180 (0x86f180) & sub_e3b850 (0xe3b850): query row zombies from plant col rightward
@@ -280,18 +278,21 @@ export class PlantGarlic extends PlantFramework {
       : Math.max(0.05, Number(props.PlantFoodGasEffectDelay ?? (isGarlimite ? 2.0 : 1.0)));
 
     if (isGarlimite) {
-      p._garlimitePfSeq = [
-        { clip: "plantfood", dur: 89.0 / 30.0 },
-        { clip: "plantfood2", dur: 20.0 / 30.0 },
-        { clip: "plantfood3", dur: 17.0 / 30.0 },
-        { clip: "plantfood4", dur: 30.0 / 30.0 },
+      p._pfClipSeq = [
+        { clip: "plantfood",  dur: 89.0 / 30.0, loop: false },
+        { clip: "plantfood2", dur: 20.0 / 30.0, loop: false },
+        { clip: "plantfood3", dur: 17.0 / 30.0, loop: false },
+        { clip: "plantfood4", dur: 30.0 / 30.0, loop: false },
       ];
+      p._garlimitePfSeq = null;
       p.pfAnimClip = null;
     } else {
+      p._pfClipSeq = null;
       p._garlimitePfSeq = null;
       p.pfAnimClip = "plantfood";
     }
-    p.pfTimer = Math.max(pfDurGa, gasDelayGa + 0.35);
+    const seqTotal = p._pfClipSeq ? p._pfClipSeq.reduce((s, x) => s + x.dur, 0): pfDurGa;
+    p.pfTimer = Math.max(seqTotal + 0.05, gasDelayGa + 0.35);
     const now = cppGetBoardTime(b, p);
     this.f32_10 = now + gasDelayGa;
     p._garlicGasScheduledAt = this.f32_10;

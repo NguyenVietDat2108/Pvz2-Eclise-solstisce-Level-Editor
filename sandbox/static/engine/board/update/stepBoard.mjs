@@ -1,0 +1,364 @@
+/**
+ * stepBoard.mjs
+ * Board Frame Orchestrator — Deterministic per-frame board tick orchestrating all 12 subsystems in exact libPVZ2 frame order.
+ * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
+ */
+
+import { syncSharedViewport, clamp } from "./shared/ViewportState.mjs";
+import { ensureUpdateCaches, getGridMeta } from "./data/UpdateCaches.mjs";
+import { makeTosserLaunchArc } from "./math/Collision2D.mjs";
+import { stepPlants } from "./pipelines/PlantPipeline.mjs";
+import { stepProjectiles } from "./pipelines/ProjectilePipeline.mjs";
+import { stepZombies } from "./pipelines/ZombiePipeline.mjs";
+import { stepAudioSubsystems } from "./systems/AudioSystem.mjs";
+import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveVisualStates, triggerObjectiveFail } from "./systems/ChallengeSystem.mjs";
+import { completeSporeshroomZombieConversion } from "./systems/ConditionsSystem.mjs";
+import { stepDinos } from "./systems/DinoSystem.mjs";
+import { stepSeedBankOrConveyor, stepSunAndCollectables } from "./systems/EconomySystem.mjs";
+import { stepFrostWinds, stepHurrikaleWaves, stepSplats } from "./systems/EffectsSystem.mjs";
+import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems } from "./systems/GridItemSystem.mjs";
+import { stepMowers } from "./systems/MowerSystem.mjs";
+import { cellHasLilyPad } from "./systems/PlantAbilitiesSystem.mjs";
+import { stepPortals } from "./systems/PortalSystem.mjs";
+import { stepWaveProgression } from "./systems/WaveSystem.mjs";
+
+export function stepBoard(sim, dt) {
+  const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
+  const caches = ensureUpdateCaches(sim);
+  sim.time += dt;
+  if (Array.isArray(sim.projectiles)) {
+    for (let pi = 0; pi < sim.projectiles.length; pi++) {
+      const pr0 = sim.projectiles[pi];
+      if (pr0 && typeof pr0.groundY === "number") {
+        pr0._stepStartGroundY = pr0.groundY;
+      }
+    }
+  }
+  sim.sunHoldoutTimer += dt;
+  const ch = (sim.state && sim.state.challenges) || {};
+  if (ch.sunHoldoutSeconds > 0 && sim.sunHoldoutTimer >= ch.sunHoldoutSeconds) {
+    sim.sunHoldoutAchieved = true;
+  }
+  if (sim.enlightenTimer > 0) sim.enlightenTimer = Math.max(0, sim.enlightenTimer - dt);
+  if (sim.iceFlashTimer > 0) sim.iceFlashTimer = Math.max(0, sim.iceFlashTimer - dt);
+  if (sim.bannerTimer > 0) sim.bannerTimer -= dt;
+  sim._stepFlyingCoins(dt);
+
+  // Level Timer challenge check
+  if (ch.levelTimer > 0 && sim.time > ch.levelTimer && !sim.outcome) {
+    triggerObjectiveFail(sim, "TIME'S UP!", `Complete the level within ${ch.levelTimer}s!`);
+    return;
+  }
+
+  // 1. Pending delayed zombie spawns & ambush callbacks
+  for (let i = sim.pendingWaveSpawns.length - 1; i >= 0; i--) {
+    const pw = sim.pendingWaveSpawns[i];
+    pw.rem -= dt;
+    if (pw.rem <= 0) {
+      const ze = pw.ze;
+      const cnt = Math.max(1, Number(ze.count || 1));
+      const pfSet = sim._rollPfIndices(cnt, Number(ze.plantfood || 0));
+      for (let k = 0; k < cnt; k++) {
+        const rawRow = Number(ze.row);
+        const r = Number.isFinite(rawRow) && rawRow >= 1 && rawRow <= ROWS ? rawRow - 1 : -1;
+        sim.spawnZombie(ze.id, r, LAWN_X + COLS * CELL_W + 30 + k * 34, pfSet.has(k), ze.spec || null);
+      }
+      sim.pendingWaveSpawns.splice(i, 1);
+    }
+  }
+
+  for (let i = sim.pendingAmbushActions.length - 1; i >= 0; i--) {
+    const pa = sim.pendingAmbushActions[i];
+    pa.rem -= dt;
+    pa.elapsed = (pa.elapsed || 0) + dt;
+    if (pa.rem <= 0) {
+      sim.pendingAmbushActions.splice(i, 1);
+      if (pa.fn) pa.fn();
+    }
+  }
+
+  if (typeof sim._h2_ensureTickSubsystems === "function") {
+    sim._h2_ensureTickSubsystems();
+  }
+
+  // 1b. Active Frost Winds, Dinosaurs (CreatureTypes + Dinosaur*PropertySheet), Portals (GridItemZombiePortal), Tide Wave
+  stepFrostWinds(sim, dt);
+  stepHurrikaleWaves(sim, dt);
+  stepDinos(sim, dt, caches);
+  stepPortals(sim, dt, caches);
+  stepAudioSubsystems(sim, dt);
+
+  if (sim.activeTideWave) {
+    sim.activeTideWave.elapsed += dt;
+    if (sim.activeTideWave.elapsed >= sim.activeTideWave.dur) {
+      sim.activeTideWave = null;
+    }
+  }
+
+  // 2. Conveyor Belt OR SeedBank packet cooldowns
+  stepSeedBankOrConveyor(sim, dt);
+
+  // 3. Sky SunDropper, SunBombChallenge physics, Ra sun pull, Ground Coins, PlantFood Drops
+  stepSunAndCollectables(sim, dt, ch, caches);
+
+  // 4. Wave progression & end-of-level victory bag
+  if (stepWaveProgression(sim, dt, caches)) {
+    return;
+  }
+
+  // 5. Minecarts & GridItems (pushable blocks, GoldTile, GridItemZombiePortal, timed GridItemLava/GridItemCrater, gravestone spawners)
+  stepMinecartsAndGridItems(sim, dt, caches);
+
+  // 6. Plants update (C++ frameworkChain, Powers, Actions, PAM event fire sync)
+  stepPlants(sim, dt, caches);
+
+  // 7. Splats & Projectiles (APK_COMPILED_RIGS.board.projectileKinematics Verlet step + ProjectileTypes)
+  stepSplats(sim, dt);
+  stepProjectiles(sim, dt, caches);
+
+  // 8. LawnMowers (APK_COMPILED_RIGS.board.lawnMower + LawnMowerProperties + StarChallengeSaveMowersProps)
+  stepMowers(sim, dt, ch, caches);
+  stepObjectiveVisualStates(sim, dt, ch);
+
+  // 9. Dying Zombies (full die clip + 0.50s linear alpha fade) & Squished Plants decay
+  sim.squishedPlants = sim.squishedPlants || [];
+  for (let i = sim.dyingZombies.length - 1; i >= 0; i--) {
+    const dz = sim.dyingZombies[i];
+    dz.elapsed += dt;
+    dz.animClock = (typeof dz.animClock === "number" && Number.isFinite(dz.animClock))
+      ? (dz.animClock + dt)
+      : ((sim.animTime || 0) + dt);
+    if (dz.hitFlashTimer > 0) {
+      dz.hitFlashTimer = Math.max(0, dz.hitFlashTimer - dt);
+    }
+    if (dz.sporeShrinkDeath) {
+      const sDur = Math.max(0.001, Number(dz.sporeDur || 0.50));
+      const uS = clamp(dz.elapsed / sDur, 0, 1);
+      // Zombie::vfunc_151 (0xc53890..0xc5389c): m_scale = 1.0f - sub_7ca638(3, t) = (1 - t)^2
+      dz.sporeScaleMul = (1.0 - uS) * (1.0 - uS);
+      dz.sporeTintStage = clamp(Math.round(8 + uS * 12), 0, 20);
+      dz.alpha = 1.0;
+      if (dz.elapsed >= sDur) {
+        completeSporeshroomZombieConversion(sim, dz);
+        sim.dyingZombies.splice(i, 1);
+      }
+      continue;
+    }
+    if (dz._impPackDropPending && dz.elapsed >= (dz.packEvtSec || (16.0 / 30.0))) {
+      dz._impPackDropPending = false;
+      const bCol = clamp(Number(dz.packDropCol ?? Math.floor((dz.x - LAWN_X) / CELL_W)), 0, COLS - 1);
+      const bRow = clamp(Math.round(dz.row ?? 0), 0, ROWS - 1);
+      const packMeta = (caches.gridByClass && caches.gridByClass.get("GridItemBackpack") && caches.gridByClass.get("GridItemBackpack")[0]) || null;
+      const packId = (packMeta && packMeta.id) || (sim.gridMap && sim.gridMap.has("backpack") ? "backpack" : "");
+      if (packId && !sim.gridItems.some((g) => g && g.col === bCol && g.row === bRow && (String(g.id || "").toLowerCase() === packId.toLowerCase() || Boolean(getGridMeta(sim, g)?.isTent) || Boolean(getGridMeta(sim, g)?.isGravestone)))) {
+        sim.spawnGridItem(packId, bCol, bRow);
+      }
+    }
+    if (dz._surferBoardDropPending && dz.elapsed >= (dz.boardDropSec || 0.45)) {
+      dz._surferBoardDropPending = false;
+      dz.droppedSurfboard = true;
+      const sCol = clamp(Number(dz.boardDropCol ?? Math.floor((dz.x - LAWN_X) / CELL_W)), 0, COLS - 1);
+      const sRow = clamp(Math.round(dz.row ?? 0), 0, ROWS - 1);
+      const inWaterDrop = typeof sim.tideCol === "number" && sim.tideCol < COLS && sCol >= sim.tideCol;
+      const onLilyPadDrop = cellHasLilyPad(sim, sCol, sRow);
+      if (inWaterDrop || onLilyPadDrop) {
+        shatterSurfboardAt(sim, sCol, sRow);
+      } else {
+        const sbId = caches.surfboardGridId || (sim.gridMap && sim.gridMap.has("surfboard") ? "surfboard" : "");
+        if (sbId && !sim.gridItems.some((g) => g && g.col === sCol && g.row === sRow && String(g.id || "").toLowerCase() === sbId.toLowerCase())) {
+          const sbGi = sim.spawnGridItem(sbId, sCol, sRow);
+          if (sbGi) {
+            sbGi._slammedIntro = true;
+            sbGi.spawnElapsed = 0;
+          }
+        }
+      }
+    }
+    // ZombieLostCityBug::vfunc_170 (0xb9abf4) -> sub_b9a998 (0xb9a998):
+    // on "spawn_basic" (f28), spawn dropped basic rider at exact rodata 0x1bcfb20 = {-11.0f, -4.0f} BU,
+    // propagate Condition 44 shrink (0xb9ab38), and immediately destroy parent Bug rig (sub_8aeb28 @ 0xb9ac94)
+    if (dz._bugSpawnPending && dz.elapsed >= (dz.bugSpawnSec || (28.0 / 30.0))) {
+      dz._bugSpawnPending = false;
+      const rId = dz.bugRiderId;
+      if (rId && sim.zombieMap && sim.zombieMap.has(String(rId).toLowerCase())) {
+        const baseRowBug = clamp(Math.round(dz.row ?? 0), 0, ROWS - 1);
+        const riderZ = (dz._bugOwner && typeof dz._bugOwner.onPopAnimEvent === "function")
+          ? dz._bugOwner.onPopAnimEvent(dz._bugOwner.m_animRig || null, "spawn_basic", sim, dz)
+          : sim.spawnZombie(rId, baseRowBug, dz.x + (Boolean(dz.hypnotized || dz.walkingRight) ? 11.0 : -11.0) * BOARD_TO_PX, false, {
+            walkingRight: Boolean(dz.walkingRight),
+            hypnotized: Boolean(dz.hypnotized),
+          });
+        if (riderZ) {
+          // sub_b9a998 (0xb9a998) rodata 0x1bcfb20 = {-11.0f, -4.0f}: die_bug already landed at baseRowBug ground line (-4.0 BU ArtCenter offset settled during f0..f6), so riderZ lands directly on baseRowBug with zero post-drop _laneShift slip
+          riderZ.visualRow = baseRowBug;
+          riderZ.animOffset = 0;
+          riderZ.walkAnimTime = 0;
+          riderZ._gsSeededOnce = true;
+          riderZ._ccSkipBlendOnce = true;
+          riderZ._laneShift = null;
+          if (dz.shrunk || dz.shrunken || (dz._bugOwner && dz._bugOwner.m_shrunkenWhenDying)) {
+            if (typeof sim._applyZombieShrink === "function") {
+              sim._applyZombieShrink(riderZ);
+            } else {
+              riderZ.shrunk = true;
+              riderZ.shrunken = true;
+              riderZ.shrunkenScale = dz.shrunkenScale || 0.5;
+            }
+          }
+          if (sim._checkZombieWaterDropDrown(riderZ)) {
+            sim._dropZombieLootAndScoreOnce(riderZ);
+            const rIdx = sim.zombies.indexOf(riderZ);
+            if (rIdx !== -1) sim.zombies.splice(rIdx, 1);
+          }
+        }
+      }
+      sim.dyingZombies.splice(i, 1);
+      continue;
+    }
+    // ZombiePirateCannon sub_bc7544: at final_die use_action (f24 Pirate / f32 Carnie), launch ExplosionImpSpawnCount imps from barrel (x - 55, z + 69 BU) in parabolic arcs across shuffled lanes
+    if (dz._cannonBurstPending && dz.elapsed >= (dz.cannonBurstSec || 0.80)) {
+      dz._cannonBurstPending = false;
+      const cImpId = dz.cannonImpId;
+      if (cImpId && sim.zombieMap && sim.zombieMap.has(String(cImpId).toLowerCase())) {
+        const dzProps = (dz.obb && dz.obb.props && dz.obb.props.objdata) || {};
+        const spawnCnt = Math.max(0, Number(dzProps.ExplosionImpSpawnCount ?? ROWS));
+        const cMinB = clamp(Number(dzProps.ExplosionImpTargetColumnMin ?? 2), 0, COLS - 1);
+        const cMaxB = clamp(Math.max(cMinB, Number(dzProps.ExplosionImpTargetColumnMax ?? 5)), cMinB, COLS - 1);
+        const hBu = Math.max(60, Number(dzProps.ExplosionImpLaunchHeight ?? 300));
+        const tBase = Math.max(0.55, Number(dzProps.ExplosionImpLaunchTime ?? 1.5));
+        const tVar = Math.max(0, Number(dzProps.ExplosionImpLaunchTimeVariance ?? 0.5));
+        const lanes = [];
+        for (let lr = 0; lr < ROWS; lr++) lanes.push(lr);
+        for (let li = lanes.length - 1; li > 0; li--) {
+          const lj = Math.floor(Math.random() * (li + 1));
+          const tmpL = lanes[li]; lanes[li] = lanes[lj]; lanes[lj] = tmpL;
+        }
+        const barrelX = clamp(dz.x - 55.0 * BOARD_TO_PX, LAWN_X + 20, LAWN_X + (COLS + 1.2) * CELL_W);
+        const srcRowB = clamp(Math.round(dz.row ?? 2), 0, ROWS - 1);
+        for (let kImp = 0; kImp < spawnCnt; kImp++) {
+          const dstRowB = spawnCnt === 1 ? srcRowB : lanes[kImp % lanes.length];
+          const dstColB = cMinB + Math.floor(Math.random() * (cMaxB - cMinB + 1));
+          const landXB = LAWN_X + (dstColB + 0.35 + Math.random() * 0.30) * CELL_W;
+          const durB = Math.max(0.45, tBase + (Math.random() * 2.0 - 1.0) * tVar);
+          sim.spawnZombie(cImpId, dstRowB, barrelX, false, {
+            visualRow: srcRowB,
+            zHeightBoard: 69.0,
+            launchLiftY: 69.0 * (CELL_H / 76.0),
+            launchArc: makeTosserLaunchArc(barrelX, landXB, 69.0, 0.0, hBu, durB, srcRowB, dstRowB),
+          });
+        }
+      }
+    }
+    if (dz._healerStaffPending && dz.elapsed >= (dz.healerStaffSec || (9.0 / 30.0))) {
+      dz._healerStaffPending = false;
+      if (dz.healerStaffGid && typeof dropRomanHealerStaffAt === "function") {
+        dropRomanHealerStaffAt(sim, dz, dz.healerStaffGid, dz.healerStaffCol, dz.healerStaffRow);
+      }
+    }
+    const fadeLen = typeof dz.fadeDur === "number" ? dz.fadeDur : 0.50;
+    dz.alpha = fadeLen <= 0
+      ? (dz.dur >= 7.5 && dz.elapsed > dz.dur - 0.50 ? clamp((dz.dur - dz.elapsed) / 0.50, 0, 1) : 1.0)
+      : (dz.elapsed <= dz.dur ? 1.0 : clamp(1.0 - (dz.elapsed - dz.dur) / Math.max(0.001, fadeLen), 0, 1));
+    if (dz.elapsed >= dz.dur + fadeLen) {
+      sim.dyingZombies.splice(i, 1);
+    }
+  }
+  for (let i = sim.squishedPlants.length - 1; i >= 0; i--) {
+    const sp = sim.squishedPlants[i];
+    sp.elapsed = (sp.elapsed || 0) + dt;
+    const spDur = typeof sp.dur === "number" ? sp.dur : 0.95;
+    sp.life = Math.max(0, spDur - sp.elapsed);
+    if (sp.elapsed >= spDur) {
+      sim.squishedPlants.splice(i, 1);
+    }
+  }
+  if (sim.crushedPlants && sim.crushedPlants !== sim.squishedPlants && sim.crushedPlants.length) {
+    for (let i = sim.crushedPlants.length - 1; i >= 0; i--) {
+      const cp = sim.crushedPlants[i];
+      cp.elapsed = (cp.elapsed || 0) + dt;
+      cp.life = (typeof cp.life === "number" ? cp.life : 0.95) - dt;
+      if (cp.life <= 0) sim.crushedPlants.splice(i, 1);
+    }
+  }
+
+  // 10. Live Zombies update (C++ classChain + ZombiePropertySheet + ZombieActions + win/mower threshold)
+  const bgCellsBeforeZ = sim.isBeghouled ? snapshotBeghouledPlantCells(sim) : null;
+  stepZombies(sim, dt, ch, caches);
+  stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ);
+
+  // 11. Detached part drops & transient FX
+  // ZombieParticle sub_89998c: every ground contact keeps 0.381966 of vx / vz / spin until the bounce is slower than
+  // 5 BU/s; vtable[29] then lets it rest 2.0s and fades it out over 0.5s
+  const zpSettleSpeed = 5.0 * (CELL_H / 76.0);
+  for (let i = sim.partDrops.length - 1; i >= 0; i--) {
+    const pd = sim.partDrops[i];
+    pd.age = (pd.age || 0) + dt;
+    if (pd._magnetPull) {
+      const mp = pd._magnetPull;
+      mp.elapsed += dt;
+      const mPlant = mp.plant;
+      const plantAlive = Boolean(mPlant && mPlant.hp > 0 && sim.plants.includes(mPlant));
+      if (!plantAlive) {
+        sim.partDrops.splice(i, 1);
+        continue;
+      }
+      const mRow = typeof mPlant.row === "number" ? mPlant.row : 0;
+      mp.targetX = mPlant.worldX ?? (LAWN_X + (mPlant.col + 0.5) * CELL_W);
+      mp.targetY = LAWN_Y + (mRow + PLANT_CELL_Y) * CELL_H - 42;
+      if (mp.elapsed < mp.flyDur) {
+        const uM = clamp(mp.elapsed / Math.max(0.05, mp.flyDur), 0, 1);
+        const eM = 1.0 - Math.pow(1.0 - uM, 2.2);
+        pd.x = mp.startX + (mp.targetX - mp.startX) * eM;
+        pd.y = mp.startY + (mp.targetY - mp.startY) * eM - Math.sin(uM * Math.PI) * 34.0;
+        pd.rot = uM * 0.45;
+        pd._magnetAlpha = 1.0;
+      } else {
+        pd.x = mp.targetX;
+        pd.y = mp.targetY + Math.sin((mp.elapsed - mp.flyDur) * 5.0) * 2.5;
+        pd.rot = 0.25 * Math.sin((mp.elapsed - mp.flyDur) * 3.0);
+        const remHold = (mPlant.reloadTimer || 0);
+        pd._magnetAlpha = remHold < 0.6 ? clamp(remHold / 0.6, 0, 1) : 1.0;
+        if (remHold <= 0.02 || mp.elapsed >= mp.flyDur + mp.holdDur) {
+          sim.partDrops.splice(i, 1);
+        }
+      }
+      continue;
+    }
+    if (pd.settled) {
+      pd.restTime = (pd.restTime || 0) + dt;
+      if (pd.restTime >= 2.5) sim.partDrops.splice(i, 1);
+      continue;
+    }
+    if (pd.age > 12.0) {
+      sim.partDrops.splice(i, 1);
+      continue;
+    }
+    pd.x += pd.vx * dt;
+    pd.vy += (pd.gravity || 1520) * dt;
+    pd.y += pd.vy * dt;
+    pd.rot += pd.vr * dt;
+    if (pd.y >= pd.groundY && pd.vy > 0) {
+      pd.y = pd.groundY;
+      pd.vx *= 0.381966;
+      pd.vr *= 0.381966;
+      pd.vy = -pd.vy * 0.381966;
+      if (Math.abs(pd.vy) < zpSettleSpeed) {
+        pd.vx = 0;
+        pd.vy = 0;
+        pd.vr = 0;
+        pd.settled = true;
+        pd.restTime = 0;
+      }
+    }
+  }
+
+  for (let i = sim.explosions.length - 1; i >= 0; i--) {
+    sim.explosions[i].t -= dt;
+    if (sim.explosions[i].t <= 0) sim.explosions.splice(i, 1);
+  }
+  for (let i = sim.fx.length - 1; i >= 0; i--) {
+    sim.fx[i].t -= dt;
+    sim.fx[i].y -= 22 * dt;
+    if (sim.fx[i].t <= 0) sim.fx.splice(i, 1);
+  }
+}

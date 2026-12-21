@@ -12,7 +12,7 @@
  *       onSpawn(board), updateSpecialBehavior(dt, speedMul, board), modifyIncomingDamage(damageInfo, board),
  *       onStartDeath(mode, suppressSpawns, board), onEatingTarget(plantTarget, shieldTarget, dt, speedMul, board).
  */
-import { getClipDurationSeconds, selectZombieDeathClip } from "../anim/PopAnimRig.mjs";
+import { getClipDurationSeconds, selectZombieDeathClip } from "../anim/PopAnimRigController.mjs";
 import {
   BOARD_SPACE,
   boxesOverlap600p,

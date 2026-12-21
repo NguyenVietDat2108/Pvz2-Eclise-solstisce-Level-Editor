@@ -4,7 +4,7 @@
  * RTTI Inheritance: GridSquareCoveringFlame -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x24a5590 (58 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const FLAME_POPANIM_ID = "POPANIM_EFFECTS_ZOMBOSS_DARK_FIREBALL";
 const FLAME_INITIAL_CLIP = "impact";

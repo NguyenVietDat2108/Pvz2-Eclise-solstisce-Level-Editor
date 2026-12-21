@@ -4,12 +4,12 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { ensureUpdateCaches, getPlantTierProps, getZombieMeta, zombiePamId } from "../data/UpdateCaches.mjs";
-import { parseCollisionMask } from "../math/Collision2D.mjs";
-import { evalRestrictionSet, hasCI, hasExact } from "../math/RtidHelpers.mjs";
-import { spawnPartDropGuaranteed } from "./EffectsSystem.mjs";
-import { destroyGridItemWithEffects } from "./GridItemSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { ensureUpdateCaches, getPlantTierProps, getZombieMeta, zombiePamId } from "../core/UpdateCaches.mjs";
+import { parseCollisionMask } from "../core/Collision2D.mjs";
+import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
+import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
+import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
   if (typeof rawKey === "number" && Number.isFinite(rawKey)) return rawKey;
@@ -525,86 +525,6 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
       }
     }
   }
-}
-
-export function getCondSpeedFactor(sim, z, ignoreGum = false) {
-  if (!z) return 1.0;
-  const extFn = sim._getZombieConditionSpeedFactor;
-  if (typeof extFn === "function") {
-    return extFn.call(sim, z, ignoreGum);
-  }
-  if ((z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (!ignoreGum && (z.gumHp || 0) > 0)) {
-    return 0;
-  }
-
-  const caches = ensureUpdateCaches(sim);
-  const active = new Set();
-  if ((z.chillTimer || 0) > 0) active.add("chilled");
-  if ((z.stallTimer || 0) > 0) active.add("stalled");
-  if (z._onSap || (z.sapTimer || 0) > 0) active.add("sapped");
-  if ((z.dinoSpeedTimer || 0) > 0) active.add("speedup3");
-  if ((z.terrifiedTimer || 0) > 0) active.add("terrified");
-
-  const addRawCond = (rawName) => {
-    const low = String(rawName || "").toLowerCase();
-    if (!low) return false;
-    const ev = resolveCondEnum(sim, low);
-    if (isImmobilizingEnum(ev)) return true;
-    if (ev === 0) active.add("chilled");
-    else if (ev === 35) active.add("stalled");
-    else if (ev === 32 || ev === 36) active.add("sapped");
-    active.add(low);
-    return false;
-  };
-
-  if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
-    for (const [k, v] of Object.entries(z.speedCondTimers)) {
-      if (v > 0 && addRawCond(k)) return 0;
-    }
-  }
-  if (z.activeConditions) {
-    if (z.activeConditions instanceof Map) {
-      for (const [k, v] of z.activeConditions.entries()) {
-        const rem = typeof v === "number" ? v : Number((v && (v.timer ?? v.rem ?? v.remaining ?? v.duration)) ?? 1);
-        if (rem > 0 && addRawCond(k)) return 0;
-      }
-    } else if (Array.isArray(z.activeConditions)) {
-      for (const item of z.activeConditions) {
-        if (!item) continue;
-        const rem = Number(item.timer ?? item.rem ?? item.remaining ?? item.duration ?? 1);
-        if (rem > 0 && addRawCond(item.condition ?? item.cond ?? item.type)) return 0;
-      }
-    } else if (Object(z.activeConditions) === z.activeConditions) {
-      for (const [k, v] of Object.entries(z.activeConditions)) {
-        const rem = typeof v === "number" ? v : Number((v && (v.timer ?? v.rem ?? v.remaining ?? v.duration)) ?? 1);
-        if (rem > 0 && addRawCond(k)) return 0;
-      }
-    }
-  }
-
-  if (caches.speedCondGroups.length > 0) {
-    let mul = 1.0;
-    for (const grp of caches.speedCondGroups) {
-      let grpVal = null;
-      for (const item of grp) {
-        if (item.cond && active.has(item.cond) && Number.isFinite(item.val)) {
-          grpVal = grpVal === null ? item.val : Math.min(grpVal, item.val);
-        }
-      }
-      if (grpVal !== null) mul *= grpVal;
-    }
-    if (active.has("terrified") && mul < 4.5) mul *= 5.0;
-    return mul * (z.speedScale != null ? z.speedScale : 1.0);
-  }
-
-  const terrBoost = active.has("terrified") ? 5.0 : 1.0;
-  const fbSlow = terrBoost * (active.has("sapped") ? 0.5 : 1.0) * (active.has("stalled") ? 0.5 : (active.has("chilled") ? 0.5 : 1.0));
-  if (typeof sim._computeZombieSpeedMultiplier === "function") {
-    const computed = sim._computeZombieSpeedMultiplier(z);
-    if (fbSlow !== 1.0 && computed === 1.0) return fbSlow;
-    return computed < 4.5 ? computed * terrBoost : computed;
-  }
-  return fbSlow * (z.speedScale != null ? z.speedScale : 1.0);
 }
 
 export function petrifyZombiesInArea(sim, pr, centerX, centerGroundY, primaryZ, caches) {

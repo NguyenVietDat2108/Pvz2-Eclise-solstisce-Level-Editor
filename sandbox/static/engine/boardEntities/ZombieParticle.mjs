@@ -4,7 +4,7 @@
  * RTTI Inheritance: ZombieParticle -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23a90c0 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const FLOAT_MAX = 3.4028235e38;
 const PARTICLE_DEFAULT_ALPHA = 255;

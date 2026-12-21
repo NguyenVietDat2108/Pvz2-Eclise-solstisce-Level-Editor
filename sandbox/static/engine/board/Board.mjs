@@ -9,6 +9,19 @@ import {
   setViewportUseLawnZoom,
   onViewportSpaceChange,
 } from "../core/BoardCoordinates.mjs";
+import {
+  getPlantTierProps,
+  getZombieMeta,
+} from "../core/UpdateCaches.mjs";
+import {
+  evaluateEndOfLevelChallenges,
+  triggerObjectiveFail,
+} from "../levelModules/ChallengeSystem.mjs";
+import {
+  stepPreStartZombies,
+  stepVictoryOutro,
+} from "../levelModules/WaveSystem.mjs";
+import { stepBoard } from "./BoardStep.mjs";
 
 let _installBoard_done = false;
 export function installBoard() {
@@ -626,10 +639,8 @@ export function installBoard() {
       const posY = 222.0 + effRow * 76.0;
       let hr = p.hitRectAdjust || null;
       if (!hr) {
-        if (typeof this._h4_getPlantTierProps === "function") {
-          const tp = this._h4_getPlantTierProps(p);
-          hr = (tp && tp.HitRectAdjust) || null;
-        }
+        const tp = getPlantTierProps(this, p);
+        hr = (tp && tp.HitRectAdjust) || null;
         if (!hr && p.obb && p.obb.props && p.obb.props.objdata) {
           hr = p.obb.props.objdata.HitRectAdjust || null;
         }
@@ -744,7 +755,7 @@ export function installBoard() {
       const n = tx.length;
       const f = ((Math.floor(Math.max(0, t) * fps) % n) + n) % n;
       const dxBu = (tx[f] - hx[f]) * 0.5 * Number(z.artScale || 1);
-      const zm = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(z) : null;
+      const zm = getZombieMeta(this, z);
       const maxReach = Number(((zm && zm.props) || {}).MaxTorchReach ?? 50);
       return Math.max(dxBu, -maxReach);
     }
@@ -4510,12 +4521,10 @@ export function installBoard() {
 
     _w6c_triggerLevelVictory() {
       if (this.outcome) return;
-      if (typeof this._evaluateEndOfLevelChallenges === "function") {
-        this._evaluateEndOfLevelChallenges();
-      }
+      evaluateEndOfLevelChallenges(this);
       if (this.challengeFailedReason) {
         this.playState = "lost";
-        this._triggerObjectiveFail("OBJECTIVE FAILED!", this.challengeFailedReason);
+        triggerObjectiveFail(this, "OBJECTIVE FAILED!", this.challengeFailedReason);
         return;
       }
       const lastPos = this.lastKilledZombiePos || { x: LAWN_X + 5.5 * CELL_W, y: LAWN_Y + 2.5 * CELL_H };
@@ -5530,7 +5539,7 @@ export function installBoard() {
             }
             this.animTime += rawDt;
             advanceIdlePlantClocks(rawDt);
-            this._stepPreStartZombies(rawDt);
+            stepPreStartZombies(this, rawDt);
             if (this.objectivesDismissed) {
               this.objectivesFadeElapsed = (this.objectivesFadeElapsed || 0) + rawDt;
               if (this.objectivesFadeElapsed >= 1.40) {
@@ -5550,7 +5559,7 @@ export function installBoard() {
             }
             this.animTime += rawDt;
             advanceIdlePlantClocks(rawDt);
-            this._stepPreStartZombies(rawDt);
+            stepPreStartZombies(this, rawDt);
             this.introElapsed = (this.introElapsed || 0) + rawDt;
             const tPan = this.introPanDur || 1.20;
             const tStreetHold = this.introStreetHoldDur ?? 0.45;
@@ -5621,7 +5630,7 @@ export function installBoard() {
           if (!this.paused) {
             this.animTime += rawDt;
             advanceIdlePlantClocks(rawDt);
-            this._stepPreStartZombies(rawDt);
+            stepPreStartZombies(this, rawDt);
             this.chooserOutElapsed = (this.chooserOutElapsed || 0) + rawDt;
             const holdD = this.chooserOutHoldDur ?? 0.80;
             const panD = Math.max(0.25, this.chooserOutDur || 0.90);
@@ -5672,7 +5681,7 @@ export function installBoard() {
           if (!this.paused) {
             this.animTime += rawDt;
             advanceIdlePlantClocks(rawDt);
-            this._stepPreStartZombies(rawDt);
+            stepPreStartZombies(this, rawDt);
             const cTgt = this.chooserSlideTarget ?? 1;
             if (this.chooserSlide !== cTgt) {
               const dS = cTgt - (this.chooserSlide || 0);
@@ -5788,7 +5797,7 @@ export function installBoard() {
               let remSim = rawDt * this.speed;
               while (remSim > 1e-6) {
                 const subDt = Math.min(rawDt, remSim);
-                this.step(subDt);
+                stepBoard(this, subDt);
                 remSim -= subDt;
               }
             } else {
@@ -5800,7 +5809,7 @@ export function installBoard() {
                   this._sweepLawnCoinsToBank();
                 }
                 advanceIdlePlantClocks(rawDt);
-                this._stepVictoryOutro(rawDt);
+                stepVictoryOutro(this, rawDt);
               } else if (this.outcome === "lose") {
                 if (this.loseZombie) {
                   this.loseZombie.x = Math.min(this.loseZombie.x, LOSE_LINE_X);
@@ -5814,7 +5823,7 @@ export function installBoard() {
                   this.loseZombie.eatAnimTime = (typeof this.loseZombie.eatAnimTime === "number" ? this.loseZombie.eatAnimTime : 0) + rawDt;
                   this.loseZombie.animClock = (typeof this.loseZombie.animClock === "number" ? this.loseZombie.animClock : 0) + rawDt;
                 } else if ((this.loseElapsed || 0) < 2.2) {
-                  this._stepPreStartZombies(rawDt, true);
+                  stepPreStartZombies(this, rawDt, true);
                 }
               }
             }
@@ -6946,8 +6955,13 @@ export function installBoard() {
   const apkMethodOwners = new Map();
   for (const key of Reflect.ownKeys(Board.prototype)) apkMethodOwners.set(key, "apk_classes/boardAndCore/Board.js");
 
-  function registerClassSubsystem(TargetClass, moduleTag, methods) {
-    const descriptors = Object.getOwnPropertyDescriptors(methods);
+  // Accepts either a plain method bag (the legacy install modules) or an ES6 class whose
+  // prototype methods become Board hooks. Class prototypes carry a non-enumerable `constructor`
+  // that must not be copied over Board.prototype.
+  function registerClassSubsystem(TargetClass, moduleTag, methodsOrClass) {
+    const proto = typeof methodsOrClass === "function" && methodsOrClass.prototype ? methodsOrClass.prototype : methodsOrClass;
+    const descriptors = Object.getOwnPropertyDescriptors(proto);
+    delete descriptors.constructor;
     const keys = Reflect.ownKeys(descriptors);
     for (const key of keys) {
       if (apkMethodOwners.has(key)) {
@@ -6956,9 +6970,7 @@ export function installBoard() {
       descriptors[key].enumerable = false;
     }
     if (TargetClass && TargetClass !== Board && TargetClass.prototype) {
-      const subDesc = Object.getOwnPropertyDescriptors(methods);
-      for (const k of Reflect.ownKeys(subDesc)) subDesc[k].enumerable = false;
-      Object.defineProperties(TargetClass.prototype, subDesc);
+      Object.defineProperties(TargetClass.prototype, descriptors);
     }
     Object.defineProperties(Board.prototype, descriptors);
     for (const key of keys) apkMethodOwners.set(key, moduleTag);

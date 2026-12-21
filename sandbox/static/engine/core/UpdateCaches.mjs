@@ -4,8 +4,9 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { hasExact, parseRtidAlias } from "../math/RtidHelpers.mjs";
+import { syncSharedViewport, clamp } from "./ViewportState.mjs";
+import { hasExact, parseRtidAlias } from "./RtidHelpers.mjs";
+import { boardToScreenX as boardToScreenXFromCoordinates } from "./BoardCoordinates.mjs";
 
 export function ensureUpdateCaches(sim) {
   const cat = sim.catalog || {};
@@ -606,10 +607,9 @@ export function ensureUpdateCaches(sim) {
   return sim._h4Cache;
 }
 
-export function boardToScreenX(sim, boardX) {
-  const { CELL_W, LAWN_X } = syncSharedViewport();
-  const c = ensureUpdateCaches(sim).board;
-  return LAWN_X + ((boardX - c.gridOriginX) / c.boardCellW) * CELL_W;
+export function boardToScreenXFromSim(sim, boardX) {
+  // Canonical projection lives in core/BoardCoordinates.mjs; keep only the (sim, boardX) call shape used here.
+  return boardToScreenXFromCoordinates(boardX, syncSharedViewport().LAWN_X);
 }
 
 export function getZombieWinConfig(sim) {

@@ -4,9 +4,9 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { getZombieMeta } from "../data/UpdateCaches.mjs";
-import { hasCI } from "../math/RtidHelpers.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { getZombieMeta } from "../core/UpdateCaches.mjs";
+import { hasCI } from "../core/RtidHelpers.mjs";
 
 export function countDefeatedForFilter(sim, typesFilter) {
   if (!typesFilter) return 0;

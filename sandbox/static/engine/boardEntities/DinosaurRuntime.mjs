@@ -1,14 +1,16 @@
 /**
- * DinoSystem.mjs
- * Jurassic Marsh Dinosaurs — Street preview dinos, Raptor/Stego/Ptero/T-Rex/Ankylo state machines, tail grabs, and contiguous plant-chain pushes.
- * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
+ * DinosaurRuntime.mjs
+ * Runtime orchestration for the promoted Dinosaur* boardEntities classes:
+ * street-preview dinos, Raptor/Stego/Ptero/T-Rex/Ankylo state machines, tail grabs,
+ * and contiguous plant-chain pushes. Lives beside the Dinosaur* class modules so the
+ * board update layer no longer owns dinosaur state.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { getZombieMeta, zombiePamId } from "../data/UpdateCaches.mjs";
-import { makeTosserLaunchArc } from "../math/Collision2D.mjs";
-import { evalRestrictionSet, sampleRangeVal } from "../math/RtidHelpers.mjs";
-import { isCellBlockedByRelocObstacle, squishPlant, startPlantRelocation } from "./PlantAbilitiesSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { getZombieMeta, zombiePamId } from "../core/UpdateCaches.mjs";
+import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { evalRestrictionSet, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { isCellBlockedByRelocObstacle, squishPlant, startPlantRelocation } from "../plants/PlantAbilitiesSystem.mjs";
 
 export function stepStreetPreviewDinos(sim, dt) {
   if (!Array.isArray(sim.streetPreviewDinos)) return;
@@ -341,13 +343,14 @@ export function stepDinos(sim, dt, caches) {
             }
             dn.acted = true;
             dn._actionsUsed++;
-            dn._actionCd = 0.55;
           }
         }
         if (dn.phaseElapsed >= (45.0 / 30.0)) {
           dn._targetZombie = null;
           dn.phase = dn._actionsUsed >= maxKicks ? "exit" : "patrol";
           if (dn.phase === "exit") dn._exiting = true;
+          // Rest starts only AFTER the kick animation completes (the old value was consumed during the action).
+          if (dn.phase === "patrol") dn._actionCd = 0.55;
           dn.phaseElapsed = 0;
         }
       } else if (dn.phase === "patrol") {
@@ -789,7 +792,8 @@ export function stepDinos(sim, dt, caches) {
             dn._flyLiftY = 46.0 + flyPxPerSec * uFly;
           }
           cz.x = dn.x;
-          cz.zHeightBoard = (hasNativeGrabCh ? 0 : 34.0) + (dn._flyLiftY || 0) / Math.max(1, CELL_H / 76.0);
+          cz.zHeightBoard = hasNativeGrabCh ? (dn._flyLiftY || 0) / Math.max(1, CELL_H / 76.0) : 0;
+          cz._pteroRotationRad = hasNativeGrabCh ? 0 : (-Math.PI * 0.5) * clamp((cz._pteroGrabElapsed || 0) / 0.35, 0, 1);
           cz.eating = false;
           if ((dn._flyLiftY || 0) >= 340 || dn.phaseElapsed >= 3.2) {
             cz._pteroGrabbedBy = null;
@@ -829,13 +833,15 @@ export function stepDinos(sim, dt, caches) {
           const czPam = sim._getPam("zombie", typeof zombiePamId === "function" ? zombiePamId(sim, cz) : (cz.assetId || cz.id));
           const hasNativeGrab = Boolean(czPam && czPam.clips && (czPam.clips.grab || czPam.clips.grab_idle));
           cz.x = dn.x;
-          cz.zHeightBoard = hasNativeGrab ? 0 : (34.0 * clamp((cz._pteroGrabElapsed || 0) / 0.35, 0, 1));
+          cz.zHeightBoard = 0;
+          cz._pteroRotationRad = hasNativeGrab ? 0 : (-Math.PI * 0.5) * clamp((cz._pteroGrabElapsed || 0) / 0.35, 0, 1);
           cz.eating = false;
           if (dn.x <= dropTargetX + 0.5) {
             // Transition immediately to vfunc_108/109 ("drop"): detach cz at 270.0 BU playing "drop" on ground while Pterodactyl keeps flying left!
             dn.x = dropTargetX;
             cz.x = dropTargetX;
             cz._pteroGrabbedBy = null;
+            cz._pteroRotationRad = 0;
             if (typeof cz.cppOnPterodactylDrop === "function") {
               cz.cppOnPterodactylDrop();
             }

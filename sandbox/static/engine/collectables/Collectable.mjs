@@ -323,7 +323,7 @@ export function installCollectable() {
         }
       }
 
-      // Single authoritative endLevelBag stepper lives in BoardUpdate._stepVictoryOutro (prevents 2x double-speed bug)
+      // Single authoritative endLevelBag stepper lives in WaveSystem.stepVictoryOutro (prevents 2x double-speed bug)
     },
 
     _stepFlyingCoins(dt) {

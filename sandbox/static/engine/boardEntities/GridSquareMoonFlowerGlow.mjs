@@ -4,7 +4,7 @@
  * RTTI Inheritance: GridSquareMoonFlowerGlow -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x24963b0 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 function releaseWeakChild(ref) {
   if (!ref) return null;

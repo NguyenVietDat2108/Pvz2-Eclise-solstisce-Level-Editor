@@ -4,7 +4,7 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 
 export function resolveStageMusicSuffix(sim) {
   const cat = sim.catalog || {};

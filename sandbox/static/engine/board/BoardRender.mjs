@@ -1,4 +1,11 @@
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
+import {
+  getGridMeta,
+  getPlantTierProps,
+  getZombieMeta,
+  zombiePamId,
+} from "../core/UpdateCaches.mjs";
+import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
 let _installBoardRender_done = false;
 export function installBoardRender() {
   if (_installBoardRender_done) return;
@@ -233,7 +240,7 @@ export function installBoardRender() {
       if (zpam && Array.isArray(zpam.rawAnchor) && zpam.rawAnchor.length >= 2 && zpam.rawAnchor[0] !== null && zpam.rawAnchor[1] !== null) {
         return null;
       }
-      const zm = (z && typeof this._h4_getZombieMeta === "function") ? this._h4_getZombieMeta(z) : null;
+      const zm = z ? getZombieMeta(this, z) : null;
       const zp = (zm && zm.props) || (z && z.obb && z.obb.props && z.obb.props.objdata) || null;
       const ac = (zp && zp.ArtCenter) || (z && z.artCenter) || { x: 90, y: 125 };
       const unitScale = (!zpam || zpam.format === "solstice-pam/2") ? 2.0 : 1.0;
@@ -1762,7 +1769,7 @@ export function installBoardRender() {
         const cand = this.gridItems[i];
         if (!cand || cand.hp <= 0 || cand.col !== g.col) continue;
         if (pool && cand._linkedShieldPool && cand._linkedShieldPool !== pool) continue;
-        const cMeta = this._h4_getGridMeta ? this._h4_getGridMeta(cand) : null;
+        const cMeta = getGridMeta(this, cand);
         const isHolo = Boolean((cMeta && cMeta.isInfinutShield) || String(cand.id || "").toLowerCase() === "holoshield");
         if (!isHolo) continue;
         byRow.set(cand.row, cand);
@@ -3127,9 +3134,7 @@ export function installBoardRender() {
         const moldImg = this._getImg("/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png");
         const moldFilter = rigApi && moldPam ? rigApi.buildEffectRigLayerFilter(null, moldPam) : null;
 
-        const nextMoldState = typeof this._syncMoldVisualState === "function"
-          ? this._syncMoldVisualState()
-          : (this._moldVisualState || 0);
+        const nextMoldState = syncMoldVisualState(this);
         const nowMoldT = Number(this.animTime || 0);
         const moldElapsed = Math.max(0, nowMoldT - (this._moldStateStartT || 0));
         let moldClip = "idle";
@@ -5032,7 +5037,7 @@ export function installBoardRender() {
           const dzBaseFootY = LAWN_Y + (dzVisRow + ZOMBIE_CELL_Y) * CELL_H - dzElevBu * (CELL_H / 76.0);
           const dzTideSub = this._h5_zombieTideSubmersion(dz, isFlying);
           const footY = dzBaseFootY + (dzTideSub ? dzTideSub.lowerPx : 0);
-          const zpam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(dz) : dz.id);
+          const zpam = this._getPam("zombie", zombiePamId(this, dz));
           const fadeLen = typeof dz.fadeDur === "number" && dz.fadeDur > 0 ? dz.fadeDur : 0.50;
           let clipHoldDur;
           if (typeof dz.dieClipDur === "number" && dz.dieClipDur > 0) {
@@ -5203,10 +5208,6 @@ export function installBoardRender() {
         for (const dn of dinoRenderList) {
           if (!dn || dn.row !== row) continue;
           if (dn.isStreetPreview && !dn.visible) continue;
-          // DinosaurPterodactyl (vfunc_13 @ 0xd560ac): render carried zombie immediately behind Pterodactyl's talons/wings
-          if (!dn.isSetupPreview && !dn.isStreetPreview && dn._carriedZombie && dn._carriedZombie._pteroGrabbedBy === dn && dn._carriedZombie.hp > 0) {
-            this._drawZombieEntity(ctx, dn._carriedZombie, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
-          }
           const isMainRow = true;
           const { pam: dPam, rigTarget } = this._h5_resolveDinoSpecAndPam(dn);
           const dFootY = LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H - (!dn.isSetupPreview && !dn.isStreetPreview ? Number(dn._flyLiftY || 0) : 0);
@@ -5221,6 +5222,10 @@ export function installBoardRender() {
               ? -1.0
               : 1.0;
             const dAnc = this._h5_resolveDinoPamAnchor(rigTarget, dPam, dClip, dFlipX);
+            // Pterodactyl's grabbedZombie inherits Ptero's pivot transform (same pivot, same easing rotation).
+            if (!dn.isSetupPreview && !dn.isStreetPreview && dn._carriedZombie && dn._carriedZombie._pteroGrabbedBy === dn && dn._carriedZombie.hp > 0) {
+              this._drawZombieEntity(ctx, dn._carriedZombie, false, false, { shadowImg, iceZombieFrontPam, iceZombieImg }, { footY: dFootY, rotationRad: Number(dn._carriedZombie._pteroRotationRad || 0), anchorOverride: [0, 0] });
+            }
             const dHint = dn.isSetupPreview ? { _forceLoopClip: true } : dn;
             this._drawPamRig(ctx, dPam, dClip, dAnimT, dn.x, dFootY, dBaseScaleY, dAlpha, dFilter, dAnisoX * dFlipX, dAnc, 0, null, dHint);
           }
@@ -7316,7 +7321,7 @@ export function installBoardRender() {
       return true;
     },
 
-    _drawZombieEntity(ctx, z, isPreviewZombies = false, forceIdle = false, assets = null) {
+    _drawZombieEntity(ctx, z, isPreviewZombies = false, forceIdle = false, assets = null, drawOptions = null) {
       if (!isPreviewZombies && z && z._thymeWarpFx) {
         this._h5_drawThymeWarpFx(ctx, z);
       }
@@ -7357,6 +7362,7 @@ export function installBoardRender() {
       const groundFootY = LAWN_Y + (zVisRow + ZOMBIE_CELL_Y) * CELL_H;
       const baseFootY = groundFootY - dynamicElevPx;
       let footY = baseFootY;
+      if (drawOptions && Number.isFinite(drawOptions.footY)) footY = drawOptions.footY;
       const kelpSinkProg = !isPreviewZombies ? clamp(Number(z._kelpSinkProg || 0), 0, 1) : 0;
       const tideSub = forceIdle ? null : this._h5_zombieTideSubmersion(z, isFlying);
       if (z.airDropTimer && z.airDropTimer > 0) {
@@ -7382,7 +7388,7 @@ export function installBoardRender() {
 
       // Mowed-down zombie in this.zombies: headless & armless, rotated horizontally, pinned low at (z.x, footY - 10)
       if (z.mowedDown && !isPreviewZombies && !forceIdle) {
-        const zpam = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : z.id);
+        const zpam = this._getPam("zombie", zombiePamId(this, z));
         const mowedState = { ...z, mowedDown: true, headDropped: true, armDropped: true };
         const mowedFilter = rigApi && zpam ? rigApi.buildZombieLayerFilter(mowedState, zpam, -1, 0) : null;
         const mowedAnc = this._h5_resolveZombiePamAnchor(z, zpam);
@@ -7468,7 +7474,7 @@ export function installBoardRender() {
 
       const zpam = z.isGumObstacle
         ? (this._getPam("zombie", "gum") || this._getPam("popanim", "POPANIM_ZOMBIE_GUMNUT_GUM_BLOCK_ZOMBIE"))
-        : this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : z.id);
+        : this._getPam("zombie", zombiePamId(this, z));
       let zClip, zTime;
       if (forceIdle) {
         zClip = "idle";
@@ -7756,7 +7762,7 @@ export function installBoardRender() {
           z._rigPlayOneShot = Boolean(wantForceOneShot);
           z._rigPlayLoop = Boolean(!wantForceOneShot && wantForceLoop);
         }
-        if (this._drawPamRig(ctx, zpam, zClip, zTime, pamDrawX, drawYActual, zScale * zPamBaseScaleY, zAlpha, zLayerFilter, zPamAnisoX * zFlipX, zCustomAnc, 0, zTint, z)) {
+        if (this._drawPamRig(ctx, zpam, zClip, zTime, pamDrawX, drawYActual, zScale * zPamBaseScaleY, zAlpha, zLayerFilter, zPamAnisoX * zFlipX, drawOptions && drawOptions.anchorOverride ? drawOptions.anchorOverride : zCustomAnc, drawOptions && Number.isFinite(drawOptions.rotationRad) ? drawOptions.rotationRad : 0, zTint, z)) {
           drewZ = true;
         }
       }
@@ -8335,7 +8341,7 @@ export function installBoardRender() {
       if (this.stageInfo && this.stageInfo.isPirateStage && dstCol >= 5 && Array.isArray(this.plankRows) && !this.plankRows.includes(dstRow)) {
         return false;
       }
-      const erProps = (typeof this._h4_getPlantTierProps === "function" ? this._h4_getPlantTierProps(erPlant) : null) || {};
+      const erProps = getPlantTierProps(this, erPlant) || {};
       const unswapSpec = erProps.UnswappablePlants || null;
       const target = this.plants.find((tp) => {
         if (!tp || tp === erPlant || tp.col !== dstCol || tp.row !== dstRow || tp.hp <= 0) return false;

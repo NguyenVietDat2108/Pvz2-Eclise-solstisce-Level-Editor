@@ -4,9 +4,9 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport } from "../shared/ViewportState.mjs";
-import { getGridMeta, getZombieMeta, plantHeightName, zombiePamId } from "../data/UpdateCaches.mjs";
-import { hasExact } from "../math/RtidHelpers.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { getGridMeta, getZombieMeta, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
+import { hasExact } from "../core/RtidHelpers.mjs";
 
 // Zombie::vfunc_103 @ 0xc4146c (called with Plant::vfunc_45 @ 0x127b698 height 0=low, 1=normal, 2=tall)
 export function zombieCanTargetPlantHeight(sim, z, p) {

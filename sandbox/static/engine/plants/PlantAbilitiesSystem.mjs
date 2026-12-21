@@ -4,11 +4,11 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../data/UpdateCaches.mjs";
-import { rayHitsGroundPlane2D } from "../math/Collision2D.mjs";
-import { evalRestrictionSet, hasExact } from "../math/RtidHelpers.mjs";
-import { triggerObjectiveFail } from "./ChallengeSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { rayHitsGroundPlane2D } from "../core/Collision2D.mjs";
+import { evalRestrictionSet, hasExact } from "../core/RtidHelpers.mjs";
+import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
 
 export function isWarmPlantEntity(sim, p) {
   if (!p) return false;
@@ -51,25 +51,10 @@ export function startPotatoMineSwell(sim, p) {
 
 export function triggerStalliaAttack(sim, p) {
   if (!p || p._stalliaTriggered) return;
+  // PlantStallia::vfunc_85 -> vfunc_81: the external PlantStallia class owns the state machine.
   if (p.m_framework && typeof p.m_framework.onWeaponProjectileSpawned === "function") {
-    // PlantStallia::vfunc_85 @ 0xe85820 -> PlantStallia::vfunc_81 @ 0xe856d0
     p.m_framework.onWeaponProjectileSpawned({ x: 0, row: Number(p.row || 0), classChain: ["Zombie"] }, 1, sim);
-    return;
   }
-  const pamSt = sim._getPam("plant", p.id);
-  const rigSt = globalThis.SolsticeAnimRig;
-  const durSt = (rigSt && pamSt && rigSt.getClipDuration) ? rigSt.getClipDuration(pamSt, "attack", 1.60) : 1.60;
-  let evtSecSt = 0.40;
-  if (rigSt && pamSt && typeof rigSt.getClipCommandEvents === "function") {
-    const evsSt = rigSt.getClipCommandEvents(pamSt, "attack", p) || [];
-    const frEv = evsSt.find((e) => e && String(e.cmd || "").toLowerCase() === "freeze");
-    if (frEv && Number(frEv.timeSec) > 0) evtSecSt = Number(frEv.timeSec);
-  }
-  p._stalliaTriggered = true;
-  p._stalliaFired = false;
-  p._stalliaElapsed = 0;
-  p._stalliaRem = Math.max(0.2, durSt);
-  p._stalliaFireAtRem = Math.max(0, durSt - evtSecSt);
 }
 
 export function triggerStunionAttack(sim, p) {
@@ -167,66 +152,6 @@ export function isValidSpringbeanTarget(p, z, isStrong = false) {
   if (isStrong ? (z.canBePlantTossedStrong === false) : (z.canBePlantTossedWeak === false)) return false;
   if (z.launchArc || z.row < 0 || z.row >= ROWS) return false;
   return true;
-}
-
-export function hasSpringbeanTriggerTarget(sim, p, pProps = null) {
-  const props = pProps || getPlantTierProps(sim, p) || {};
-  const prox = props.RectZombieProximity || { mX: -60, mY: -90, mWidth: 135, mHeight: 130 };
-  const posX = p.worldX != null ? sim._screenToBoardX(p.worldX) : (232.0 + Number(p.col || 0) * 64.0);
-  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-  const posY = 222.0 + effRow * 76.0;
-  const proxBoard = {
-    mX: Math.trunc(posX + Number(prox.mX ?? -60)),
-    mY: Math.trunc(posY + Number(prox.mY ?? -90)),
-    mWidth: Number(prox.mWidth ?? 135) | 0,
-    mHeight: Number(prox.mHeight ?? 130) | 0,
-  };
-  return sim.zombies.some((z) => {
-    if (z.row !== p.row || !isValidSpringbeanTarget(p, z, false)) return false;
-    const zHit = sim._getZombieCollisionRectBoard(z);
-    if (sim._rectsOverlapStrictBoard(proxBoard, zHit)) return true;
-    const zAtk = sim._getZombieAttackRectBoard(z);
-    return sim._rectsOverlapStrictBoard(proxBoard, zAtk);
-  });
-}
-
-export function findSpringbeanContactZombies(sim, p) {
-  const act0 = (p.actions && p.actions[0]) || {};
-  const trig = act0.RectTriggerRange || { mX: -30, mY: -50, mWidth: 60, mHeight: 60 };
-  const posX = p.worldX != null ? sim._screenToBoardX(p.worldX) : (232.0 + Number(p.col || 0) * 64.0);
-  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-  const posY = 222.0 + effRow * 76.0;
-  const trigBoard = {
-    mX: Math.trunc(posX + Number(trig.mX ?? -30)),
-    mY: Math.trunc(posY + Number(trig.mY ?? -50)),
-    mWidth: Number(trig.mWidth ?? 60) | 0,
-    mHeight: Number(trig.mHeight ?? 60) | 0,
-  };
-  const pRectBoard = sim._getPlantCollisionRectBoard(p);
-  const hits = [];
-  for (let zi = 0; zi < sim.zombies.length; zi++) {
-    const z = sim.zombies[zi];
-    if (z.row !== p.row || !isValidSpringbeanTarget(p, z, false)) continue;
-    const zHit = sim._getZombieCollisionRectBoard(z);
-    const zAtk = sim._getZombieAttackRectBoard(z);
-    if (
-      sim._rectsOverlapStrictBoard(trigBoard, zHit) ||
-      sim._rectsOverlapStrictBoard(trigBoard, zAtk) ||
-      sim._rectsOverlapStrictBoard(pRectBoard, zAtk)
-    ) {
-      hits.push(z);
-    }
-  }
-  return hits;
-}
-
-export function findSpringbeanContactZombie(sim, p) {
-  const { CELL_W, LAWN_X } = syncSharedViewport();
-  const hits = findSpringbeanContactZombies(sim, p);
-  if (!hits.length) return null;
-  const sx = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-  hits.sort((a, b) => Math.abs(a.x - sx) - Math.abs(b.x - sx));
-  return hits[0];
 }
 
 export function bounceZombieWithSpringbean(sim, p, z, pProps, isStrong = false) {
@@ -445,66 +370,12 @@ export function fireMultiDirPlantAttack2D(sim, p) {
 }
 
 export function triggerTorchwoodDeathLaneFire(sim, p) {
-  const { CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y } = syncSharedViewport();
   if (!p || p._twDeathFireTriggered) return false;
-  // PlantTorchwood::vfunc_86 @ 0xed2410 -> sub_ed247c @ 0xed247c
+  // PlantTorchwood::vfunc_86 owns the staggered death-lane fire in the external PlantTorchwood class.
   if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function") {
     return Boolean(p.m_framework.onPlantAnimEvent("use_action", sim));
   }
-  const twExpAct = p.actions && p.actions[2];
-  let twExpDmg = Number(p.explodeDamage ?? (twExpAct && (twExpAct.DamageExplosion ?? twExpAct.Damage)) ?? 0);
-  if (twExpDmg <= 0 && sim.plantMap && typeof sim._h2_resolvePlantTierProfile === "function") {
-    const pcatTw = sim.plantMap.get(String(p.id || "").toLowerCase());
-    const profTw = pcatTw ? sim._h2_resolvePlantTierProfile(pcatTw, p.tier || 1) : null;
-    if (profTw && Number(profTw.explodeDamage) > 0) {
-      twExpDmg = Number(profTw.explodeDamage);
-    }
-  }
-  if (twExpDmg <= 0) return false;
-  p._twDeathFireTriggered = true;
-  // PlantTorchwood sub_ed247c: the lane fire (POPANIM_EFFECTS_JALAPENO_FIRE) plays "Play_Potato_Mine"
-  if (typeof sim._playSfx === "function") {
-    sim._playSfx("Play_Potato_Mine");
-  }
-  sim._getPam("popanim", "POPANIM_EFFECTS_JALAPENO_FIRE");
-  const laneY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-  for (let jc = 0; jc < COLS; jc++) {
-    sim.splats.push({
-      pam: "POPANIM_EFFECTS_JALAPENO_FIRE",
-      clip: "idle",
-      clipSeq: [
-        { clip: "idle", dur: 20.0 / 30.0 },
-        { clip: "idle2", dur: 40.0 / 30.0 },
-        { clip: "idle3", dur: 20.0 / 30.0 },
-      ],
-      x: LAWN_X + (jc + 0.5) * CELL_W,
-      y: laneY,
-      scale: 0.98,
-      elapsed: 0,
-      dur: 80.0 / 30.0,
-      _fixedDuration: true,
-    });
-  }
-  for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
-    const lz = sim.zombies[zi];
-    if (!lz || lz.hypnotized || lz.isUnderDancerPiano || lz.hp <= 0 || lz.row !== p.row) continue;
-    sim._damageZombie(lz, twExpDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
-  }
-  for (let gi = sim.gridItems.length - 1; gi >= 0; gi--) {
-    const g = sim.gridItems[gi];
-    if (!g || g.row !== p.row) continue;
-    const gm = getGridMeta(sim, g);
-    if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget) && typeof sim._shatterIceBlockItem === "function") {
-      sim._shatterIceBlockItem(gi, true);
-    }
-  }
-  for (const rp of sim.plants) {
-    if (rp && rp !== p && rp.row === p.row && (rp.frostStage || 0) > 0) {
-      rp.frostStage = 0;
-      rp.thawProgress = 0;
-    }
-  }
-  return true;
+  return false;
 }
 
 export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {

@@ -4,10 +4,10 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { ensureUpdateCaches, getGridMeta, getPlantMeta } from "../data/UpdateCaches.mjs";
-import { evalRestrictionSet, hasExact, sampleRangeVal } from "../math/RtidHelpers.mjs";
-import { squishPlant } from "./PlantAbilitiesSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { ensureUpdateCaches, getGridMeta, getPlantMeta } from "../core/UpdateCaches.mjs";
+import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { pickWeightedZombieFromPortal } from "./PortalSystem.mjs";
 
 export function isStagePiratePlankGap(sim, col, row) {

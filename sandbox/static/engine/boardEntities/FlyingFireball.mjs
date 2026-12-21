@@ -5,7 +5,7 @@
  * Binary VTable: 0x24d8f80 (50 virtual slots)
  * libSnowie references (if applicable): sub_7fe90, sub_81b04
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const FIREBALL_SHADOW_ALPHA = 255;
 

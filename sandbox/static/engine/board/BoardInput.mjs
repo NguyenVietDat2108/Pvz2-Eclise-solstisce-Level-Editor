@@ -1,4 +1,5 @@
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
+import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 let _installBoardInput_done = false;
 export function installBoardInput() {
   if (_installBoardInput_done) return;
@@ -138,7 +139,7 @@ export function installBoardInput() {
       if (this.stageInfo && this.stageInfo.isPirateStage && dstCol >= 5 && Array.isArray(this.plankRows) && !this.plankRows.includes(dstRow)) {
         return false;
       }
-      const erProps = (typeof this._h4_getPlantTierProps === "function" ? this._h4_getPlantTierProps(erPlant) : null) || {};
+      const erProps = getPlantTierProps(this, erPlant) || {};
       const unswapSpec = erProps.UnswappablePlants || null;
       const target = this.plants.find((tp) => {
         if (!tp || tp === erPlant || tp.col !== dstCol || tp.row !== dstRow || tp.hp <= 0) return false;

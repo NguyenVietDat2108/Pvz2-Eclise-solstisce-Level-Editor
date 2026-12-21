@@ -4,17 +4,17 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { boardToScreenX, getZombieMeta } from "../data/UpdateCaches.mjs";
-import { hasExact } from "../math/RtidHelpers.mjs";
-import { triggerObjectiveFail } from "./ChallengeSystem.mjs";
-import { spawnPartDropGuaranteed } from "./EffectsSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { boardToScreenXFromSim, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { hasExact } from "../core/RtidHelpers.mjs";
+import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
+import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 
 export function stepMowers(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   const mowerSpeedPx = caches.board.mowerBoardSpeed * BOARD_TO_PX;
-  const despawnScreenX = boardToScreenX(sim, caches.board.mowerDespawnBoardX);
-  const parkScreenX = boardToScreenX(sim, caches.board.mowerParkedBoardX);
+  const despawnScreenX = boardToScreenXFromSim(sim, caches.board.mowerDespawnBoardX);
+  const parkScreenX = boardToScreenXFromSim(sim, caches.board.mowerParkedBoardX);
   const explodeCol = typeof sim.mowerExplodeCol === "number" ? sim.mowerExplodeCol : caches.board.defaultExplodeGridX;
   const rigApi = typeof window !== "undefined" ? globalThis.PvZ2PopAnimRig : null;
   const activeMowerPop = sim.mowerPopAnim || "";

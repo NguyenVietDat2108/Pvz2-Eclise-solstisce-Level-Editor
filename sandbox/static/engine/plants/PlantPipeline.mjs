@@ -4,14 +4,14 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { WARMABLE_GRID_ITEMS } from "../data/WarmableGridItems.mjs";
-import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../data/UpdateCaches.mjs";
-import { evalRestrictionSet, hasExact, sampleRangeVal } from "../math/RtidHelpers.mjs";
-import { applySplashDamage } from "./ProjectilePipeline.mjs";
-import { stepBlueberryClouds, stepHurrikaleWaves } from "../systems/EffectsSystem.mjs";
-import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../systems/GridItemSystem.mjs";
-import { bounceZombieWithSpringbean, canMultiDirPlantAttack2D, computeGumnutBarrierHp, findSpringbeanContactZombies, fireMultiDirPlantAttack2D, hasSpringbeanTriggerTarget, isValidSpringbeanTarget, isWarmPlantEntity, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "../systems/PlantAbilitiesSystem.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { WARMABLE_GRID_ITEMS } from "../gridItems/WarmableGridItems.mjs";
+import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { applySplashDamage } from "../projectiles/ProjectilePipeline.mjs";
+import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.mjs";
+import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
+import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
 
 export function stepPlants(sim, dt, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -1578,7 +1578,7 @@ export function stepPlants(sim, dt, caches) {
       const rawRadW = wSpec && typeof wSpec.RadiusInGridSquareWidths === "number" ? Number(wSpec.RadiusInGridSquareWidths) : 0;
       if (!wSpec || rawRadW <= 0) {
         // Hot / fire plants without an active RadiusInGridSquareWidths > 0 (e.g. SnapdragonNoWarming, Coconut Cannon)
-        // still block frost winds via _h4_isWarmPlantEntity, but do not run ComponentWarmingRadius pulses.
+        // still block frost winds via isWarmPlantEntity, but do not run ComponentWarmingRadius pulses.
       } else {
       const warmSpan = Math.max(0, Math.round(rawRadW - 0.5));
       const pulseCdW = Math.max(0.5, Number((wSpec && wSpec.PulseCooldown) || ((p.pfTimer || 0) > 0 ? 1.5 : 6.0)));
@@ -3232,148 +3232,6 @@ export function stepPlants(sim, dt, caches) {
       continue;
     }
     if (hasExact(fwChain, "PlantElectricitea") && p.m_framework && typeof p.m_framework.updatePlantAbility === "function" && p.m_framework.updatePlantAbility(sim, dt, pProps, chillRate)) {
-      continue;
-    }
-    if (hasExact(fwChain, "PlantSpringbean") && (p.pfTimer || 0) <= 0) {
-      if (Array.isArray(fwChain) && fwChain[0] === "PlantSpringbean" && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
-        p.m_framework.updatePlantAbility(sim, dt, pProps, chillRate);
-        continue;
-      }
-      const sx = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
-      const pamSb = sim._getPam("plant", p.id);
-      const rigSb = globalThis.SolsticeAnimRig;
-      if (typeof p._sbState !== "number" || p._sbState < 10 || p._sbState > 16) {
-        p._sbState = 10;
-        p._sbPhaseElapsed = 0;
-        p._sbPhaseRem = 0;
-        p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-        p._sbIdleElapsed = 0;
-      }
-      if (p._sbState === 16) {
-        p._sbState = 10;
-        p._sbPhaseElapsed = 0;
-        p._sbPhaseRem = 0;
-        p.reloadTimer = 0;
-      }
-
-      const stepDt = dt * chillRate;
-      if (p._sbState === 10) {
-        p.reloadTimer = 0;
-        const idleDurSb = (rigSb && pamSb && rigSb.getClipDuration)
-          ? rigSb.getClipDuration(pamSb, p._sbIdleClip || "idle", 1.3333)
-          : 1.3333;
-        p._sbIdleElapsed = (p._sbIdleElapsed || 0) + stepDt;
-        if (p._sbIdleElapsed >= idleDurSb) {
-          p._sbIdleElapsed -= idleDurSb;
-          p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-        }
-        if (hasSpringbeanTriggerTarget(sim, p, pProps)) {
-          const crouchDur = (rigSb && pamSb && rigSb.getClipDuration)
-            ? rigSb.getClipDuration(pamSb, "attack", 1.0)
-            : 1.0;
-          p._sbState = 11;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = crouchDur;
-        }
-      } else if (p._sbState === 11) {
-        p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-        p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-        if (p._sbPhaseRem <= 0) {
-          p._sbState = 12;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = 0;
-        }
-      }
-
-      if (p._sbState === 12) {
-        p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-        const contactList = findSpringbeanContactZombies(sim, p);
-        if (contactList.length > 0) {
-          const bounceClipDur = (rigSb && pamSb && rigSb.getClipDuration)
-            ? rigSb.getClipDuration(pamSb, "attack2", 2.1667)
-            : 2.1667;
-          let fireEvtSb = 0.10;
-          if (rigSb && pamSb && typeof rigSb.getClipCommandEvents === "function") {
-            const evsSb = rigSb.getClipCommandEvents(pamSb, "attack2", p) || [];
-            const actEvSb = evsSb.find((e) => e && (String(e.cmd || "").toLowerCase() === "use_action" || String(e.cmd || "").toLowerCase() === "use_special"));
-            if (actEvSb && Number(actEvSb.timeSec) >= 0 && Number(actEvSb.timeSec) <= 0.45) {
-              fireEvtSb = Number(actEvSb.timeSec);
-            }
-          }
-          p._sbState = 13;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = bounceClipDur;
-          p._sbBounceEvtSec = fireEvtSb;
-          p._sbInvulnSec = Math.max(0.32, fireEvtSb + 0.18);
-          if (fireEvtSb <= 0.02) {
-            p._sbBounceFired = true;
-            for (let ci = 0; ci < contactList.length; ci++) {
-              bounceZombieWithSpringbean(sim, p, contactList[ci], pProps, false);
-            }
-          } else {
-            p._sbBounceFired = false;
-          }
-        } else if (!hasSpringbeanTriggerTarget(sim, p, pProps)) {
-          const standUpDur = (rigSb && pamSb && rigSb.getClipDuration)
-            ? rigSb.getClipDuration(pamSb, "recover2", 0.8333)
-            : 0.8333;
-          p._sbState = 15;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = standUpDur;
-        }
-      } else if (p._sbState === 13) {
-        p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-        p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-        if (!p._sbBounceFired && p._sbPhaseElapsed >= (p._sbBounceEvtSec || 0)) {
-          p._sbBounceFired = true;
-          const contactNow = findSpringbeanContactZombies(sim, p);
-          for (let ci = 0; ci < contactNow.length; ci++) {
-            bounceZombieWithSpringbean(sim, p, contactNow[ci], pProps, false);
-          }
-        }
-        if (p._sbPhaseRem <= 0) {
-          const pcatSb = p.plantCat || (sim.plantMap && sim.plantMap.get(String(p.id || "").toLowerCase()));
-          const profSb = (pcatSb && typeof sim._h2_resolvePlantTierProfile === "function")
-            ? sim._h2_resolvePlantTierProfile(pcatSb, p.tier || 1)
-            : null;
-          const sleepDur = Math.max(
-            0.5,
-            Number(
-              (profSb && profSb.suffixStats && profSb.suffixStats.AttackRecoveryTime) ??
-              p.restCooldown ??
-              pProps.AttackRecoveryTime ??
-              12.0
-            )
-          );
-          p._sbState = 14;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = sleepDur;
-          p.reloadTimer = sleepDur;
-        }
-      } else if (p._sbState === 14) {
-        p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-        p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-        p.reloadTimer = Math.max(0, p._sbPhaseRem);
-        if (p._sbPhaseRem <= 0) {
-          p.reloadTimer = 0;
-          const wakeDur = (rigSb && pamSb && rigSb.getClipDuration)
-            ? rigSb.getClipDuration(pamSb, "recover2", 0.8333)
-            : 0.8333;
-          p._sbState = 15;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = wakeDur;
-        }
-      } else if (p._sbState === 15) {
-        p._sbPhaseElapsed = (p._sbPhaseElapsed || 0) + stepDt;
-        p._sbPhaseRem = (p._sbPhaseRem || 0) - stepDt;
-        if (p._sbPhaseRem <= 0) {
-          p._sbState = 10;
-          p._sbPhaseElapsed = 0;
-          p._sbPhaseRem = 0;
-          p._sbIdleElapsed = 0;
-          p._sbIdleClip = Math.random() < (10.0 / 15.0) ? "idle" : "idle2";
-        }
-      }
       continue;
     }
 

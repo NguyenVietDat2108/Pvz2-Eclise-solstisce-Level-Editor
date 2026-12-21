@@ -4,7 +4,7 @@
  * RTTI Inheritance: ZombossRocket -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23c5c70 (50 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 function unlinkWeakRef(owner, ref) {
   if (ref && typeof ref.unlinkRocket === "function") ref.unlinkRocket(owner);

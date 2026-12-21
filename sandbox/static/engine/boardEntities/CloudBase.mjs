@@ -4,7 +4,7 @@
  * RTTI Inheritance: CloudBase -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
  * Binary VTable: 0x23c5680 (58 virtual slots)
  */
-import { BoardEntity } from "./BoardEntityBase.mjs";
+import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
 
 const CLOUD_DRAW_OFFSET_X = 95;
 const CLOUD_DRAW_OFFSET_Y = 130;

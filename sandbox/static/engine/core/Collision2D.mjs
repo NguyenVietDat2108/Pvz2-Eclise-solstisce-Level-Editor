@@ -4,8 +4,8 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { ensureUpdateCaches, getZombieMeta } from "../data/UpdateCaches.mjs";
+import { syncSharedViewport, clamp } from "./ViewportState.mjs";
+import { ensureUpdateCaches, getZombieMeta } from "./UpdateCaches.mjs";
 import { evalRestrictionSet, hasCI } from "./RtidHelpers.mjs";
 
 export function segHitsBox2D(x0, y0, x1, y1, minX, minY, maxX, maxY) {

@@ -4,22 +4,21 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { boardToScreenX, ensureUpdateCaches, getZombieMeta } from "../data/UpdateCaches.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { boardToScreenXFromSim, ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { evaluateEndOfLevelChallenges, triggerObjectiveFail } from "./ChallengeSystem.mjs";
-import { getCondSpeedFactor } from "./ConditionsSystem.mjs";
-import { stepStreetPreviewDinos } from "./DinoSystem.mjs";
-import { stepSplats } from "./EffectsSystem.mjs";
+import { stepStreetPreviewDinos } from "../boardEntities/DinosaurRuntime.mjs";
+import { stepSplats } from "../anim/EffectsSystem.mjs";
 
 export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
   const { CELL_W, LAWN_X } = syncSharedViewport();
   const ch = (sim.state && sim.state.challenges) || {};
   const flD = Number(ch.zombieDistance || 0);
-  const parkScreenX = boardToScreenX(sim, ensureUpdateCaches(sim).board.mowerParkedBoardX);
+  const parkScreenX = boardToScreenXFromSim(sim, ensureUpdateCaches(sim).board.mowerParkedBoardX);
   for (const z of sim.zombies) {
     if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.isStationaryActor) continue;
     if (!allowAnyZombie && !z.isPreplaced) continue;
-    const condMult = getCondSpeedFactor(sim, z);
+    const condMult = sim._getZombieConditionSpeedFactor(z);
     if (z.eating || condMult <= 0) continue;
     const zSpd = (z.speed || 0.16) * CELL_W * condMult;
     z.x = Math.max(parkScreenX, z.x - zSpd * dt);

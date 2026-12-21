@@ -4,8 +4,8 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { syncSharedViewport, clamp } from "../shared/ViewportState.mjs";
-import { ensureUpdateCaches, getZombieMeta } from "../data/UpdateCaches.mjs";
+import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
 
 export function stepSeedBankOrConveyor(sim, dt) {
   const { CONV_RECT, SEED_PKT_H } = syncSharedViewport();

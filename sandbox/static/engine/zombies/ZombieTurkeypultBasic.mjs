@@ -72,7 +72,7 @@ export class ZombieTurkeypultBasic extends Zombie {
         }
         if (!nowEating) {
           const b = self.m_board;
-          const spdMul = b && typeof b._h4_getCondSpeedFactor === "function" ? b._h4_getCondSpeedFactor(self) : 1;
+          const spdMul = b && typeof b._getZombieConditionSpeedFactor === "function" ? b._getZombieConditionSpeedFactor(self) : 1;
           self.updateStateWalk(1 / 60, spdMul);
         }
       },

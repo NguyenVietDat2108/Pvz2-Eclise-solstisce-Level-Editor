@@ -6842,14 +6842,14 @@
   {
    "rel": "board/BoardRender.mjs",
    "dir": "board",
-   "lines": 8629,
-   "bytes": 446623,
+   "lines": 7756,
+   "bytes": 407473,
    "doc": "APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installBoardRender",
-     "line": 10
+     "line": 13
     }
    ],
    "internalFns": [],
@@ -6924,7 +6924,9 @@
    ],
    "imports": [
     "core/UpdateCaches.mjs",
-    "levelModules/ChallengeSystem.mjs"
+    "levelModules/ChallengeSystem.mjs",
+    "pam/PamClipEvaluator.mjs",
+    "pam/PamClipTimeline.mjs"
    ]
   },
   {
@@ -8426,8 +8428,8 @@
   {
    "rel": "boardEntities/DinosaurRuntime.mjs",
    "dir": "boardEntities",
-   "lines": 1244,
-   "bytes": 56128,
+   "lines": 1262,
+   "bytes": 57950,
    "doc": "DinosaurRuntime.mjs Runtime orchestration for the promoted Dinosaur* boardEntities classes: street-preview dinos, Raptor/Stego/Ptero/T-Rex/Ankylo state machines, tail grabs, and contiguous plant-chain pushes. Lives beside the Dinosaur* clas",
    "exports": [
     {
@@ -13614,8 +13616,8 @@
   {
    "rel": "levelModules/WaveManagerModule.mjs",
    "dir": "levelModules",
-   "lines": 2076,
-   "bytes": 99341,
+   "lines": 2073,
+   "bytes": 99328,
    "doc": "APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs)",
    "exports": [
     {

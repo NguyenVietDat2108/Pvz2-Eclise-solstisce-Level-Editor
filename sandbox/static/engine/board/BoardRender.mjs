@@ -825,7 +825,16 @@ export function installBoardRender() {
           : cCls === "DinosaurTyrannosaurus" ? { x: 90, y: 135 }
           : cCls === "DinosaurAnkylosaurus" ? { x: 135, y: 148 }
           : { x: 90, y: 125 });
-      return [Number(ac.x ?? 90) * unitScale, Number(ac.y ?? 125) * unitScale];
+      // After widening the 1366→1466 viewport the 820 BU spawn anchor sits 100px further from the lawn edge
+      // visually for these three species; pull their ArtCenter anchor 0.5 column inward (ArtCenter is in 600p BU).
+      // Stego: head pose keeps the 48 BU inward anchor; only the tail pose needs the longer 128 BU backoff.
+      const isStegoTail = cCls === "DinosaurStegosaurus" && ((rigTarget && rigTarget.m_isHead === false) || /tail/i.test(String(_dClip || "")));
+      const stegoBackoff = cCls === "DinosaurStegosaurus" ? (isStegoTail ? 128 : 48) : 0;
+      const acBackoff = cCls === "DinosaurPterodactyl" ? 48
+        : cCls === "DinosaurTyrannosaurus" ? 128
+        : cCls === "DinosaurAnkylosaurus" ? 48
+        : 0;
+      return [(Number(ac.x ?? 90) + acBackoff + stegoBackoff) * unitScale, Number(ac.y ?? 125) * unitScale];
     },
 
     /* ===================== REAL POPANIM (.PAM v6 / solstice-pam/2) RENDERER ===================== */

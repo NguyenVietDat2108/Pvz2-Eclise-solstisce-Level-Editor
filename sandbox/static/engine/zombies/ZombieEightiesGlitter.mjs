@@ -299,7 +299,7 @@ function executeGlitterSkateImpact(z, target, board) {
   z.eating = false;
   z._glitterBlockedByPfPlant = false;
   if (typeof b._squishPlant === "function") {
-    b._squishPlant(target, z, 999999);
+    b._squishPlant(target, z, 999999, { noPancake: true });
   } else {
     target.hp = 0;
   }

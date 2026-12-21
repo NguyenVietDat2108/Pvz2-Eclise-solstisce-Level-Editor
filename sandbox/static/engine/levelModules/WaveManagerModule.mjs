@@ -1431,15 +1431,11 @@ export function installWaveManagerModule() {
     _resolveDinoHomeScreenX(creatureClass, isSetupPreview = false, wantCharm = false) {
       const cCls = String(creatureClass || "");
       if (cCls === "DinosaurPterodactyl") {
-        return (!isSetupPreview && wantCharm) ? (LAWN_X - 1.8 * CELL_W) : (LAWN_X + 9.0 * CELL_W);
+        return (!isSetupPreview && wantCharm) ? (LAWN_X - 1.8 * CELL_W) : (LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W);
       }
-      if (cCls === "DinosaurAnkylosaurus") {
-        return LAWN_X + 8.5 * CELL_W;
-      }
-      if (cCls === "DinosaurStegosaurus" || cCls === "DinosaurTyrannosaurus") {
-        return LAWN_X + 7.5 * CELL_W;
-      }
-      // DinosaurRaptor::vfunc_96: battle entry at 820.0 BU ((820 - 200)/64 = 9.6875 cols), setup preview at 744.0 BU (col 8.5)
+      // Per-species fixed battle entry columns (OBB/decompiled): Tyranno + Ankylo at 9.0.
+      // StageModule::getStageZombieSpawnRightX (vfunc_25 @ 0x681a50) returns 820 board units
+      // (mov w0, #0x334; ret) for every dinosaur species. 820 BU = (820 - 200)/64 = 9.6875 cols.
       return isSetupPreview ? (LAWN_X + 8.5 * CELL_W) : (LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W);
     },
 
@@ -1856,6 +1852,7 @@ export function installWaveManagerModule() {
         m_isHead: cCls === "DinosaurStegosaurus" ? !wantCharm : false,
         x: startX,
         homeX: startX,
+        _dinoBaseX: startX,
         elapsed: 0,
         phase: initStegoPhase,
         phaseElapsed: initPhaseElapsed,

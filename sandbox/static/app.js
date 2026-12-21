@@ -888,7 +888,7 @@
     const padY = 24;
     const availW = Math.max(240, vp.clientWidth - padX);
     const availH = Math.max(140, vp.clientHeight - padY);
-    const aspect = 1366 / 768;
+    const aspect = 1388 / 768;
     let w = availW;
     let h = w / aspect;
     if (h > availH) {

@@ -478,7 +478,7 @@ export class IngameHudRenderer {
 
     ctx.save();
     ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
-    ctx.fillRect(0, 0, 1366, 768);
+    ctx.fillRect(0, 0, ctx.canvas ? ctx.canvas.width : 1388, ctx.canvas ? ctx.canvas.height : 768);
 
     // Authentic 9-slice PvZ2 Dialog Frame + Cream Inner Parchment Well
     drawPvzDialogPanel(ctx, renderer, mx, my, mw, mh);

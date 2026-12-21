@@ -37,13 +37,13 @@ Sau boot: `new window.PvZ2Apk.Board(simCanvas, CATALOG, hooks)` → `Board.start
 | `anim/` | 6 | 10756 |
 | `anim/rigs/` | 224 | 15071 |
 | `audio/` | 3 | 1873 |
-| `board/` | 5 | 17942 |
-| `boardEntities/` | 68 | 9532 |
+| `board/` | 5 | 17069 |
+| `boardEntities/` | 68 | 9550 |
 | `collectables/` | 1 | 770 |
 | `core/` | 10 | 3185 |
 | `core/generated/` | 2 | 203 |
 | `gridItems/` | 65 | 11747 |
-| `levelModules/` | 8 | 8929 |
+| `levelModules/` | 8 | 8926 |
 | `pam/` | 3 | 1295 |
 | `plants/` | 196 | 93896 |
 | `projectiles/` | 78 | 13334 |
@@ -2034,12 +2034,12 @@ Sau boot: `new window.PvZ2Apk.Board(simCanvas, CATALOG, hooks)` → `Board.start
 - **Import:** [`core/UpdateCaches.mjs`](<../sandbox/static/engine/core/UpdateCaches.mjs>)
 - **Được dùng bởi (1):** [`SolsticeBootstrap.mjs`](<../sandbox/static/engine/SolsticeBootstrap.mjs>)
 
-#### [`board/BoardRender.mjs`](<../sandbox/static/engine/board/BoardRender.mjs>) (8629 dòng)
+#### [`board/BoardRender.mjs`](<../sandbox/static/engine/board/BoardRender.mjs>) (7756 dòng)
 
 - **Làm gì:** APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs)
-- **Export (1):** installBoardRender [function L10]
+- **Export (1):** installBoardRender [function L13]
 - **Method (67):** _h5_resolvePamClipFrameCount, _h5_resolvePamClipFrameCalls, _h5_resolvePamClipWithFallback, _h5_computeEffectCustomAnchor, _h5_isDummyPamImage, _h5_resolveCenteredEffectPamAnchor, _h5_getZombieAttachedChildRigs, _h5_isMultiCamelPreviewTarget, _h5_resolveMultiCamelRoles, _h5_getCompositeZombieVisualBounds, _h5_resolveZombiePamAnchor, _h5_resolvePamAnchor, _h5_ensureRenderLookups, _h5_getGridMeta, _h5_enrichGridEntity, _h5_getRailSprites, _h5_getRailcartCartSprite, _h5_hasStageClass, _h5_hasExactInList, _h5_isBattleSeedDragging, _h5_isValidBattlePlantCell, _h5_isPlantEndangered, _h5_getPlantTierBadgeImg, _h5_resolvePortalPam, _h5_resolveDinoSpecAndPam, _h5_resolveDinoPamAnchor, _getZombieActiveArmorTag, _h5_resolveImageLocalPivot, _h5_medianNum, _h5_calibratePamKinematics, _h5_polarAngle2D, _h5_interpPamMatrix2D, _h5_matchCallList1To1, _h5_evalPamClipPoses60, _getContiguousInfinutShieldSpan, _ensureHoloShieldScratchCanvas, _drawUnifiedInfinutShieldSegment, _h5_shouldLoopClip, _h5_stepPamPlaySampleEvents, _drawPamRig, _selectPlantClipAndTime, _h5_wrapPortraitFilterForPam, _getPamPlantVisualBounds, _drawPreResizedPlantPreview, _h5_tideHighWaterN, _h5_drawTideWater, _h5_zombieTideSubmersion, _h5_drawZombieTideRipple, render, _h5_syncCanvasCursorRole, _h5_hasZombieCondEnum, _h5_computeZombieConditionVisualState, _h5_drawSplatPam, _h5_drawThymeWarpFx, _h5_getScoreTileTierSpec, _h5_drawObbScoreTile, _h5_getCowboyGravestonePlankCalls, _h5_drawCowboyGravestoneRig, _h5_drawProtectorShieldCell, getGridItemPortraitDataUrl, _h5_zombieCastsShadow, _drawZombieEntity, _h5_canSwapEscapeRootAtCell, _getActivePlacementGhost, _drawTacticalReticle, _renderCursorFloatingTool, _drawHeldCursorPlant
-- **Import:** [`core/UpdateCaches.mjs`](<../sandbox/static/engine/core/UpdateCaches.mjs>) · [`levelModules/ChallengeSystem.mjs`](<../sandbox/static/engine/levelModules/ChallengeSystem.mjs>)
+- **Import:** [`core/UpdateCaches.mjs`](<../sandbox/static/engine/core/UpdateCaches.mjs>) · [`levelModules/ChallengeSystem.mjs`](<../sandbox/static/engine/levelModules/ChallengeSystem.mjs>) · [`pam/PamClipEvaluator.mjs`](<../sandbox/static/engine/pam/PamClipEvaluator.mjs>) · [`pam/PamClipTimeline.mjs`](<../sandbox/static/engine/pam/PamClipTimeline.mjs>)
 - **Được dùng bởi (1):** [`SolsticeBootstrap.mjs`](<../sandbox/static/engine/SolsticeBootstrap.mjs>)
 
 #### [`board/BoardStep.mjs`](<../sandbox/static/engine/board/BoardStep.mjs>) (365 dòng)
@@ -2332,7 +2332,7 @@ Sau boot: `new window.PvZ2Apk.Board(simCanvas, CATALOG, hooks)` → `Board.start
 - **Import:** [`boardEntities/Dinosaur.mjs`](<../sandbox/static/engine/boardEntities/Dinosaur.mjs>)
 - **Được dùng bởi (1):** [`boardEntities/BoardEntityRegistry.mjs`](<../sandbox/static/engine/boardEntities/BoardEntityRegistry.mjs>)
 
-#### [`boardEntities/DinosaurRuntime.mjs`](<../sandbox/static/engine/boardEntities/DinosaurRuntime.mjs>) (1244 dòng)
+#### [`boardEntities/DinosaurRuntime.mjs`](<../sandbox/static/engine/boardEntities/DinosaurRuntime.mjs>) (1262 dòng)
 
 - **Làm gì:** DinosaurRuntime.mjs Runtime orchestration for the promoted Dinosaur* boardEntities classes: street-preview dinos, Raptor/Stego/Ptero/T-Rex/Ankylo state machines, tail grabs, and contiguous plant-chain pushes. Lives beside the Dinosaur* clas
 - **Export (6):** stepStreetPreviewDinos [function L15], pushContiguousPlantChain [function L64], pushAnkyloPlantChainLeft [function L100], releaseStegoTailGrabbed [function L104], advanceDinoIdleSeq [function L116], stepDinos [function L128]
@@ -3369,12 +3369,11 @@ Sau boot: `new window.PvZ2Apk.Board(simCanvas, CATALOG, hooks)` → `Board.start
 - **Import:** —
 - **Được dùng bởi (0):** —
 
-#### [`levelModules/WaveManagerModule.mjs`](<../sandbox/static/engine/levelModules/WaveManagerModule.mjs>) (2076 dòng)
+#### [`levelModules/WaveManagerModule.mjs`](<../sandbox/static/engine/levelModules/WaveManagerModule.mjs>) (2073 dòng)
 
 - **Làm gì:** APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs)
 - **Export (1):** installWaveManagerModule [function L3]
 - **Method (25):** _h3_waveActionChain, _r4_getNimbleSpeedMultiplier, _h3_resolveBannerMessage, _h3_resolveStatefulRow, _h3_resolveSpawnPattern, _h3_resolveActionPlantfoodCount, _h3_expandActionZombieList, _h3_resolveDinoSpec, _h3_resolvePortalSpec, _rollNextWaveHpThreshold, _buildRuntimeWaves, _rollPfIndices, _h3_estimateZombieTotalHp, _executeWaveEvent, _h3_executeRawWaveAction, triggerNextWave, _spawnStormZombie, _spawnRisingZombie, _resolveDinoHomeScreenX, describeWaveActionDetailed, listTriggerableWaveEvents, triggerLevelWaveEvent, triggerTestAmbush, spawnDino, _executeAmbush
-- **Import:** —
 - **Được dùng bởi (1):** [`SolsticeBootstrap.mjs`](<../sandbox/static/engine/SolsticeBootstrap.mjs>)
 
 #### [`levelModules/WaveSystem.mjs`](<../sandbox/static/engine/levelModules/WaveSystem.mjs>) (300 dòng)

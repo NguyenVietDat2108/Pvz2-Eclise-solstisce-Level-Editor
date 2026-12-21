@@ -9,7 +9,7 @@
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { getZombieMeta, zombiePamId } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
-import { evalRestrictionSet, sampleRangeVal } from "../core/RtidHelpers.mjs";
+import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { isCellBlockedByRelocObstacle, squishPlant, startPlantRelocation } from "../plants/PlantAbilitiesSystem.mjs";
 
 export function stepStreetPreviewDinos(sim, dt) {
@@ -165,21 +165,10 @@ export function stepDinos(sim, dt, caches) {
       if (unaffectedSpec && evalRestrictionSet(sim, unaffectedSpec, [z.id, z.typeName], zm ? zm.classChain : [])) return false;
       if (checkPteroTypes && dProps.ValidZombieTypes && !dn.charmed) {
         const matchesExplicit = evalRestrictionSet(sim, dProps.ValidZombieTypes, [z.id, z.typeName], zm ? zm.classChain : []);
-        const isStandardBasic = Boolean(
-          zm &&
-          zm.zombieClass === "ZombieBasic" &&
-          !z.isImp &&
-          !z.isGarg &&
-          !z.isBully &&
-          !z.isTroglobite &&
-          !z.isBlockPusher &&
-          !z.isArcade &&
-          !z.isCamel &&
-          !z.isPiano &&
-          !z.isBarrelRoller &&
-          !z.isShield
-        );
-        if (!matchesExplicit && !isStandardBasic) return false;
+        const zChain = (zm && zm.classChain) || z.classChain || [];
+        const isJurassicBully = hasExact(zChain, "ZombieDinoBully") || hasExact(zChain, "ZombieDinoBullyVeteran");
+        // OBB ValidZombieTypes lists dino + armor1..4; Jurassic Bully and its rockpuncher Veteran are valid too.
+        if (!matchesExplicit && !isJurassicBully) return false;
       }
       return true;
     };
@@ -272,7 +261,8 @@ export function stepDinos(sim, dt, caches) {
       } else if (dn.phase === "enter") {
         dn.facingRight = false;
         dn.clip = dn.charmed ? "walk_left_charmed" : "walk_left";
-        const targetEnterX = LAWN_X + clamp(raptorActCol + 0.5, 4.5, 7.5) * CELL_W;
+        // ActivationGridX is the zombie trigger column; it must not pull the Raptor into the lawn while entering.
+        const targetEnterX = Number(dn._dinoBaseX ?? dn.homeX ?? dn.x);
         dn.x = Math.max(targetEnterX, dn.x - walkPxPerSec * 1.25 * dt);
         if (dn.x <= LAWN_X + 8.5 * CELL_W && dn._actionCd <= 0 && dn._actionsUsed < maxKicks) {
           const hitEnterZ = sim.zombies.find(matchesFrontKickBox);
@@ -330,7 +320,7 @@ export function stepDinos(sim, dt, caches) {
                 endX: LAWN_X + (COLS + 1.6) * CELL_W,
                 apexPx: Math.max(52, Number(dProps.TossHeight ?? 70) * BOARD_TO_PX),
                 elapsed: 0,
-                dur: 0.45,
+                dur: Math.max(0.2, Number(dProps.TossTime ?? 0.35)),
                 parabolic: true,
                 dinoOffscreenKill: true,
               };
@@ -428,7 +418,7 @@ export function stepDinos(sim, dt, caches) {
       const rangeEnd = rangeStart + rangeWidth;
       const annoyingGridX = Number(dProps.ZombieAnnoyingGridX ?? 8.0);
       const tailStaggerPx = Number(dProps.ZombieTailStaggerX ?? 20.0) * BOARD_TO_PX;
-      dn.x = LAWN_X + 7.5 * CELL_W;
+      dn.x = Number(dn._dinoBaseX ?? dn.homeX ?? dn.x);
 
       if (dn.phase === "enter") {
         dn.phase = dn.charmed ? "tail_enter" : "head_enter";
@@ -614,8 +604,7 @@ export function stepDinos(sim, dt, caches) {
                 LAWN_X + 6.8 * CELL_W
               );
               const startRowVal = typeof fz.visualRow === "number" ? fz.visualRow : fz.row;
-              const rowDelta = Math.floor(Math.random() * 5) - 2;
-              const targetRowVal = clamp(dn.row + rowDelta, 0, ROWS - 1);
+              const targetRowVal = Math.floor(Math.random() * ROWS);
               const stegoApexBu = Math.max(80, Number(dProps.TossHeight ?? 130));
               const stegoDur = Math.max(0.3, Number(dProps.TossTime ?? 0.5));
               fz._gsActive = false;
@@ -708,9 +697,9 @@ export function stepDinos(sim, dt, caches) {
       const maxCarry = Math.max(1, Number(dProps.NumZombiesToCarry ?? 3));
       const minCol = Number(dProps.MinimumX ?? 5.0);
       const maxCol = Number(dProps.MaximumX ?? 8.0);
-      const perchX = LAWN_X + 9.0 * CELL_W;
+      const perchX = LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W;
       const flyPxPerSec = Number(dProps.MovementSpeed || 145) * BOARD_TO_PX;
-      const grabErrPx = Math.max(8, Number(dProps.GrabbingRangeError ?? 5) * BOARD_TO_PX * 1.5);
+      const grabErrPx = Math.max(8, Number(dProps.GrabbingRangeError ?? 5) * BOARD_TO_PX);
 
       if (shouldTimeoutExit || (dn._actionsUsed >= maxCarry && (dn.phase === "idle" || dn.phase === "return_perch"))) {
         dn._exitViaPerchClip = Boolean(!dn.charmed && dn.phase === "idle" && Math.abs(dn.x - perchX) <= 12);
@@ -1001,7 +990,7 @@ export function stepDinos(sim, dt, caches) {
       // DinosaurTyrannosaurus.cpp: EatGridX is int32 (6 from 6.5), EatRect={mX:0, mWidth:64} covers [col 6.0 .. 7.0]
       const eatColStart = Math.trunc(Number(dProps.EatGridX ?? 6));
       const eatWidthCols = Math.max(1.0, Number((dProps.EatRect && dProps.EatRect.mWidth) ?? 64) / 64.0);
-      dn.x = LAWN_X + 7.5 * CELL_W - 100.0 * BOARD_TO_PX;
+      dn.x = Number(dn._dinoBaseX ?? dn.homeX ?? dn.x);
       dn.homeX = dn.x;
 
       if (shouldTimeoutExit || (dn._actionsUsed >= maxUses && dn.phase === "idle")) {
@@ -1162,7 +1151,7 @@ export function stepDinos(sim, dt, caches) {
     const minRangeCol = Number(dProps.AttackRangeMinX ?? 3.0);
     const maxRangeCol = clamp(actGridX + 0.55, 7.2, 8.35);
     const maxGridDist = Math.max(1, Number(dProps.MaxGridDistanceToFling ?? 3));
-    dn.x = LAWN_X + 8.5 * CELL_W - 60.0 * BOARD_TO_PX;
+    dn.x = Number(dn._dinoBaseX ?? dn.homeX ?? dn.x);
     dn.homeX = dn.x;
 
     if (shouldTimeoutExit) {

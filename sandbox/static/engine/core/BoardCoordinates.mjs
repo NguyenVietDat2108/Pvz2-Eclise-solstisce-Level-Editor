@@ -83,7 +83,7 @@ export function computeViewportGeometry(useLawnZoom = false) {
   return Object.freeze({
     USE_LAWN_ZOOM: isZoomOut,
     STAGE_ZOOM: zoom,
-    VIEWPORT_WIDTH: 1366,
+    VIEWPORT_WIDTH: 1388,
     VIEWPORT_HEIGHT: 768,
     LAWN_X: lawnX,
     LAWN_Y: lawnY,

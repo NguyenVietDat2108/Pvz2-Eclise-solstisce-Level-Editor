@@ -302,7 +302,7 @@ export function installPlantFrameworkRuntime() {
     _h2_isZombieAllowedForPlant(z, p) {
       if (!z) return false;
       // sub_c4c80c (0xc4c80c): flag 0x40000 (PAM set_invisible) removes the zombie from plant targeting
-      if (z._untargetableByPlants) return false;
+      if (z._untargetableByPlants || z.warpInTimer > 0) return false;
       const zm = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(z) : null;
       const zOd = (z.obb && z.obb.props && z.obb.props.objdata) || (zm && zm.props) || null;
       const pid = p && p.id ? String(p.id).toLowerCase() : "";

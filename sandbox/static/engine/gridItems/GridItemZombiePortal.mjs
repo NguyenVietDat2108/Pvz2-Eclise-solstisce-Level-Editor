@@ -1,65 +1,39 @@
 /**
  * GridItemZombiePortal.mjs
- * Pure ES6 implementation of libPVZ2.so GridItemZombiePortal.
- * RTTI Inheritance: GridItemZombiePortal -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x239dd70 (68 virtual slots)
- * libSnowie helper hooks invoked by portal lifecycle:
- *   sub_9dbedc -> libSnowie sub_9d540 @ 0x9d540
- *   sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268
- *   sub_aae9f0 -> libSnowie sub_81b04 @ 0x81b04
- *   sub_c4987c -> libSnowie sub_9d9b0 @ 0x9d9b0
+ * libPVZ2 GridItemZombiePortal (vtable 0x239dd70): opens, lets its zombies out one at a time, then closes and is removed.
  */
 import { GridItemAnimation } from "./GridItemAnimation.mjs";
+import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 
-function resolvePortalBoard(self, boardArg) {
-  if (boardArg && typeof boardArg === "object") return boardArg;
-  if (self && self.m_board && typeof self.m_board === "object") return self.m_board;
-  return null;
-}
+export const PORTAL_STATE = Object.freeze({ CREATED: 0, OPENING: 1, ACTIVE: 2, CLOSING: 3 });
 
-function resolvePortalProps(self) {
-  return (self && (self.m_props || self.props || (self.obb && self.obb.props && self.obb.props.objdata))) || {};
-}
+const WARP_IN_SECONDS = 1.75; // sub_7e4b40 0x7e4df0
+const LOOP_CLIP = "loop"; // sub_7e31e8
+const COLUMN_0_CENTER_BU = 232.0;
+const CELL_W_BU = 64.0;
 
-function resolvePortalTime(self, board, dt) {
-  if (board) {
-    if (Number.isFinite(Number(board.simTime))) return Number(board.simTime);
-    if (Number.isFinite(Number(board.elapsed))) return Number(board.elapsed);
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
   }
-  const prev = Number.isFinite(Number(self && self._portalClock)) ? Number(self._portalClock) : 0;
-  const step = Number.isFinite(Number(dt)) && Number(dt) > 0 ? Number(dt) : 0;
-  const next = prev + step;
-  if (self) self._portalClock = next;
-  return next;
+  return list;
 }
 
-function callPortalBaseSlot(self, slotName, args, fallbackValue = undefined) {
-  const reg = typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
-  const rc = reg && typeof reg.getClass === "function" ? reg.getClass("GridItemAnimation") : null;
-  const regProto = rc && rc.ctor && rc.ctor.prototype;
-  const esProto = GridItemAnimation.prototype;
-  const fn = (esProto && typeof esProto[slotName] === "function" && esProto[slotName]) ||
-    (regProto && typeof regProto[slotName] === "function" && regProto[slotName]) || null;
-  if (fn && (!self || fn !== self[slotName] || Object.getPrototypeOf(self) !== (regProto || esProto))) {
-    return fn.apply(self, args);
+// Art files load in the background; one that is missing counts as an empty clip
+function isArtLoading(board, popAnim) {
+  const entry = board._pamCache.get(`popanim:${String(popAnim).toUpperCase()}`);
+  return Boolean(entry && entry.loading);
+}
+
+function pickWeightedType(entries) {
+  const total = entries.reduce((sum, e) => sum + Number(e.Weight || 0), 0);
+  let roll = Math.random() * total;
+  for (const entry of entries) {
+    roll -= Number(entry.Weight || 0);
+    if (roll < 0) return entry.ZombieTypeName;
   }
-  return fallbackValue;
-}
-
-// sub_7e3ec8 @ 0x7e3ec8 + sub_7e31e8 @ 0x7e31e8: initialize portal spawn wave state and transition 0 -> 1
-function enterPortalActiveState(self, nextState) {
-  self.m_portalState = nextState;
-}
-
-// sub_7e4b40 @ 0x7e4b40: close portal when m_closeTime <= curTime in state 2 (libSnowie sub_9d540, sub_9d268, sub_81b04, sub_9d9b0)
-function triggerPortalCloseOrSpawnTick(self, board, curTime) {
-  if (self.m_portalState === 2 && curTime >= Number(self.m_nextPortalEventTime || 0)) {
-    self.m_portalState = 3;
-    self.m_portalClosed = true;
-    if (board && Array.isArray(board.portalEvents)) {
-      board.portalEvents.push({ portal: self, at: curTime, state: 3 });
-    }
-  }
+  return entries[entries.length - 1].ZombieTypeName;
 }
 
 export class GridItemZombiePortal extends GridItemAnimation {
@@ -74,59 +48,95 @@ export class GridItemZombiePortal extends GridItemAnimation {
       "zombieportal_dark","zombieportal_future","zombieportal_west","zombieportal_pirate",
       "zombieportal_egypt","zombieportal_modern","portal_dummy"
     ],
-    referencedClipsAndEvents: [],
+    referencedClipsAndEvents: ["loop"],
   });
 
   constructor(catalogRecord, options = {}) {
     super(catalogRecord, { ...options, classNameOverride: options.classNameOverride || "GridItemZombiePortal" });
   }
 
+  // GridItemZombiePortal::vfunc_61 @ 0x7e2d70: the first zombie comes one full interval after the portal is created
+  setupAnimRig(board = this.m_board) {
+    const now = board.time;
+    this.m_portalState = PORTAL_STATE.CREATED;
+    this.m_clipStartTime = now;
+    this.m_nextSpawnTime = now + sampleRangeVal(this.props.TimeBetweenSpawns);
+    this.m_zombiesToSpawn = [];
+  }
+
   // GridItemZombiePortal::vfunc_29 @ 0x7e4a84
-  updateObject(board = null, dt = 0) {
-    // 0x7e4a84: when state == 0 calls sub_7e3ec8 + sub_7e31e8(this, 1); checks f32_140 <= curTime in state 2 -> sub_7e4b40;
-    // then delegates to GridItemAnimation::vfunc_29 (0x76da44). Helper hooks: libSnowie sub_9d540, sub_9d268, sub_81b04, sub_9d9b0.
-    const b = resolvePortalBoard(this, board);
-    const stepDt = Number.isFinite(Number(dt)) && Number(dt) > 0 ? Number(dt) : 0;
-    const curTime = resolvePortalTime(this, b, stepDt);
-    if (Math.trunc(Number(this.m_portalState || 0)) === 0) {
-      enterPortalActiveState(this, 1);
+  updateObject(board = this.m_board) {
+    if (this.m_portalState === PORTAL_STATE.CREATED) {
+      this.m_zombiesToSpawn = this.cppBuildSpawnList();
+      this.cppSetPortalState(board, PORTAL_STATE.OPENING);
     }
-    if (curTime >= Number(this.m_nextPortalEventTime || 0) && Math.trunc(Number(this.m_portalState || 0)) === 2) {
-      triggerPortalCloseOrSpawnTick(this, b, curTime);
+    if (this.cppIsPortalClipFinished(board)) {
+      if (this.m_portalState === PORTAL_STATE.CLOSING) {
+        board.gridItems = board.gridItems.filter((g) => g !== this);
+        return;
+      }
+      this.cppSetPortalState(board, PORTAL_STATE.ACTIVE);
     }
-    return callPortalBaseSlot(this, "updateObject", [b, stepDt]);
+    if (this.m_portalState === PORTAL_STATE.ACTIVE && board.time >= this.m_nextSpawnTime) this.cppSpawnNextZombie(board);
   }
 
-  // GridItemZombiePortal::vfunc_44 @ 0x7e4638
+  // sub_7e3ec8: built once; only the Random method (0) uses the weights and ZombiesToSpawn
+  cppBuildSpawnList() {
+    const entries = (this.props.ZombieTypesToSpawn || []).filter((e) => e && e.ZombieTypeName);
+    if (!entries.length) return [];
+    const types = entries.map((e) => e.ZombieTypeName);
+    switch (this.props.ZombieSpawnMethod) {
+      case "NonRandomInOrder": return types;
+      case "NonRandomShuffled": return shuffle(types);
+      default: return Array.from({ length: Number(this.props.ZombiesToSpawn) }, () => pickWeightedType(entries));
+    }
+  }
+
+  // sub_7e31e8
+  cppSetPortalState(board, state) {
+    this.m_portalState = state;
+    this.m_clipStartTime = board.time;
+  }
+
+  // sub_7e4b40: with nobody left the portal closes, one interval after its last zombie
+  cppSpawnNextZombie(board) {
+    const zombieType = this.m_zombiesToSpawn.shift();
+    if (!zombieType) {
+      this.cppSetPortalState(board, PORTAL_STATE.CLOSING);
+      return;
+    }
+    const x = COLUMN_0_CENTER_BU + this.col * CELL_W_BU + Number(this.props.ZombieSpawnPointOffset);
+    const zombie = board.spawnZombie(zombieType, this.row, board._boardToScreenX(x));
+    if (zombie) board._applyZombieCondition(zombie, "warpingin", WARP_IN_SECONDS);
+    this.m_nextSpawnTime += sampleRangeVal(this.props.TimeBetweenSpawns);
+  }
+
+  // The clip on screen: SpawnAnimation once, "loop", CloseAnimation once
+  cppGetPortalClip(board) {
+    const elapsed = Math.max(0, board.time - this.m_clipStartTime);
+    switch (this.m_portalState) {
+      case PORTAL_STATE.OPENING: return { name: this.props.SpawnAnimation, elapsed, loop: false };
+      case PORTAL_STATE.ACTIVE: return { name: LOOP_CLIP, elapsed, loop: true };
+      case PORTAL_STATE.CLOSING: return { name: this.props.CloseAnimation, elapsed, loop: false };
+      default: return null;
+    }
+  }
+
+  cppIsPortalClipFinished(board) {
+    const clip = this.cppGetPortalClip(board);
+    if (!clip || clip.loop) return false;
+    const pam = board._getPam("popanim", this.popAnim);
+    if (!pam) return !isArtLoading(board, this.popAnim);
+    return clip.elapsed >= window.SolsticeAnimRig.getClipDuration(pam, clip.name, 0, { oneShot: true });
+  }
+
+  // GridItemZombiePortal::vfunc_44 @ 0x7e4638: above the plants and below the zombies (407000) of its row
   getRenderOrder() {
-    // 0x7e4638: sub_abb938(406990, row, 0) = 406990 + row * 16000
-    const row = Math.trunc(Number(this.m_gridRow ?? this.row ?? 0));
-    return 406990 + row * 16000;
+    return 406990 + this.row * 16000;
   }
 
-  // GridItemZombiePortal::vfunc_54 @ 0x7e5a20
+  // GridItemZombiePortal::vfunc_54 @ 0x7e5a20: the level cannot be won while a portal stands (sub_119f680)
   isActiveZombieSpawnerGridItem() {
-    // 0x7e5a20: always returns 1 (true)
     return true;
-  }
-
-  // GridItemZombiePortal::vfunc_61 @ 0x7e2d70
-  setupAnimRig(board = null) {
-    // 0x7e2d70: calls GridItemAnimation::vfunc_61 (0x76d4dc), schedules initial portal timer f32_140 using props min/max (+0x100/+0x104)
-    // and initializes state = 0 (sub_7e31e8). Helper hooks: libSnowie sub_9d540, sub_9d268, sub_81b04, sub_9d9b0.
-    const b = resolvePortalBoard(this, board);
-    if (b) this.m_board = b;
-    callPortalBaseSlot(this, "setupAnimRig", [b]);
-    const props = resolvePortalProps(this);
-    const minWait = Number(props.PortalOpenMinTime ?? props.InitialDelayMin ?? 0.5);
-    const maxWait = Number(props.PortalOpenMaxTime ?? props.InitialDelayMax ?? minWait);
-    const curTime = resolvePortalTime(this, b, 0);
-    const span = Math.max(0, maxWait - minWait);
-    // Use board RNG when available, otherwise deterministic midpoint (no Math.random())
-    const rngVal = (b && typeof b.rng === "function") ? Number(b.rng()) : 0.5;
-    this.m_nextPortalEventTime = curTime + minWait + span * rngVal;
-    this.m_portalState = 0;
-    this.m_portalClosed = false;
-    this.m_portalAnimName = String(props.SpawnAnimation ?? props.PortalAnimation ?? "animation");
   }
 }

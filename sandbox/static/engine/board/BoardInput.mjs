@@ -51,6 +51,13 @@ export function installBoardInput() {
       return targetPlant.extraProps || null;
     },
 
+    // Editor eraser: a Pterodactyl lets go of its zombie first
+    _removeDinoAt(index) {
+      const dn = this.activeDinos[index];
+      if (dn && typeof dn.cppDropHeldZombie === "function") dn.cppDropHeldZombie();
+      this.activeDinos.splice(index, 1);
+    },
+
     _tryShovelSweepCell(col, row) {
       if (this._canShovelPlantAt(col, row)) {
         this.digAt(col, row, false);
@@ -60,7 +67,7 @@ export function installBoardInput() {
       if (this.godSandbox && Array.isArray(this.activeDinos)) {
         const dIdx = this.activeDinos.findIndex((dn) => dn && dn.row === row);
         if (dIdx >= 0) {
-          this.activeDinos.splice(dIdx, 1);
+          this._removeDinoAt(dIdx);
           this._shovelScoopTimer = 0.18;
           return true;
         }
@@ -1792,7 +1799,7 @@ export function installBoardInput() {
         if ((this.plants || []).length === beforeP && (this.gridItems || []).length === beforeG && Array.isArray(this.activeDinos)) {
           for (let di = this.activeDinos.length - 1; di >= 0; di--) {
             if (this.activeDinos[di] && this.activeDinos[di].row === row) {
-              this.activeDinos.splice(di, 1);
+              this._removeDinoAt(di);
               break;
             }
           }

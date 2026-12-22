@@ -2284,15 +2284,8 @@ export function installPopAnimRig() {
           ? 0
           : Math.min(count, 1 + Math.max(0, Math.floor((1.0 - clampedHp + 1e-9) * count)));
       } else if (progProf.isCumulativeCrackStage) {
-        // ZombieAnimRig_FutureProtector::vfunc_67 (0xb48e50): Damage_State_1_Dome..Damage_State_6_Dome scale by shield HP ratio
-        const shMax = Number(z.protectorShieldMaxHp || 0);
-        const shCur = Number(z.protectorShieldHp ?? shMax);
-        const shRatio = z.protectorShieldInfinite
-          ? 1.0
-          : (shMax > 0 ? Math.max(0, Math.min(1, shCur / shMax)) : clampedHp);
-        slot67ArgX1 = (!z.shieldActive || shRatio >= 1.0)
-          ? 0
-          : Math.min(6, Math.max(1, Math.ceil((1.0 - shRatio) * 6)));
+        // ZombieFutureProtector::vfunc_29 (0xb4733c) passes the zombie health stage 0..6 to vfunc_67 (0xb48e50)
+        slot67ArgX1 = Number(z.m_protectorDamageState || 0);
       }
       _applySetLayerVisibleSlots(
         hiddenSprites,
@@ -2943,6 +2936,13 @@ export function installPopAnimRig() {
       _addSpritesByName(hiddenSprites, layerMap, "zombie_laptop_dmg1");
       _addSpritesByName(hiddenSprites, layerMap, "zombie_laptop_dmg2");
       _addSpritesByName(hiddenSprites, layerMap, "_zombie_corporate_laptop_states");
+    }
+
+    // Layers a zombie class switches off on its own rig at setup (PopAnimRig sub_9db8d0(layer, 0)).
+    // ZombiePirateBarrelPusher::vfunc_169 (0xbc46a4) -> sub_bc4738: the pushed barrel is a separate ZombiePirateBarrel, so
+    // the 7 barrel layers inside the pusher PAM never show (they loop with the 89-frame walk clip, not with the barrel)
+    if (Array.isArray(z.m_hiddenRigLayers)) {
+      for (let i = 0; i < z.m_hiddenRigLayers.length; i++) _addSpritesByName(hiddenSprites, layerMap, z.m_hiddenRigLayers[i]);
     }
 
     // ZombiePirateBarrel::vfunc_184 (0xbc2d24) -> ZombieAnimRig_PirateBarrel::vfunc_53 (0xbc3950): 3-band barrel_front damage layers
@@ -6146,9 +6146,6 @@ export function installPopAnimRig() {
       const jamWalk = firstExistingClip(zpam, [...rigJamWalk, "walk_jam", "jam_walk"]);
       if (jamWalk) return { clip: jamWalk, rateMul: 1.15 };
     }
-    if (z.isProtector && z.shieldActive && hasClip(zpam, "shield_idle")) {
-      return { clip: _findActualClipKey(zpam, "shield_idle"), rateMul: 1.0 };
-    }
     if (z.isStandaloneBarrel && hasClip(zpam, "roll")) {
       return { clip: _findActualClipKey(zpam, "roll") || "roll", rateMul: (z._barrelPushed && !z._barrelGrindingPlant) ? 1.0 : 0.0 };
     }
@@ -6474,6 +6471,24 @@ export function installPopAnimRig() {
     return { cycle, val };
   }
 
+  // One-shot clip that keeps ground-track locomotion on (Zombie::vfunc_29 0xc3da7c while sub_c4c7b8(this, 1) is set): PAM
+  // units the ground track travels between two clip times, and its mean speed; positive = the walking direction
+  function getClipGroundTravel(zpam, clipKey, t0, t1, trackName, loop = false) {
+    const clipObj = resolveClip(zpam, clipKey);
+    const gx = _extractClipGroundTrackX(zpam, clipKey, clipObj, trackName);
+    if (!gx || gx.length < 2) return { travel: 0, unitsPerSec: 0 };
+    const fps = Math.max(1, (clipObj && clipObj.fps) || zpam.fps || 30);
+    const last = gx.length - 1;
+    // a looping clip (loop) also travels over its seam, from the last frame back to frame 0
+    const seam = loop && typeof gx.wrapStep === "number" ? gx.wrapStep : 0;
+    const at = (t) => {
+      const f = Math.max(0, Math.min(loop ? last + 1 : last, Number(t || 0) * fps));
+      const i = Math.min(last, Math.floor(f));
+      return gx[i] + ((i < last ? gx[i + 1] - gx[i] : seam) * (f - i));
+    };
+    return { travel: at(t1) - at(t0), unitsPerSec: (gx[last] + seam - gx[0]) / (gx.length / fps) };
+  }
+
   // ZombieWithPushingActionAnimRig (BoardUpdate z.trogPushState): while the push action waits ("walkloop") the walk clip
   // keeps looping where it was; onAnimContinued (0xced8dc) then plays "push" once (ZombieAnimRig::vfunc_39 0x8dcedc,
   // one-shot sub_9dbdb8) and its end (onAnimationDone) returns the zombie to walking
@@ -6744,23 +6759,6 @@ export function installPopAnimRig() {
       return { clip: _findActualClipKey(zpam, "born") || "born", t: z._aliveSec, forceOneShot: true };
     }
 
-    if (z._pteroDropTimer && z._pteroDropTimer > 0 && hasClip(zpam, "drop")) {
-      return { clip: _findActualClipKey(zpam, "drop") || "drop", t: Math.max(0, Number(z._pteroDropElapsed || 0)), forceOneShot: true };
-    }
-    if (z._pteroGrabbedBy) {
-      const pDn = z._pteroGrabbedBy;
-      const gEl = Math.max(0, Number(typeof z._pteroGrabElapsed === "number" ? z._pteroGrabElapsed : (pDn.phaseElapsed || 0)));
-      if (pDn.phase === "drop" && hasClip(zpam, "drop")) {
-        return { clip: _findActualClipKey(zpam, "drop") || "drop", t: Math.max(0, Number(pDn.phaseElapsed || 0)), forceOneShot: true };
-      }
-      if (hasClip(zpam, "grab")) {
-        const grabDur = getClipDuration(zpam, "grab", 61.0 / 30.0);
-        if (gEl < grabDur || !hasClip(zpam, "grab_idle")) {
-          return { clip: _findActualClipKey(zpam, "grab") || "grab", t: gEl, forceOneShot: true };
-        }
-        return { clip: _findActualClipKey(zpam, "grab_idle") || "grab_idle", t: gEl - grabDur, forceLoop: true };
-      }
-    }
     if (z.impPorterPitchState) {
       const landClip = firstExistingClip(zpam, ["land", "die"]) || "land";
       return { clip: landClip, t: z.impPorterPitchState.elapsed || 0, forceOneShot: true };
@@ -6932,6 +6930,8 @@ export function installPopAnimRig() {
     // ZombiePirateBarrel::vfunc_204 (0xbc2c1c) & vfunc_206 (0xbc2cb0): standalone barrel advances "roll" only while pushed and not grinding (mPaused = 0), holding its angle when idle (mPaused = 1)
     if (z.isStandaloneBarrel && hasClip(zpam, "roll")) {
       const pushedLoop = Boolean(z._barrelPushed);
+      // roll = PAM frames 0..359 (one full turn, frame 359 repeats frame 0; frames 360..399 are the die clip), looped as in
+      // ZombiePirateBarrel::vfunc_49 (0xbc23fc)
       return { clip: _findActualClipKey(zpam, "roll") || "roll", t: Number(z._barrelRollTime || 0), forceLoop: pushedLoop };
     }
     if (z.isBarrelRoller && z._barrelPusherWaiting && hasClip(zpam, "idle")) {
@@ -7321,18 +7321,6 @@ export function installPopAnimRig() {
     const entityIdle = (g && g.popAnimIdleAnim) || (gpam.entity && gpam.entity.popAnimIdleAnim && gpam.entity.popAnimIdleAnim.value) || null;
 
     if ((rigInfo && rigInfo.isPortalRig) || (g && (g.portalWorld || g._isPortalEntity)) || (gpam.layerData && gpam.layerData.portalWindow)) {
-      if (g && g._portalClosing) {
-        const endKey = firstExistingClip(gpam, ["end", "disappear", "outro"]);
-        if (endKey) return endKey;
-      }
-      const spKey = firstExistingClip(gpam, ["spawn", "intro"]);
-      const spClipObj = spKey ? gpam.clips[spKey] : null;
-      const spDur = spClipObj
-        ? (Math.max(1, Number(spClipObj.frameCount || 38)) / Math.max(1, Number(spClipObj.fps || gpam.fps || 30)))
-        : (38.0 / 30.0);
-      if (spawnEl < spDur && spKey) {
-        return spKey;
-      }
       return firstExistingClip(gpam, [entityIdle, "loop", "idle", "animation"]) || clipKeys[0];
     }
 
@@ -7406,8 +7394,7 @@ export function installPopAnimRig() {
     if (g && entityIdle && String(entityIdle).toLowerCase() === "animation3" && hasClip(gpam, "animation2") && hasClip(gpam, "animation3")) {
       const sqIntroDur = getClipDuration(gpam, "animation2", 29.0 / 30.0);
       if (spawnEl < sqIntroDur) return _findActualClipKey(gpam, "animation2") || "animation2";
-      const altSqueeze = (((Number(g.col || 0) + Number(g.row || 0)) & 1) === 1 && hasClip(gpam, "animation4")) ? "animation4" : "animation3";
-      return _findActualClipKey(gpam, altSqueeze) || altSqueeze;
+      return _findActualClipKey(gpam, "animation3") || "animation3"; // PopAnimIdleAnim; animation4 is never played
     }
     // GridItemGravestoneZombieTimeSpawner (0x143f278, POPANIM_GRAVESTONES_DARK_SPAWNER): rattle (40f) -> opening (26f) -> open (26f) -> idle
     if (hasClip(gpam, "rattle") && hasClip(gpam, "opening") && hasClip(gpam, "open")) {
@@ -7672,6 +7659,7 @@ export function installPopAnimRig() {
     selectZombieClipAndTime,
     selectZombieDieClip,
     stepZombieRootMotion,
+    getClipGroundTravel,
     selectGridItemClip,
     selectDinoClip,
   };

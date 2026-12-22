@@ -1,124 +1,101 @@
 /**
  * PortalSystem.mjs
- * Modern Day Portals — Weighted zombie selection and active portal spawn stepping.
- * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
+ * Zombie portals on the lawn: SpawnModernPortalsWaveAction places them (SpawnGridItemsWaveAction::vfunc_13 0xd03278),
+ * GridItemZombiePortal runs them.
  */
+import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { startPlantRelocation } from "../plants/PlantAbilitiesSystem.mjs";
+import { gridItemCellOk } from "./GridItemSystem.mjs";
 
-import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
-import { sampleRangeVal } from "../core/RtidHelpers.mjs";
+const PORTAL_TYPE_PREFIX = "zombieportal_"; // SpawnModernPortalsWaveAction::vfunc_16
+const PLANT_THROW_SECONDS = 1.0; // sub_1336828
 
-export function pickWeightedZombieFromPortal(sim, portalMeta, portalState) {
-  const statePool = portalState && Array.isArray(portalState.zombieTypesToSpawn) ? portalState.zombieTypesToSpawn : [];
-  const list = statePool.length
-    ? statePool
-    : ((portalMeta && portalMeta.props && Array.isArray(portalMeta.props.ZombieTypesToSpawn)) ? portalMeta.props.ZombieTypesToSpawn : []);
-  if (!list.length) {
-    const firstZ = sim.catalog && Array.isArray(sim.catalog.zombies) && sim.catalog.zombies[0];
-    return firstZ ? firstZ.id : "";
-  }
-  // GRIDITEMPROPS.json GridItemZombiePortalProps ZombieSpawnMethod: support NonRandomInOrder, NonRandomShuffled, NonRandom
-  const rawMethod = (portalState && portalState.spawnMethod) || (portalMeta && portalMeta.props && portalMeta.props.ZombieSpawnMethod) || "";
-  const method = String(rawMethod).toLowerCase();
-  if (method === "nonrandominorder") {
-    const idx = Math.min(list.length - 1, Math.max(0, (portalState.spawned || 1) - 1));
-    const item = list[idx];
-    return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
-  }
-  if (method === "nonrandomshuffled") {
-    if (portalState) {
-      if (!Array.isArray(portalState._shuffledBag) || portalState._shuffledBag.length === 0) {
-        const bag = list.map((it) => (it && (it.ZombieTypeName || it.TypeName || it.id)) || "").filter(Boolean);
-        for (let bi = bag.length - 1; bi > 0; bi--) {
-          const bj = Math.floor(Math.random() * (bi + 1));
-          const tmpB = bag[bi];
-          bag[bi] = bag[bj];
-          bag[bj] = tmpB;
-        }
-        portalState._shuffledBag = bag;
-      }
-      if (portalState._shuffledBag.length > 0) {
-        return portalState._shuffledBag.shift() || "";
-      }
-    }
-  }
-  if (method === "nonrandom" || method === "nonrandomloop") {
-    const idx = Math.max(0, (portalState.spawned || 1) - 1) % list.length;
-    const item = list[idx];
-    return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
-  }
-  let totalW = 0;
-  for (const item of list) {
-    totalW += Math.max(1, Number(item && (item.Weight ?? item.weight)) || 1);
-  }
-  let roll = Math.random() * totalW;
-  for (const item of list) {
-    roll -= Math.max(1, Number(item && (item.Weight ?? item.weight)) || 1);
-    if (roll <= 0) return (item && (item.ZombieTypeName || item.TypeName || item.id)) || "";
-  }
-  const last = list[list.length - 1];
-  return (last && (last.ZombieTypeName || last.TypeName || last.id)) || "";
+export function getPortalMeta(sim, portalType) {
+  const byId = sim._h2_ensureGridIndex().byId;
+  const type = String(portalType || "").toLowerCase();
+  // Levels saved by older editor versions hold the full grid item name
+  const meta = byId.get(PORTAL_TYPE_PREFIX + type) || byId.get(type);
+  return meta && meta.isPortal ? meta : null;
 }
 
-export function stepPortals(sim, dt, caches) {
-  const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
-  for (let i = sim.activePortals.length - 1; i >= 0; i--) {
-    const pt = sim.activePortals[i];
-    pt.elapsed = (pt.elapsed || 0) + dt;
-    pt._spawnAnimElapsed = (typeof pt._spawnAnimElapsed === "number" ? pt._spawnAnimElapsed : pt.elapsed) + dt;
-    pt.spawnTimer = (typeof pt.spawnTimer === "number" ? pt.spawnTimer : 1.25) - dt;
-    pt.spawned = pt.spawned || pt.spawnedCount || 0;
-    const pKey = String(pt.portalGridId || pt.portalType || "").toLowerCase();
-    const pMeta = caches.gridMetaMap.get(pKey) ||
-      caches.portalsByWorld.get(String(pt.portalType || "").toLowerCase()) ||
-      Array.from(caches.portalsByWorld.values())[0] ||
-      null;
-    // Link activePortal to a damageable 600-HP GridItemZombiePortal (GRIDITEMPROPS.json ZombiePortalHitpoints) unless already closed
-    if (!pt._gridPortalChecked && !pt._portalClosing && pMeta && pMeta.id && typeof sim.spawnGridItem === "function") {
-      pt._gridPortalChecked = true;
-      let existingGi = sim.gridItems.find((g) => g && g.col === pt.col && g.row === pt.row && String(g.id || "").toLowerCase() === String(pMeta.id).toLowerCase());
-      if (!existingGi) {
-        existingGi = sim.spawnGridItem(pMeta.id, pt.col, pt.row);
-      }
-      pt._gridRef = existingGi || null;
+export function getPortalTypeForWorld(sim, world) {
+  const own = getPortalMeta(sim, world);
+  const meta = own || Array.from(sim._h2_ensureGridIndex().byId.values()).find((m) => m.isPortal && m.portalWorld === world);
+  return meta ? meta.lowId.slice(PORTAL_TYPE_PREFIX.length) : "modern";
+}
+
+export function preloadPortalArt(sim, meta) {
+  sim._getPam("popanim", meta.popAnim);
+  for (const entry of meta.props.ZombieTypesToSpawn || []) sim._getPam("zombie", entry.ZombieTypeName);
+}
+
+// The wanted cell when it is free, else the same cell with its plants thrown out, else the first free neighbour
+function pickPortalCell(sim, col, row, { randomPlacement, displacePlants }) {
+  if (!randomPlacement) return { col, row };
+  if (gridItemCellOk(sim, col, row, false)) return { col, row };
+  if (displacePlants && gridItemCellOk(sim, col, row, true)) return { col, row };
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      if ((dx || dy) && gridItemCellOk(sim, col + dx, row + dy, displacePlants)) return { col: col + dx, row: row + dy };
     }
-    if (pt._gridRef && !pt._portalClosing && (pt._gridRef.hp <= 0 || !sim.gridItems.includes(pt._gridRef))) {
-      pt._portalClosing = true;
-      pt._closeElapsed = 0;
-    }
-    const maxSpawns = Math.max(1, Number(pt.maxSpawns ?? (pMeta && pMeta.props && pMeta.props.ZombiesToSpawn) ?? 3));
-    if (!pt._portalClosing && pt.spawnTimer <= 0 && pt.spawned < maxSpawns) {
-      // GRIDITEMPROPS.json GridItemZombiePortalProps TimeBetweenSpawns: preserve exact OBB spawn cadence (e.g. Pirate 10..12s, Amber 2s)
-      const intervalSec = typeof pt.timeBetweenSpawns === "number"
-        ? pt.timeBetweenSpawns
-        : (pMeta && pMeta.props && pMeta.props.TimeBetweenSpawns !== undefined
-          ? sampleRangeVal(pMeta.props.TimeBetweenSpawns, 3.2)
-          : 3.2);
-      pt.spawnTimer = Math.max(0.25, intervalSec);
-      pt.spawned++;
-      pt._spawnAnimElapsed = 0;
-      const zid = pickWeightedZombieFromPortal(sim, pMeta, pt);
-      if (zid) {
-        const offPx = Number((pMeta && pMeta.props && pMeta.props.ZombieSpawnPointOffset) || 0) * BOARD_TO_PX;
-        const z = sim.spawnZombie(zid, pt.row, LAWN_X + (pt.col + 0.5) * CELL_W + clamp(offPx * 0.25, -24, 24));
-        if (z) z.riseTimer = 0.45;
-      }
-    }
-    const totalDur = pt.dur || pt.life || 12.5;
-    if (pt._portalClosing) {
-      pt._closeElapsed = (pt._closeElapsed || 0) + dt;
-      if (pt._closeElapsed >= (60.0 / 30.0)) {
-        if (pt._gridRef) {
-          const giIdx = sim.gridItems.indexOf(pt._gridRef);
-          if (giIdx !== -1) sim.gridItems.splice(giIdx, 1);
-        }
-        sim.activePortals.splice(i, 1);
-      }
-    } else if (pt.elapsed >= totalDur) {
-      pt._portalClosing = true;
-      pt._closeElapsed = 0;
-      if (typeof sim._playSfx === "function") {
-        sim._playSfx("Play_UI_Modern_Portal_End", pt.col);
+  }
+  return null;
+}
+
+function canPlantStandAt(sim, plant, col, row) {
+  return !(sim.mold && sim.mold[row] && sim.mold[row][col]) && sim.canPlacePlant(plant.id, col, row, plant.tier);
+}
+
+// sub_9bbfc0: nearest cell that takes every plant of the group; the same row (x0.8) and columns to the left (x0.95) are preferred
+function findPlantLandingCell(sim, plants, col, row) {
+  const { COLS, ROWS } = syncSharedViewport();
+  let best = null;
+  let bestScore = Infinity;
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      if ((c === col && r === row) || !plants.every((p) => canPlantStandAt(sim, p, c, r))) continue;
+      const distance = Math.hypot(c - col, r - row);
+      const score = distance * (r === row ? 0.8 : 1.0) * (c <= col ? 0.95 : 1.0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { col: c, row: r, distance };
       }
     }
   }
+  return best;
+}
+
+// sub_1336828: the plants fly to another cell, or die when no cell takes them
+function throwPlantsOut(sim, col, row) {
+  const plants = sim.plants.filter((p) => p && p.hp > 0 && p.col === col && p.row === row && !p._relocation);
+  if (!plants.length) return;
+  const cell = findPlantLandingCell(sim, plants, col, row);
+  for (const plant of plants) {
+    if (cell) {
+      const apexBu = Math.min(cell.distance * 100.0 * 0.25 + 75.0, 200.0);
+      startPlantRelocation(sim, plant, cell.col, cell.row, { forceArc: true, dur: PLANT_THROW_SECONDS, apexBu });
+    } else {
+      sim._damagePlantFromEat(null, plant, 999999);
+    }
+  }
+}
+
+export function openPortalFromWave(sim, fields) {
+  const meta = getPortalMeta(sim, fields.portalType);
+  if (!meta) return null;
+  preloadPortalArt(sim, meta);
+  const cell = pickPortalCell(sim, fields.col, fields.row, fields);
+  if (!cell) return null;
+  if (fields.displacePlants) throwPlantsOut(sim, cell.col, cell.row);
+  sim._playSfx("Play_UI_Grave_Spawn", cell.col);
+  return sim.spawnGridItem(meta.id, cell.col, cell.row);
+}
+
+export function stepPortals(sim) {
+  for (const g of sim.gridItems.filter((item) => item && item.gridClass === "GridItemZombiePortal")) g.updateObject(sim);
+}
+
+// sub_119f680: ZombiesDeadWinCon also waits for the grid items that still send zombies (portals and tents)
+export function hasActiveZombieSpawner(sim) {
+  return sim.gridItems.some((g) => g && g.hp > 0 && typeof g.isActiveZombieSpawnerGridItem === "function" && g.isActiveZombieSpawnerGridItem());
 }

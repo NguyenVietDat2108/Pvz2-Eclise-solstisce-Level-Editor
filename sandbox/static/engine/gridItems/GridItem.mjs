@@ -313,7 +313,7 @@ export class GridItem extends BoardEntity {
       clsLow.includes("boosttile") ||
       clsLow.includes("scoretile") ||
       clsLow.includes("sacrificetile");
-    this.invincible = this.isFloorPlate || this.isPortal;
+    this.invincible = this.isFloorPlate;
     this.blocksPlanting =
       this.isGravestone ||
       this.isSurfboard ||
@@ -346,8 +346,6 @@ export class GridItem extends BoardEntity {
     this.goldTileSunCooldown = 0;
     this.tentSpawnTimer = 11.0;
     this.craterExpireTimer = this.isCrater ? 18.0 : 0;
-    this.portalExpireTimer = this.isPortal ? 24.0 : 0;
-    this.portalSpawnTimer = this.isPortal ? 4.5 : 0;
     this.hazardExpireTimer = this.isPuddleOrHazard ? 12.0 : 0;
     this._spawnInitialized = false;
   }

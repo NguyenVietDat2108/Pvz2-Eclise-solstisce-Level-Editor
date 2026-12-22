@@ -7,6 +7,7 @@
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { getGridMeta, getZombieMeta, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
 import { hasExact } from "../core/RtidHelpers.mjs";
+import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
 
 // Zombie::vfunc_103 @ 0xc4146c (called with Plant::vfunc_45 @ 0x127b698 height 0=low, 1=normal, 2=tall)
 export function zombieCanTargetPlantHeight(sim, z, p) {
@@ -183,18 +184,8 @@ export function camelOnArmorDropped(sim, z, ar) {
   }
 }
 
-// Board::sub_aa2d10(col, row, allowPlants = 0, 1): a lawn tile (type 1, no blocking region) where nothing stands -
-// any plant or a grid item whose vfunc_42 blocks placement makes the tile invalid for a grave
 export function tombGraveTileOk(sim, col, row) {
-  const { COLS, ROWS } = syncSharedViewport();
-  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
-  if (typeof sim.tideCol === "number" && sim.tideCol < COLS && col >= sim.tideCol) return false;
-  if (sim.plants.some((p) => p && p.hp > 0 && p.col === col && p.row === row)) return false;
-  return !sim.gridItems.some((g) => {
-    if (!g || g.col !== col || g.row !== row) return false;
-    const gm = getGridMeta(sim, g);
-    return Boolean(gm && (gm.isGravestone || gm.isTent || gm.isCrater || gm.isFreezeEncase || gm.isOctoTarget || gm.isZombieCondTarget || gm.isVase));
-  });
+  return gridItemCellOk(sim, col, row);
 }
 
 // ZombieTombRaiser sub_b23470: candidate tiles are the three columns max(col - 2, 2) - 1 .. max(col - 2, 2) + 1

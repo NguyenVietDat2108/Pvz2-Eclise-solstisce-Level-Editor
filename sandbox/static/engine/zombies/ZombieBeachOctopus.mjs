@@ -281,14 +281,6 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     return super.cppStep(dt, spdFactor, board);
   }
 
-  // Allows the single frame-42 projectile spawn tick in _h4_stepZombies to run under ?engine=cpp while keeping movement halted
-  cppOwnsFrame() {
-    if (this.m_cppHandler && this.m_cppHandler._awaitingLegacyProjSpawn) {
-      return false;
-    }
-    return super.cppOwnsFrame();
-  }
-
   // Syncs virtual slot properties (knockback flags, shock/ash PAMs) on first live tick if not yet cached
   cppEnsureSlotPropsSynced(board = null) {
     if (this._octoSlotPropsSynced) return;
@@ -332,14 +324,15 @@ export class ZombieBeachOctopus extends ZombieWithActions {
       if (typeof this.m_cppHandler.cppUpdate === "function") {
         this.m_cppHandler.cppUpdate(sdt, board);
       }
-      const awaitingProj = Boolean(this.m_cppHandler && this.m_cppHandler._awaitingLegacyProjSpawn);
       if (typeof this.m_cppHandler.cppIsDone === "function" && this.m_cppHandler.cppIsDone()) {
         if (typeof this.m_cppHandler.cppEnd === "function") this.m_cppHandler.cppEnd();
         this.m_cppHandler = null;
         this.cppStopAnim();
         this.m_cppPendingState = -1;
+        // the toss clip is over: walk again in this same step, so no stale walk frame is drawn in between
+        return false;
       }
-      return !awaitingProj;
+      return true;
     }
 
     if (this.eating || this._cppOctoEating) {

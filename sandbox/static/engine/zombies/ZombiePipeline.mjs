@@ -21,13 +21,13 @@ export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   // ZombiePianoSubsystem::vfunc_13 (0xc1bad4) & sub_c1c0ec (0xc1c0ec): live un-disabled ZombiePiano within boardX <= 800.0 BU keeps cowboys continuously dancing
   const pianoMaxBoardScreenX = boardToScreenXFromSim(sim, 800.0);
-  const pianoSources = sim.zombies.filter((pz) => {
+  const pianosPlaying = sim.zombies.filter((pz) => {
     if (!pz || pz.hp <= 0 || pz.bleedingOut || pz.mowedDown) return false;
     if ((pz.freezeTimer || 0) > 0 || (pz.stunTimer || 0) > 0 || (pz.butterTimer || 0) > 0) return false;
-    if (pz.x > pianoMaxBoardScreenX) return false;
     const pzm = getZombieMeta(sim, pz);
     return Boolean(pz.isPiano || (pzm && hasExact(pzm.classChain, "ZombiePiano")));
   });
+  const pianoSources = pianosPlaying.filter((pz) => pz.x <= pianoMaxBoardScreenX);
   const pianoMusicActive = pianoSources.length > 0;
   const pianoWorlds = new Set(
     pianoSources.map((pz) => {
@@ -49,17 +49,18 @@ export function stepZombies(sim, dt, ch, caches) {
       if (dtName) pianoDanceTypes.add(dtName);
     }
   }
-  // ZombiePianoSubsystem::sub_c1b998 (0xc1b998): global lane-swap beat every 5.0 + rand(0..3.0) seconds while piano music is active
+  // ZombiePianoSubsystem lane-swap beat: the clock starts when a piano enters the level (vfunc_15 0xc1cd6c) and runs
+  // 5.0 + rand(0..3.0) s (sub_c1b998 0xc1b998); the beat itself waits for a piano at boardX -800..750 (sub_c1c0ec 0xc1c0ec)
   let pianoLaneSwapTriggered = false;
-  if (pianoMusicActive) {
+  if (pianosPlaying.length > 0) {
     if (typeof sim._pianoLaneSwapTimer !== "number") {
-      // Prompt initial cowboy lane-swap beat (2.2..3.2s) then standard ZombiePianoSubsystem::sub_c1b998 (5.0..8.0s)
-      sim._pianoLaneSwapTimer = 2.2 + Math.random() * 1.0;
+      sim._pianoLaneSwapTimer = 5.0 + Math.random() * 3.0;
     } else {
       sim._pianoLaneSwapTimer -= dt;
-      if (sim._pianoLaneSwapTimer <= 0) {
+      const pianoBeatScreenX = boardToScreenXFromSim(sim, 750.0);
+      if (sim._pianoLaneSwapTimer <= 0 && pianosPlaying.some((pz) => pz.x <= pianoBeatScreenX)) {
         pianoLaneSwapTriggered = true;
-        sim._pianoLaneSwapTimer = 5.0 + Math.random() * 3.0; // ZombiePianoSubsystem::sub_c1b998 (0xc1b998)
+        sim._pianoLaneSwapTimer = 5.0 + Math.random() * 3.0;
       }
     }
   } else {
@@ -133,6 +134,13 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
+    if (z._flick) {
+      if (!z.cppStepFlickedOff(dt, sim)) {
+        sim._dropZombieLootAndScoreOnce(z);
+        sim.zombies.splice(i, 1);
+      }
+      continue;
+    }
     if (z._thymeWarpFx) {
       z._thymeWarpFx.elapsed += dt;
       if (z._thymeWarpFx.elapsed >= z._thymeWarpFx.dur) z._thymeWarpFx = null;
@@ -210,10 +218,10 @@ export function stepZombies(sim, dt, ch, caches) {
         z.launchThrownImpArc(endBx, z.posY, 0, Boolean(z.launchArc.invincibleWhileInAir), durL, apexBu, sim);
       }
       if (z.launchArc && typeof z.cppAdvanceAnim === "function" && z._cppAnim) z.cppAdvanceAnim(dt);
-      if (z.launchArc && !z._pteroCarried && typeof z.updateStateFlying === "function" && z.updateStateFlying(sim)) {
+      if (z.launchArc && typeof z.updateStateFlying === "function" && z.updateStateFlying(sim)) {
         continue;
       }
-      if (z.launchArc && !z.hypnotized && !z._pteroCarried && z.launchArc.endX < z.launchArc.startX) {
+      if (z.launchArc && !z.hypnotized && z.launchArc.endX < z.launchArc.startX) {
         const tallBlock = sim.plants.find((tp) => {
           if (!tp || tp.row !== z.row || !sim._isPlantTargetable(tp)) return false;
           const tpm = getPlantMeta(sim, tp);
@@ -418,14 +426,11 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
-    if (z._pteroGrabbedBy) {
-      if (!sim.activeDinos || !sim.activeDinos.includes(z._pteroGrabbedBy)) {
-        z._pteroGrabbedBy = null;
-        z.zHeightBoard = 0;
-      } else {
-        z.eating = false;
-        continue;
-      }
+    // carried or just dropped by a Pterodactyl: ZombieDinoBasic states 15-17 own the zombie
+    if (typeof z.cppIsCarriedByDino === "function" && z.cppIsCarriedByDino()) {
+      tickZombieConditions(sim, z, dt, false);
+      z.cppStepDinoCarry(dt * Math.max(0, sim._getZombieConditionSpeedFactor(z)), sim);
+      continue;
     }
 
     if (z._stegoGrabbedBy) {
@@ -960,78 +965,9 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
 
-    // ZombieFutureProtector (GridItemProtectorShield) force-field lifecycle + S-17 Escape Root force-field detonation
-    if (z.isProtector || hasExact(zChain, "ZombieFutureProtector")) {
-      const hasProtectorCore = typeof z.initObject === "function" && typeof z.updateObject === "function";
-      if (hasProtectorCore) z.updateObject(sim, dt, ((z.chillTimer || 0) > 0 ? 0.5 : 1.0), zProps);
-      const actColPr = hasProtectorCore ? -1e9 : Number(z.protectorShieldActivationCol ?? zProps.ShieldActivationColumn ?? 8.5);
-      const diesOnDisable = hasProtectorCore ? false : (z.protectorDiesOnLossOfControl !== undefined
-        ? Boolean(z.protectorDiesOnLossOfControl)
-        : (zProps.ShieldDiesUponLossOfControl !== false));
-      const reactDelayPr = hasProtectorCore ? -1.0 : Number(z.protectorShieldReactDelay ?? zProps.ShieldReactivationDelay ?? -1.0);
-      const curColFloatPr = (z.x - LAWN_X) / CELL_W;
-
-      if (z.hypnotized && diesOnDisable) {
-        z.shieldActive = false;
-        z.protectorShieldCountRem = 0;
-      } else if (((z.stunTimer || 0) > 0 || (z.freezeTimer || 0) > 0) && diesOnDisable) {
-        if (z.shieldActive) {
-          z.shieldActive = false;
-          z.protectorShieldCooldown = reactDelayPr > 0 ? reactDelayPr : 5.0;
-        }
-      } else if (!z.shieldActive) {
-        if (!z._protectorActivatedOnce) {
-          if (curColFloatPr <= actColPr) {
-            z._protectorActivatedOnce = true;
-            const sMax = Number(z.protectorShieldMaxHp ?? zProps.ShieldHP ?? 900);
-            z.protectorShieldInfinite = sMax < 0;
-            z.protectorShieldHp = sMax < 0 ? 1e9 : Math.max(1, sMax);
-            z.shieldActive = true;
-          }
-        } else if ((z.protectorShieldCountRem || 0) > 0 && reactDelayPr > 0) {
-          z.protectorShieldCooldown = Math.max(0, Number(z.protectorShieldCooldown || 0) - dt * ((z.chillTimer || 0) > 0 ? 0.5 : 1.0));
-          if (z.protectorShieldCooldown <= 0 && curColFloatPr <= actColPr) {
-            z.protectorShieldCountRem--;
-            const sMax = Number(z.protectorShieldMaxHp ?? zProps.ShieldHP ?? 900);
-            z.protectorShieldInfinite = sMax < 0;
-            z.protectorShieldHp = sMax < 0 ? 1e9 : Math.max(1, sMax);
-            z.shieldActive = true;
-          }
-        }
-      }
-
-      // Active GridItemProtectorShield m_shieldArea ([zPosX - (|ShieldSizeX|-0.5)*64 .. zPosX + 32] x ShieldSizeY) detonates armed PlantEscapeRoot (S-17: Groundscapers)
-      if (z.shieldActive && (z.protectorShieldInfinite || (z.protectorShieldHp || 0) > 0) && typeof sim._detonatePotatoMine === "function") {
-        const zPosXPr = sim._screenToBoardX(z.x);
-        const rawSizeXPr = Number(z.protectorShieldSizeX ?? zProps.ShieldSizeX ?? 3.0);
-        const sizeYPr = Math.max(1, Math.round(Math.abs(Number(z.protectorShieldSizeY ?? zProps.ShieldSizeY ?? 3))));
-        const halfRowsPr = Math.floor((sizeYPr - 1) * 0.5);
-        const zCenterRowPr = Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row);
-        const dirSignPr = ((z.walkingRight || z.hypnotized) ? 1 : -1) * (rawSizeXPr < 0 ? -1 : 1);
-        const reachBuPr = Math.max(0.5, Math.abs(rawSizeXPr) - 0.5) * 64.0;
-        const shMinX = dirSignPr < 0 ? Math.trunc(zPosXPr - reachBuPr) : Math.trunc(zPosXPr - 32.0);
-        const shMaxX = dirSignPr < 0 ? Math.trunc(zPosXPr + 32.0) : Math.trunc(zPosXPr + reachBuPr);
-        const shieldRectB = {
-          mX: shMinX,
-          mY: Math.trunc(222.0 + (zCenterRowPr - halfRowsPr) * 76.0 - 64.0),
-          mWidth: Math.max(16, shMaxX - shMinX),
-          mHeight: sizeYPr * 76,
-        };
-        for (let epi = sim.plants.length - 1; epi >= 0; epi--) {
-          const ep = sim.plants[epi];
-          if (!ep || !ep.armed || ep.hp <= 0 || Math.abs(ep.row - zCenterRowPr) > halfRowsPr) continue;
-          const epm = getPlantMeta(sim, ep);
-          const epFw = (epm && epm.frameworkChain) || ep.frameworkChain || [];
-          if (!hasExact(epFw, "PlantEscapeRoot")) continue;
-          const epRectB = sim._getPlantCollisionRectBoard(ep);
-          if (sim._rectsOverlapStrictBoard(shieldRectB, epRectB)) {
-            ep._erMorphType = "potatomine";
-            ep._detonatedOnSmash = true;
-            sim._detonatePotatoMine(ep, epi);
-          }
-        }
-        if (z.hp <= 0 || !sim.zombies.includes(z)) continue;
-      }
+    // ZombieFutureProtector::vfunc_29 (0xb4733c); its shield lives in gridItems/ProtectorShieldSystem.mjs
+    if (z.isProtector && typeof z.updateObject === "function") {
+      z.updateObject(sim, dt, sim._getZombieConditionSpeedFactor(z), zProps);
     }
 
     if (sim._trackedGargantuars && sim._trackedGargantuars.size > 0) {
@@ -1488,6 +1424,11 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
     const spdFactor = condSpdFactor;
+    // ZombiePirateBarrel::vfunc_204 / vfunc_206 (0xbc2c1c / 0xbc2cb0): the roll clip runs only while pushed and not grinding.
+    // Advanced here, before the early `continue` guards below, which skip the walk branches for a pushed barrel
+    if (isStandaloneBarrelPre && z._barrelPushed && !z._barrelGrindingPlant) {
+      z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
+    }
     // C++ class cores: the class module runs its own states and animations (Zombie.mjs cppStep); true = the core
     // owned this frame (class state >= 16 or a core animation), so the old walk / eat / ability code is skipped
     if (cppOn && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) continue;
@@ -2205,21 +2146,27 @@ export function stepZombies(sim, dt, ch, caches) {
     // Active smash / throw / cast windup execution
     if (z.smashTimer > 0) {
       const prevSmashEl = z.smashElapsed || 0;
-      z.smashTimer -= dt * spdFactor;
-      z.smashElapsed += dt * spdFactor;
+      // ZombieBull::vfunc_211 / vfunc_217 (0xae42a0 / 0xae4b7c): ground-track locomotion stays on during "bull run lead in" and
+      // "bull jump back"; sub_8ddaa4 (0x8ddaa4) sets the clip rate to BullRunSpeed * 64 BU/s over the track speed, or 1 when
+      // the track runs backwards
+      const bullMoveClip = z.isBull && (z.smashClip === "bull run lead in" || z.smashClip === "bull jump back") ? z.smashClip : "";
+      const bullMoveRig = bullMoveClip ? globalThis.SolsticeAnimRig : null;
+      const bullMovePam = bullMoveRig ? sim._getPam("zombie", zombiePamId(sim, z)) : null;
+      const bullPxPerUnit = PAM_SCALE * (z.shrunk ? 0.55 : 1.0) * (z.artScale || 1.0);
+      let bullRate = 1.0;
+      if (bullMovePam) {
+        const trackPxPerSec = bullMoveRig.getClipGroundTravel(bullMovePam, bullMoveClip, 0, 0, z.groundTrackName).unitsPerSec * bullPxPerUnit;
+        if (trackPxPerSec > 0) bullRate = (Number(zProps.BullRunSpeed ?? 1.0) * 64.0 * BOARD_TO_PX) / trackPxPerSec;
+      }
+      z.smashTimer -= dt * spdFactor * bullRate;
+      z.smashElapsed += dt * spdFactor * bullRate;
       if (z.isBull && !z.isBullVeteran && typeof z.updateObject === "function") {
         z.updateObject(sim, dt, spdFactor, zProps);
       }
-      // ZombieBull::sub_ae541c ("bull jump back", 24fps): f13 (jump_back_begin) .. f19 (jump_back_end) recoils Bull +32 BU away from Wall-nut
-      if (z.smashClip === "bull jump back") {
-        const jbStart = 13.0 / 24.0;
-        const jbEnd = 19.0 / 24.0;
-        const u0 = clamp((prevSmashEl - jbStart) / (jbEnd - jbStart), 0, 1);
-        const u1 = clamp((z.smashElapsed - jbStart) / (jbEnd - jbStart), 0, 1);
-        if (u1 > u0) {
-          const bullDir = (z.hypnotized || z.walkingRight) ? -1.0 : 1.0;
-          z.x = clamp(z.x + bullDir * (u1 - u0) * (32.0 * BOARD_TO_PX), LAWN_X + 20, LAWN_X + (COLS + 0.8) * CELL_W);
-        }
+      if (bullMovePam) {
+        const clipT0 = Number(z.smashClipOffset || 0);
+        const moved = bullMoveRig.getClipGroundTravel(bullMovePam, bullMoveClip, prevSmashEl - clipT0, z.smashElapsed - clipT0, z.groundTrackName).travel;
+        z.x += ((z.hypnotized || z.walkingRight) ? 1.0 : -1.0) * moved * bullPxPerUnit;
       }
       if (z._pendingWindupAction && !z._pendingWindupAction.fired && z.smashElapsed >= z._pendingWindupAction.fireSec) {
         const pwa = z._pendingWindupAction;
@@ -2306,9 +2253,8 @@ export function stepZombies(sim, dt, ch, caches) {
               ? pwa.targetPlant
               : null;
             const capRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-            // Exact 4-space hat takeoff coordinates matching PAM_POPANIM_ZOMBIE_ZOMBIE_PIRATE_CAPTAIN "parrot_release" f23 (f345: avg [114.9, 60.5]) -> Parrot "fly" f0 (avg [112.8, 60.2])
-            const capDirSign = (z.hypnotized || z.walkingRight) ? 1.0 : -1.0;
-            const hatSpawnX = z.x + capDirSign * 44.18 * BOARD_TO_PX;
+            // sub_bca474 (0xbca678..0xbca688): the parrot takes the Captain's own m_position (x, y, z)
+            const hatSpawnX = z.x;
             const parrot = sim.spawnZombie(pwa.parrotId, capRow, hatSpawnX, false);
             if (parrot) {
               // sub_bca474 (0xbca474): restore surviving parrot HP across flights
@@ -2316,8 +2262,7 @@ export function stepZombies(sim, dt, ch, caches) {
                 parrot.hp = Math.min(parrot.maxHp, Number(z._savedParrotHp));
               }
               parrot.visualRow = typeof z.visualRow === "number" ? z.visualRow : capRow;
-              // ZombiePirateParrot::vfunc_205 (0xbcd8bc): baseFootY omits artificial 28px fly lift, so hat takeoff adds 28 / bpxY BU
-              const hatTakeoffZBu = 40.55;
+              const hatTakeoffZBu = Number(z.zHeightBoard || 0);
               parrot.zHeightBoard = hatTakeoffZBu;
               parrot.launchLiftY = hatTakeoffZBu * (CELL_H / 76.0);
               parrot.flying = true;
@@ -3832,11 +3777,6 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       if (z.parachutePhase) continue;
     }
-    if (z._pteroDropTimer && z._pteroDropTimer > 0) {
-      z._pteroDropElapsed = (z._pteroDropElapsed || 0) + dt * spdFactor;
-      z._pteroDropTimer = Math.max(0, z._pteroDropTimer - dt * spdFactor);
-      continue;
-    }
     if (z._tentExitTimer && z._tentExitTimer > 0) {
       z._tentExitElapsed = (z._tentExitElapsed || 0) + dt * spdFactor;
       z._tentExitTimer = Math.max(0, z._tentExitTimer - dt * spdFactor);
@@ -4675,7 +4615,7 @@ export function stepZombies(sim, dt, ch, caches) {
     // play "dance stop" (30f) -> "walk" only when piano music stops.
     const zTypeLowForPiano = String(z.typeName || z.id || "").toLowerCase();
     const isDancerEligible = Boolean(
-      z.isCowboyDancer || z.cowboyDanceState || (pianoMusicActive && (pianoDanceTypes.has(zTypeLowForPiano) || (zWorld && pianoWorlds.has(zWorld) && zm && zm.zombieClass === "ZombieBasic" && !z.isImp)))
+      z.isCowboyDancer || z.cowboyDanceState || typeof z._pianoSlideRow === "number" || (pianoMusicActive && (pianoDanceTypes.has(zTypeLowForPiano) || (zWorld && pianoWorlds.has(zWorld) && zm && zm.zombieClass === "ZombieBasic" && !z.isImp)))
     );
     if (isDancerEligible) {
       const zPamD = sim._getPam("zombie", z.id);
@@ -4694,10 +4634,34 @@ export function stepZombies(sim, dt, ch, caches) {
         (z.butterTimer || 0) <= 0 &&
         (z.stunTimer || 0) <= 0
       );
+      // On the beat every cowboy that is alive and not immobilised slides one lane at 100 BU/s, eating or not (sub_c1cbf0 /
+      // sub_c1c1f4 / sub_c1bbac, 0xc1cbf0 / 0xc1c1f4 / 0xc1bbac): an eating one stops once its plant is out of its lane.
+      // A slide that started runs to its end even if the music stops
+      const pianoImmobile = (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0;
+      if (!pianoImmobile && !z.hypnotized && !z.bleedingOut && !z.mowedDown) {
+        if (pianoLaneSwapTriggered && typeof z._pianoSlideRow !== "number") {
+          z._pianoSlideRow = z.row <= 0 ? 1 : z.row >= ROWS - 1 ? ROWS - 2 : (Math.random() < 0.5 ? z.row - 1 : z.row + 1);
+        }
+        if (typeof z._pianoSlideRow === "number") {
+          const stepRows = (100.0 / 76.0) * spdFactor * dt;
+          const curVis = typeof z.visualRow === "number" ? z.visualRow : z.row;
+          const diffR = z._pianoSlideRow - curVis;
+          if (Math.abs(diffR) <= stepRows) {
+            z.visualRow = z._pianoSlideRow;
+            z.row = z._pianoSlideRow;
+            z._pianoSlideRow = null;
+          } else {
+            z.visualRow = curVis + Math.sign(diffR) * stepRows;
+            z.row = clamp(Math.round(z.visualRow), 0, ROWS - 1);
+          }
+        }
+      } else if (typeof z._pianoSlideRow === "number") {
+        z.row = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
+        z.visualRow = z.row;
+        z._pianoSlideRow = null;
+      }
       if (targetPlant || (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || z.hypnotized) {
         if (z.cowboyDanceState) {
-          z.row = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-          z.visualRow = z.row;
           z.cowboyDanceState = null;
           z._gsActive = false;
         }
@@ -4706,12 +4670,8 @@ export function stepZombies(sim, dt, ch, caches) {
           const dsStop = z.cowboyDanceState;
           const danceRateStop = spdFactor * (onSap ? 0.45 : 1.0);
           if (dsStop.phase !== "stop") {
-            z.row = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-            z.visualRow = z.row;
             dsStop.phase = "stop";
             dsStop.elapsed = 0;
-            dsStop.laneSliding = false;
-            dsStop.targetRow = z.row;
             z._gsActive = false;
           }
           dsStop.elapsed += dt * danceRateStop;
@@ -4732,9 +4692,6 @@ export function stepZombies(sim, dt, ch, caches) {
             elapsed: 0,
             startDur: dStartDur,
             stopDur: dStopDur,
-            laneSliding: false,
-            fromRow: z.row,
-            targetRow: z.row,
           };
           z._gsActive = false;
         }
@@ -4751,26 +4708,7 @@ export function stepZombies(sim, dt, ch, caches) {
             z._gsActive = false;
           }
         } else {
-          // Continuous "dance loop": lane-swap slide at 100.0 BU/s (sub_c1bbac @ 0xc1bbac) on global beat while staying in "dance loop"
-          if (pianoLaneSwapTriggered && !ds.laneSliding) {
-            const nextRow = z.row <= 0 ? 1 : z.row >= ROWS - 1 ? ROWS - 2 : (Math.random() < 0.5 ? z.row - 1 : z.row + 1);
-            ds.laneSliding = true;
-            ds.fromRow = z.row;
-            ds.targetRow = nextRow;
-          }
-          if (ds.laneSliding) {
-            const stepRows = (100.0 / 76.0) * danceRate * dt;
-            const curVis = typeof z.visualRow === "number" ? z.visualRow : z.row;
-            const diffR = ds.targetRow - curVis;
-            if (Math.abs(diffR) <= stepRows) {
-              z.visualRow = ds.targetRow;
-              z.row = ds.targetRow;
-              ds.laneSliding = false;
-            } else {
-              z.visualRow = curVis + Math.sign(diffR) * stepRows;
-              z.row = clamp(Math.round(z.visualRow), 0, ROWS - 1);
-            }
-          }
+          // Continuous "dance loop"; the lane slide itself runs above
           const pxPerSec = z.speed * CELL_W * danceRate;
           if (rigApiD && rigApiD.stepZombieRootMotion) {
             rigApiD.stepZombieRootMotion(sim, z, zPamD, pxPerSec, dt, PAM_SCALE);
@@ -4804,7 +4742,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.visualRow = z.row;
         z._laneShift = null;
       }
-    } else if (!z.isParrot && !z.isDove && !z._consultantLaneSlide && typeof z._splitSlideToRow !== "number") {
+    } else if (!z.isParrot && !z.isDove && !z._consultantLaneSlide && typeof z._splitSlideToRow !== "number" && typeof z._pianoSlideRow !== "number") {
       z.visualRow = z.row;
     }
 
@@ -4869,39 +4807,6 @@ export function stepZombies(sim, dt, ch, caches) {
         }
       }
       continue;
-    }
-    // ZombieFutureProtector::vfunc_29 (0xb4733c): ShieldActivationColumn & ShieldReactivationDelay -> shield_start (51f)
-    if (z.isProtector && !z.bleedingOut && (z.stunTimer || 0) <= 0 && (z.freezeTimer || 0) <= 0) {
-      const curColPr = (z.x - LAWN_X) / CELL_W;
-      if (!z._protectorActivatedOnce && curColPr <= Number(z.protectorShieldActivationCol ?? 15.0)) {
-        z._protectorActivatedOnce = true;
-        z.shieldActive = true;
-        const prPamAct = sim._getPam("zombie", z.assetId || z.id);
-        const prRigAct = globalThis.SolsticeAnimRig;
-        if (prPamAct && prRigAct && prRigAct.hasClip && prRigAct.hasClip(prPamAct, "shield_start")) {
-          z.smashClip = "shield_start";
-          z.smashClipOffset = 0;
-          z.smashTimer = prRigAct.getClipDuration(prPamAct, "shield_start", 51.0 / 30.0);
-          z.smashElapsed = 0;
-        }
-      } else if (!z.shieldActive && (z.protectorShieldCooldown || 0) > 0 && (z.protectorShieldInfinite || (z.protectorShieldCountRem || 0) > 0)) {
-        z.protectorShieldCooldown = Math.max(0, z.protectorShieldCooldown - dt * spdFactor);
-        if (z.protectorShieldCooldown <= 0) {
-          if (!z.protectorShieldInfinite) {
-            z.protectorShieldCountRem = Math.max(0, (z.protectorShieldCountRem || 0) - 1);
-            z.protectorShieldHp = Math.max(1, Number(z.protectorShieldMaxHp || 1200));
-          }
-          z.shieldActive = true;
-          const prPamRe = sim._getPam("zombie", z.assetId || z.id);
-          const prRigRe = globalThis.SolsticeAnimRig;
-          if (prPamRe && prRigRe && prRigRe.hasClip && prRigRe.hasClip(prPamRe, "shield_start")) {
-            z.smashClip = "shield_start";
-            z.smashClipOffset = 0;
-            z.smashTimer = prRigRe.getClipDuration(prPamRe, "shield_start", 51.0 / 30.0);
-            z.smashElapsed = 0;
-          }
-        }
-      }
     }
     if (z._bonkFallSeq) {
       const bfs = z._bonkFallSeq;
@@ -4983,20 +4888,6 @@ export function stepZombies(sim, dt, ch, caches) {
           }
         }
       }
-    }
-    if (z.isProtector && typeof z.enterStateProtectorDeactivatingShield !== "function") {
-      if (z._wasProtectorShieldActive && !z.shieldActive && (z.stunTimer || 0) <= 0 && z.hp > 0 && !z.bleedingOut && (z.smashTimer || 0) <= 0) {
-        const prPamEnd = sim._getPam("zombie", z.assetId || z.id);
-        const prRigEnd = globalThis.SolsticeAnimRig;
-        if (prPamEnd && prRigEnd && prRigEnd.hasClip && prRigEnd.hasClip(prPamEnd, "shield_end")) {
-          z._gsActive = false;
-          z.smashClip = "shield_end";
-          z.smashClipOffset = 0;
-          z.smashTimer = prRigEnd.getClipDuration(prPamEnd, "shield_end", 28.0 / 30.0);
-          z.smashElapsed = 0;
-        }
-      }
-      z._wasProtectorShieldActive = Boolean(z.shieldActive);
     }
     // _stunElapsed and stun_end recovery are stepped in _h4_tickZombieConditionTimers (line 2074) before early stun continues
     if ((z.isWeasel || hasExact(zChain, "ZombieWeasel")) && z._wasWeaselEating && !targetPlant && z.hp > 0 && !z.bleedingOut && (z.smashTimer || 0) <= 0) {
@@ -5200,9 +5091,6 @@ export function stepZombies(sim, dt, ch, caches) {
 
       // ZombiePirateBarrel::vfunc_208 (0xbc2ccc): unpushed standalone barrel does not melee-eat or crush adjacent plants; pushed barrel grinds in sub_bc260c above
       if (isStandaloneBarrelPre) {
-        if (z._barrelPushed && !z._barrelGrindingPlant) {
-          z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
-        }
         z.eating = false;
         continue;
       }
@@ -5782,7 +5670,7 @@ export function stepZombies(sim, dt, ch, caches) {
       z._biteTickAcc = 0;
       if ((z.isAllStar || hasExact(zChain, "ZombieModernAllStar")) && !z.tackled && zCol >= 0 && zCol < COLS) {
         const hitGiIdx = sim.gridItems.findIndex(
-          (g) => g.destructible && g.hasDirectHitRect !== false && g.col === zCol && g.row === z.row && Math.abs(z.x - (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W))) < 36
+          (g) => g.destructible && !g.m_parentShield && g.hasDirectHitRect !== false && g.col === zCol && g.row === z.row && Math.abs(z.x - (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W))) < 36
         );
         if (hitGiIdx !== -1) {
           z.tackled = true;
@@ -5925,10 +5813,6 @@ export function stepZombies(sim, dt, ch, caches) {
         z._gsActive = false;
         pxPerSec = 0;
       }
-      // ZombiePirateBarrel::vfunc_206 (0xbc2cb0): advance roll clip while pushed and rolling freely
-      if (isStandaloneBarrelPre && z._barrelPushed && !z._barrelGrindingPlant) {
-        z._barrelRollTime = (z._barrelRollTime || 0) + dt * spdFactor;
-      }
       // ZombiePirateBarrelPusher::vfunc_121 (0xbc5534) & ZombiePirateBarrelPusher::vfunc_124 (0xbc5714): idle behind barrel while barrel is grinding a blocking plant (u8_449 == 1)
       if (z.isBarrelRoller && typeof z.cppStepBarrelPusherPreMove === "function" && z.zombieClass === "ZombiePirateBarrelPusher") {
         if (z.cppStepBarrelPusherPreMove(sim)) {
@@ -6013,7 +5897,14 @@ export function stepZombies(sim, dt, ch, caches) {
               sim.zombies.splice(i, 1);
               continue;
             }
-          } else if (z._pteroCarried || z.isAlliedZomboid) {
+          } else if (z._dinoDropped) {
+            // Zombie::vfunc_29 (0xc3d7a0): a zombie facing right is gone past x 1000
+            if (z.x > sim._boardToScreenX(1000)) {
+              sim._dropZombieLootAndScoreOnce(z);
+              sim.zombies.splice(i, 1);
+              continue;
+            }
+          } else if (z.isAlliedZomboid) {
             if (z.x > LAWN_X + COLS * CELL_W + 80) {
               sim.zombies.splice(i, 1);
               continue;

@@ -31,31 +31,20 @@ function computePlankGroundRenderOrder(rowArg, subOffset = 0) {
   return 300000 + (5 - rowArg) * -16000 + subOffset;
 }
 
-// sub_6d31f0 @ 0x6d31f0: resolve Pirate plank body texture (0x2592ad0 even row -> IMAGE_BACKGROUNDS_PIRATE_PLANK, 0x2592aa8 odd row -> IMAGE_BACKGROUNDS_PIRATE_PLANK_02)
+// sub_6d31f0 @ 0x6d31f0: plank body image, handle 0x2592ad0 on even rows and 0x2592aa8 on odd rows
 function resolvePlankBodySprite(self, board, row) {
-  const isOddRow = (row & 1) !== 0;
-  const assetKey = isOddRow
-    ? "IMAGE_BACKGROUNDS_PIRATE_PLANK_02"
-    : "IMAGE_BACKGROUNDS_PIRATE_PLANK";
-  self.m_plankBodyAssetKey = assetKey;
-  if (board && typeof board._getImg === "function") {
-    return (
-      board._getImg(`/api/asset/ui/${assetKey}.png`) ||
-      (isOddRow ? board._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK.png") : null)
-    );
-  }
-  return self.m_plankBodySprite || null;
+  self.m_plankBodyAssetKey = (row & 1) !== 0 ? "IMAGE_BACKGROUNDS_PIRATE_PLANK" : "IMAGE_BACKGROUNDS_PIRATE_PLANK_02";
+  return board && typeof board._getImg === "function"
+    ? board._getImg(`/api/asset/ui/${self.m_plankBodyAssetKey}.png`)
+    : null;
 }
 
-// sub_6d31f0 @ 0x6d31f0: resolve Pirate plank shadow handle (0x2592b20 even row, 0x2592af8 odd row)
+// sub_6d31f0 @ 0x6d31f0: plank shadow image, handle 0x2592b20 on even rows and 0x2592af8 on odd rows
 function resolvePlankShadowSprite(self, board, row) {
-  const isOddRow = (row & 1) !== 0;
-  const handleAddr = isOddRow ? "0x2592af8" : "0x2592b20";
-  self.m_plankShadowHandle = handleAddr;
-  if (board && typeof board._resolveGlobalImageHandle === "function") {
-    return board._resolveGlobalImageHandle(handleAddr);
-  }
-  return isOddRow ? (self.m_plankShadowOddSprite || null) : (self.m_plankShadowEvenSprite || null);
+  self.m_plankShadowAssetKey = (row & 1) !== 0 ? "IMAGE_BACKGROUNDS_PIRATE_PLANK_SHADOW" : "IMAGE_BACKGROUNDS_PIRATE_PLANK_02_SHADOW";
+  return board && typeof board._getImg === "function"
+    ? board._getImg(`/api/asset/ui/${self.m_plankShadowAssetKey}.png`)
+    : null;
 }
 
 export class GridItemPlank extends GridItem {

@@ -7,14 +7,15 @@
  * Inherited libSnowie hooks on GridItem base: GridItem::vfunc_29 @ 0x806314 -> libSnowie sub_985cc, GridItem::vfunc_11 @ 0x6bce5c -> libSnowie sub_90d38
  */
 import { GridItem } from "./GridItem.mjs";
+import { hitProtectorShield } from "./ProtectorShieldSystem.mjs";
 
 // GridItemProtectorShieldSegment::vfunc_61 @ 0x96e5d8 default HP 0x447a0000 (1000.0f)
 const DEFAULT_SEGMENT_HP = 1000.0;
 // GridItemProtectorShieldSegment::vfunc_20 @ 0x96e814 collision box offsets
 const SEG_RECT_OFFSET_X = -32.0;
 const SEG_RECT_OFFSET_Y = -215.0; // -25.0f + -190.0f
-const SEG_RECT_DEFAULT_W = 64;
-const SEG_RECT_DEFAULT_H = 190;
+const SEG_RECT_CELL_W = 64;
+const SEG_RECT_H = 380;
 
 function callSegmentBaseSlot(self, slotName, args, fallbackValue = undefined) {
   const reg = typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
@@ -38,27 +39,6 @@ function syncSegmentGridCoords(self) {
   self.m_gridCol = col;
   self.m_gridRow = row;
   return { col, row };
-}
-
-// sub_10d2e6c @ 0x10d2e6c: forward damage from segment to owning GridItemProtectorShield
-function forwardDamageToParentShield(parent, damageInfo, board) {
-  if (!parent) return false;
-  const amt = typeof damageInfo === "number"
-    ? damageInfo
-    : Number((damageInfo && (damageInfo.amount ?? damageInfo.damage)) ?? 0);
-  const curHp = Number(parent.m_shieldHp ?? 0);
-  if (curHp < 0) return false;
-  const nextHp = curHp - amt;
-  parent.m_shieldHp = nextHp;
-  if (nextHp <= 0) {
-    const pState = Math.trunc(Number(parent.m_shieldState || 0));
-    if (pState !== 0 && pState !== 3) {
-      parent.m_shieldState = 3;
-      const curTime = board && Number.isFinite(Number(board.simTime)) ? Number(board.simTime) : 0;
-      parent.m_stateStartTime = curTime;
-    }
-  }
-  return true;
 }
 
 export class GridItemProtectorShieldSegment extends GridItem {
@@ -91,16 +71,13 @@ export class GridItemProtectorShieldSegment extends GridItem {
 
   // GridItemProtectorShieldSegment::vfunc_20 @ 0x96e814
   getCollisionRect() {
-    // 0x96e814: rect = { mX: posX - 32 + props.offsetX, mY: posY - 215, mWidth: (props.width + 64) >> 1, mHeight: 190 }
     const px = Number(this.m_posX ?? (this.pos && this.pos.x) ?? 0);
     const py = Number(this.m_posY ?? (this.pos && this.pos.y) ?? 0);
     const props = this.m_props || this.props || {};
-    const propOffX = Math.trunc(Number(props.collisionOffsetX ?? 0));
-    const propW = Math.trunc(Number(props.collisionWidth ?? SEG_RECT_DEFAULT_W));
-    const mX = Math.trunc(px + SEG_RECT_OFFSET_X) + propOffX;
+    const mX = Math.trunc(px + SEG_RECT_OFFSET_X) + Math.trunc(Number(props.HitRectOffsetX ?? 0));
     const mY = Math.trunc(py + SEG_RECT_OFFSET_Y);
-    const mWidth = Math.trunc((propW + SEG_RECT_DEFAULT_W) >> 1);
-    const mHeight = SEG_RECT_DEFAULT_H;
+    const mWidth = (Math.trunc(Number(props.HitRectOffsetWidth ?? 0)) + SEG_RECT_CELL_W) >> 1;
+    const mHeight = SEG_RECT_H;
     this.m_lastCollisionRect = { mX, mY, mWidth, mHeight };
     return this.m_lastCollisionRect;
   }
@@ -113,10 +90,12 @@ export class GridItemProtectorShieldSegment extends GridItem {
 
   // GridItemProtectorShieldSegment::vfunc_35 @ 0x96e664
   applyDamage(damageInfo, board = null) {
-    // 0x96e664: resolves weak ptr to parent GridItemProtectorShield (+304) and delegates to sub_10d2e6c
+    // 0x96e664: hands the damage to the parent shield (sub_10d2e6c)
     const parent = this.m_parentShield || null;
     if (!parent) return false;
-    return forwardDamageToParentShield(parent, damageInfo, board || this.m_board || null);
+    const damage = typeof damageInfo === "number" ? damageInfo : Number((damageInfo && (damageInfo.amount ?? damageInfo.damage)) ?? 0);
+    hitProtectorShield(board || this.m_board || null, parent, damage);
+    return true;
   }
 
   // GridItemProtectorShieldSegment::vfunc_37 @ 0x96ea34

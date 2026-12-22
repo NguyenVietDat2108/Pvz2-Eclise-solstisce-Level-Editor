@@ -157,13 +157,6 @@ export class ZombiePiano extends Zombie {
       if (!this.m_pianoSubRigWarping) {
         this.onConditionApplied(b, 13, warpRem);
       }
-      if (ac instanceof Map) {
-        if (ac.has("warpingin")) ac.set("warpingin", Math.max(0, Number(ac.get("warpingin") || 0) - dt));
-        if (ac.has("warpingout")) ac.set("warpingout", Math.max(0, Number(ac.get("warpingout") || 0) - dt));
-      } else if (ac && typeof ac === "object") {
-        if (ac.warpingin > 0) ac.warpingin = Math.max(0, ac.warpingin - dt);
-        if (ac.warpingout > 0) ac.warpingout = Math.max(0, ac.warpingout - dt);
-      }
     } else if (this.m_pianoSubRigWarping) {
       this.onConditionRemoved(b, 13);
     }

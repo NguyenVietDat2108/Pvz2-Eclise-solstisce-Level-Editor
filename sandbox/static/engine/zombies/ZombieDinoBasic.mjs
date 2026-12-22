@@ -92,103 +92,61 @@ export class ZombieDinoBasic extends ZombieBasic {
     return isPlantTeam ? 1 : 2;
   }
 
-  // Plays a PopAnim clip on ZombieAnimRig_DinoBasic and syncs default runtime visual clip fields
-  cppPlayDinoClip(clip, mode, fallbackDur, onDone = null) {
-    this.cppPlayAnim(clip, mode, onDone);
-    const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-    const pam = this.cppPam();
-    const resolvedDur = api && pam && typeof api.getClipDuration === "function"
-      ? Number(api.getClipDuration(pam, clip, 0))
-      : 0;
-    const dur = resolvedDur > 0 ? resolvedDur : fallbackDur;
-    this._dinoActiveClipDur = dur;
-    if (mode === "loop") {
-      this.smashTimer = 0;
-      this.smashElapsed = 0;
-      this.smashClip = "";
-      this.stationaryIdleClip = clip;
-    } else {
-      this.stationaryIdleClip = "";
-      this.smashClip = clip;
-      this.smashClipOffset = 0;
-      this.smashElapsed = 0;
-      this.smashTimer = Math.max(1.0 / 30.0, dur);
-    }
-  }
-
-  // Delegate m_onPterodactylGrab (+0x450, registered in 0xb082d0): transitions into state 15 (ZS_Grabbed)
+  // m_onPterodactylGrab (+0x450, bound in 0xb082d0): state 15
   cppOnPterodactylGrab() {
     if (!this.canInteractWithDino()) return false;
-    return this.cppSetState(ZDBS_STATE.GRABBED, false);
+    return this.cppSetState(ZDBS_STATE.GRABBED);
   }
 
-  // Delegate m_onPterodactylDrop (+0x4a8, registered in 0xb082d0): transitions into state 16 (ZDBS_Dropping)
+  // m_onPterodactylDrop (+0x4a8, bound in 0xb082d0): state 16
   cppOnPterodactylDrop() {
-    return this.cppSetState(ZDBS_STATE.DROPPING, false);
+    return this.cppSetState(ZDBS_STATE.DROPPING);
   }
 
-  // Completion delegate "onGrabbedAnimationStopped" (bound in vfunc_153 @ 0xb08c9c -> 0xb08e18)
+  // "onGrabbedAnimationStopped" (0xb08e18)
   cppOnGrabbedAnimationStopped() {
-    if (this.cppState() === ZDBS_STATE.GRABBED) {
-      this.cppSetState(ZDBS_STATE.GRABBED_IDLE);
-    }
+    if (this.cppState() === ZDBS_STATE.GRABBED) this.cppSetState(ZDBS_STATE.GRABBED_IDLE);
   }
 
-  // Completion delegate "onDroppingAnimationStopped" (bound in vfunc_206 @ 0xb0889c -> 0xb08a08)
+  // "onDroppingAnimationStopped" (0xb08a08) -> sub_b08bec: it faces right from now on, can be aimed at and hit again, and
+  // walks back over the lawn
   cppOnDroppingAnimationStopped() {
-    this.stationaryIdleClip = "";
-    this.smashClip = "";
-    this.smashTimer = 0;
     this.cppStopAnim();
-    if (this.cppState() === ZDBS_STATE.DROPPING) {
-      this.cppSetState(ZOMBIE_STATE.WALK);
-    }
+    this.walkingRight = true;
+    this._dinoDropped = true;
+    this._untargetableByPlants = false;
+    this._gsActive = false;
+    this.walkAnimTime = 0;
+    if (this.cppState() === ZDBS_STATE.DROPPING) this.cppSetState(ZOMBIE_STATE.WALK);
   }
 
-  // Dispatches ZombieDinoBasic state transitions across state 15 (ZS_Grabbed), 16 (ZDBS_Dropping), and 17 (ZDBS_GrabbedIdle)
+  cppIsCarriedByDino() {
+    return Boolean(ZDBS_STATE_DISPATCH[this.cppState()]);
+  }
+
+  // One frame of the states 15-17, which own the zombie while a Pterodactyl carries or drops it
+  cppStepDinoCarry(dt, board) {
+    // its Pterodactyl is gone without dropping it (only the editor removes dinosaurs like that)
+    if (this.cppState() !== ZDBS_STATE.DROPPING && !(this._pteroGrabbedBy && board.activeDinos.includes(this._pteroGrabbedBy))) {
+      this._pteroGrabbedBy = null;
+      this.cppOnPterodactylDrop();
+    }
+    this.m_cppStateTime = (this.m_cppStateTime || 0) + dt;
+    this.cppAdvanceAnim(dt);
+  }
+
+  // Runs the enter / exit methods of the states this class registers; the other states are the base class's
   cppSetState(id, force = false) {
     const cur = this.cppState();
-    const usesDinoEntry = Boolean(ZDBS_STATE_DISPATCH[cur] || ZDBS_STATE_DISPATCH[id]);
-    if (!usesDinoEntry) {
-      return super.cppSetState(id, force);
-    }
-    if (cur === id) {
-      if (!force) return false;
-      const e = ZDBS_STATE_DISPATCH[cur];
-      if (e && e.exit && typeof this[e.exit] === "function") this[e.exit](cur);
-      this.m_cppStateTime = 0;
-      if (e && e.enter && typeof this[e.enter] === "function") this[e.enter](cur);
-      return true;
-    }
     const oldE = ZDBS_STATE_DISPATCH[cur];
-    if (oldE && oldE.exit && typeof this[oldE.exit] === "function") this[oldE.exit](id);
+    const newE = ZDBS_STATE_DISPATCH[id];
+    if (!oldE && !newE) return super.cppSetState(id, force);
+    if (cur === id && !force) return false;
+    if (oldE && oldE.exit) this[oldE.exit](id);
     this.m_cppState = id;
     this.m_cppStateTime = 0;
-    const newE = ZDBS_STATE_DISPATCH[id];
-    if (newE && newE.enter && typeof this[newE.enter] === "function") this[newE.enter](cur);
+    if (newE && newE.enter) this[newE.enter](cur);
     return true;
-  }
-
-  // Updates cached dinosaur interaction eligibility (vfunc_85 @ 0xb09300) and steps Pterodactyl carry states under ?engine=cpp
-  cppStep(dt, spdFactor, board) {
-    this.m_dinoInteractable = Boolean(this.canInteractWithDino());
-    const st = this.cppState();
-    if (st === ZDBS_STATE.GRABBED || st === ZDBS_STATE.DROPPING || st === ZDBS_STATE.GRABBED_IDLE) {
-      if (!(this.hp > 0) || this.bleedingOut || this.dyingHeadless) {
-        this._isGrabbedByDino = false;
-        this.stationaryIdleClip = "";
-        this.cppStopAnim();
-        this.m_cppState = ZOMBIE_STATE.WALK;
-        return false;
-      }
-      const sdt = dt * spdFactor;
-      this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
-      this.cppAdvanceAnim(sdt);
-      const e = ZDBS_STATE_DISPATCH[this.cppState()];
-      if (e && e.update && typeof this[e.update] === "function") this[e.update]();
-      return true;
-    }
-    return super.cppStep(dt, spdFactor, board);
   }
 
   // ZombieDinoBasic::vfunc_85 @ 0xb09300
@@ -197,21 +155,17 @@ export class ZombieDinoBasic extends ZombieBasic {
     return ((teamFlags | 4) === 6);
   }
 
-  // ZombieDinoBasic::vfunc_153 @ 0xb08c9c
-  enterStateGrabbed(prevState = ZOMBIE_STATE.WALK) {
-    this._prevGrabbedState = prevState;
-    this._isGrabbedByDino = true;
+  // ZombieDinoBasic::vfunc_153 @ 0xb08c9c (Zombie::vfunc_153 0xc53c84: neither aimed at nor hit while it is held)
+  enterStateGrabbed() {
     this.eating = false;
-    this.isEating = false;
-    this.cppPlayDinoClip("grab", "once", 61.0 / 30.0, () => this.cppOnGrabbedAnimationStopped());
+    this._untargetableByPlants = true;
+    this.cppPlayAnim("grab", "once", () => this.cppOnGrabbedAnimationStopped());
     return 1;
   }
 
   // ZombieDinoBasic::vfunc_206 @ 0xb0889c
-  enterStateZdbsDropping(prevState = ZDBS_STATE.GRABBED_IDLE) {
-    this._prevDroppingState = prevState;
-    this._isGrabbedByDino = false;
-    this.cppPlayDinoClip("drop", "once", 1.0 / 30.0, () => this.cppOnDroppingAnimationStopped());
+  enterStateZdbsDropping() {
+    this.cppPlayAnim("drop", "once", () => this.cppOnDroppingAnimationStopped());
     return 1;
   }
 
@@ -219,15 +173,11 @@ export class ZombieDinoBasic extends ZombieBasic {
   updateStateZdbsDropping() {}
 
   // ZombieDinoBasic::vfunc_208 @ 0xb08be8
-  exitStateZdbsDropping(_nextState = ZOMBIE_STATE.WALK) {}
+  exitStateZdbsDropping() {}
 
   // ZombieDinoBasic::vfunc_209 @ 0xb0905c
-  enterStateZdbsGrabbedIdle(prevState = ZDBS_STATE.GRABBED) {
-    this._prevGrabbedIdleState = prevState;
-    this._isGrabbedByDino = true;
-    this.eating = false;
-    this.isEating = false;
-    this.cppPlayDinoClip("grab_idle", "loop", 40.0 / 30.0, null);
+  enterStateZdbsGrabbedIdle() {
+    this.cppPlayAnim("grab_idle", "loop");
     return 1;
   }
 
@@ -235,7 +185,7 @@ export class ZombieDinoBasic extends ZombieBasic {
   updateStateZdbsGrabbedIdle() {}
 
   // ZombieDinoBasic::vfunc_211 @ 0xb092fc
-  exitStateZdbsGrabbedIdle(_nextState = ZDBS_STATE.DROPPING) {}
+  exitStateZdbsGrabbedIdle() {}
 }
 
 export { DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY };

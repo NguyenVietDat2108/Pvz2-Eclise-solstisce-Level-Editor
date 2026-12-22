@@ -20,6 +20,7 @@ import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems }
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
 import { cellHasLilyPad } from "../plants/PlantAbilitiesSystem.mjs";
 import { stepPortals } from "../gridItems/PortalSystem.mjs";
+import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 
 export function stepBoard(sim, dt) {
@@ -85,7 +86,7 @@ export function stepBoard(sim, dt) {
   stepFrostWinds(sim, dt);
   stepHurrikaleWaves(sim, dt);
   stepDinos(sim, dt, caches);
-  stepPortals(sim, dt, caches);
+  stepPortals(sim);
   stepAudioSubsystems(sim, dt);
 
   if (sim.activeTideWave) {
@@ -106,7 +107,7 @@ export function stepBoard(sim, dt) {
     return;
   }
 
-  // 5. Minecarts & GridItems (pushable blocks, GoldTile, GridItemZombiePortal, timed GridItemLava/GridItemCrater, gravestone spawners)
+  // 5. Minecarts & GridItems (pushable blocks, GoldTile, timed GridItemLava/GridItemCrater, gravestone spawners)
   stepMinecartsAndGridItems(sim, dt, caches);
 
   // 6. Plants update (C++ frameworkChain, Powers, Actions, PAM event fire sync)
@@ -283,6 +284,7 @@ export function stepBoard(sim, dt) {
 
   // 10. Live Zombies update (C++ classChain + ZombiePropertySheet + ZombieActions + win/mower threshold)
   const bgCellsBeforeZ = sim.isBeghouled ? snapshotBeghouledPlantCells(sim) : null;
+  stepProtectorShields(sim);
   stepZombies(sim, dt, ch, caches);
   stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ);
 

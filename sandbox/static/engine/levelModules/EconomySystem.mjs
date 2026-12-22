@@ -6,6 +6,7 @@
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { stepLawnItems } from "../collectables/LawnCoins.mjs";
 
 export function stepSeedBankOrConveyor(sim, dt) {
   const { CONV_RECT, SEED_PKT_H } = syncSharedViewport();
@@ -239,42 +240,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
     if (s.life <= 0) sim.suns.splice(i, 1);
   }
 
-  if (sim.groundCoins && sim.groundCoins.length) {
-    for (let ci = sim.groundCoins.length - 1; ci >= 0; ci--) {
-      const gc = sim.groundCoins[ci];
-      if (gc.delay > 0) {
-        gc.delay -= dt;
-        continue;
-      }
-      gc.age += dt;
-      if (gc.arcPop) {
-        gc.x = clamp(gc.x + gc.vx * dt, LAWN_X + 20, LAWN_X + COLS * CELL_W - 20);
-        gc.vy += 640 * dt;
-        gc.y += gc.vy * dt;
-        if (gc.vy > 0 && gc.y >= gc.targetY) {
-          gc.y = gc.targetY;
-          if (Math.abs(gc.vy) > 65) {
-            gc.vy = -gc.vy * 0.34;
-            gc.vx *= 0.55;
-          } else {
-            gc.arcPop = false;
-            gc.vx = 0;
-            gc.vy = 0;
-          }
-          if (!gc._landedSfx) {
-            gc._landedSfx = true;
-            sim._playSfx(caches.collectables.coinGroundSfx);
-          }
-        }
-      }
-      if (sim.autoSun && !gc.collecting) {
-        sim._collectGroundCoin(gc);
-        continue;
-      }
-      gc.life -= dt;
-      if (gc.life <= 0) sim.groundCoins.splice(ci, 1);
-    }
-  }
+  stepLawnItems(sim, dt);
 
   // A leaf tapped up from the lawn is only held while the PF cursor is out
   if (sim._pfFromLawn && sim.toolMode !== "pf") sim._pfFromLawn = false;

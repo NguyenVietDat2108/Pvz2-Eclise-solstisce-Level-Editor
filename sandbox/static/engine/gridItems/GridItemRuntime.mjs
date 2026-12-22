@@ -642,7 +642,7 @@ export function installGridItemRuntime() {
       const isOctoTarget = isPlantCondTarget && !isFreezeEncase && !isSauceTarget && !(mergedProps.EvaporateTimeSeconds > 0);
       const isVase = this._h2_gridHasExact(chain, "GridItemVase");
       const isPotion = this._h2_gridHasExact(chain, "GridItemZombiePotion");
-      const isPortal = this._h2_gridHasExact(chain, "GridItemZombiePortal") || this._h2_gridHasExact(chain, "GridItemPortal");
+      const isPortal = this._h2_gridHasExact(chain, "GridItemZombiePortal");
       const isTent = this._h2_gridHasExact(chain, "GridItemTent");
       const isCrater = this._h2_gridHasExact(chain, "GridItemCrater") || this._h2_gridHasExact(chain, "GridItemCraterTimed");
       const isPowerTile = this._h2_gridHasExact(chain, "GridItemPowerTile");
@@ -701,7 +701,6 @@ export function installGridItemRuntime() {
         isPlantCondTarget ||
         isZombieCondTarget ||
         isPortal ||
-        isPotion ||
         isSeeds
       );
 
@@ -742,9 +741,9 @@ export function installGridItemRuntime() {
         obb: resolvedObb,
         props: mergedProps,
         hp: rawHp > 0 ? rawHp : 700,
-        popAnim: popAnim || (isArcadeCabinet ? "POPANIM_EFFECTS_80S_ARCADE_CABINET" : (isPortal ? "POPANIM_EFFECTS_MODERN_PORTAL" : "")),
+        popAnim: popAnim || (isArcadeCabinet ? "POPANIM_EFFECTS_80S_ARCADE_CABINET" : ""),
         popAnimIdleAnim,
-        popAnimRenderOffset: mergedProps.PopAnimRenderOffset || (isArcadeCabinet ? { x: 105, y: 115 } : (isSpeaker ? { x: 97, y: 123 } : (isPortal ? { x: 96, y: 125 } : null))),
+        popAnimRenderOffset: mergedProps.PopAnimRenderOffset || (isArcadeCabinet ? { x: 105, y: 115 } : (isSpeaker ? { x: 97, y: 123 } : null)),
         animRigClass: String(locRawProps.PopAnimRigClass || g.popAnimRigClass || g.animRigClass || mergedProps.PopAnimRigClass || mergedProps.AnimRigClass || (peer && (peer.popAnimRigClass || peer.animRigClass)) || ""),
         damageStateCount: typeof mergedProps.DamageStateCount === "number" ? mergedProps.DamageStateCount : 0,
         damagePhases: phases.length > 0 ? phases : null,
@@ -753,7 +752,8 @@ export function installGridItemRuntime() {
         portalWorld: String(g.portalWorld || mergedProps.World || ""),
         invisibleOnLawn: isScriptMarker,
         destructible,
-        hasDirectHitRect:
+        // GridItem::vfunc_21: plants cannot aim at a portal, only blasts hurt it
+        hasDirectHitRect: !isPortal &&
           (64 + Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetWidth) || 0))) > 0 &&
           Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetX) || 0)) > -1000 &&
           lowId !== "gravestone_tutorial",
@@ -1168,7 +1168,7 @@ export function installGridItemRuntime() {
         if (isPirateWater) return null;
       }
 
-      const existingIdx = this.gridItems.findIndex((g) => {
+      const existingIdx = extra && extra.keepExisting ? -1 : this.gridItems.findIndex((g) => {
         if (g.col !== col || g.row !== row) return false;
         if (g.id === gm.id) return true;
         if (gm.isPowerTile && g.isPowerTile) return true;
@@ -1328,7 +1328,7 @@ export function installGridItemRuntime() {
       const gRawPropsOd = (g.obb && g.obb.props && g.obb.props.objdata) || {};
       const gRawTypeOd = (g.obb && g.obb.type && g.obb.type.objdata) || {};
       const gRenderOff = gProps.PopAnimRenderOffset || gRawPropsOd.PopAnimRenderOffset || gProps.ArtCenter || gRawPropsOd.ArtCenter || gRawTypeOd.ArtCenter || null;
-      const makeSeamlessGridDeathSplat = (pamName, clipName, durSec, defOff, defScale) => {
+      const makeSeamlessGridDeathSplat = (pamName, clipName, durSec, defOff, defScale, liftBu = 0) => {
         const effOff = (gRenderOff && Number.isFinite(Number(gRenderOff.x)) && Number.isFinite(Number(gRenderOff.y)) && Math.abs(Number(gRenderOff.x)) < 5000)
           ? gRenderOff
           : defOff;
@@ -1340,7 +1340,7 @@ export function installGridItemRuntime() {
           x: gx,
           y: effOff ? groundFootY : (LAWN_Y + (g.row + 0.78) * CELL_H),
           scale: (defScale != null ? defScale : ((CELL_H / 152.0) / 0.78)) * rsY,
-          pamAnchor: effOff ? [Number(effOff.x) * 2.0, Number(effOff.y) * 2.0] : null,
+          pamAnchor: effOff ? [Number(effOff.x) * 2.0, (Number(effOff.y) + liftBu) * 2.0] : null,
           pamAnchorInPamUnits: Boolean(effOff),
           elapsed: 0,
           dur: durSec,
@@ -1382,23 +1382,14 @@ export function installGridItemRuntime() {
         this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_80S_SPEAKER", "death", 50.0 / 30.0, { x: 97, y: 123 }, null));
       } else if (gm && gm.isOctoTarget) {
         this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
-        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE", "die", 60.0 / 30.0, { x: 99, y: 115 }, 0.96));
+        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE", "die", 60.0 / 30.0, { x: 99, y: 115 }, null, 20));
         if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Beach_Octo_Die", g.col);
       } else if (gm && gm.isSauceTarget) {
         this._getPam("popanim", "POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT");
-        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT", "animation3", 16.0 / 30.0, { x: 99, y: 115 }, 0.96));
+        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT", "animation3", 16.0 / 30.0, { x: 99, y: 115 }, null, 20));
       } else if (g && /^spend_\d+$/i.test(String(g.id || "")) && String(g.popAnim || (gm && gm.popAnim) || "").toUpperCase() === "POPANIM_SUNOBJECTIVE_METER") {
         this._getPam("popanim", "POPANIM_SUNOBJECTIVE_METER");
         this.splats.push(makeSeamlessGridDeathSplat("POPANIM_SUNOBJECTIVE_METER", "completion", 84.0 / 30.0, null, 0.95));
-      }
-      if (gm && gm.isPortal && Array.isArray(this.activePortals)) {
-        for (let pi = this.activePortals.length - 1; pi >= 0; pi--) {
-          const ap = this.activePortals[pi];
-          if (ap && ap.col === g.col && ap.row === g.row) {
-            ap._portalClosing = true;
-            ap._closeElapsed = 0;
-          }
-        }
       }
       if (gProps.BreakEffectSound) {
         this._playSfx(gProps.BreakEffectSound);
@@ -1552,7 +1543,8 @@ export function installGridItemRuntime() {
           const wantSpDie = g._spawnerOpened ? "open_die" : "closed_die";
           if (gPamDestroy.clips[wantSpDie]) dClip = wantSpDie;
         }
-        if (dClip) {
+        // the octopus and the sauce get their death clip from _r4_applyGridDestructionSideEffects
+        if (dClip && !(gm && (gm.isOctoTarget || gm.isSauceTarget))) {
           const dcMeta = gPamDestroy.clips[dClip];
           const dcDur = (dcMeta && dcMeta.frameCount && dcMeta.fps) ? (dcMeta.frameCount / dcMeta.fps) : 2.0;
           const offG = gProps.PopAnimRenderOffset || null;
@@ -1635,6 +1627,15 @@ export function installGridItemRuntime() {
       if (attPam) this._getPam("popanim", attPam);
       if (renderImg) this._getImg(`/api/asset/sprite/${renderImg}.png`);
       if (impactPam) this._getPam("popanim", impactPam);
+      // the trap's projectile looks like any other one of its type: AttachedPAMAnimationToPlay, InitialScale, RenderColor
+      const lookSpec = typeof this._h2_buildProjectileSpec === "function"
+        ? this._h2_buildProjectileSpec(projDef.alias || this._h4_parseRtidAlias(String(projRaw)))
+        : null;
+      const attClips = lookSpec && Array.isArray(lookSpec.clips) ? lookSpec.clips : [];
+      const attClip = attClips.length > 0 ? attClips[Math.floor(Math.random() * attClips.length)] : "animation";
+      const attScale = lookSpec && !lookSpec.invisibleProj
+        ? lookSpec.scaleMin + Math.random() * (lookSpec.scaleMax - lookSpec.scaleMin)
+        : 1.0;
 
       const rawConds = Array.isArray(projDef.getField("Conditions")) ? projDef.getField("Conditions") : [];
       const condSpecs = [];
@@ -1727,12 +1728,16 @@ export function installGridItemRuntime() {
         conds: condNames,
         condSpecs,
         pamId: attPam,
-        clipName: "animation",
+        clipName: attClip,
+        pamAnchor: (lookSpec && lookSpec.pamAnchor) || null,
+        effectOffset: (lookSpec && lookSpec.effectOffset) || null,
+        renderTint: (lookSpec && lookSpec.renderTint) || null,
+        renderAlpha: lookSpec && typeof lookSpec.renderAlpha === "number" ? lookSpec.renderAlpha : 1.0,
         renderImg,
         impactPam,
         impactClip,
         impactClips,
-        scale: 1.0,
+        scale: attScale,
         age: 0,
         rot: 0,
         spin: 0,

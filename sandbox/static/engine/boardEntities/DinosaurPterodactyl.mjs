@@ -1,35 +1,34 @@
 /**
  * DinosaurPterodactyl.mjs
- * libPVZ2.so DinosaurPterodactyl. Ported all 52 own C++ vtable slots (vfunc_13..vfunc_128).
- * RTTI Inheritance: DinosaurPterodactyl -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x242d100 (129 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libPVZ2.so DinosaurPterodactyl (vtable 0x242d100, 129 slots) -> Dinosaur -> Creature. OBB sheet DinoPtero@PropertySheets.
+ *
+ * It sits at the right edge of the lawn. Every NumSecondsToCooldownAfterCarryingZombie it flies off, comes back from the
+ * right along its row, takes the first valid zombie on columns 5-7 under it, carries it to x 270, drops it there and
+ * flies out on the left, three times at most. A charmed one flies in from the left instead, grabs a zombie anywhere on
+ * the row and carries it up out of the screen.
  */
-import { Dinosaur } from "./Dinosaur.mjs";
+import { evalRestrictionSet } from "../core/RtidHelpers.mjs";
+import { getZombieMeta } from "../core/UpdateCaches.mjs";
+import { CREATURE_STATE, Dinosaur, ZCOND } from "./Dinosaur.mjs";
 
-const PTERO_MIN_X = -152.0;
-const PTERO_EXIT_MIN_X = -82.0;
-const PTERO_MAX_X = 1128.0;
-const PTERO_DROP_X = 270.0;
+const STATE = Object.freeze({
+  ENTERING: 8,
+  PRE_GRAB: 9,
+  GRABBING: 10,
+  POST_GRAB: 11,
+  DROPPING: 12,
+  EXITING: 13,
+  CHARMED_PRE_GRAB: 14,
+  CHARMED_GRABBING: 15,
+  CHARMED_WHILE_FLYING: 16,
+  CHARMED_ENTER_FLY_UP: 17,
+  CHARMED_FLY_UP_AND_OFF: 18,
+});
 
-function isPteroOutOfFlightBounds(x) {
-  const px = Number(x ?? 0);
-  return px < PTERO_MIN_X || px > PTERO_MAX_X || px < PTERO_EXIT_MIN_X;
-}
-
-function playPteroClip(entity, clipName, loop) {
-  // helper sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268 (inline hook)
-  entity.currentClip = clipName;
-  entity.currentClipLoop = Boolean(loop);
-  entity.clip = clipName;
-  entity.phaseElapsed = 0;
-  entity.animClock = 0;
-  entity.animOffset = -(Number(entity.animTime || 0));
-  if (entity.animRig && typeof entity.animRig.playClip === "function") {
-    entity.animRig.playClip(clipName, Boolean(loop));
-  }
-}
+const PERCH_X = 776; // vfunc_96: right edge of column 8
+const PRE_GRAB_X = 1000; // vfunc_99
+const CHARMED_PRE_GRAB_X = -24; // vfunc_114
+const DROP_X = 270; // vfunc_106
 
 export class DinosaurPterodactyl extends Dinosaur {
   static binaryMetadata = Object.freeze({
@@ -39,313 +38,334 @@ export class DinosaurPterodactyl extends Dinosaur {
     rttiChain: ["DinosaurPterodactyl", "Dinosaur", "Creature", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
 
-  // DinosaurPterodactyl::vfunc_13 @ 0xd560ac
-  setPosition(x, y, z) {
-    this.x = Number(x ?? 0);
-        this.y = Number(y ?? 0);
-        this.z = Number(z ?? 0);
+  cppStepDinosaur(board, dt) {
+    return this.cppDriveDinosaur(board, dt);
   }
 
-  // DinosaurPterodactyl::vfunc_49 @ 0xd56798
-  onSpawned() {
-    super.onSpawned?.();
-        this.dinoState = "enter";
-        this.grabbedZombie = null;
+  // DinosaurPterodactyl::vfunc_49
+  cppSpawn() {
+    this.cppInitCreature();
+    this._carriedZombie = null;
+    this._dnCarried = 0;
+    this._dnNextActionAt = Number.POSITIVE_INFINITY;
+    this.cppSetState(STATE.ENTERING);
   }
 
-  // DinosaurPterodactyl::vfunc_61 @ 0xd5749c
-  enterStateCrsWalk() {
-    this.dinoState = "walk";
-        this.x = Number(this.homeX ?? this.targetX ?? this.x ?? 0);
-        this.velZ = 0.0;
-        playPteroClip(this, "walk", true);
+  // The rig has its own charmed clips (rig +0x274)
+  cppClipName(base) {
+    return this.charmed ? base + "_charmed" : base;
   }
 
-  // DinosaurPterodactyl::vfunc_62 @ 0xd57500
-  updateStateCrsWalk() {
-    // Mirrors sub_d435fc(this, 8, 0) -> transition to state 8 (CS_DinoPterodactylEntering)
-    if (typeof this.setCreatureState === "function") {
-      return this.setCreatureState(8, false);
+  // ------------------------------------------------------------------------------------------------ the carried zombie
+
+  cppHeldZombie() {
+    const z = this._carriedZombie;
+    if (z && z._pteroGrabbedBy === this && this.m_board.zombies.includes(z)) return z;
+    this._carriedZombie = null;
+    return null;
+  }
+
+  // DinosaurPterodactyl::vfunc_13: a held zombie moves by the same amount and keeps its offset
+  cppSetPos(bx, bz = this._dnZ) {
+    const z = this.cppHeldZombie();
+    if (z) {
+      const board = this.m_board;
+      z.x = board._boardToScreenX(board._screenToBoardX(z.x) + bx - this.cppX());
+      z.zHeightBoard = Number(z.zHeightBoard || 0) + bz - this._dnZ;
     }
-    this.creatureState = 8;
-    return this.enterStateCSDinoPterodactylEntering();
+    super.cppSetPos(bx, bz);
   }
 
-  // DinosaurPterodactyl::vfunc_63 @ 0xd5750c
-  exitStateCrsWalk() {
-    this.dinoState = "idle";
+  cppTakeZombie(z) {
+    this._carriedZombie = z;
+    z._pteroGrabbedBy = this;
+    this._dnCarried++;
   }
 
-  // DinosaurPterodactyl::vfunc_67 @ 0xd56768
-  checkPerfumeCharmInCell() {
-    this.lastCellCol = Number(this.col ?? 0);
+  // Lets go of the zombie: it turns round where it is and walks back to the right (ZombieDinoBasic state 16)
+  cppDropHeldZombie() {
+    const z = this.cppHeldZombie();
+    this._carriedZombie = null;
+    if (!z) return;
+    z._pteroGrabbedBy = null;
+    z.cppOnPterodactylDrop();
   }
 
-  // DinosaurPterodactyl::vfunc_74 @ 0xd57138
-  isOutOfBoardBounds() {
-    return 0;
+  // sub_d5719c: a zombie carried out of the screen is gone
+  cppRemoveHeldZombie() {
+    const z = this.cppHeldZombie();
+    this._carriedZombie = null;
+    if (!z) return;
+    const board = this.m_board;
+    z._pteroGrabbedBy = null;
+    if (typeof board._dropZombieLootAndScoreOnce === "function") board._dropZombieLootAndScoreOnce(z);
+    const i = board.zombies.indexOf(z);
+    if (i >= 0) board.zombies.splice(i, 1);
   }
 
-  // DinosaurPterodactyl::vfunc_75 @ 0xd57940
-  enterStateCSDinoActiveReady() {
-    this.dinoState = "ready";
-        this.onClipCompleteEvent = "onIdleContinued";
-        playPteroClip(this, "idle", true);
+  // ------------------------------------------------------------------------------------------------ targets
+
+  // DinosaurPterodactyl::vfunc_95 (0xd56cb0)
+  canAffectZombie(z) {
+    if (!z || this.cppIsUnaffected(z) || this.cppIsPlantSide(z) || this.cppIsDying(z) || this.cppIsHeld(z)) return false;
+    const props = this.cppProps();
+    const zm = getZombieMeta(this.m_board, z);
+    if (props.ValidZombieTypes
+      && !evalRestrictionSet(this.m_board, props.ValidZombieTypes, [z.id, z.typeName], (zm && zm.classChain) || z.classChain || [])) return false;
+    if (!this.charmed && z.walkingRight) return false;
+    if (z._untargetableByPlants || z.shrunken) return false; // sub_c4cdf4: flag 0x40000 and the boxed / iced / stoned ones
+    return ![ZCOND.ICECUBED, ZCOND.PRESENT_BOXED, ZCOND.STONEBLOCKED, ZCOND.SHRUNKEN, ZCOND.SHRINKING].some((c) => this.cppZombieHas(z, c));
   }
 
-  // DinosaurPterodactyl::vfunc_76 @ 0xd57aa0
-  updateStateCSDinoActiveReady() {
-    return this.dinoState === "ready";
-  }
-
-  // DinosaurPterodactyl::vfunc_77 @ 0xd57aa4
-  exitStateCSDinoActiveReady() {
-    this.onClipCompleteEvent = null;
-  }
-
-  // DinosaurPterodactyl::vfunc_78 @ 0xd57c74
-  enterStateCSDinoActiveAction() {
-    this.dinoState = "action";
-        this.onClipCompleteEvent = "onExitIdleStopped";
-        playPteroClip(this, "exit_idle", false);
-  }
-
-  // DinosaurPterodactyl::vfunc_79 @ 0xd57fc0
-  updateStateCSDinoActiveAction() {
-    return this.dinoState === "action";
-  }
-
-  // DinosaurPterodactyl::vfunc_80 @ 0xd57fc4
-  exitStateCSDinoActiveAction() {
-    this.onClipCompleteEvent = null;
-  }
-
-  // DinosaurPterodactyl::vfunc_90 @ 0xd56234
-  canInteractWithZombies() {
-    return !this.charmed && !this.grabbedZombie;
-  }
-
-  // DinosaurPterodactyl::vfunc_91 @ 0xd56288
-  applyPerfumeCharm() {
-    this.charmed = true;
-        this.dinoState = "charmed_pre_grab";
-        this.onClipCompleteEvent = "onPlayCharmedStopped";
-        playPteroClip(this, "charm", false);
-  }
-
-  // DinosaurPterodactyl::vfunc_92 @ 0xd5682c
-  hasReachedHomeColumn() {
-    return Number(this.x ?? 0) <= PTERO_DROP_X;
-  }
-
-  // DinosaurPterodactyl::vfunc_93 @ 0xd56a10
-  onDinoActionCompleted() {
-    this.grabbedZombie = null;
-        this.dinoState = "exiting";
-  }
-
-  // DinosaurPterodactyl::vfunc_94 @ 0xd56a14
+  // DinosaurPterodactyl::vfunc_94: zombies of its row on columns MinimumX .. MaximumX - 1; the whole row when charmed
   collectTargetableZombiesInRect() {
-    return Array.isArray(this.board?.zombies) ? this.board.zombies.filter((z) => this.canAffectZombie(z)) : [];
+    const props = this.cppProps();
+    const from = this.charmed ? 0 : Math.trunc(Number(props.MinimumX ?? 5));
+    const to = this.charmed ? 8 : Math.trunc(Number(props.MaximumX ?? 8)) - 1;
+    const board = this.m_board;
+    return board.zombies.filter((z) => {
+      if (!z || Number(z.row) !== Number(this.row)) return false;
+      const col = Math.floor((board._screenToBoardX(z.x) - 200) / 64);
+      return col >= from && col <= to && this.canAffectZombie(z);
+    });
   }
 
-  // DinosaurPterodactyl::vfunc_95 @ 0xd56cb0
-  canAffectZombie(zombie) {
-    const z = zombie;
-        return Boolean(z && !z.dead && !z.immovable && !z.charmed);
+  cppInGrabRange(z) {
+    return Math.abs(this.m_board._screenToBoardX(z.x) - this.cppX()) <= Number(this.cppProps().GrabbingRangeError ?? 5);
   }
 
-  // DinosaurPterodactyl::vfunc_96 @ 0xd57510
+  // DinosaurPterodactyl::vfunc_92: ready for the next flight
+  hasReachedHomeColumn() {
+    return !this.cppHeldZombie() && this.cppNow() >= this._dnNextActionAt
+      && this._dnCarried < Number(this.cppProps().NumZombiesToCarry ?? 3);
+  }
+
+  // ------------------------------------------------------------------------------------------------ flight
+
+  cppFly(dir) {
+    this.cppSetPos(this.cppX() + dir * Number(this.cppProps().MovementSpeed ?? 145) * this._dnDt);
+  }
+
+  cppIsOffBoard() {
+    const x = this.cppX();
+    return x <= -152 || x >= 1128 || this.cppGroundY() - this._dnZ <= -82;
+  }
+
+  // After a flight: back to the perch while it may still carry zombies and its leave wave has not come
+  cppComeBackOrLeave() {
+    if (this._dnCarried < Number(this.cppProps().NumZombiesToCarry ?? 3) && !this._forceExit) this.cppSetState(STATE.ENTERING);
+    else this.cppDestroy();
+  }
+
+  // ------------------------------------------------------------------------------------------------ states
+
+  // 8: vfunc_96
   enterStateCSDinoPterodactylEntering() {
-    this.dinoState = "entering";
-        this.onClipCompleteEvent = "onEnterIdleStopped";
-        playPteroClip(this, "enter", false);
+    this._carriedZombie = null;
+    this.cppSetFacingRight(false);
+    this.cppSetPos(PERCH_X, 0);
+    this._dnNextActionAt = this.cppNow() + Number(this.cppProps().NumSecondsToCooldownAfterCarryingZombie ?? 10);
+    this.cppPlayClip("enter_idle", { onEnd() { this.cppSetState(CREATURE_STATE.READY); } });
   }
 
-  // DinosaurPterodactyl::vfunc_97 @ 0xd57918
-  updateStateCSDinoPterodactylEntering() {
-    return this.dinoState === "entering";
+  updateStateCSDinoPterodactylEntering() {}
+
+  exitStateCSDinoPterodactylEntering() {}
+
+  // 3: vfunc_75
+  enterStateCSDinoActiveReady() {
+    this.cppArmTimeout();
+    this.cppPlayIdle();
   }
 
-  // DinosaurPterodactyl::vfunc_98 @ 0xd5791c
-  exitStateCSDinoPterodactylEntering() {
-    this.onClipCompleteEvent = null;
+  updateStateCSDinoActiveReady() {}
+
+  exitStateCSDinoActiveReady() {}
+
+  cppPlayIdle() {
+    this.cppPlayClip(this.charmed ? "idle_charmed_offscreen" : "idle_", { loop: true, random: true, onEnd: this.cppOnIdleContinued });
   }
 
-  // DinosaurPterodactyl::vfunc_99 @ 0xd58028
+  // sub_d57aa8 "onIdleContinued", after every pass of the idle clip
+  cppOnIdleContinued() {
+    if (this.cppMustLeave()) {
+      this.cppSetState(CREATURE_STATE.ACTION);
+    } else if (this.hasReachedHomeColumn() && this.collectTargetableZombiesInRect().length) {
+      this.cppTimeoutOff();
+      this.cppSetState(CREATURE_STATE.ACTION);
+    }
+  }
+
+  // 4: vfunc_78, takes off; four times as fast when it leaves for good
+  enterStateCSDinoActiveAction() {
+    if (this.cppMustLeave()) {
+      this._exiting = true;
+      this.cppExitSpeedup();
+    }
+    this.cppPlayClip("exit_idle", {
+      onEnd() {
+        if (this.cppMustLeave()) this.cppDestroy();
+        else this.cppSetState(this.charmed ? STATE.CHARMED_PRE_GRAB : STATE.PRE_GRAB);
+      },
+    });
+  }
+
+  updateStateCSDinoActiveAction() {}
+
+  exitStateCSDinoActiveAction() {}
+
+  // 9: vfunc_99 / vfunc_100
   enterStateCSDinoPterodactylPreGrabFlying() {
-    this.dinoState = "pre_grab_flying";
-        playPteroClip(this, "fly", true);
+    this.cppSetPos(PRE_GRAB_X);
+    this.cppPlayClip(this.cppClipName("fly"), { loop: true });
   }
 
-  // DinosaurPterodactyl::vfunc_100 @ 0xd58324
   updateStateCSDinoPterodactylPreGrabFlying() {
-    return !isPteroOutOfFlightBounds(this.x);
+    this.cppFly(-1);
+    const z = this.collectTargetableZombiesInRect().find((t) => this.cppInGrabRange(t));
+    if (z) {
+      this.cppTakeZombie(z);
+      this.cppSetState(STATE.GRABBING);
+    } else if (this.cppIsOffBoard()) {
+      this.cppSetState(STATE.ENTERING);
+    }
   }
 
-  // DinosaurPterodactyl::vfunc_101 @ 0xd58628
-  exitStateCSDinoPterodactylPreGrabFlying() {
-    this.dinoState = "grabbing";
-  }
+  exitStateCSDinoPterodactylPreGrabFlying() {}
 
-  // DinosaurPterodactyl::vfunc_102 @ 0xd5862c
+  // 10: vfunc_102 / vfunc_103
   enterStateCSDinoPterodactylGrabbing() {
-    this.dinoState = "grabbing";
-        this.onClipCompleteEvent = "onGrabStopped";
-        const grabbedZombie = this.grabbedZombie || this._targetZombie || this.targetZombie;
-        if (grabbedZombie && typeof grabbedZombie.cppOnPterodactylGrab === "function") {
-          this.grabbedZombie = grabbedZombie;
-          grabbedZombie.cppOnPterodactylGrab();
-        }
-        playPteroClip(this, "grab", false);
+    const z = this.cppHeldZombie();
+    if (z) z.cppOnPterodactylGrab();
+    this.cppPlayClip(this.cppClipName("grab"), { onEnd() { this.cppSetState(STATE.POST_GRAB); } });
   }
 
-  // DinosaurPterodactyl::vfunc_103 @ 0xd58a70
   updateStateCSDinoPterodactylGrabbing() {
-    return this.dinoState === "grabbing";
+    this.cppFly(-1);
   }
 
-  // DinosaurPterodactyl::vfunc_104 @ 0xd58b48
-  exitStateCSDinoPterodactylGrabbing() {
-    this.onClipCompleteEvent = null;
-  }
+  exitStateCSDinoPterodactylGrabbing() {}
 
-  // DinosaurPterodactyl::vfunc_105 @ 0xd58b58
+  // 11: vfunc_105 / vfunc_106
   enterStateCSDinoPterodactylPostGrabFlying() {
-    this.dinoState = "post_grab_flying";
-        playPteroClip(this, "fly_carry", true);
+    this.cppPlayClip(this.cppClipName("fly"), { loop: true });
   }
 
-  // DinosaurPterodactyl::vfunc_106 @ 0xd58c18
   updateStateCSDinoPterodactylPostGrabFlying() {
-    return Number(this.x ?? 0) > PTERO_DROP_X;
+    this.cppFly(-1);
+    if (this.cppX() <= DROP_X) this.cppSetState(STATE.DROPPING);
   }
 
-  // DinosaurPterodactyl::vfunc_107 @ 0xd58d10
-  exitStateCSDinoPterodactylPostGrabFlying() {
-    this.dinoState = "dropping";
-  }
+  exitStateCSDinoPterodactylPostGrabFlying() {}
 
-  // DinosaurPterodactyl::vfunc_108 @ 0xd58d14
+  // 12: vfunc_108 / vfunc_109
   enterStateCSDinoPterodactylDropping() {
-    this.dinoState = "dropping";
-        this.onClipCompleteEvent = "onDropStopped";
-        if (this.grabbedZombie && typeof this.grabbedZombie.cppOnPterodactylDrop === "function") {
-          this.grabbedZombie.walkingRight = true;
-          this.grabbedZombie.facingRight = true;
-          this.grabbedZombie.cppOnPterodactylDrop();
-        }
-        playPteroClip(this, "drop", false);
+    this.cppDropHeldZombie();
+    this.cppPlayClip(this.cppClipName("drop"), { onEnd() { this.cppSetState(STATE.EXITING); } });
   }
 
-  // DinosaurPterodactyl::vfunc_109 @ 0xd59170
   updateStateCSDinoPterodactylDropping() {
-    return this.dinoState === "dropping";
+    this.cppFly(-1);
   }
 
-  // DinosaurPterodactyl::vfunc_110 @ 0xd59248
-  exitStateCSDinoPterodactylDropping() {
-    this.grabbedZombie = null;
-  }
+  exitStateCSDinoPterodactylDropping() {}
 
-  // DinosaurPterodactyl::vfunc_111 @ 0xd59258
+  // 13: vfunc_111 / vfunc_112
   enterStateCSDinoPterodactylExiting() {
-    this.dinoState = "exiting";
-        playPteroClip(this, "fly", true);
+    this.cppPlayClip(this.cppClipName("fly"), { loop: true });
   }
 
-  // DinosaurPterodactyl::vfunc_112 @ 0xd59318
   updateStateCSDinoPterodactylExiting() {
-    return !isPteroOutOfFlightBounds(this.x);
+    this.cppFly(-1);
+    if (this.cppIsOffBoard()) this.cppComeBackOrLeave();
   }
 
-  // DinosaurPterodactyl::vfunc_113 @ 0xd5946c
-  exitStateCSDinoPterodactylExiting() {
-    this.removed = true;
-  }
+  exitStateCSDinoPterodactylExiting() {}
 
-  // DinosaurPterodactyl::vfunc_114 @ 0xd59470
+  // 14: vfunc_114 / vfunc_115
   enterStateCSDinoPterodactylCharmedPreGrabFlying() {
-    this.dinoState = "charmed_pre_grab_flying";
-        playPteroClip(this, "fly", true);
+    this.cppSetPos(CHARMED_PRE_GRAB_X);
+    this.cppSetFacingRight(true);
+    this.cppPlayClip(this.cppClipName("fly"), { loop: true });
   }
 
-  // DinosaurPterodactyl::vfunc_115 @ 0xd59578
   updateStateCSDinoPterodactylCharmedPreGrabFlying() {
-    return !isPteroOutOfFlightBounds(this.x);
+    this.cppFly(1);
+    const targets = this.collectTargetableZombiesInRect();
+    // a zombie walking back to the right is left alone while one that still attacks stands further right
+    const z = targets.find((t) => this.cppInGrabRange(t)
+      && !(t.walkingRight && targets.some((o) => o !== t && !o.walkingRight && o.x >= t.x)));
+    if (z) {
+      this.cppTakeZombie(z);
+      this.cppSetState(STATE.CHARMED_GRABBING);
+    } else if (this.cppIsOffBoard()) {
+      this.cppSetState(STATE.ENTERING);
+    }
   }
 
-  // DinosaurPterodactyl::vfunc_116 @ 0xd59b20
-  exitStateCSDinoPterodactylCharmedPreGrabFlying() {
-    this.dinoState = "charmed_grabbing";
-  }
+  exitStateCSDinoPterodactylCharmedPreGrabFlying() {}
 
-  // DinosaurPterodactyl::vfunc_117 @ 0xd59b24
+  // 15: vfunc_117 / vfunc_118
   enterStateCSDinoPterodactylCharmedGrabbing() {
-    this.dinoState = "charmed_grabbing";
-        this.onClipCompleteEvent = "onCharmedGrabStopped";
-        playPteroClip(this, "grab", false);
+    const z = this.cppHeldZombie();
+    if (z) {
+      z.walkingRight = true;
+      z.cppOnPterodactylGrab();
+    }
+    this.cppPlayClip(this.cppClipName("grab"), { onEnd() { this.cppSetState(STATE.CHARMED_ENTER_FLY_UP); } });
   }
 
-  // DinosaurPterodactyl::vfunc_118 @ 0xd59dd0
   updateStateCSDinoPterodactylCharmedGrabbing() {
-    return this.dinoState === "charmed_grabbing";
+    this.cppFly(1);
   }
 
-  // DinosaurPterodactyl::vfunc_119 @ 0xd59ea8
-  exitStateCSDinoPterodactylCharmedGrabbing() {
-    this.onClipCompleteEvent = null;
-  }
+  exitStateCSDinoPterodactylCharmedGrabbing() {}
 
-  // DinosaurPterodactyl::vfunc_120 @ 0xd59eb8
+  // 16: vfunc_120, charmed in the air
   enterStateCSDinoPterodactylCharmedWhileFlying() {
-    this.dinoState = "charmed_while_flying";
-        this.flyUpOffset = 100.0;
-        this.onClipCompleteEvent = "onCharmedWhileFlyingStopped";
-        this.achievementTriggered = "terror_redactyled";
-        playPteroClip(this, "fly_carry", true);
+    this.cppPlayClip("charm_fly_up_activate", { onEnd() { this.cppSetState(STATE.CHARMED_FLY_UP_AND_OFF); } });
   }
 
-  // DinosaurPterodactyl::vfunc_121 @ 0xd5a2f4
-  updateStateCSDinoPterodactylCharmedWhileFlying() {
-    return this.dinoState === "charmed_while_flying";
-  }
+  updateStateCSDinoPterodactylCharmedWhileFlying() {}
 
-  // DinosaurPterodactyl::vfunc_122 @ 0xd5a2f8
-  exitStateCSDinoPterodactylCharmedWhileFlying() {
-    this.onClipCompleteEvent = null;
-  }
+  exitStateCSDinoPterodactylCharmedWhileFlying() {}
 
-  // DinosaurPterodactyl::vfunc_123 @ 0xd5a308
+  // 17: vfunc_123
   enterStateCSDinoPterodactylCharmedEnterFlyUp() {
-    this.dinoState = "charmed_enter_fly_up";
-        this.onClipCompleteEvent = "onCharmedWhileFlyingStopped";
-        playPteroClip(this, "fly_up", false);
+    this.cppPlayClip("charm_fly_up_enter", { onEnd() { this.cppSetState(STATE.CHARMED_FLY_UP_AND_OFF); } });
   }
 
-  // DinosaurPterodactyl::vfunc_124 @ 0xd5a654
-  updateStateCSDinoPterodactylCharmedEnterFlyUp() {
-    return this.dinoState === "charmed_enter_fly_up";
-  }
+  updateStateCSDinoPterodactylCharmedEnterFlyUp() {}
 
-  // DinosaurPterodactyl::vfunc_125 @ 0xd5a658
-  exitStateCSDinoPterodactylCharmedEnterFlyUp() {
-    this.onClipCompleteEvent = null;
-  }
+  exitStateCSDinoPterodactylCharmedEnterFlyUp() {}
 
-  // DinosaurPterodactyl::vfunc_126 @ 0xd5a65c
+  // 18: vfunc_126 / vfunc_127
   enterStateCSDinoPterodactylCharmedFlyUpAndOff() {
-    this.dinoState = "charmed_fly_up_and_off";
-        playPteroClip(this, "fly_off", true);
+    this.cppPlayClip("charm_fly_up", { loop: true });
   }
 
-  // DinosaurPterodactyl::vfunc_127 @ 0xd5a900
   updateStateCSDinoPterodactylCharmedFlyUpAndOff() {
-    return !isPteroOutOfFlightBounds(this.x);
+    this.cppSetPos(this.cppX(), this._dnZ + Number(this.cppProps().MovementSpeed ?? 145) * this._dnDt);
+    if (!this.cppIsOffBoard()) return;
+    this.cppRemoveHeldZombie();
+    this.cppComeBackOrLeave();
   }
 
-  // DinosaurPterodactyl::vfunc_128 @ 0xd5aa5c
-  exitStateCSDinoPterodactylCharmedFlyUpAndOff() {
-    this.removed = true;
+  exitStateCSDinoPterodactylCharmedFlyUpAndOff() {}
+
+  // ------------------------------------------------------------------------------------------------ charm
+
+  // DinosaurPterodactyl::vfunc_90
+  canInteractWithZombies() {
+    const s = this._dnState;
+    return !this.charmed && (s === CREATURE_STATE.READY || s === STATE.PRE_GRAB || s === STATE.POST_GRAB);
+  }
+
+  // DinosaurPterodactyl::vfunc_91
+  applyPerfumeCharm() {
+    const flying = this._dnState !== CREATURE_STATE.READY;
+    this.charmed = true;
+    if (flying) this.cppSetState(STATE.CHARMED_WHILE_FLYING);
+    else this.cppPlayClip("charm_activate", { onEnd: this.cppPlayIdle });
   }
 }

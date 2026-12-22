@@ -690,9 +690,9 @@ export class ZombiePirateParrot extends Zombie {
     const cap = this.m_captain || this._captainOwner;
     const capAlive = Boolean(cap && !cap.shrunk && cap.hp > 0 && !cap.bleedingOut && !cap.dyingHeadless && !cap.hypnotized && (!b || !Array.isArray(b.zombies) || b.zombies.includes(cap)));
     if (capAlive) {
-      // 0xbce594: teleport to boardX = 1100.0f (0x44898000) and enter state 20 (ZS_P_Returning)
+      // 0xbce594: teleport to boardX = 1100.0f (0x44898000) at the Captain's y and z (0xbce59c) and enter state 20 (ZS_P_Returning)
       const capBoardY = 222.0 + Number(cap.visualRow ?? cap.row ?? this.row ?? 2) * 76.0;
-      this.cppSetBoardPosition(1100.0, capBoardY, 41.93, b);
+      this.cppSetBoardPosition(1100.0, capBoardY, Number(cap.zHeightBoard || 0), b);
       this.cppSetState(PARROT_STATE.RETURNING);
     } else {
       this.cppRemoveSelfFromBoard(b, false);
@@ -749,9 +749,9 @@ export class ZombiePirateParrot extends Zombie {
     const capBoardX = (b && typeof b._screenToBoardX === "function")
       ? Number(b._screenToBoardX(cap.x))
       : (200.0 + ((Number(cap.x || lawnX) - lawnX) / cellW) * 64.0);
-    const perchOffsetBu = (cap.hypnotized || cap.walkingRight) ? 42.79 : -42.79;
     const capBoardY = 222.0 + Number(cap.visualRow ?? cap.row ?? 2) * 76.0;
-    if (this.cppMoveToward2D(capBoardX + perchOffsetBu, capBoardY, 41.93)) {
+    // 0xbce7ec: sub_bcd9a0(this, cap->m_position.x, cap->m_position.y)
+    if (this.cppMoveToward2D(capBoardX, capBoardY, Number(cap.zHeightBoard || 0))) {
       // 0xbce810: sub_bcb5f0(captain) + sub_8aeb28(this)
       if (typeof cap.cppReceiveReturningParrot === "function") {
         cap.cppReceiveReturningParrot(this);

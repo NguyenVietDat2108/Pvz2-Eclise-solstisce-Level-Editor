@@ -1,4 +1,7 @@
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
+import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
+import { getPortalTypeForWorld, openPortalFromWave } from "../gridItems/PortalSystem.mjs";
+
 let _installWaveManagerModule_done = false;
 export function installWaveManagerModule() {
   if (_installWaveManagerModule_done) return;
@@ -76,14 +79,11 @@ export function installWaveManagerModule() {
       return rawMsg;
     },
 
-    _h3_resolveStatefulRow(rawRow, rowTracker) {
+    // SpawnZombiesJitteredWaveAction::vfunc_28 (0x5e0e70): Row 1-5, "prev" = the lane of the zombie before it in the same action
+    // (lane 1 when there is none), no Row = Board sub_aaf0a8 picks
+    _h3_resolveStatefulRow(rawRow, rowTracker, zombieId = "") {
       if (typeof rawRow === "string" && rawRow.trim().toLowerCase() === "prev") {
-        if (rowTracker && typeof rowTracker.prev === "number" && rowTracker.prev >= 0 && rowTracker.prev < ROWS) {
-          return rowTracker.prev;
-        }
-        const picked = Math.floor(Math.random() * ROWS);
-        if (rowTracker) rowTracker.prev = picked;
-        return picked;
+        return rowTracker ? rowTracker.prev : 0;
       }
       if (rawRow !== null && rawRow !== undefined && rawRow !== "") {
         const num = Number(rawRow);
@@ -99,9 +99,9 @@ export function installWaveManagerModule() {
           }
         }
       }
-      const randLane = Math.floor(Math.random() * ROWS);
-      if (rowTracker) rowTracker.prev = randLane;
-      return randLane;
+      const pickedLane = pickLaneForZombie(this, zombieId);
+      if (rowTracker) rowTracker.prev = pickedLane;
+      return pickedLane;
     },
 
     _h3_resolveSpawnPattern(action, fields) {
@@ -242,57 +242,6 @@ export function installWaveManagerModule() {
       };
     },
 
-    _h3_resolvePortalSpec(rawPortalType) {
-      const idx = this._h3_ensureZombieEngineIndex();
-      const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-      const portals = idx.gridByClass.get("GridItemZombiePortal") || [];
-      const pKey = String(rawPortalType || "").toLowerCase();
-
-      if (gridIdx && gridIdx.byId.has(pKey)) {
-        const gm = gridIdx.byId.get(pKey);
-        if (gm && gm.isPortal) {
-          const od = gm.props || {};
-          const rawPool = Array.isArray(od.ZombieTypesToSpawn) ? od.ZombieTypesToSpawn : [];
-          return {
-            portalType: gm.portalWorld || pKey,
-            portalGridId: gm.id,
-            popAnim: gm.popAnim || od.PopAnim || "POPANIM_EFFECTS_MODERN_PORTAL",
-            zombieTypesToSpawn: rawPool
-              .filter((e) => e && typeof e.ZombieTypeName === "string" && e.ZombieTypeName)
-              .map((e) => ({ id: e.ZombieTypeName, weight: Math.max(1, Number(e.Weight ?? 10)) })),
-            spawnMethod: od.ZombieSpawnMethod || "Random",
-            timeBetweenSpawns: this._h3_rollValueRange(od.TimeBetweenSpawns, 3.2),
-          };
-        }
-      }
-
-      let matched = portals.find((g) => g.id.toLowerCase() === pKey)
-        || portals.find((g) => g.id.toLowerCase().endsWith("_" + pKey))
-        || portals.find((g) => String(g.portalWorld || "").toLowerCase() === pKey)
-        || portals[0]
-        || null;
-
-      const od = (matched && matched.obb && matched.obb.props && matched.obb.props.objdata) || {};
-      const rawPool = Array.isArray(od.ZombieTypesToSpawn) ? od.ZombieTypesToSpawn : [];
-      const zombiePool = [];
-      for (const entry of rawPool) {
-        if (entry && typeof entry.ZombieTypeName === "string" && entry.ZombieTypeName) {
-          zombiePool.push({
-            id: entry.ZombieTypeName,
-            weight: Math.max(1, Number(entry.Weight ?? 10)),
-          });
-        }
-      }
-      return {
-        portalType: matched ? (matched.portalWorld || pKey) : pKey,
-        portalGridId: matched ? matched.id : "",
-        popAnim: (matched && matched.popAnim) || od.PopAnim || "POPANIM_EFFECTS_MODERN_PORTAL",
-        zombieTypesToSpawn: zombiePool,
-        spawnMethod: od.ZombieSpawnMethod || "Random",
-        timeBetweenSpawns: this._h3_rollValueRange(od.TimeBetweenSpawns, 3.2),
-      };
-    },
-
     _rollNextWaveHpThreshold() {
       const wc = (this.state && this.state.waveConfig) || {};
       const lo = clamp(Number(wc.minNextWaveHp ?? 0.24), 0.05, 0.98);
@@ -331,17 +280,18 @@ export function installWaveManagerModule() {
         if (!Array.isArray(mw.zombies)) {
           mw.zombies = [];
           if (Array.isArray(mw.actions)) {
-            const previewRowTracker = { prev: -1 };
+            const previewRowTracker = { prev: 0 };
             for (const act of mw.actions) {
               if (!act) continue;
               const chain = new Set(this._h3_waveActionChain(act.objclass, act.alias, act.domain));
               if (!chain.has("SpawnZombiesJitteredWaveActionProps") && !chain.has("StormZombieSpawnerProps")) continue;
               const zList = this._h3_expandActionZombieList(act, act.fields || {});
               for (const zItem of zList) {
-                const lane = this._h3_resolveStatefulRow(zItem.row, previewRowTracker);
+                // 0 = no lane yet: it is picked when the zombie comes in
+                const hasRow = zItem.row !== null && zItem.row !== undefined && zItem.row !== "";
                 mw.zombies.push({
                   id: zItem.id,
-                  row: lane + 1,
+                  row: hasRow ? this._h3_resolveStatefulRow(zItem.row, previewRowTracker, zItem.id) + 1 : 0,
                   count: 1,
                   plantfood: 0,
                   delay: 0,
@@ -421,7 +371,7 @@ export function installWaveManagerModule() {
     },
 
     _executeWaveEvent(action, waveCtx = null) {
-      const ctx = waveCtx || { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } };
+      const ctx = waveCtx || { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } };
       this._h3_executeRawWaveAction(action, ctx);
       return ctx;
     },
@@ -471,7 +421,7 @@ export function installWaveManagerModule() {
       }
 
       const chain = new Set(this._h3_waveActionChain(objclass, action.alias, action.domain));
-      const rowTracker = waveCtx.rowTracker;
+      const rowTracker = { prev: 0 };
 
       if (chain.has("ZombieHeroSpawnerProps")) {
         const spawnType = String(getField("ZombieSpawnType") || "") || this._h3_pickStageEntityId("basic");
@@ -595,7 +545,7 @@ export function installWaveManagerModule() {
         if (cleanMsg) this._showBanner(cleanMsg, "warning", 7.5);
 
         zEntries.forEach((ze, zIdx) => {
-          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker);
+          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
           const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
           const delay = zIdx * 0.16;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
@@ -643,7 +593,7 @@ export function installWaveManagerModule() {
           const hasExplicitZeRow = ze && ze.row !== null && ze.row !== undefined && ze.row !== "";
           const lane = (!hasExplicitZeRow && simRowsStorm.length > 0)
             ? simRowsStorm[zIdx % simRowsStorm.length]
-            : this._h3_resolveStatefulRow(ze.row, rowTracker);
+            : this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
           const delay = Math.floor(zIdx / gSize) * gGap + (zIdx % gSize) * 0.18;
           const targetCol = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
@@ -689,11 +639,15 @@ export function installWaveManagerModule() {
         const simRowsRaid = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
+        // RaidingPartyZombieSpawner::vfunc_17 (0x11e0654): every lane once, planks or not, then any lane
+        const raidLanes = Array.from({ length: ROWS }, (_, row) => row);
         for (let i = 0; i < cnt; i++) {
           const delay = Math.floor(i / gSize) * gGap + (i % gSize) * 0.24;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
           waveCtx.plannedHp += this._h3_estimateZombieTotalHp(swashId);
-          const pickRow = simRowsRaid.length > 0 ? simRowsRaid[i % simRowsRaid.length] : -1;
+          let pickRow = Math.floor(Math.random() * ROWS);
+          if (simRowsRaid.length > 0) pickRow = simRowsRaid[i % simRowsRaid.length];
+          else if (raidLanes.length > 0) pickRow = raidLanes.splice(Math.floor(Math.random() * raidLanes.length), 1)[0];
           const pickCol = raidColLo + Math.floor(Math.random() * (raidColHi - raidColLo + 1));
           const spawnFn = () => {
             const jitter = hasSimCols ? 0.48 : (0.35 + Math.random() * 0.25);
@@ -826,7 +780,7 @@ export function installWaveManagerModule() {
         const laneCounts = Array.from({ length: ROWS }, () => 0);
 
         zEntries.forEach((ze, zIdx) => {
-          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker);
+          const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
           const zSpec = this._h3_resolveZombieSpec(ze.id);
           const zBoardSpeed = Math.max(0.05, Number(zSpec ? zSpec.getProp("Speed") : 0.16) * nimbleMult);
           const boardUnitsPerSec = zBoardSpeed * idx.cellWBoard;
@@ -887,20 +841,12 @@ export function installWaveManagerModule() {
       }
 
       if (chain.has("SpawnModernPortalsWaveActionProps")) {
-        const portalSpec = this._h3_resolvePortalSpec(getField("PortalType"));
-        const pCol = clamp(Number(getField("PortalColumn") ?? 6), 0, COLS - 1);
-        const pRow = clamp(Number(getField("PortalRow") ?? 2), 0, ROWS - 1);
-        this._getPam("popanim", portalSpec.popAnim);
-        const sfx = getField("SpawnSoundID") || "Play_UI_Modern_Portal_Start";
-        if (sfx) this._playSfx(sfx, pCol);
-        this.activePortals.push({
-          ...portalSpec,
-          col: pCol,
-          row: pRow,
-          elapsed: 0,
-          dur: 12.5,
-          spawnTimer: 1.25,
-          spawned: 0,
+        openPortalFromWave(this, {
+          portalType: getField("PortalType"),
+          col: clamp(Number(getField("PortalColumn")), 0, COLS - 1),
+          row: clamp(Number(getField("PortalRow")), 0, ROWS - 1),
+          randomPlacement: getField("RandomPlacement") !== false,
+          displacePlants: getField("DisplacePlants") !== false,
         });
         return;
       }
@@ -1285,7 +1231,7 @@ export function installWaveManagerModule() {
           flagId = this._h3_pickStageEntityId(flagIndex >= 2 ? "veteran_flag" : "flag");
         }
         if (flagId) {
-          this.spawnZombie(flagId, Math.floor(Math.random() * ROWS));
+          this.spawnZombie(flagId, -1);
         }
       }
 
@@ -1293,7 +1239,7 @@ export function installWaveManagerModule() {
       const waveCtx = {
         plannedHp: 0,
         maxDelay: 0,
-        rowTracker: { prev: -1 },
+        rowTracker: { prev: 0 },
       };
 
       if (Array.isArray(w.actions) && w.actions.length > 0) {
@@ -1310,7 +1256,7 @@ export function installWaveManagerModule() {
 
           const pfSet = this._rollPfIndices(cnt, Number(ze.plantfood || 0));
           for (let k = 0; k < cnt; k++) {
-            const lane = this._h3_resolveStatefulRow(ze.row, waveCtx.rowTracker);
+            const lane = this._h3_resolveStatefulRow(ze.row, waveCtx.rowTracker, ze.id);
             if (dSec > 0.05) {
               this._getPam("zombie", ze.id);
               this.pendingWaveSpawns.push({
@@ -1330,7 +1276,7 @@ export function installWaveManagerModule() {
         }
 
         (w.simExtraZombies || []).forEach((sz, idxExtra) => {
-          const lane = this._h3_resolveStatefulRow(sz.row, waveCtx.rowTracker);
+          const lane = this._h3_resolveStatefulRow(sz.row, waveCtx.rowTracker, sz.id);
           const z = this.spawnZombie(sz.id, lane, LAWN_X + COLS * CELL_W + 35 + (idxExtra % 6) * 32, false, sz);
           if (z && !z.invincible && !z.canSurrender) {
             waveCtx.plannedHp += z.hp + z.armorHp;
@@ -1428,15 +1374,11 @@ export function installWaveManagerModule() {
       }
     },
 
-    _resolveDinoHomeScreenX(creatureClass, isSetupPreview = false, wantCharm = false) {
-      const cCls = String(creatureClass || "");
-      if (cCls === "DinosaurPterodactyl") {
-        return (!isSetupPreview && wantCharm) ? (LAWN_X - 1.8 * CELL_W) : (LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W);
-      }
-      // Per-species fixed battle entry columns (OBB/decompiled): Tyranno + Ankylo at 9.0.
-      // StageModule::getStageZombieSpawnRightX (vfunc_25 @ 0x681a50) returns 820 board units
-      // (mov w0, #0x334; ret) for every dinosaur species. 820 BU = (820 - 200)/64 = 9.6875 cols.
-      return isSetupPreview ? (LAWN_X + 8.5 * CELL_W) : (LAWN_X + ((820.0 - 200.0) / 64.0) * CELL_W);
+    _resolveDinoHomeScreenX(creatureClass, isSetupPreview = false) {
+      // DinosaurPterodactyl::vfunc_96 (0xd57510) puts itself at x 776; the others start at the stage's right edge
+      // (StageModule::vfunc_25 0x681a50 = 820)
+      if (String(creatureClass || "") === "DinosaurPterodactyl") return this._boardToScreenX(776);
+      return isSetupPreview ? (LAWN_X + 8.5 * CELL_W) : this._boardToScreenX(820);
     },
 
     describeWaveActionDetailed(act, waveNum = 1, actIdx = 0, stateOverride = null) {
@@ -1699,7 +1641,7 @@ export function installWaveManagerModule() {
       if (!w || !Array.isArray(w.actions) || !w.actions[actIdx]) return null;
       const act = w.actions[actIdx];
       const desc = this.describeWaveActionDetailed(act, waveIdx + 1, actIdx, st);
-      this._h3_executeRawWaveAction(act, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+      this._h3_executeRawWaveAction(act, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
       this._lastTriggeredEventDesc = desc;
       return desc;
     },
@@ -1785,8 +1727,7 @@ export function installWaveManagerModule() {
         this._executeAmbush({ kind: "tidal_change", amount: 5 });
         this._executeAmbush({ kind: "low_tide", zombieId: basicZ, count: 3, colStart: 4, colEnd: 7, message: "Low Tide!" });
       } else if (kind === "modern_portal") {
-        const portalSpec = this._h3_resolvePortalSpec((this.stageInfo && this.stageInfo.prefix) || "");
-        this._executeAmbush({ kind: "modern_portal", portalType: portalSpec.portalGridId || portalSpec.portalType, col: 6, row: 2 });
+        this._executeAmbush({ kind: "modern_portal", portalType: getPortalTypeForWorld(this, (this.stageInfo && this.stageInfo.prefix) || ""), col: 6, row: 2 });
       } else if (kind && kind.startsWith("jam_")) {
         if (typeof this._r4_applyMusicalJam === "function") {
           this._r4_applyMusicalJam(kind);
@@ -1819,10 +1760,7 @@ export function installWaveManagerModule() {
       for (let di = this.activeDinos.length - 1; di >= 0; di--) {
         if (this.activeDinos[di] && this.activeDinos[di].row === r) {
           const oldDn = this.activeDinos[di];
-          if (oldDn._carriedZombie) {
-            oldDn._carriedZombie._pteroGrabbedBy = null;
-            oldDn._carriedZombie.zHeightBoard = 0;
-          }
+          if (typeof oldDn.cppDropHeldZombie === "function") oldDn.cppDropHeldZombie();
           if (typeof this._h4_releaseStegoTailGrabbed === "function") {
             this._h4_releaseStegoTailGrabbed(oldDn);
           }
@@ -1833,7 +1771,8 @@ export function installWaveManagerModule() {
       if (dinoSpec.popAnim) this._getPam("popanim", dinoSpec.popAnim);
       const cCls = dinoSpec.creatureClass || "";
       const sheet = dinoSpec.sheet || {};
-      const startX = this._resolveDinoHomeScreenX(cCls, false, wantCharm);
+      // sub_aaf94c: a dinosaur starts up to 39 units further right (the Pterodactyl places itself)
+      const startX = this._resolveDinoHomeScreenX(cCls) + (cCls === "DinosaurRaptor" ? Math.floor(Math.random() * 40) * (CELL_W / 64) : 0);
       // Start T. Rex at frame 0 so PAM_v44 use_action footstep tremors (f0,4,8,12,16,20,24,28) shake the lawn before f29 burst!
       const initPhaseElapsed = 0;
       const initStegoPhase = cCls === "DinosaurStegosaurus"
@@ -1860,6 +1799,7 @@ export function installWaveManagerModule() {
         facingRight: false,
         charmed: wantCharm,
         _justCharmed: false,
+        charmColumn: wantCharm && opts && Number.isFinite(opts.col) ? Number(opts.col) : null,
         wavesLeft: dinoSpec.waveDuration > 0 ? dinoSpec.waveDuration : 0,
         dur: dinoSpec.dur,
         acted: false,
@@ -1887,7 +1827,7 @@ export function installWaveManagerModule() {
           zombies: amb.zombieSpecs && amb.zombieSpecs.length
             ? amb.zombieSpecs
             : (amb.zombies || []).map((zid) => ({ id: zid })),
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1899,7 +1839,7 @@ export function installWaveManagerModule() {
             GroupSize: amb.groupSize ?? 2,
             TimeBetweenGroups: amb.timeBetweenGroups ?? 0.9,
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1914,7 +1854,7 @@ export function installWaveManagerModule() {
             ZombieFallTime: amb.fallTime ?? 1.45,
             WaveStartMessage: amb.message || "",
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1928,7 +1868,7 @@ export function installWaveManagerModule() {
           zombies: amb.zombieSpecs && amb.zombieSpecs.length
             ? amb.zombieSpecs
             : (amb.zombies || []).map((zid) => ({ id: zid })),
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1943,7 +1883,7 @@ export function installWaveManagerModule() {
           zombies: amb.zombieSpecs && amb.zombieSpecs.length
             ? amb.zombieSpecs
             : (amb.zombies || []).map((zid) => ({ id: zid })),
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1954,7 +1894,7 @@ export function installWaveManagerModule() {
             GravestonePool: (amb.pool || []).map((gp) => ({ Type: gp.id, Count: gp.count || 1 })),
             SpawnPositionsPool: (amb.positions || []).map((p) => ({ mX: p.col, mY: p.row })),
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1964,7 +1904,7 @@ export function installWaveManagerModule() {
           fields: {
             Winds: (amb.winds || []).map((w) => ({ Row: w.row, Direction: w.dir || "right" })),
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1977,7 +1917,7 @@ export function installWaveManagerModule() {
               ChangeAmount: amb.amount ?? 4,
             },
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -1991,7 +1931,7 @@ export function installWaveManagerModule() {
             ColumnEnd: amb.colEnd ?? 8,
             WaveStartMessage: amb.message || "Low Tide!",
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2003,7 +1943,7 @@ export function installWaveManagerModule() {
             DinoType: amb.dinoType,
             DinoWaveDuration: amb.duration ?? 0,
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2015,7 +1955,7 @@ export function installWaveManagerModule() {
             PortalColumn: amb.col ?? 6,
             PortalRow: amb.row ?? 2,
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2026,7 +1966,7 @@ export function installWaveManagerModule() {
             Add: amb.add || [],
             Remove: amb.remove || [],
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2039,7 +1979,7 @@ export function installWaveManagerModule() {
               ReplaceIndex: amb.replaceIndex ?? 1,
             }],
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2049,7 +1989,7 @@ export function installWaveManagerModule() {
           fields: {
             PlankRows: amb.rows,
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 
@@ -2059,7 +1999,7 @@ export function installWaveManagerModule() {
           fields: {
             TargetStage: amb.targetStage || "",
           },
-        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: -1 } });
+        }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;
       }
 

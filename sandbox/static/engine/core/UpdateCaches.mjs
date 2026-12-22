@@ -244,7 +244,6 @@ export function ensureUpdateCaches(sim) {
 
   // Index grid items by id and by C++ class roles
   const gridMetaMap = new Map();
-  const portalsByWorld = new Map();
   let plantFreezeBlockId = "";
   let zombieIceBlockId = "";
   const squidByPopAnim = new Map();
@@ -308,17 +307,6 @@ export function ensureUpdateCaches(sim) {
       const tData = (g.obb && g.obb.type && g.obb.type.objdata) || {};
       if (tData.HomeWorld && !gravestoneByWorld.has(String(tData.HomeWorld).toLowerCase())) {
         gravestoneByWorld.set(String(tData.HomeWorld).toLowerCase(), g.id);
-      }
-    }
-    if (isPortal && Array.isArray(props.ZombieTypesToSpawn) && props.ZombieTypesToSpawn.length > 0) {
-      const wKey = String(meta.portalWorld || "").toLowerCase();
-      if (wKey && !portalsByWorld.has(wKey)) {
-        portalsByWorld.set(wKey, meta);
-      }
-      const usIdx = g.id.indexOf("_");
-      if (usIdx > 0) {
-        const suf = g.id.slice(usIdx + 1).toLowerCase();
-        if (suf && !portalsByWorld.has(suf)) portalsByWorld.set(suf, meta);
       }
     }
   }
@@ -583,7 +571,6 @@ export function ensureUpdateCaches(sim) {
     collectables,
     dinoByKey,
     gridMetaMap,
-    portalsByWorld,
     plantFreezeBlockId,
     zombieIceBlockId,
     squidByPopAnim,

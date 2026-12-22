@@ -9,6 +9,8 @@ import { boardToScreenXFromSim, ensureUpdateCaches, getZombieMeta } from "../cor
 import { evaluateEndOfLevelChallenges, triggerObjectiveFail } from "./ChallengeSystem.mjs";
 import { stepStreetPreviewDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSplats } from "../anim/EffectsSystem.mjs";
+import { hasActiveZombieSpawner } from "../gridItems/PortalSystem.mjs";
+import { launchRewardBag, stepRewardBag, stepRewardOutro } from "../collectables/RewardBag.mjs";
 
 export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
   const { CELL_W, LAWN_X } = syncSharedViewport();
@@ -38,7 +40,10 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
 }
 
 export function stepWaveProgression(sim, dt) {
-  const { CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, ROWS } = syncSharedViewport();
+  if (sim.endLevelBag) {
+    stepRewardBag(sim, dt);
+    return false;
+  }
   if (sim.runtimeWaves && sim.currentWaveIdx + 1 < sim.runtimeWaves.length) {
     if (sim.hugeWavePendingTimer > 0) {
       sim.hugeWavePendingTimer -= dt;
@@ -91,192 +96,28 @@ export function stepWaveProgression(sim, dt) {
     if (!realZombiesLeft && sim.zombies.length > 0) {
       sim.zombies = [];
     }
-    if (sim.zombies.length === 0 && sim.dyingZombies.length === 0 && (!sim.mowedZombies || sim.mowedZombies.length === 0)) {
+    if (sim.zombies.length === 0 && sim.dyingZombies.length === 0 && (!sim.mowedZombies || sim.mowedZombies.length === 0) && !hasActiveZombieSpawner(sim)) {
       evaluateEndOfLevelChallenges(sim);
       if (sim.challengeFailedReason) {
         triggerObjectiveFail(sim, "OBJECTIVE\nFAILED!", sim.challengeFailedReason);
         return true;
       }
-      if (!sim.endLevelBag) {
-        // Auto-sweep remaining suns, ground coins, and Plant Food orbs when final zombie dies
-        if (Array.isArray(sim.suns)) {
-          for (let si = 0; si < sim.suns.length; si++) {
-            const so = sim.suns[si];
-            if (so && !so.collecting && !so.isBomb) sim._collectSun(so);
-          }
-        }
-        if (Array.isArray(sim.pfDrops)) {
-          for (let pi = sim.pfDrops.length - 1; pi >= 0; pi--) {
-            const pfd = sim.pfDrops[pi];
-            if (pfd && !pfd.collecting) sim._collectPfDrop(pfd, false);
-          }
-        }
-        const metaRw = String((sim.state && sim.state.meta && (sim.state.meta.firstRewardType || sim.state.meta.rewardType)) || "");
-        const isFancyReward = /^(worldtrophy|worldkey|note|seed_packet|sprout)/i.test(metaRw);
-        const lastPos = sim.lastKilledZombiePos || { x: LAWN_X + 6.5 * CELL_W, y: LAWN_Y + 2.4 * CELL_H };
-        const sx = clamp(lastPos.x, LAWN_X + 120, LAWN_X + COLS * CELL_W - 40);
-        const sy = clamp(lastPos.y, LAWN_Y + 75, LAWN_Y + ROWS * CELL_H - 30);
-        // VictoryOutroModule (SPEC A12.1): moneybag arcs over 1.35s to canonical center-lawn landing spot (895, 295)
-        const landX = Math.round(LAWN_X + 4.44 * CELL_W);
-        const landY = Math.round(LAWN_Y + 1.68 * CELL_H);
-        sim.endLevelBag = {
-          x: sx,
-          y: sy,
-          startX: sx,
-          startY: sy,
-          landX,
-          landY,
-          groundY: landY,
-          arcDur: 1.35,
-          elapsed: 0,
-          collected: false,
-          collectElapsed: 0,
-          fancyCollect: isFancyReward,
-          rewardType: metaRw,
-          coins: [],
-        };
-      } else {
-        const bag = sim.endLevelBag;
-        bag.elapsed += dt;
-        if (!bag.collected) {
-          const u = clamp(bag.elapsed / (bag.arcDur || 1.35), 0, 1);
-          if (u < 1) {
-            const ex = 1 - Math.pow(1 - u, 2);
-            bag.x = bag.startX + (bag.landX - bag.startX) * ex;
-            const arcLift = Math.sin(u * Math.PI) * 96;
-            bag.y = bag.startY + (bag.landY - bag.startY) * u - arcLift;
-          } else {
-            bag.x = bag.landX;
-            bag.y = bag.landY;
-            if (sim.autoSun) sim._collectEndLevelBag();
-          }
-        }
-      }
+      launchRewardBag(sim);
     }
   }
   return false;
 }
 
 export function stepVictoryOutro(sim, dt) {
-  const { BOARD_TO_PX, CELL_H, LAWN_Y } = syncSharedViewport();
-  const caches = ensureUpdateCaches(sim);
   const bag = sim.endLevelBag;
   if (bag && bag.collected) {
-    bag.collectElapsed = (bag.collectElapsed || 0) + dt;
-    const vo = (sim.victoryOutroProps && typeof sim.victoryOutroProps.coinShowerStartTime === "number")
-      ? sim.victoryOutroProps
-      : (caches.defaultVictoryMod || {});
-    const showerStart = typeof vo.coinShowerStartTime === "number" ? vo.coinShowerStartTime : 1.0;
-    const showerGap = typeof vo.coinShowerDelayBetweenMowers === "number" ? Math.max(0.05, vo.coinShowerDelayBetweenMowers) : 0.30;
-    const riseH = typeof vo.coinRiseHeight === "number" ? vo.coinRiseHeight : 100;
-    // Valuable Mowers (valuable_mowers, S-0): "Lawnmowers drop two coins instead of just one"
-    const coinsPerMower = Math.max(1, Number(vo.coinsPerMower || 1)) * (sim._hasAccountUpgrade("valuable_mowers") ? 2 : 1);
-    const endDelay = typeof vo.additionalEndingDelay === "number" ? vo.additionalEndingDelay : 2.0;
-
-    // Exact center of HUD gold coin icon (BoardHud.mjs:1246 translate(1051.5, 32.5))
-    const tgtCoin = { x: 1051.5, y: 32.5 };
-    for (const cn of bag.coins || []) {
-      if (cn.delay > 0) {
-        cn.delay = Math.max(0, cn.delay - dt);
-        continue;
-      }
-      cn.t = (cn.t || 0) + dt;
-      if (!cn.banked) {
-        if (cn.t < 0.40) {
-          const uFan = clamp(cn.t / 0.40, 0, 1);
-          const eFan = 1 - (1 - uFan) * (1 - uFan);
-          cn.x = cn.sx + (cn.fanX - cn.sx) * eFan;
-          cn.y = cn.sy + (cn.fanY - cn.sy) * eFan;
-        } else if (cn.t < 1.00) {
-          const drift = (cn.t - 0.40) / 0.60;
-          cn.x = cn.fanX;
-          cn.y = cn.fanY - 35 * drift;
-        } else {
-          const uFly = clamp((cn.t - 1.00) / 0.55, 0, 1);
-          const eFly = 1 - Math.pow(1 - uFly, 2);
-          cn.flyProgress = eFly;
-          const flyStartY = cn.fanY - 35;
-          cn.x = cn.fanX + (tgtCoin.x - cn.fanX) * eFly;
-          cn.y = flyStartY + (tgtCoin.y - flyStartY) * eFly;
-          if (uFly >= 1) {
-            cn.banked = true;
-            sim.coins = (sim.coins || 0) + (cn.val || caches.collectables.bagCoinVal);
-            sim.coinPulseTimer = 0.24;
-            sim._playSfx("Play_UI_Game_Reward_Coin");
-          }
-        }
-      }
-    }
-
-    if (!bag.mowerShowerOrder) {
-      const intact = (sim.mowers || [])
-        .filter((m) => m && !m.used && !m.active && !m._convertedToCoin)
-        .sort((a, b) => a.row - b.row);
-      bag.mowerShowerOrder = intact.map((m, idx) => ({ mower: m, idx }));
-      bag.mowerShowerDone = new Set();
-    }
-    const bpxYMower = CELL_H / 76.0;
-    for (const item of bag.mowerShowerOrder) {
-      const m = item.mower;
-      if (!m || m.used || m.active || m._convertedToCoin || bag.mowerShowerDone.has(m.row)) continue;
-      const trigT = showerStart + item.idx * showerGap;
-      if (bag.collectElapsed >= trigT) {
-        bag.mowerShowerDone.add(m.row);
-        m._convertedToCoin = true;
-        m.used = true;
-        sim._playSfx("Play_UI_Game_Mower_Appear_Single");
-        const mx = m.x;
-        // LawnMower::sub_c69e58 (0xc69e58): MOWER_SPAWN anchored at (posX - 98.0f, posY - 130.0f) BU from ground baseline
-        const mowerGroundY = LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H;
-        sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
-        sim.splats.push({
-          pam: "POPANIM_EFFECTS_MOWER_SPAWN",
-          clip: "animation",
-          pamAnchor: [0, 0],
-          pamAnchorInPamUnits: true,
-          x: mx - 98.0 * BOARD_TO_PX,
-          y: mowerGroundY - 130.0 * bpxYMower,
-          scale: (CELL_H / 152.0) / 0.78,
-          elapsed: 0,
-          dur: 1.25,
-        });
-        const camX = sim.cameraX || 0;
-        // CoinShowerSequence (0x5f552c): CoinInitialHeight = 40 BU, CoinRiseHeight = 100 BU, CoinRiseTime = 0.4s, CoinCollectTime = 0.35s
-        const coinStartY = mowerGroundY - 40.0 * bpxYMower;
-        const risePx = riseH * bpxYMower;
-        for (let ci = 0; ci < coinsPerMower; ci++) {
-          sim.flyingCoins.push({
-            mode: "mower_shower",
-            sx: mx - camX + ci * 16,
-            sy: coinStartY,
-            x: mx - camX + ci * 16,
-            y: coinStartY,
-            tx: tgtCoin.x,
-            ty: tgtCoin.y,
-            t: 0,
-            delay: ci * 0.10,
-            riseH: risePx,
-            hoverDur: 1.0,
-            flyDur: 0.35,
-            flyProgress: 0,
-            obbScale: 0.78,
-            targetBankScale: 0.95,
-            popAnim: "POPANIM_EFFECTS_COIN_SILVER",
-            val: caches.collectables.silverCoinVal,
-            kind: "silver",
-          });
-        }
-      }
-    }
-
-    const totalShowerMowers = bag.mowerShowerOrder ? bag.mowerShowerOrder.length : 0;
-    const whiteoutStart = showerStart + totalShowerMowers * showerGap + endDelay;
-    if (bag.collectElapsed >= whiteoutStart && !sim.winObjectivesResult && !bag._exitedNoObj) {
+    stepRewardOutro(sim, dt);
+    if (bag.collectElapsed >= bag.fadeStart && !sim.winObjectivesResult && !bag._exitedNoObj) {
       if (!bag._playedDissolveSfx) {
         bag._playedDissolveSfx = true;
         sim._playSfx("Play_UI_Map_Screen_Dissolve");
       }
-      sim.winWhiteElapsed = bag.collectElapsed - whiteoutStart;
+      sim.winWhiteElapsed = bag.collectElapsed - bag.fadeStart;
       if (sim.winWhiteElapsed >= 1.0) {
         const hasObjSummary = typeof sim._hasSpecialLevelObjectives === "function" && sim._hasSpecialLevelObjectives();
         if (hasObjSummary) {

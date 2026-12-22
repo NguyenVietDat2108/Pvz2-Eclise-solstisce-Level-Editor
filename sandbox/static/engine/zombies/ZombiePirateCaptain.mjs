@@ -131,11 +131,9 @@ export class ZombiePirateCaptain extends Zombie {
     const cellH = Number(b.CELL_H || 116.736);
     const lawnX = Number(b.LAWN_X || 457);
     const cellW = Number(b.CELL_W || 98.304);
-    const boardToPx = Number(b.BOARD_TO_PX || (cellW / 64.0));
     const capRow = Math.max(0, Math.min(rows - 1, Math.round(Number(this.visualRow ?? this.row ?? 2))));
-    const capDirSign = (this.hypnotized || this.walkingRight) ? 1.0 : -1.0;
-    // sub_bca474 (0xbca474) -> sub_628058: spawn at Captain position (aligned to Captain hat perch in 4-space)
-    const spawnX = this.x + capDirSign * 44.18 * boardToPx;
+    // sub_bca474 (0xbca678..0xbca688) -> sub_628058: the parrot takes the Captain's own m_position (x, y, z), nothing added
+    const spawnX = this.x;
     const parrot = typeof b.spawnZombie === "function"
       ? b.spawnZombie("pirate_captain_parrot", capRow, spawnX, false)
       : null;
@@ -151,9 +149,9 @@ export class ZombiePirateCaptain extends Zombie {
     parrot._parrotTarget = targetPlant;
     parrot._parrotPhase = "fly";
     parrot.visualRow = typeof this.visualRow === "number" ? this.visualRow : capRow;
-    const hatTakeoffZBu = 40.55;
-    parrot.zHeightBoard = hatTakeoffZBu;
-    parrot.launchLiftY = hatTakeoffZBu * (cellH / 76.0);
+    const startZBu = Number(this.zHeightBoard || 0);
+    parrot.zHeightBoard = startZBu;
+    parrot.launchLiftY = startZBu * (cellH / 76.0);
     parrot.flying = true;
     parrot.walkingRight = false;
     const plantX = typeof targetPlant.worldX === "number"

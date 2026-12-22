@@ -117,9 +117,7 @@ function isProtectorShieldSegment(entity, board = null) {
   if (Array.isArray(chain) && chain.includes("GridItemProtectorShieldSegment")) return true;
   return Boolean(
     entity.gridClass === "GridItemProtectorShieldSegment" ||
-    entity.cppClass === "GridItemProtectorShieldSegment" ||
-    entity.isProtectorShield ||
-    entity.shieldActive
+    entity.cppClass === "GridItemProtectorShieldSegment"
   );
 }
 

@@ -167,15 +167,6 @@ export class Zombie extends BoardEntity {
     this.hasShovel = zombieClass === "ZombieExcavator";
     this.shovelRectSpec = rawObbProps.ShovelRect || { mX: 24, mY: 0, mWidth: 28, mHeight: 85 };
 
-    // ZombieFutureProtector projected force-field
-    this.isFutureProtector = zombieClass === "ZombieFutureProtector";
-    this.protectorShieldMaxHp = Number(rawObbProps.ShieldHP ?? 900);
-    this.protectorShieldHp = this.protectorShieldMaxHp;
-    this.protectorShieldSizeX = Math.abs(Number(rawObbProps.ShieldSizeX ?? 3.0));
-    this.protectorShieldSizeY = Math.max(1, Math.round(Math.abs(Number(rawObbProps.ShieldSizeY ?? 3))));
-    this.protectorShieldActive = false;
-    this.protectorReactivateTimer = 0;
-
     this.impThrowsRemaining = this.isGarg ? (this.id.includes("future") ? 2 : this.id.includes("iceage") ? 3 : 1) : 0;
     this.gargSmashCooldown = 0;
     this.airDropDuration = 0;
@@ -271,26 +262,6 @@ export class Zombie extends BoardEntity {
       0,
       extraLiftY
     );
-  }
-
-  doesProtectorShieldCover(boardX, row) {
-    if (!this.isFutureProtector || !this.protectorShieldActive) return false;
-    const halfRows = Math.floor((this.protectorShieldSizeY - 1) / 2);
-    if (Math.abs(row - this.row) > halfRows) return false;
-    const minX = this.boardX - (this.protectorShieldSizeX - 0.5) * BOARD_SPACE.CELL_W;
-    const maxX = this.boardX + 32.0;
-    return boardX >= minX && boardX <= maxX;
-  }
-
-  damageProtectorShield(amount, board) {
-    if (!this.protectorShieldActive || this.protectorShieldMaxHp < 0) return;
-    this.protectorShieldHp -= amount;
-    if (this.protectorShieldHp <= 0) {
-      this.protectorShieldHp = 0;
-      this.protectorShieldActive = false;
-      this.protectorReactivateTimer = Number(this.rawProps.ShieldReactivationDelay ?? 5.0);
-      if (board) board._playSfx("Play_Zomb_Future_Protector_Shield_Down");
-    }
   }
 
   startAirDrop600p(durationSec = 1.5) {
@@ -511,9 +482,6 @@ export class Zombie extends BoardEntity {
 
     const speedMul = this.conditions.computeMovementSpeedMultiplier();
     if (speedMul <= 0) {
-      if (this.isFutureProtector && this.conditions.hasCondition(ZombieCondition.EMP_STUN)) {
-        this.protectorShieldActive = false;
-      }
       return;
     }
 
@@ -805,6 +773,34 @@ export class Zombie extends BoardEntity {
     const e = stateTableForChain(this.cppChain()).get(this.cppState());
     if (e && e.update != null) this.cppCall(e.update);
     return this.cppOwnsFrame();
+  }
+
+  // sub_c52bfc -> state 8 (vfunc_144 / vfunc_145 0xc531d0): thrown off the lawn. The zombie flies in a straight line to
+  // (dstX, dstZ) board units at <speed> units/s and spins <spinDegPerSec> around the middle of its hit rectangle while its
+  // animation stands still. Like every dying state it can be neither aimed at nor hit.
+  cppFlickOff(board, dstX, dstZ, speed = 400, spinDegPerSec = -1120) {
+    const x = board._screenToBoardX(this.x);
+    const h = Number(this.zHeightBoard || 0);
+    const dist = Math.hypot(dstX - x, dstZ - h) || 1;
+    for (const k of ["chillTimer", "freezeTimer", "butterTimer", "stunTimer", "stallTimer", "sapTimer", "gumTimer"]) {
+      if (this[k] > 0) this[k] = 0;
+    }
+    this.launchArc = null;
+    this.walkingRight = false;
+    this._untargetableByPlants = true;
+    this._flick = { x0: x, z0: h, x1: dstX, z1: dstZ, t: 0, dur: dist / speed, spinDegPerSec, angleDeg: 0 };
+  }
+
+  // false = it has left the screen (sub_62867c) or reached its target: the board removes it
+  cppStepFlickedOff(dt, board) {
+    const f = this._flick;
+    f.t += dt;
+    const u = Math.min(1, f.t / f.dur);
+    this.x = board._boardToScreenX(f.x0 + (f.x1 - f.x0) * u);
+    this.zHeightBoard = f.z0 + (f.z1 - f.z0) * u;
+    f.angleDeg = f.spinDegPerSec * f.dur * u;
+    const r = board._getZombieCollisionRectBoard(this);
+    return u < 1 && r.mY < 601 && r.mX < 826 && r.mX + r.mWidth + 25 >= 0 && r.mY + r.mHeight >= 0;
   }
 
   // Whether the old runtime's walk / bite / ability code must skip this zombie this frame. Default: the zombie is in a

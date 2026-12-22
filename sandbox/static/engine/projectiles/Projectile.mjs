@@ -321,22 +321,6 @@ export class Projectile extends BoardEntity {
       return;
     }
 
-    if (this.vx > 0 && (this.damageFlags & DamageFlags.LOBBED) === 0) {
-      for (let i = 0; i < board.zombies.length; i++) {
-        const z = board.zombies[i];
-        if (!z || z.isDead || z.isDying || !z.protectorShieldActive) continue;
-        if (z.doesProtectorShieldCover(this.boardX, this.row)) {
-          z.damageProtectorShield(this.damage, board);
-          board.spawnSplatEffect(this.impactPam, this.impactClipName, this.boardX, this.boardY - 24);
-          board._playSfx("Play_Shield_Hit");
-          if (this.diesOnImpact) {
-            this.isDead = true;
-            return;
-          }
-        }
-      }
-    }
-
     for (let i = 0; i < board.zombies.length; i++) {
       const z = board.zombies[i];
       if (!z || z.isDead || z.isDying || z.isHypnotized) continue;

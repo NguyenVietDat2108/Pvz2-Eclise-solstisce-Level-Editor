@@ -54,77 +54,7 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
 
   // sub_1485fec (0x1485fec): done byte (+0x20) = 1
   cppFinish() {
-    this.cppClearLegacyLaunchTimers();
     this.m_done = true;
-  }
-
-  // Clears any temporary windup properties armed on m_zombie once the frame-42 projectile has spawned
-  cppClearLegacyLaunchTimers() {
-    if (this._restoreProjPush) {
-      const restore = this._restoreProjPush;
-      this._restoreProjPush = null;
-      restore();
-    }
-    const z = this.m_zombie;
-    if (z && Array.isArray(this._armedZombieProps)) {
-      for (const [k, prevVal] of this._armedZombieProps) {
-        if (k === "castTimer" || k === "octoTimerInit") continue;
-        z[k] = prevVal;
-      }
-    }
-    this._armedZombieProps = null;
-    this._awaitingLegacyProjSpawn = false;
-  }
-
-  // Fast-forwards a numeric or object-structured windup state on m_zombie to 41.8/30s (0.0067s before frame-42 fire)
-  cppFastForwardLegacyWindup(changedProps, target) {
-    const z = this.m_zombie;
-    if (!z || !Array.isArray(changedProps)) return;
-    const preEdgeSec = 41.8 / 30.0;
-    const coordKeys = new Set(["x", "y", "z", "col", "row", "hp", "maxHp", "startX", "startY", "targetX", "targetY"]);
-
-    const numericTopKeys = changedProps
-      .map(([k]) => k)
-      .filter((k) => !coordKeys.has(k) && typeof z[k] === "number" && Number.isFinite(z[k]));
-    if (numericTopKeys.length > 0) {
-      const zeroTop = numericTopKeys.filter((k) => z[k] === 0);
-      const midTop = numericTopKeys.filter((k) => z[k] >= 0.8 && z[k] < 2.2);
-      if (zeroTop.length > 0) {
-        for (const k of zeroTop) z[k] = preEdgeSec;
-      } else if (midTop.length > 0) {
-        for (const k of midTop) z[k] = 0.005;
-        for (const k of numericTopKeys) {
-          if (z[k] >= 2.2) z[k] = Math.max(0.05, z[k] - preEdgeSec);
-        }
-      } else {
-        for (const k of numericTopKeys) {
-          if (z[k] >= 2.2) z[k] = Math.max(0.05, z[k] - preEdgeSec);
-        }
-      }
-    }
-
-    for (const [k] of changedProps) {
-      const obj = z[k];
-      if (!obj || typeof obj !== "object" || obj === target || Array.isArray(obj)) continue;
-      const numKeys = Object.keys(obj).filter(
-        (sk) => !coordKeys.has(sk) && typeof obj[sk] === "number" && Number.isFinite(obj[sk])
-      );
-      if (!numKeys.length) continue;
-      const zeroSub = numKeys.filter((sk) => obj[sk] === 0);
-      const midSub = numKeys.filter((sk) => obj[sk] >= 0.8 && obj[sk] < 2.2);
-      if (zeroSub.length > 0) {
-        for (const sk of zeroSub) obj[sk] = preEdgeSec;
-      } else if (midSub.length > 0) {
-        for (const sk of midSub) obj[sk] = 0.005;
-        for (const sk of numKeys) {
-          if (obj[sk] >= 2.2) obj[sk] = Math.max(0.05, obj[sk] - preEdgeSec);
-        }
-      } else {
-        for (const sk of numKeys) {
-          if (obj[sk] >= 2.2) obj[sk] = Math.max(0.05, obj[sk] - preEdgeSec);
-        }
-      }
-    }
   }
 
   // ZombieProjectileActionHandler start (0x1486f48): plays "toss" clip (ZombieAnimRig_Octopus slot 62 @ 0xacc800 -> "TOSS")
@@ -132,9 +62,6 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
     this.m_done = false;
     this._cppFired = false;
     this._cppElapsed = 0;
-    this._awaitingLegacyProjSpawn = false;
-    this._armedZombieProps = null;
-    this._restoreProjPush = null;
     const z = this.m_zombie;
     if (!z) {
       this.m_done = true;
@@ -155,12 +82,6 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
       this.cppFinish();
       return;
     }
-    if (this._awaitingLegacyProjSpawn && b && Array.isArray(b.projectiles)) {
-      const lastProj = b.projectiles.length ? b.projectiles[b.projectiles.length - 1] : null;
-      if (lastProj !== this._lastProjBeforeLaunch) {
-        this.cppClearLegacyLaunchTimers();
-      }
-    }
     if (typeof dt === "number" && dt > 0) {
       this._cppElapsed = (this._cppElapsed || 0) + dt;
     }
@@ -174,7 +95,6 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
   }
 
   cppEnd() {
-    this.cppClearLegacyLaunchTimers();
     this.m_done = true;
   }
 
@@ -218,54 +138,11 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
       timeUntilHit,
     };
 
-    const target = this.m_target;
-    if (target && typeof b._octoLaunchAtPlant === "function") {
-      const beforeSnap = new Map();
-      for (const k of Object.getOwnPropertyNames(z)) {
-        beforeSnap.set(k, z[k]);
-      }
-      const prevProjCount = Array.isArray(b.projectiles) ? b.projectiles.length : 0;
-      const lastProjBefore = prevProjCount > 0 ? b.projectiles[prevProjCount - 1] : null;
-
-      b._octoLaunchAtPlant(z, target);
-
-      const changed = [];
-      for (const k of Object.getOwnPropertyNames(z)) {
-        const prevVal = beforeSnap.get(k);
-        if (z[k] !== prevVal) {
-          changed.push([k, prevVal]);
-        }
-      }
-
-      const afterProjCount = Array.isArray(b.projectiles) ? b.projectiles.length : 0;
-      if (afterProjCount > prevProjCount) {
-        this._armedZombieProps = changed;
-        this.cppClearLegacyLaunchTimers();
-      } else {
-        this.cppFastForwardLegacyWindup(changed, target);
-        this._armedZombieProps = changed;
-        this._lastProjBeforeLaunch = lastProjBefore;
-        this._awaitingLegacyProjSpawn = true;
-
-        if (Array.isArray(b.projectiles)) {
-          const projArr = b.projectiles;
-          const hadOwnPush = Object.prototype.hasOwnProperty.call(projArr, "push");
-          const prevPush = projArr.push;
-          const self = this;
-          this._restoreProjPush = () => {
-            if (hadOwnPush) projArr.push = prevPush;
-            else delete projArr.push;
-          };
-          projArr.push = function (...items) {
-            const res = prevPush.apply(this, items);
-            if (items.length > 0) {
-              self.cppClearLegacyLaunchTimers();
-            }
-            return res;
-          };
-        }
-      }
-      return true;
+    // the compiled action state holds the resolved ProjectileType of this definition
+    const states = Array.isArray(z._h3Actions) ? z._h3Actions : [];
+    const state = states.find((st) => st && st.projDef && st.def === this.m_definition) || z._h3LaunchAction || null;
+    if (state && state.projDef && this.m_target && typeof b._h3_fireCompiledZombieProjectile === "function") {
+      return Boolean(b._h3_fireCompiledZombieProjectile(z, state, this.m_target));
     }
 
     if (projSound && typeof b._playSfx === "function") {

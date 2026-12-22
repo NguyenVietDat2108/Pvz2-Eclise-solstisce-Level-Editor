@@ -7,12 +7,20 @@
  */
 import { ZombieMech } from "./ZombieMech.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import {
+  closeProtectorShield,
+  createProtectorShield,
+  moveProtectorShield,
+  openProtectorShield,
+} from "../gridItems/ProtectorShieldSystem.mjs";
 
 const STATE_MECH_EMP_STUN = 16;          // sub_b4d0a4 (0xb4d0a4): ZS_MECH_EMPeachStun
 const STATE_ACTIVATING_SHIELD = 17;      // sub_b45f50 (0xb45f50): ZS_Protector_ActivatingShield
 const STATE_DEACTIVATING_SHIELD = 18;    // sub_b45f50 (0xb45f50): ZS_Protector_DeactivatingShield
-const SHIELD_START_DEFAULT_DUR = 51.0 / 30.0; // POPANIM_ZOMBIE_ZOMBIE_FUTURE_PROTECTOR clip "shield_start" (51f @ 30fps)
-const SHIELD_END_DEFAULT_DUR = 28.0 / 30.0;   // POPANIM_ZOMBIE_ZOMBIE_FUTURE_PROTECTOR clip "shield_end" (28f @ 30fps)
+// ZombieAnimRig_FutureProtector raises (vfunc_68 0xb484d8) and drops (vfunc_69 0xb486d4) the shield with the one-shot
+// clip "idle"; the shield_start / shield_idle / shield_end clips of the PAM are not used by the engine or the mod
+const SHIELD_CLIP = "idle";
+const SHIELD_CLIP_SECONDS = 58.0 / 30.0;
 
 export class ZombieFutureProtector extends ZombieMech {
   static binaryMetadata = Object.freeze({
@@ -59,7 +67,8 @@ export class ZombieFutureProtector extends ZombieMech {
     this._protectorCoreReady = false;
     this._protectorDeathLatched = false;
     this._protectorDelegates = null;
-    this._cppOrigActivationCol = null;
+    this._protectorDisabled = false;
+    this._protectorLaneChanging = false;
   }
 
   // Resolve live RtClassRegistry ZombieMech prototype so parent virtual calls dispatch through promoted RTTI hierarchy
@@ -76,7 +85,7 @@ export class ZombieFutureProtector extends ZombieMech {
 
   cppGetBoardTime(board = null) {
     const b = board || this.m_board || null;
-    if (b && typeof b.animTime === "number") return b.animTime;
+    if (b && typeof b.time === "number") return b.time;
     return Number(this._protectorLocalClock || 0);
   }
 
@@ -120,124 +129,79 @@ export class ZombieFutureProtector extends ZombieMech {
     });
   }
 
-  // sub_b4700c (0xb4700c): spawns and configures virtual GridItemProtectorShield ("protectorshield")
+  cppGetBoardY600p() {
+    const row = typeof this.visualRow === "number" ? this.visualRow : Number(this.row || 0);
+    return 222.0 + row * 76.0;
+  }
+
+  // sub_c3e204 (0xc3e204)
+  cppIsDead() {
+    return Boolean(this.hp <= 0 || this.bleedingOut || this.dying);
+  }
+
+  // sub_b4700c (0xb4700c): creates the "protectorshield" grid item from ShieldSizeX / ShieldSizeY / ShieldHP
   cppCreateProtectorShield(board = null, zProps = null) {
     const b = board || this.m_board || null;
     const props = this.cppResolveProtectorProps(b, zProps);
-    const sizeX = Number(props.ShieldSizeX ?? this.protectorShieldSizeX ?? 3.0);
-    const sizeY = Number(props.ShieldSizeY ?? this.protectorShieldSizeY ?? 3.0);
-    const rawHp = Number(props.ShieldHP ?? this.protectorShieldMaxHp ?? 900);
-    const shieldObj = {
-      id: "protectorshield",
+    this.m_shieldPtr = createProtectorShield(b, {
       owner: this,
-      state: 0, // +0x13c: 0=inactive, 1=active, 3=deactivating (sub_10d27b4 / sub_10d2ca8)
-      stateStartTime: 0.0, // +0x140
-      sizeX, // +0x144 (sub_10d2798 @ 0x10d2798)
-      sizeY, // +0x148
-      maxHp: rawHp, // +0x138 (sub_10d27a4 @ 0x10d27a4)
-      hp: rawHp < 0 ? 1e9 : Math.max(1, rawHp),
-      infinite: rawHp < 0,
-      x: Number(this.x || 0),
-      row: Number(this.row || 0),
-    };
-    this.m_shieldPtr = shieldObj;
-    this.protectorShieldSizeX = sizeX;
-    this.protectorShieldSizeY = sizeY;
-    this.protectorShieldMaxHp = rawHp;
-    this.protectorShieldInfinite = rawHp < 0;
-    return shieldObj;
+      x: this.cppGetBoardX600p(b),
+      y: this.cppGetBoardY600p(),
+      sizeX: Number(props.ShieldSizeX ?? 3.0),
+      sizeY: Number(props.ShieldSizeY ?? 3.0),
+      hp: Number(props.ShieldHP ?? 1000.0),
+    });
+    return this.m_shieldPtr;
   }
 
-  // sub_b4722c (0xb4722c): activates GridItemProtectorShield (sub_10d27b4 @ 0x10d27b4) and enters state 17
+  // sub_b4722c (0xb4722c): opens the shield and enters state 17
   cppActivateShield(board = null, zProps = null) {
-    if (this.m_shieldIsActive) {
-      return false;
-    }
+    if (this.m_shieldIsActive) return false;
     const b = board || this.m_board || null;
-    const props = this.cppResolveProtectorProps(b, zProps);
     this.m_shieldIsActive = true;
-    this.shieldActive = true;
-    this._protectorActivatedOnce = true;
-
-    if (!this.m_shieldPtr) {
-      this.cppCreateProtectorShield(b, props);
-    }
-    const sh = this.m_shieldPtr;
-    const rawHp = Number(props.ShieldHP ?? this.protectorShieldMaxHp ?? 900);
-    this.protectorShieldMaxHp = rawHp;
-    this.protectorShieldInfinite = rawHp < 0;
-    this.protectorShieldHp = rawHp < 0 ? 1e9 : Math.max(1, rawHp);
-    if (sh) {
-      sh.state = 1; // sub_10d27b4 (0x10d27b4): *(int32_t*)(shield + 0x13c) = 1
-      sh.stateStartTime = this.cppGetBoardTime(b);
-      sh.hp = this.protectorShieldHp;
-      sh.x = Number(this.x || 0);
-      sh.row = Number(this.row || 0);
-    }
-
-    const deadOrIncap = Boolean(
-      this.hp <= 0 ||
-      this.bleedingOut ||
-      this.dying ||
-      this.onEMPStun()
-    );
-    if (!deadOrIncap) {
-      this.enterStateProtectorActivatingShield(b, props);
-    }
+    if (!this.m_shieldPtr) this.cppCreateProtectorShield(b, zProps);
+    openProtectorShield(b, this.m_shieldPtr);
+    if (!this.cppIsDead()) this.enterStateProtectorActivatingShield(b, zProps);
     return true;
   }
 
-  // sub_b46b80 (0xb46b80): deactivates GridItemProtectorShield (sub_10d2ca8 @ 0x10d2ca8), enters state 18, and arms reactivation delay
-  cppDeactivateShield(board = null, isLossOfControl = false, suppressAnim = false) {
-    if (!this.m_shieldIsActive && !this.shieldActive) {
-      return this;
-    }
+  // sub_b46b80 (0xb46b80): closes the shield, enters state 18 unless the zombie is dead and restarts the reactivation
+  // delay. ShieldCount drops later, when the shield has finished closing (cppOnShieldClosed).
+  cppDeactivateShield(board = null) {
+    if (!this.m_shieldIsActive) return this;
     const b = board || this.m_board || null;
-    const props = this.cppResolveProtectorProps(b);
-    this.m_shieldIsActive = false;
-    this.shieldActive = false;
-
-    if (this.m_shieldPtr) {
-      // sub_10d2ca8 (0x10d2ca8): transitions GridItemProtectorShield state (+0x13c) to 3
-      this.m_shieldPtr.state = 3;
-      this.m_shieldPtr.stateStartTime = this.cppGetBoardTime(b);
-    }
-
-    // ShieldCount (+0x27c -> i32_468) & ShieldDiesUponLossOfControl (+0x284):
-    // Shield destruction always consumes 1 count (when m_shieldCount > 0); loss-of-control consumes 1 count only if ShieldDiesUponLossOfControl is true.
-    const diesOnLoc = props.ShieldDiesUponLossOfControl !== undefined
-      ? Boolean(props.ShieldDiesUponLossOfControl)
-      : (this.protectorDiesOnLossOfControl !== false);
-    if (!isLossOfControl || diesOnLoc) {
-      if (this.m_shieldCount > 0) {
-        this.m_shieldCount -= 1;
-      }
-      if (typeof this.protectorShieldCountRem === "number" && this.protectorShieldCountRem < 900000) {
-        this.protectorShieldCountRem = Math.max(0, this.m_shieldCount);
-      }
-    }
-
-    const reactDelay = Math.max(0.0, Number(props.ShieldReactivationDelay ?? this.protectorShieldReactDelay ?? 5.0));
-    this.m_shieldReactivationTime = this.cppGetBoardTime(b) + reactDelay;
-    // Keep monolith protectorShieldCooldown at 0 so legacy BoardUpdate fallback never races with m_shieldReactivationTime
-    this.protectorShieldCooldown = 0.0;
-    this.protectorShieldActivationCol = -1e9;
-
-    const deadOrIncap = Boolean(
-      suppressAnim ||
-      this.hp <= 0 ||
-      this.bleedingOut ||
-      this.dying ||
-      (this.freezeTimer || 0) > 0 ||
-      (this.stunTimer || 0) > 0
-    );
-    if (!deadOrIncap) {
-      this.enterStateProtectorDeactivatingShield(b, props);
-    } else if (suppressAnim) {
-      this.enterStateProtectorDeactivatingShield(b, props);
-      this.exitStateProtectorDeactivatingShield(b);
-    }
+    if (this.m_shieldPtr) closeProtectorShield(b, this.m_shieldPtr);
+    if (!this.cppIsDead()) this.enterStateProtectorDeactivatingShield(b);
+    this.cppStartShieldReactivationDelay(b);
     return this;
+  }
+
+  cppStartShieldReactivationDelay(board) {
+    const props = this.cppResolveProtectorProps(board);
+    this.m_shieldReactivationTime = this.cppGetBoardTime(board) + Number(props.ShieldReactivationDelay ?? 0.0);
+  }
+
+  // sub_b475f0 (0xb475f0): called by the shield once it has closed, also when its health ran out
+  cppOnShieldClosed(board = null) {
+    const b = board || this.m_board || null;
+    if (this.m_shieldCount > 0) this.m_shieldCount -= 1;
+    this.m_shieldIsActive = false;
+    this.m_shieldPtr = null;
+    this.cppStartShieldReactivationDelay(b);
+  }
+
+  // sub_b46fd0 (0xb46fd0): ZombieLaneChangingSubsystem (sub_da10fc) moves this zombie to another lane
+  cppOnLaneChangeStarted(board = null) {
+    if (!this.m_shieldIsActive) return;
+    this.m_shieldReservedFlag = 1;
+    this.cppDeactivateShield(board);
+  }
+
+  // sub_b46ff0 (0xb46ff0): the lane change is over, the shield comes back at once
+  cppOnLaneChangeEnded(board = null) {
+    if (!this.m_shieldReservedFlag) return;
+    this.m_shieldReservedFlag = 0;
+    this.cppActivateShield(board);
   }
 
   // ZombieFutureProtector::vfunc_7 @ 0xb46e9c
@@ -262,6 +226,7 @@ export class ZombieFutureProtector extends ZombieMech {
       onShieldDeactivateAnimationDone: () => {
         const b = this.m_board || null;
         this.exitStateProtectorDeactivatingShield(b);
+        this.m_shieldIsActive = false; // sub_b476b8 (0xb476b8)
         this.enterStateWalk(b);
       },
     };
@@ -280,9 +245,6 @@ export class ZombieFutureProtector extends ZombieMech {
       }
       this.m_stoppedWalkSound = true;
     }
-    this.m_shieldIsActive = false;
-    this.shieldActive = false;
-    this.m_shieldPtr = null;
     return this.cppMechProto().onRemovedFromBoardForGameObject.call(this, b);
   }
 
@@ -295,7 +257,7 @@ export class ZombieFutureProtector extends ZombieMech {
     if ((this.m_teamFlags & 1) === 0) {
       return this;
     }
-    return this.cppDeactivateShield(board, true);
+    return this.cppDeactivateShield(board);
   }
 
   // ZombieFutureProtector::vfunc_29 @ 0xb4733c
@@ -307,7 +269,7 @@ export class ZombieFutureProtector extends ZombieMech {
       Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
     }
     const stepDt = Number(dt) > 0 ? Number(dt) : (1.0 / 60.0);
-    const spd = Number(spdFactor) > 0 ? Number(spdFactor) : 1.0;
+    const spd = Math.max(0, Number(spdFactor));
     this._protectorLocalClock = Number(this._protectorLocalClock || 0) + stepDt;
     const props = this.cppResolveProtectorProps(b, zProps);
 
@@ -320,17 +282,22 @@ export class ZombieFutureProtector extends ZombieMech {
       this.enterStateWalk(b);
     }
 
-    // Prevent legacy monolith fallback block (BoardUpdate.mjs lines 18780-18810) from racing with C++ state machine
-    this.protectorShieldActivationCol = -1e9;
-    this.protectorShieldCooldown = 0.0;
-
     if (this.hypnotized && (this.m_teamFlags & 1) === 0) {
       this.m_teamFlags = 1;
       this.onTeamFlagsChanged(b);
     }
 
-    if (((this.knockbackTimer || 0) > 0 || this._springTossed || this._citronTossed) && this.m_shieldIsActive) {
-      this.onElementalDamage(b);
+    const disabled = (this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0;
+    if (disabled && !this._protectorDisabled && this._protectorState !== STATE_MECH_EMP_STUN) {
+      this.onConditionApplied((this.freezeTimer || 0) > 0 ? 2 : 11, b);
+    }
+    this._protectorDisabled = disabled;
+
+    const laneChanging = Boolean(this._laneShift);
+    if (laneChanging !== this._protectorLaneChanging) {
+      this._protectorLaneChanging = laneChanging;
+      if (laneChanging) this.cppOnLaneChangeStarted(b);
+      else this.cppOnLaneChangeEnded(b);
     }
 
     this.cppMechProto().updateObject.call(this, b, stepDt, spd, props);
@@ -391,7 +358,8 @@ export class ZombieFutureProtector extends ZombieMech {
     // 0xb47740: calls sub_b46b80(this) (0xb46b80) to drop force-field shield, stores f32_448 = stunDuration
     // and i32_45c = empVariant, and transitions immediately to state 16 ZS_MECH_EMPeachStun (sub_c3d428 @ 0xc3d428).
     const b = board || this.m_board || null;
-    this.cppDeactivateShield(b, true, true);
+    this.cppDeactivateShield(b);
+    this.exitStateProtectorDeactivatingShield(b);
     this._protectorState = STATE_MECH_EMP_STUN;
     this._protectorStateRem = 0.0;
     return this.cppMechProto().onHitByEmp.call(this, stunDuration, empVariant, b);
@@ -403,7 +371,7 @@ export class ZombieFutureProtector extends ZombieMech {
     // (conditions 2=freeze, 11=stun, 56=icetrap/iceblock); if matched, calls sub_b46b80(this) (0xb46b80).
     const c = Math.trunc(Number(condEnumVal));
     if (c >= 0 && c <= 56 && (c === 2 || c === 11 || c === 56)) {
-      return this.cppDeactivateShield(board || this.m_board || null, true);
+      return this.cppDeactivateShield(board || this.m_board || null);
     }
     return this;
   }
@@ -438,7 +406,7 @@ export class ZombieFutureProtector extends ZombieMech {
     if (!this.m_shieldIsActive) {
       const curTime = this.cppGetBoardTime(b);
       if (curTime > this.m_shieldReactivationTime && this.m_shieldCount !== 0 && (this.m_teamFlags & 2) !== 0 && !this.hypnotized) {
-        const actCol = Number(props.ShieldActivationColumn ?? this._cppOrigActivationCol ?? 8.5);
+        const actCol = Number(props.ShieldActivationColumn ?? 0.0);
         const intCol = Math.trunc(actCol);
         const fracCol = actCol - intCol;
         const baseBoardX = (intCol << 6) + 232;
@@ -450,8 +418,7 @@ export class ZombieFutureProtector extends ZombieMech {
       }
     }
     if (this.m_shieldPtr) {
-      this.m_shieldPtr.x = Number(this.x || 0);
-      this.m_shieldPtr.row = Number(this.row || 0);
+      moveProtectorShield(b, this.m_shieldPtr, this.cppGetBoardX600p(b), this.cppGetBoardY600p());
     }
     return this.m_shieldIsActive;
   }
@@ -476,24 +443,16 @@ export class ZombieFutureProtector extends ZombieMech {
     // resets m_shieldPtr (this + 1136), f32_46c = 0, and i32_460 = 0.
     const b = board || this.m_board || null;
     const props = this.cppResolveProtectorProps(b, zProps);
-    if (this._cppOrigActivationCol === null) {
-      const initCol = Number(props.ShieldActivationColumn ?? this.protectorShieldActivationCol ?? 8.5);
-      this._cppOrigActivationCol = Number.isFinite(initCol) && initCol > -1000 ? initCol : 8.5;
-    }
     this.m_teamFlags = this.hypnotized ? 1 : 2;
     this.m_shieldIsActive = false;
-    this.shieldActive = false;
-    this._protectorActivatedOnce = false;
     this.m_shieldReservedFlag = 0;
     this.m_playedWalkSound = false;
     this.m_stoppedWalkSound = false;
-    const rawCount = Math.trunc(Number(props.ShieldCount ?? 10));
-    this.m_shieldCount = rawCount;
-    this.protectorShieldCountRem = rawCount < 0 ? 999999 : Math.max(0, rawCount);
+    this.m_shieldCount = Math.trunc(Number(props.ShieldCount ?? 0));
     this.m_shieldPtr = null;
     this.m_shieldReactivationTime = 0.0;
-    this.protectorShieldCooldown = 0.0;
-    this.protectorShieldActivationCol = -1e9;
+    this._protectorDisabled = false;
+    this._protectorLaneChanging = false;
     this.m_protectorDamageState = 0;
     this.damageStage = 0;
     return this;
@@ -501,113 +460,83 @@ export class ZombieFutureProtector extends ZombieMech {
 
   // ZombieFutureProtector::vfunc_171 @ 0xb476fc
   onElementalDamage(board = null) {
-    // 0xb476fc: 1-instruction tail branch to sub_b46b80(this) (0xb46b80) on elemental ash/electrocute kill or movement hijack.
-    return this.cppDeactivateShield(board || this.m_board || null, true, true);
+    // 0xb476fc: tail branch to sub_b46b80. The only caller is the head drop (sub_c47e24 0xc47e24, "Play_limbs_pop").
+    return this.cppDeactivateShield(board || this.m_board || null);
   }
 
   // ZombieFutureProtector::vfunc_185 @ 0xb476f8
   onDeathCleanup(board = null) {
-    // 0xb476f8: 1-instruction tail branch to sub_b46b80(this) (0xb46b80) on zombie death cleanup.
-    return this.cppDeactivateShield(board || this.m_board || null, false, true);
+    // 0xb476f8: tail branch to sub_b46b80
+    return this.cppDeactivateShield(board || this.m_board || null);
+  }
+
+  cppPlayShieldClip(state) {
+    this._protectorState = state;
+    this._protectorStateRem = SHIELD_CLIP_SECONDS;
+    this.eating = false;
+    this._gsActive = false;
+    this.smashClip = SHIELD_CLIP;
+    this.smashClipOffset = 0;
+    this.smashTimer = SHIELD_CLIP_SECONDS;
+    this.smashElapsed = 0;
+  }
+
+  cppStopShieldClip() {
+    if (this.smashClip !== SHIELD_CLIP) return;
+    this.smashClip = null;
+    this.smashTimer = 0;
+    this.smashElapsed = 0;
+  }
+
+  cppPlayShieldSound(board, event) {
+    if (board && event && typeof board._playSfx === "function") board._playSfx(event, this.cppGetMechPanColumn(board));
   }
 
   // ZombieFutureProtector::vfunc_207 @ 0xb47cc8
   enterStateProtectorActivatingShield(board = null, zProps = null) {
-    // 0xb47cc8: invokes ZombieAnimRig_FutureProtector::vfunc_68 (0xb484d8 -> "shield_start", 51f @ 30fps, PopAnimRig::Play @ 0x9dbedc -> libSnowie sub_9d540 @ 0x9d540)
-    // with callback "onShieldActivateAnimationDone", and plays SoundOnShieldActivate (+648) via sub_a38b88 (0xa38b88).
     const b = board || this.m_board || null;
-    const props = this.cppResolveProtectorProps(b, zProps);
-    const zpam = b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
-    const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-    const dur = (rig && zpam && rig.hasClip && rig.hasClip(zpam, "shield_start"))
-      ? rig.getClipDuration(zpam, "shield_start", SHIELD_START_DEFAULT_DUR)
-      : SHIELD_START_DEFAULT_DUR;
-
-    this._protectorState = STATE_ACTIVATING_SHIELD;
-    this._protectorStateRem = dur;
-    this.eating = false;
-    this._gsActive = false;
-    this.smashClip = "shield_start";
-    this.smashClipOffset = 0;
-    this.smashTimer = dur;
-    this.smashElapsed = 0;
-
-    const sfxShieldStart = String(props.SoundOnShieldActivate || "");
-    if (b && sfxShieldStart && typeof b._playSfx === "function") {
-      b._playSfx(sfxShieldStart, this.cppGetMechPanColumn(b));
-    }
+    this.cppPlayShieldClip(STATE_ACTIVATING_SHIELD);
+    this.cppPlayShieldSound(b, this.cppResolveProtectorProps(b, zProps).SoundOnShieldActivate);
     return true;
   }
 
   // ZombieFutureProtector::vfunc_208 @ 0xb47ee8
   updateStateProtectorActivatingShield(_board = null, _dt = 1 / 60) {
-    // 0xb47ee8: 1-instruction ret while one-shot "shield_start" advances toward "onShieldActivateAnimationDone".
     return;
   }
 
   // ZombieFutureProtector::vfunc_209 @ 0xb47eec
   exitStateProtectorActivatingShield(_board = null) {
-    // 0xb47eec: 1-instruction ret on exiting ZS_Protector_ActivatingShield (ZombieAnimRig_FutureProtector::vfunc_22 @ 0xb48d30 -> state 8 "shield_idle").
-    if (this.smashClip === "shield_start") {
-      this.smashClip = null;
-      this.smashTimer = 0;
-      this.smashElapsed = 0;
-    }
+    this.cppStopShieldClip();
     return;
   }
 
   // ZombieFutureProtector::vfunc_210 @ 0xb47ef0
   enterStateProtectorDeactivatingShield(board = null, zProps = null) {
-    // 0xb47ef0: if !sub_c3e204(this) (0xc3e204), invokes ZombieAnimRig_FutureProtector::vfunc_69 (0xb486d4 -> "shield_end",
-    // 28f @ 30fps, rig state 9) with callback "onShieldDeactivateAnimationDone", and plays SoundOnShieldDeactivate (+672).
     const b = board || this.m_board || null;
-    const props = this.cppResolveProtectorProps(b, zProps);
-    const deadOrIncap = Boolean(this.hp <= 0 || this.bleedingOut || this.dying);
-    if (!deadOrIncap) {
-      const zpam = b && typeof b._getPam === "function" ? b._getPam("zombie", this.assetId || this.id) : null;
-      const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-      const dur = (rig && zpam && rig.hasClip && rig.hasClip(zpam, "shield_end"))
-        ? rig.getClipDuration(zpam, "shield_end", SHIELD_END_DEFAULT_DUR)
-        : SHIELD_END_DEFAULT_DUR;
-      this._protectorState = STATE_DEACTIVATING_SHIELD;
-      this._protectorStateRem = dur;
-      this.eating = false;
-      this._gsActive = false;
-      this.smashClip = "shield_end";
-      this.smashClipOffset = 0;
-      this.smashTimer = dur;
-      this.smashElapsed = 0;
-    }
-    const sfxShieldStop = String(props.SoundOnShieldDeactivate || "");
-    if (b && sfxShieldStop && typeof b._playSfx === "function") {
-      b._playSfx(sfxShieldStop, this.cppGetMechPanColumn(b));
-    }
+    if (!this.cppIsDead()) this.cppPlayShieldClip(STATE_DEACTIVATING_SHIELD);
+    this.cppPlayShieldSound(b, this.cppResolveProtectorProps(b, zProps).SoundOnShieldDeactivate);
     return true;
   }
 
   // ZombieFutureProtector::vfunc_211 @ 0xb4811c
   updateStateProtectorDeactivatingShield(_board = null, _dt = 1 / 60) {
-    // 0xb4811c: 1-instruction ret while one-shot "shield_end" advances toward "onShieldDeactivateAnimationDone".
     return;
   }
 
   // ZombieFutureProtector::vfunc_212 @ 0xb48120
   exitStateProtectorDeactivatingShield(_board = null) {
-    // 0xb48120: 1-instruction ret on exiting ZS_Protector_DeactivatingShield.
-    if (this.smashClip === "shield_end") {
-      this.smashClip = null;
-      this.smashTimer = 0;
-      this.smashElapsed = 0;
-    }
+    this.cppStopShieldClip();
     return;
   }
 
   // ZombieFutureProtector::vfunc_213 @ 0xb47704
   getForceFieldShieldOwner(ownerArg = null, board = null) {
     // 0xb47704: checks if (this != arg1) return this; else invokes sub_b46b80(this) (0xb46b80) on shield destruction.
+    // Sent when the player flicks this zombie (message 0x13c3394, PowerupFlickZombie sub_13c3a48)
     if (ownerArg !== this) {
       return this;
     }
-    return this.cppDeactivateShield(board || this.m_board || null, false);
+    return this.cppDeactivateShield(board || this.m_board || null);
   }
 }

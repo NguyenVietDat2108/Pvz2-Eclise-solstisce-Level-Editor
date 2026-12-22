@@ -86,15 +86,10 @@ export class ZombiePirateBarrelPusher extends Zombie {
 
   // sub_bc4738: hide embedded barrel sprite layers on ZombieAnimRig_PirateBarrelPusher
   cppHideEmbeddedBarrelLayers() {
+    // read by buildZombieLayerFilter (anim/PopAnimRig.mjs), also on the copies drawn while dying or mowed down
+    this.m_hiddenRigLayers = BARREL_PUSHER_EMBEDDED_BARREL_LAYERS;
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : this.m_animRig;
-    if (rig) {
-      rig.m_hasShield = !this.barrelBroken;
-      if (typeof rig.setLayerVisible === "function") {
-        for (let i = 0; i < BARREL_PUSHER_EMBEDDED_BARREL_LAYERS.length; i++) {
-          rig.setLayerVisible(BARREL_PUSHER_EMBEDDED_BARREL_LAYERS[i], false);
-        }
-      }
-    }
+    if (rig) rig.m_hasShield = !this.barrelBroken;
   }
 
   // sub_bc4a9c: look up ZombieBarrelPusherProps::BarrelType (+568) and spawn linked ZombiePirateBarrel

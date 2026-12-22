@@ -1,103 +1,21 @@
 /**
  * DinosaurRaptor.mjs
- * libPVZ2.so DinosaurRaptor. Ported from Solstice_64Bit.apk libPVZ2.so + libSnowie.so.
- * RTTI Inheritance: DinosaurRaptor -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x24b2350 (99 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libPVZ2.so DinosaurRaptor (vtable 0x24b2350, 99 slots) -> Dinosaur -> Creature. OBB sheet DinoRaptor@PropertySheets.
+ *
+ * It walks in from the right, patrols between its activation column and column 8 and kicks one zombie at a time towards
+ * the plants. Until it has reached the activation column once (+0x225) it ignores zombies; it only turns round at the
+ * end of a walk cycle, or at once when a zombie stands right behind it. After MaxKicks kicks, Timeout or its leave wave it
+ * runs off to the right. A charmed one stands still, faces right and kicks zombies off the lawn.
  */
-import { Dinosaur } from "./Dinosaur.mjs";
+import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
+import { getZombieMeta } from "../core/UpdateCaches.mjs";
+import { CREATURE_STATE, Dinosaur, ZCOND } from "./Dinosaur.mjs";
 
-// OBB PropertySheet: DinoRaptor@PropertySheets
-const DINO_RAPTOR_PROPS = Object.freeze({
-  speed: 0.4,
-  maxKicks: 5,
-  leftMostKickGridX: 3,
-  tossTime: 0.35,
-  tossDistance: -120,
-  kickRectFudgeFactor: 40,
-  timeout: 30,
-  exitSpeedup: 4,
-});
+const STATE_FLIP = 8;
+const LAST_COLUMN = 8; // sub_121fd34
 
-// Excluded zombie condition/type flags from DinosaurRaptor::canAffectZombie (0x1221730)
-const RAPTOR_EXCLUDED_CONDITIONS = Object.freeze([23, 61, 31, 60, 62, 34]);
-
-// Helper: libSnowie sub_87458 (inline hook on sub_c4bc48) - extra eligibility check after base call
-function checkRaptorSnowieZombieHook(dino, zombie) {
-  // libSnowie sub_87458 @ 0x87458 (hook on sub_c4bc48)
-  if (!zombie || zombie.dead || zombie.removed) return false;
-  if (typeof zombie.canBeKickedByRaptor === "function" && !zombie.canBeKickedByRaptor(dino)) return false;
-  return true;
-}
-
-// Helper: libSnowie sub_9d268 (inline hook on sub_9dbdb8) - toss/kick impulse override for Solstice
-function applyRaptorSnowieTossHook(dino, zombie, dist, duration) {
-  // libSnowie sub_9d268 @ 0x9d268 (hook on sub_9dbdb8)
-  const props = dino._raptorProps || DINO_RAPTOR_PROPS;
-  const targetDist = Number.isFinite(dist) ? dist : props.tossDistance;
-  const targetDur = Number.isFinite(duration) ? duration : props.tossTime;
-  if (zombie && typeof zombie.applyDinoToss === "function") {
-    zombie.applyDinoToss(targetDist, targetDur, dino);
-    return true;
-  }
-  if (zombie) {
-    zombie.x = (zombie.x || 0) + targetDist;
-    zombie.tossedTimer = targetDur;
-    zombie.tossedBy = "dinoraptor";
-  }
-  return true;
-}
-
-function getRaptorProps(dino) {
-  if (dino._raptorProps) return dino._raptorProps;
-  const src = dino.props || {};
-  dino._raptorProps = {
-    speed: Number(src.Speed ?? DINO_RAPTOR_PROPS.speed),
-    maxKicks: Number(src.MaxKicks ?? DINO_RAPTOR_PROPS.maxKicks),
-    leftMostKickGridX: Number(src.LeftMostKickGridX ?? DINO_RAPTOR_PROPS.leftMostKickGridX),
-    tossTime: Number(src.TossTime ?? DINO_RAPTOR_PROPS.tossTime),
-    tossDistance: Number(src.TossDistance ?? DINO_RAPTOR_PROPS.tossDistance),
-    kickRectFudgeFactor: Number(src.KickRectFudgeFactor ?? DINO_RAPTOR_PROPS.kickRectFudgeFactor),
-    timeout: Number(src.Timeout ?? DINO_RAPTOR_PROPS.timeout),
-    exitSpeedup: Number(src.ExitSpeedup ?? DINO_RAPTOR_PROPS.exitSpeedup),
-  };
-  return dino._raptorProps;
-}
-
-function setRaptorState(dino, stateId, force = false) {
-  if (typeof dino.setCreatureState === "function") {
-    return dino.setCreatureState(stateId, force);
-  }
-  dino.creatureState = stateId;
-  return stateId;
-}
-
-function raptorKickZombie(dino, zombie) {
-  // sub_12210bc: kick zombie with TossDistance / TossTime, subject to libSnowie sub_9d268
-  const props = getRaptorProps(dino);
-  const dirSign = dino.charmed ? 1 : -1;
-  const dist = Math.abs(props.tossDistance) * dirSign;
-  applyRaptorSnowieTossHook(dino, zombie, dist, props.tossTime);
-  if (typeof dino.emitEvent === "function") {
-    dino.emitEvent("use_action", { dinoType: "dinoraptor", target: zombie });
-  }
-  return true;
-}
-
-function checkRaptorNeedsFlip(dino) {
-  // sub_121fd34: checks whether raptor passed its kick patrol boundary and needs to flip
-  const props = getRaptorProps(dino);
-  const col = Number(dino.col ?? dino.gridX ?? 0);
-  if (dino.charmed) return false;
-  return col <= props.leftMostKickGridX;
-}
-
-function raptorTriggerWalkFlipOrTurn(dino) {
-  // sub_121ff34: advance patrol step / flip facing at boundary
-  dino._raptorPendingFlip = checkRaptorNeedsFlip(dino);
-  return dino._raptorPendingFlip;
-}
+// DinosaurRaptor::vfunc_95 (0x1221730): zombies with one of these conditions are never kicked
+const NO_KICK_CONDITIONS = [ZCOND.HYPNOTIZED, ZCOND.STICKYBOMBED, ZCOND.ICECUBED, ZCOND.STONEBLOCKED, ZCOND.PETRIFIED, ZCOND.PRESENT_BOXED];
 
 export class DinosaurRaptor extends Dinosaur {
   static binaryMetadata = Object.freeze({
@@ -107,179 +25,194 @@ export class DinosaurRaptor extends Dinosaur {
     rttiChain: ["DinosaurRaptor", "Dinosaur", "Creature", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
 
-  // DinosaurRaptor::vfunc_49 @ 0x121fc6c
-  onSpawned() {
-    // Calls sub_111caec (Dinosaur base spawn setup)
-    const props = getRaptorProps(this);
-    this._raptorKicksRemaining = props.maxKicks;
-    this._raptorPendingFlip = false;
-    this._raptorCharmed = Boolean(this.charmed);
-    if (typeof super.onSpawned === "function") {
-      return super.onSpawned();
-    }
-    return undefined;
+  cppStepDinosaur(board, dt) {
+    return this.cppDriveDinosaur(board, dt);
   }
 
-  // DinosaurRaptor::vfunc_52 @ 0x1221414
-  setFacingDirection(dir) {
-    this.facingDirection = dir;
-    if (this.animRig && typeof this.animRig.setFlipX === "function") {
-      this.animRig.setFlipX(dir < 0);
-    }
-    return this.animRig ?? this;
+  // DinosaurRaptor::vfunc_49 (0x121fc6c)
+  cppSpawn() {
+    this.cppInitCreature();
+    this._dnKicksLeft = Math.trunc(Number(this.cppProps().MaxKicks ?? 5));
+    this._dnFlipPending = false;
+    this._dnReachedColumn = false;
+    this._dnTarget = null;
+    this.cppArmTimeout();
+    this.cppSetState(CREATURE_STATE.WALK);
   }
 
-  // DinosaurRaptor::vfunc_53 @ 0x1221444
-  drawDebugCollisionBox(ctx) {
-    const props = getRaptorProps(this);
-    const fudge = props.kickRectFudgeFactor;
-    const x = Number(this.x ?? 0) - fudge * 0.5;
-    const y = Number(this.y ?? 0) - Number(this.z ?? 0);
-    const rect = { x, y, w: fudge, h: fudge, color: "rgba(255,255,0,1)" };
-    if (ctx && typeof ctx.strokeRect === "function") {
-      ctx.strokeStyle = rect.color;
-      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-    }
-    return rect;
+  // The rig only plays the *_LEFT clips and TURN_LFT_TO_RT; facing right mirrors them (sub_9e08ac). A charmed Raptor uses
+  // the _CHARMED set (rig +0x274).
+  cppClipName(base) {
+    return this.charmed ? base + "_charmed" : base;
   }
 
-  // DinosaurRaptor::vfunc_59 @ 0x1220594
-  updateStateCrsIdle(dt) {
-    if (this.exiting || (typeof this.hasTimedOut === "function" && this.hasTimedOut())) {
-      return setRaptorState(this, 5, false);
-    }
-    if (typeof this.isActiveOnBoard === "function" && this.isActiveOnBoard()) {
-      return raptorTriggerWalkFlipOrTurn(this);
-    }
-    return dt;
+  cppWalkClip() {
+    return this.cppClipName("walk_left");
   }
 
-  // DinosaurRaptor::vfunc_62 @ 0x121fe98
-  updateStateCrsWalk(dt) {
-    const x = Number(this.x ?? 0);
-    const targetX = Number(this.targetX ?? this.stopX ?? 0);
-    if (this.hasTargetX && x <= targetX) {
-      if (this.exiting || (typeof this.hasTimedOut === "function" && this.hasTimedOut())) {
-        return setRaptorState(this, 5, false);
+  // sub_121fd34: standing at the end of the patrol it is walking towards; also notes that the activation column was reached
+  cppAtPatrolEnd() {
+    const col = this.cppColumn();
+    const atEnd = this.facingRight ? col >= LAST_COLUMN : col <= Math.trunc(Number(this.cppProps().ActivationGridX ?? 5));
+    if (atEnd) this._dnReachedColumn = true;
+    return atEnd;
+  }
+
+  // sub_121ff34: a random zombie in the AttackRect starts a kick; a zombie in the FlipAttackRect behind a Raptor that walks
+  // back to the right makes it turn round at once
+  cppLookForZombies() {
+    if (!this._dnReachedColumn) return;
+    if (this.facingRight === Boolean(this.charmed)) {
+      const inFront = this.cppZombiesIn(this.cppRect(this.cppProps().AttackRect));
+      if (inFront.length) {
+        this._dnTarget = inFront[Math.floor(Math.random() * inFront.length)];
+        this.cppSetState(CREATURE_STATE.ACTION);
+        return;
       }
-      return undefined;
     }
-    raptorTriggerWalkFlipOrTurn(this);
-    if (checkRaptorNeedsFlip(this)) {
-      this._raptorPendingFlip = true;
+    if (this.facingRight && !this.charmed && !this.cppAtPatrolEnd()
+      && this.cppZombiesIn(this.cppRect(this.cppProps().FlipAttackRect)).length) {
+      this.cppSetState(STATE_FLIP);
     }
-    return dt;
   }
 
-  // DinosaurRaptor::vfunc_67 @ 0x12216fc
-  checkPerfumeCharmInCell() {
-    // Resets flip/charm flags (u16_224 = 0) and reloads MaxKicks (+0x118) into i32_220
-    const props = getRaptorProps(this);
-    this._raptorPendingFlip = false;
-    this._raptorCharmed = false;
-    this._raptorKicksRemaining = props.maxKicks;
-    return props;
+  // DinosaurRaptor::vfunc_58 / vfunc_59 (0x1220594): the charmed Raptor waits here for the next zombie
+  enterStateCrsIdle() {
+    this.cppPlayClip(this.cppClipName("idle_left"), { loop: true, random: true });
   }
 
-  // DinosaurRaptor::vfunc_68 @ 0x1220c0c
-  onCreatureStateChanged(eventId) {
-    // Handles state-triggered kick action ("use_action"), checking libSnowie sub_87458 & sub_9d268
-    if (eventId !== "use_action" && eventId !== 4) return 0;
-    const candidates = Array.isArray(this.board?.zombies) ? this.board.zombies : [];
-    const eligible = [];
-    for (const z of candidates) {
-      if (!this.canAffectZombie(z)) continue;
-      if (!checkRaptorSnowieZombieHook(this, z)) continue;
-      eligible.push(z);
-    }
-    if (eligible.length === 0) return 0;
-    // sub_14a4318: uniform RNG index in [0, eligible.length - 1]
-    const idx = Math.floor(Math.random() * eligible.length);
-    const target = eligible[idx];
-    if ((this._raptorKicksRemaining ?? DINO_RAPTOR_PROPS.maxKicks) > 0) {
-      raptorKickZombie(this, target);
-      this._raptorKicksRemaining = (this._raptorKicksRemaining ?? DINO_RAPTOR_PROPS.maxKicks) - 1;
-      return 1;
-    }
-    return 0;
+  updateStateCrsIdle() {
+    if (this.cppMustLeave()) this.cppSetState(CREATURE_STATE.RUN_AWAY);
+    else if (this.charmed) this.cppLookForZombies();
   }
 
-  // DinosaurRaptor::vfunc_72 @ 0x1220604
+  exitStateCrsIdle() {}
+
+  // Creature::vfunc_61 (0xd46da8) / DinosaurRaptor::vfunc_62 (0x121fe98)
+  enterStateCrsWalk() {
+    this._dnRootMotion = true;
+    this.cppPlayClip(this.cppWalkClip(), { loop: true, rate: "walk", onEnd: this.onWalkAnimationCycle });
+  }
+
+  updateStateCrsWalk() {
+    if (!this.cppIsOnLawnColumn()) return;
+    if (this.cppMustLeave()) {
+      this.cppSetState(CREATURE_STATE.RUN_AWAY);
+      return;
+    }
+    this.cppLookForZombies();
+    if (this.cppAtPatrolEnd()) this._dnFlipPending = true;
+  }
+
+  exitStateCrsWalk() {
+    this._dnRootMotion = false;
+  }
+
+  // DinosaurRaptor::vfunc_72 (0x1220604)
   onWalkAnimationCycle() {
-    // Transitions to flip state (8) when pending flip flag (u8_224) is set
-    if (this._raptorPendingFlip) {
-      return setRaptorState(this, 8, false);
-    }
-    return undefined;
+    if (this._dnFlipPending) this.cppSetState(STATE_FLIP);
   }
 
-  // DinosaurRaptor::vfunc_78 @ 0x1220a24
+  // DinosaurRaptor::vfunc_78 (0x1220a24): the kick
   enterStateCSDinoActiveAction() {
-    // Binds "onDoneKick" callback on animRig and calls base enter (sub_111cb64)
-    this._raptorActiveCallback = "onDoneKick";
-    if (this.animRig && typeof this.animRig.bindClipCallback === "function") {
-      this.animRig.bindClipCallback("onDoneKick", () => this.exitStateCSDinoActiveAction());
-    }
-    if (typeof super.enterStateCSDinoActiveAction === "function") {
-      return super.enterStateCSDinoActiveAction();
-    }
-    return this._raptorActiveCallback;
+    this.cppTimeoutOff();
+    this.cppPlayClip(this.cppClipName("kick_left"), { random: true, onEnd: this.cppOnDoneKick });
   }
 
-  // DinosaurRaptor::vfunc_80 @ 0x1220b88
+  updateStateCSDinoActiveAction() {}
+
+  // DinosaurRaptor::vfunc_80 (0x1220b88)
   exitStateCSDinoActiveAction() {
-    this._raptorActiveCallback = null;
-    if (typeof super.exitStateCSDinoActiveAction === "function") {
-      return super.exitStateCSDinoActiveAction();
+    this.cppArmTimeout();
+  }
+
+  // DinosaurRaptor::vfunc_68 (0x1220c0c): "use_action" of the kick clip. The zombie it aimed at may have moved, so the rectangle is
+  // KickRectFudgeFactor longer for it; otherwise any zombie in the plain rectangle is kicked
+  onCreatureStateChanged(command) {
+    if (command !== "use_action" || this._dnState !== CREATURE_STATE.ACTION) return;
+    const board = this.m_board;
+    const attack = this.cppProps().AttackRect;
+    let target = this._dnTarget;
+    const stillThere = target && board.zombies.includes(target) && !this.cppIsDying(target) && this.canAffectZombie(target)
+      && board._rectsOverlapStrictBoard(
+        this.cppRect(attack, Number(this.cppProps().KickRectFudgeFactor ?? 0)), board._getZombieCollisionRectBoard(target));
+    if (!stillThere) {
+      const others = this.cppZombiesIn(this.cppRect(attack));
+      target = others.length ? others[Math.floor(Math.random() * others.length)] : null;
     }
-    return undefined;
+    if (!target) return;
+    this.cppKick(target);
+    this._dnKicksLeft--;
   }
 
-  // DinosaurRaptor::vfunc_90 @ 0x121fc90
-  canInteractWithZombies() {
-    const baseOk = typeof super.canInteractWithZombies === "function" ? Boolean(super.canInteractWithZombies()) : true;
-    const isExiting = Boolean(this.exiting);
-    return baseOk && !isExiting;
-  }
-
-  // DinosaurRaptor::vfunc_91 @ 0x121fcdc
-  applyPerfumeCharm() {
-    this._raptorCharmed = true;
-    this.charmed = true;
-    return setRaptorState(this, 5, false);
-  }
-
-  // DinosaurRaptor::vfunc_95 @ 0x1221730
-  canAffectZombie(zombie) {
-    if (!zombie || zombie.dead || zombie.removed) return false;
-    if (zombie.row !== undefined && this.row !== undefined && zombie.row !== this.row) return false;
-    if (Array.isArray(zombie.conditions)) {
-      for (const c of RAPTOR_EXCLUDED_CONDITIONS) {
-        if (zombie.conditions.includes(c)) return false;
+  // sub_12210bc
+  cppKick(z) {
+    const board = this.m_board;
+    const props = this.cppProps();
+    if (this.charmed) {
+      // Zombie::vfunc_96 (CanBeFlickedOff) or a Gargantuar: thrown off the lawn, 850 units right and 150 up at 400 units/s
+      const zm = getZombieMeta(board, z);
+      const zProps = (zm && zm.props) || {};
+      if (zProps.CanBeFlickedOff !== false || (zm && zm.isGarg)) {
+        z.cppFlickOff(board, board._screenToBoardX(z.x) + 850, Math.max(Number(z.zHeightBoard || 0), 150));
+        return;
       }
     }
-    return checkRaptorSnowieZombieHook(this, zombie);
+    const x = board._screenToBoardX(z.x);
+    const toss = Number(props.TossDistance ?? -120);
+    // LeftMostKickGridX: never thrown further left than the centre of that column
+    const dist = this.charmed ? -toss : Math.max(toss, Math.trunc(Number(props.LeftMostKickGridX ?? 3)) * 64 + 232 - x);
+    z._gsActive = false;
+    z.eating = false;
+    z.launchArc = makeTosserLaunchArc(z.x, board._boardToScreenX(x + dist), 0, 0, Number(props.TossHeight ?? 70),
+      Number(props.TossTime ?? 0.35), z.row, z.row);
   }
 
-  // DinosaurRaptor::vfunc_96 @ 0x1220644
+  // sub_1220b8c "onDoneKick"
+  cppOnDoneKick() {
+    if (this._dnKicksLeft < 1 || this._forceExit) this.cppSetState(CREATURE_STATE.RUN_AWAY);
+    else if (this.cppAtPatrolEnd() && !this.charmed) this.cppSetState(STATE_FLIP);
+    else this.cppSetState(this.charmed ? CREATURE_STATE.IDLE : CREATURE_STATE.WALK);
+  }
+
+  // DinosaurRaptor::vfunc_96 (0x1220644): the turn clip, always the left-to-right one (mirrored when it faces right); the
+  // facing changes when it ends (sub_12209c8)
   enterStateCSRaptorFlip() {
-    // Binds "onPlayFlipStopped" callback and clears pending flip flag (u8_224 = 0)
-    this._raptorPendingFlip = false;
-    this._raptorFlipCallback = "onPlayFlipStopped";
-    if (this.animRig && typeof this.animRig.bindClipCallback === "function") {
-      this.animRig.bindClipCallback("onPlayFlipStopped", () => this.exitStateCSRaptorFlip());
-    }
-    return this._raptorFlipCallback;
+    this._dnFlipPending = false;
+    this.cppPlayClip(this.cppClipName("turn_lft_to_rt"), {
+      onEnd() {
+        this.cppSetFacingRight(!this.facingRight);
+        this.cppSetState(this.charmed ? CREATURE_STATE.IDLE : CREATURE_STATE.WALK);
+      },
+    });
   }
 
-  // DinosaurRaptor::vfunc_97 @ 0x12209c0
-  updateStateCSRaptorFlip() {
-    return undefined;
+  updateStateCSRaptorFlip() {}
+
+  exitStateCSRaptorFlip() {}
+
+  // DinosaurRaptor::vfunc_90 (0x121fc90): it can be charmed while walking, kicking or turning
+  canInteractWithZombies() {
+    const s = this._dnState;
+    return !this.charmed && (s === CREATURE_STATE.WALK || s === CREATURE_STATE.ACTION || s === STATE_FLIP);
   }
 
-  // DinosaurRaptor::vfunc_98 @ 0x12209c4
-  exitStateCSRaptorFlip() {
-    this._raptorFlipCallback = null;
-    return undefined;
+  // Editor only: a Raptor placed as charmed walks in to the column it was dropped on before the charm takes hold
+  cppReachedCharmSpot() {
+    return this.cppColumn() <= Number(this.charmColumn ?? this.cppProps().ActivationGridX ?? 5);
+  }
+
+  // DinosaurRaptor::vfunc_91 (0x121fcdc)
+  applyPerfumeCharm() {
+    this.charmed = true;
+    this._dnReachedColumn = true;
+    this.cppSetState(this.facingRight ? CREATURE_STATE.IDLE : STATE_FLIP);
+  }
+
+  // DinosaurRaptor::vfunc_95 (0x1221730)
+  canAffectZombie(z) {
+    if (!z || this.cppIsUnaffected(z) || this.cppIsHeld(z) || this.cppIsPlantSide(z)) return false;
+    if (z.isGeneralActor || z.isZombossMech) return false;
+    return !NO_KICK_CONDITIONS.some((c) => this.cppZombieHas(z, c));
   }
 }

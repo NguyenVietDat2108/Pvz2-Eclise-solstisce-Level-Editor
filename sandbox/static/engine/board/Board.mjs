@@ -21,7 +21,10 @@ import {
   stepPreStartZombies,
   stepVictoryOutro,
 } from "../levelModules/WaveSystem.mjs";
+import { resetSpawnLanes } from "./SpawnLanes.mjs";
 import { stepBoard } from "./BoardStep.mjs";
+import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
+import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
 
 let _installBoard_done = false;
 export function installBoard() {
@@ -2586,6 +2589,22 @@ export function installBoard() {
         return null;
       };
 
+      // The engine builds a level-local type from its own ZombieClass, Properties and PopAnim; TypeName only names it
+      // (SECRET17 "shield" and EGYPT30 "tombraiser" both say "miniboss"). The catalog record that supplies the class data
+      // and the artwork therefore has to share the class, and the PopAnim when some zombie of the class uses it.
+      const pickZombieTemplate = (named, zombieClass, popAnim) => {
+        const fits = (z) => (!zombieClass || z.zombieClass === zombieClass) && (!popAnim || z.popAnim === popAnim);
+        if (named && fits(named)) return named;
+        const all = Array.from(this._baseZombieMap.values());
+        return all.find(fits) || (named && named.zombieClass === zombieClass ? named : null)
+          || all.find((z) => z.zombieClass === zombieClass) || named || null;
+      };
+      const pickZombieArtId = (template, popAnim) => {
+        if (template && (!popAnim || template.popAnim === popAnim)) return template.id;
+        const owner = Array.from(this._baseZombieMap.values()).find((z) => z.popAnim === popAnim);
+        return owner ? owner.id : null;
+      };
+
       const buildArmorsFromProps = (propsOd) => {
         const rawArList = Array.isArray(propsOd && propsOd.ZombieArmorProps) ? propsOd.ZombieArmorProps : [];
         const out = [];
@@ -2633,19 +2652,29 @@ export function installBoard() {
         const od = o.objdata || {};
         if (oc === "ZombieType") {
           const baseName = String(od.TypeName || aliases[0] || "");
-          const baseTemplate = baseName ? this._baseZombieMap.get(baseName.toLowerCase()) : null;
-          const pObj = resolveZombiePropsObj(od.Properties) || (baseTemplate && baseTemplate.obb && baseTemplate.obb.props) || null;
+          const namedZombie = baseName ? this._baseZombieMap.get(baseName.toLowerCase()) : null;
+          const baseTemplate = pickZombieTemplate(namedZombie, od.ZombieClass, od.PopAnim);
+          const localProps = resolveZombiePropsObj(od.Properties);
+          const pObj = localProps || (baseTemplate && baseTemplate.obb && baseTemplate.obb.props) || null;
           const pod = (pObj && pObj.objdata) || {};
           const pCls = (pObj && pObj.objclass) || (baseTemplate && baseTemplate.propsClass) || "ZombiePropertySheet";
           const cDef = this._h1_copyWithoutSrc(classDefaults[pCls] || {});
           const merged = { ...cDef, ...pod };
-          const armors = pod.ZombieArmorProps ? buildArmorsFromProps(pod) : ((baseTemplate && baseTemplate.armors) || []);
+          const armors = localProps ? buildArmorsFromProps(pod) : ((baseTemplate && baseTemplate.armors) || []);
+          const actions = localProps
+            ? (Array.isArray(pod.Actions) ? pod.Actions : []).map((ref) => this._h1_parseRtid(ref)).filter(Boolean)
+              .map((ref) => ({ id: ref.alias, domain: ref.domain }))
+            : ((baseTemplate && baseTemplate.actions) || []);
           const customId = aliases[0] || baseName;
           if (customId) {
             const customZ = this._h1_adaptZombieRecord({
               ...(baseTemplate || {}),
               id: customId,
+              assetId: pickZombieArtId(baseTemplate, od.PopAnim) || customId,
+              name: (namedZombie && namedZombie.name) || customId,
               aliases,
+              actions,
+              extraProps: (namedZombie && namedZombie.extraProps) || null,
               typeName: baseName || customId,
               zombieClass: od.ZombieClass || (baseTemplate && baseTemplate.zombieClass) || "ZombieBasic",
               animRigClass: od.AnimRigClass || (baseTemplate && baseTemplate.animRigClass) || "",
@@ -3576,8 +3605,7 @@ export function installBoard() {
         "/api/asset/ui/IMAGE_UI_COSTUME_INDICATOR.png",
         "/api/asset/ui/IMAGE_UI_HUD_INGAME_SPROUT_ICON_NOPLUS.png",
         "/api/asset/ui/IMAGE_EFFECTS_ZOMBIE_HUNTER_SNOWBALL_PROJECTILE.png",
-        "/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK.png",
-        "/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK_02.png",
+        ...PIRATE_STAGE_IMAGE_URLS,
         "/api/asset/ui/IMAGE_EFFECTS_KERNELPULT_PROJECTILE_BUTTER.png",
         "/api/asset/ui/IMAGE_UI_GAMEOVER_FAIL_SCREEN_BRAIN_ONLY.png",
       ];
@@ -4647,8 +4675,8 @@ export function installBoard() {
           idleClips = ["idle_1", "idle_2", "idle_"];
           idleFrames = [87, 69, 69];
         } else if (cCls === "DinosaurPterodactyl") {
-          stopX = 1630;
-          startX = walkIn ? 1706 : stopX;
+          stopX = 1556;
+          startX = walkIn ? 1632 : stopX;
           enterClip = "enter_idle";
           enterDur = 36.0 / 30.0;
           idleClips = ["idle_1", "idle_2", "idle_3", "idle_4"];
@@ -4720,6 +4748,7 @@ export function installBoard() {
       this.plants = [];
       this.zombies = [];
       this.dyingZombies = [];
+      this.protectorShields = [];
       this.mowedZombies = [];
       this.pendingWaveSpawns = [];
       this.pendingAmbushActions = [];
@@ -4727,8 +4756,8 @@ export function installBoard() {
       this.hurrikaleWaves = [];
       this.activeDinos = [];
       this.setupPreviewDinos = [];
+      this.setupPreviewPortals = [];
       this.streetPreviewDinos = [];
-      this.activePortals = [];
       // ZombieChickenFarmer / ZombieWeaselHoarder critter streams belong to the board of the level that released them;
       // a stream left running kept spawning chickens / weasels into the restarted level
       this._activeCritterStreams = [];
@@ -4760,6 +4789,7 @@ export function installBoard() {
       this.aimingArtilleryPlant = null;
       this.outcome = null;
       this.endLevelBag = null;
+      resetSpawnLanes(this);
       this.lastKilledZombiePos = null;
       this.powerPlantCount = 0;
       this.loseZombie = null;
@@ -5380,7 +5410,7 @@ export function installBoard() {
           if (spec.popAnim) this._getPam("popanim", spec.popAnim);
           const sameRowCnt = this.setupPreviewDinos.filter((d) => d.row === r).length;
           const baseHomeX = typeof this._resolveDinoHomeScreenX === "function"
-            ? this._resolveDinoHomeScreenX(spec.creatureClass || "", true, false)
+            ? this._resolveDinoHomeScreenX(spec.creatureClass || "", true)
             : (LAWN_X + 8.5 * CELL_W);
           this.setupPreviewDinos.push({
             id: spec.id || "",
@@ -5399,17 +5429,10 @@ export function installBoard() {
         } else if (cls === "SpawnModernPortalsWaveActionProps") {
           const pCol = clamp(Number(f.PortalColumn ?? 6), 0, COLS - 1);
           const pRow = clamp(Number(f.PortalRow ?? 2), 0, ROWS - 1);
-          const pSpec = typeof this._h3_resolvePortalSpec === "function"
-            ? this._h3_resolvePortalSpec(f.PortalType || "egypt")
-            : { portalType: String(f.PortalType || "egypt"), popAnim: "POPANIM_EFFECTS_MODERN_PORTAL" };
-          if (pSpec.popAnim) this._getPam("popanim", pSpec.popAnim);
-          this.setupPreviewPortals.push({
-            ...pSpec,
-            col: pCol,
-            row: pRow,
-            waveNum: wNum,
-            label: `W${wNum} · Portal (${f.PortalType || pSpec.portalType || "modern"})`,
-          });
+          const portalMeta = getPortalMeta(this, f.PortalType);
+          if (portalMeta) {
+            this.setupPreviewPortals.push({ ...portalMeta, col: pCol, row: pRow, waveNum: wNum, label: `W${wNum} · Portal (${f.PortalType})` });
+          }
         } else if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
           const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)), 0, COLS - 1);
           const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS - 1);

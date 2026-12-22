@@ -4,14 +4,19 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
+import { stepSquidCollision } from "./SquidProjectile.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
+import { SEGMENT_HIT_TOP_BU } from "../gridItems/ProtectorShieldSystem.mjs";
 import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
 import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
+import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
+
+const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
 
 // AkeeProjectile (0xe7fbe4): retarget nearest unhit zombie or destructible GridItem in m_rowBeingFiredAt
 // within m_targetingRadius, including overlapping/adjacent targets at the impact site (not in m_targetsAlreadyHit).
@@ -1527,6 +1532,10 @@ export function stepProjectiles(sim, dt, caches) {
           continue;
         }
       }
+      if (pr.octoSquid && pr._true3DLob) {
+        if (stepSquidCollision(sim, pr, caches)) sim.projectiles.splice(i, 1);
+        continue;
+      }
       const enemyCanHit = !pr.lob || (pr.age / Math.max(0.2, pr.flightTime || 0.75)) >= 0.86;
       if (enemyCanHit) {
         const eFlags = pr.damageFlags || [];
@@ -1877,6 +1886,11 @@ export function stepProjectiles(sim, dt, caches) {
           !pr.homingTarget.hypnotized &&
           hasExact(sim.zombies, pr.homingTarget)
         ));
+    // GuacodileProjectile vfunc_29 (0xdf9b9c) and ParsnipProjectile vfunc_29 (0xf3f400): the rush ends in deep water
+    if (RUSH_PROJECTILE_CLASSES.includes(pr.projClassName) && splashIntoDeepWater(sim, sim._screenToBoardX(pr.x), prRow * 76.0 + 222.0)) {
+      sim.projectiles.splice(i, 1);
+      continue;
+    }
     // Continuous chomp stream (GuacodileProjectile & ParsnipProjectile) - placed BEFORE GridItem & Zombie loops
     const chompsPerSec = Number(pr.chompsPerSec || pFields.ChompsPerSecond || 0);
     const dmgPerChomp = Number(pr.chompDamage || pFields.DamagePerChomp || 0);
@@ -1896,11 +1910,14 @@ export function stepProjectiles(sim, dt, caches) {
       }
     }
 
-    if (canCollideNow && cMask.allowGrid && !homingBypassGrid) {
+    if (canCollideNow && cMask.allowGrid) {
       let consumedByGrid = false;
       for (let gi = sim.gridItems.length - 1; gi >= 0; gi--) {
         const g = sim.gridItems[gi];
         if (!g || !g.destructible || g.hasDirectHitRect === false || (typeof sim._canDirectHitGridItem === "function" && !sim._canDirectHitGridItem(g)) || g.hp <= 0 || pr.hitSet.has(g)) continue;
+        // Homing shots locked on a zombie still hit force field segments (GridItemProtectorShieldSegment check 0x96e034)
+        const isShieldSegment = Boolean(g.m_parentShield);
+        if (homingBypassGrid && !isShieldSegment) continue;
         if (pr.bloomerang) {
           if (pr.bloomPhase === 0 && pr.hitSet.size >= (pr.maxPierceHits || 3)) continue;
           if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(g)) continue;
@@ -1923,8 +1940,11 @@ export function stepProjectiles(sim, dt, caches) {
           const maxSegXG = Math.max(prevX, pr.x) + Math.max(0, crRightPx) + 26;
           hitGrid = gx >= minSegXG && gx <= maxSegXG;
         }
-        const lobLowEnoughForGrid = (!pr.lob || !pr._true3DLob || (pr.boardZ <= 48.0 && pr.vzBoard <= 0)) && (!pr._isBallisticArc || (pr.zHeight || 0) <= 68.0 * bpxY);
-        const noUnhitZombieAtGrid = !pr.lob || sim.zombies.every((z) => (
+        const shotHeightBu = pr.lob && pr._true3DLob ? Number(pr.boardZ || 0) : Number(pr.zHeight || 0) / bpxY;
+        const lobLowEnoughForGrid = isShieldSegment
+          ? shotHeightBu <= SEGMENT_HIT_TOP_BU
+          : (!pr.lob || !pr._true3DLob || (pr.boardZ <= 48.0 && pr.vzBoard <= 0)) && (!pr._isBallisticArc || (pr.zHeight || 0) <= 68.0 * bpxY);
+        const noUnhitZombieAtGrid = !pr.lob || isShieldSegment || sim.zombies.every((z) => (
           !z ||
           z.hp <= 0 ||
           z.hypnotized ||
@@ -2019,7 +2039,7 @@ export function stepProjectiles(sim, dt, caches) {
         const z = zOrder[zi];
         if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || pr.hitSet.has(z)) continue;
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
-        if ((z._parrotUntargetable || z._untargetableByPlants) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
+        if ((z._parrotUntargetable || z._untargetableByPlants || z.warpInTimer > 0) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
         if (z.isGumObstacle && !pr.enemyShot) continue;
         if (pr.bloomerang) {
           if (pr.bloomPhase === 0 && pr.hitSet.size >= (pr.maxPierceHits || 3)) continue;
@@ -2027,20 +2047,10 @@ export function stepProjectiles(sim, dt, caches) {
         }
         if (z.hypnotized && !pr.dualTeamShot) continue;
         if (z.bleedingOut && !cMask.allowDyingZ) continue;
-        const protectorLeadPx = (z.isProtector && z.shieldActive)
-          ? (Math.max(0.5, Math.abs(Number(z.protectorShieldSizeX ?? 3)) - 0.5) * CELL_W)
-          : 0;
-        if ((z.x - protectorLeadPx) > maxZombieRightX && !pr.lob) continue;
+        if (z.x > maxZombieRightX && !pr.lob) continue;
         if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
         if (shouldSnowieIgnoreEntity(pr, "Zombie", z.id || z.typeName)) continue;
 
-        const isActiveProtectorRowCover = Boolean(
-          z.isProtector &&
-          z.shieldActive &&
-          (z.protectorShieldInfinite || (z.protectorShieldHp || 0) > 0) &&
-          Math.abs(Math.round(typeof z.visualRow === "number" ? z.visualRow : z.row) - prRow) <=
-            Math.floor((Math.max(1, Math.round(Math.abs(Number(z.protectorShieldSizeY ?? 3)))) - 1) * 0.5)
-        );
         const isDartichokeColProj = Boolean(
           pr.projectileClass === "DartichokeLeaf" ||
           pr.projClassName === "DartichokeLeaf" ||
@@ -2048,8 +2058,8 @@ export function stepProjectiles(sim, dt, caches) {
           pr.projObjClass === "DartichokeLeafProps"
         );
         if (isDartichokeColProj && typeof pr.shouldCollideWithBoardEntity === "function") {
-          // DartichokeLeaf::vfunc_51 (0xfa9fd4): only collide with locked target (+376) or GridItemProtectorShieldSegment (0x96e034)
-          if (!pr.shouldCollideWithBoardEntity(sim, z, isActiveProtectorRowCover)) {
+          // DartichokeLeaf::vfunc_51 (0xfa9fd4)
+          if (!pr.shouldCollideWithBoardEntity(sim, z, false)) {
             continue;
           }
         } else if (
@@ -2060,8 +2070,7 @@ export function stepProjectiles(sim, dt, caches) {
           pr.homingTarget.hp > 0 &&
           !pr.homingTarget.hypnotized &&
           hasExact(sim.zombies, pr.homingTarget) &&
-          z !== pr.homingTarget &&
-          !isActiveProtectorRowCover
+          z !== pr.homingTarget
         ) {
           continue;
         }
@@ -2087,57 +2096,6 @@ export function stepProjectiles(sim, dt, caches) {
         const zVisRow = typeof z.visualRow === "number" ? z.visualRow : z.row;
         const zFootGroundY = LAWN_Y + (zVisRow + ZOMBIE_CELL_Y) * CELL_H;
 
-        // GridItemProtectorShieldSegment::vfunc_20 (0x96e814) & ZombieFutureProtector::vfunc_124 (0xb47874):
-        // 190-BU tall force-field dome intercepts both straight and lobbed front-incoming non-piercing projectiles across ShieldSizeX x ShieldSizeY
-        const isProtectorZ = Boolean(z.isProtector || hasExact(zChain, "ZombieFutureProtector"));
-        if (!pr.pierce && isProtectorZ && z.shieldActive && (z.protectorShieldInfinite || (z.protectorShieldHp || 0) > 0)) {
-          const sizeYPr = Math.max(1, Math.round(Math.abs(Number(z.protectorShieldSizeY ?? zProps.ShieldSizeY ?? 3))));
-          const halfRowsPr = Math.floor((sizeYPr - 1) * 0.5);
-          const domeHeightPx = 190.0 * bpxY;
-          const underDomeRoof = !pr.lob || Number(pr.zHeight || 0) <= domeHeightPx;
-          if (underDomeRoof && Math.abs(Math.round(zVisRow) - prRow) <= halfRowsPr) {
-            const rawSizeXPr = Number(z.protectorShieldSizeX ?? zProps.ShieldSizeX ?? 3.0);
-            const dirSignPr = ((z.walkingRight || z.hypnotized) ? 1 : -1) * (rawSizeXPr < 0 ? -1 : 1);
-            const reachTilesPr = Math.max(0.5, Math.abs(rawSizeXPr) - 0.5);
-            const reachPxPr = reachTilesPr * CELL_W;
-            const shieldFrontX = z.x + dirSignPr * reachPxPr;
-            const domeMinX = Math.min(z.x, shieldFrontX) - 22;
-            const domeMaxX = Math.max(z.x, shieldFrontX) + 22;
-            const fromFrontSide = dirSignPr < 0
-              ? ((pr.vx || 0) >= 0 && (pr.startX ?? prevX) <= z.x + 8)
-              : ((pr.vx || 0) <= 0 && (pr.startX ?? prevX) >= z.x - 8);
-            const minSegX = Math.min(prevX, pr.x) - 22;
-            const maxSegX = Math.max(prevX, pr.x) + 22;
-            const crossesDome = pr.lob
-              ? (pr.x >= domeMinX && pr.x <= domeMaxX)
-              : (shieldFrontX >= minSegX && shieldFrontX <= maxSegX);
-            if (fromFrontSide && crossesDome) {
-              const rawDomeDmg = Math.max(Number(pr.dmg || 0), Number(pr.splash || 0));
-              if (!z.protectorShieldInfinite) {
-                z.protectorShieldHp = Math.max(0, Number(z.protectorShieldHp || 0) - rawDomeDmg);
-                if (z.protectorShieldHp <= 0) {
-                  const hasPrOwnerHook = typeof z.getForceFieldShieldOwner === "function";
-                  if (hasPrOwnerHook) z.getForceFieldShieldOwner(z, sim);
-                  z.shieldActive = false;
-                  const reactD = Number(z.protectorShieldReactDelay ?? zProps.ShieldReactivationDelay ?? -1);
-                  z.protectorShieldCooldown = hasPrOwnerHook ? 0 : (reactD > 0 ? reactD : 0);
-                  const prPamBrk = sim._getPam("zombie", z.assetId || z.id);
-                  const prRigBrk = globalThis.SolsticeAnimRig;
-                  if (prPamBrk && prRigBrk && prRigBrk.hasClip && prRigBrk.hasClip(prPamBrk, "shield_end")) {
-                    z.smashClip = "shield_end";
-                    z.smashClipOffset = 0;
-                    z.smashTimer = prRigBrk.getClipDuration(prPamBrk, "shield_end", 28.0 / 30.0);
-                    z.smashElapsed = 0;
-                  }
-                }
-              }
-              z.hitFlashTimer = 0.10;
-              spawnProjectileImpactSplat(sim, pr, pr.lob ? pr.x : shieldFrontX, hitImpactY, z);
-              consumed = true;
-              break;
-            }
-          }
-        }
         if (
           pr.isHomingLeaf &&
           !pr.enemyShot &&

@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { isInDeepWater, splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 
 const SQUASH_APEX_LIFT_ATTACK_BU = 120.0; // sub_ece450 (0xece450) attack flight apex offset
 const SQUASH_APEX_LIFT_RETURN_BU = 40.0; // sub_ece450 (0xece450) return-home flight apex offset
@@ -320,6 +321,7 @@ function cppZombieEffectiveTotalHp(z) {
 function cppIsPositionOverDeepWaterOrPit(board, p, boardX, boardY) {
   // sub_aada00 (0xaada00) / sub_aade34 (0xaade34): checks deep water without Lily Pad or Pit of Doom at landing point
   if (!board || !p) return false;
+  if (isInDeepWater(board, boardX, boardY)) return true;
   const m = cppBoardMetrics(board);
   const screenX = cppBoardXToScreenX(board, boardX);
   const landCol = Math.max(0, Math.min(m.cols - 1, Math.floor((screenX - m.lawnX) / m.cellW)));
@@ -371,12 +373,13 @@ function cppExecuteImpactSmash(self, board, p, props) {
     }
   }
 
-  if (typeof board._playSfx === "function") {
+  const landsInWater = !isPf && cppIsPositionOverDeepWaterOrPit(board, p, impactBoardX, impactBoardY);
+  if (typeof board._playSfx === "function" && !landsInWater) {
     board._playSfx(isPf ? "Play_Plant_Squash_Impact_Nitro" : "Play_Plant_Squash_Impact");
   }
 
-  if (!isPf && cppIsPositionOverDeepWaterOrPit(board, p, impactBoardX, impactBoardY)) {
-    if (typeof board._getPam === "function" && Array.isArray(board.splats)) {
+  if (landsInWater) {
+    if (!splashIntoDeepWater(board, impactBoardX, impactBoardY) && typeof board._getPam === "function" && Array.isArray(board.splats)) {
       board._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
       const landY = m.lawnY + (targetRow + m.plantCellY) * m.cellH;
       board.splats.push({

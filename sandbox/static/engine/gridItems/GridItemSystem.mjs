@@ -8,7 +8,6 @@ import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getGridMeta, getPlantMeta } from "../core/UpdateCaches.mjs";
 import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
-import { pickWeightedZombieFromPortal } from "./PortalSystem.mjs";
 
 export function isStagePiratePlankGap(sim, col, row) {
   if (col < 5) return false;
@@ -23,6 +22,21 @@ export function isStagePiratePlankGap(sim, col, row) {
   );
   if (!isPlankStage) return false;
   return !Array.isArray(sim.plankRows) || !hasExact(sim.plankRows, row);
+}
+
+// Board sub_aa2d10 (0xaa2d10): a lawn cell that can take a new grid item. Plants block it unless allowPlants is set; plants in
+// Plant Food and plants that cannot be targeted always do (Plant::vfunc_42), and so do grid items that block planting
+export function gridItemCellOk(sim, col, row, allowPlants = false) {
+  const { COLS, ROWS } = syncSharedViewport();
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
+  if (col >= (sim.tideCol ?? COLS) || (sim.railMask && sim.railMask[col] && sim.railMask[col][row])) return false;
+  if (sim.mold && sim.mold[row] && sim.mold[row][col]) return false;
+  if (isStagePiratePlankGap(sim, col, row)) return false;
+  const plantBlocks = sim.plants.some((p) => p && p.hp > 0 && p.col === col && p.row === row && (
+    !allowPlants || p.pfTimer > 0 || Boolean(p.m_framework && p.m_framework.isPlantUntargetableLow && p.m_framework.isPlantUntargetableLow())
+  ));
+  if (plantBlocks) return false;
+  return !sim.gridItems.some((g) => g && g.col === col && g.row === row && typeof g.blocksPlantPlacement === "function" && g.blocksPlantPlacement());
 }
 
 export function shatterSurfboardAt(sim, col, row) {
@@ -156,19 +170,6 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
     }
     if (gm && gm.isGoldTile) {
       // GridItemGoldTile::vfunc_61 (0x9f9984): periodic & first-plant sun drops are ticked once per frame in GridItem._updateGridItems
-    } else if (gm && gm.isPortal) {
-      if (g._nextPortalSpawn == null) {
-        g._nextPortalSpawn = sampleRangeVal(gProps.TimeBetweenSpawns, 10.0);
-      }
-      if (g.timer >= g._nextPortalSpawn) {
-        g.timer = 0;
-        g._nextPortalSpawn = sampleRangeVal(gProps.TimeBetweenSpawns, 10.0);
-        g.spawned = (g.spawned || 0) + 1;
-        const zid = pickWeightedZombieFromPortal(sim, gm, g);
-        if (zid) {
-          sim.spawnZombie(zid, g.row, LAWN_X + (g.col + 0.5) * CELL_W);
-        }
-      }
     } else if (gm && hasExact(gm.classChain, "GridItemGravestoneZombieTimeSpawner")) {
       // GridItemGravestoneZombieTimeSpawner::vfunc_29 (0x143d74c -> 0x143f278) is stepped authoritatively by g.vfunc_29_Update in GridItem.js
       if (typeof g.vfunc_29_Update !== "function") {
@@ -326,28 +327,13 @@ export function destroyGridItemWithEffects(sim, giIdx, fromWarmThaw = false) {
       if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Eighties_Arcade_BreakCabinet_03");
     } else if (gPam.clips.die && String(g.popAnim || "").toUpperCase() === "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE") {
       destroyClip = "die";
-      if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Beach_Octo_Die", g.col);
     } else if (String(g.popAnim || "").toUpperCase() === "POPANIM_GRAVESTONES_DARK_SPAWNER") {
       const wantSpDie = (g._spawnerAnimPhase === "open" || g._spawnerAnimPhase === "opening") ? "open_die" : "closed_die";
       if (gPam.clips[wantSpDie]) destroyClip = wantSpDie;
     }
     if (destroyClip && g.popAnim) {
-      const gPropsD = (gm && gm.props) || g.props || {};
-      const offGD = gPropsD.PopAnimRenderOffset || null;
       if (destroyClip === "die" && String(g.popAnim).toUpperCase() === "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE") {
-        const dcMetaSq = gPam.clips[destroyClip];
-        const dcDurSq = (dcMetaSq && dcMetaSq.frameCount && dcMetaSq.fps) ? (dcMetaSq.frameCount / dcMetaSq.fps) : 2.0;
-        sim.splats.push({
-          pam: g.popAnim,
-          clip: destroyClip,
-          x: gx,
-          y: LAWN_Y + (g.row + 62.0 / 76.0) * CELL_H,
-          pamAnchor: (offGD && Number.isFinite(Number(offGD.x)) && Number.isFinite(Number(offGD.y))) ? [Number(offGD.x) * 2.0, Number(offGD.y) * 2.0] : [198.0, 230.0],
-          pamAnchorInPamUnits: true,
-          scale: 1.0,
-          elapsed: 0,
-          dur: dcDurSq,
-        });
+        sim._r4_applyGridDestructionSideEffects(g, gm, null);
         destroyClip = "";
       }
     }

@@ -9,6 +9,15 @@ import { boardToScreenXFromSim, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { hasExact } from "../core/RtidHelpers.mjs";
 import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
+import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
+import { isInDeepWater, splashIntoDeepWater } from "./DeepWater.mjs";
+
+// LawnMower::vfunc_29 (0xc6a08c) and sub_c69770 (0xc69770)
+const MOWER_BASELINE_BU = 244.0; // row * 76 + 222 + 22
+const SLOW_SECONDS_FIRST_ZOMBIE = 0.25; // the zombie that starts the mower
+const SLOW_SECONDS = 0.5;
+const PLUNGE_SECONDS = 0.5;
+const PLUNGE_DEPTH_BU = 150.0;
 
 export function stepMowers(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -19,7 +28,6 @@ export function stepMowers(sim, dt, ch, caches) {
   const rigApi = typeof window !== "undefined" ? globalThis.PvZ2PopAnimRig : null;
   const activeMowerPop = sim.mowerPopAnim || "";
   const mowerPam = activeMowerPop ? sim._getPam("popanim", activeMowerPop) : null;
-  const isPirate = Boolean(sim.isPirateStage || (sim.stageInfo && sim.stageInfo.isPirateStage) || /pirate/i.test(String(sim.stageId || "")));
 
   for (const m of sim.mowers) {
     if (!m.active && !m.used && !m.entering) {
@@ -56,6 +64,7 @@ export function stepMowers(sim, dt, ch, caches) {
       m.respawnTimer = (m.respawnTimer || 0) + dt;
       if (m.respawnTimer >= (sim.mowerEntryDur || 2.5)) {
         m.used = false;
+        m._startNoted = false;
         m._seaPlunge = false;
         m._seaPlungeElapsed = 0;
         m._waterMode = false;
@@ -79,17 +88,23 @@ export function stepMowers(sim, dt, ch, caches) {
       }
     }
     if (m.active) {
+      // sub_c69934 (0xc69934): the lane picker keeps new zombies away from a lane whose mower has just started
+      if (!m._startNoted) {
+        m._startNoted = true;
+        (sim.mowerStartTimes ||= [])[m.row] = sim.time;
+      }
       m.activeTime = (m.activeTime || 0) + dt;
       if (m._seaPlunge) {
-        m._seaPlungeElapsed = (m._seaPlungeElapsed || 0) + dt;
-        m.x += mowerSpeedPx * 0.18 * dt;
-        const plungeDur = (rigApi && mowerPam && rigApi.getClipDuration)
-          ? rigApi.getClipDuration(mowerPam, "animation", 1.0)
-          : 1.0;
-        if (m._seaPlungeElapsed >= plungeDur) {
+        // Over the water the mower keeps its speed, drops 150 BU * t^2 and is gone with a splash after half a second
+        m._seaPlungeElapsed += dt;
+        m.x += mowerSpeedPx * dt;
+        m._plungeDropBu = PLUNGE_DEPTH_BU * evalEasingCurve(EASING_CURVE.EASE_IN, m._seaPlungeElapsed);
+        if (m._seaPlungeElapsed >= PLUNGE_SECONDS) {
+          splashIntoDeepWater(sim, sim._screenToBoardX(m.x), m.row * 76.0 + MOWER_BASELINE_BU + m._plungeDropBu);
           m.active = false;
           m.used = true;
           m._seaPlunge = false;
+          m._plungeDropBu = 0;
         }
         continue;
       }
@@ -100,28 +115,13 @@ export function stepMowers(sim, dt, ch, caches) {
         m._waterMode = true;
         sim._playSfx("Play_UI_Game_Mower_Beach_TurnOn");
       }
-      const effMowSpeedPx = (m.chompSlowTimer || 0) > 0 ? (mowerSpeedPx * 0.55) : mowerSpeedPx;
+      // Mowing a zombie dips the speed to half and back again
+      const effMowSpeedPx = mowerSpeedPx * (1.0 - 0.5 * evalEasingCurve(EASING_CURVE.HUMP, (m.chompSlowTimer || 0) / SLOW_SECONDS));
       m.x += effMowSpeedPx * dt;
 
-      // LawnMower::vfunc_29 @ 0xc6a08c -> Board::DoPitOfDoomEffects @ 0xaadbb0 -> BoardRegionDeepWater::vfunc_14 @ 0x11ded0c
-      const hasPlankBridge = Array.isArray(sim.plankRows) && sim.plankRows.includes(m.row);
-      if (isPirate && !hasPlankBridge && m.x >= LAWN_X + 5.0 * CELL_W) {
+      if (isInDeepWater(sim, sim._screenToBoardX(m.x), m.row * 76.0 + MOWER_BASELINE_BU)) {
         m._seaPlunge = true;
         m._seaPlungeElapsed = 0;
-        sim._playSfx("Play_Zombie_Splash");
-        sim._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
-        const splashClip = Math.random() < 0.5 ? "water_splash_01" : "water_splash_02"; // BoardRegionDeepWater::vfunc_14 @ 0x11ded0c sub_5ccfd0(0,1)
-        sim.splats.push({
-          pam: "POPANIM_EFFECTS_WATER_SPLASH",
-          clip: splashClip,
-          pamAnchor: [95.0, 90.0],
-          pamAnchorInPamUnits: false,
-          x: m.x + 18,
-          y: LAWN_Y + ((m.row * 76.0 + 244.0 - 160.0) / 76.0) * CELL_H,
-          scale: ((CELL_H / 76.0) * (600.0 / 1536.0)) / PAM_SCALE,
-          elapsed: 0,
-          dur: 0.75,
-        });
         continue;
       }
 
@@ -166,7 +166,7 @@ export function stepMowers(sim, dt, ch, caches) {
             m.used = true;
             break;
           }
-          m.chompSlowTimer = 0.18;
+          m.chompSlowTimer = m.activeTime <= 1.5 * dt ? SLOW_SECONDS_FIRST_ZOMBIE : SLOW_SECONDS;
           const zm = getZombieMeta(sim, z);
           const zChain = (zm && zm.classChain) || [];
           const zProps = (zm && zm.props) || {};

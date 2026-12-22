@@ -1879,7 +1879,7 @@
       SIM.pendingAmbushActions = [];
       SIM.activeFrostWinds = [];
       SIM.activeDinos = [];
-      SIM.activePortals = [];
+      SIM.gridItems = SIM.gridItems.filter((g) => g.gridClass !== "GridItemZombiePortal");
     };
     $("chkGodSandbox").onchange = (e) => {
       SIM.godSandbox = e.target.checked;
@@ -4313,15 +4313,11 @@
       const seenPt = new Set();
       for (const gi of sortGridItemsBySolsticeCodename((CATALOG && CATALOG.gridItems) || [], false)) {
         if (!gi || gi.gridClass !== "GridItemZombiePortal") continue;
-        const pw = String(gi.portalWorld || "").trim();
-        if (pw && !seenPt.has(pw.toLowerCase())) {
-          seenPt.add(pw.toLowerCase());
-          portalChoices.push([pw, `${pw} (${gi.id})`]);
-        }
-        if (gi.id && !seenPt.has(gi.id.toLowerCase())) {
-          seenPt.add(gi.id.toLowerCase());
-          portalChoices.push([gi.id, gi.id]);
-        }
+        // SpawnModernPortalsWaveAction adds the "zombieportal_" prefix itself
+        const type = gi.id.replace(/^zombieportal_/i, "");
+        if (seenPt.has(type.toLowerCase())) continue;
+        seenPt.add(type.toLowerCase());
+        portalChoices.push([type, gi.portalWorld ? `${type} (${gi.portalWorld})` : type]);
       }
       if (!seenPt.has(curPt.toLowerCase()) && curPt) {
         portalChoices.unshift([curPt, `${curPt} (raw)`]);

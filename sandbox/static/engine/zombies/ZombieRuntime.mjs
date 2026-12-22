@@ -1,4 +1,7 @@
 /* APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs) */
+import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
+import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
+import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -1396,7 +1399,7 @@ export function installZombieRuntime() {
 
       return {
         id: resolvedId,
-        assetId: (zcat && zcat.id) || typeData.TypeName || resolvedId,
+        assetId: (zcat && (zcat.assetId || zcat.id)) || typeData.TypeName || resolvedId,
         typeName: resolvedTypeName,
         name: (zcat && zcat.name) || typeData.TypeName || resolvedId,
         zombieClass,
@@ -1882,7 +1885,7 @@ export function installZombieRuntime() {
 
       const r = allowOffLawn && row >= ROWS
         ? row
-        : (row >= 0 && row < ROWS ? row : Math.floor(Math.random() * ROWS));
+        : (row >= 0 && row < ROWS ? row : pickLaneForZombie(this, zid));
       const startX = customX !== null ? customX : (LAWN_X + COLS * CELL_W + 40 + Math.random() * 80);
 
       const chainSet = new Set(zSpec.classChain || []);
@@ -2484,22 +2487,6 @@ export function installZombieRuntime() {
         isDiscoMech,
         isFootballMech,
         isProtector,
-        protectorShieldMaxHp: isProtector ? Number(getProp("ShieldHP") ?? 1200) : 0,
-        protectorShieldInfinite: isProtector && Number(getProp("ShieldHP") ?? 1200) < 0,
-        protectorShieldHp: isProtector
-          ? (Number(getProp("ShieldHP") ?? 1200) < 0 ? 1e9 : Math.max(1, Number(getProp("ShieldHP") ?? 1200)))
-          : 0,
-        protectorShieldActivationCol: isProtector ? Number(getProp("ShieldActivationColumn") ?? 15.0) : 15.0,
-        protectorShieldSizeX: isProtector ? Number(getProp("ShieldSizeX") ?? 3.0) : 3.0,
-        protectorShieldSizeY: isProtector ? Number(getProp("ShieldSizeY") ?? 3.0) : 3.0,
-        protectorShieldCountRem: isProtector
-          ? (Number(getProp("ShieldCount") ?? 1) < 0 ? 999999 : Math.max(0, Number(getProp("ShieldCount") ?? 1) - 1))
-          : 0,
-        protectorShieldReactDelay: isProtector ? Number(getProp("ShieldReactivationDelay") ?? -1.0) : -1.0,
-        protectorDiesOnLossOfControl: isProtector ? (getProp("ShieldDiesUponLossOfControl") !== false) : true,
-        protectorShieldCooldown: 0,
-        _protectorActivatedOnce: false,
-        shieldActive: false,
         isDarkKing,
         knightHelmHitpoints: Number(getProp("KnightHelmHitpoints") ?? 1600),
         isFisherman,
@@ -3225,7 +3212,7 @@ export function installZombieRuntime() {
     _getZombieConditionSpeedFactor(z, ignoreGum = false) {
       if (!z) return 1.0;
       this._h3_syncZombieConditions(z);
-      if (z._thymeWarp || (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (!ignoreGum && (z.gumHp || 0) > 0)) {
+      if (z._thymeWarp || z.warpInTimer > 0 || (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (!ignoreGum && (z.gumHp || 0) > 0)) {
         return 0;
       }
 
@@ -3872,7 +3859,7 @@ export function installZombieRuntime() {
           if (!inRange) continue;
           const hasPlant = this.plants.some((op) => op && op.col === c && op.row === r && !op.isPad && !op.isVine);
           if (hasPlant) continue;
-          const hasBlocker = this.gridItems.some((g) => g && g.col === c && g.row === r && g.destructible);
+          const hasBlocker = this.gridItems.some((g) => g && g.col === c && g.row === r && g.destructible && !g.m_parentShield);
           if (hasBlocker) continue;
           openCells.push({ col: c, row: r });
         }
@@ -4040,6 +4027,11 @@ export function installZombieRuntime() {
         } else if (prevStunRem <= 0) {
           z._hasStunGasFx = false;
         }
+      } else if (condEnumVal === 13) {
+        // sub_c3ec70: stands still and cannot be aimed at or shot (zombie +0x170 bits 0xc0000)
+        z.warpInTimer = dur;
+        z.warpInDuration = dur;
+        this._h3_writeActiveCondValue(ac, cLow, dur);
       } else if (condEnumVal === 24 || condEnumVal === 50) {
         const kSun = idx.condValueToName.get(condEnumVal) || cLow;
         if ((z.sunFxTimer || 0) <= 0) this.zombieConditionsApplied++;
@@ -4287,6 +4279,8 @@ export function installZombieRuntime() {
 
     _damageZombie(z, amount, ignoreShield, conds, isFire = false, opts = null) {
       if (!z || z.invincible || z.bleedingOut || z.mowedDown || (z.hp <= 0 && !(opts && opts.allowDead))) return;
+      // Zombie::vfunc_21 (0xc4d594): held by a Pterodactyl (flag 0x80000) or thrown off the lawn (state 8), nothing hits it
+      if (z._pteroGrabbedBy || z._flick) return;
       const idx = this._h3_ensureZombieEngineIndex();
       const flags = ((opts && opts.damageFlags) || []).map((f) => String(f).toLowerCase());
       const flagSet = new Set(flags);
@@ -4604,7 +4598,6 @@ export function installZombieRuntime() {
             z.barrelBroken = true;
             if (!fireHit && !z._suppressDeathSpawns) this._popPirateBarrelImps(z);
           }
-          if (z.isProtector) z.shieldActive = false;
           if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
             // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114)
             if (!z._pharaohCoreInited) {
@@ -4639,7 +4632,6 @@ export function installZombieRuntime() {
             z.barrelBroken = true;
             if (!fireHit && !z._suppressDeathSpawns) this._popPirateBarrelImps(z);
           }
-          if (z.isProtector) z.shieldActive = false;
           if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
             // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114)
             if (!z._pharaohCoreInited) {
@@ -4667,9 +4659,6 @@ export function installZombieRuntime() {
       }
       if (flagSet.has("hits_only_shield")) {
         dmg = 0;
-      }
-      if (z.isProtector && dmg > 0 && dmg >= z.hp && (fireHit || flagSet.has("fire") || flagSet.has("ash") || flagSet.has("lightning") || flagSet.has("electric") || flagSet.has("explosive")) && typeof z.onElementalDamage === "function") {
-        z.onElementalDamage(this);
       }
 
       if (dmg > 0) {
@@ -4967,33 +4956,11 @@ export function installZombieRuntime() {
       }
     },
 
+    // Zombie sub_c3e460 (0xc3e460): a zombie that is not flying is gone with a splash as soon as it stands in deep water
     _checkZombieWaterDropDrown(z) {
       if (!z || z.flying || z.isUnderDancerPiano) return false;
-      const r = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-      const zCol = Math.max(5, Math.min(COLS - 1, Math.floor((z.x - LAWN_X) / CELL_W)));
-      // PirateStage::vfunc_23 @ 0x11ddcb0 (hasWalkableStageGroundAtCell): cols >= 5 without plank drown non-flying zombies
-      let inPirateWaterGap = false;
-      if (this.m_stageModule && typeof this.m_stageModule.hasWalkableStageGroundAtCell === "function" && typeof this.m_stageModule.isKindOf === "function" && this.m_stageModule.isKindOf("PirateStage")) {
-        inPirateWaterGap = !this.m_stageModule.hasWalkableStageGroundAtCell(zCol, r, this);
-      } else {
-        const stageMod = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
-        const hasPlankPit = !!(stageMod && Array.isArray(stageMod.classChain) && stageMod.classChain.includes("PirateStageProperties"));
-        inPirateWaterGap = hasPlankPit && !(this.plankRows || []).includes(r);
-      }
-      if (inPirateWaterGap && z.x >= LAWN_X + 4.92 * CELL_W && z.x <= LAWN_X + 8.88 * CELL_W) {
-        this._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
-        this.splats.push({
-          pam: "POPANIM_EFFECTS_PLANT_DROWNING",
-          clip: "animation",
-          x: z.x,
-          y: LAWN_Y + (r + ZOMBIE_CELL_Y) * CELL_H + 8,
-          scale: 0.96,
-          elapsed: 0,
-          dur: 0.85,
-        });
-        return true;
-      }
-      return false;
+      const row = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
+      return splashIntoDeepWater(this, this._screenToBoardX(z.x), row * 76.0 + 222.0);
     },
 
     _hypnotizeZombie(z, healPct = 1.0) {
@@ -5181,23 +5148,7 @@ export function installZombieRuntime() {
     },
 
     _popPirateBarrelImps(z) {
-      const idx = this._h3_ensureZombieEngineIndex();
-      let impId = z && z.impType ? z.impType : "";
-      if (!impId) {
-        const imps = idx.zombiesByClass.get("ZombieImp") || [];
-        const matchImp = imps.find((iz) => z && iz.homeWorld === z.homeWorld && iz.isBasicZombie !== false) || imps[0];
-        if (matchImp) impId = matchImp.id;
-      }
-      if (!impId || !this.zombieMap.has(impId.toLowerCase())) return;
-
-      const stageMod = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
-      const hasPlankPit = !!(stageMod && Array.isArray(stageMod.classChain) && stageMod.classChain.includes("PirateStageProperties"));
-      for (const dr of [-1, 1]) {
-        const rr = clamp(z.row + dr, 0, ROWS - 1);
-        if (!hasPlankPit || (this.plankRows || []).includes(rr) || z.x < LAWN_X + 4.9 * CELL_W) {
-          this.spawnZombie(impId, rr, z.x - 10, false);
-        }
-      }
+      return popPirateBarrelImps(this, z);
     },
 
     _releaseZombieCritters(z) {

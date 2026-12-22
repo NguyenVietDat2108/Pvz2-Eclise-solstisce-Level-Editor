@@ -7,6 +7,7 @@
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getPlantTierProps, getZombieMeta, zombiePamId } from "../core/UpdateCaches.mjs";
 import { parseCollisionMask } from "../core/Collision2D.mjs";
+import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
@@ -22,6 +23,23 @@ export function resolveCondEnum(sim, rawKey) {
   if (low === "stunned") return 2;
   if (low === "stalled") return 35;
   return -1;
+}
+
+// Condition 13 warpingIn (sub_c3ec70, look in sub_679190): the zombie pops up in white with a bounce, stays white,
+// then flickers ten times a second until the condition ends
+const WARP_IN_GROW_PART = 0.45;
+const WARP_IN_WHITE_PART = 0.85;
+const WARP_IN_FLICKER_SECONDS = 0.1;
+const WARP_IN_ALPHA_STEPS = 8; // every alpha is one more tinted copy of the sprites
+
+export function getWarpInLook(z, now) {
+  const progress = 1.0 - z.warpInTimer / z.warpInDuration;
+  if (progress > WARP_IN_WHITE_PART) {
+    const flicker = evalEasingCurve(EASING_CURVE.TRIANGLE, (now % WARP_IN_FLICKER_SECONDS) / WARP_IN_FLICKER_SECONDS);
+    return { scale: 1.0, whiteAlpha: Math.round((Math.round(flicker * WARP_IN_ALPHA_STEPS) / WARP_IN_ALPHA_STEPS) * 255) };
+  }
+  const grown = evalEasingCurve(EASING_CURVE.EASE_OUT, progress / WARP_IN_GROW_PART);
+  return { scale: Math.max(0.01, grown + evalEasingCurve(EASING_CURVE.TRIANGLE, grown)), whiteAlpha: 255 };
 }
 
 export function isImmobilizingEnum(enumVal) {
@@ -355,6 +373,7 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
     return;
   }
 
+  if (z.warpInTimer > 0) z.warpInTimer = Math.max(0, z.warpInTimer - dt);
   if (z.stallTimer > 0) z.stallTimer = Math.max(0, z.stallTimer - dt);
   if (z.chillTimer > 0) {
     z.chillTimer = Math.max(0, z.chillTimer - dt);

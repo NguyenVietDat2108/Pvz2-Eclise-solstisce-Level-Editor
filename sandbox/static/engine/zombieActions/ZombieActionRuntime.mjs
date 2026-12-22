@@ -2884,13 +2884,13 @@ export function installZombieActionRuntime() {
               // ZombiePirateParrot::vfunc_214 (0xbce4e8): after ReturningToCaptainWaitTime (2.0s), teleport to boardX = 1100.0f
               // (off the RIGHT edge of the lawn) and fly leftward ("fly" clip) onto Captain's hat -> parrot_land
               const rightEntryX = typeof this._h4_boardToScreenX === "function"
-                ? this._h4_boardToScreenX(960.0)
+                ? this._h4_boardToScreenX(1100.0)
                 : (LAWN_X + (COLS + 2.8) * CELL_W);
               z.x = Math.max(rightEntryX, cap.x + 1.8 * CELL_W);
               z.visualRow = typeof cap.visualRow === "number" ? cap.visualRow : cap.row;
               z.row = clamp(Math.round(z.visualRow), 0, ROWS - 1);
-              z.zHeightBoard = 41.93;
-              z.launchLiftY = 41.93 * bpxY;
+              z.zHeightBoard = Number(cap.zHeightBoard || 0);
+              z.launchLiftY = z.zHeightBoard * bpxY;
               z._parrotFlyRight = false;
               z.walkingRight = false;
               z._parrotPhase = "return";
@@ -2909,11 +2909,10 @@ export function installZombieActionRuntime() {
           z._parrotReturning = true;
           z.isStationaryActor = true;
           if (capAlive) {
-            // Exact 4-space hat landing coordinates matching PAM_POPANIM_ZOMBIE_ZOMBIE_PIRATE_CAPTAIN "parrot_land" f0 (f346: avg [99.3, 57.7])
-            // ZombiePirateParrot::vfunc_205 (0xbcd8bc): baseFootY omits artificial 28px fly lift, so hat perch adds 28 / bpxY BU
-            const destX = cap.x + ((cap.hypnotized || cap.walkingRight) ? 1.0 : -1.0) * 42.79 * BOARD_TO_PX;
+            // ZombiePirateParrot::vfunc_217 (0xbce7ec): fly to the Captain's own m_position
+            const destX = cap.x;
             const destRowPos = typeof cap.visualRow === "number" ? cap.visualRow : cap.row;
-            const destZBoard = 41.93;
+            const destZBoard = Number(cap.zHeightBoard || 0);
             if (moveBird3D(destX, destRowPos, destZBoard)) {
               z.zHeightBoard = 0;
               z.launchLiftY = 0;

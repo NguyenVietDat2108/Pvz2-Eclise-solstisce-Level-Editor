@@ -7,13 +7,9 @@
  * promoteEntity: the board's typed lists, or the creation site for classes without one).
  */
 import { StageModule } from "./StageModule.mjs";
+import { drawPirateStage } from "./PirateStageRender.mjs";
 
-const SEXY_ART_SCALE_768P = 768.0 / 600.0; // sub_6d0dd4 @ 0x6d0dd4: 600p Board Space -> 768p Art Space (1.28x)
 const BREAKER_TIMER_RESET_MAX = 3.4028234663852886e38; // PirateStage::vfunc_17 @ 0x11dc1ac: FLT_MAX reset sentinel
-const FOAM_LEFT_BOARD_POS = Object.freeze({ x: 490.0, y: 220.0 }); // PirateStage::vfunc_26 @ 0x11de204
-const FOAM_RIGHT_BOARD_POS = Object.freeze({ x: 580.0, y: 300.0 }); // PirateStage::vfunc_26 @ 0x11de204
-const CANNON_GUIDE_LEFT_BOARD_POS = Object.freeze({ x: 520.0, y: 350.0 }); // PirateStage::vfunc_26 @ 0x11de204
-const CANNON_GUIDE_RIGHT_BOARD_POS = Object.freeze({ x: 770.0, y: 350.0 }); // PirateStage::vfunc_26 @ 0x11de204
 
 function resolveStageBoard(self, boardArg) {
   if (boardArg && typeof boardArg === "object" && ("stageId" in boardArg || "plankRows" in boardArg || "catalog" in boardArg)) {
@@ -210,95 +206,6 @@ function applySnowieCondition71Override(zombie, condId, board) {
   return false;
 }
 
-// StageModule::vfunc_26 @ 0x823e78 + PirateStage::vfunc_26 @ 0x11de204 coordinate projection helper (sub_6d0dd4 @ 0x6d0dd4)
-function projectPirateOverlay768p(boardPos, gfxState) {
-  const scaledX = boardPos.x * SEXY_ART_SCALE_768P;
-  const scaledY = boardPos.y * SEXY_ART_SCALE_768P;
-  const sx = (gfxState && typeof gfxState.scaleX === "number") ? gfxState.scaleX : 1.0;
-  const sy = (gfxState && typeof gfxState.scaleY === "number") ? gfxState.scaleY : 1.0;
-  const ox = (gfxState && typeof gfxState.originX === "number") ? gfxState.originX : 0.0;
-  const oy = (gfxState && typeof gfxState.originY === "number") ? gfxState.originY : 0.0;
-  const tx = (gfxState && typeof gfxState.transX === "number") ? gfxState.transX : 0.0;
-  const ty = (gfxState && typeof gfxState.transY === "number") ? gfxState.transY : 0.0;
-  return {
-    x: tx + ox + Math.floor((scaledX - ox) * sx),
-    y: ty + oy + Math.floor((scaledY - oy) * sy),
-  };
-}
-
-function drawPiratePlanksAndOverlays(self, gfxOrCtx, board) {
-  const b = resolveStageBoard(self, board);
-  const ctx = (gfxOrCtx && typeof gfxOrCtx.drawImage === "function")
-    ? gfxOrCtx
-    : (b && b.ctx && typeof b.ctx.drawImage === "function" ? b.ctx : null);
-
-  // PirateStage::vfunc_26 @ 0x11de204: project foamLeft (490, 220), foamRight (580, 300), breakerLeft (+0xdc/+0xe0), breakerRight (+0xf4/+0xf8)
-  const gfxState = (gfxOrCtx && typeof gfxOrCtx === "object" && !("canvas" in gfxOrCtx)) ? gfxOrCtx : null;
-  const foamLeft768 = projectPirateOverlay768p(FOAM_LEFT_BOARD_POS, gfxState);
-  const foamRight768 = projectPirateOverlay768p(FOAM_RIGHT_BOARD_POS, gfxState);
-  const breakerLeft768 = projectPirateOverlay768p(self.m_currLeftBreakerPos || { x: 0.0, y: 0.0 }, gfxState);
-  const breakerRight768 = projectPirateOverlay768p(self.m_currRightBreakerPos || { x: 0.0, y: 0.0 }, gfxState);
-
-  self.m_lastDrawPass768p = {
-    foamLeft: foamLeft768,
-    foamRight: foamRight768,
-    breakerLeft: breakerLeft768,
-    breakerRight: breakerRight768,
-    cannonGuideLeft: self.u8_fc ? projectPirateOverlay768p(CANNON_GUIDE_LEFT_BOARD_POS, gfxState) : null,
-    cannonGuideRight: self.u8_fc ? projectPirateOverlay768p(CANNON_GUIDE_RIGHT_BOARD_POS, gfxState) : null,
-  };
-
-  if (!ctx || !b || typeof b._getImg !== "function") {
-    return self.m_lastDrawPass768p;
-  }
-
-  const vec = syncPiratePlankVectorWithBoard(self, b);
-  const cellW = Number(b.cellW || 98.6);
-  const cellH = Number(b.cellH || 115.8);
-  const lawnY = Number(b.lawnY ?? 101);
-  const stageDrawX = Number(b.stageDrawX ?? 0);
-  const stageZoom = (cellW / 64.0) / SEXY_ART_SCALE_768P;
-
-  // Draw active Pirate wooden planks across rows where m_plankRowStates[row] === 1
-  const plank1 = b._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK.png");
-  const plank2 = b._getImg("/api/asset/ui/IMAGE_BACKGROUNDS_PIRATE_PLANK_02.png") || plank1;
-  for (let r = 0; r < 5; r++) {
-    if (vec[r] !== 1) continue;
-    const pImg = (r % 2 === 1) ? plank2 : plank1;
-    if (pImg) {
-      ctx.drawImage(
-        pImg,
-        stageDrawX + 917.0 * stageZoom,
-        lawnY + r * cellH - 6.6 * stageZoom,
-        370.0 * stageZoom,
-        156.0 * stageZoom
-      );
-    }
-  }
-
-  // PirateStage::vfunc_26 @ 0x11de204 (u8_fc != 0): sub_6d31f0 @ 0x6d31f0 + sub_1550f70 @ 0x1550f70 cannon targeting guides
-  if (self.u8_fc) {
-    const guideLeft = b._getImg("/api/asset/ui/IMAGE_PIRATE_CANNON_GUIDE_LEFT.png");
-    if (guideLeft) {
-      ctx.drawImage(
-        guideLeft,
-        stageDrawX + CANNON_GUIDE_LEFT_BOARD_POS.x * SEXY_ART_SCALE_768P * stageZoom,
-        CANNON_GUIDE_LEFT_BOARD_POS.y * SEXY_ART_SCALE_768P * stageZoom
-      );
-    }
-    const guideRight = b._getImg("/api/asset/ui/IMAGE_PIRATE_CANNON_GUIDE_RIGHT.png");
-    if (guideRight) {
-      ctx.drawImage(
-        guideRight,
-        stageDrawX + CANNON_GUIDE_RIGHT_BOARD_POS.x * SEXY_ART_SCALE_768P * stageZoom,
-        CANNON_GUIDE_RIGHT_BOARD_POS.y * SEXY_ART_SCALE_768P * stageZoom
-      );
-    }
-  }
-
-  return self.m_lastDrawPass768p;
-}
-
 export class PirateStage extends StageModule {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -381,8 +288,7 @@ export class PirateStage extends StageModule {
   // PirateStage::vfunc_24 @ 0x11ddce0
   canSpawnZombieTypeInRow(row, zombieType, board) {
     // C++ 0x11ddce0 row spawn restrictions for Pirate Seas planks vs deep-water lanes:
-    // - On planked rows (m_plankRowStates[row] == 1): blocks exact "swashbuckler", and among flying zombies
-    //   (*(uint8_t*)(props + 0x22b) != 0 / IsSpawnedFlying) blocks exact "pelican" and "seagull"; allows all others.
+    // - On planked rows (m_plankRowStates[row] == 1): blocks exact "swashbuckler", "pelican" and "seagull"; allows all others.
     // - On plankless water rows (m_plankRowStates[row] != 1): allows flying zombies (IsSpawnedFlying),
     //   any typeName containing "swashbuckler", and any typeName containing "cannon"; blocks ground walkers.
     let r = row;
@@ -401,19 +307,7 @@ export class PirateStage extends StageModule {
     const { typeName, isSpawnedFlying } = resolveZombieTypeForPirateRowCheck(this, zArg, board);
 
     if (hasPlank) {
-      if (typeName === "swashbuckler") {
-        return false;
-      }
-      if (!isSpawnedFlying) {
-        return true;
-      }
-      if (typeName === "pelican") {
-        return false;
-      }
-      if (typeName === "seagull") {
-        return false;
-      }
-      return true;
+      return typeName !== "swashbuckler" && typeName !== "pelican" && typeName !== "seagull";
     }
 
     if (isSpawnedFlying) {
@@ -430,11 +324,10 @@ export class PirateStage extends StageModule {
 
   // PirateStage::vfunc_26 @ 0x11de204
   drawStageBackground(gfxOrCtx, board, arg3) {
-    // Calls StageModule::vfunc_26 @ 0x823e78, then renders water foam (490, 220) & (580, 300),
-    // left/right water breakers (+0xdc/+0xe0, +0xf4/+0xf8), active plank sprites, and optional cannon guides (u8_fc).
     if (typeof super.drawStageBackground === "function") {
       super.drawStageBackground(gfxOrCtx, board, arg3);
     }
-    return drawPiratePlanksAndOverlays(this, gfxOrCtx, board);
+    const b = resolveStageBoard(this, board);
+    if (b && gfxOrCtx && typeof gfxOrCtx.drawImage === "function") drawPirateStage(b, gfxOrCtx);
   }
 }

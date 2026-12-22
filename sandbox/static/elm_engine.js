@@ -1185,9 +1185,11 @@
           const rb = modGridRank.has(String(b.id || "").toLowerCase()) ? modGridRank.get(String(b.id || "").toLowerCase()) : 999999;
           return (ra - rb) || String(a.id || "").localeCompare(String(b.id || ""));
         });
-        const portalTypes = Array.isArray(elmCatalog.portalTypes) && elmCatalog.portalTypes.length
+        const portalGridIds = Array.isArray(elmCatalog.portalTypes) && elmCatalog.portalTypes.length
           ? elmCatalog.portalTypes
           : gridList.filter((g) => g && g.gridClass === "GridItemZombiePortal").map((g) => String(g.id || ""));
+        // The wave action adds the "zombieportal_" prefix itself
+        const portalTypes = portalGridIds.map((id) => id.replace(/^zombieportal_/i, ""));
         html += `
           <div class="elm-card">
             <div class="elm-sec-title">${tx("ELM Ver-9.2 18-Event Builder (5×9 Grid & 5×5 Dino Matrix)", "Trình tạo 18 Sự kiện ELM Ver-9.2 (Lưới 5×9 & Khủng long 5×5)")}</div>

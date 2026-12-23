@@ -245,7 +245,6 @@ export class PlantIceburg extends PlantFramework {
     if (typeof b._playSfx === "function") {
       b._playSfx("Play_IcebergLettuce_Freeze_PF");
     }
-    b.iceFlashTimer = 0.7;
 
     p._iceburgAttacking = false;
     p._iceburgTriggered = false;
@@ -367,7 +366,6 @@ export class PlantIceburg extends PlantFramework {
       const frzDur = Math.max(0.0, Number(pfAct.FreezeDuration ?? 15.0));
       const chlDur = Math.max(0.0, Number(pfAct.ChillDuration ?? 20.0));
       const pfDmg = Math.max(0.0, Number((pfAct.DamagePF ?? pfAct.Damage) ?? 0.0));
-      b.iceFlashTimer = Math.max(Number(b.iceFlashTimer || 0.0), 0.45);
       let frozenCount = 0;
       for (let zi = 0; zi < b.zombies.length; zi++) {
         const z = b.zombies[zi];

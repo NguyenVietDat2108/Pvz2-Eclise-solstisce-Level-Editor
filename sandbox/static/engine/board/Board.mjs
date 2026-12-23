@@ -2,6 +2,7 @@
  * APK Board & Core Engine (engine/boardAndCore/Board.mjs)
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
  * ============================================================================ */
+import { initTide } from "../levelModules/TideRuntime.mjs";
 import { resolveStaticWwiseBgmPlan } from "../audio/WwiseBgmTable.mjs";
 import {
   VIEWPORT_SPACE,
@@ -22,6 +23,8 @@ import {
   stepVictoryOutro,
 } from "../levelModules/WaveSystem.mjs";
 import { resetSpawnLanes } from "./SpawnLanes.mjs";
+import { stepCoinCounter } from "../collectables/LawnCoins.mjs";
+import { launchRewardBag, tapRewardBag } from "../collectables/RewardBag.mjs";
 import { stepBoard } from "./BoardStep.mjs";
 import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
 import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
@@ -117,8 +120,10 @@ export function installBoard() {
   const CHOOSER_CELL_H = 83.03;
   const CHOOSER_RELOAD_RECT = { x: 5.1, y: 703.5, w: 119.5, h: 63.2 };
   const CHOOSER_ROCK_RECT = { x: 1138.9, y: 691.5, w: 216.9, h: 63.2 };
-  const TIER_MODAL_BOX = { x: 3.1, y: 155.8, w: 1360, h: 457.1 };
-  const TIER_MODAL_CONT_RECT = { x: 607.9, y: 572, w: 150.3, h: 63.2 };
+  // Taller than before (user request): four rows of tier stats end at y 642, so the card reaches y 744 and CONTINUE
+  // sits inside it below the last row
+  const TIER_MODAL_BOX = { x: 3.1, y: 155.8, w: 1360, h: 588 };
+  const TIER_MODAL_CONT_RECT = { x: 607.9, y: 662, w: 150.3, h: 63.2 };
   const TIER_T_SLIDE = 0.22;
   const TIER_T_CONTENT = 0.78;
   const TIER_T_COUNT0 = 1.30;
@@ -335,7 +340,6 @@ export function installBoard() {
       this.hudSlideTarget = 1;
       this.pauseAnimProg = 0;
       this.winElapsed = 0;
-      this.coinPulseTimer = 0;
       this.readyTimer = 0;
       this.readyDuration = 1.85;
       this.chooserTier = 1;
@@ -523,7 +527,7 @@ export function installBoard() {
           if (typeof pf.vx === "number" && Number.isFinite(pf.vx)) pf.vx *= scaleR;
           if (typeof pf.vy === "number" && Number.isFinite(pf.vy)) pf.vy *= scaleR;
         }
-        if (this.endLevelBag) remapXY(this.endLevelBag, ["x", "startX", "targetX"], ["y", "startY", "targetY"]);
+        if (this.endLevelBag) remapXY(this.endLevelBag, ["x", "spawnX"], ["y", "spawnY"]);
         // the live dinosaur list is activeDinos (WaveManagerModule spawnDino); homeX / startX / stopX are screen x
         for (const dn of this.activeDinos || []) {
           remapXY(dn, ["x", "homeX", "startX", "stopX", "targetX"], ["y"]);
@@ -3323,8 +3327,9 @@ export function installBoard() {
         return {
           kind: "tidal_change",
           objclass: oc,
-          amount: Number(tc.ChangeAmount ?? 4),
-          changeType: tc.ChangeType || "absolute",
+          // TidalChangeDescription ctor defaults: ChangeType relative, ChangeAmount 0.0
+          amount: Number(tc.ChangeAmount ?? 0),
+          changeType: tc.ChangeType || "relative",
           fields: f,
         };
       }
@@ -4548,39 +4553,16 @@ export function installBoard() {
     }
 
     _w6c_triggerLevelVictory() {
-      if (this.outcome) return;
+      if (this.outcome || this.endLevelBag) return;
       evaluateEndOfLevelChallenges(this);
       if (this.challengeFailedReason) {
         this.playState = "lost";
         triggerObjectiveFail(this, "OBJECTIVE FAILED!", this.challengeFailedReason);
         return;
       }
-      const lastPos = this.lastKilledZombiePos || { x: LAWN_X + 5.5 * CELL_W, y: LAWN_Y + 2.5 * CELL_H };
-      if (!this.endLevelBag) {
-        const lx = clamp(lastPos.x, LAWN_X + 120, LAWN_X + 6.5 * CELL_W);
-        const ly = clamp(lastPos.y, LAWN_Y + 95, LAWN_Y + 3.6 * CELL_H);
-        this.endLevelBag = {
-          x: lx,
-          y: ly,
-          startX: lx,
-          startY: ly,
-          landX: lx,
-          landY: ly,
-          groundY: ly,
-          arcDur: 0.4,
-          elapsed: 0.4,
-          collected: false,
-          collectElapsed: 0,
-          coins: [],
-        };
-      }
-      if (typeof this._collectEndLevelBag === "function") {
-        this._collectEndLevelBag();
-      } else {
-        this.outcome = "win";
-        this.winElapsed = 0;
-      }
-      this.outcome = "win";
+      launchRewardBag(this);
+      // Beghouled and I, Zombie still have units playing on the lawn, so their reward is taken at once
+      if (this.isBeghouled || this.isIZombie) tapRewardBag(this);
       this.playState = "won";
       if (this.hooks && this.hooks.onHudUpdate) this.hooks.onHudUpdate();
     }
@@ -4765,6 +4747,7 @@ export function installBoard() {
       this.streetPreviewZombies = [];
       this.projectiles = [];
       this.splats = [];
+      this.trapFires = [];
       this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_GRASS");
       this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_DIRT");
       this._getPam("popanim", "POPANIM_EFFECTS_DIRT_SPAWN_PIRATE");
@@ -4893,9 +4876,11 @@ export function installBoard() {
         if (typeof this.m_stageModule.ensureStageBackgroundTextures === "function") this.m_stageModule.ensureStageBackgroundTextures(this);
       }
       this._stageMusicResolvedStageId = "";
+      // TideModule::vfunc_17 (0x80a304): the sea starts at StartingWaveLocation columns from the right
       if (typeof this.state.tideStartingWaveLocation === "number") {
-        this.tideCol = COLS - this.state.tideStartingWaveLocation;
+        initTide(this, this.state.tideStartingWaveLocation);
       } else {
+        initTide(this, null);
         this.tideCol = this.stageInfo.isTideStage ? 4 : 99;
       }
 
@@ -5098,7 +5083,6 @@ export function installBoard() {
         this.hudSlideTarget = 0;
         this.pauseAnimProg = this.paused ? 1 : 0;
         this.winElapsed = 0;
-        this.coinPulseTimer = 0;
         this.chooserScroll = 0;
         this.chooserScrollVel = 0;
         this.tierUpgradeModal = null;
@@ -5189,8 +5173,9 @@ export function installBoard() {
       }
       this._stageMusicResolvedStageId = "";
       if (typeof st.tideStartingWaveLocation === "number") {
-        this.tideCol = COLS - st.tideStartingWaveLocation;
+        initTide(this, st.tideStartingWaveLocation);
       } else {
+        initTide(this, null);
         this.tideCol = this.stageInfo.isTideStage ? 4 : 99;
       }
 
@@ -5521,9 +5506,6 @@ export function installBoard() {
         } else {
           this.pauseAnimProg = 0;
         }
-        if (this.coinPulseTimer > 0) {
-          this.coinPulseTimer = Math.max(0, this.coinPulseTimer - rawDt);
-        }
         if (this.flowerFadeTimer && this.flowerFadeTimer > 0) {
           this.flowerFadeTimer = Math.max(0, this.flowerFadeTimer - rawDt);
         }
@@ -5532,12 +5514,7 @@ export function installBoard() {
           const sRate = Math.max(40, Math.abs(sd) / 0.22);
           this._sunDisp = Math.abs(sd) <= sRate * rawDt ? this.sun : ((this._sunDisp ?? this.sun) + Math.sign(sd) * sRate * rawDt);
         }
-        if (this._coinDisp !== (this.coins || 0)) {
-          const tgtC = this.coins || 0;
-          const cd = tgtC - (this._coinDisp ?? tgtC);
-          const cRate = Math.max(25, Math.abs(cd) / 0.55);
-          this._coinDisp = Math.abs(cd) <= cRate * rawDt ? tgtC : ((this._coinDisp ?? tgtC) + Math.sign(cd) * cRate * rawDt);
-        }
+        stepCoinCounter(this, rawDt);
 
         if (this.battlePhase !== "intro_pan" && this.battlePhase !== "chooser_outro" && this.battlePhase !== "objectives_modal") {
           const diffCam = (this.cameraTargetX || 0) - (this.cameraX || 0);
@@ -5828,9 +5805,6 @@ export function installBoard() {
               this.loseElapsed = (this.loseElapsed || 0) + rawDt;
               if (this.outcome === "win") {
                 this.winElapsed = (this.winElapsed || 0) + rawDt;
-                if (this.endLevelBag && this.endLevelBag.collected && this.groundCoins && this.groundCoins.length > 0 && typeof this._sweepLawnCoinsToBank === "function") {
-                  this._sweepLawnCoinsToBank();
-                }
                 advanceIdlePlantClocks(rawDt);
                 stepVictoryOutro(this, rawDt);
               } else if (this.outcome === "lose") {

@@ -106,7 +106,8 @@ function cppEnterGarlicRegretAndStun(board, z, stateInfo, playRegretSfx = true) 
   }
   if (stunDur > 0 && typeof board._applyZombieCondition === "function") {
     const stunTok = typeof board._h2_condName === "function" ? (board._h2_condName(2) || "stun") : "stun";
-    board._applyZombieCondition(z, stunTok, stunDur, { stunGasFx: Boolean(stateInfo.fromPlantfood) });
+    // Garlic / Garlimite Plant Food stun never shows the green Chili Bean gas cloud on the zombie (only the stink lines)
+    board._applyZombieCondition(z, stunTok, stunDur, { stunGasFx: false });
   }
   z._garlicRegret = {
     rem: stunDur + regretDur,
@@ -180,17 +181,8 @@ export class PlantGarlic extends PlantFramework {
     const footX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
     const footY = lawnY + (Number(p.row || 0) + plantCellY) * cellH;
     if (Array.isArray(b.splats)) {
-      b.splats.push({
-        pam: "POPANIM_EFFECTS_CHILIBEAN_GAS_ATTACK",
-        clip: "animation",
-        x: footX - 65.0 * boardToPx,
-        y: footY - 125.0 * bpxY,
-        pamAnchor: [0, 0],
-        pamAnchorInPamUnits: true,
-        scale: 1.0,
-        elapsed: 0,
-        dur: 1.5,
-      });
+      // No green CHILIBEAN_GAS_ATTACK cloud is puffed out on Plant Food (Garlic and Garlimite alike): the gas the
+      // plant breathes is already drawn by its own "plantfood" clip; only the stink stream runs down the lane.
       const startColGa = Number(p.col || 0);
       const mouthXGa = lawnX + (startColGa + 0.62) * cellW;
       const lawnRightGa = lawnX + cols * cellW;
@@ -278,12 +270,30 @@ export class PlantGarlic extends PlantFramework {
       : Math.max(0.05, Number(props.PlantFoodGasEffectDelay ?? (isGarlimite ? 2.0 : 1.0)));
 
     if (isGarlimite) {
-      p._pfClipSeq = [
-        { clip: "plantfood",  dur: 89.0 / 30.0, loop: false },
-        { clip: "plantfood2", dur: 20.0 / 30.0, loop: false },
-        { clip: "plantfood3", dur: 17.0 / 30.0, loop: false },
-        { clip: "plantfood4", dur: 30.0 / 30.0, loop: false },
-      ];
+      // Clip lengths come from the PAM itself (the old hard-coded 89/20/17/30 frames made the Plant Food run longer
+      // than the animation); the whole sequence never runs past PlantFoodDurationSeconds when the sheet sets it.
+      const clipDur = (name, fallbackFrames) => (rigApi && pam && typeof rigApi.getClipDuration === "function")
+        ? Number(rigApi.getClipDuration(pam, name, fallbackFrames / 30.0, { oneShot: true })) || (fallbackFrames / 30.0)
+        : (fallbackFrames / 30.0);
+      const seq = [
+        { clip: "plantfood",  dur: clipDur("plantfood", 89.0), loop: false },
+        { clip: "plantfood2", dur: clipDur("plantfood2", 20.0), loop: false },
+        { clip: "plantfood3", dur: clipDur("plantfood3", 17.0), loop: false },
+        { clip: "plantfood4", dur: clipDur("plantfood4", 30.0), loop: false },
+      ].filter((step) => !pam || !pam.clips || pam.clips[step.clip] || step.clip === "plantfood");
+      const capSec = Number(props.PlantFoodDurationSeconds);
+      if (Number.isFinite(capSec) && capSec > 0) {
+        let used = 0;
+        for (let si = 0; si < seq.length; si++) {
+          if (used + seq[si].dur > capSec) {
+            seq[si].dur = Math.max(0.05, capSec - used);
+            seq.length = si + 1;
+            break;
+          }
+          used += seq[si].dur;
+        }
+      }
+      p._pfClipSeq = seq;
       p._garlimitePfSeq = null;
       p.pfAnimClip = null;
     } else {

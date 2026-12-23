@@ -593,12 +593,29 @@ export class SeedPacket {
     }
 
     if (cooldownRem > 0 && cooldownTotal > 0) {
+      // Recharging packet: the WHOLE packet is greyed out (desaturated + dimmed), and the
+      // not-yet-recharged top part is darker still. It must never stay bright/full colour.
       const frac = Math.max(0, Math.min(1, cooldownRem / cooldownTotal));
+      const innerX = x + Math.round(2 * scale);
+      const innerY = y + Math.round(2 * scale);
       const innerW = w - Math.round(4 * scale);
       const innerH = h - Math.round(4 * scale);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      // a) desaturate everything already drawn inside the packet (frame + portrait + cost)
+      ctx.globalCompositeOperation = "saturation";
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(x, y, w, h);
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = "rgba(40, 40, 40, 0.38)";
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+      // b) darker curtain over the part that is still recharging (shrinks top -> bottom)
       const wipeH = innerH * frac;
-      ctx.fillStyle = "rgba(6, 10, 18, 0.64)";
-      ctx.fillRect(x + Math.round(2 * scale), y + Math.round(2 * scale), innerW, wipeH);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(innerX, innerY, innerW, wipeH);
     }
 
     // 6. Recharge ready sheen flash (additive white border glow — NEVER opaque IMAGE_UI_PACKETS_READY over portrait!)

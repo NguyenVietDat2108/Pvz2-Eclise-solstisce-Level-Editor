@@ -7,6 +7,7 @@
  */
 import { Zombie } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 
 // ZombieModernAllStar state ids registered in sub_bb7c14 (0xbb7c14)
 const ZMASZS_RUNNING = 16;
@@ -156,6 +157,8 @@ function findAttackTargetInRect(z) {
     let bestCol = -999;
     for (const p of board.plants) {
       if (!p || !(p.hp > 0) || p.row !== z.row) continue;
+      // off water a bare lily pad is a grid item only a Gargantuar can attack (GridItemLilyPad::vfunc_50 0xdef5c4)
+      if (p.isPad && !(typeof board.tideCol === "number" && p.col >= board.tideCol)) continue;
       if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) continue;
       let overlaps = false;
       if (typeof board._getPlantCollisionRectBoard === "function" && typeof board._rectsOverlapStrictBoard === "function") {
@@ -186,13 +189,15 @@ function executeTackleImpact(z) {
   if (hit.kind === "plant") {
     // sub_1337020 (0x1337020) & sub_127b810 (0x127b810): PlantGroup smash path (+0x53d flag set on board)
     board._allStarSmashedPlant53d = true;
-    if (typeof board._squishPlant === "function") {
-      board._squishPlant(hit.entity, z, smashDamage);
-    } else if (typeof board._damagePlantFromEat === "function") {
-      board._damagePlantFromEat(z, hit.entity, smashDamage);
-    } else {
-      hit.entity.hp = Math.max(0, Number(hit.entity.hp || 0) - smashDamage);
-    }
+    smashPlantStack(board, hit.entity.col, hit.entity.row, (p) => {
+      if (typeof board._squishPlant === "function") {
+        board._squishPlant(p, z, smashDamage);
+      } else if (typeof board._damagePlantFromEat === "function") {
+        board._damagePlantFromEat(z, p, smashDamage);
+      } else {
+        p.hp = Math.max(0, Number(p.hp || 0) - smashDamage);
+      }
+    });
   } else if (hit.kind === "zombie") {
     // Non-PlantGroup BoardEntity::vfunc_35 damage path in sub_bb8cf0 (0xbb8cf0)
     if (typeof board._damageZombie === "function") {

@@ -1,51 +1,23 @@
 /**
  * DinosaurTyrannosaurus.mjs
- * libPVZ2.so DinosaurTyrannosaurus. Ported from Solstice_64Bit.apk libPVZ2.so + libSnowie.so.
- * RTTI Inheritance: DinosaurTyrannosaurus -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x2493e80 (114 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libPVZ2.so DinosaurTyrannosaurus (vtable 0x2493e80, 114 slots) -> Dinosaur -> Creature.
+ * OBB sheet DinoTyrannosaurus@PropertySheets.
+ *
+ * Stomps in to column ActivationGridX and waits. A zombie anywhere in its lane makes it roar RoarDelay later: every zombie
+ * in the lane turns forward and is terrified. Charmed, it eats one zombie at random from column EatGridX instead. It rests
+ * Cooldown after each of them and leaves after MaxTimesToRoar roars (charmed: MaxZombiesToEat zombies), at Timeout or on
+ * its leave wave.
  */
 import { Dinosaur } from "./Dinosaur.mjs";
 
-function setTyrannoState(dino, stateId, force = false) {
-  if (typeof dino.setCreatureState === "function") {
-    return dino.setCreatureState(stateId, force);
-  }
-  dino.creatureState = stateId;
-  return stateId;
-}
+const STATE_ENTER = 8;
+const STATE_WAIT = 9;
+const STATE_ROAR = 10;
+const STATE_EAT = 11;
+const STATE_COOLDOWN = 12;
+const STATE_WITHDRAW = 13;
 
-function bindTyrannoClipCallback(dino, name, fn) {
-  dino._tyrannoCallback = name;
-  if (dino.animRig && typeof dino.animRig.bindClipCallback === "function") {
-    dino.animRig.bindClipCallback(name, fn);
-  }
-}
-
-// Helper: libSnowie sub_9d540 (inline hook on sub_9dbedc) - roar speed/condition override
-function applyTyrannoSnowieRoarHook(dino, zombie) {
-  // libSnowie sub_9d540 @ 0x9d540 (hook on sub_9dbedc)
-  if (!zombie) return false;
-  if (typeof zombie.applyDinoRoar === "function") {
-    zombie.applyDinoRoar(dino);
-    return true;
-  }
-  zombie.roarBoosted = true;
-  return true;
-}
-
-// Helper: libSnowie sub_9d268 (inline hook on sub_9dbdb8) - eat/knockback override
-function applyTyrannoSnowieEatHook(dino, zombie) {
-  // libSnowie sub_9d268 @ 0x9d268 (hook on sub_9dbdb8)
-  if (!zombie) return false;
-  if (typeof zombie.applyDinoEat === "function") {
-    zombie.applyDinoEat(dino);
-    return true;
-  }
-  zombie.dead = true;
-  return true;
-}
+const TERRIFIED_UNTIL_CLEARED = 1e9; // sub_c40cc0 with FLT_MAX
 
 export class DinosaurTyrannosaurus extends Dinosaur {
   static binaryMetadata = Object.freeze({
@@ -55,238 +27,225 @@ export class DinosaurTyrannosaurus extends Dinosaur {
     rttiChain: ["DinosaurTyrannosaurus", "Dinosaur", "Creature", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
 
-  // DinosaurTyrannosaurus::vfunc_16 @ 0x10e4eb4
+  cppStepDinosaur(board, dt) {
+    return this.cppDriveDinosaur(board, dt);
+  }
+
+  // Creature::vfunc_49; the constructor (0x10e1654) starts both timers at FLT_MAX and both counts at 0
+  cppSpawn() {
+    this.cppInitCreature();
+    this._dnRestUntil = Number.POSITIVE_INFINITY; // +0x220
+    this._dnEaten = 0; // +0x224
+    this._dnRoars = 0; // +0x22c
+    this._dnRoarAt = Number.POSITIVE_INFINITY; // +0x230
+    this.cppSetState(STATE_ENTER);
+  }
+
+  // DinosaurTyrannosaurus::vfunc_16 (0x10e4eb4)
   getGroundBaselineOrVisible() {
     return 0;
   }
 
-  // DinosaurTyrannosaurus::vfunc_54 @ 0x10e16a8
-  getActionTriggerRect() {
-    const x = Number(this.x ?? 0);
-    const y = Number(this.y ?? 0);
-    return { x: x - 200, y: y - 40, w: 200, h: 80 };
+  // the looping idle: DinosaurAnimRig_Tyrannosaurus::vfunc_35 (0x10e4f08) names it, a random variant each pass
+  cppPlayIdle() {
+    this.cppPlayClip(this.charmed ? "idle_charmed" : "idle", { loop: true, random: true });
   }
 
-  // DinosaurTyrannosaurus::vfunc_58 @ 0x10e1e64
-  enterStateCrsIdle() {
-    const nextX = Number(this.x ?? 0) - 100.0;
-    if (typeof this.setPosition === "function") {
-      this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
-    } else {
-      this.x = nextX;
-    }
-    bindTyrannoClipCallback(this, "onIdleContinued", () => this.updateStateCrsIdle());
-    return "onIdleContinued";
-  }
+  // ------------------------------------------------------------------------------------------------ states
 
-  // DinosaurTyrannosaurus::vfunc_59 @ 0x10e20fc
-  updateStateCrsIdle() {
-    return undefined;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_60 @ 0x10e2100
-  exitStateCrsIdle() {
-    this._tyrannoCallback = null;
-    return undefined;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_61 @ 0x10e2104
-  enterStateCrsWalk() {
-    // Positions Tyrannosaurus at (float)(this->i32_80 - 100) via BoardEntity::vfunc_13
-    const anchorX = Math.trunc(Number(this.targetX ?? this.homeX ?? this.x ?? 0));
-    const nextX = anchorX - 100;
-    if (typeof this.setPosition === "function") {
-      return this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
-    }
-    this.x = nextX;
-    return nextX;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_62 @ 0x10e216c
-  updateStateCrsWalk() {
-    // Mirrors sub_d435fc(this, 8, 0)
-    return setTyrannoState(this, 8, false);
-  }
-
-  // DinosaurTyrannosaurus::vfunc_63 @ 0x10e2178
-  exitStateCrsWalk() {
-    return undefined;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_68 @ 0x10e3e5c
-  onCreatureStateChanged(eventId) {
-    // Handles both roar and eat "use_action" triggers (libSnowie sub_9d540, sub_9d268)
-    if (eventId !== "use_action") return 0;
-    const targets = this.collectTargetableZombiesInRect(this.getActionTriggerRect());
-    for (const z of targets) {
-      if (this.charmed) {
-        applyTyrannoSnowieEatHook(this, z);
-      } else {
-        applyTyrannoSnowieRoarHook(this, z);
-      }
-    }
-    if (typeof this.emitEvent === "function") {
-      this.emitEvent("use_action", { dinoType: "dinotyranno", count: targets.length });
-    }
-    return targets.length;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_91 @ 0x10e17d0
-  applyPerfumeCharm() {
-    this.charmed = true;
-    return setTyrannoState(this, 5, false);
-  }
-
-  // DinosaurTyrannosaurus::vfunc_94 @ 0x10e3b48
-  collectTargetableZombiesInRect(rect) {
-    const r = rect || this.getActionTriggerRect();
-    const zombies = Array.isArray(this.board?.zombies) ? this.board.zombies : [];
-    const out = [];
-    for (const z of zombies) {
-      if (!this.canAffectZombie(z)) continue;
-      const zx = Number(z.x ?? 0);
-      const zy = Number(z.y ?? 0);
-      if (zx >= r.x && zx <= r.x + r.w && zy >= r.y && zy <= r.y + r.h) {
-        out.push(z);
-      }
-    }
-    return out;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_95 @ 0x10e3ac4
-  canAffectZombie(zombie) {
-    if (!zombie || zombie.dead || zombie.removed) return false;
-    if (zombie.row !== undefined && this.row !== undefined && zombie.row !== this.row) return false;
-    return true;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_96 @ 0x10e217c
+  // DinosaurTyrannosaurus::vfunc_96 (0x10e217c)
   enterStateCSTyrannoEnter() {
-    bindTyrannoClipCallback(this, "onEnterComplete", () => this.exitStateCSTyrannoEnter());
-    return "onEnterComplete";
+    this.cppTimeoutOff();
+    this.cppSetPos(Math.trunc(Number(this.cppProps().ActivationGridX ?? 7)) * 64 + 232);
+    this.cppPlayClip("enter", { onEnd: this.cppOnEnterComplete });
   }
 
-  // DinosaurTyrannosaurus::vfunc_97 @ 0x10e24ec
-  updateStateCSTyrannoEnter() {
-    return undefined;
+  updateStateCSTyrannoEnter() {}
+
+  exitStateCSTyrannoEnter() {}
+
+  // "onEnterComplete" (0x10e4080)
+  cppOnEnterComplete() {
+    this.cppSetState(STATE_WAIT);
   }
 
-  // DinosaurTyrannosaurus::vfunc_98 @ 0x10e24f0
-  exitStateCSTyrannoEnter() {
-    this._tyrannoCallback = null;
-    return undefined;
-  }
-
-  // DinosaurTyrannosaurus::vfunc_99 @ 0x10e24f4
+  // DinosaurTyrannosaurus::vfunc_99 (0x10e24f4)
   enterStateCSTyrannoWait() {
-    bindTyrannoClipCallback(this, "onIdleContinued", () => this.updateStateCSTyrannoWait());
-    return "onIdleContinued";
+    this.cppArmTimeout();
+    if (this.charmed) this.cppCharmRoutine();
+    else this.cppPlayIdle();
   }
 
-  // DinosaurTyrannosaurus::vfunc_100 @ 0x10e26d8
+  // DinosaurTyrannosaurus::vfunc_100 (0x10e26d8): an empty lane forgets the pending roar
   updateStateCSTyrannoWait() {
-    // Mirrors 0x10e26d8: checks timeout/action limits (sub_d45224 / sub_111ca2c -> state 13 withdraw),
-    // scans targetable zombies via vfunc_94, enters eat state 11 immediately when charmed (sub_111c72c),
-    // or schedules/fires roar state 10 after RoarDelay (+0x138, default 5.0s in DinoTyrannosaurus@PropertySheets).
-    const FLT_MAX = 3.4028235e38;
-    const maxRoars = Number(this.props?.MaxTimesToRoar ?? 2);
-    const maxEats = Number(this.props?.MaxZombiesToEat ?? 5);
-    if (this.exiting || (Number(this._roarsUsed || 0) >= maxRoars) || (Number(this._eatsUsed || 0) >= maxEats)) {
-      return setTyrannoState(this, 13, false);
+    if (this.cppMustLeave()) {
+      this.cppSetState(STATE_WITHDRAW);
+      return;
     }
-    const targets = this.collectTargetableZombiesInRect(this.getActionTriggerRect());
-    if (targets.length === 0) {
-      this._roarTriggerTime = FLT_MAX;
-      return FLT_MAX;
+    if (!this.collectTargetableZombiesInRect().length) {
+      this._dnRoarAt = Number.POSITIVE_INFINITY;
+      return;
     }
     if (this.charmed) {
-      return setTyrannoState(this, 11, false);
+      this.cppSetState(STATE_EAT);
+      return;
     }
-    const curTime = Number(this.board?.time ?? this.board?.elapsed ?? 0);
-    const triggerAt = typeof this._roarTriggerTime === "number" ? this._roarTriggerTime : FLT_MAX;
-    if (curTime >= triggerAt) {
-      this._roarTriggerTime = FLT_MAX;
-      this._roarsUsed = Number(this._roarsUsed || 0) + 1;
-      return setTyrannoState(this, 10, false);
+    if (this.cppNow() >= this._dnRoarAt) {
+      this._dnRoarAt = Number.POSITIVE_INFINITY;
+      this.cppSetState(STATE_ROAR);
+    } else if (this._dnRoarAt === Number.POSITIVE_INFINITY) {
+      this._dnRoarAt = this.cppNow() + Number(this.cppProps().RoarDelay ?? 5);
     }
-    if (triggerAt >= FLT_MAX) {
-      const roarDelay = Number(this.props?.RoarDelay ?? 5.0);
-      this._roarTriggerTime = curTime + roarDelay;
-    }
-    return this._roarTriggerTime;
   }
 
-  // DinosaurTyrannosaurus::vfunc_101 @ 0x10e2998
-  exitStateCSTyrannoWait() {
-    this._tyrannoCallback = null;
-    return undefined;
-  }
+  exitStateCSTyrannoWait() {}
 
-  // DinosaurTyrannosaurus::vfunc_102 @ 0x10e3048
+  // DinosaurTyrannosaurus::vfunc_102 (0x10e3048)
   enterStateCSTyrannoRoar() {
-    bindTyrannoClipCallback(this, "onRoarAnimComplete", () => this.exitStateCSTyrannoRoar());
-    return "onRoarAnimComplete";
+    this.cppTimeoutOff();
+    this.cppPlayClip("roar", { onEnd: this.cppOnAttackComplete });
   }
 
-  // DinosaurTyrannosaurus::vfunc_103 @ 0x10e3378
-  updateStateCSTyrannoRoar() {
-    return undefined;
-  }
+  updateStateCSTyrannoRoar() {}
 
-  // DinosaurTyrannosaurus::vfunc_104 @ 0x10e337c
-  exitStateCSTyrannoRoar() {
-    this._tyrannoCallback = null;
-    return undefined;
-  }
+  exitStateCSTyrannoRoar() {}
 
-  // DinosaurTyrannosaurus::vfunc_105 @ 0x10e2d08
+  // DinosaurTyrannosaurus::vfunc_105 (0x10e2d08)
   enterStateCSTyrannoEat() {
-    bindTyrannoClipCallback(this, "onEatAnimComplete", () => this.exitStateCSTyrannoEat());
-    return "onEatAnimComplete";
+    this.cppTimeoutOff();
+    this.cppPlayClip("eat_charmed", { onEnd: this.cppOnAttackComplete });
   }
 
-  // DinosaurTyrannosaurus::vfunc_106 @ 0x10e3040
-  updateStateCSTyrannoEat() {
-    return undefined;
+  updateStateCSTyrannoEat() {}
+
+  exitStateCSTyrannoEat() {}
+
+  // "onRoarAnimComplete" (0x10e4410) / "onEatAnimComplete" (0x10e3840)
+  cppOnAttackComplete() {
+    this.cppSetState(STATE_COOLDOWN);
   }
 
-  // DinosaurTyrannosaurus::vfunc_107 @ 0x10e3044
-  exitStateCSTyrannoEat() {
-    this._tyrannoCallback = null;
-    return undefined;
+  // DinosaurTyrannosaurus::vfunc_68 (0x10e3e5c): "use_action" of the roar and of the bite
+  onCreatureStateChanged(command) {
+    if (command !== "use_action") return;
+    if (this._dnState === STATE_ROAR) this.cppRoar();
+    else if (this._dnState === STATE_EAT) this.cppEat();
   }
 
-  // DinosaurTyrannosaurus::vfunc_108 @ 0x10e384c
+  // DinosaurTyrannosaurus::vfunc_108 (0x10e384c): Cooldown after a roar and after a bite alike (the EatCooldown the bite
+  // writes into the same timer is overwritten here)
   enterStateCSTyrannoCooldown() {
-    this._tyrannoCooldown = 0;
-    return undefined;
+    this._dnRestUntil = this.cppNow() + Number(this.cppProps().Cooldown ?? 10);
+    this.cppPlayIdle();
   }
 
-  // DinosaurTyrannosaurus::vfunc_109 @ 0x10e39dc
-  updateStateCSTyrannoCooldown(dt) {
-    this._tyrannoCooldown = (this._tyrannoCooldown || 0) + Number(dt ?? 0);
-    return this._tyrannoCooldown;
+  // DinosaurTyrannosaurus::vfunc_109 (0x10e39dc)
+  updateStateCSTyrannoCooldown() {
+    if (this.cppNow() < this._dnRestUntil) return;
+    const props = this.cppProps();
+    const done = this.charmed
+      ? this._dnEaten >= Math.trunc(Number(props.MaxZombiesToEat ?? 5))
+      : this._dnRoars >= Math.trunc(Number(props.MaxTimesToRoar ?? 2));
+    this.cppSetState(done ? STATE_WITHDRAW : STATE_WAIT);
   }
 
-  // DinosaurTyrannosaurus::vfunc_110 @ 0x10e3ac0
-  exitStateCSTyrannoCooldown() {
-    return undefined;
-  }
+  exitStateCSTyrannoCooldown() {}
 
-  // DinosaurTyrannosaurus::vfunc_111 @ 0x10e299c
+  // DinosaurTyrannosaurus::vfunc_111 (0x10e299c): at Timeout or on its leave wave it goes at ExitSpeedup
   enterStateCSTyrannoWithdraw() {
-    bindTyrannoClipCallback(this, "onExitComplete", () => this.exitStateCSTyrannoWithdraw());
-    return "onExitComplete";
+    this._exiting = true;
+    if (this.cppMustLeave()) this.cppExitSpeedup();
+    this.cppPlayClip(this.charmed ? "exit_charmed" : "exit", { onEnd: this.cppDestroy }); // "onExitComplete" (0x10e440c)
   }
 
-  // DinosaurTyrannosaurus::vfunc_112 @ 0x10e2d00
-  updateStateCSTyrannoWithdraw() {
-    return undefined;
+  updateStateCSTyrannoWithdraw() {}
+
+  exitStateCSTyrannoWithdraw() {}
+
+  // ------------------------------------------------------------------------------------------------ roar and bite
+
+  // sub_10e1d14
+  cppRoar() {
+    const board = this.m_board;
+    const targets = this.collectTargetableZombiesInRect();
+    this._dnRoars++;
+    for (const z of targets) {
+      z.walkingRight = false; // sub_c41290(z, 0): faces forward
+      board._applyZombieCondition(z, "terrified", TERRIFIED_UNTIL_CLEARED);
+    }
   }
 
-  // DinosaurTyrannosaurus::vfunc_113 @ 0x10e2d04
-  exitStateCSTyrannoWithdraw() {
-    this._tyrannoCallback = null;
-    return undefined;
+  // sub_10e3380: one zombie of the eat rect, picked uniformly, takes a fatal hit with damage flag bit 41: its head pops off
+  // (sub_c47e24) and it is gone without a die clip
+  cppEat() {
+    const board = this.m_board;
+    const targets = this.collectTargetableZombiesInRect();
+    if (!targets.length) return;
+    const z = targets[Math.floor(Math.random() * targets.length)];
+    this._dnEaten++;
+    if (!z.headDropped && !z.skipHeadDropState && !(z.rawProps && z.rawProps.SkipHeadDropState) && !z.keepHeadOnDie && !z.isGarg) {
+      z.headDropped = true;
+      board._spawnZombiePartDrop(z, "head");
+    }
+    board._dropZombieLootAndScoreOnce(z);
+    const i = board.zombies.indexOf(z);
+    if (i !== -1) board.zombies.splice(i, 1);
+  }
+
+  // ------------------------------------------------------------------------------------------------ charm and filter
+
+  // Dinosaur::vfunc_90 (0x10e4ebc), inherited
+  canInteractWithZombies() {
+    return !this.charmed;
+  }
+
+  // DinosaurTyrannosaurus::vfunc_91 (0x10e17d0)
+  applyPerfumeCharm() {
+    this.charmed = true;
+    this.cppCharmRoutine();
+  }
+
+  // sub_10e17f4: a waiting T. Rex shows the charm at once, also each time it comes back to waiting
+  cppCharmRoutine() {
+    if (this._dnState !== STATE_WAIT) return;
+    this.cppPlayClip("charmed_activate", { onEnd: this.cppOnStartCharmedComplete });
+  }
+
+  // "onStartCharmedComplete" (0x10e4244)
+  cppOnStartCharmedComplete() {
+    if (this._dnState === STATE_WAIT) this.cppPlayIdle();
+  }
+
+  // DinosaurTyrannosaurus::vfunc_54 (0x10e16a8): AttackRect from the left edge of the board (mX is not added to the T. Rex)
+  getActionTriggerRect() {
+    return this.cppLaneRect(this.cppProps().AttackRect, 0);
+  }
+
+  // the rect of vfunc_94 while charmed: EatRect from column EatGridX
+  cppEatRect() {
+    return this.cppLaneRect(this.cppProps().EatRect, Math.trunc(Number(this.cppProps().EatGridX ?? 6)) * 64 + 200);
+  }
+
+  cppLaneRect(rect, left) {
+    const h = Math.trunc(Number(rect && rect.mHeight) || 0);
+    return {
+      mX: left + Math.trunc(Number(rect && rect.mX) || 0),
+      mY: Math.trunc(this.cppGroundY() - this._dnZ - h + (Number(rect && rect.mY) || 0)),
+      mWidth: Math.trunc(Number(rect && rect.mWidth) || 0),
+      mHeight: h,
+    };
+  }
+
+  // DinosaurTyrannosaurus::vfunc_94 (0x10e3b48): the zombies of its own lane in that rect
+  collectTargetableZombiesInRect() {
+    const lane = Number(this.row || 0);
+    return this.cppZombiesIn(this.charmed ? this.cppEatRect() : this.getActionTriggerRect(), lane, lane);
+  }
+
+  // DinosaurTyrannosaurus::vfunc_95 (0x10e3ac4): frozen or otherwise stuck zombies count, and there is no
+  // UnaffectedZombies test (the override does not call Dinosaur's)
+  canAffectZombie(z) {
+    return Boolean(z) && !this.cppIsPlantSide(z) && !this.cppIsHeld(z) && !this.cppIsDying(z)
+      && !z.isGeneralActor && !z.isZombossMech;
   }
 }

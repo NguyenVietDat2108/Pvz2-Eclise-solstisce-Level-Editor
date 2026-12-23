@@ -78,8 +78,10 @@ export class ZombieDarkWizardZapActionHandler extends ZombieActionHandler {
       this.cppFinish();
       return;
     }
-    // sub_afe100 (0xafe100): plays 5-char cast clip "sheep" with "onAnimationDone" completion delegate
-    z.cppPlayAnim("sheep", "once", () => this.cppFinish());
+    // sub_afe100 (0xafe100): plays 5-char cast clip "sheep" with "onAnimationDone" completion delegate. Only the C++ class
+    // cores advance that clip: the default runtime draws the cast through smashClip, and a rig clip nobody advances
+    // would stay on its first frame for good.
+    if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) z.cppPlayAnim("sheep", "once", () => this.cppFinish());
   }
 
   // ZombieDarkWizardZapActionHandler::vfunc_17 @ 0xafe300

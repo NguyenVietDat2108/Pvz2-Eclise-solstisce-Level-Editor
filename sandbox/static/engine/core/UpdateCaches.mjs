@@ -418,6 +418,7 @@ export function ensureUpdateCaches(sim) {
       hasExact(fwChain, "PlantShadowShroom") ||
       hasExact(fwChain, "PlantShadowPeashooter") ||
       hasExact(fwChain, "PlantMurkadamiaNut") ||
+      hasExact(fwChain, "PlantMurkadamia") ||
       hasExact(fwChain, "PlantNoctarine")
     );
     const hasShadowProps = Boolean(
@@ -681,6 +682,20 @@ export function getGridMeta(sim, gOrId) {
   const id = typeof gOrId === "string" ? gOrId : gOrId.id;
   if (!id) return null;
   return ensureUpdateCaches(sim).gridMetaMap.get(String(id).toLowerCase()) || null;
+}
+
+// GridItem::vfunc_20 (0x806550; the gravestone override 0x1267c24 gives the same rect): x = col * 64 + 200 +
+// HitRectOffsetX, w = 64 + HitRectOffsetWidth, board units. Projectiles and plant ranges test that rect (Projectile::
+// vfunc_51 0xca2dc8 -> sub_86f340), so the sheep stone (SheepForceProps -550 / 1100) takes every shot in its row.
+// Returns [left, right] for a rect wider than two cells, else null.
+export function laneWideGridSpan(sim, g) {
+  if (!g || !g.destructible || !(g.hp > 0)) return null;
+  const gm = getGridMeta(sim, g);
+  const props = (g.props && Object.keys(g.props).length) ? g.props : ((gm && gm.props) || {});
+  const offW = Number(props.HitRectOffsetWidth) || 0;
+  if (offW <= 64) return null;
+  const left = g.col * 64 + 200 + (Number(props.HitRectOffsetX) || 0);
+  return [left, left + 64 + offW];
 }
 
 // PopAnim id of a zombie's current rig: a camel that dropped its sign draws with its re-rig type (sub_c3cde0)

@@ -117,16 +117,13 @@ function cppEnterMissileToeState(self, nextState, board) {
     const now = Number((board && board.time) || 0);
     const endDur = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
     const remToFinish = Math.max(0, Number(self.m_reloadFinishTime || 0) - now);
-    if (remToFinish > endDur) {
-      p.reloadTimer = remToFinish;
-      p.reloadElapsed = 0;
-    } else {
-      // Armed pre-PF recovery: briefly enters state 13 ("reload") for 1 tick before state 14 ("reload_end", 79f = 2.633s)
-      const dtStep = 1.0 / 60.0;
-      p.reloadTimer = endDur + dtStep * 2.0;
-      p.reloadElapsed = 0;
-      self.m_reloadFinishTime = now + dtStep;
-    }
+    // vfunc_36 (0xf3650c) holds state 13 until the cooldown ends and only then plays "reload_end" (state 14), so the plant
+    // is armed again one reload_end clip after the cooldown; with no cooldown left (Plant Food on an armed plant) state 13
+    // lasts one tick
+    const dtStep = 1.0 / 60.0;
+    if (remToFinish <= 0) self.m_reloadFinishTime = now + dtStep;
+    p.reloadTimer = Math.max(remToFinish, dtStep) + endDur;
+    p.reloadElapsed = 0;
   }
   return nextState;
 }
@@ -245,7 +242,9 @@ export class PlantMissileToe extends PlantFramework {
 
     const wasReloadingPrePf = (p.reloadTimer || 0) > 0;
     const now = Number(board.time || 0);
-    this.m_reloadFinishTime = wasReloadingPrePf ? (now + Number(p.reloadTimer || 0)) : 0;
+    // reloadTimer still carries the reload_end clip that follows the cooldown (cppEnterMissileToeState)
+    const endDurPrePf = cppGetMissileToeClipDuration(board, p, "reload_end", 79.0 / 30.0);
+    this.m_reloadFinishTime = wasReloadingPrePf ? (now + Math.max(0, Number(p.reloadTimer || 0) - endDurPrePf)) : 0;
 
     if (board.aimingArtilleryPlant === p) {
       board.aimingArtilleryPlant = null;

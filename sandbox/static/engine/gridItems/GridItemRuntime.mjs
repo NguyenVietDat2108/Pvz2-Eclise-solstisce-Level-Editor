@@ -1,4 +1,5 @@
 /* APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs) */
+import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 let _installGridItemRuntime_done = false;
 export function installGridItemRuntime() {
   if (_installGridItemRuntime_done) return;
@@ -6,6 +7,22 @@ export function installGridItemRuntime() {
 
   const { COLS, ROWS, PLANT_CELL_Y, ZOMBIE_CELL_Y, clamp } = window.PvZ2ApkShared;
   let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
+
+  // effectobject_trapfire = EffectObject_DamageOverTime with PROPERTYSHEETS.json EffectObjectTrapFire.
+  // The effect sits at the tile's ground point (232 + col*64, 222 + row*76) minus PopAnimRenderOffset
+  // (0x12f94a8); DamageArea {80, 60, 20, 60} is measured from that corner, so from the ground point it is -16, -56.
+  const TRAP_FIRE = {
+    pam: "POPANIM_EFFECTS_ZOMBOSS_LOSTCITY_FIRE",
+    offset: [96, 116],
+    area: { dx: 80 - 96, dy: 60 - 116, w: 20, h: 60 },
+    rampUp: 20.0 / 30.0,   // "idle", 20 frames
+    loop: 2.0,             // "idle2" repeated for DurationInSeconds
+    rampDown: 20.0 / 30.0, // "idle3", 20 frames
+    dps: 1200,
+    flags: ["fire", "ash_death", "hits_shield_and_body"],
+    startSfx: "Play_LostCity_Trap_Flame_Start",
+    stopSfx: "Play_LostCity_Trap_Flame_Stop",
+  };
   if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
 
@@ -1267,6 +1284,7 @@ export function installGridItemRuntime() {
       if (typeof item.animOffset !== "number" || !Number.isFinite(item.animOffset)) {
         item.animOffset = typeof savedNumericAnimOff === "number" && Number.isFinite(savedNumericAnimOff) ? savedNumericAnimOff : 0;
       }
+      if (gm.isOctoTarget || gm.isSauceTarget) this._installPlantTarget(item);
       this.gridItems.push(item);
 
       if (gm.isGoldTile && Number(mergedItemProps.SunGrantedOnFirstPlant || 0) > 0) {
@@ -1380,13 +1398,6 @@ export function installGridItemRuntime() {
       } else if (gm && gm.isSpeaker) {
         this._getPam("popanim", "POPANIM_EFFECTS_80S_SPEAKER");
         this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_80S_SPEAKER", "death", 50.0 / 30.0, { x: 97, y: 123 }, null));
-      } else if (gm && gm.isOctoTarget) {
-        this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
-        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE", "die", 60.0 / 30.0, { x: 99, y: 115 }, null, 20));
-        if (typeof this._playSfx === "function") this._playSfx("Play_Zomb_Beach_Octo_Die", g.col);
-      } else if (gm && gm.isSauceTarget) {
-        this._getPam("popanim", "POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT");
-        this.splats.push(makeSeamlessGridDeathSplat("POPANIM_EFFECTS_SALAD_CONVERSION_EFFECT", "animation3", 16.0 / 30.0, { x: 99, y: 115 }, null, 20));
       } else if (g && /^spend_\d+$/i.test(String(g.id || "")) && String(g.popAnim || (gm && gm.popAnim) || "").toUpperCase() === "POPANIM_SUNOBJECTIVE_METER") {
         this._getPam("popanim", "POPANIM_SUNOBJECTIVE_METER");
         this.splats.push(makeSeamlessGridDeathSplat("POPANIM_SUNOBJECTIVE_METER", "completion", 84.0 / 30.0, null, 0.95));
@@ -1448,8 +1459,9 @@ export function installGridItemRuntime() {
         const cRec = cIdx && cIdx.byId ? cIdx.byId.get(cid) : null;
         if (cRec && cRec.objclass === "CollectablePlantfoodType" && typeof this._spawnPfDrop === "function") {
           this._spawnPfDrop(gx, gy - 8);
-        } else if (cRec && cRec.objclass === "CollectableCoinType" && typeof this._spawnLawnCoin === "function") {
-          this._spawnLawnCoin(gx, gy, cRec.coinValue || 10, 0, cRec.id);
+        } else if (cRec && (/^Collectable(Coin|Gem|MoneyBag)Type$/.test(cRec.objclass) || cRec.collectableClass === "CollectableSprout")) {
+          // VaseBreaker (0xa32560): tossed from the ground point of the vase
+          spawnLawnCollectable(this, cRec.id, { x: 232 + g.col * 64, y: 222 + g.row * 76, z: 0 });
         } else if (typeof this._spawnSunOrb === "function") {
           const sv = (cRec && cRec.sunValue > 0) ? cRec.sunValue : 50;
           this._spawnSunOrb(gx, gy, sv, gy + 16, false);
@@ -1496,9 +1508,47 @@ export function installGridItemRuntime() {
       return res;
     },
 
+    // planttarget_squid / planttarget_sauce are GridItemPlantConditionTargets: bound to the plant they cover
+    // (_wrappedPlant, kept out of serialization) and, as GridItemBreakableTargets, a lethal hit starts their death
+    // animation instead of removing them (vfunc_35 0x132a720 caps the damage at HP - 1 and calls sub_132a920)
+    _installPlantTarget(g) {
+      let hp = g.hp;
+      Object.defineProperty(g, "hp", {
+        enumerable: true,
+        configurable: true,
+        get: () => hp,
+        set: (v) => { hp = (v <= 0 && this._beginGridDeathAnim(g)) ? 1 : v; },
+      });
+      Object.defineProperty(g, "_wrappedPlant", { writable: true, enumerable: false, configurable: true, value: null });
+    },
+
+    // sub_132a920 (0x132a920): the target stays on the board at 1 HP, is no longer targetable (vfunc_50 reads u8_155)
+    // and is destroyed when the death clip ends, so the plant it holds stays hidden and silent until then
+    _beginGridDeathAnim(g) {
+      if (!g) return false;
+      if (g._dying) return true;
+      const gm = this._h2_ensureGridIndex().byId.get(String(g.id || "").toLowerCase());
+      if (!gm || !(gm.isOctoTarget || gm.isSauceTarget)) return false;
+      const props = g.props && Object.keys(g.props).length ? g.props : gm.props || {};
+      const pam = g.popAnim ? this._getPam("popanim", g.popAnim) : null;
+      const clip = String(props.PopAnimDeathAnim || "");
+      const meta = pam && pam.clips && pam.clips[clip];
+      if (!meta) return false;
+      const frames = Number(meta.frameCount || (meta.end - meta.start + 1) || 1);
+      g._dying = { clip, elapsed: 0, dur: frames / Math.max(1, Number(meta.fps || pam.fps || 30)) };
+      g.destructible = false;
+      g.hasDirectHitRect = false;
+      // a Hot Potato squash is dropped here so the sushi is visible. This follows the user's description of the game;
+      // no reset of +0x14c was found in the listing
+      delete g._meltScaleY;
+      g.hp = 1;
+      return true;
+    },
+
     _destroyGridItemAt(giIdx, opts = null) {
       const g = this.gridItems[giIdx];
       if (!g) return;
+      if (!(opts && opts.deathAnimDone) && this._beginGridDeathAnim(g)) return;
       if (typeof g.unregisterFromBoardManager === "function") g.unregisterFromBoardManager(this);
       const idx = this._h2_ensureGridIndex();
       const gm = idx.byId.get(String(g.id || "").toLowerCase()) || null;
@@ -1543,7 +1593,7 @@ export function installGridItemRuntime() {
           const wantSpDie = g._spawnerOpened ? "open_die" : "closed_die";
           if (gPamDestroy.clips[wantSpDie]) dClip = wantSpDie;
         }
-        // the octopus and the sauce get their death clip from _r4_applyGridDestructionSideEffects
+        // the octopus and the sauce already played their death clip on the item (_beginGridDeathAnim)
         if (dClip && !(gm && (gm.isOctoTarget || gm.isSauceTarget))) {
           const dcMeta = gPamDestroy.clips[dClip];
           const dcDur = (dcMeta && dcMeta.frameCount && dcMeta.fps) ? (dcMeta.frameCount / dcMeta.fps) : 2.0;
@@ -1599,8 +1649,21 @@ export function installGridItemRuntime() {
       const bpxY = CELL_H / 76.0;
       const baseCellX = LAWN_X + (g.col + 0.5) * CELL_W;
       const baseCellY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
-      const sx = posFlags.has("lockx") ? baseCellX : (baseCellX + Number(off.x || 0) * BOARD_TO_PX);
-      const groundSy = posFlags.has("locky") ? baseCellY : (baseCellY + Number(off.y || 0) * bpxY);
+      // GridItemProjectileTrap::vfunc_72 (0x12a3424): a "lockx"/"locky" axis is the trap tile's own position plus
+      // ProjectileFireOriginOffset; an axis that is NOT locked uses the offset as an absolute board coordinate.
+      // boulder_trap_falling_forward = lockx, offset {32, 190, 300}: the boulder drops at the top of the trap's
+      // column (board y 190) and rolls down through every lane of that column.
+      const tileLeftX = LAWN_X + g.col * CELL_W;
+      const tileTopY = LAWN_Y + g.row * CELL_H;
+      // (an unlocked axis left at 0 would sit off the lawn, so that case keeps the trap tile's own centre)
+      const offX = Number(off.x || 0);
+      const offY = Number(off.y || 0);
+      const sx = posFlags.has("lockx")
+        ? tileLeftX + Number(off.x ?? 32) * BOARD_TO_PX
+        : (offX !== 0 ? LAWN_X + (offX - 200.0) * BOARD_TO_PX : baseCellX);
+      const groundSy = posFlags.has("locky")
+        ? (offY !== 0 ? tileTopY + offY * bpxY : baseCellY)
+        : (offY !== 0 ? LAWN_Y + (offY - 160.0) * bpxY : baseCellY);
       const zPx = Math.max(0, Number(off.z ?? 24) * bpxY);
       const sy = groundSy - zPx;
 
@@ -1661,23 +1724,6 @@ export function installGridItemRuntime() {
       const effVx = (vxBoard === 0 && vyBoard === 0 && !hasVerticalDrop && !isStationaryZoneProj && !projDef.getField("RollingVelocity"))
         ? (300 * BOARD_TO_PX)
         : (vxBoard * BOARD_TO_PX);
-
-      if (vxBoard === 0 && vyBoard > 0) {
-        for (let r = g.row; r < ROWS; r++) {
-          for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-            const p = this.plants[pi];
-            if (p && p.col === g.col && p.row === r && typeof this._damagePlantFromEat === "function") {
-              this._damagePlantFromEat(null, p, baseDmg || 1800);
-            }
-          }
-          for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-            const z = this.zombies[zi];
-            if (z && z.row === r && Math.abs(z.x - baseCellX) < CELL_W * 0.55 && typeof this._damageZombie === "function") {
-              this._damageZombie(z, baseDmg || 1800, true, [], false, { damageFlags: dmgFlags.length ? dmgFlags : ["crushing"] });
-            }
-          }
-        }
-      }
 
       const parsedAlias = typeof this._h4_parseRtidAlias === "function"
         ? this._h4_parseRtidAlias(String(projRaw))
@@ -1777,14 +1823,90 @@ export function installGridItemRuntime() {
       return false;
     },
 
+    // One effectobject_trapfire on a tile: "idle" once, "idle2" for DurationInSeconds, "idle3" once.
+    // Start sound when it appears, Stop sound when "idle3" ends (vfunc_23 0x8f3be8).
+    _spawnTrapFire(col, row) {
+      if (!Array.isArray(this.trapFires)) this.trapFires = [];
+      this.trapFires.push({ col, row, t: 0 });
+      this._playSfx(TRAP_FIRE.startSfx, col);
+      if (!Array.isArray(this.splats)) return;
+      this._getPam("popanim", TRAP_FIRE.pam);
+      this.splats.push({
+        pam: TRAP_FIRE.pam,
+        clip: "idle",
+        clipSeq: [
+          { clip: "idle", dur: TRAP_FIRE.rampUp },
+          { clip: "idle2", dur: TRAP_FIRE.loop, loop: true },
+          { clip: "idle3", dur: TRAP_FIRE.rampDown },
+        ],
+        x: LAWN_X + (col + 0.5) * CELL_W,
+        y: LAWN_Y + (row + 62.0 / 76.0) * CELL_H,
+        pamAnchor: TRAP_FIRE.offset,
+        scale: (CELL_H / 152.0) / 0.78,
+        elapsed: 0,
+        dur: TRAP_FIRE.rampUp + TRAP_FIRE.loop + TRAP_FIRE.rampDown,
+        _fixedDuration: true,
+      });
+    },
+
+    // The timed loop step is advanced without the clip callback (0x1232cb4 calls sub_12329d0 directly), so the
+    // effect stays in its damaging state until "idle3" has finished: it burns from the end of "idle" to the end.
+    _updateTrapFires(dt) {
+      const list = this.trapFires;
+      if (!Array.isArray(list) || !list.length) return;
+      const end = TRAP_FIRE.rampUp + TRAP_FIRE.loop + TRAP_FIRE.rampDown;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const f = list[i];
+        const burn = Math.min(f.t + dt, end) - Math.max(f.t, TRAP_FIRE.rampUp);
+        f.t += dt;
+        if (burn > 0) this._burnTrapFireTile(f.col, f.row, TRAP_FIRE.dps * burn);
+        if (f.t >= end) {
+          this._playSfx(TRAP_FIRE.stopSfx, f.col);
+          list.splice(i, 1);
+        }
+      }
+    },
+
+    // Whatever is in that lane and overlaps the strip burns, except flying zombies
+    // (EffectObject_DamageOverTime::vfunc_18 0x8f359c skips them through sub_c3e430).
+    _burnTrapFireTile(col, row, dmg) {
+      const a = TRAP_FIRE.area;
+      const x = 232.0 + col * 64.0 + a.dx;
+      const y = 222.0 + row * 76.0 + a.dy;
+      const inFire = (r) => r.mX < x + a.w && r.mX + r.mWidth > x && r.mY < y + a.h && r.mY + r.mHeight > y;
+      const zombies = Array.isArray(this.zombies) ? this.zombies : [];
+      for (let zi = zombies.length - 1; zi >= 0; zi--) {
+        const z = zombies[zi];
+        if (!z || z.row !== row || z.hp <= 0 || z.flying || z.mowedDown || z.bleedingOut) continue;
+        if (inFire(this._getZombieCollisionRectBoard(z))) {
+          this._damageZombie(z, dmg, false, [], true, { damageFlags: TRAP_FIRE.flags });
+        }
+      }
+      const plants = Array.isArray(this.plants) ? this.plants : [];
+      for (let pi = plants.length - 1; pi >= 0; pi--) {
+        const p = plants[pi];
+        if (!p || p.row !== row || p.hp <= 0 || p.invulnerable || p.isMint || p.instantFuse > 0) continue;
+        if (inFire(this._getPlantCollisionRectBoard(p))) this._damagePlantFromEat(null, p, dmg);
+      }
+      const items = Array.isArray(this.gridItems) ? this.gridItems : [];
+      for (let gi = items.length - 1; gi >= 0; gi--) {
+        const og = items[gi];
+        if (!og || og.row !== row || !og.destructible || !(og.hp > 0)) continue;
+        if (!inFire({ mX: 200.0 + og.col * 64.0, mY: 160.0 + og.row * 76.0, mWidth: 64, mHeight: 76 })) continue;
+        og.hp -= dmg;
+        if (og.hp <= 0) this._destroyGridItemAt(gi);
+      }
+    },
+
     _updateGridItems(dt) {
+      if (dt > 0) this._updateTrapFires(dt); // flames outlive their trap
       if (!(dt > 0) || !Array.isArray(this.gridItems) || !this.gridItems.length) return;
       const idx = this._h2_ensureGridIndex();
       const simStandalone = !(typeof this.time === "number" && this._r4AutoFrameTime === this.time);
 
       for (let i = this.gridItems.length - 1; i >= 0; i--) {
         const g = this.gridItems[i];
-        if (!g) continue;
+        if (!g || g._dying) continue; // dying targets are stepped by stepMinecartsAndGridItems
         const gm = idx.byId.get(String(g.id || "").toLowerCase()) || null;
         const gProps = (g && g.props && Object.keys(g.props).length ? g.props : (gm && gm.props)) || {};
         const cx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
@@ -2012,6 +2134,7 @@ export function installGridItemRuntime() {
 
         // 6. GridItemGridRegionAreaOfEffectTrap (Lost City fire spreader tile): "*_down" while on cooldown, reset to "*_up"
         if (gm && gm.isAoeTrap) {
+          this._getPam("popanim", TRAP_FIRE.pam); // preload: the flames only live a few seconds
           const prevAoeCd = g._trapCooldown || 0;
           g._trapCooldown = Math.max(0, prevAoeCd - dt);
           if (prevAoeCd > 0 && g._trapCooldown <= 0 && !this._r4_hasTriggeringEntityOnTile(g, gProps)) {
@@ -2020,46 +2143,15 @@ export function installGridItemRuntime() {
           if (g._trapCooldown <= 0 && this._r4_hasTriggeringEntityOnTile(g, gProps)) {
             g._trapCooldown = Math.max(0.5, Number(gProps.TimeBetweenTriggersInSeconds ?? 6.0));
             this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-            const rampUpSfx = gProps.RampUpAudioEvent || "Play_LostCity_Trap_Flame_Start";
-            const rampDownSfx = gProps.RampDownAudioEvent || "Play_LostCity_Trap_Flame_Stop";
-            this._playSfx(rampUpSfx, g.col);
             const colRad = Math.max(0, Number(gProps.ColumnRadius ?? 9));
             const rowRad = Math.max(0, Number(gProps.RowRadius ?? 0));
             const stepDelay = Math.max(0, Number(gProps.TimeBetweenDamageEffectSpawnsInSeconds ?? 0.16));
-            if (rampDownSfx && Array.isArray(this.pendingAmbushActions)) {
-              const maxSpan = Math.max(1, colRad + rowRad);
-              this.pendingAmbushActions.push({
-                rem: Math.max(0.45, maxSpan * stepDelay + 0.35),
-                fn: () => { this._playSfx(rampDownSfx, g.col); },
-              });
-            }
-            const maxColTarget = g.col + colRad;
-            const maxRowTarget = g.row + rowRad;
-            for (let c = Math.max(0, g.col - colRad); c <= Math.min(COLS - 1, maxColTarget); c++) {
-              for (let r = Math.max(0, g.row - rowRad); r <= Math.min(ROWS - 1, maxRowTarget); r++) {
-                const distSteps = Math.abs(c - g.col) + Math.abs(r - g.row);
-                const applyCellFire = () => {
-                  const tx = LAWN_X + (c + 0.5) * CELL_W;
-                  const ty = LAWN_Y + (r + 0.5) * CELL_H;
-                  this.explosions.push({ x: tx, y: ty, t: 0.42, scale: 0.72 });
-                  for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
-                    const z = this.zombies[zi];
-                    if (z && z.hp > 0 && !z.flying && z.row === r && Math.abs(z.x - tx) < CELL_W * 0.55) {
-                      this._damageZombie(z, 1800, true, [], true, { damageFlags: ["fire", "ash_death"] });
-                    }
-                  }
-                  for (let pi = this.plants.length - 1; pi >= 0; pi--) {
-                    const p = this.plants[pi];
-                    if (p && p.col === c && p.row === r && !p.isPad && typeof this._damagePlantFromEat === "function") {
-                      this._damagePlantFromEat(null, p, 1800);
-                    }
-                  }
-                };
-                if (distSteps === 0 || stepDelay <= 0 || !Array.isArray(this.pendingAmbushActions)) {
-                  applyCellFire();
-                } else {
-                  this.pendingAmbushActions.push({ rem: distSteps * stepDelay, fn: applyCellFire });
-                }
+            for (let c = Math.max(0, g.col - colRad); c <= Math.min(COLS - 1, g.col + colRad); c++) {
+              for (let r = Math.max(0, g.row - rowRad); r <= Math.min(ROWS - 1, g.row + rowRad); r++) {
+                // vfunc_29: every step takes all remaining tiles at the smallest Chebyshev distance from the trap
+                const ring = Math.max(Math.abs(c - g.col), Math.abs(r - g.row));
+                if (ring === 0 || stepDelay <= 0 || !Array.isArray(this.pendingAmbushActions)) this._spawnTrapFire(c, r);
+                else this.pendingAmbushActions.push({ rem: ring * stepDelay, fn: () => this._spawnTrapFire(c, r) });
               }
             }
           }
@@ -2088,7 +2180,9 @@ export function installGridItemRuntime() {
             const actType = String(act.Type || "damage").toLowerCase();
             const areaType = String(act.TargetArea || "rect").toLowerCase();
             const rangeSq = Math.max(0.5, Number(act.RangeInGridSquares ?? 1.5));
-            const amt = Math.max(0, Number(act.Damage ?? 100));
+            // GridItemAction::Damage defaults to 0.0f in the binary ctor (compiled_editor_schema GridItemAction.Damage);
+            // a condition-only action (e.g. the Sheep Amulet's PConditions "sheeped") must not hurt anything.
+            const amt = Math.max(0, Number(act.Damage ?? 0));
             const entitiesSet = new Set((act.EntitiesToAffect || ["zombie"]).map((e) => String(e).toLowerCase()));
             const teamsSet = new Set((act.TeamsToAffect || gProps.Teams || ["everything"]).map((t) => String(t).toLowerCase()));
             const hitPam = act.HitPopAnim || "";
@@ -2141,8 +2235,31 @@ export function installGridItemRuntime() {
                 if (actType === "healing") {
                   const healedPlantHp = p.hp + amt;
                   p.hp = Math.min(p.maxHp || p.hp, healedPlantHp);
-                } else if (typeof this._damagePlantFromEat === "function") {
+                } else if (amt > 0 && typeof this._damagePlantFromEat === "function") {
                   this._damagePlantFromEat(null, p, amt);
+                }
+                // GridItemEntityTargeting::vfunc_75 (0xa1bcac) applies the whole GridItemAction, PConditions included.
+                // PlantConditions enum: sheeped = 2, groupsheeped = 22 -> plant turns into a passive sheep (Sheep Amulet).
+                if (Array.isArray(act.PConditions) && p.hp > 0) {
+                  for (let ci = 0; ci < act.PConditions.length; ci++) {
+                    const pc = act.PConditions[ci];
+                    const pcName = String((pc && pc.Condition) || "").toLowerCase();
+                    if (pcName !== "sheeped" && pcName !== "groupsheeped") continue;
+                    if (p.sheepedBy && p.sheepedBy !== g) continue;
+                    const pcDur = Number(this._r4_sampleGridRange(pc.Duration, 0));
+                    if (p.sheepedBy !== g) {
+                      const sheepPam = /SHEEP/i.test(String(act.HitPopAnim || "")) ? act.HitPopAnim : "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
+                      this._getPam("popanim", sheepPam);
+                      p.sheepedBy = g;
+                      p._sheepByGridItem = true;
+                      p._sheepElapsed = 0;
+                      p._sheepPam = sheepPam;
+                      p._sheepOffset = { mX: 0, mY: 20 };
+                      p.pendingShotTimer = -1;
+                    }
+                    // Duration <= 0 keeps the plant sheeped for as long as the amulet stands; otherwise refresh the timer.
+                    p._sheepUntil = pcDur > 0 ? (Number(this.time || 0) + pcDur) : undefined;
+                  }
                 }
               }
             }

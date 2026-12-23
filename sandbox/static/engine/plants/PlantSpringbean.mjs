@@ -62,7 +62,8 @@ function cppResolvePfImpactTime(board, p) {
 }
 
 function cppHasProximityTarget(self, board, p, props) {
-  // sub_eb2c28 (0xeb2c28): checks SpringbeanProps::RectZombieProximity (+468: {-60, -90, 135, 130}) on plant row
+  // sub_eb2c28 (0xeb2c28): checks SpringbeanProps::RectZombieProximity (+468: {-60, -90, 135, 130}) on plant row.
+  // Any zombie in the rect readies it: the toss filter (vfunc_110) is only used by the contact scan of state 12
   if (!board || !p || !Array.isArray(board.zombies)) return false;
   const prox = props.RectZombieProximity || { mX: -60, mY: -90, mWidth: 135, mHeight: 130 };
   const posX = p.worldX != null && typeof board._screenToBoardX === "function"
@@ -78,7 +79,7 @@ function cppHasProximityTarget(self, board, p, props) {
   };
   for (let zi = 0; zi < board.zombies.length; zi++) {
     const z = board.zombies[zi];
-    if (!z || z.row !== p.row || !self.canTriggerAbilityNow(z, board)) continue;
+    if (!z || z.row !== p.row || !(z.hp > 0) || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
     if (typeof board._getZombieCollisionRectBoard === "function" && typeof board._rectsOverlapStrictBoard === "function") {
       const zHit = board._getZombieCollisionRectBoard(z);
       if (board._rectsOverlapStrictBoard(proxRect, zHit)) return true;
@@ -566,17 +567,18 @@ export class PlantSpringbean extends PlantFramework {
     if (zombie.hp <= 0 || zombie.bleedingOut || zombie.mowedDown || zombie.hypnotized || zombie.isUnderDancerPiano) {
       return 0;
     }
+    // Zombie::vfunc_97 (0xc4d2ec): argument 0 reads ZombiePropertySheet +0x7c = CanBePlantTossedStrong, argument 1
+    // reads +0x7d = CanBePlantTossedWeak. PlantSpringbean (0xeb2e1c and the plant food toss at 0xeb36c0) always passes
+    // 0, so a zombie with CanBePlantTossedStrong = false (e.g. the Dino Bully) is never bounced, plant food or not.
+    void isStrong;
     const p = cppResolveSpringbeanPlant(this);
     if (board && p && typeof board._h4_isValidSpringbeanTarget === "function") {
-      return board._h4_isValidSpringbeanTarget(p, zombie, Boolean(isStrong)) ? 1 : 0;
+      return board._h4_isValidSpringbeanTarget(p, zombie, true) ? 1 : 0;
     }
     if (zombie.flying || zombie.isSpawnedFlying || (zombie.isStiltwalker && !zombie.stiltsLost)) {
       return 0;
     }
-    if (isStrong) {
-      return zombie.canBePlantTossedStrong === false ? 0 : 1;
-    }
-    return zombie.canBePlantTossed === false ? 0 : 1;
+    return zombie.canBePlantTossedStrong === false ? 0 : 1;
   }
 }
 

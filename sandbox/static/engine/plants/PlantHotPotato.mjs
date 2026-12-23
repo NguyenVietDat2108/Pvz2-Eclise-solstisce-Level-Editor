@@ -41,16 +41,15 @@ function cppResolveHotPotatoProps(board, p, tierPropsHint = null) {
 }
 
 function cppSpawnHotPotatoSteam(self, board, p) {
-  // sub_e6ebc0 (0xe6ebc0): spawns "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX" (or "POPANIM_EFFECTS_HOTPOTATO_STEAMFX")
-  // clip "animation" at the target base when entering HOTPOTATOSTATE_MELTINGBLOCK.
+  // sub_e6ebc0 (0xe6ebc0): spawns "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX" clip "animation" at the target base
+  // when entering HOTPOTATOSTATE_MELTINGBLOCK, for every kind of target.
   if (!board || !p || p._hotPotatoSteamSpawned || !Array.isArray(board.splats)) return;
   p._hotPotatoSteamSpawned = true;
   const { lawnX, lawnY, cellW, cellH } = cppGetLayoutMetrics();
   const hx = lawnX + (p.col + 0.5) * cellW;
-  const isIce = Boolean(p._hpIsIceBlock);
-  const steamPam = isIce ? "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX" : "POPANIM_EFFECTS_HOTPOTATO_STEAMFX";
+  const steamPam = "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX";
   const steamPamObj = typeof board._getPam === "function" ? board._getPam("popanim", steamPam) : null;
-  const steamNativeDur = isIce ? (113.0 / 30.0) : (89.0 / 30.0);
+  const steamNativeDur = 113.0 / 30.0;
   const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
   const steamDur = (rigApi && steamPamObj && typeof rigApi.getClipDuration === "function")
     ? rigApi.getClipDuration(steamPamObj, "animation", steamNativeDur)
@@ -63,7 +62,7 @@ function cppSpawnHotPotatoSteam(self, board, p) {
     y: lawnY + (p.row + 62.0 / 76.0) * cellH + 14.0,
     scale: 0.70,
     flipX: 0.98 / 0.70,
-    pamAnchor: isIce ? [201.0, 292.0] : [200.0, 272.0],
+    pamAnchor: [201.0, 292.0],
     pamAnchorInPamUnits: true,
     timeOffset: skipHeadSec,
     animRate: 1.0,
@@ -76,10 +75,10 @@ function cppSpawnHotPotatoSteam(self, board, p) {
   self.m_steamSpawned = true;
 }
 
-function cppSpawnIceBlockPuddle(self, board, p, meltDurSec) {
-  // sub_e6f764 (0xe6f764): spawns "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE" clip sequence
-  // "animation" -> "animation2" -> "animation3" on iceblock targets once m_spawnedPuddle (u8_34) is 0.
-  if (!board || !p || self.m_spawnedPuddle || p._hpHasSpawnedPuddle || !p._hpIsIceBlock || !Array.isArray(board.splats)) {
+function cppSpawnIceBlockPuddle(self, board, p) {
+  // sub_e6f764 (0xe6f764), called by sub_e6f680 once 30% of BlockMeltingDuration is left and u8_34 is 0: queues
+  // "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE" "animation", "animation2", "animation3", each once, for any target
+  if (!board || !p || self.m_spawnedPuddle || p._hpHasSpawnedPuddle || !Array.isArray(board.splats)) {
     return;
   }
   self.m_spawnedPuddle = true;
@@ -88,13 +87,12 @@ function cppSpawnIceBlockPuddle(self, board, p, meltDurSec) {
   if (typeof board._getPam === "function") {
     board._getPam("popanim", "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE");
   }
-  const holdPuddleDur = Math.max(2.0 / 30.0, meltDurSec - (50.0 / 30.0));
   board.splats.push({
     pam: "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE",
     clip: "animation",
     clipSeq: [
       { clip: "animation", dur: 50.0 / 30.0 },
-      { clip: "animation2", dur: holdPuddleDur },
+      { clip: "animation2", dur: 2.0 / 30.0 },
       { clip: "animation3", dur: 40.0 / 30.0 },
     ],
     x: lawnX + (p.col + 0.5) * cellW,
@@ -104,7 +102,7 @@ function cppSpawnIceBlockPuddle(self, board, p, meltDurSec) {
     pamAnchorInPamUnits: true,
     ground: true,
     elapsed: 0,
-    dur: (50.0 / 30.0) + holdPuddleDur + (40.0 / 30.0),
+    dur: 92.0 / 30.0,
     _fixedDuration: true,
   });
 }
@@ -141,6 +139,20 @@ function cppApplyProximityMeltDps(board, p, pProps, meltDt) {
   }
 }
 
+// sub_e6f680 (0xe6f680): every melting frame the target grid item's draw scale becomes x 1, y = the part of
+// BlockMeltingDuration left (+0x148 / +0x14c). A squid gets its full height back for the death clip (_beginGridDeathAnim)
+export function applyHotPotatoMeltScale(board, p, remaining) {
+  if (!board || !p || !Array.isArray(board.gridItems)) return;
+  for (const g of board.gridItems) {
+    if (!g || g.col !== p.col || g.row !== p.row || g._dying) continue;
+    const gm = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(g) : null;
+    const low = String(g.id || "").toLowerCase();
+    if ((gm && (gm.isFreezeEncase || gm.isZombieCondTarget || gm.isOctoTarget)) || low === "planttarget_squid" || low === "planttarget_iceblock" || low === "zombietarget_iceblock" || low === "zomboss_iceage_glacier_block") {
+      g._meltScaleY = remaining;
+    }
+  }
+}
+
 function cppFinishMeltingTarget(board, p, pProps) {
   // sub_e6f340 (0xe6f340): destroys melted iceblock / octopus GridItemBreakableTarget, thaws frosted plants on the tile,
   // and clears iceBlockTimer/freezeTimer on any encased zombie in the cell.
@@ -168,10 +180,9 @@ function cppFinishMeltingTarget(board, p, pProps) {
           board.gridItems.splice(gi, 1);
         }
       } else if (isOcto && canRemoveOcto) {
-        if (typeof board._recordDestroyedGridItem === "function") {
-          board._recordDestroyedGridItem(g.id);
-        }
-        board.gridItems.splice(gi, 1);
+        // sub_e6f340: a fatal hit, so the octopus plays its death clip before it is destroyed
+        if (typeof board._destroyGridItemAt === "function") board._destroyGridItemAt(gi, null);
+        else board.gridItems.splice(gi, 1);
       }
     }
   }
@@ -329,7 +340,7 @@ export class PlantHotPotato extends PlantFramework {
     if (!this.m_steamSpawned && curEl >= 1.20) {
       cppSpawnHotPotatoSteam(this, b, p);
     }
-    cppSpawnIceBlockPuddle(this, b, p, meltDur);
+    if (curEl >= landDur + meltDur * 0.7) cppSpawnIceBlockPuddle(this, b, p);
 
     const meltWinStart = Math.max(landDur, prevEl);
     const meltWinEnd = Math.min(landDur + meltDur, curEl);
@@ -344,6 +355,7 @@ export class PlantHotPotato extends PlantFramework {
       p._hpState = HOTPOTATOSTATE_MELTINGBLOCK;
       p._hpMeltProgress = uMelt;
       p._hpCurrentOffBU = p._hpStartOffBU + (p._hpEndOffBU - p._hpStartOffBU) * uMelt;
+      applyHotPotatoMeltScale(b, p, 1.0 - uMelt);
       return true;
     }
 

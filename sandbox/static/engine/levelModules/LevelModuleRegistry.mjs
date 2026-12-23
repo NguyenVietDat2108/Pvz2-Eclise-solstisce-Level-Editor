@@ -497,6 +497,107 @@ export class JamZombiesModule extends LevelModule {
   });
 }
 
+// PlantCooldownModifierProperties (LEVELMODULES.json and ~60 levels: Egypt 15-30, Lost City 21-29, minigames...):
+// HomeworldToExcludeFromOverride (+0x80, "" or e.g. "dark") and CooldownMultiplier (+0x98, default 1.0)
+export class PlantCooldownModifierProperties {
+  static binaryMetadata = Object.freeze({
+    sourceBinary: "libPVZ2.so",
+    rttiChain: ["PlantCooldownModifierProperties", "LevelModuleProperties", "PropertySheetBase", "GameObject", "Sexy::RtObject"],
+  });
+
+  constructor(objdata = null) {
+    const od = objdata && typeof objdata === "object" ? objdata : {};
+    this.HomeworldToExcludeFromOverride = String(od.HomeworldToExcludeFromOverride ?? "");
+    const m = Number(od.CooldownMultiplier ?? 1.0);
+    this.CooldownMultiplier = Number.isFinite(m) ? m : 1.0;
+  }
+}
+
+export class PlantCooldownModifierModule extends LevelModule {
+  static binaryMetadata = Object.freeze({
+    sourceBinary: "libPVZ2.so",
+    rttiChain: ["PlantCooldownModifierModule", "LevelModule", "GameObject", "Sexy::RtObject"],
+  });
+
+  constructor(props = null) {
+    super();
+    this.m_props = props instanceof PlantCooldownModifierProperties ? props : new PlantCooldownModifierProperties(props);
+  }
+
+  // SeedPacket sub_75bf3c (0x75bf3c): a plant whose PlantType HomeWorld equals HomeworldToExcludeFromOverride keeps its
+  // own cooldown (multiplier 1.0); every other plant has its cooldown multiplied by CooldownMultiplier.
+  getCooldownMultiplierFor(plantType = null) {
+    const ex = String(this.m_props.HomeworldToExcludeFromOverride || "");
+    const hw = String((plantType && (plantType.homeWorld ?? plantType.HomeWorld)) || "");
+    if (ex && hw && ex.toLowerCase() === hw.toLowerCase()) return 1.0;
+    return this.m_props.CooldownMultiplier;
+  }
+
+  // The level's PlantCooldownModifierProperties module (last one wins), or null
+  static fromBoard(board) {
+    const mods = board && board.state && Array.isArray(board.state.runtimeModules) ? board.state.runtimeModules : [];
+    let found = null;
+    for (const rm of mods) {
+      if (rm && rm.objclass === "PlantCooldownModifierProperties" && rm.objdata) found = rm.objdata;
+    }
+    return found ? new PlantCooldownModifierModule(found) : null;
+  }
+
+  static multiplierFor(board, plantType, fallback = 1.0) {
+    const mod = PlantCooldownModifierModule.fromBoard(board);
+    return mod ? mod.getCooldownMultiplierFor(plantType) : fallback;
+  }
+}
+
+// PlantFullRowChallenge (Challenge) with PlantFullRowChallengeProps.NumPlantsInRowNeeded: the star challenge is met once
+// one lane holds that many plants. It listens for plants being planted and removed (staticSlot 107 / 80 / 86) and keeps
+// m_currentPlantsOnBoard and m_highestNumberOfPlantsInAnyRow up to date for its counter widget.
+export class PlantFullRowChallenge extends ChallengeModule {
+  static binaryMetadata = Object.freeze({
+    sourceBinary: "libPVZ2.so",
+    rttiChain: ["PlantFullRowChallenge", "Challenge", "LevelModule", "GameObject", "Sexy::RtObject"],
+  });
+
+  initObject(board = null, props = null) {
+    super.initObject(board);
+    const p = props && typeof props === "object" ? props : {};
+    this.m_numPlantsInRowNeeded = Math.max(0, Math.round(Number(p.NumPlantsInRowNeeded ?? 0) || 0));
+    this.m_currentPlantsOnBoard = [];
+    this.m_highestNumberOfPlantsInAnyRow = 0;
+    this.m_plantCounterWidget = null;
+    return this;
+  }
+
+  // Pads under a plant and mints do not count as a plant of their own in the lane
+  static _countsAsRowPlant(p) {
+    return Boolean(p && p.hp > 0 && !p.removed && !p.isMint && !p.isPad && !p.isVine);
+  }
+
+  updateObject(board = null) {
+    const b = board || this.m_board;
+    const plants = b && Array.isArray(b.plants) ? b.plants : [];
+    this.m_currentPlantsOnBoard = plants.filter((p) => PlantFullRowChallenge._countsAsRowPlant(p));
+    const perRow = new Map();
+    for (const p of this.m_currentPlantsOnBoard) {
+      const cols = perRow.get(p.row) || new Set();
+      cols.add(p.col);
+      perRow.set(p.row, cols);
+    }
+    let best = 0;
+    for (const cols of perRow.values()) best = Math.max(best, cols.size);
+    this.m_highestNumberOfPlantsInAnyRow = best;
+    return best;
+  }
+
+  isComplete() {
+    return this.m_numPlantsInRowNeeded > 0 && this.m_highestNumberOfPlantsInAnyRow >= this.m_numPlantsInRowNeeded;
+  }
+
+  getProgressText() {
+    return `${this.m_highestNumberOfPlantsInAnyRow}/${this.m_numPlantsInRowNeeded}`;
+  }
+}
+
 export const CLASS_REGISTRY = Object.freeze({
   ChallengeModule,
   ProtectThePlantChallengeModule,
@@ -526,4 +627,7 @@ export const CLASS_REGISTRY = Object.freeze({
   ElevationModule,
   SlopeModule,
   JamZombiesModule,
+  PlantCooldownModifierProperties,
+  PlantCooldownModifierModule,
+  PlantFullRowChallenge,
 });

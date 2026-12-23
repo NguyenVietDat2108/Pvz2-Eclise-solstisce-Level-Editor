@@ -106,7 +106,8 @@ export class PlantWintermint extends PlantEmpowermint {
     const props = cppResolveWintermintProps(this, board, tierProps || (prof && prof.tierProps));
     // Dispatched via PlantEmpowermint::vfunc_86 (0xf59884 -> libSnowie sub_89270 @ 0x89270, with sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268)
     // on "use_action" (intro frame 0): flashes BoardFlashColor for 0.75f seconds (sub_aba7e8 @ 0xaba7e8).
-    board.iceFlashTimer = 0.75;
+    const flashCol = props && props.BoardFlashColor;
+    if (flashCol && Number(flashCol.mAlpha) > 0) board.screenFlash = { color: flashCol, rem: 0.75, dur: 0.75 };
 
     // 0xf5d5f0 -> sub_f5d5f4 (0xf5d5f4) & sub_f5d248 (0xf5d248): query all targetable zombies (0x7c7224, filter 0x800)
     // and apply ONLY chill (condition 0, sub_c40cc0) for WintermintProps.ChillDuration (+0x1fc, default 5.0f = 0x40a00000)

@@ -95,6 +95,20 @@ def _find_unpacked_raw_file(rel_upper):
             if os.path.isfile(cand):
                 return cand
     return None
+
+
+def _uncompressed_ptx(resource):
+    """Raw 32-bit PTX of an atlas resource, or None. Its pre-compiled PNG has red and blue swapped, so it is
+    decoded from the raw file instead."""
+    rel = "/".join(resource.get("path") or []).upper() + ".PTX"
+    w = int(resource.get("width") or resource.get("aw") or 0)
+    h = int(resource.get("height") or resource.get("ah") or 0)
+    raw = _find_unpacked_raw_file(rel)
+    if raw and w > 0 and h > 0 and os.path.getsize(raw) == w * h * 4:
+        return raw
+    return None
+
+
 DECOMP_FONTS_DIR = os.path.join(DECOMP_OBB_DIR, "compiled", "fonts_ttf")
 DECOMP_MANIFEST_PATH = os.path.join(DECOMP_OBB_DIR, "obb_decompile_manifest.json")
 _DECOMP_RTON_DIR = os.path.join(DECOMP_OBB_DIR, "compiled", "rton_json")
@@ -111,9 +125,13 @@ CACHE_DIR = os.path.join(SANDBOX_DIR, "cache")
 CACHE_VERSION = "v47"
 PORTRAIT_CACHE_VERSION = "v47"
 PAM_FORMAT = "solstice-pam/2"
+PAM_COMPILER_REV = 3   # 3: every draw call carries its timeline object number
 LIBS = ("libPVZ2.so", "libSnowie.so")
 # RESOURCES composite groups offer the resolution tiers "768" and "1536"; the sandbox view uses the 768 tier.
 ART_RESOLUTION_TIER = "768"
+# Zombies whose ZombieProperties ArtScale is at least this get their animation from the 1536 tier (the game's own
+# high-resolution art): a boss drawn 1.8-2.3x from the 768 tier was blurry
+HIRES_ART_SCALE = 1.25
 # Render-offset fields in priority order (ArtCenter > PopAnimRenderOffset > negated AttachedPAMOffset).
 ANCHOR_FIELDS = ("ArtCenter", "PopAnimRenderOffset", "AttachedPAMOffset")
 # File-format constants (PopCap PAM): magic, fixed-point scales.
@@ -316,8 +334,9 @@ def decode_ptx(raw: bytes, width: int, height: int) -> Image.Image:
     etc_len = (width // 4) * (height // 4) * 8
     alpha_len = width * height
     if len(raw) == rgba_len:
+        # PTX format 0 (only the AlwaysLoaded atlases in this OBB) stores R,G,B,A: the raw bytes of the loading-screen
+        # circle are (20,44,61), the colour the game shows on screen. Swapping red and blue turned it brown.
         arr = np.frombuffer(raw, dtype=np.uint8).reshape(height, width, 4).copy()
-        arr[:, :, [0, 2]] = arr[:, :, [2, 0]]
         return Image.fromarray(arr, "RGBA")
     bw, bh = width // 4, height // 4
     blocks = np.frombuffer(raw[:etc_len], dtype=">u8").reshape(bh, bw)
@@ -651,8 +670,10 @@ class _Flattener(object):
 
     def emit(self, o, frame, out, stack, clip_start=0):
         res, is_sp, additive, m, col = o[1], o[2], o[3], o[7], o[8]
+        # which object of the timeline this is: object number, the frame it was appended and its resource, per level
+        ident = ((o[0], o[9], res),)
         if not is_sp:
-            out.append((res, m, col, additive, (), ()))
+            out.append((res, m, col, additive, (), (), ident))
             return
         if res >= len(self.sprites):
             self.unresolved.append({"kind": "spriteIndexOutOfRange", "sprite": res})
@@ -667,10 +688,10 @@ class _Flattener(object):
         if n > 1:
             self.stats["multiFrameInstances"] += 1
         lf = self.child_frame(o, frame, n, res, clip_start)
-        for (img, cm, cc, cadd, chain, names) in self.local(res, lf, stack):
+        for (img, cm, cc, cadd, chain, names, child) in self.local(res, lf, stack):
             out.append((img, _mat_mul(m, cm),
                         (col[0] * cc[0] / 255.0, col[1] * cc[1] / 255.0, col[2] * cc[2] / 255.0, col[3] * cc[3] / 255.0),
-                        additive or cadd, (res,) + chain, (o[4],) + names))
+                        additive or cadd, (res,) + chain, (o[4],) + names, ident + child))
 
     def main_frame(self, main, f):
         clip_start = 0
@@ -1448,6 +1469,11 @@ class ObbAssetManager:
         for rid, lst in cand.items():
             lst.sort(key=lambda t: t[0])
             self.sprite_index[rid] = (lst[0][1], lst[0][2])
+        self.sprite_index_hi = {}     # IMAGE_ID_UPPER -> (group, resource) of the 1536 tier, when its files are present
+        for rid, lst in cand.items():
+            hi = next((t for t in lst if t[0] < 10 and (self.groups.get(t[1]) or {}).get("res") == "1536"), None)
+            if hi:
+                self.sprite_index_hi[rid] = (hi[1], hi[2])
 
         self._pkg_cache = {}
         self._atlas_lru = {}
@@ -1800,7 +1826,7 @@ class ObbAssetManager:
                 rel = "/".join(r.get("path") or []).upper() + ".PTX"
                 row = self.manifest_files.get(rel)
                 png = os.path.join(DECOMP_OBB_DIR, row["compiled"].replace("/", os.sep)) if row and row.get("compiled") else None
-                if png and os.path.isfile(png):
+                if png and os.path.isfile(png) and not _uncompressed_ptx(r):
                     atlases[r["id"].upper()] = Image.open(png).convert("RGBA")
                 else:
                     raw_ptx = _find_unpacked_raw_file(rel)
@@ -1881,6 +1907,8 @@ class ObbAssetManager:
             v = pod.get(f)
             if isinstance(v, dict) and "x" in v and "y" in v:
                 ent["anchorFields"].append(_make_anchor_record(f, [v["x"], v["y"]], "%s/objdata/%s" % (pbase, f)))
+        if kind == "zombie" and isinstance(pod.get("ArtScale"), (int, float)) and "artScale" not in ent:
+            ent["artScale"] = float(pod["ArtScale"])
         for f, v in pod.items():
             if isinstance(f, str) and f.endswith("RigClass") and isinstance(v, str) and v:
                 ent["classes"].append({"field": f, "class": v, "src": "%s/objdata/%s" % (pbase, f)})
@@ -2178,12 +2206,13 @@ class ObbAssetManager:
             data = zlib.decompress(data)
         return data, info
 
-    def _image_table(self, pam):
+    def _image_table(self, pam, hires=False):
         out = []
         for i, im in enumerate(pam["images"]):
             rec = {"index": i, "name": im["name"], "id": im["id"], "w": im["w"], "h": im["h"],
                    "m": [round(v, 6) for v in im["m"]], "atlas": None}
-            hit = self.sprite_index.get(im["id"].upper())
+            key = im["id"].upper()
+            hit = (self.sprite_index_hi.get(key) if hires else None) or self.sprite_index.get(key)
             draw = im["m"]
             if hit:
                 gid, r = hit
@@ -2263,7 +2292,7 @@ class ObbAssetManager:
         sw, sh = pam["size"]
         return [round(sw * 0.5, 4), round(sh * 0.5, 4)]
 
-    def _compile_pam(self, popanim_id):
+    def _compile_pam(self, popanim_id, hires=False):
         data, info = self._read_pam_bytes(popanim_id)
         if not data:
             return None, None
@@ -2271,7 +2300,7 @@ class ObbAssetManager:
         unresolved = []
         if pam["bytesUsed"] != pam["bytesTotal"]:
             unresolved.append({"kind": "trailingBytes", "count": pam["bytesTotal"] - pam["bytesUsed"], "allZero": pam["tailAllZero"]})
-        imgs = self._image_table(pam)
+        imgs = self._image_table(pam, hires)
         for rec, _d in imgs:
             if rec.get("unresolved"):
                 unresolved.append({"kind": "image", "index": rec["index"], "id": rec["id"], "reason": rec["unresolved"]})
@@ -2279,12 +2308,13 @@ class ObbAssetManager:
         main = pam["main"]
         flat = _Flattener(pam)
         chains, chain_ix, chain_names = [], {}, {}
+        obj_ix = {}
         frames = []
         nf = len(main["frames"]) if main else 0
         dropped_images = 0
         for f in range(nf):
             calls = []
-            for (img, m, col, add, chain, names) in flat.main_frame(main, f):
+            for (img, m, col, add, chain, names, ident) in flat.main_frame(main, f):
                 if img >= len(imgs):
                     dropped_images += 1
                     continue
@@ -2299,8 +2329,9 @@ class ObbAssetManager:
                 dc = [img, round(fm[0], 5), round(fm[1], 5), round(fm[2], 5), round(fm[3], 5), round(fm[4], 3),
                       round(fm[5], 3), round(col[3] / 255.0, 4), ci, 1 if add else 0, chain[-1] if chain else -1]
                 rgb = (int(round(col[0])), int(round(col[1])), int(round(col[2])))
-                if rgb != (255, 255, 255):
-                    dc.append("#%02x%02x%02x" % rgb)
+                dc.append("#%02x%02x%02x" % rgb if rgb != (255, 255, 255) else None)
+                # the object number: a viewer tweening between two frames may only pair the same object
+                dc.append(obj_ix.setdefault(ident, len(obj_ix)))
                 calls.append(dc)
             frames.append(calls)
         if dropped_images:
@@ -2437,7 +2468,7 @@ class ObbAssetManager:
             cmd_refs[c] = {lib: [r + [self.engine.function_owners(lib, r[2])] for r in rows] for lib, rows in refs.items()}
         self.engine.save()
         head = {
-            "format": PAM_FORMAT, "pamCompilerRev": 2, "popAnim": popanim_id.upper(), "resource": info,
+            "format": PAM_FORMAT, "pamCompilerRev": PAM_COMPILER_REV, "popAnim": popanim_id.upper(), "resource": info,
             "file": {"version": pam["version"], "bytesUsed": pam["bytesUsed"], "bytesTotal": pam["bytesTotal"]},
             "fps": fps, "mainSpriteFps": main["rate"] if main else None,
             "origin": pam["origin"], "size": pam["size"], "pamVisualCenter": pam_visual_center,
@@ -2452,7 +2483,7 @@ class ObbAssetManager:
             "clips": clips, "commandRefs": cmd_refs,
             "stats": dict(flat.stats, drawCalls=sum(len(c) for c in frames), chains=len(chains)),
             "unresolved": unresolved,
-            "drawCallLayout": ["image", "a", "b", "c", "d", "tx", "ty", "alpha", "chain", "additive", "sprite", "tint?"],
+            "drawCallLayout": ["image", "a", "b", "c", "d", "tx", "ty", "alpha", "chain", "additive", "sprite", "tint", "object"],
             "semantics": {
                 "matrix": "x' = a*x + c*y + tx, y' = b*x + d*y + ty; maps atlas sub-rect pixels to main-timeline PAM units",
                 "chain": "chains[i] = sprite indexes (outer -> inner) that contain the draw call; a call is hidden when any "
@@ -2465,33 +2496,34 @@ class ObbAssetManager:
         frames_bytes = json.dumps(frames, separators=(",", ":")).encode("utf-8")
         return head, frames_bytes
 
-    def _pam_base(self, popanim_id):
+    def _pam_base(self, popanim_id, hires=False):
         pid = _safe_key(popanim_id).upper()
-        hpath = os.path.join(CACHE_DIR, "pam", "PAM_%s_%s.head.json" % (pid, CACHE_VERSION))
-        fpath = os.path.join(CACHE_DIR, "pam", "PAM_%s_%s.frames.json" % (pid, CACHE_VERSION))
+        key = pid + ("_1536" if hires else "")   # draw matrices are baked per art tier, so each tier has its own cache
+        hpath = os.path.join(CACHE_DIR, "pam", "PAM_%s_%s.head.json" % (key, CACHE_VERSION))
+        fpath = os.path.join(CACHE_DIR, "pam", "PAM_%s_%s.frames.json" % (key, CACHE_VERSION))
         with self._build_lock:
-            head = self._head_cache.get(pid)
+            head = self._head_cache.get(key)
             if head is None and os.path.isfile(hpath) and os.path.isfile(fpath):
                 try:
                     cached_head = _json_load(hpath)
                     if isinstance(cached_head, dict):
-                        if cached_head.get("pamCompilerRev") == 2:
+                        if cached_head.get("pamCompilerRev") == PAM_COMPILER_REV:
                             head = cached_head
                         else:
-                            rebuilt_head, rebuilt_frames = self._compile_pam(pid)
+                            rebuilt_head, rebuilt_frames = self._compile_pam(pid, hires)
                             if rebuilt_head is not None:
                                 try:
                                     _atomic_write_bytes(fpath, rebuilt_frames)
                                     _atomic_write_json(hpath, rebuilt_head)
                                 except OSError:
                                     pass
-                                self._head_cache[pid] = rebuilt_head
+                                self._head_cache[key] = rebuilt_head
                                 return rebuilt_head, rebuilt_frames
                             head = cached_head
                 except (OSError, ValueError):
                     head = None
             if head is None:
-                head, frames_bytes = self._compile_pam(pid)
+                head, frames_bytes = self._compile_pam(pid, hires)
                 if head is None:
                     return None, None
                 try:
@@ -2499,9 +2531,9 @@ class ObbAssetManager:
                     _atomic_write_json(hpath, head)
                 except OSError:
                     pass
-                self._head_cache[pid] = head
+                self._head_cache[key] = head
                 return head, frames_bytes
-            self._head_cache[pid] = head
+            self._head_cache[key] = head
         with open(fpath, "rb") as fh:
             return head, fh.read()
 
@@ -3240,7 +3272,8 @@ class ObbAssetManager:
         ent = self._entity(kind_n, entity_id)
         head, frames_bytes = (None, None)
         if ent.get("popAnim"):
-            head, frames_bytes = self._pam_base(ent["popAnim"])
+            hires = kind_n == "zombie" and ent.get("artScale", 1.0) >= HIRES_ART_SCALE
+            head, frames_bytes = self._pam_base(ent["popAnim"], hires)
             if head is None:
                 ent["unresolved"].append("PopAnim %s has no readable .PAM file" % ent["popAnim"])
         if head is None:
@@ -3692,7 +3725,7 @@ class ObbAssetManager:
             rel = "/".join(hit[1].get("path") or []).upper() + ".PTX"
             row = self.manifest_files.get(rel)
             png = os.path.join(DECOMP_OBB_DIR, row["compiled"].replace("/", os.sep)) if row and row.get("compiled") else None
-            if png and os.path.isfile(png):
+            if png and os.path.isfile(png) and not _uncompressed_ptx(hit[1]):
                 with open(png, "rb") as fh:
                     return fh.read()
         cpath = os.path.join(CACHE_DIR, "atlases", "%s_%s.png" % (aid, CACHE_VERSION))

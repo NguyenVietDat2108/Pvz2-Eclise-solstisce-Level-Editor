@@ -482,7 +482,29 @@ export class PamClipEvaluator {
     const matched = new Array(nSrc).fill(null);
     const usedDst = new Uint8Array(nDst);
 
-    if (preferOrdinal && nSrc === nDst) {
+    // Between two frames of one timeline only the same object may be tweened (draw call [12], PAM object number).
+    // A flip-book swaps a piece for a new object with another image; pairing those by image and distance drew a
+    // ghost piece on the half steps (Tangle Kelp's tentacles flickering while it grabs). Sexy::PopAnim::CalcObjectPos
+    // (0x1545b70) itself reads only the current frame, so an unpaired piece simply holds it.
+    const byObject = Boolean(preferOrdinal && srcCalls[0] && typeof srcCalls[0][12] === "number" &&
+      dstCalls[0] && typeof dstCalls[0][12] === "number");
+    if (byObject) {
+      const dstOf = new Map();
+      for (let j = 0; j < nDst; j++) {
+        if (dstCalls[j]) dstOf.set(dstCalls[j][12], j);
+      }
+      for (let i = 0; i < nSrc; i++) {
+        const c = srcCalls[i];
+        const j = c ? dstOf.get(c[12]) : undefined;
+        if (j === undefined) continue;
+        const d = dstCalls[j];
+        if (d[0] !== c[0] || (c[1] * c[4] - c[2] * c[3]) * (d[1] * d[4] - d[2] * d[3]) <= 1e-8) continue;
+        matched[i] = d;
+        usedDst[j] = 1;
+      }
+    }
+
+    if (!byObject && preferOrdinal && nSrc === nDst) {
       let allDirect = true;
       for (let i = 0; i < nSrc; i++) {
         const c = srcCalls[i];
@@ -532,7 +554,7 @@ export class PamClipEvaluator {
       bucket.push(j);
     }
 
-    for (let i = 0; i < nSrc; i++) {
+    for (let i = 0; i < nSrc && !byObject; i++) {
       const c = srcCalls[i];
       if (!c) continue;
       const sp = c.length > 10 ? c[10] : -1;
@@ -740,7 +762,8 @@ export class PamClipEvaluator {
     const fps = clip.fps || pam.fps || 30;
     const safeElapsedSec = (typeof elapsedSec === "number" && Number.isFinite(elapsedSec)) ? elapsedSec : 0;
     const exactF = Math.max(0, safeElapsedSec) * fps;
-    const rawIdx = Math.floor(exactF);
+    // summed 1/60 steps land just under a whole frame (11.999999999999998): that is frame 12, not 11
+    const rawIdx = Math.floor(exactF + 1e-6);
     const lowClipName = String(clipName || "").toLowerCase();
     const forceOneShot = modeOverride
       ? Boolean(modeOverride.forceOneShot)
@@ -895,7 +918,7 @@ export class PamClipEvaluator {
     const calls = this._h5_resolvePamClipFrameCalls(pam, clip, fi);
     if (!calls || !calls.length) return null;
 
-    const frac = shouldHold && rawIdx >= stopIdx ? 0.0 : (exactF - rawIdx);
+    const frac = shouldHold && rawIdx >= stopIdx ? 0.0 : Math.max(0, exactF - rawIdx);
     const nextStepIdx = fi + 1;
     const nextIdx = nextStepIdx < nFrames ? nextStepIdx : (!shouldHold && nFrames > 1 ? 0 : -1);
     const prevIdx = fi > 0 ? (fi - 1) : (!shouldHold && loopSpan > 1 ? (loopSpan - 1) : -1);
@@ -916,16 +939,10 @@ export class PamClipEvaluator {
       if (typeof tagFilterFn === "function" && !tagFilterFn(chainIdx, spriteIdx, c[0], c)) {
         continue;
       }
-      if (_blendEntity && _blendEntity._kelpAttackState) {
-        const ksPhase = _blendEntity._kelpAttackState.phase;
-        if (
-          (ksPhase === "submerge" && lowClipName === "attack_submerge" && c[0] >= 86 && c[0] <= 93) ||
-          (ksPhase === "emerge" && lowClipName === "attack_emerge" && c[0] >= 86 && c[0] <= 107) ||
-          (ksPhase === "grab" && _blendEntity._kelpAttackState.drowned && lowClipName === "attack" && c[0] >= 94 && c[0] <= 107)
-        ) {
-          continue;
-        }
-      }
+      // Tangle Kelp: the binary hides no layer of POPANIM_PLANT_TANGLEKELP in any phase (PlantAnimRig_TangleKelp has
+      // no layer slots, and the "attack" clip plays whole on the PlantTangleKelpTentacle object, sub_df2320 @ 0xdf2320).
+      // The image-index ranges hidden here before (86-93 / 86-107 / 94-107 after the drown) switched sprites on and off
+      // between phases and at the drown frame, which was the flicker while the kelp grabs.
       const nc = matchedNext ? matchedNext[i] : null;
       let aBase = c[7];
       if (aBase <= 0.001 && (!nc || nc[7] <= 0.001)) {

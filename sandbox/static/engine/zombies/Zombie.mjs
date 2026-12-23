@@ -658,6 +658,15 @@ export class Zombie extends BoardEntity {
     return Boolean(b && typeof b._r4_hasZombieConditionEnum === "function" && b._r4_hasZombieConditionEnum(this, cond));
   }
 
+  // sub_c419d4 (0xc419d4) returns the flag ZombieConditionTracker slot 3 (0x677b40) computes: suspended by freeze, stun,
+  // butter, warpingin, icecubed, present_boxed, warpingout, shrinking, dazeystunned, iceblocked, stoneblocked,
+  // stickybombed or bramblebushstunned, unless the zombie is "unsuspendable" (condition 33)
+  cppIsSuspended() {
+    if (this.cppHasCondition(33)) return false;
+    if ((this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0 || (this.butterTimer || 0) > 0) return true;
+    return [1, 2, 3, 13, 31, 34, 41, 43, 56, 57, 60, 61, 68].some((id) => this.cppHasCondition(id));
+  }
+
   cppState() {
     return typeof this.m_cppState === "number" ? this.m_cppState : ZOMBIE_STATE.WALK;
   }

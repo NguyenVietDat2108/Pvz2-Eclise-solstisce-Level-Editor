@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { BouncingAndRollingProjectile } from "./BouncingAndRollingProjectile.mjs";
+import { dropLoot, projectileBoardPoint } from "../collectables/LawnCoins.mjs";
 
 function cppIsZombieTarget(entity) {
   if (!entity || typeof entity !== "object") return false;
@@ -86,7 +87,7 @@ export class BowlingBulbProjectile extends BouncingAndRollingProjectile {
   }
 
   // BowlingBulbProjectile::vfunc_53 @ 0xdf7cb4
-  applyBounceProjectileProps(targetEntity = null, board = null, projFields = null, zFootGroundY = 0, silverCoinVal = 10) {
+  applyBounceProjectileProps(targetEntity = null, board = null, projFields = null, zFootGroundY = 0) {
     // 0xdf7cb4: on bouncing off a Zombie, decrements i32_178 (HitsUntilFirstAward); when <= 0 spawns LootAwardOnHits (+0x290)
     // via sub_894668 and resets i32_178 = HitsUntilRepeatAward (+0x28c), then checks sub_c3e204 -> sub_df7e04.
     if (!this._bbProjInited) {
@@ -98,8 +99,9 @@ export class BowlingBulbProjectile extends BouncingAndRollingProjectile {
     this.m_hitsUntilAward = Math.trunc(Number(this.m_hitsUntilAward ?? 1)) - 1;
     if (this.m_hitsUntilAward <= 0) {
       const lootType = String(this.m_lootAwardOnHits || (projFields && projFields.LootAwardOnHits) || "");
-      if (lootType && board && typeof board._spawnLawnCoin === "function") {
-        board._spawnLawnCoin(targetEntity.x, Number(zFootGroundY || targetEntity.y || 0) - 24, silverCoinVal, 0, lootType);
+      if (lootType && board) {
+        // sub_894668 at the projectile's own position
+        dropLoot(board, lootType, projectileBoardPoint(board, this, zFootGroundY));
       }
       const repeatHits = Math.max(
         1,

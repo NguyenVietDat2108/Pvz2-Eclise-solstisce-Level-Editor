@@ -149,7 +149,7 @@ export class ZombieExcavator extends Zombie {
     let bestX = this.walkingRight ? Infinity : -Infinity;
     for (const p of b.plants) {
       if (!p || !(p.hp > 0) || p.row !== zRow || p.isPad || p.isMint || p.relocating || p._relocation) continue;
-      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) continue;
+      if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p, true)) continue;   // ducked plants too
       const pRect = typeof b._getPlantCollisionRectBoard === "function"
         ? b._getPlantCollisionRectBoard(p)
         : { mX: 207 + p.col * 64, mY: 168 + p.row * 76, mWidth: 51, mHeight: 64 };

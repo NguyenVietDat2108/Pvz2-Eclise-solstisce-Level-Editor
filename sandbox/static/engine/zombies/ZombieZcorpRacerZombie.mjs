@@ -31,7 +31,8 @@ export class ZombieZcorpRacerZombie extends ZombieImp {
       const bloverPlant = (Number(board.bloverTimer || 0) > 0 || Number(board.bloverWindTimer || 0) > 0)
         ? { id: "blover", typeName: "blover" }
         : (Array.isArray(board.plants)
-          ? board.plants.find((bp) => bp && bp.hp > 0 && String(bp.typeName || bp.id || "").toLowerCase() === "blover")
+          ? board.plants.find((bp) => bp && bp.hp > 0 && Array.isArray(bp.frameworkChain) && bp.frameworkChain.includes("PlantBlover") &&
+            (Boolean(bp._bloverState) || Number(bp.attackAnimTimer || 0) > 0))
           : null);
       if (bloverPlant) {
         this.canBeBlownByWind(bloverPlant, board);

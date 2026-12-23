@@ -4,9 +4,9 @@
  * Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.
  */
 
-import { stepSquidCollision } from "./SquidProjectile.mjs";
+import { findSquidPlant, stepSquidCollision, wrapPlantWithSquid } from "./SquidProjectile.mjs";
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
-import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, laneWideGridSpan } from "../core/UpdateCaches.mjs";
 import { circleIntersectsRectBoard, parseCollisionMask, segHitsBox2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { armStickybombEffect, petrifyZombiesInArea, trySpawnSporeshroomFromKill } from "../zombies/ConditionsSystem.mjs";
@@ -15,8 +15,35 @@ import { SEGMENT_HIT_TOP_BU } from "../gridItems/ProtectorShieldSystem.mjs";
 import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorchwoodDeathLaneFire } from "../plants/PlantAbilitiesSystem.mjs";
 import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
+import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
+
+// BouncingAndRollingProjectile::vfunc_35 (0xca859c), used by BowlingBulbProjectile: the first hit turns the bulb to
+// +/- BounceAngle off the lane, every later hit reverses its vertical direction, the top and bottom rows always turn
+// inward. The caller skips every target in m_lastRowHit (+0x174, starts at -1). There is no bounce limit.
+function bounceBowlingBulb(pr, row, pFields) {
+  const { ROWS } = syncSharedViewport();
+  pr._bbLastRow = row;
+  let vy = Number(pr.vy || 0);
+  if (vy === 0) {
+    // the engine reflects "BounceAngleInRadians" (constructor default pi/4); the mod's "BounceAngleInDegrees" is ignored
+    const ang = Number(pFields.BounceAngleInRadians ?? Math.PI / 4);
+    const outward = Number(pFields.BounceOutwardTendency ?? 0.5);
+    // chance of heading toward row 0: BounceOutwardTendency from row 1, the rest from row 3, even elsewhere
+    const upChance = row === 1 ? outward : row === 3 ? 1 - outward : 0.5;
+    const vx = Number(pr.vx || 0);
+    pr.vx = Math.cos(ang) * vx;
+    vy = Math.sin(ang) * Math.abs(vx) * (Math.random() <= upChance ? -1 : 1);
+  } else {
+    vy = -vy;
+  }
+  if (row <= 0) vy = Math.abs(vy);
+  else if (row >= ROWS - 1) vy = -Math.abs(vy);
+  pr.vy = vy;
+  pr.multiRowDiag = true;
+  if (pr.hitSet) pr.hitSet.clear();
+}
 
 // AkeeProjectile (0xe7fbe4): retarget nearest unhit zombie or destructible GridItem in m_rowBeingFiredAt
 // within m_targetingRadius, including overlapping/adjacent targets at the impact site (not in m_targetsAlreadyHit).
@@ -119,6 +146,31 @@ export function bounceAkeeProjectile(sim, pr, pFields, row, refX, hitEntity) {
     pr.vx = (pr.lobEndX - pr.startX) / pr.flightTime;
   }
   return true;
+}
+
+// The flight ZombieLostCityJane::vfunc_43 leaves a shot in (state set up by canBeHitByProjectile):
+// Projectile::vfunc_40 keeps integrating it, below the ground too, and nothing stops it but the screen edge.
+// Returns true once it can no longer be seen.
+function stepParasolBounce(sim, pr, dt) {
+  const { BOARD_TO_PX, CELL_H } = syncSharedViewport();
+  const bpxY = CELL_H / 76.0;
+  const b = pr._parasolBounce;
+  if (!b.started) {
+    b.started = true;
+    pr.lob = true;
+    pr.skyStrike = false;
+    pr.y = b.groundY;
+  }
+  b.t += dt;
+  b.z += b.vz * dt + 0.5 * b.az * dt * dt;
+  b.vz += b.az * dt;
+  pr.x += b.vx * BOARD_TO_PX * dt;
+  pr.zHeight = b.z * bpxY;
+  pr.vx = b.vx * BOARD_TO_PX;
+  pr.vy = 0;
+  pr.dzDt = b.vz * bpxY;
+  const drawY = pr.y - pr.zHeight;
+  return b.t > 10 || drawY > sim.canvas.height + 120 || (b.az >= 0 && drawY < -240) || pr.x > sim.canvas.width + 640;
 }
 
 export function hydrateProjectileRuntime(sim, pr, caches) {
@@ -338,9 +390,10 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
       if (!g || !g.destructible || g.hp <= 0 || (pr.hitSet && pr.hitSet.has(g))) continue;
       if (Math.abs(g.row - impactRow) > rowHalfSpan) continue;
       if (shouldSnowieIgnoreEntity(pr, "GridItem", g.id)) continue;
-      const gxB = 200.0 + g.col * 64.0;
+      const wide = laneWideGridSpan(sim, g);
+      const gxB = wide ? wide[0] : 200.0 + g.col * 64.0;
       const gyB = 160.0 + g.row * 76.0;
-      if (circleIntersectsRectBoard(circleX, circleY, cutoffRadBoard, gxB, gyB, 64.0, 76.0)) {
+      if (circleIntersectsRectBoard(circleX, circleY, cutoffRadBoard, gxB, gyB, wide ? wide[1] - wide[0] : 64.0, 76.0)) {
         if (pr.hitSet) pr.hitSet.add(g);
         g.hp -= splashDmg;
         if (g.hp <= 0) {
@@ -488,8 +541,9 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
       if (hpAboveVal !== null && Number.isFinite(hpAboveVal) && thp <= hpAboveVal) continue;
     }
     if (aType === "spawn_collectable") {
-      if (parsedType && typeof sim._spawnLawnCoin === "function") {
-        sim._spawnLawnCoin(pr.x + parsedMx * BOARD_TO_PX, pr.y - 12, 10, 0, parsedType);
+      if (parsedType) {
+        const at = projectileBoardPoint(sim, pr);
+        spawnLawnCollectable(sim, parsedType, { x: at.x + parsedMx, y: at.y, z: at.z });
       } else {
         sim._spawnSunOrb(pr.x + parsedMx * BOARD_TO_PX, pr.y - 12, 50, null, false);
       }
@@ -531,6 +585,12 @@ export function stepProjectiles(sim, dt, caches) {
 
     pr.age = (pr.age || 0) + dt;
     pr.rot = (pr.rot || 0) + (pr.spin || pr.angularVelocity || 0) * dt;
+
+    // bounced off a parasol (collision flags 0): it only flies on until it leaves the screen
+    if (pr._parasolBounce) {
+      if (stepParasolBounce(sim, pr, dt)) sim.projectiles.splice(i, 1);
+      continue;
+    }
 
     if (pr.maxLifetime && pr.maxLifetime > 0 && pr.age >= pr.maxLifetime - 1e-6) {
       if (pr._detonateOnExpire && (pr.splash ?? pr.splashDamage ?? 0) > 0) {
@@ -955,8 +1015,7 @@ export function stepProjectiles(sim, dt, caches) {
         pr.vz = (pr.vz || 0) + (pr.az || 0) * dt;
         if (pr._isBoulder && !pr._boulderRolling && pr.zHeight <= 0) {
           pr._boulderRolling = true;
-          pr.vz = 0;
-          pr.az = 0;
+          // vz/az stay: BoulderProjectile::vfunc_36 (0x12361c8) bounces it (BounceElasticity) on this touchdown
           const rv = pFields.RollingVelocity || { x: 200, y: 0 };
           pr.vx = Number(rv.x || 0) * BOARD_TO_PX;
           pr.vy = Number(rv.y || 0) * bpxY;
@@ -1220,7 +1279,11 @@ export function stepProjectiles(sim, dt, caches) {
             continue;
           }
         }
-      } else if ((pr.bowlingBounce || pr.isTumbleweed) && pr.vy !== 0) {
+      } else if (pr.bowlingBounce && !pr.isTumbleweed) {
+        // BouncingAndRollingProjectile::vfunc_40 (0xca887c): row = floor((y - 160) / 76); above row 0 or below row 4
+        // the vertical speed is turned back into the lawn. The ground line here equals the engine y (52/76 row anchor).
+        if ((pr.groundY < LAWN_Y && pr.vy < 0) || (pr.groundY >= LAWN_Y + ROWS * CELL_H && pr.vy > 0)) pr.vy = -pr.vy;
+      } else if (pr.isTumbleweed && pr.vy !== 0) {
         const topGroundY = LAWN_Y + 0.45 * CELL_H;
         const botGroundY = LAWN_Y + (ROWS - 0.20) * CELL_H;
         if (pr.groundY <= topGroundY && pr.vy < 0) {
@@ -1457,18 +1520,18 @@ export function stepProjectiles(sim, dt, caches) {
         pr.onFlightComplete(sim, prRow, caches);
       }
       if ((pr._boulderRolling || (pr.m_currentState || 0) >= 1) && typeof pr.onTargetImpact === "function" && (cMask.allowGroundZ || cMask.allowFlyingZ)) {
-        const bColRect = pr.collisionRect || pFields.CollisionRect || { mWidth: 60 };
-        const bHalfW = Math.max(34, Number(bColRect.mWidth || 60) * 0.5 * BOARD_TO_PX);
-        const bHalfH = isDiag2D ? (CELL_H * 0.85) : (CELL_H * 0.55);
+        // CollisionRect (board units) against each zombie's hit rectangle in the boulder's current lane (vfunc_35 first
+        // asks sub_628734(target, lane)); hypnotized zombies are hit too, they just cannot be flicked off
+        const bRect = pr.collisionRectBoard || pr.collisionRect || pFields.CollisionRect || { mX: -30, mWidth: 60 };
+        const bLeft = sim._screenToBoardX(pr.x) + Number(bRect.mX ?? -30);
+        const bRight = bLeft + Number(bRect.mWidth || 60);
         for (let bzi = sim.zombies.length - 1; bzi >= 0; bzi--) {
           const bz = sim.zombies[bzi];
-          if (!bz || bz.hp <= 0 || bz.hypnotized || bz.bleedingOut || bz.mowedDown || pr.hitSet.has(bz)) continue;
+          if (!bz || bz.hp <= 0 || bz.bleedingOut || bz.mowedDown || bz._flick || bz._thymeWarp || bz._citronTossed || bz.isUnderDancerPiano || pr.hitSet.has(bz)) continue;
           const bzFly = Boolean(bz.flying || bz.isSpawnedFlying);
-          if (bzFly ? !cMask.allowFlyingZ : !cMask.allowGroundZ) continue;
-          const bzVisRow = typeof bz.visualRow === "number" ? bz.visualRow : bz.row;
-          const bzGroundY = LAWN_Y + (bzVisRow + PLANT_CELL_Y) * CELL_H;
-          if ((!isDiag2D && bz.row !== prRow) || Math.abs(bzGroundY - pr.groundY) > bHalfH) continue;
-          if (Math.abs(bz.x - pr.x) <= bHalfW) {
+          if ((bzFly ? !cMask.allowFlyingZ : !cMask.allowGroundZ) || bz.row !== prRow) continue;
+          const zr = sim._getZombieCollisionRectBoard(bz);
+          if (zr.mWidth > 0 && bLeft < zr.mX + zr.mWidth && bRight > zr.mX) {
             pr.hitSet.add(bz);
             pr.onTargetImpact(sim, bz, caches);
           }
@@ -1692,11 +1755,10 @@ export function stepProjectiles(sim, dt, caches) {
               ? hitP.col
               : (typeof pr.targetCol === "number" ? clamp(pr.targetCol, 0, COLS - 1) : clamp(Math.floor((pr.x - LAWN_X) / CELL_W), 0, COLS - 1));
             const sqId = (pr.pamId && caches.squidByPopAnim.get(String(pr.pamId).toUpperCase())) || caches.defaultSquidGridId;
-            if (sqId) {
-              const gi = sim.spawnGridItem(sqId, tc, dstR);
-              if (gi) gi.spawnElapsed = 0;
-            }
-            if (pr.impactSound && typeof sim._playSfx === "function") sim._playSfx(pr.impactSound, tc);
+            // SquidProjectile::vfunc_35 wraps a plant; on an empty tile only the impact sound plays
+            const sqPlant = sqId ? findSquidPlant(sim, tc, dstR) : null;
+            if (sqPlant) wrapPlantWithSquid(sim, sqPlant, sqId);
+            else if (pr.impactSound && typeof sim._playSfx === "function") sim._playSfx(pr.impactSound, tc);
             sim.projectiles.splice(i, 1);
             continue;
           }
@@ -1923,7 +1985,12 @@ export function stepProjectiles(sim, dt, caches) {
           if (pr.bloomIgnoredSet && pr.bloomIgnoredSet.has(g)) continue;
         }
         if (shouldSnowieIgnoreEntity(pr, "GridItem", g.id)) continue;
-        const gx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
+        if (pr.bowlingBounce && g.row === pr._bbLastRow) continue;
+        // a row-wide rect (the sheep stone) is met wherever the shot is
+        const wide = laneWideGridSpan(sim, g);
+        const gx = wide
+          ? clamp(pr.x, sim._boardToScreenX(wide[0]), sim._boardToScreenX(wide[1]))
+          : (g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W));
         let hitGrid = false;
         if (isDiag2D) {
           const gGroundY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
@@ -1996,6 +2063,10 @@ export function stepProjectiles(sim, dt, caches) {
               break;
             }
           }
+          if (pr.bowlingBounce && !pr.isTumbleweed) {
+            bounceBowlingBulb(pr, g.row, pFields);
+            break;
+          }
           if (pr.bounces > 0 && (pr.bowlingBounce || pr.isTumbleweed)) {
             pr.bounces--;
             const bounceDeg = Number(pFields.BounceAngleInDegrees || 45);
@@ -2037,7 +2108,10 @@ export function stepProjectiles(sim, dt, caches) {
       });
       for (let zi = 0; zi < zOrder.length; zi++) {
         const z = zOrder[zi];
+        // a boulder hits zombies only through its own lane test above (BoulderProjectile::vfunc_35 0x1235d3c)
+        if (pr._isBoulder) break;
         if (!z || z._thymeWarp || z._citronTossed || z.isUnderDancerPiano || z.mowedDown || z.hp <= 0 || z.row < 0 || z.row >= ROWS || pr.hitSet.has(z)) continue;
+        if (pr.bowlingBounce && z.row === pr._bbLastRow) continue;
         // ZombiePirateParrot::vfunc_208 (0xbcdc14): untargetable while climbing off-screen with stolen plant and returning
         if ((z._parrotUntargetable || z._untargetableByPlants || z.warpInTimer > 0) && !pr.enemyShot) continue; // sub_c4c80c (0xc4c80c) flag 0x40000
         if (z.isGumObstacle && !pr.enemyShot) continue;
@@ -2088,6 +2162,19 @@ export function stepProjectiles(sim, dt, caches) {
         if (typeof z.vfunc_43_CanBeHitByProjectile === "function") {
           const hitGate = z.vfunc_43_CanBeHitByProjectile(sim, pr, pDmgFlags, zProps);
           if (hitGate === "skip") continue;
+        }
+
+        // An Imp standing in the tide is short enough to be under the water line: a straight shot (pea-style, flying at a
+        // fixed height) passes over its head and does NOT hit it. Lobbed / sky / homing shots and "hits_submerged" or
+        // "catapult" damage still hit it.
+        if (
+          !pr.enemyShot && !pr.lob && !pr.skyStrike && !pr.isHomingLeaf && !isFlyZ && !z.isGarg &&
+          (z.isImp || hasExact(zChain, "ZombieImp")) &&
+          typeof sim._h5_zombieTideSubmersion === "function" &&
+          !hasCI(pDmgFlags, "hits_submerged") && !hasCI(pDmgFlags, "catapult") && !hasCI(pDmgFlags, "lobbed")
+        ) {
+          const impSub = sim._h5_zombieTideSubmersion(z, false);
+          if (impSub && impSub.depthFrac >= 0.5) continue;
         }
 
         let hitThisZombie = false;
@@ -2227,26 +2314,15 @@ export function stepProjectiles(sim, dt, caches) {
           // ZombieLostCityJane::vfunc_43 (0xbac558): BounceableProjectiles bounce off the parasol (sub_c9f150 + sub_ca2d50)
           // over ProjectileBounceDistance / ProjectileBounceHeight / ProjectileBounceTime with Play_Zomb_LostCity_Jane_Impact_Bounce.
           if ((z.isParasol || hasExact(zChain, "ZombieLostCityJane")) && typeof z.canBeHitByProjectile === "function") {
-            const janeHitRes = z.canBeHitByProjectile(sim, pr, zProps, {
-              hitImpactX,
-              BOARD_TO_PX,
-              LAWN_X,
-              LAWN_Y,
-              CELL_W,
-              CELL_H,
-              PLANT_CELL_Y,
-            });
-            if (janeHitRes === "bounced_3d") {
+            const janeHitRes = z.canBeHitByProjectile(sim, pr, zProps, { LAWN_X, CELL_W, CELL_H, hitRect: zHitBoard, shotRect: pCr });
+            // still above her parasol: nothing lower is touched either, try again next step
+            if (janeHitRes === "above") {
               break;
             }
-            if (janeHitRes === "skip") {
+            // the collision pass (0xc9e850) read the flags before its target loop, so another target
+            // overlapping in the same pass can still take the hit: keep looping instead of stopping here
+            if (janeHitRes === "bounced" || janeHitRes === "skip") {
               continue;
-            }
-            if (janeHitRes === "bounced_2d") {
-              // 2D lob deflection already applied by ZombieLostCityJane::canBeHitByProjectile (0xbac558 -> 0xca2d50)
-              pr.row = z.row;
-              if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Jane_Impact_Bounce", (z.x - LAWN_X) / CELL_W);
-              break;
             }
           }
 
@@ -2707,14 +2783,12 @@ export function stepProjectiles(sim, dt, caches) {
 
           // BowlingBulb LootAwardOnHits coin awards (BowlingBulbProjectile::vfunc_53 @ 0xdf7cb4 & BowlingBulbProjectile::vfunc_49 @ 0xdf7f3c)
           if (typeof pr.applyBounceProjectileProps === "function") {
-            pr.applyBounceProjectileProps(z, sim, pFields, zFootGroundY, caches.collectables.silverCoinVal);
+            pr.applyBounceProjectileProps(z, sim, pFields, zFootGroundY);
           } else if (pr._awardLootType && pr._awardNextHits > 0) {
             pr._awardHitCounter = (pr._awardHitCounter || 0) + 1;
             if (pr._awardHitCounter >= pr._awardNextHits) {
               pr._awardNextHits = pr._awardHitCounter + (pr._awardRepeatHits || 2);
-              if (typeof sim._spawnLawnCoin === "function") {
-                sim._spawnLawnCoin(z.x, zFootGroundY - 24, caches.collectables.silverCoinVal, 0, pr._awardLootType);
-              }
+              dropLoot(sim, pr._awardLootType, projectileBoardPoint(sim, pr, zFootGroundY));
             }
           }
           if (typeof pr.onProjectileDestroyed === "function") {
@@ -2829,6 +2903,8 @@ export function stepProjectiles(sim, dt, caches) {
             if (typeof pr.onTargetImpact === "function" && pr.onTargetImpact(sim, z, pFields)) {
               consumed = true;
             }
+          } else if (pr.bowlingBounce && !pr.isTumbleweed) {
+            bounceBowlingBulb(pr, z.row, pFields);
           } else if (pr.bounces > 0) {
             pr.bounces--;
             if (pr.bowlingBounce || pr.isTumbleweed) {
@@ -2902,10 +2978,10 @@ export function stepProjectiles(sim, dt, caches) {
       }
     }
 
+    // bounced off a parasol this pass: its ground impact and splash are gone with its collision flags
+    if (!consumed && pr._parasolBounce) continue;
+
     if (!consumed && !pr.lob && !pr._isBoulder && prevZHeight > 0 && (pr.zHeight || 0) <= 0 && cMask.allowGroundImpact) {
-      if (pr._triggerIceFlash) {
-        sim.iceFlashTimer = Math.max(sim.iceFlashTimer || 0, 0.45);
-      }
       if ((pr.splash ?? pr.splashDamage ?? 0) > 0 || (pr.splashRadius || pr.rawSplashR || 0) > 0) {
         const gFlags = pr.damageFlags && pr.damageFlags.length ? [...pr.damageFlags] : ["lobbed"];
         const effPrG = (pr.projClassName === "ButtercupProjectile" && (pr.splash ?? 0) <= 0 && (pr.dmg || 0) > 0)

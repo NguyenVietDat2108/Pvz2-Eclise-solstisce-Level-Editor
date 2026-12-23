@@ -6,12 +6,30 @@
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { WARMABLE_GRID_ITEMS } from "../gridItems/WarmableGridItems.mjs";
-import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
+import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, laneWideGridSpan } from "../core/UpdateCaches.mjs";
 import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { applySplashDamage } from "../projectiles/ProjectilePipeline.mjs";
 import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.mjs";
+import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
 import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
+
+const ICEWEED_IGNORED_TYPES = new Set(["pirate_barrel", "birthday_barrel", "hero_barrel", "bighead_barrel"]);
+
+// Plants read a grid item's position as worldX. A row-wide rect (the sheep stone) overlaps every range in its row, so for
+// the querying plant it stands just ahead of it; lobbers keep aiming at the stone itself when it is ahead.
+function aimAtRowWideBlocks(sim, blocks, p) {
+  const { CELL_W, LAWN_X } = syncSharedViewport();
+  const px = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
+  const chain = (p.frameworkChain && p.frameworkChain.length) ? p.frameworkChain : ((getPlantMeta(sim, p) || {}).frameworkChain || []);
+  const lobber = chain.some((c) => /pult|Mortar|Blastberry|Wintermelon/i.test(String(c)));
+  for (const [g] of blocks) {
+    const span = laneWideGridSpan(sim, g);
+    if (!span) continue;
+    const center = LAWN_X + (g.col + 0.5) * CELL_W;
+    g.worldX = lobber && center > px ? center : clamp(px + 0.4 * CELL_W, sim._boardToScreenX(span[0]), sim._boardToScreenX(span[1]));
+  }
+}
 
 export function stepPlants(sim, dt, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -54,9 +72,11 @@ export function stepPlants(sim, dt, caches) {
     );
   });
 
+  const rowWide = sim.gridItems.filter((g) => laneWideGridSpan(sim, g)).map((g) => [g, g.worldX]);
   for (let i = sim.plants.length - 1; i >= 0; i--) {
     const p = sim.plants[i];
     if (!p) continue;
+    if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
     if ((p._romanNetRem || 0) > 0) {
@@ -180,7 +200,7 @@ export function stepPlants(sim, dt, caches) {
     }
 
     if (p.sheepedBy) {
-      if (p.sheepedBy.hp > 0 && hasExact(sim.zombies, p.sheepedBy)) {
+      if (typeof sim._isSheepSourceActive === "function" ? sim._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && hasExact(sim.zombies, p.sheepedBy))) {
         // ZombieDarkWizardZapActionHandler::sub_afec70 (0xafec70): sheep rig clock is simulation time, not render time
         p._sheepElapsed = (typeof p._sheepElapsed === "number" ? p._sheepElapsed : 0) + dt;
         p.pendingShotTimer = -1;
@@ -835,11 +855,9 @@ export function stepPlants(sim, dt, caches) {
 
       if (!p._hotPotatoSteamSpawned && curElHp >= STEAM_DELAY_SEC) {
         p._hotPotatoSteamSpawned = true;
-        const steamPamHp = p._hpIsIceBlock
-          ? "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX"
-          : "POPANIM_EFFECTS_HOTPOTATO_STEAMFX";
+        const steamPamHp = "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_STEAMFX"; // sub_e6ebc0: every target
         const steamPamObjHp = sim._getPam("popanim", steamPamHp);
-        const steamNativeDur = p._hpIsIceBlock ? (113.0 / 30.0) : (89.0 / 30.0);
+        const steamNativeDur = 113.0 / 30.0;
         const steamDurHp = (globalThis.SolsticeAnimRig && steamPamObjHp && globalThis.SolsticeAnimRig.getClipDuration)
           ? globalThis.SolsticeAnimRig.getClipDuration(steamPamObjHp, "animation", steamNativeDur)
           : steamNativeDur;
@@ -853,7 +871,7 @@ export function stepPlants(sim, dt, caches) {
           y: initSteamY,
           scale: STEAM_HEIGHT_SCALE,
           flipX: STEAM_WIDTH_SCALE / STEAM_HEIGHT_SCALE,
-          pamAnchor: p._hpIsIceBlock ? [201.0, 292.0] : [200.0, 272.0],
+          pamAnchor: [201.0, 292.0],
           pamAnchorInPamUnits: true,
           timeOffset: STEAM_SKIP_HEAD_SEC,
           animRate: STEAM_RATE,
@@ -870,16 +888,16 @@ export function stepPlants(sim, dt, caches) {
         p._hpMeltProgress = 0;
         p._hpCurrentOffBU = p._hpStartOffBU;
       } else {
-        if (!p._hpHasSpawnedPuddle && p._hpIsIceBlock) {
+        // sub_e6f680 -> sub_e6f764: the puddle starts once 30% of the melt is left, each clip once, for any target
+        if (!p._hpHasSpawnedPuddle && curElHp >= landDurHp + meltDurHp * 0.7) {
           p._hpHasSpawnedPuddle = true;
           sim._getPam("popanim", "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE");
-          const holdPuddleDur = Math.max(2.0 / 30.0, meltDurHp - (50.0 / 30.0));
           sim.splats.push({
             pam: "POPANIM_EFFECTS_HOTPOTATO_ICEBLOCK_PUDDLE",
             clip: "animation",
             clipSeq: [
               { clip: "animation", dur: 50.0 / 30.0 },
-              { clip: "animation2", dur: holdPuddleDur },
+              { clip: "animation2", dur: 2.0 / 30.0 },
               { clip: "animation3", dur: 40.0 / 30.0 },
             ],
             x: hx,
@@ -889,7 +907,7 @@ export function stepPlants(sim, dt, caches) {
             pamAnchorInPamUnits: true,
             ground: true,
             elapsed: 0,
-            dur: (50.0 / 30.0) + holdPuddleDur + (40.0 / 30.0),
+            dur: 92.0 / 30.0,
             _fixedDuration: true,
           });
         }
@@ -931,6 +949,7 @@ export function stepPlants(sim, dt, caches) {
           p._hpState = 1;
           p._hpMeltProgress = uMelt;
           p._hpCurrentOffBU = p._hpStartOffBU + (p._hpEndOffBU - p._hpStartOffBU) * uMelt;
+          applyHotPotatoMeltScale(sim, p, 1.0 - uMelt);
         } else {
           p._hpState = 2;
           p._hpMeltProgress = 1;
@@ -944,8 +963,7 @@ export function stepPlants(sim, dt, caches) {
               if (gm && (gm.isFreezeEncase || gm.isZombieCondTarget)) {
                 sim._shatterIceBlockItem(gi, false, true);
               } else if (gm && gm.isOctoTarget && pProps.CanRemoveOctopus !== false) {
-                sim._recordDestroyedGridItem(g.id);
-                sim.gridItems.splice(gi, 1);
+                sim._destroyGridItemAt(gi, null); // fatal hit: the death clip plays first
               }
             }
             for (const tp of sim.plants) {
@@ -1324,8 +1342,16 @@ export function stepPlants(sim, dt, caches) {
           // Handled polymorphically by PlantEMPea::vfunc_86 (0xe4c568) -> sub_e4c5d4 (0xe4c5d4) & Zombie::vfunc_69_IsAffectedByEMP (0xb413e8)
         } else if (hasExact(fwChain, "PlantEMPea")) {
           // PlantEMPea::vfunc_86 (0xe4c568) -> sub_e4c5d4 (0xe4c5d4) & PLANTPROPERTIES.json EMPeaDefault AffectedZombieTypes
-          const empDur = Math.max(4.0, Number(pProps.StunDuration || p.stunDuration || 5.0));
-          const empRad = Math.max(1.5, Number(pProps.ExplodeRadius || p.explodeRadius || 2.5));
+          // EMPeaProps: StunTime +0x1ec (default 16, OBB 10), ActivationRadius +0x1e4 (default 200 BU). sub_86ee00(shape 2)
+          // gathers the zombies in a circle of that radius around the plant
+          const empDur = Number(pProps.StunTime ?? 16.0);
+          const empRadBu = Number(pProps.ActivationRadius ?? 200.0);
+          const empCx = LAWN_X + (p.col + 0.5) * CELL_W;
+          if (typeof sim._playSfx === "function") sim._playSfx("Play_Plant_EMPeach_Attack", p.col);
+          sim._getPam("popanim", "POPANIM_EFFECTS_EMPEACH_BLAST");
+          if (Array.isArray(sim.splats)) {
+            sim.splats.push({ pam: "POPANIM_EFFECTS_EMPEACH_BLAST", clip: "animation", x: empCx, y: LAWN_Y + (p.row + 0.8) * CELL_H, scale: 1.0, elapsed: 0, dur: 1.5, renderOrder: 414000 });
+          }
           const rawAff = Array.isArray(pProps.AffectedZombieTypes) && pProps.AffectedZombieTypes.length
             ? pProps.AffectedZombieTypes
             : [
@@ -1345,7 +1371,9 @@ export function stepPlants(sim, dt, caches) {
               : (affSet.has(zTypeLow) || affSet.has(zIdLow));
             if (!isEmpAffected) continue;
             const zc = (z.x - LAWN_X) / CELL_W;
-            if (Math.abs(z.row - p.row) <= Math.ceil(empRad) && Math.abs(zc - (p.col + 0.5)) <= empRad + 1.0) {
+            const empDxBu = ((z.x - empCx) / CELL_W) * 64.0;
+            const empDyBu = (Number(z.row) - p.row) * 76.0;
+            if (empDxBu * empDxBu + empDyBu * empDyBu <= empRadBu * empRadBu) {
               if (z.zombossChargeState) z.zombossChargeState = null;
               // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
               const isZombieMechFb = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
@@ -1395,25 +1423,34 @@ export function stepPlants(sim, dt, caches) {
           }
         }
         if (hasExact(fwChain, "PlantHeathSeeker")) {
+          // PlantHeathSeeker::vfunc_7 (0xff53b4): the enemy zombies (vfunc_20 0x800), shuffled by sub_7c7d94.
+          // vfunc_36 (0xff5894): one dart every DartsDiffTime until DartCount; sub_ff5a68 (0xff5a68) turns dart i's
+          // launch velocity by DartStartOffset + DartSlotDegree * i degrees and sub_ff5cdc gives it target
+          // (list[i % n]), PiercingDamage, FinalDamage and MaxTargets
           const hsSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
-          const dartCnt = Math.max(1, Number(pProps.DartCount || 9));
-          const slotDeg = Number(pProps.DartSlotDegree || 25);
-          const startOff = Number(pProps.DartStartOffset || 40) * BOARD_TO_PX;
-          const pierceDmg = Number(pProps.PiercingDamage || (hsSpec && hsSpec.baseDamage) || 190);
-          const finalDmg = Number(pProps.FinalDamage || pierceDmg * 3);
-          const maxTgts = Math.max(1, Number(pProps.MaxTargets || (hsSpec && hsSpec.maxTargetHits) || 3));
+          const dartCnt = Math.max(1, Math.trunc(Number(pProps.DartCount ?? 5)));
+          const slotDeg = Number(pProps.DartSlotDegree ?? 25);
+          const startDeg = Number(pProps.DartStartOffset ?? 40);
+          const pierceDmg = Number(pProps.PiercingDamage ?? 40);
+          const finalDmg = Number(pProps.FinalDamage ?? 300);
+          const maxTgts = Math.max(1, Math.trunc(Number(pProps.MaxTargets ?? 3)));
+          const dartGap = Math.max(0, Number(pProps.DartsDiffTime ?? 0.2));
           const cxHs = LAWN_X + (p.col + 0.5) * CELL_W;
           const groundYHs = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
           const spdHs = ((hsSpec && hsSpec.speed) || 700) * BOARD_TO_PX;
           const liveTargets = sim.zombies
-            .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS)
-            .sort((a, b) => a.x - b.x);
-          for (let dk = 0; dk < dartCnt; dk++) {
-            const deg = (dk - (dartCnt - 1) * 0.5) * slotDeg;
-            const ang = (deg * Math.PI) / 180.0;
-            const sxHs = cxHs + Math.cos(ang) * startOff;
-            const syGroundHs = groundYHs + Math.sin(ang) * startOff;
-            const dpr = sim._makeProjectileFromPlant(p, sxHs, syGroundHs - 24, p.row, Math.cos(ang) * spdHs, Math.sin(ang) * spdHs, 1.0, hsSpec);
+            .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row >= 0 && z.row < ROWS);
+          for (let si = liveTargets.length - 1; si > 0; si--) {
+            const sj = Math.floor(Math.random() * (si + 1));
+            const tmp = liveTargets[si];
+            liveTargets[si] = liveTargets[sj];
+            liveTargets[sj] = tmp;
+          }
+          const fireDart = (dk) => {
+            const deg = startDeg + slotDeg * dk;
+            // turned up and back from straight ahead (screen y grows downward)
+            const ang = -(deg * Math.PI) / 180.0;
+            const dpr = sim._makeProjectileFromPlant(p, cxHs, groundYHs - 24, p.row, Math.cos(ang) * spdHs, Math.sin(ang) * spdHs, 1.0, hsSpec);
             dpr.dmg = pierceDmg;
             dpr.finalHitDamage = finalDmg;
             dpr.maxPierceHits = maxTgts;
@@ -1422,11 +1459,17 @@ export function stepPlants(sim, dt, caches) {
             dpr.homingAngle = ang;
             dpr.homingSpeed = spdHs;
             dpr.homingBoardSpeed = Number((hsSpec && hsSpec.speed) || 700);
-            dpr.groundY = syGroundHs;
+            dpr.groundY = groundYHs;
             dpr.zHeight = 24;
             dpr.zHeightPx = 24;
-            dpr.homingTarget = liveTargets.length ? liveTargets[dk % liveTargets.length] : null;
+            const tgt = liveTargets.length ? liveTargets[dk % liveTargets.length] : null;
+            dpr.homingTarget = tgt && tgt.hp > 0 ? tgt : null;
             sim.projectiles.push(dpr);
+          };
+          if (!Array.isArray(sim.pendingAmbushActions)) sim.pendingAmbushActions = [];
+          for (let dk = 0; dk < dartCnt; dk++) {
+            if (dk === 0 || dartGap <= 0) fireDart(dk);
+            else sim.pendingAmbushActions.push({ rem: dk * dartGap, fn: () => fireDart(dk) });
           }
         } else {
           if (hasExact(fwChain, "PlantAppeasemint") && !(p.m_framework && typeof p.m_framework.triggerEmpowermintWaveAction === "function")) {
@@ -2339,26 +2382,55 @@ export function stepPlants(sim, dt, caches) {
     }
 
     if (hasExact(fwChain, "PlantBlover")) {
+      // PlantBlover::vfunc_7 (0xe47a7c..): plays its clip with onAnimStoppedCallback and Play_Plant_Blover_Attack;
+      // vfunc_36 -> sub_e4816c (0xe4816c) runs every frame while the clip plays: each flying zombie (vfunc_95) that is
+      // not already blown off (condition 12) is pushed away by sub_12607ac with BloverProps.WindAccel (default 100 BU/s^2)
+      // and UpPercent (default 0); vfunc_96 removes the plant when the clip stops
       if (!p._bloverState) {
         const pamBl = sim._getPam("plant", p.id);
         const rigBl = globalThis.SolsticeAnimRig;
         const durBl = (rigBl && pamBl && rigBl.getClipDuration) ? rigBl.getClipDuration(pamBl, "blow", 1.80) : 1.80;
-        p._bloverState = { elapsed: 0, blowSec: 0.35, dur: durBl, blown: false };
+        p._bloverState = { elapsed: 0, dur: durBl };
+        if (typeof sim._playSfx === "function") sim._playSfx("Play_Plant_Blover_Attack", p.col);
       }
       p._bloverState.elapsed += dt;
-      if (!p._bloverState.blown && p._bloverState.elapsed >= p._bloverState.blowSec) {
-        p._bloverState.blown = true;
-        for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
-          const bz = sim.zombies[zi];
-          if (!bz || bz.hp <= 0 || bz.hypnotized || bz.isUnderDancerPiano || bz.isBoss || bz.isZombossMech || bz.isGeneralActor) continue;
-          if (sim._isZombieAirborneForWind(bz)) {
-            if (bz.isBug) {
-              if (typeof bz.onButterApplied === "function") bz.onButterApplied();
-              else { bz._bugKillEvaluated = true; bz._bugOnlyKill = false; }
+      const windAccel = Math.max(1, Number(pProps.WindAccel ?? 100));
+      const upPct = Math.max(0, Number(pProps.UpPercent ?? 0));
+      for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
+        const bz = sim.zombies[zi];
+        if (!bz || bz.hp <= 0 || bz.hypnotized || bz.isUnderDancerPiano || bz.isBoss || bz.isZombossMech || bz.isGeneralActor) continue;
+        if (bz._bloverBlown || !sim._isZombieAirborneForWind(bz)) continue;
+        bz._bloverBlown = { vx: 0, accel: windAccel, up: upPct };
+        bz.eating = false;
+        if (typeof sim._applyZombieCondition === "function") sim._applyZombieCondition(bz, "blownoff", 9999);
+        if (!sim._bloverBlownTicker) {
+          sim._bloverBlownTicker = true;
+          const tickDt = 1.0 / 30.0;
+          const ejectX = LAWN_X + (COLS + 2.0) * CELL_W;
+          const tick = () => {
+            let any = false;
+            for (let bj = sim.zombies.length - 1; bj >= 0; bj--) {
+              const wz = sim.zombies[bj];
+              const st = wz && wz._bloverBlown;
+              if (!st) continue;
+              any = true;
+              st.vx += st.accel * tickDt;
+              wz.x += st.vx * BOARD_TO_PX * tickDt;
+              if (st.up > 0) wz.zHeightBoard = Number(wz.zHeightBoard || 0) + st.vx * st.up * tickDt;
+              if (wz.x >= ejectX) {
+                if (wz.isBug) {
+                  if (typeof wz.onButterApplied === "function") wz.onButterApplied();
+                  else { wz._bugKillEvaluated = true; wz._bugOnlyKill = false; }
+                }
+                sim._dropZombieLootAndScoreOnce(wz);
+                sim.zombies.splice(bj, 1);
+              }
             }
-            sim._dropZombieLootAndScoreOnce(bz);
-            sim.zombies.splice(zi, 1);
-          }
+            if (any) sim.pendingAmbushActions.push({ rem: tickDt, fn: tick });
+            else sim._bloverBlownTicker = false;
+          };
+          if (!Array.isArray(sim.pendingAmbushActions)) sim.pendingAmbushActions = [];
+          sim.pendingAmbushActions.push({ rem: tickDt, fn: tick });
         }
       }
       if (p._bloverState.elapsed >= p._bloverState.dur) {
@@ -3295,16 +3367,11 @@ export function stepPlants(sim, dt, caches) {
           const profMf = pcatMf ? sim._h2_resolvePlantTierProfile(pcatMf, p.tier || 1) : null;
           const perNbr = Number((profMf && profMf.suffixStats && profMf.suffixStats.SunPerNeighbor) || 25);
           const maxProd = Number((profMf && profMf.suffixStats && profMf.suffixStats.MaxSunProduction) || 100);
-          let shadowNbrs = 0;
-          for (const op of sim.plants) {
-            if (!op || op === p || op.instantFuse > 0) continue;
-            if (Math.abs(op.col - p.col) <= 1 && Math.abs(op.row - p.row) <= 1) {
-              const opm = getPlantMeta(sim, op);
-              if (opm && (opm.hasShadowProps || opm.hasMoonflowerNeighborProps || opm.isGloomVineShadow)) {
-                shadowNbrs++;
-              }
-            }
-          }
+          // PlantMoonFlower sub_e8bb9c: only neighbours that pass MoonFlowerProps::ShadowBoostable count
+          // (the mod lists just "moonflower"), not every shadow plant.
+          const shadowNbrs = typeof sim._moonflowerCountSunFriends === "function"
+            ? sim._moonflowerCountSunFriends(p, profMf && profMf.moonflowerBoostable)
+            : 0;
           const baseMf = Math.max(25, Number((profMf && profMf.sunAmount) || 25));
           p.sunAmount = clamp(baseMf + shadowNbrs * perNbr, baseMf, maxProd);
         }
@@ -3465,6 +3532,9 @@ export function stepPlants(sim, dt, caches) {
         const act0 = (p.actions && p.actions[0]) || (pm && pm.actions[0]) || {};
         const cdSampleSpk = Math.max(0.25, sampleRangeVal({ Min: act0.CooldownTimeMin ?? 0.55, Max: act0.CooldownTimeMax ?? 0.55 }, 0.55));
         const chillStepDur = Number(act0.ChillDuration || 0);
+        const isIceweedSpk = hasExact(fwChain, "PlantIceweed");
+        // PlantIceweed::sub_ebc974 (0xebc974): Action.ChillDuration -> condition 0, Action.FreezeDuration -> condition 1
+        const freezeStepDur = isIceweedSpk ? Number(act0.FreezeDuration || 0) : 0;
         let hitAny = false;
         let spikeDestroyedSelf = false;
         const isRockPlant = hasExact(fwChain, "PlantSpikerock");
@@ -3481,6 +3551,13 @@ export function stepPlants(sim, dt, caches) {
         for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
           const z = sim.zombies[zi];
           if (!z || z.hp <= 0 || z.hypnotized || z._thymeWarp || z.flying || z.bleedingOut || z.mowedDown || z.row !== p.row) continue;
+          if (isIceweedSpk) {
+            // PlantIceweed::sub_ebcc30 (0xebcc30): the piano and the pirate / birthday / hero / bighead barrels
+            // (ZombieTypes resolved in vfunc_7 0xebc17c) are never Iceweed targets
+            const zTypeIw = String(z.typeName || z.id || "").toLowerCase();
+            const zIdIw = String(z.id || "").toLowerCase();
+            if (zTypeIw === "piano" || zIdIw === "piano" || ICEWEED_IGNORED_TYPES.has(zTypeIw) || ICEWEED_IGNORED_TYPES.has(zIdIw)) continue;
+          }
           const zHitSpk = sim._getZombieCollisionRectBoard(z);
           const zAtkSpk = sim._getZombieAttackRectBoard(z);
           if (sim._rectsOverlapStrictBoard(spkTrigBoard, zHitSpk) || sim._rectsOverlapStrictBoard(spkTrigBoard, zAtkSpk)) {
@@ -3517,6 +3594,7 @@ export function stepPlants(sim, dt, caches) {
             } else {
               sim._damageZombie(z, p.dmg || act0.Damage || 20, true, chillStepDur > 0 ? ["chill"] : [], false, { damageFlags: ["spike", "bypass_shield"] });
               if (chillStepDur > 0) sim._applyZombieCondition(z, "chill", chillStepDur);
+              if (freezeStepDur > 0) sim._applyZombieCondition(z, "freeze", freezeStepDur);
             }
             hitAny = true;
             if (brokeRollingObj && (p.spikePfRem || 0) <= 0) {
@@ -3564,28 +3642,43 @@ export function stepPlants(sim, dt, caches) {
           sim.projectiles.push(bPr);
         }
       } else if ((p.pfTimer || 0) <= 0) {
+        // PlantBoomFlower::vfunc_96 (0xfdcf7c): when "plantfood" stops, the next balloon waits NormalRechargeSeconds
+        if (p._boomPfSpawned) p._boomRecharge = Math.max(0, Number(pProps.NormalRechargeSeconds ?? 5.0));
         p._boomPfSpawned = false;
       }
-      p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.2) - dt * chillRate;
-      if (p.fireTimer <= 0) {
-        const targetZ = sim.zombies
-          .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row && z.x > LAWN_X)
-          .sort((a, b) => a.x - b.x)[0];
-        if (targetZ) {
-          p.fireTimer = Math.max(2.0, Number(pProps.NormalRechargeSeconds || 10.0));
+      // PlantBoomFlower::vfunc_36 (0xfdc8b0): with no balloon of its own on the board (+0x18), not mid-attack (u8_25)
+      // and past its recharge time (f32_14 = now + NormalRechargeSeconds), sub_fdb58c plays the attack clip; at
+      // "use_action" sub_fdb7d4 (0xfdb7d4) fires Actions[0] and, when the balloon starts right of x 467.2 BU, flips its
+      // x speed so it drifts back over the lawn. No zombie is needed to fire.
+      const ownBalloon = p._boomBalloon && Array.isArray(sim.projectiles) && sim.projectiles.includes(p._boomBalloon) ? p._boomBalloon : null;
+      if (!ownBalloon && p._boomBalloon) {
+        p._boomBalloon = null;
+        p._boomRecharge = Math.max(0, Number(pProps.NormalRechargeSeconds ?? 5.0));
+      }
+      if (typeof p._boomRecharge !== "number") p._boomRecharge = 0;
+      if (!ownBalloon && !(p.pfTimer > 0)) {
+        p._boomRecharge -= dt * chillRate;
+        if (p._boomRecharge <= 0) {
           const normSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
           if (normSpec) {
+            sim._triggerPlantAttackAnim(p, 0.55);
+            const bFootX = LAWN_X + (p.col + 0.5) * CELL_W;
             const bFootY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
-            const bPr = sim._makeProjectileFromPlant(p, targetZ.x, bFootY - 38, p.row, 0, 0, 1.0, normSpec);
-            bPr.dmg = Number(pProps.BalloonDamage ?? normSpec.baseDamage ?? 600);
-            bPr.splash = Number(pProps.BalloonSplashDamage ?? normSpec.splashDamage ?? 600);
+            const so = normSpec.spawnOffset || [0, -38];
+            const sx = bFootX + Number(so[0] ?? 0) * BOARD_TO_PX;
+            const sxBu = 200.0 + ((sx - LAWN_X) / CELL_W) * 64.0;
+            let vx = Number(normSpec.speed || 55) * BOARD_TO_PX;
+            if (sxBu > 467.2) vx = -vx;
+            const bPr = sim._makeProjectileFromPlant(p, sx, bFootY - 38, p.row, vx, 0, 1.0, normSpec);
+            bPr.dmg = Number(pProps.BalloonDamage ?? normSpec.baseDamage ?? 0);
+            bPr.splash = Number(pProps.BalloonSplashDamage ?? normSpec.splashDamage ?? 0);
             bPr.splashRadius = Number(normSpec.splashRadius || 1.1);
             bPr.groundY = bFootY;
             bPr.zHeightPx = 38;
             sim.projectiles.push(bPr);
+            p._boomBalloon = bPr;
           }
-        } else {
-          p.fireTimer = 0.25;
+          p._boomRecharge = Math.max(0, Number(pProps.NormalRechargeSeconds ?? 5.0));
         }
       }
       continue;
@@ -3596,6 +3689,63 @@ export function stepPlants(sim, dt, caches) {
     }
     if (hasExact(fwChain, "PlantPowerVine") && p.m_framework && typeof p.m_framework.cppStepBoardTick === "function") {
       p.m_framework.cppStepBoardTick(sim, dt, chillRate, pProps);
+      continue;
+    }
+
+    if (hasExact(fwChain, "PlantPyreVine")) {
+      // PlantPyreVine::vfunc_36 (0xf979cc) -> sub_f97e14 (0xf97e14): every frame, FlamethrowerDPS x frame time to the
+      // enemy zombies and grid items in cells col+1 .. min(col + GridLengthOfFlamethrower, 8) of its row. While that
+      // hits something the vine plays its attack with a POPANIM_EFFECTS_JALAPENO_FIRE square on each of those cells
+      // (EffectAnimRig_JalapenoFireSquare); when nothing is hit the squares go and Play_Plant_PyreVine_Attack_End plays
+      const pvDps = Number(pProps.FlamethrowerDPS ?? 40);
+      const pvLen = Math.max(1, Math.trunc(Number(pProps.GridLengthOfFlamethrower ?? 3)));
+      const pvLast = Math.min(p.col + pvLen, COLS - 1);
+      let pvHit = false;
+      for (let zi = sim.zombies.length - 1; zi >= 0; zi--) {
+        const z = sim.zombies[zi];
+        if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano || z.bleedingOut || z.mowedDown || z.row !== p.row) continue;
+        const zc = Math.floor((z.x - LAWN_X) / CELL_W);
+        if (zc < p.col + 1 || zc > pvLast) continue;
+        pvHit = true;
+        if (pvDps > 0) sim._damageZombie(z, pvDps * dt, true, [], false, { damageFlags: ["fire"], noFlash: true });
+      }
+      if (Array.isArray(sim.gridItems)) {
+        for (const g of sim.gridItems) {
+          if (!g || g.row !== p.row || !g.destructible || g.col < p.col + 1 || g.col > pvLast) continue;
+          pvHit = true;
+          if (pvDps > 0 && typeof sim._damageGridItem === "function") sim._damageGridItem(g, pvDps * dt, p);
+        }
+      }
+      if (pvHit && !p._pyreFlames) {
+        sim._getPam("popanim", "POPANIM_EFFECTS_JALAPENO_FIRE");
+        p._pyreFlames = [];
+        for (let c = p.col + 1; c <= pvLast; c++) {
+          const fl = {
+            pam: "POPANIM_EFFECTS_JALAPENO_FIRE",
+            clip: "idle2",
+            x: LAWN_X + (c + 0.5) * CELL_W,
+            y: LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H,
+            scale: 0.98,
+            elapsed: 0,
+            dur: 0.25,
+            loop: true,
+            _fixedDuration: true,
+          };
+          sim.splats.push(fl);
+          p._pyreFlames.push(fl);
+        }
+        sim._triggerPlantAttackAnim(p, 0.55);
+      } else if (pvHit && p._pyreFlames) {
+        // the squares live only while the vine keeps hitting, so they also go if the vine is removed
+        for (const fl of p._pyreFlames) fl.dur = fl.elapsed + 0.25;
+      } else if (!pvHit && p._pyreFlames) {
+        for (const fl of p._pyreFlames) {
+          const fi = sim.splats.indexOf(fl);
+          if (fi !== -1) sim.splats.splice(fi, 1);
+        }
+        p._pyreFlames = null;
+        if (typeof sim._playSfx === "function") sim._playSfx("Play_Plant_PyreVine_Attack_End", p.col);
+      }
       continue;
     }
 
@@ -3612,6 +3762,48 @@ export function stepPlants(sim, dt, caches) {
         continue;
       }
       p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0.5) - dt * chillRate;
+      if (p.fireTimer <= 0 && hasExact(fwChain, "PlantBlastberry")) {
+        // PlantBlastberry::vfunc_18 (0xf8e1a4): lobs at where its row target will be after ProjectileTimeOfFlight
+        // (Zombie vfunc_58), or 600 BU ahead with no target, then sub_f8e66c (0xf8e66c) gives the lob a flight time of
+        // ProjectileTimeOfFlight and a height of ProjectileLobHeight, each +-10%, and sets ChildProjectileNum (+0x180)
+        const bbTof = Math.max(0.1, Number(pProps.ProjectileTimeOfFlight ?? 1.2));
+        const bbH = Number(pProps.ProjectileLobHeight ?? 350);
+        const bbFootX = LAWN_X + (p.col + 0.5) * CELL_W;
+        const bbFootY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
+        const bbTarget = sim.zombies
+          .filter((z) => z && !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && z.hp > 0 && z.row === p.row && z.x > bbFootX - 8)
+          .sort((a, b) => a.x - b.x)[0] || null;
+        p.fireTimer = Math.max(0.45, Number(p.fireInterval || 1.0));
+        sim._triggerPlantAttackAnim(p, 0.55);
+        if (typeof sim._playSfx === "function") sim._playSfx("Play_Pepperpult_Throw", p.col);
+        let dstX;
+        if (bbTarget) {
+          const zSpdPx = Math.abs(Number(bbTarget.speed || bbTarget.walkSpeed || 0)) * BOARD_TO_PX;
+          dstX = Math.max(bbFootX, bbTarget.x - zSpdPx * bbTof);
+        } else {
+          dstX = bbFootX + 600.0 * BOARD_TO_PX;
+        }
+        const tof = bbTof * (1 + (Math.random() * 2 - 1) * 0.1);
+        const peak = bbH * (1 + (Math.random() * 2 - 1) * 0.1) * (CELL_H / 76.0);
+        const bbSpec = (p.actions && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec || null;
+        const bpr = sim._makeProjectileFromPlant(p, bbFootX + 12 * BOARD_TO_PX, bbFootY - 40, p.row, (dstX - bbFootX) / tof, 0, 1.0, bbSpec, bbTarget);
+        bpr.lob = true;
+        bpr.lobEndX = clamp(dstX, LAWN_X + 16, LAWN_X + (COLS + 1) * CELL_W);
+        bpr.lobEndY = LAWN_Y + (p.row + ZOMBIE_CELL_Y) * CELL_H - 38;
+        bpr.flightTime = tof;
+        bpr.peakH = peak;
+        bpr.vx = (bpr.lobEndX - (bbFootX + 12 * BOARD_TO_PX)) / tof;
+        // the berry bursts into ChildProjectileNum children of ChildDamage in ChildSplashRadius; the engine has no
+        // child berries, so their damage lands as one splash
+        const childNum = Math.max(0, Math.trunc(Number(pProps.ChildProjectileNum ?? 1)));
+        const childDmg = Number(pProps.ChildDamage ?? 20);
+        if (childNum > 0 && childDmg > 0) {
+          bpr.splash = Number(bpr.splash || 0) + childNum * childDmg;
+          bpr.splashRadius = Number(pProps.ChildSplashRadius ?? 0.75);
+        }
+        sim.projectiles.push(bpr);
+        continue;
+      }
       if (p.fireTimer <= 0) {
         const vFootX = LAWN_X + (p.col + 0.5) * CELL_W;
         const vFootY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
@@ -4063,6 +4255,7 @@ export function stepPlants(sim, dt, caches) {
       }
     }
   }
+  for (const [g, x] of rowWide) g.worldX = x;
   if (Array.isArray(sim.blueberryClouds) && sim.blueberryClouds.length > 0) {
     stepBlueberryClouds(sim, dt);
   }

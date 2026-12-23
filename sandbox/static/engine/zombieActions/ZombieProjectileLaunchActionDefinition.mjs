@@ -6,6 +6,7 @@
  */
 import { RtObject } from "../core/RtReflection.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieProjectileLaunchActionDefinition extends RtObject {
   static binaryMetadata = Object.freeze({
@@ -49,12 +50,12 @@ export class ZombieProjectileLaunchActionDefinition extends RtObject {
     return fallback;
   }
 
-  // sub_1487a10 (0x1487a10) + sub_c41478 (0xc41478): target selection with TrackTargets (+0xc2),
+  // sub_1487a10 (0x1487a10) + sub_c41478 (0xc41478): target selection with NoRepeatTargets (+0xc2),
   // TargetType (+0xc4: 0="PlantGroups", 1="FriendlyZombies"), AttackRect priority, and WeightNewRows sorting
   cppSelectLaunchTarget(zombie, board = null) {
     if (!zombie) return null;
     const b = board || zombie.m_board || null;
-    const trackTargets = Boolean(this.cppGetActionField("TrackTargets", false));
+    const trackTargets = Boolean(this.cppGetActionField("NoRepeatTargets", false));
     const excludeList = trackTargets && Array.isArray(zombie.m_trackedTargets)
       ? zombie.m_trackedTargets.filter((t) => t && t.hp > 0 && !t.dead && !t.isDead)
       : [];
@@ -109,9 +110,16 @@ export class ZombieProjectileLaunchActionDefinition extends RtObject {
         const plantScreenX = (p) =>
           typeof p.worldX === "number" ? p.worldX : lawnX + (Number(p.col) + 0.5) * cellW;
 
+        // the tracked list only sends its rows to the back of the sort (sub_870fa4), no plant is dropped for it; a lily
+        // pad is a grid item in the engine, not a PlantGroup, so it is never a candidate
+        // sub_1338ae8 (0x1338ae8): every plant of the group must pass Plant::sub_1274910 (0x1274910) - vfunc_87 false
+        // (mints, Hot Potato, Power Plant and the others that refuse to be targeted) and no squid on it; the sandbox's
+        // eat filter stands for the other flags. The search has no height rule, so a ducked plant still counts
+        const passes = (p) => !(p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" &&
+          p.m_framework.isPlantUntargetableLow(b)) && (typeof b._isPlantTargetable !== "function" || b._isPlantTargetable(p, true));
         const cands = b.plants.filter((p) => {
-          if (!p || !(p.hp > 0) || excludeSet.has(p)) return false;
-          if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) return false;
+          if (!p || !(p.hp > 0) || isLilyPadPlant(b, p)) return false;
+          if (b.plants.some((q) => q && q.hp > 0 && q.col === p.col && q.row === p.row && !isLilyPadPlant(b, q) && !passes(q))) return false;
           // sub_c41478 (0xc415bc): plant.posX <= zombie.posX, or plant collision rect overlaps AttackRect
           if (plantScreenX(p) <= Number(zombie.x)) return true;
           return Boolean(

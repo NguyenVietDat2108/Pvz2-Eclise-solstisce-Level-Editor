@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { laneWideGridSpan } from "../core/UpdateCaches.mjs";
 
 const NO_UPPERCUT_CRITTER_TYPES = new Set([
   "chicken",
@@ -84,8 +85,10 @@ function cppScanSideTargets(self, board, p, punchBehind) {
       const cCol = candidateCols[ci];
       for (let gi = 0; gi < board.gridItems.length; gi++) {
         const g = board.gridItems[gi];
-        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row || g.col !== cCol) continue;
-        const gBx = 232.0 + Number(g.col || 0) * 64.0;
+        // a row-wide rect (the sheep stone) is under the punch in either direction
+        const wide = g && g.row === p.row ? laneWideGridSpan(board, g) : null;
+        if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || g.row !== p.row || (g.col !== cCol && !(wide && ci === 0))) continue;
+        const gBx = wide ? plantBx + (punchBehind ? -16 : 16) : 232.0 + Number(g.col || 0) * 64.0;
         if (punchBehind ? (gBx <= plantBx + 4.0 && gBx >= minBx - 16.0) : (gBx >= plantBx - 4.0 && gBx <= maxBx + 16.0)) {
           if (!gridItems.includes(g)) {
             gridItems.push(g);
@@ -415,7 +418,8 @@ export class PlantBonkchoy extends PlantFramework {
         if (!g || (!g.destructible || g.hasDirectHitRect === false) || Number(g.hp || 0) <= 0 || Math.abs(Number(g.row || 0) - Number(p.row || 0)) > rowSpan) {
           continue;
         }
-        const gBx = 232.0 + Number(g.col || 0) * 64.0;
+        const wide = laneWideGridSpan(b, g);
+        const gBx = wide ? Math.max(wide[0], Math.min(wide[1], (minBx + maxBx) / 2)) : 232.0 + Number(g.col || 0) * 64.0;
         if (gBx >= minBx - 6.0 && gBx <= maxBx + 6.0) {
           hitCount += 1;
           g.hp = Number(g.hp || 0) - tickDmg;

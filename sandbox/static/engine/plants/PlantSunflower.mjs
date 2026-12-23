@@ -42,7 +42,7 @@ function cppResolveSunProducerAmount(board, p, pProps) {
   return 50;
 }
 
-function cppEmitSplitSunOrbs(board, p, totalVal, spawnOffset) {
+export function cppEmitSplitSunOrbs(board, p, totalVal, spawnOffset) {
   // sub_a431cc (0xa431cc) + sub_a4329c (0xa4329c): broadcast SunProducer modifier and greedy-split into sun orbs
   if (!board || !p) return 0;
   let finalSun = Math.max(0, Math.round(Number(totalVal) || 0));

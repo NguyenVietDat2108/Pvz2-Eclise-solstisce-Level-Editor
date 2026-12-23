@@ -31,8 +31,8 @@ function findHeldPlantOnGoldTile(self, board) {
   return board.plants.find((p) => {
     if (!p || p.hp <= 0 || p.col !== self.col || p.row !== self.row) return false;
     if (p.isPad || (p.instantFuse || 0) > 0) return false;
-    const id = String(p.id || p.typeName || "").toLowerCase();
-    if (id === "goldleaf") return false;
+    // only a real Gold Leaf (class PlantGoldLeaf) is not "held"; the mod's "goldleaf" is a Jack-o-lantern
+    if (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantGoldLeaf")) return false;
     return true;
   }) || null;
 }

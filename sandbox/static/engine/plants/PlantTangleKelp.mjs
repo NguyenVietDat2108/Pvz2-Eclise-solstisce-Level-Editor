@@ -705,7 +705,9 @@ export class PlantTangleKelp extends PlantFramework {
           ks.damageOnly = damageOnly;
           ks.slapDmg = stats.slapDamage;
           p._ccSkipBlendOnce = true;
-          p.worldX = target.x;
+          // sub_df2320 (0xdf2320): the "attack" tentacle is placed at the victim's position minus 10 board units in x
+          const tentBoardToPx = Number(b.BOARD_TO_PX ?? (Number(b.CELL_W ?? 98.304) / 64.0));
+          p.worldX = target.x - 10.0 * tentBoardToPx;
           if (!damageOnly) {
             target.eating = false;
             target.stunTimer = Math.max(target.stunTimer || 0, 0.25);

@@ -5,6 +5,7 @@
  * installCppCores copies the ported slot methods onto the live classes.
  */
 import { AnimatePuffballBurst } from "./AnimatePuffballBurst.mjs";
+import { PlantGroup } from "./PlantGroup.mjs";
 import { BeachNightStage } from "./BeachNightStage.mjs";
 import { BeachStage } from "./BeachStage.mjs";
 import { BlueberryZapCloud } from "./BlueberryZapCloud.mjs";
@@ -70,6 +71,7 @@ import { ZombossRocket } from "./ZombossRocket.mjs";
 
 export const CLASS_REGISTRY = Object.freeze({
   AnimatePuffballBurst,
+  PlantGroup,
   BeachNightStage,
   BeachStage,
   BlueberryZapCloud,

@@ -1,4 +1,5 @@
 /* APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs) */
+import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 let _installZombieActionRuntime_done = false;
 export function installZombieActionRuntime() {
   if (_installZombieActionRuntime_done) return;
@@ -987,7 +988,9 @@ export function installZombieActionRuntime() {
         bounces: 0,
         pierce: !projDef.getField("DiesOnImpact"),
         lob: isLob,
-        enemyShot: targetsGroundZombiesOnly ? false : !z.hypnotized,
+        // ZombieProjectileLaunchActionHandler::vfunc_20 (0x14889b4): a launched shot's team comes from the definition's
+        // TargetType (PlantGroups -> zombie team), not from the thrower, so a toss finished after hypnosis still hits plants
+        enemyShot: targetsGroundZombiesOnly ? false : (defChain.has("ZombieProjectileLaunchActionDefinition") || !z.hypnotized),
         friendlyFireZombies: !z.hypnotized && targetsGroundZombiesOnly,
         maxLifetime: lifeSec > 0 ? lifeSec : 0,
         octoSquid: dmgFlagSet.has("squidify"),
@@ -1021,22 +1024,22 @@ export function installZombieActionRuntime() {
       const collectables = dropDef.getField("Collectables") || [];
       const zSpawns = dropDef.getField("Zombies") || [];
       const baseRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
-      const baseY = LAWN_Y + (baseRow + 0.5) * CELL_H;
       let spawnedAny = false;
 
       if (Array.isArray(collectables)) {
+        const thrown = [];
         for (let i = 0; i < collectables.length; i++) {
           const entry = collectables[i];
           const cType = typeof entry === "string"
             ? entry
             : (entry && (entry.Type || entry.CollectableType || entry.TypeName || ""));
           const cnt = Math.max(1, Number((entry && (entry.Count ?? entry.Amount)) || 1));
-          if (cType && typeof this._spawnLawnCoin === "function") {
-            for (let k = 0; k < cnt; k++) {
-              this._spawnLawnCoin(z.x + (k - (cnt - 1) * 0.5) * 18, baseY, 10, k * 0.06, cType);
-              spawnedAny = true;
-            }
-          }
+          for (let k = 0; cType && k < cnt; k++) thrown.push(cType);
+        }
+        if (thrown.length) {
+          // ZombieDropAction (0xa71d0c -> sub_aac5dc): all of them from the zombie in a half circle at 200
+          dropCollectableFan(this, thrown, zombieGroundPoint(this, z), 200);
+          spawnedAny = true;
         }
       }
 
@@ -2505,11 +2508,11 @@ export function installZombieActionRuntime() {
             this.projectiles.push(npr);
           }
         } else if (aType === "spawn_collectable") {
-          const sy = LAWN_Y + (baseRow + 0.48) * CELL_H;
-          if (parsedType && typeof this._spawnLawnCoin === "function") {
-            this._spawnLawnCoin(z.x + mx * BOARD_TO_PX, sy, 10, 0, parsedType);
+          if (parsedType) {
+            const at = zombieGroundPoint(this, z);
+            spawnLawnCollectable(this, parsedType, { x: at.x + mx, y: at.y, z: at.z });
           } else if (typeof this._spawnSunOrb === "function") {
-            this._spawnSunOrb(z.x + mx * BOARD_TO_PX, sy, 50, null, false);
+            this._spawnSunOrb(z.x + mx * BOARD_TO_PX, LAWN_Y + (baseRow + 0.48) * CELL_H, 50, null, false);
           }
         } else if (aType === "add_state" && parsedType && typeof this._applyZombieCondition === "function") {
           this._applyZombieCondition(z, parsedType, 5.0);
@@ -3453,68 +3456,6 @@ export function installZombieActionRuntime() {
         },
       });
       return true;
-    },
-
-    _fireOctoProjectileNow(z, cand) {
-      if (!z || !cand) return;
-      this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
-      const launchAct = z._h3LaunchAction || null;
-      if (launchAct && launchAct.projDef) {
-        this._h3_fireCompiledZombieProjectile(z, launchAct, cand);
-        return;
-      }
-      const startRowVal = typeof z.visualRow === "number" ? z.visualRow : z.row;
-      const sx = z.x - 20 * BOARD_TO_PX;
-      const sy = LAWN_Y + (startRowVal + ZOMBIE_CELL_Y) * CELL_H - 50 * (CELL_H / 76.0);
-      const ex = LAWN_X + (cand.col + 0.5) * CELL_W;
-      const ey = LAWN_Y + (cand.row + PLANT_CELL_Y) * CELL_H - 12;
-      const oft = 1.5;
-      const fallbackSquid = {
-        projClassName: "SquidProjectile",
-        impactSound: "Play_CabbagePult_Impact",
-        x: sx, startX: sx, y: sy, startY: sy,
-        startRow: startRowVal, visualRow: startRowVal,
-        targetRow: cand.row, targetCol: cand.col,
-        groundY: LAWN_Y + (startRowVal + ZOMBIE_CELL_Y) * CELL_H,
-        zHeight: 0, dzDt: 0,
-        lobEndX: ex, lobEndY: ey, flightTime: oft, peakH: 150.0 * (CELL_H / 76.0),
-        row: cand.row, vx: (ex - sx) / oft, vy: (ey - sy) / oft, dmg: 0, splash: 0, bounces: 0,
-        authoredLeft: true, pamAnchor: [100, 130], pamAnchorInPamUnits: false,
-        pierce: false, lob: true, enemyShot: true, octoSquid: true, noPeaFallback: true,
-        conds: [], pamId: "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE", clipName: "animation", renderImg: "",
-        impactPam: "", impactClip: "animation", scale: 1.0, age: 0, rot: 0, spin: 0, hitSet: new Set(),
-      };
-      if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
-        window.PvZ2Apk.RtClassRegistry.promoteEntity(fallbackSquid, "Projectile", this);
-      }
-      this.projectiles.push(fallbackSquid);
-    },
-
-    _octoLaunchAtPlant(z, cand) {
-      if (!z || !cand || (z.smashTimer || 0) > 0) return;
-      this._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_OCTOPUS_PROJECTILE");
-      const pam = this._getPam("zombie", z.assetId || z.id);
-      const rigApi = window.SolsticeAnimRig;
-      const launchAct = z._h3LaunchAction || null;
-      const overrideAnim = launchAct ? String(launchAct.def.getField("OverrideProjectileAnimation") || "") : "";
-      const clipCands = overrideAnim ? [overrideAnim, "toss", "throw", "cast", "smash"] : ["toss", "throw", "cast", "smash"];
-      const smClip = (rigApi && pam && rigApi.firstExistingClip(pam, clipCands)) || "toss";
-      const fullDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, smClip, 92.0 / 30.0) : (92.0 / 30.0);
-      const rawFire = (rigApi && pam && rigApi.getClipEventTime)
-        ? rigApi.getClipEventTime(pam, smClip, ["use_action", "throw"], 42.0 / 30.0)
-        : (42.0 / 30.0);
-      const fireSec = rawFire > 0.05 ? rawFire : (42.0 / 30.0);
-      z.eating = false;
-      z._gsActive = false;
-      z.smashClip = smClip;
-      z.smashTimer = Math.max(fireSec + 0.35, fullDur);
-      z.smashElapsed = 0;
-      z._pendingWindupAction = {
-        kind: "octo_toss",
-        fireSec,
-        fired: false,
-        cand,
-      };
     },
   });
 }

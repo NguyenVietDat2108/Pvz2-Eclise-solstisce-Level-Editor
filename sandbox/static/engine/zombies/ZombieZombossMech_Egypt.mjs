@@ -6,6 +6,7 @@
  * Bound Solstice Entities: zombossmech_egypt, zombossmech_egypt2, zombossmech_egypt_battlez, zombossmech_egypt_rift, zombossmech_modern_egypt
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 
 export class ZombieZombossMech_Egypt extends ZombieZombossMech {
@@ -125,6 +126,7 @@ export class ZombieZombossMech_Egypt extends ZombieZombossMech {
         if (!p || p.col !== impactCol || p.row !== impactRow) continue;
         if (p.indestructible || p.isIndestructible) continue;
         board.plants.splice(i, 1);
+        removeLilyPadsAt(board, impactCol, impactRow);
       }
     }
 

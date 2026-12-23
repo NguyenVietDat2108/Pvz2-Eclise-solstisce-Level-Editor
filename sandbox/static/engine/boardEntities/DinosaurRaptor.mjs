@@ -76,7 +76,7 @@ export class DinosaurRaptor extends Dinosaur {
     }
   }
 
-  // DinosaurRaptor::vfunc_58 / vfunc_59 (0x1220594): the charmed Raptor waits here for the next zombie
+  // DinosaurRaptor::vfunc_59 (0x1220594) over the base idle: the charmed Raptor waits here for the next zombie
   enterStateCrsIdle() {
     this.cppPlayClip(this.cppClipName("idle_left"), { loop: true, random: true });
   }

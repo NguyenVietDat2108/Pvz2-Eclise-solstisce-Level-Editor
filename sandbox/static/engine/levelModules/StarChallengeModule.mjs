@@ -143,9 +143,9 @@ export class StarChallengeModule {
   getFlowerLineBoundaryBoardX() {
     const dist = Number(this.challenges.zombieDistance);
     if (!Number.isFinite(dist) || dist <= 0) return null;
-    // zombieDistance = tiles measured from right street edge (9 - dist is the flower column edge)
-    const flowerCol = Math.max(1, Math.min(8, 9 - dist));
-    return 200.0 + flowerCol * 64.0;
+    // zombieDistance = flower line in grid columns from the left lawn edge, the same line the board draws and checks
+    // (LAWN_X + zombieDistance * CELL_W); it is not counted from the right street edge
+    return 200.0 + Math.max(0, Math.min(9, dist)) * 64.0;
   }
 
   rebuildActiveRulesSummary() {
@@ -166,7 +166,7 @@ export class StarChallengeModule {
       rules.push({
         key: "zombieDistance",
         icon: "IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD",
-        label: `Đừng để Zombie giẫm qua vạch Hoa (cột ${Math.max(1, 9 - Number(ch.zombieDistance))})`,
+        label: `Đừng để Zombie giẫm qua vạch Hoa (cột ${Number(ch.zombieDistance)})`,
         progress: "An toàn",
         status: board.challengeFailedReason.includes("Hoa") ? "failed" : "active",
       });

@@ -41,6 +41,7 @@ import {
   cellHasLilyPad,
   isCellBlockedByRelocObstacle,
   startPlantRelocation,
+  pushPlantStack,
   shovelCellPlantsArc,
 } from "../plants/PlantAbilitiesSystem.mjs";
 import { pushContiguousPlantChain, releaseStegoTailGrabbed } from "../boardEntities/DinosaurRuntime.mjs";
@@ -94,6 +95,7 @@ export class BoardUpdateHooks {
   _cellHasLilyPad(...args) { return cellHasLilyPad(this, ...args); }
   _h4_isCellBlockedByRelocObstacle(...args) { return isCellBlockedByRelocObstacle(this, ...args); }
   _h4_startPlantRelocation(...args) { return startPlantRelocation(this, ...args); }
+  _h4_pushPlantStack(...args) { return pushPlantStack(this, ...args); }
   _h4_shovelCellPlantsArc(...args) { return shovelCellPlantsArc(this, ...args); }
   _h4_pushContiguousPlantChain(...args) { return pushContiguousPlantChain(this, ...args); }
   _h4_releaseStegoTailGrabbed(...args) { return releaseStegoTailGrabbed(...args); }

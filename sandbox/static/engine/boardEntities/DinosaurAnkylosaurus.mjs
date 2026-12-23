@@ -1,28 +1,28 @@
 /**
  * DinosaurAnkylosaurus.mjs
- * libPVZ2.so DinosaurAnkylosaurus. Ported all 24 own C++ vtable slots (vfunc_16..vfunc_104).
- * RTTI Inheritance: DinosaurAnkylosaurus -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
- * Binary VTable: 0x241e930 (105 virtual slots)
- * Live objects get this class's methods through installCppCores once they are promoted to it (RtClassRegistry
- * promoteEntity: the board's typed lists, or the creation site for classes without one).
+ * libPVZ2.so DinosaurAnkylosaurus (vtable 0x241e930, 105 slots) -> Dinosaur -> Creature.
+ * OBB sheet DinoAnkylo@PropertySheets.
+ *
+ * Stands at x 744 (column 8) and idles. While a zombie it can hit is in columns ActivationGridX and ActivationGridX + 1 of
+ * its lane it swings its tail (PauseBetweenAttacks apart): every such zombie is knocked back toward the house, one cell
+ * for each clear cell down to max(AttackRangeMinX - 1, its column - MaxGridDistanceToFling), and stops in a cell with a
+ * normal or tall plant; a zombie that lands against a plant shoves that row of plants one cell back. Charmed, it knocks
+ * them off the lawn. It leaves after MaxZombiesToFling zombies, at Timeout or on its leave wave.
+ *
+ * The +0x7c variant of the engine object is the dinosaur of the street preview; the board keeps those in their own list.
  */
-import { Dinosaur } from "./Dinosaur.mjs";
+import { Dinosaur, CREATURE_STATE } from "./Dinosaur.mjs";
+import { pushAnkyloPlantChainLeft } from "./DinosaurRuntime.mjs";
+import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 
-function playDinoClip(entity, clipName, loop) {
-  // helper sub_9dbdb8 -> libSnowie sub_9d268 @ 0x9d268 (inline hook)
-  entity.currentClip = clipName;
-  entity.currentClipLoop = Boolean(loop);
-  if (entity.animRig && typeof entity.animRig.playClip === "function") {
-    entity.animRig.playClip(clipName, Boolean(loop));
-  }
-}
+const STATE_ENTER = 8;
+const STATE_WITHDRAW = 9;
+const STATE_TAIL_FLING = 10;
 
-function checkAnkyloTargetHook(zombie) {
-  // helper sub_c4bc48 -> libSnowie sub_87458 @ 0x87458 (inline hook)
-  if (!zombie || zombie.dead || zombie.charmed) return false;
-  if (zombie.immovable || zombie.immuneToDinoKnockback) return false;
-  return true;
-}
+const HOME_X = 744; // vfunc_96: 0x443a0000
+const FLING_APEX = 20; // sub_c65bf4 -> sub_69f640
+const FLING_TIME = 0.5;
+const PLANT_HEIGHT = Object.freeze({ ground: 0, low: 1, normal: 2, tall: 3 });
 
 export class DinosaurAnkylosaurus extends Dinosaur {
   static binaryMetadata = Object.freeze({
@@ -32,155 +32,225 @@ export class DinosaurAnkylosaurus extends Dinosaur {
     rttiChain: ["DinosaurAnkylosaurus", "Dinosaur", "Creature", "BoardEntity", "ModularRealObject", "RealObject", "GameObject", "Sexy::RtObject"],
   });
 
-  // DinosaurAnkylosaurus::vfunc_16 @ 0xc658c0
-  getGroundBaselineOrVisible(zombie) {
+  cppStepDinosaur(board, dt) {
+    return this.cppDriveDinosaur(board, dt);
+  }
+
+  // DinosaurAnkylosaurus::vfunc_49 (0xc658a8); the constructor (0xc64004) starts the tail pause now and the count at 0
+  cppSpawn() {
+    this.cppInitCreature();
+    this._dnNextAttack = this.cppNow(); // +0x220
+    this._dnFlung = 0; // +0x224
+    this.cppSetState(STATE_ENTER);
+  }
+
+  // DinosaurAnkylosaurus::vfunc_16 (0xc658c0)
+  getGroundBaselineOrVisible() {
     return 0;
   }
 
-  // DinosaurAnkylosaurus::vfunc_49 @ 0xc658a8
-  onSpawned(zombie) {
-    super.onSpawned?.();
-        this.dinoState = "enter";
-        this.remainingActions = Number(this.remainingActions ?? 3);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_55 @ 0xc658b4
-  getRenderLayerBase(zombie) {
+  // DinosaurAnkylosaurus::vfunc_55 (0xc658b4)
+  getRenderLayerBase() {
     return 409000;
   }
 
-  // DinosaurAnkylosaurus::vfunc_58 @ 0xc6481c
-  enterStateCrsIdle(zombie) {
-    this.dinoState = "idle";
-        this.idleOffsetX = -60.0;
-        const nextX = Number(this.x ?? 0) - 60.0;
-        if (typeof this.setPosition === "function") {
-          this.setPosition(nextX, Number(this.y ?? 0), Number(this.z ?? 0));
-        } else {
-          this.x = nextX;
-        }
-        this.onClipCompleteEvent = "onIdleContinued";
-        playDinoClip(this, "idle", true);
+  // the looping idle (sub_c649bc), a random variant each pass
+  cppPlayIdle() {
+    this.cppPlayClip(this.charmed ? "idle_1_charmed" : "idle_", { loop: true, random: true, onEnd: this.cppOnIdleContinued });
   }
 
-  // DinosaurAnkylosaurus::vfunc_59 @ 0xc64bc4
-  updateStateCrsIdle(zombie) {
-    return this.remainingActions > 0;
+  // ------------------------------------------------------------------------------------------------ states
+
+  // DinosaurAnkylosaurus::vfunc_96 (0xc644ac): always at x 744, whatever ActivationGridX says
+  enterStateCSAnkyloEnter() {
+    this.cppTimeoutOff();
+    this.cppSetPos(HOME_X);
+    this.cppPlayClip("enter", { onEnd: this.cppOnEnterComplete });
   }
 
-  // DinosaurAnkylosaurus::vfunc_60 @ 0xc64bc8
-  exitStateCrsIdle(zombie) {
-    this.onClipCompleteEvent = null;
+  updateStateCSAnkyloEnter() {}
+
+  exitStateCSAnkyloEnter() {}
+
+  // "onEnterComplete" (0xc64810)
+  cppOnEnterComplete() {
+    this.cppSetState(CREATURE_STATE.IDLE);
   }
 
-  // DinosaurAnkylosaurus::vfunc_61 @ 0xc64d7c
-  enterStateCrsWalk(zombie) {
-    this.dinoState = "walk";
-        playDinoClip(this, "walk", true);
+  // DinosaurAnkylosaurus::vfunc_58 (0xc6481c): every return to idle restarts its Timeout
+  enterStateCrsIdle() {
+    this.cppArmTimeout();
+    this.cppPlayIdle();
   }
 
-  // DinosaurAnkylosaurus::vfunc_62 @ 0xc64df0
-  updateStateCrsWalk(zombie) {
-    const dt = Number(this.dt ?? 1 / 60);
-        this.x = Number(this.x ?? 0) - Number(this.moveSpeed ?? 60) * dt;
-        return true;
+  // "onIdleContinued" (0xc64bcc), after every idle pass
+  cppOnIdleContinued() {
+    if (this.cppMustLeave()) this.cppSetState(STATE_WITHDRAW);
+    else if (this.cppTailReady()) this.cppSetState(STATE_TAIL_FLING);
+    else this.cppPlayIdle();
   }
 
-  // DinosaurAnkylosaurus::vfunc_63 @ 0xc64dfc
-  exitStateCrsWalk(zombie) {
-    this.moveSpeed = Number(this.moveSpeed ?? 0);
+  // DinosaurAnkylosaurus::vfunc_99 (0xc64e00): at Timeout or on its leave wave it goes at ExitSpeedup
+  enterStateCSAnkyloWithdraw() {
+    this._exiting = true;
+    if (this.cppMustLeave()) this.cppExitSpeedup();
+    this.cppPlayClip("exit", { onEnd: this.cppDestroy }); // "onExitComplete" (0xc6514c)
   }
 
-  // DinosaurAnkylosaurus::vfunc_68 @ 0xc66090
-  onCreatureStateChanged(zombie) {
-    if (String(this.dinoState) === "action") {
-          this.lastEventName = "use_action";
-          checkAnkyloTargetHook(this.targetZombie);
-        }
+  updateStateCSAnkyloWithdraw() {}
+
+  exitStateCSAnkyloWithdraw() {}
+
+  // DinosaurAnkylosaurus::vfunc_102 (0xc65150)
+  enterStateCSAnkyloTailFlingZombies() {
+    this.cppPlayClip(this.charmed ? "attack_charmed" : "attack", { onEnd: this.cppOnAttackAnimComplete });
   }
 
-  // DinosaurAnkylosaurus::vfunc_90 @ 0xc66108
-  canInteractWithZombies(zombie) {
-    return !this.charmed && !this.withdrawing;
+  updateStateCSAnkyloTailFlingZombies() {}
+
+  exitStateCSAnkyloTailFlingZombies() {}
+
+  // DinosaurAnkylosaurus::vfunc_68 (0xc66090)
+  onCreatureStateChanged(command) {
+    if (command === "use_action" && this._dnState === STATE_TAIL_FLING) this.cppFlingTail();
   }
 
-  // DinosaurAnkylosaurus::vfunc_91 @ 0xc66144
-  applyPerfumeCharm(zombie) {
+  // "onAttackAnimComplete" (0xc65790)
+  cppOnAttackAnimComplete() {
+    const props = this.cppProps();
+    if (this._dnFlung >= Math.trunc(Number(props.MaxZombiesToFling ?? 2))) {
+      this.cppSetState(STATE_WITHDRAW);
+      return;
+    }
+    this._dnNextAttack = this.cppNow() + Number(props.PauseBetweenAttacks ?? 8);
+    this.cppSetState(CREATURE_STATE.IDLE);
+  }
+
+  // ------------------------------------------------------------------------------------------------ the tail
+
+  // sub_c642c4 over the cells {ActivationGridX, its lane, 2 x 1}
+  cppTailTargets() {
+    const col = Math.trunc(Number(this.cppProps().ActivationGridX ?? 7));
+    return this.cppZombiesInGrid(col, Number(this.row || 0), 2, 1).filter((z) => this.canAffectZombie(z));
+  }
+
+  // DinosaurAnkylosaurus::vfunc_92 (0xc65988)
+  cppTailReady() {
+    return this.cppNow() >= this._dnNextAttack && this.cppTailTargets().length > 0;
+  }
+
+  // sub_c65520: every zombie the tail reaches, not only MaxZombiesToFling of them
+  cppFlingTail() {
+    const targets = this.cppTailTargets();
+    for (const z of targets) {
+      if (this.charmed) this.cppFlickAway(z);
+      else this.cppKnockBack(z);
+    }
+    this._dnFlung += targets.length;
+  }
+
+  // sub_c52bfc: thrown off the lawn towards (x + 500, height + 100) at 400 units/s without spinning
+  cppFlickAway(z) {
+    const x = this.m_board._screenToBoardX(z.x);
+    z.eating = false;
+    z.cppFlickOff(this.m_board, x + 500, Number(z.zHeightBoard || 0) + 100, 400, 0);
+  }
+
+  // sub_c65bf4: a low hop back; it cannot be aimed at, grabbed or moved until it lands
+  cppKnockBack(z) {
+    const board = this.m_board;
+    const cells = this.cppKnockBackCells(z);
+    if (!cells) {
+      this.cppOnZombieLanding(z);
+      return;
+    }
+    const x = board._screenToBoardX(z.x);
+    z.eating = false;
+    z._gsActive = false;
+    z._untargetableByPlants = true; // +0x170 bits 12 and 18
+    const arc = makeTosserLaunchArc(z.x, board._boardToScreenX(x - cells * 64), 0, 0, FLING_APEX, FLING_TIME);
+    arc.noTallBlock = true; // the blockers are already counted
+    arc.clip = "idle"; // vfunc_61 puts it in its idle state until it lands
+    arc.onLand = (zombie) => this.cppOnZombieLanding(zombie);
+    z.launchArc = arc;
+  }
+
+  // sub_c65dc4
+  cppKnockBackCells(z) {
+    const props = this.cppProps();
+    const { col, row } = this.cppZombieCell(z);
+    const limit = Math.max(Math.trunc(Number(props.AttackRangeMinX ?? 3)) - 1,
+      col - Math.trunc(Number(props.MaxGridDistanceToFling ?? 3)));
+    let cells = 0;
+    for (let c = col; c >= limit && !this.cppCellStopsFling(c, row); c--) cells++;
+    return cells;
+  }
+
+  // PlantGroup::vfunc_21(0xc0) (0x1337cf8): a plant of Height "normal" or "tall"
+  cppCellStopsFling(col, row) {
+    return this.m_board.plants.some((p) => p && p.hp > 0 && p.col === col && p.row === row
+      && this.cppPlantHeight(p) >= PLANT_HEIGHT.normal);
+  }
+
+  // Plant::vfunc_45 -> PlantFramework::vfunc_80: the species override, else the Height of its property sheet
+  cppPlantHeight(p) {
+    const board = this.m_board;
+    const fw = p.m_framework;
+    let h = null;
+    if (fw && typeof fw.getFrameworkHeight === "function") h = fw.getFrameworkHeight(board);
+    else if (fw && typeof fw.vfunc_80_GetHeight === "function") h = fw.vfunc_80_GetHeight(board);
+    if (h === null || h === undefined) h = (board._h4_getPlantTierProps?.(p) || {}).Height || "normal";
+    return typeof h === "number" ? h : PLANT_HEIGHT[String(h).toLowerCase()] ?? PLANT_HEIGHT.normal;
+  }
+
+  // "onZombieLanding" (0xc65ee0), also run for a zombie that cannot move: the plants it now stands against are shoved one
+  // cell back (sub_13388a8, sub_9e8794 with direction -1)
+  cppOnZombieLanding(z) {
+    z._untargetableByPlants = false;
+    const board = this.m_board;
+    if (!board.zombies.includes(z)) return;
+    const plant = this.cppPlantInFront(z);
+    if (plant && this.cppChainCanMove(plant.row, plant.col) && pushAnkyloPlantChainLeft(board, plant.row, plant.col, z)) {
+      board._playSfx("Play_Zomb_Future_Football_Mvmt_Fling", plant.col);
+    }
+  }
+
+  // Zombie::vfunc_108: the plant in its attack rectangle
+  cppPlantInFront(z) {
+    const board = this.m_board;
+    const atk = board._getZombieAttackRectBoard?.(z);
+    if (!atk) return null;
+    const { row } = this.cppZombieCell(z);
+    return board.plants.find((p) => p && p.hp > 0 && !p.isPad && p.row === row && board._isPlantTargetable(p)
+      && board._rectsOverlapStrictBoard(atk, board._getPlantCollisionRectBoard(p))) || null;
+  }
+
+  // sub_9e8794: nothing moves unless every plant of the unbroken row can
+  cppChainCanMove(row, col) {
+    for (let c = col; c >= 0; c--) {
+      const group = this.m_board.plants.filter((p) => p && p.hp > 0 && p.row === row && p.col === c && !p.isPad);
+      if (!group.length) return true;
+      if (group.some((p) => p.invulnerable || p.isMint || p._relocation || p.instantFuse > 0)) return false;
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------------------------------------------ charm and filter
+
+  // DinosaurAnkylosaurus::vfunc_90 (0xc66108)
+  canInteractWithZombies() {
+    return !this.charmed && this._dnState === CREATURE_STATE.IDLE;
+  }
+
+  // DinosaurAnkylosaurus::vfunc_91 (0xc66144)
+  applyPerfumeCharm() {
     this.charmed = true;
-        this.dinoState = "charmed";
-        this.onClipCompleteEvent = "onStartCharmedComplete";
-        playDinoClip(this, "charm", false);
+    this.cppPlayClip("idle_1_charmed_activate", { onEnd: this.cppPlayIdle }); // "onStartCharmedComplete" (0xc6648c)
   }
 
-  // DinosaurAnkylosaurus::vfunc_92 @ 0xc65988
-  hasReachedHomeColumn(zombie) {
-    return Number(this.x ?? 0) <= Number(this.homeX ?? 880);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_93 @ 0xc65b5c
-  onDinoActionCompleted(zombie) {
-    this.remainingActions = Math.max(0, Number(this.remainingActions ?? 1) - 1);
-        if (this.remainingActions <= 0) {
-          this.dinoState = "withdraw";
-        }
-  }
-
-  // DinosaurAnkylosaurus::vfunc_95 @ 0xc658c8
-  canAffectZombie(zombie) {
-    return checkAnkyloTargetHook(zombie);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_96 @ 0xc644ac
-  enterStateCSAnkyloEnter(zombie) {
-    this.dinoState = "enter";
-        this.onClipCompleteEvent = "onEnterComplete";
-        playDinoClip(this, "enter", false);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_97 @ 0xc64808
-  updateStateCSAnkyloEnter(zombie) {
-    return this.dinoState === "enter";
-  }
-
-  // DinosaurAnkylosaurus::vfunc_98 @ 0xc6480c
-  exitStateCSAnkyloEnter(zombie) {
-    this.onClipCompleteEvent = null;
-  }
-
-  // DinosaurAnkylosaurus::vfunc_99 @ 0xc64e00
-  enterStateCSAnkyloWithdraw(zombie) {
-    this.dinoState = "withdraw";
-        this.withdrawing = true;
-        this.onClipCompleteEvent = "onExitComplete";
-        playDinoClip(this, "exit", false);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_100 @ 0xc65144
-  updateStateCSAnkyloWithdraw(zombie) {
-    return this.withdrawing;
-  }
-
-  // DinosaurAnkylosaurus::vfunc_101 @ 0xc65148
-  exitStateCSAnkyloWithdraw(zombie) {
-    this.withdrawing = false;
-  }
-
-  // DinosaurAnkylosaurus::vfunc_102 @ 0xc65150
-  enterStateCSAnkyloTailFlingZombies(zombie) {
-    this.dinoState = "action";
-        this.lastEventName = "use_action";
-        this.onClipCompleteEvent = "onAttackAnimComplete";
-        playDinoClip(this, "attack", false);
-  }
-
-  // DinosaurAnkylosaurus::vfunc_103 @ 0xc654b0
-  updateStateCSAnkyloTailFlingZombies(zombie) {
-    return this.dinoState === "action";
-  }
-
-  // DinosaurAnkylosaurus::vfunc_104 @ 0xc654b4
-  exitStateCSAnkyloTailFlingZombies(zombie) {
-    this.onClipCompleteEvent = null;
-        this.onDinoActionCompleted();
+  // DinosaurAnkylosaurus::vfunc_95 (0xc658c8)
+  canAffectZombie(z) {
+    if (!z || this.cppIsUnaffected(z) || this.cppIsPlantSide(z) || this.cppIsDying(z) || this.cppIsHeld(z)) return false;
+    return this.cppIsMovable(z) && !z.flying && !z.isGeneralActor && !z.isZombossMech;
   }
 }

@@ -6,6 +6,7 @@
  * Bound Solstice Entities: zombossmech_cowboy, zombossmech_cowboy2, zombossmech_cowboy_battlez, zombossmech_cowboy_rift, zombossmech_modern_cowboy
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieZombossMech_Cowboy extends ZombieZombossMech {
   static binaryMetadata = Object.freeze({
@@ -53,6 +54,7 @@ export class ZombieZombossMech_Cowboy extends ZombieZombossMech {
         if (!p || p.col !== col || p.row !== row) continue;
         if (p.indestructible || p.isIndestructible) continue;
         board.plants.splice(i, 1);
+        removeLilyPadsAt(board, col, row);
       }
     }
 

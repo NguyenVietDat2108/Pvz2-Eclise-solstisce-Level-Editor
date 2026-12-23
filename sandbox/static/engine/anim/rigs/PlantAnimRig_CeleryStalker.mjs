@@ -42,7 +42,11 @@ export class PlantAnimRig_CeleryStalker extends PlantAnimRig {
   // PlantAnimRig_CeleryStalker::vfunc_55 @ 0xe35a68
   getPlantIdleClipName(stateCtx, pam) {
     void pam;
-    const isBurrowed = Boolean(stateCtx?.entity?.isBurrowed ?? this._isBurrowed);
+    // rig +0x424 is set by the "down" clip (0xe33d24) and cleared by "up" (0xe33b34): the framework's m_submerged.
+    // Without it a hidden celery fell back to "idle", its surfaced pose, and seemed to pop back up by itself
+    const e = stateCtx?.entity;
+    const submerged = e?.m_framework?.m_submerged;
+    const isBurrowed = typeof submerged === "boolean" ? submerged : Boolean(e?.isBurrowed ?? this._isBurrowed);
     // ARM64 SSO decode: 0x454c4449 -> "IDLE", literal -> "IDLE_DOWN"
     return isBurrowed ? "IDLE_DOWN" : "IDLE";
   }

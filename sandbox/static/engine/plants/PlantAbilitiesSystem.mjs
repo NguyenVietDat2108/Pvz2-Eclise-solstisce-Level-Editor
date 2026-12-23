@@ -5,6 +5,7 @@
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { rayHitsGroundPlane2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasExact } from "../core/RtidHelpers.mjs";
@@ -703,6 +704,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
   if (sim.aimingArtilleryPlant === p) sim.aimingArtilleryPlant = null;
   const pIdx = sim.plants.indexOf(p);
   if (pIdx !== -1) sim.plants.splice(pIdx, 1);
+  removeLilyPadsAt(sim, p.col, p.row); // a crushed plant takes the pad under it (see PlantGroup.removeLilyPadsAt)
 
   const ep = p.extraProps || (pm && pm.extraProps) || null;
   const excludedFromLoss = Boolean(
@@ -757,6 +759,8 @@ export function isCellBlockedByRelocObstacle(sim, col, row) {
 // Plant::Relocate (sub_1271b1c @ 0x1271b1c) & PlantRelocator (0x9e83f4, sub_9e8528, sub_9e8e04, sub_9e9c28):
 // on-board relocation = 0.50s (100.0 BU sine-arc when forceArc || |dst-src| > 1, 0.0 BU linear slide for 1-cell push/pull);
 // off-board fling (relocType 2) = 1.50s, 100.0 BU sine-arc, 4*PI rad spin to col -11 (left) or srcCol*2+11 (right)
+// (sub_9e8528 0x9e8528). The angle returned by sub_1271da8 / the plant draw is +4*PI*u for either direction, and
+// sub_6b03c8 turns a positive angle counter-clockwise on screen (canvas rotation is the other way round).
 export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
   const { CELL_H, CELL_W, COLS, LAWN_X, ROWS } = syncSharedViewport();
   if (!p || p.hp <= 0 || p.isPad || p.isMint || p.invulnerable || p._relocation) return false;
@@ -767,7 +771,7 @@ export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
   const startRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : srcRow;
   const isOffBoard = Boolean(o.flingOffBoard || dstCol < 0 || dstCol >= COLS);
   const dirSign = Number(o.dir ?? (dstCol >= srcCol ? 1 : -1)) >= 0 ? 1 : -1;
-  const flingTargetCol = isOffBoard ? (dirSign < 0 ? -4.2 : (COLS + 3.2)) : dstCol;
+  const flingTargetCol = isOffBoard ? (dirSign < 0 ? -11 : srcCol * 2 + 11) : dstCol;
   const endX = LAWN_X + (flingTargetCol + 0.5) * CELL_W;
   const endRow = clamp(Number(dstRow ?? srcRow), 0, ROWS - 1);
   const distCols = Math.abs(dstCol - srcCol);
@@ -804,12 +808,63 @@ export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
     dur: Math.max(0.1, dur),
     elapsed: 0,
     apexPx: apexBu * (CELL_H / 76.0),
-    spinRad: isOffBoard ? (dirSign * 4.0 * Math.PI) : 0,
+    spinRad: isOffBoard ? (-4.0 * Math.PI) : 0,
     flingOffBoard: isOffBoard,
     drownOnLand,
     instigator: o.instigator || null,
   };
   return true;
+}
+
+// sub_9e8f44 -> sub_9e92f0 (0x9e92f0): push the plant stack of <target> away in <pushDir>, used by the Punk (sub_b38254)
+// and the rolling boulder (BoulderProjectile::vfunc_35 0x1235d3c). sub_9e9c28 (0x9e9c28) scans the lane behind the
+// stack, one column at a time (col += dir while col < 10), for the first cell where every plant of the stack can stand
+// (a cell the push has not already taken, no other plant, no grave or other obstacle); water without a lily pad also
+// counts, and the plant then drowns there.
+//   - a free cell is found: the stack moves there (sub_1271b1c). A cell right behind it slides over 0.5 s with no
+//     height (type 1, height = .bss 0x2576200, never written); a cell further back hops over 0.5 s with a 100 BU
+//     arc (type 0, 0x25130a0 = the float pair {0.5, 100.0});
+//   - no free cell before the lawn's edge (sub_9e8cd8: column > 8): the stack is flung off the board, 1.5 s with a
+//     100 BU arc and two turns of spin (type 2, 0x25130a8 = 1.5, 0x25130ac = 100.0).
+// Plants behind it are never shoved along.
+const STACK_HOP_DUR = 0.5; // .data 0x25130a0
+const STACK_HOP_APEX_BU = 100.0; // second float of the pair at .data 0x25130a0
+const STACK_SLIDE_APEX_BU = 0.0; // .bss 0x2576200
+export function pushPlantStack(sim, target, pushDir, instigator = null) {
+  const { COLS } = syncSharedViewport();
+  if (!target || !Array.isArray(sim.plants)) return false;
+  const row = target.row;
+  const srcCol = target.col;
+  const stack = sim.plants.filter(
+    (p) => p && p.row === row && p.col === srcCol && !p.isPad && !p.isMint && !p.invulnerable &&
+      !p._relocation && Number(p.hp) > 0 && !(Number(p.instantFuse || 0) > 0)
+  );
+  if (!stack.length) return false;
+  let landCol = -1;
+  for (let c = srcCol + pushDir; c >= 0 && c < COLS; c += pushDir) {
+    if (isCellBlockedByRelocObstacle(sim, c, row)) continue;
+    // a plant already on its way keeps its new col (startPlantRelocation sets it at once)
+    if (sim.plants.some((op) => op && stack.indexOf(op) < 0 && Number(op.hp) > 0 && !op.isPad && op.row === row && op.col === c)) continue;
+    landCol = c;
+    break;
+  }
+  let moved = false;
+  for (const p of stack) {
+    if (landCol >= 0) {
+      const adjacent = Math.abs(landCol - srcCol) <= 1;
+      moved = startPlantRelocation(sim, p, landCol, row, {
+        dir: pushDir,
+        forceArc: !adjacent,
+        dur: STACK_HOP_DUR,
+        apexBu: adjacent ? STACK_SLIDE_APEX_BU : STACK_HOP_APEX_BU,
+        instigator,
+      }) || moved;
+    } else {
+      moved = startPlantRelocation(sim, p, pushDir < 0 ? -1 : COLS, row, { dir: pushDir, flingOffBoard: true, instigator }) || moved;
+    }
+  }
+  if (moved && typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Future_Football_Mvmt_Fling", srcCol);
+  return moved;
 }
 
 // ZombieExcavator::vfunc_170 -> sub_ba1c70 (0xba1c70) & PlantRelocator sub_9e9c28 (0x9e9c28):

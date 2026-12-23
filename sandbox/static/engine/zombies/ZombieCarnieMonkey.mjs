@@ -6,6 +6,7 @@
  * Bound Solstice Entities: carnie_monkey
  */
 import { ZombieChicken } from "./ZombieChicken.mjs";
+import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 
 function resolveMonkeyProps(zombie, board) {
   if (board && typeof board._h4_getZombieMeta === "function") {
@@ -131,20 +132,8 @@ export class ZombieCarnieMonkey extends ZombieChicken {
     const coinChance = Number(props.PercentageChanceToDropCoin ?? 0);
     // sub_14a4318(0, 100) @ 0xbf4c50 uniform integer RNG roll compared via fcmp >= against ZOMBIEPROPERTIES.json ZombieCarnieMonkeyDefault PercentageChanceToDropCoin
     const roll = Math.floor(Math.random() * 100);
-    if (coinChance > 0 && coinChance >= roll && b && typeof b._spawnLawnCoin === "function") {
-      const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
-      const lawnX = typeof shared.LAWN_X === "number" ? shared.LAWN_X : 457;
-      const lawnY = typeof shared.LAWN_Y === "number" ? shared.LAWN_Y : 185;
-      const cellW = typeof shared.CELL_W === "number" ? shared.CELL_W : 98.304;
-      const cellH = typeof shared.CELL_H === "number" ? shared.CELL_H : 117;
-      const cols = typeof shared.COLS === "number" ? shared.COLS : 9;
-      const rows = typeof shared.ROWS === "number" ? shared.ROWS : 5;
-      const clampFn = typeof shared.clamp === "function" ? shared.clamp : (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const rowSafe = clampFn(Math.round(this.visualRow ?? this.row ?? 0), 0, rows - 1);
-      const dropX = clampFn(Number(this.x) || lawnX, lawnX + 24, lawnX + cols * cellW - 22);
-      const dropY = lawnY + (rowSafe + 0.5) * cellH;
-      const rawCoinType = String(props.CoinType || "SilverCoin");
-      b._spawnLawnCoin(dropX, dropY, 10, 0, rawCoinType);
+    if (coinChance > 0 && coinChance >= roll && b) {
+      dropLoot(b, String(props.CoinType || "SilverCoin"), zombieGroundPoint(b, this));
       return 1;
     }
     return 0;

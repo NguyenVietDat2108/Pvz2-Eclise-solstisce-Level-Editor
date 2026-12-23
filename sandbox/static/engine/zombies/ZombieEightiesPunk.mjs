@@ -8,6 +8,7 @@
  */
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import { Zombie } from "./Zombie.mjs";
+import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 const STATE_PUNK_PUSH = 16; // ZS_PUNK_Push (sub_b3757c, 0xb3757c)
 const STATE_PUNK_KICK_DAMAGE_TARGET = 17; // ZS_PUNK_Kick_Damage_Target (sub_b3757c, 0xb3757c)
@@ -193,7 +194,8 @@ function dispatchPunkJamTargetOrWalk(z) {
   return false;
 }
 
-// sub_b38254 (0xb38254) -> sub_13388a8 (0x13388a8) & sub_9e92f0 (0x9e92f0): push contiguous plant chain with Play_Zomb_Future_Football_Mvmt_Fling and 0 plant fallback damage
+// sub_b38254 (0xb38254) -> sub_9e8f44 / sub_9e92f0 (0x9e92f0): Punk push of the plant stack it is touching, the same
+// relocation the boulder uses (pushPlantStack in PlantAbilitiesSystem).
 function executePunkPlantPush(z, target, board) {
   const b = board || z.m_board;
   if (!b || !target || target.zombieClass || target.gridType) return false;
@@ -207,15 +209,8 @@ function executePunkPlantPush(z, target, board) {
   ) {
     return false;
   }
-  const pushDir = z.hypnotized || z.walkingRight ? 1 : -1;
-  let pushed = false;
-  if (typeof b._h4_pushContiguousPlantChain === "function") {
-    pushed = Boolean(b._h4_pushContiguousPlantChain(z.row, target.col, pushDir, z, 0));
-  }
-  if (pushed && typeof b._playSfx === "function") {
-    b._playSfx("Play_Zomb_Future_Football_Mvmt_Fling", target.col);
-  }
-  return pushed;
+  if (typeof b._h4_pushPlantStack !== "function") return false;
+  return b._h4_pushPlantStack(target, z.hypnotized || z.walkingRight ? 1 : -1, z);
 }
 
 // sub_b38454 (0xb38454): deal PushDamageToZombies (200) strictly when target is a Zombie
@@ -227,7 +222,7 @@ function executePunkZombiePushDamage(z, target, board) {
   );
   if (!isZombieTarget) return false;
   const props = getPunkProps(z);
-  const dmg = Math.max(0, Number(props.PushDamageToZombies ?? 200));
+  const dmg = Math.max(0, Number(props.PushDamageToZombies ?? 100));
   if (dmg > 0 && typeof b._damageZombie === "function") {
     b._damageZombie(target, dmg, false, []);
     return true;
@@ -411,7 +406,8 @@ export class ZombieEightiesPunk extends Zombie {
     const b = this.m_board;
     const nowT = typeof this.cppTime === "function" ? this.cppTime() : Number((b && b.time) || 0);
     const props = getPunkProps(this);
-    const pushCd = Math.max(0.0, Number(props.PushCooldown ?? 1.0));
+    // ZombieEightiesPunkProps ctor defaults: PushCooldown 2.0, PushDamageToZombies 100.0, KickFallbackDPS 100.0
+    const pushCd = Math.max(0.0, Number(props.PushCooldown ?? 2.0));
     this.m_nextPushAllowedTime = nowT + pushCd;
     this._punkPushCd = pushCd;
 
@@ -454,10 +450,11 @@ export class ZombieEightiesPunk extends Zombie {
     }
     if (shouldPunkKickDamageTarget(this, target, b)) {
       const props = getPunkProps(this);
-      const kickDps = Math.max(0.0, Number(props.KickFallbackDPS ?? 200.0));
-      const scale = Math.max(0.1, Number(this.scale || 1.0));
+      const kickDps = Math.max(0.0, Number(props.KickFallbackDPS ?? 100.0));
+      // 0xb386f8: KickFallbackDPS x the condition speed factor (sub_c40cb8 +0x3c) x frame time; the speed factor is
+      // already in _punkFrameDt (dt * spdFactor)
       const frameDt = Number(this._punkFrameDt ?? 1.0 / 60.0);
-      const dmg = Math.max(0.0, kickDps * scale * frameDt);
+      const dmg = Math.max(0.0, kickDps * frameDt);
       this.eating = false;
       if (dmg > 0 && b) {
         if (target.gridType) {

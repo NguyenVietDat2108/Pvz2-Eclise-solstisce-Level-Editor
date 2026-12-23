@@ -96,8 +96,16 @@ export function installPlantFrameworkRuntime() {
         const p = this.m_plant;
         if (!p || !board) return false;
         const empProps = pProps || {};
-        const empDur = Math.max(4.0, Number(empProps.StunDuration || p.stunDuration || 5.0));
-        const empRad = Math.max(1.5, Number(empProps.ExplodeRadius || p.explodeRadius || 2.5));
+        // EMPeaProps: StunTime +0x1ec (default 16, OBB 10), ActivationRadius +0x1e4 (default 200 BU); sub_86ee00(shape 2)
+        // gathers the zombies in that circle around the plant, then POPANIM_EFFECTS_EMPEACH_BLAST + Play_Plant_EMPeach_Attack
+        const empDur = Number(empProps.StunTime ?? 16.0);
+        const empRadBu = Number(empProps.ActivationRadius ?? 200.0);
+        const empCx = LAWN_X + (p.col + 0.5) * CELL_W;
+        if (typeof board._playSfx === "function") board._playSfx("Play_Plant_EMPeach_Attack", p.col);
+        board._getPam("popanim", "POPANIM_EFFECTS_EMPEACH_BLAST");
+        if (Array.isArray(board.splats)) {
+          board.splats.push({ pam: "POPANIM_EFFECTS_EMPEACH_BLAST", clip: "animation", x: empCx, y: LAWN_Y + (p.row + 0.8) * CELL_H, scale: 1.0, elapsed: 0, dur: 1.5, renderOrder: 414000 });
+        }
         const rawAff = Array.isArray(empProps.AffectedZombieTypes) && empProps.AffectedZombieTypes.length
           ? empProps.AffectedZombieTypes
           : [
@@ -116,7 +124,9 @@ export function installPlantFrameworkRuntime() {
             : (affSet.has(zTypeLow) || affSet.has(zIdLow));
           if (!isEmpAffected) continue;
           const zc = (z.x - LAWN_X) / CELL_W;
-          if (Math.abs(z.row - p.row) <= Math.ceil(empRad) && Math.abs(zc - (p.col + 0.5)) <= empRad + 1.0) {
+          const empDxBu = ((z.x - empCx) / CELL_W) * 64.0;
+          const empDyBu = (Number(z.row) - p.row) * 76.0;
+          if (empDxBu * empDxBu + empDyBu * empDyBu <= empRadBu * empRadBu) {
             if (z.zombossChargeState) z.zombossChargeState = null;
             // ZombieMech::vfunc_69 (0xb47784) -> ZombieMech::vfunc_204 (0xb4d85c): attach POPANIM_EFFECTS_EMPEACH_DAMAGE & play SoundOnDeactivate
             const isZombieMech = Array.isArray(z.classChain) && z.classChain.includes("ZombieMech");
@@ -1366,6 +1376,14 @@ export function installPlantFrameworkRuntime() {
         : (Array.isArray(tierProps.Families) ? [...tierProps.Families] : []);
       const moonflowerSunPerNeighbor = Number(suffixStats.SunPerNeighbor ?? tierProps.SunPerNeighbor ?? 0);
       const moonflowerMaxSun = Number(suffixStats.MaxSunProduction ?? tierProps.MaxSunProduction ?? 0);
+      // MoonFlowerProps::ShadowBoostable (+0x2b0, PlantRestrictionSet): which neighbours add SunPerNeighbor.
+      // The mod's moonflower uses { ListType: "includelist", List: ["moonflower"] }.
+      const moonflowerBoostable = (tierProps.ShadowBoostable && typeof tierProps.ShadowBoostable === "object")
+        ? {
+          listType: String(tierProps.ShadowBoostable.ListType || "excludelist").toLowerCase(),
+          list: (Array.isArray(tierProps.ShadowBoostable.List) ? tierProps.ShadowBoostable.List : []).map((x) => String(x).toLowerCase()),
+        }
+        : null;
       const isPowerMint = (
         this._h2_hasItem(fwChain, "PlantEmpowermint") ||
         this._h2_hasItem(fwChain, "PlantAppeasemint") ||
@@ -1475,9 +1493,11 @@ export function installPlantFrameworkRuntime() {
         ? Number(tierProps.SmashDamage > 0 ? tierProps.SmashDamage : 3000)
         : 0;
       const isPumpkinArmor = Boolean(
-        this._h2_hasItem(fwChain, "PlantMissileToe") &&
+        (this._h2_hasItem(fwChain, "PlantMissileToe") &&
         shieldHealth > 0 &&
-        !(mainSplash > 0 || (primaryAction && primaryAction.SplashDamage > 0))
+        !(mainSplash > 0 || (primaryAction && primaryAction.SplashDamage > 0))) ||
+        // PlantPumpkin::vfunc_7 (0xf9bb08): an armour shell whose Shield takes the hits
+        this._h2_hasItem(fwChain, "PlantPumpkin")
       );
       const isInstantSunBurst = Boolean(
         this._h2_hasItem(fwChain, "PlantSpikeweed") &&
@@ -1548,6 +1568,7 @@ export function installPlantFrameworkRuntime() {
         sunAmount,
         moonflowerSunPerNeighbor,
         moonflowerMaxSun,
+        moonflowerBoostable,
         timedLifetime,
         isPowerMint,
         isShadowAuraSource,
@@ -1602,6 +1623,11 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(fwChain, "PlantThymeWarp") ||
         this._h2_hasItem(fwChain, "PlantIceBloom") ||
         this._h2_hasItem(fwChain, "PlantPowerPlant") ||
+        this._h2_hasItem(fwChain, "PlantGoldLeaf") ||
+        this._h2_hasItem(fwChain, "PlantPuffball") ||
+        this._h2_hasItem(fwChain, "PlantPerfumeShroom") ||
+        this._h2_hasItem(fwChain, "PlantGoldbloom") ||
+        this._h2_hasItem(fwChain, "PlantSunGun") ||
         this._h2_hasItem(fwChain, "PlantSolarTomato") ||
         this._h2_hasItem(fwChain, "PlantTumbleweed") ||
         this._h2_hasItem(fwChain, "PlantNoctarine")
@@ -1846,6 +1872,32 @@ export function installPlantFrameworkRuntime() {
       return "main";
     },
 
+    // GridItemLilyPad::vfunc_55 (0xdef2a4): a lily pad grid item refuses "lilypad" (reason 35), "tanglekelp" (reason 36)
+    // and every plant in PlantsWhichCannotBePlantedOnLilypads (reason 9). A Lily Pad is never planted onto Tangle Kelp,
+    // and Tangle Kelp never onto a Lily Pad. hasGridPad: the cell holds a lily pad grid item, which counts as a pad.
+    _h2_lilyPadPlantingCheck(lowPid, fwChain, col, row, gridIdx = null, idx = null) {
+      const gIdx = gridIdx || (typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null);
+      const isPadPlant = lowPid === "lilypad" || this._h2_hasItem(fwChain, "PlantLilyPad");
+      const isKelp = lowPid === "tanglekelp" || this._h2_hasItem(fwChain, "PlantTangleKelp");
+      const gridPad = (this.gridItems || []).find((g) => {
+        if (!g || g.col !== col || g.row !== row || (typeof g.hp === "number" && g.hp <= 0)) return false;
+        if (String(g.id || "").toLowerCase() === "lilypad") return true;
+        const gm = gIdx && gIdx.byId.get(String(g.id || "").toLowerCase());
+        return Boolean(gm && (gm.isLilyPad || gm.gridClass === "GridItemLilyPad"));
+      }) || null;
+      const cellPlants = (this.plants || []).filter((p) => p && p.hp > 0 && p.col === col && p.row === row);
+      const hasKelp = cellPlants.some((p) => this._h2_hasItem(p.frameworkChain || [], "PlantTangleKelp") || String(p.id || "").toLowerCase() === "tanglekelp");
+      const hasPadPlant = cellPlants.some((p) => p.isPad);
+      if (isPadPlant && (gridPad || hasKelp)) return { blocked: true, hasGridPad: Boolean(gridPad) };
+      if (isKelp && (gridPad || hasPadPlant)) return { blocked: true, hasGridPad: Boolean(gridPad) };
+      if (gridPad) {
+        const lgm = gIdx && gIdx.byId.get(String(gridPad.id || "").toLowerCase());
+        const lgSpec = ((lgm && lgm.props) || gridPad.props || {}).PlantsWhichCannotBePlantedOnLilypads || (idx && idx.lilyPadRestrictSpec);
+        if (lgSpec && this._h2_evalListSpec(lgSpec, [lowPid], fwChain)) return { blocked: true, hasGridPad: true };
+      }
+      return { blocked: false, hasGridPad: Boolean(gridPad) };
+    },
+
     canPlacePlant(pid, col, row, tier = 1) {
       if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
       const lowPid = String(pid || "").toLowerCase();
@@ -1906,8 +1958,12 @@ export function installPlantFrameworkRuntime() {
       const isPad = this._h2_hasItem(fwChain, "PlantLilyPad");
       const isInstant = this._h2_isInstantTriggerFramework(fwChain, tierProps) || prof.isInstantSunBurst || prof.isPuffballInstant || prof.empRadius > 0;
       const isPowerSpell = slotKind === "power" && isInstant;
+      // Lily pads (grid item or plant) and Tangle Kelp: see _h2_lilyPadPlantingCheck
+      const lpCheck = (slotKind !== "mint" && !isPowerSpell) ? this._h2_lilyPadPlantingCheck(lowPid, fwChain, col, row, gridIdx, idx) : { blocked: false, hasGridPad: false };
+      if (lpCheck.blocked) return false;
+      const lilyPadGrid = lpCheck.hasGridPad;
       if (col >= this.tideCol && slotKind !== "mint" && !isPowerSpell) {
-        const hasPad = this.plants.some((p) => p.col === col && p.row === row && p.isPad);
+        const hasPad = Boolean(lilyPadGrid) || this.plants.some((p) => p.col === col && p.row === row && p.isPad);
         if (hasPad && idx.lilyPadRestrictSpec && this._h2_evalListSpec(idx.lilyPadRestrictSpec, [lowPid], fwChain)) return false;
         if (!hasPad && !isPad && !tierProps.CanLiveOnWaves) return false;
       }
@@ -2482,8 +2538,12 @@ export function installPlantFrameworkRuntime() {
       const isInstant = isInstantCandidate;
       const isPowerSpell = (slotKind === "power" && isInstant) || isSandboxConsumableOverlay;
 
+      const spLpCheck = (!isPreplaced && checkOccupancy && !isPowerMint && !isPowerSpell)
+        ? this._h2_lilyPadPlantingCheck(lowPid, fwChain, col, row, gridIdx, idx)
+        : { blocked: false, hasGridPad: false };
+      if (spLpCheck.blocked) return false;
       if (!isPreplaced && checkOccupancy && col >= this.tideCol && !isPowerMint && !isPowerSpell) {
-        const hasPad = this.plants.some((p) => p.col === col && p.row === row && p.isPad);
+        const hasPad = spLpCheck.hasGridPad || this.plants.some((p) => p.col === col && p.row === row && p.isPad);
         if (hasPad && idx.lilyPadRestrictSpec && this._h2_evalListSpec(idx.lilyPadRestrictSpec, [lowPid], fwChain)) {
           return false;
         }
@@ -3629,6 +3689,34 @@ export function installPlantFrameworkRuntime() {
         this._getPam("popanim", "POPANIM_EFFECTS_PHATBEETS_TILE_HIT_SMALL");
         this._getPam("popanim", "POPANIM_EFFECTS_PHATBEETS_TILE_HIT");
       }
+      if (this._h2_hasItem(fwChain, "PlantSunGun") && plant.m_framework && typeof plant.m_framework.onPlantAnimEvent === "function" && !isPreplaced) {
+        // PlantSunGun::vfunc_7 (0xe69dc8): takes the Ra zombies' sun, throws it back at "throw_object"
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantPumpkin") && plant.m_framework && typeof plant.m_framework.getShieldHealth === "function") {
+        // PlantPumpkin::vfunc_7 (0xf9bb08): health = PowerPropsShield.Health
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantMurkadamia") && plant.m_framework && typeof plant.m_framework.absorbDamage === "function") {
+        // PlantMurkadamia::vfunc_7 (0xfbe988): Plant Food shield + regenerating murk shield
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && plant.m_framework && typeof plant.m_framework.startBloom === "function") {
+        // PlantGoldbloom::vfunc_7 / vfunc_9 / vfunc_36 (0xe57b38): waits its cooldown, then blooms out its sun
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantPerfumeShroom") && plant.m_framework && typeof plant.m_framework.startCharmBurst === "function") {
+        // PlantPerfumeShroom::vfunc_36 (0xe1de90): "attack" once; "use_action" starts the CharmBurstProps burst
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantPuffball") && plant.m_framework && typeof plant.m_framework.detonatePuffball === "function") {
+        // PlantPuffball::vfunc_7 (0xfb2714): plays its clip once, blows up when it stops (vfunc_36 -> sub_fb2870)
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
+      if (this._h2_hasItem(fwChain, "PlantGoldLeaf") && plant.m_framework && typeof plant.m_framework.initPlantFramework === "function") {
+        // PlantGoldLeaf::vfunc_7 (0xe87c74): Play_Plant_Power_Plant_Spawn, gold tile at "_special", gone when the clip stops
+        plant.m_framework.initPlantFramework(this, prof, tierProps);
+      }
       if (this._h2_hasItem(fwChain, "PlantPowerPlant") && plant.m_framework && typeof plant.m_framework.initPlantFramework === "function") {
         // PlantPowerPlant::vfunc_7 (0xe55ea4) -> sub_10b0608 (0x10b0608) Play_Plant_Power_Plant_Spawn & attack (72f) onAnimStoppedCallback
         plant.m_framework.initPlantFramework(this, prof, tierProps);
@@ -3710,6 +3798,44 @@ export function installPlantFrameworkRuntime() {
       const stallCond = this._h2_condName(35);
       const shrinkCond = this._h2_condName(43);
       const poisonCond = this._h2_condName(45);
+
+      if (this._h2_hasItem(fwChain, "PlantSunGun") && p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function" && typeof p.m_framework.i32_1c === "number") {
+        // PlantSunGun::vfunc_121 state 3: plantfood_off stopped; throw first if "throw_object" has not fired
+        if (!p.m_framework.m_thrown) p.m_framework.onPlantAnimEvent("throw_object", this, prof, tierProps);
+        p.m_framework.syncPlantAnimRigClips("plantfood_off", this);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantGoldbloom") && p.m_framework && typeof p.m_framework.startBloom === "function") {
+        // PlantGoldbloom::vfunc_96 (0xe57df4): the bloom clip stopped; bloom now if the wait was cut short
+        if (p.m_framework.i32_10 === 10) p.m_framework.startBloom(this, prof, tierProps);
+        p.m_framework.syncPlantAnimRigClips("", this);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPerfumeShroom") && p.m_framework && typeof p.m_framework.startCharmBurst === "function") {
+        // PlantPerfumeShroom::vfunc_96 (0xe1e1d0): "attack" stopped; the burst starts at "use_action" if it has not yet
+        if (!p.m_framework.m_burstStarted) p.m_framework.onPlantAnimEvent("use_action", this, prof, tierProps);
+        p.m_framework.syncPlantAnimRigClips("attack", this);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantPuffball") && p.m_framework && typeof p.m_framework.detonatePuffball === "function") {
+        // PlantPuffball::vfunc_36 (0xfb2828) -> sub_fb2870 (0xfb2870): explosion, confetti burst and the plant's Actions
+        p.m_framework.detonatePuffball(this, prof, tierProps);
+        return;
+      }
+
+      if (this._h2_hasItem(fwChain, "PlantGoldLeaf")) {
+        // PlantGoldLeaf::vfunc_86 (0xe87ea8) lays the tile if "_special" has not fired yet; vfunc_96 (0xe87e98) removes it
+        if (p.m_framework && typeof p.m_framework.onPlantAnimEvent === "function" && !p.m_framework.m_createdTile) {
+          p.m_framework.onPlantAnimEvent("_special", this, prof);
+        }
+        if (p.m_framework && typeof p.m_framework.syncPlantAnimRigClips === "function") {
+          p.m_framework.syncPlantAnimRigClips("", this);
+        }
+        return;
+      }
 
       if (this._h2_hasItem(fwChain, "PlantPowerPlant")) {
         // PlantPowerPlant::vfunc_86 (0xe560d4) -> sub_110eff8 (0x110eff8) -> powertile_epsilon (0x1110130) & vfunc_96 (0xe560c4)
@@ -3836,8 +3962,8 @@ export function installPlantFrameworkRuntime() {
         const flashColor = tierProps.BoardFlashColor;
         if (flashColor && (flashColor.mBlue || 0) > (flashColor.mRed || 0)) {
           this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
-          this.iceFlashTimer = 0.42;
         }
+        if (flashColor && Number(flashColor.mAlpha) > 0) this.screenFlash = { color: flashColor, rem: 0.75, dur: 0.75 };
         const mintAct = prof && prof.primaryAction;
         const mintProj = mintAct && mintAct.projSpec;
         const mintDmg = Number(
@@ -5331,7 +5457,7 @@ export function installPlantFrameworkRuntime() {
                 dur: Math.min(3.9, Math.max(1.6, pfStunGa + regretDurGa)),
               });
               if (stunTokGa && pfStunGa > 0) {
-                this._applyZombieCondition(gz, stunTokGa, pfStunGa, { stunGasFx: true });
+                this._applyZombieCondition(gz, stunTokGa, pfStunGa, { stunGasFx: false }); // no green gas cloud on Garlic / Garlimite PF
               }
               gz.eating = false;
               gz._garlicRegret = {
@@ -5376,7 +5502,6 @@ export function installPlantFrameworkRuntime() {
         this.pendingAmbushActions.push({
           rem: freezeAtIb > 0 ? freezeAtIb : (22.0 / 30.0),
           fn: () => {
-            this.iceFlashTimer = 0.45;
             for (let zi = 0; zi < this.zombies.length; zi++) {
               const iz = this.zombies[zi];
               if (!iz || iz.hp <= 0 || iz.hypnotized || iz.isUnderDancerPiano) continue;
@@ -6754,6 +6879,13 @@ export function installPlantFrameworkRuntime() {
           return;
         }
         p.m_framework.activatePlantFood(this, { p, prof, tierProps, pam, rigApi });
+      } else if (this._h2_hasItem(fwChain, "PlantPumpkin") && p.m_framework && typeof p.m_framework.getShieldHealth === "function") {
+        // PlantPumpkin::vfunc_41 (0xf9c014): refills the shield, Play_Plant_Pumpkin_Plantfood
+        p.m_framework.activatePlantFood(this);
+      } else if (this._h2_hasItem(fwChain, "PlantMurkadamia") && p.m_framework && typeof p.m_framework.absorbDamage === "function") {
+        // PlantMurkadamia::vfunc_40 (0xfbf9fc) / vfunc_41 (0xfbfb44): refill the shields that are not full
+        if (!p.m_framework.isInstantOrSingleUsePlant()) return false;
+        p.m_framework.activatePlantFood(this);
       } else if (
         this._h2_hasItem(fwChain, "PlantWallnut") ||
         this._h2_hasItem(fwChain, "PlantPrimalWallnut") ||
@@ -10089,7 +10221,7 @@ export function installPlantFrameworkRuntime() {
       }
     },
 
-    _isPlantTargetable(p) {
+    _isPlantTargetable(p, includeDucked = false) {
       this._h2_restoreCrushCappedPlants();
       this._h2_ensureTickSubsystems();
       if (!p) return false;
@@ -10115,7 +10247,7 @@ export function installPlantFrameworkRuntime() {
           if (hasTopOccupant) return false;
         }
       }
-      if (p.invulnerable || p.isMint || p.isZombiePlacer || p.cactusDucked || p.hiding) return false;
+      if (p.invulnerable || p.isMint || p.isZombiePlacer || (!includeDucked && (p.cactusDucked || p.hiding))) return false;
       if (this._h2_hasItem(fwChain, "PlantOlivePit") || this._h2_hasItem(fwChain, "PlantHurrikale")) return false;
       if (this._h2_hasItem(fwChain, "PlantStallia") && (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" ? p.m_framework.isPlantUntargetableLow() : p._stalliaTriggered)) return false;
       if (this._h2_hasItem(fwChain, "PlantStunion") && (p._stunionTriggered || (p.m_framework && typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()))) return false;
@@ -10588,11 +10720,21 @@ export function installPlantFrameworkRuntime() {
         const maxC = minC + Number(rr.mWidth || 1);
         const minR = p.row + Number(rr.mY || 0);
         const maxR = minR + Number(rr.mHeight || 1) - 1;
+        // PlantFramework::vfunc_75 (0x7c9038, trigger type 4): the zombie search rect in board units starts at the
+        // plant position (cell centre 232 + col*64, y 212 + row*76) plus mX/mY cells, mWidth*64 wide and
+        // mHeight*76 + 64 tall. vfunc_23 (0x7c8268) keeps a zombie whose vfunc_20 hit rect overlaps it (0x86f68c).
+        // Grid items are matched by grid cell instead (vfunc_24, 0x86f180).
+        const plantX = p.worldX != null ? this._screenToBoardX(p.worldX) : 232 + Number(p.col || 0) * 64;
+        const plantRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
+        const rx = plantX + Number(rr.mX || 0) * 64;
+        const rw = Number(rr.mWidth) * 64;
+        const ry = 212 + plantRow * 76 - 64 + Number(rr.mY || 0) * 76;
+        const rh = Number(rr.mHeight) * 76 + 64;
         return (
           this.zombies.some((z) => {
             if (!targetableZ(z) || z.row < minR || z.row > maxR) return false;
-            const zCol = (z.x - LAWN_X) / CELL_W;
-            return zCol >= minC - 0.15 && zCol <= maxC + 0.15;
+            const zr = this._getZombieCollisionRectBoard(z);
+            return rx + rw > zr.mX && rx < zr.mX + zr.mWidth && ry + rh > zr.mY && ry < zr.mY + zr.mHeight;
           }) ||
           this.gridItems.some((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row >= minR && g.row <= maxR && g.col >= minC && g.col < maxC)
         );
@@ -10644,7 +10786,7 @@ export function installPlantFrameworkRuntime() {
         if (!this._h2_hasItemCI(lbFlags, "fire")) lbFlags.push("fire");
         if (!this._h2_hasItemCI(lbFlags, "ash_death")) lbFlags.push("ash_death");
       }
-      if (!this._h2_hasItemCI(lbFlags, "bypass_shield")) lbFlags.push("bypass_shield");
+      // no bypass_shield added here: ComponentLinearBurst builds its damage from the power's DamageProps only (sub_762884)
       if (isPf && !this._h2_hasItemCI(lbFlags, "plantfood_effect")) lbFlags.push("plantfood_effect");
       const lbConds = (lb.DamageProps && Array.isArray(lb.DamageProps.Conditions)) ? lb.DamageProps.Conditions : [];
 
@@ -12357,6 +12499,45 @@ export function installPlantFrameworkRuntime() {
         return true;
       }
 
+      if (this._h2_hasItem(fwChain, "PlantDusklobber")) {
+        // PlantDusklobber::vfunc_18 (0xe96a58): its own row, and the rows above and below while shadow-powered
+        // (sub_127bbdc); per row the target from sub_e9651c, aimed at the middle of a zombie's hit box or at a grid
+        // item's position, lobbed by sub_e96e98 over ProjectileTimeOfFlight / ProjectileLobHeight; Play_Pepperpult_Throw
+        const tofDl = Math.max(0.1, Number(tierProps.ProjectileTimeOfFlight ?? 1.2));
+        const hDl = Number(tierProps.ProjectileLobHeight ?? 350);
+        const rowOffsets = p.shadowPowered ? [-1, 0, 1] : [0];
+        let launchedDl = false;
+        for (let ri = 0; ri < rowOffsets.length; ri++) {
+          const rr = p.row + rowOffsets[ri];
+          if (rr < 0 || rr >= ROWS) continue;
+          const zT = this.zombies
+            .filter((z) => !z.hypnotized && !z.isUnderDancerPiano && !z.bleedingOut && !z.mowedDown && z.hp > 0 && z.row === rr && z.x > footX - 36)
+            .sort((a, b) => a.x - b.x)[0] || null;
+          let dstX = null;
+          if (zT) {
+            const zr = typeof this._getZombieCollisionRectBoard === "function" ? this._getZombieCollisionRectBoard(zT) : null;
+            dstX = zr ? (typeof this._boardToScreenX === "function" ? this._boardToScreenX(zr.mX + zr.mWidth * 0.5) : LAWN_X + ((zr.mX + zr.mWidth * 0.5 - 200.0) / 64.0) * CELL_W) : zT.x;
+          } else {
+            const gT = this.gridItems
+              .filter((g) => (g.destructible && g.hasDirectHitRect !== false) && g.row === rr && (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W)) > footX)
+              .sort((a, b) => (a.worldX ?? a.col) - (b.worldX ?? b.col))[0] || null;
+            if (gT) dstX = gT.worldX ?? (LAWN_X + (gT.col + 0.5) * CELL_W);
+          }
+          if (dstX === null) continue;
+          const dPr = this._makeProjectileFromPlant(p, px, py, rr, (dstX - px) / tofDl, 0, 1.0, spec, zT);
+          dPr.lob = true;
+          dPr.lobEndX = clamp(dstX, LAWN_X + 16, LAWN_X + (COLS + 1) * CELL_W);
+          dPr.lobEndY = LAWN_Y + (rr + ZOMBIE_CELL_Y) * CELL_H - 38;
+          dPr.flightTime = tofDl;
+          dPr.peakH = hDl * (CELL_H / 76.0);
+          dPr.vx = (dPr.lobEndX - px) / tofDl;
+          this.projectiles.push(dPr);
+          launchedDl = true;
+        }
+        if (launchedDl && typeof this._playSfx === "function") this._playSfx("Play_Pepperpult_Throw", p.col);
+        return launchedDl;
+      }
+
       if (this._h2_hasItem(fwChain, "PlantHomingThistle") || this._h2_hasItem(fwChain, "PlantDartichoke")) {
         if (spec && spec.className === "DusklobberProjectile") {
           const rowOffsets = p.shadowPowered ? [-1, 0, 1] : [0];
@@ -13748,6 +13929,22 @@ export function installPlantFrameworkRuntime() {
       });
     },
 
+    // PlantMoonFlower sub_e8bb9c (0xe8bb9c): friends in the 3x3 block that pass MoonFlowerProps::ShadowBoostable
+    _moonflowerCountSunFriends(p, boostable) {
+      if (!p || !Array.isArray(this.plants)) return 0;
+      const rule = boostable || { listType: "includelist", list: ["moonflower"] };
+      let n = 0;
+      for (let si = 0; si < this.plants.length; si++) {
+        const op = this.plants[si];
+        if (!op || op === p || op.isMint || op.dead || op.hp <= 0 || op.instantFuse > 0) continue;
+        if (Math.abs(op.col - p.col) > 1 || Math.abs(op.row - p.row) > 1) continue;
+        const oid = String(op.id || "").toLowerCase();
+        const inList = rule.list.includes(oid);
+        if (rule.listType === "includelist" ? inList : !inList) n++;
+      }
+      return n;
+    },
+
     _emitPlantSunAction(p) {
       if (!p) return;
       const footX = LAWN_X + (p.col + 0.5) * CELL_W;
@@ -13790,14 +13987,12 @@ export function installPlantFrameworkRuntime() {
           totalVal = stg === 1 ? 25 : stg === 2 ? 50 : 75;
         }
       } else if (prof && (prof.moonflowerSunPerNeighbor > 0 || prof.moonflowerMaxSun > 0)) {
-        let shadowNeighbors = 0;
-        for (let si = 0; si < this.plants.length; si++) {
-          const op = this.plants[si];
-          if (!op || op === p || op.isMint) continue;
-          if (Math.abs(op.col - p.col) <= 1 && Math.abs(op.row - p.row) <= 1 && (op.canBeShadowPowered || op.isShadowAuraSource)) {
-            shadowNeighbors++;
-          }
-        }
+        // PlantMoonFlower sub_e8b8a0 (0xe8b8a0): Amount = min(MaxSunProduction, base + SunPerNeighbor * friends),
+        // or MaxSunProduction while the plant holds condition 12 (Concealmint's supershadowboost).
+        // sub_e8bb9c (0xe8bb9c) counts the plants on the tiles the BoostRadius circle (1.5 x 64 BU) touches,
+        // the 3x3 block, that pass ShadowBoostable (sub_1364888) and are not dying (sub_12718f0); it starts at -1
+        // so the moonflower itself is not counted.
+        const shadowNeighbors = this._moonflowerCountSunFriends(p, prof.moonflowerBoostable);
         const baseSun = Number((prof.sunPowerNormal && prof.sunPowerNormal.Amount) || p.sunAmount || 25);
         const perN = prof.moonflowerSunPerNeighbor > 0 ? prof.moonflowerSunPerNeighbor : 25;
         const capSun = prof.moonflowerMaxSun > 0 ? prof.moonflowerMaxSun : (baseSun + perN * 4);
@@ -13986,6 +14181,38 @@ export function installPlantFrameworkRuntime() {
       return false;
     },
 
+    // PlantEmpowermint::vfunc_86 (0xf59884): a ported Power Mint fires its vfunc_123 on the intro's "use_action"
+    // frame (Spearmint: on "spawn_plants" in the mod, libSnowie sub_89270 / SpearmintUsesActionFrame)
+    _h2_scheduleMintClassWave(p, prof, tierProps, fwChain) {
+      const MINT_CLASSES = ["PlantAilmint", "PlantSpearmint", "PlantEnlightenmint", "PlantBombardmint", "PlantConcealmint"];
+      const cls = Array.isArray(fwChain) ? MINT_CLASSES.find((c) => fwChain[0] === c) : null;
+      const fw = p && p.m_framework;
+      if (!cls || !fw || typeof fw.triggerEmpowermintWaveAction !== "function") return false;
+      // only when the class's own vfunc_123 is there (not PlantEmpowermint's empty one)
+      let owner = Object.getPrototypeOf(fw);
+      while (owner && !Object.prototype.hasOwnProperty.call(owner, "triggerEmpowermintWaveAction")) owner = Object.getPrototypeOf(owner);
+      if (!owner || !owner.constructor || owner.constructor.name !== cls) return false;
+      if (typeof fw.initPlantFramework === "function") fw.initPlantFramework(this, prof, tierProps);
+      const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+      const pam = typeof this._getPam === "function" ? this._getPam("plant", p.id) : null;
+      const evNames = cls === "PlantSpearmint" ? ["spawn_plants", "use_action"] : ["use_action"];
+      let at = 0;
+      if (rig && pam && pam.clips && pam.clips.intro && typeof rig.getClipEventTime === "function") {
+        at = Number(rig.getClipEventTime(pam, "intro", evNames, 0)) || 0;
+      }
+      const fire = () => {
+        if (!this.plants.includes(p)) return;
+        fw.triggerEmpowermintWaveAction(this, prof, tierProps);
+      };
+      if (at > 0) {
+        if (!Array.isArray(this.pendingAmbushActions)) this.pendingAmbushActions = [];
+        this.pendingAmbushActions.push({ rem: at, fn: fire });
+      } else {
+        fire();
+      }
+      return true;
+    },
+
     _h2_triggerPowerMintEntry(p, prof) {
       if (!p || !prof) return;
       const fwChain = prof.fwChain || p.frameworkChain || [];
@@ -14040,8 +14267,6 @@ export function installPlantFrameworkRuntime() {
           const launchDelayArm = (rigArm && pamArm && pamArm.clips && pamArm.clips.intro && rigArm.getClipFireDelay)
             ? rigArm.getClipFireDelay(pamArm, "intro", 0.30, p)
             : 0.30;
-          const flashColArm = tierProps.BoardFlashColor;
-          const wantsIceFlash = Boolean(flashColArm && Number(flashColArm.mBlue || 0) > Number(flashColArm.mRed || 0));
           const spawnSkyDropArm = () => {
             const dropSpec = Object.assign({}, mintProj, {
               _noAutoScatter: true,
@@ -14052,7 +14277,6 @@ export function installPlantFrameworkRuntime() {
             armPr.lob = false;
             armPr._isBallisticArc = true;
             armPr._hasExplicitCFlags = true;
-            armPr._triggerIceFlash = wantsIceFlash;
             armPr.vx = 0;
             armPr.vy = 0;
             armPr.vz = Number(mintProj.velZ || -120) * bpxYArm;
@@ -14073,7 +14297,8 @@ export function installPlantFrameworkRuntime() {
             spawnSkyDropArm();
           }
         } else if (mintProj && (mintProj.splashRadius >= 200 || (Array.isArray(mintProj.conditionSpecs) && mintProj.conditionSpecs.length > 0))) {
-          this.iceFlashTimer = 0.45;
+          const flashColMint = tierProps.BoardFlashColor;
+          if (flashColMint && Number(flashColMint.mAlpha) > 0) this.screenFlash = { color: flashColMint, rem: 0.75, dur: 0.75 };
           const brdDmg = Number(mintProj.splashDamage || mintProj.baseDamage || 20);
           for (const z of this.zombies) {
             if (!z || z.hypnotized || z.isUnderDancerPiano) continue;
@@ -14186,6 +14411,9 @@ export function installPlantFrameworkRuntime() {
           p.m_framework.triggerEmpowermintWaveAction(this, prof, tierProps);
         }
         return;
+      } else if (this._h2_scheduleMintClassWave(p, prof, tierProps, fwChain)) {
+        // Ailmint, Spearmint, Enlightenmint, Bombardmint and Concealmint run their own vfunc_123
+        // (PlantAilmint.mjs, PlantSpearmint.mjs, PlantEnlightenmint.mjs, PlantBombardmint.mjs, PlantConcealmint.mjs)
       } else if (this._h2_hasItem(fwChain, "PlantBombardmint")) {
         this._getPam("popanim", "POPANIM_EFFECTS_CHERRYBOMB_EXPLOSION_TOP");
         const blastCount = 4;
@@ -15848,6 +16076,10 @@ export function installPlantFrameworkRuntime() {
         this._h2_hasItem(fwChain, "PlantImitater") ||
         this._h2_hasItem(fwChain, "PlantPowerPlant") ||
         this._h2_hasItem(fwChain, "PlantGoldLeaf") ||
+        this._h2_hasItem(fwChain, "PlantPuffball") ||
+        this._h2_hasItem(fwChain, "PlantPerfumeShroom") ||
+        this._h2_hasItem(fwChain, "PlantGoldbloom") ||
+        this._h2_hasItem(fwChain, "PlantSunGun") ||
         this._h2_hasItem(fwChain, "PlantLilyPad") ||
         this._h2_hasItem(fwChain, "PlantHotPotato") ||
         this._h2_hasItem(fwChain, "PlantGraveBuster")

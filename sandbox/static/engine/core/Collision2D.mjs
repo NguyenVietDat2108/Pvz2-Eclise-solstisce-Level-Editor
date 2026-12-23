@@ -5,7 +5,7 @@
  */
 
 import { syncSharedViewport, clamp } from "./ViewportState.mjs";
-import { ensureUpdateCaches, getZombieMeta } from "./UpdateCaches.mjs";
+import { ensureUpdateCaches, getZombieMeta, laneWideGridSpan } from "./UpdateCaches.mjs";
 import { evalRestrictionSet, hasCI } from "./RtidHelpers.mjs";
 
 export function segHitsBox2D(x0, y0, x1, y1, minX, minY, maxX, maxY) {
@@ -207,7 +207,10 @@ export function rayHitsGroundPlane2D(sim, sx, groundSy, vx, vy, collisionFlags =
     for (let gi = 0; gi < sim.gridItems.length; gi++) {
       const g = sim.gridItems[gi];
       if (!g || !g.destructible || g.hasDirectHitRect === false || g.hp <= 0) continue;
-      const gx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
+      const wide = laneWideGridSpan(sim, g);
+      const gx = wide
+        ? clamp(sx, sim._boardToScreenX(wide[0]), sim._boardToScreenX(wide[1]))
+        : (g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W));
       const gGroundY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
       const hyGrid = 24 * bpxY;
       if (segHitsBox2D(sx, groundSy, ex, ey, gx - 28, gGroundY - hyGrid, gx + 28, gGroundY + hyGrid)) {

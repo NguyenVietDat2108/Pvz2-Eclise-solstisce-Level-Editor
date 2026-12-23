@@ -25,7 +25,7 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
     const zSpd = (z.speed || 0.16) * CELL_W * condMult;
     z.x = Math.max(parkScreenX, z.x - zSpd * dt);
     z.animClock = (typeof z.animClock === "number" ? z.animClock : 0) + dt * 2.25;
-    if (!allowAnyZombie && flD > 0 && !z.flying && !z.isSpawnedFlying && z.x < LAWN_X + flD * CELL_W - CELL_W * 0.5) {
+    if (!allowAnyZombie && flD > 0 && !z.flying && !z.isSpawnedFlying && z.x < LAWN_X + flD * CELL_W) {
       sim.flowerTrampled = true;
       sim.challengeViolatedPreStart = true;
       if (!sim.flowerFadeTimer) sim.flowerFadeTimer = 5.0;

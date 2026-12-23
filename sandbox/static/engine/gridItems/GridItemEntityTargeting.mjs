@@ -241,7 +241,7 @@ export class GridItemEntityTargeting extends GridItemBreakableTarget {
           board._damagePlantFromEat(null, t, amount);
           affected++;
         }
-      } else if (actType === "heal" && amount > 0 && typeof t.hp === "number") {
+      } else if ((actType === "heal" || actType === "healing") && amount > 0 && typeof t.hp === "number") {
         const cap = Number(t.maxHp ?? t.hp);
         t.hp = Math.min(cap, t.hp + amount);
         affected++;

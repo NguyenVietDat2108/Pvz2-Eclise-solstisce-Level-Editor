@@ -103,9 +103,9 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
     if (this._cppFired) return false;
     this._cppFired = true;
     const launched = this.launchConfiguredZombieProjectile(board);
-    // If TrackTargets (+0xc2) is enabled, append target (+48) to zombie's tracked targets vector (sub_c575ec @ 0xc575ec)
+    // If NoRepeatTargets (+0xc2) is set, append target (+48) to zombie's tracked targets vector (sub_c575ec @ 0xc575ec)
     const z = this.m_zombie;
-    if (z && this.m_target && Boolean(this.cppGetActionField("TrackTargets", false))) {
+    if (z && this.m_target && Boolean(this.cppGetActionField("NoRepeatTargets", false))) {
       if (!Array.isArray(z.m_trackedTargets)) z.m_trackedTargets = [];
       if (!z.m_trackedTargets.includes(this.m_target)) {
         z.m_trackedTargets.push(this.m_target);

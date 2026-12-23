@@ -513,7 +513,6 @@ export class PlantEndurian extends PlantFramework {
           b._pendingCrushSurvivors.push({
             plant: p,
             prevDeadLen: Array.isArray(b.deadPlantGraveyard) ? b.deadPlantGraveyard.length : 0,
-            prevLost: b.plantsLostCount || 0,
           });
         }
       }

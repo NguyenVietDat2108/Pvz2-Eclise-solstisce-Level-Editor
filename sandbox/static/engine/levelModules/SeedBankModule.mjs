@@ -986,7 +986,7 @@ export function installSeedBankModule() {
       this.mowersLostCount = (this.mowersLostCount || 0) + 1;
       const ch = (this.state && this.state.challenges) || {};
       if ((ch.noLawnMowers || ch.saveMowersChallenge) && this.mode === "battle" && this.battlePhase === "playing" && !this.outcome) {
-        this._triggerObjectiveFail("MOWER LOST!", "Don't lose any Lawn Mowers!", { wx: m.x, wy: LAWN_Y + (m.row + 0.5) * CELL_H });
+        this._triggerObjectiveFail("MOWER LOST!", "Survive without any lawn mowers", { wx: m.x, wy: LAWN_Y + (m.row + 0.5) * CELL_H });
       }
     },
 

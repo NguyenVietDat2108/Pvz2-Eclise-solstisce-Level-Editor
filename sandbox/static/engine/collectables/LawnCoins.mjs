@@ -99,6 +99,7 @@ function spawnSun(board, spec, point, velocity) {
     : {};
   return board._spawnSunOrb(start.x, start.y, spec.sunValue || 50, null, spec.objclass === "CollectableSunBombType", {
     ...thrown,
+    produced: false,
     landY: boardToWorld(point.x, point.y).y,
   });
 }

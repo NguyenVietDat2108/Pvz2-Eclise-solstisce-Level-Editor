@@ -9,7 +9,7 @@ import { ZOMBIE_DEATH_FX_BY_CLASS } from "./ZombieDeathFx.mjs";
 import { boardToScreenXFromSim, getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta, getZombieWinConfig, plantHeightName, zombiePamId } from "../core/UpdateCaches.mjs";
 import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } from "../core/RtidHelpers.mjs";
-import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
+import { triggerObjectiveFail, zombieAtFlowerLine } from "../levelModules/ChallengeSystem.mjs";
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
@@ -17,9 +17,10 @@ import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
 
-// ZombieDarkKing::vfunc_51 @ 0xafae10 / vfunc_52 @ 0xafaaf4: the peasant to knight is a ValidKnightTargets zombie of the
-// same side, in the KnightingAreaX x KnightingAreaY cells ending at the king's cell, that does not already wear an
-// unbroken Crown / KnightHelm (any other helmet is allowed: vfunc_170 strips it), the one closest to the house
+// ZombieDarkKing::vfunc_51 @ 0xafae10 / vfunc_52 @ 0xafaaf4: the peasant to knight is a ValidKnightTargets zombie of
+// either side, in the KnightingAreaX x KnightingAreaY cells ending at the king's cell, that is not sunbeaned (condition
+// 24) and does not already wear an unbroken Crown / KnightHelm (any other helmet is allowed: vfunc_170 strips it), the
+// one closest to the house
 function pickKnightTarget(sim, king, zProps, S) {
   const valid = Array.isArray(zProps.ValidKnightTargets) ? zProps.ValidKnightTargets : [];
   if (!valid.length) return null;
@@ -31,7 +32,7 @@ function pickKnightTarget(sim, king, zProps, S) {
   let best = null;
   for (const oz of sim.zombies) {
     if (!oz || oz === king || !(oz.hp > 0) || oz.bleedingOut || oz.dyingHeadless) continue;
-    if (Boolean(oz.hypnotized) !== Boolean(king.hypnotized)) continue;
+    if ((oz.sunBeanMult || 0) > 0) continue;
     const col = colOf(oz);
     const row = Math.round(oz.row);
     if (col < kingCol + 1 - areaX || col >= kingCol + 1 || row < minRow || row >= minRow + areaY) continue;
@@ -1480,6 +1481,14 @@ export function stepZombies(sim, dt, ch, caches) {
         biteBack();
         continue;
       }
+      // ZombieDarkKing has no walk state (KingIntro / KingIdle / KingCast) and hypnosis (sub_c41d3c) does not change
+      // its state: it keeps knighting from where it stands, whatever side the peasant is on
+      if ((z.isDarkKing || hasExact(zChain, "ZombieDarkKing")) && typeof z.cppStepDefaultRuntime === "function" &&
+          !(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn && z.cppIsCoreClass("ZombieDarkKing"))) {
+        z.cppStepDefaultRuntime(dt, hSpdMul, sim);
+        biteBack();
+        continue;
+      }
       // ZombieWithActions::vfunc_208 (0x107bfe4): hypnosis (sub_c41d3c) does not cancel a running action, so a toss
       // already started finishes at the plant picked before; ZombieBeachOctopus::vfunc_124 (0xacbff4) only stops new ones
       if ((z.isOcto || hasExact(zChain, "ZombieBeachOctopus")) && z.m_cppHandler && typeof z.cppDriveDefaultOctopus === "function" && z.cppDriveDefaultOctopus(dt, hSpdMul, sim)) {
@@ -1545,6 +1554,25 @@ export function stepZombies(sim, dt, ch, caches) {
             z.eating = false;
             continue;
           }
+        }
+      }
+
+      // ZombieRomanMedusa::vfunc_124 (0xbe1924) runs in the walk state for both sides and its target search
+      // (sub_be204c 0xbe204c) has no team test: a hypnotized medusa petrifies the right-facing zombies in the
+      // unmirrored PetrifyRectangle behind it. Its parent's block push stays with the zombie team
+      if (z.isRomanMedusa && !(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn)) {
+        if (z._medusaPetrifyHandler) {
+          if (z.bleedingOut || z.dyingHeadless || !(z.hp > 0)) z._medusaPetrifyHandler.endAction();
+          else z._medusaPetrifyHandler.updateAction(dt * hSpdMul);
+          if (z._medusaPetrifyHandler) {
+            z.eating = false;
+            biteBack();
+            continue;
+          }
+        }
+        if (!enemyZ && typeof z.cppTryPetrify === "function" && z.cppTryPetrify(sim)) {
+          z.eating = false;
+          continue;
         }
       }
 
@@ -2973,7 +3001,7 @@ export function stepZombies(sim, dt, ch, caches) {
         } else if (pwa.kind === "dark_king_knight") {
           // the target picked when the cast began, else whoever qualifies now
           const picked = pwa.peasant;
-          const stillValid = picked && picked.hp > 0 && !picked.bleedingOut && !picked.hypnotized && hasExact(sim.zombies, picked) &&
+          const stillValid = picked && picked.hp > 0 && !picked.bleedingOut && !((picked.sunBeanMult || 0) > 0) && hasExact(sim.zombies, picked) &&
             !(picked.armors || []).some((a) => a && !a.broken && /^(crowndefault|knighthelmdefault)$/i.test(a.alias || ""));
           const peasant = stillValid ? picked : pickKnightTarget(sim, z, zProps, { LAWN_X, CELL_W });
           if (peasant) {
@@ -4035,28 +4063,26 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
     if (z.riseTimer && z.riseTimer > 0) {
-      z.riseTimer = Math.max(0, z.riseTimer - dt);
+      // state 9 counts the zombie's own state time, so chill slows the rise
+      z.riseTimer = Math.max(0, z.riseTimer - (z.riseDepthBu ? dt * sim._getZombieConditionSpeedFactor(z) : dt));
+      if (z.riseTimer === 0) z.riseDepthBu = 0;
       continue;
     }
-    if (z.stormWaitTimer && z.stormWaitTimer > 0) {
-      z.stormWaitTimer = Math.max(0, z.stormWaitTimer - dt);
-      continue;
-    }
+    // Zombie::vfunc_163 (0xc553b8), state 11: progress = state time / 7 s (the state time runs at the zombie's time
+    // scale), eased twice by smoothstep (sub_7ca638 type 4); at 1 it goes straight to walking (vfunc_73 -> state 1)
+    // while the storm's "outro" plays over it
     if (z.targetX !== null && z.targetX !== undefined) {
-      if (z.stormKind) z.stormElapsed = (z.stormElapsed || 0) + dt;
-      if (z.x > z.targetX) {
-        const slideSpd = Math.max(120, ((z.stormStartX || z.x) - z.targetX) / (z.stormSlideDur || 2.60));
-        z.x = Math.max(z.targetX, z.x - slideSpd * dt);
-        continue;
-      } else if (z.stormEmergeTimer && z.stormEmergeTimer > 0) {
-        z.stormEmergeTimer = Math.max(0, z.stormEmergeTimer - dt);
-        continue;
-      } else {
-        if (z.stormKind) {
-          z.stormKind = null;
-        }
-        z.targetX = null;
-      }
+      z.stormElapsed = (z.stormElapsed || 0) + dt * sim._getZombieConditionSpeedFactor(z);
+      const u = Math.min(1, z.stormElapsed / 7.0);
+      const s1 = u * u * (3 - 2 * u);
+      z.x = z.stormStartX + (z.targetX - z.stormStartX) * (s1 * s1 * (3 - 2 * s1));
+      if (u < 1) continue;
+      z.x = z.targetX;
+      z.targetX = null;
+      z.stormOutroTimer = z.stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
+    } else if (z.stormKind) {
+      z.stormOutroTimer -= dt;
+      if (z.stormOutroTimer <= 0) z.stormKind = null;
     }
 
     // GridItemSliderTile lane deflection (read Direction from OBB GridItemSliderTileProps)
@@ -4952,11 +4978,11 @@ export function stepZombies(sim, dt, ch, caches) {
         }
 
         const flD = Number(ch.zombieDistance || 0);
-        if (flD > 0 && !z.flying && z.x < LAWN_X + flD * CELL_W) {
+        if (flD > 0 && !sim.endLevelBag && !z.flying && !z.hypnotized && zombieAtFlowerLine(sim, z, flD)) {
           sim.flowerTrampled = true;
           triggerObjectiveFail(sim, 
             "ZOMBIES TRAMPLED\nYOUR FLOWERS!",
-            "Never let the zombies trample the flowers!",
+            "Don't let the zombies trample the flowers",
             { wx: LAWN_X + flD * CELL_W, wy: LAWN_Y + (z.row + 0.5) * CELL_H }
           );
           break;
@@ -6110,13 +6136,12 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     const fl = Number(ch.zombieDistance || 0);
-    // StarChallengeZombieDistance: a walking zombie that reaches the flower line drawn at LAWN_X + fl * CELL_W has
-    // trampled the flowers. The old extra half-cell slack let zombies walk visibly past the flowers without failing.
-    if (!z.bleedingOut && !z.mowedDown && !z.hypnotized && fl > 0 && !z.flying && !z.isSpawnedFlying && z.x < LAWN_X + fl * CELL_W) {
+    // StarChallengeZombieDistance: a walking zombie that reaches the flower line has trampled the flowers
+    if (!z.bleedingOut && !z.mowedDown && !z.hypnotized && fl > 0 && !sim.endLevelBag && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, fl)) {
       sim.flowerTrampled = true;
       triggerObjectiveFail(sim, 
         "Don't let the zombies trample the flowers",
-        "Don't let the zombies trample the flowers!",
+        "Don't let the zombies trample the flowers",
         null
       );
       break;
@@ -6130,12 +6155,12 @@ export function stepZombies(sim, dt, ch, caches) {
         sim._activateMower(mower, false);
         if (ch.saveMowersChallenge && !sim.outcome) {
           sim.mowersLostCount = (sim.mowersLostCount || 0) + 1;
-          triggerObjectiveFail(sim, "MOWER LOST!", "Don't lose any lawn mowers!");
+          triggerObjectiveFail(sim, "MOWER LOST!", "Survive without any lawn mowers");
           break;
         }
         if (sim.outcome === "lose") break;
       } else if (z.x <= loseScreenX) {
-        if (zombieDiesAtWinLine) {
+        if (zombieDiesAtWinLine || sim.endLevelBag) { // a level already won cannot be lost
           sim.zombies.splice(i, 1);
           continue;
         }

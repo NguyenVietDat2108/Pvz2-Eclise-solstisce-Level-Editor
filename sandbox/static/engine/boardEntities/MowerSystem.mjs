@@ -54,7 +54,7 @@ export function stepMowers(sim, dt, ch, caches) {
           sim._activateMower(m, true);
           if (ch.saveMowersChallenge && !sim.outcome) {
             sim.mowersLostCount = (sim.mowersLostCount || 0) + 1;
-            triggerObjectiveFail(sim, "MOWER LOST!", "Don't lose any lawn mowers!");
+            triggerObjectiveFail(sim, "MOWER LOST!", "Survive without any lawn mowers");
             return;
           }
         }
@@ -163,6 +163,7 @@ export function stepMowers(sim, dt, ch, caches) {
           const zm = getZombieMeta(sim, z);
           const zChain = (zm && zm.classChain) || [];
           const zProps = (zm && zm.props) || {};
+          z._killedByMower = true;
           const explWhenMowed = Boolean(z.explodesWhenMowed || z.mowDestroyImmediately || zProps.ExplodesWhenMowed);
           const normWhenMowed = Boolean(z.normalDeathWhenMowed || zProps.NormalDeathWhenMowed);
 

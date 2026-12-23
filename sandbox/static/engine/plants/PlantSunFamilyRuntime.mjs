@@ -714,7 +714,6 @@ export function installPlantSunFamilyRuntime() {
         }
         board._applyZombieCondition(eatingZombie, beanTok, Math.max(stunSec, 30.0));
       }
-      board.zombieConditionsApplied = (board.zombieConditionsApplied || 0) + 1;
     }
 
     static activatePlantFood(board, plant, prof, cx) {

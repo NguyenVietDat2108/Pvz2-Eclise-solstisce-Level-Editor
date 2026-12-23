@@ -29,6 +29,11 @@
     return { data, files };
   }
 
+  // The game's fonts, loaded before the editor shows, so no text changes size afterwards
+  const fontsReady = document.fonts && document.fonts.load
+    ? Promise.all(["PvZCafeteria", "PvZTerror", "PvZBrianne", "PvZPico"].map((f) => document.fonts.load('32px "' + f + '"').catch(() => null)))
+    : Promise.resolve();
+
   /* ------------------------------------------------------------------ start-up screen */
   let shown = 0;          // progress drawn (0..1), only moves forward
   let target = 0;         // progress reached
@@ -219,6 +224,7 @@
   async function finish() {
     if (!root || !running) return;
     setProgress(1);
+    await Promise.race([fontsReady, sleep(8000)]);
     while (shown < 1) await sleep(50);
     endStart = performance.now();
     await sleep(650);

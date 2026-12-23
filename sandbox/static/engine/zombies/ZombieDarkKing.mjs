@@ -130,8 +130,12 @@ export class ZombieDarkKing extends Zombie {
   canAffectSpecialTargetZombie(target) {
     if (!target || target === this) return false;
     if (!(target.hp > 0) || target.bleedingOut || target.dyingHeadless) return false;
-    // sub_c40cb8 (0xc40cb8): reject hypnotized / opposing team targets
-    if (Boolean(target.hypnotized) !== Boolean(this.hypnotized)) return false;
+    // No team test (0xafaaf4): a hypnotized peasant is crowned too. The byte read through sub_c40cb8 (+0x230) is
+    // condition 24 of sub_c3e44c's array: a sunbeaned peasant is skipped
+    const b = this.m_board;
+    const sunbeaned = (target.sunBeanMult || 0) > 0 ||
+      Boolean(b && typeof b._r4_hasZombieConditionEnum === "function" && b._r4_hasZombieConditionEnum(target, 24));
+    if (sunbeaned) return false;
     // sub_c56a54(target, 11) & sub_c3f2e4(target, "Crown"): reject targets already wearing unbroken KnightHelm or Crown
     if (Array.isArray(target.armors)) {
       for (let i = 0; i < target.armors.length; i++) {

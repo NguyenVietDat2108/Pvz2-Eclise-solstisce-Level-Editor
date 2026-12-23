@@ -5,6 +5,7 @@ import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { rememberLastZombie } from "../collectables/RewardBag.mjs";
 import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs";
+import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -2327,7 +2328,7 @@ export function installZombieRuntime() {
         speed: useSpd,
         eatDps: useEatDps,
         wavePointCost: Number(getProp("WavePointCost") ?? 100),
-        scoreOverride: Number(getProp("ScoreOverride") ?? 0),
+        scoreOverride: getProp("ScoreOverride") ?? null,
         flying: !!getProp("IsSpawnedFlying") || isBug || isBalloon || isBigHeadBalloon || isSeagull || isJetpack || isParrot || isDove,
         isSeagull,
         isDodo,
@@ -3021,6 +3022,11 @@ export function installZombieRuntime() {
         z.setupFromProps(this);
       }
       assignZombieLoot(this, z);
+      // Zombie +0x1a4, the wave a zombie came with (WaveManager adds up the current wave's health by it, sub_1405e70)
+      if (this.m_waveSpawn) {
+        z.waveIdx = this.m_waveSpawnIdx;
+        if (z.waveIdx === this.currentWaveIdx) this.currentWaveSpawnedHp = (this.currentWaveSpawnedHp || 0) + this._h3_estimateZombieWaveHp(zid);
+      }
       return z;
     },
 
@@ -3317,8 +3323,28 @@ export function installZombieRuntime() {
       return condFactor * (z.speedScale != null ? z.speedScale : 1.0);
     },
 
+    // A zombie in a state of its class's own (16 and up), or thrown: the engine aims a lobbed shot at where it is now
+    _zombieInOwnState(z) {
+      const is = (cls) => Array.isArray(z.classChain) && z.classChain.includes(cls);
+      return Boolean(
+        z.launchArc || // thrown imps and riders
+        is("ZombiePirateParrot") || // ZS_P_FlyToTarget .. ZS_P_FlyingAway, 16-21 (0xbcc6f8): it never walks
+        // ZombiePirateBarrel and ZombieHamsterBall never have their aim led at all (their vfunc_90, 0xbc33ec / 0xb6dac8)
+        is("ZombiePirateBarrel") || is("ZombieHamsterBall") ||
+        (z.flying && (is("ZombieIceAgeDodo") || is("ZombieModernBalloon") || is("ZombieLostCityBug") || is("ZombieProspector"))) ||
+        (z._isSurfingWater && is("ZombieBeachSurfer")) ||
+        (z.isBull && z._bullCharging) ||
+        (is("ZombieModernAllStar") && !is("ZombieBigHeadAllStar") && !z.tackled) || // ZMASRunning (16)
+        (is("ZombieTreasureYeti") && z.m_cppState === 16) || // TreasureYeti_WalkBackward
+        (z.swingState && is("ZombieSwashbuckler")) ||
+        (typeof z.cppJuggling === "function" && z.cppJuggling() > 0) || // JUGGLER_JuggleWalk (17)
+        (z.isGarg && (z.smashTimer || 0) > 0) // Gargantuar_Smashing (16)
+      );
+    },
+
     _estimateZombieLeadSpeedPx(z) {
-      if (!z || z.isGridTarget || z.eating || z.trogPushState) {
+      // Zombie::vfunc_89 (0xc4dfe4): only a walking (state 1) or bleeding out (3) zombie is led; any other keeps its place
+      if (!z || z.isGridTarget || z.eating || z.trogPushState || this._zombieInOwnState(z)) {
         return 0;
       }
       if (z.cowboyDanceState && z.cowboyDanceState.phase !== "loop") return 0;
@@ -3734,7 +3760,6 @@ export function installZombieRuntime() {
           } else {
             z.sunBeanMult = (z.sunBeanMult || 0) + Number(getPlantProp("SunPerHitpoint") || 0.24);
             z.sunBeanRem = (z.sunBeanRem || 0) + Number(getPlantProp("MaxSunPerZombie") || 350);
-            this.zombieConditionsApplied++;
           }
         }
         if (pFw === "PlantSolarSage" && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
@@ -3800,12 +3825,6 @@ export function installZombieRuntime() {
           this._triggerTorchwoodDeathLaneFire(targetPlant);
         }
 
-        const effRow = (targetPlant.cartRef && typeof targetPlant.cartRef.rowPos === "number") ? targetPlant.cartRef.rowPos : targetPlant.row;
-        const lostPos = {
-          wx: LAWN_X + (targetPlant.col + 0.5) * CELL_W,
-          wy: LAWN_Y + (effRow + 0.52) * CELL_H,
-        };
-        const wasEndangered = !!targetPlant.endangered;
         this.deadPlantGraveyard.push({
           col: targetPlant.col,
           row: targetPlant.row,
@@ -3816,18 +3835,7 @@ export function installZombieRuntime() {
         const pIdx = this.plants.indexOf(targetPlant);
         if (pIdx !== -1) this.plants.splice(pIdx, 1);
 
-        const isConsumable = !!getPlantProp("IsConsumable")
-          || pFw === "PlantChilibean"
-          || pFw === "PlantHypnoShroom"
-          || pFw === "PlantSunBean";
-        if (!isConsumable) this.plantsLostCount++;
-
-        const ch = (this.state && this.state.challenges) || {};
-        if (wasEndangered) {
-          this._triggerObjectiveFail("THE ZOMBIES\nATE YOUR\nPLANT!", "Protect the endangered plants!", lostPos);
-        } else if (!isConsumable && ch.maxPlantsLost > 0 && this.plantsLostCount > ch.maxPlantsLost) {
-          this._triggerObjectiveFail("TOO MANY\nPLANTS LOST!", `Lose no more than ${ch.maxPlantsLost} plants!`, lostPos);
-        }
+        // plant-loss and protected-plant objectives are settled by stepPlantLosses at the end of the step
       }
     },
 
@@ -3972,11 +3980,9 @@ export function installZombieRuntime() {
         z.terrifiedTimer = 0;
       }
       if (condEnumVal === 0) {
-        if ((z.chillTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.chillTimer = Math.max(z.chillTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, "chilled", z.chillTimer);
       } else if (condEnumVal === 1 || condEnumVal === 31 || condEnumVal === 57) {
-        if ((z.freezeTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.freezeTimer = Math.max(z.freezeTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, "freeze", z.freezeTimer);
         if (condEnumVal === 31 || condEnumVal === 57) {
@@ -4001,12 +4007,10 @@ export function installZombieRuntime() {
           }
           return;
         }
-        if ((z.butterTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.butterTimer = Math.max(z.butterTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, bKey, z.butterTimer);
       } else if (condEnumVal === 2 || condEnumVal === 29 || condEnumVal === 56 || condEnumVal === 61 || condEnumVal === 67 || condEnumVal === 68) {
         const prevStunRem = z.stunTimer || 0;
-        if (prevStunRem <= 0) this.zombieConditionsApplied++;
         z.stunTimer = Math.max(prevStunRem, dur);
         this._h3_writeActiveCondValue(ac, "stun", z.stunTimer);
         if (condEnumVal === 67) {
@@ -4039,28 +4043,19 @@ export function installZombieRuntime() {
         this._h3_writeActiveCondValue(ac, cLow, dur);
       } else if (condEnumVal === 24 || condEnumVal === 50) {
         const kSun = idx.condValueToName.get(condEnumVal) || cLow;
-        if ((z.sunFxTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.sunFxTimer = Math.max(z.sunFxTimer || 0, dur);
         if (kSun) this._h3_writeActiveCondValue(ac, kSun, z.sunFxTimer);
       } else if (condEnumVal === 32 || cLow === "sapped") {
-        if ((z.sapTimer || 0) <= 0 && this._h3_readActiveCondValue(ac, "sapped") <= 0) {
-          this.zombieConditionsApplied++;
-        }
         z.sapTimer = Math.max(z.sapTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, "sapped", z.sapTimer);
       } else if (condEnumVal === 35 || cLow === "stall" || cLow === "stalled") {
-        if ((z.stallTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.stallTimer = Math.max(z.stallTimer || 0, dur);
         this._h3_writeActiveCondValue(ac, "stalled", z.stallTimer);
       } else if (condEnumVal === 48) {
         const k48 = idx.condValueToName.get(48) || cLow;
-        if (this._h3_readActiveCondValue(ac, k48) <= 0) {
-          this.zombieConditionsApplied++;
-        }
         this._h3_writeActiveCondValue(ac, k48, Math.max(this._h3_readActiveCondValue(ac, k48), dur));
       } else if (condEnumVal === 49) {
         const k49 = idx.condValueToName.get(49) || cLow;
-        if ((z.hotDateAttractedTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.hotDateAttractedTimer = Math.max(z.hotDateAttractedTimer || 0, dur);
         if (k49) this._h3_writeActiveCondValue(ac, k49, z.hotDateAttractedTimer);
       } else if (condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken") {
@@ -4080,7 +4075,6 @@ export function installZombieRuntime() {
         if (Number.isFinite(explicitShrinkMult) && explicitShrinkMult > 0) {
           z.shrunkDamageMult = explicitShrinkMult;
         }
-        this.zombieConditionsApplied++;
         if (z.impPorterPitchState && !z.impPorterPitchState.tentSpawned) {
           z.impPorterPitchState = null;
           z._abortedPitchOnGoldTile = true;
@@ -4094,7 +4088,6 @@ export function installZombieRuntime() {
         this._hypnotizeZombie(z, 1.0);
       } else if (condEnumVal === 42 || cLow === "terrified") {
         // PROPERTYSHEETS.json ZombieSpeedConditionsMapDefault & sub_88f500 (0x88f638): terrified grants 5.0x forward speed and cleanses slows
-        if ((z.terrifiedTimer || 0) <= 0) this.zombieConditionsApplied++;
         z.terrifiedTimer = Math.max(z.terrifiedTimer || 0, dur);
         z.chillTimer = 0;
         z.sapTimer = 0;
@@ -4155,14 +4148,12 @@ export function installZombieRuntime() {
           z.contagionPoisonTimer = Math.max(z.contagionPoisonTimer || 0, dur);
         }
         this._h3_writeActiveCondValue(ac, cLow, z.poisonTimer);
-        this.zombieConditionsApplied++;
       } else if (condEnumVal === 30 || cLow === "haunted") {
         // sub_c4987c @ 0xc4987c & sub_c4bc48 @ 0xc4bc48: condition 30 ("haunted", sub_76477c @ 0x76477c)
         // attaches looping POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS ("animation") while active.
         const kHaunt = idx.condValueToName.get(30) || "haunted";
         const prevHaunt = Math.max(Number(z.hauntedTimer || 0), this._h3_readActiveCondValue(ac, kHaunt));
         if (prevHaunt <= 0) {
-          this.zombieConditionsApplied++;
           z.hauntedStartTime = typeof this.animTime === "number" ? this.animTime : (this.time || 0);
         }
         z.hauntedTimer = Math.max(prevHaunt, dur);
@@ -4175,7 +4166,6 @@ export function installZombieRuntime() {
         // potionspeed1..3 (14..16), potiontoughness1..3 (17..19), potionsuper1..3 (20..22: 1.5x/2.0x/2.5x speed & eat, 0.85x/0.70x/0.55x incoming damage, +10%/tier scale).
         const kPotion = idx.condValueToName.get(condEnumVal) || cLow;
         const prevPotion = this._h3_readActiveCondValue(ac, kPotion);
-        if (prevPotion <= 0) this.zombieConditionsApplied++;
         const nextPotion = Math.max(prevPotion, dur);
         this._h3_writeActiveCondValue(ac, kPotion, nextPotion);
         if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
@@ -4183,7 +4173,6 @@ export function installZombieRuntime() {
         }
       } else if (cLow && cLow !== "none") {
         const prevRem = this._h3_readActiveCondValue(ac, cLow);
-        if (prevRem <= 0) this.zombieConditionsApplied++;
         this._h3_writeActiveCondValue(ac, cLow, Math.max(prevRem, dur));
       }
       this._h3_snapshotCondSync(z);
@@ -4290,6 +4279,7 @@ export function installZombieRuntime() {
       const idx = this._h3_ensureZombieEngineIndex();
       const flags = ((opts && opts.damageFlags) || []).map((f) => String(f).toLowerCase());
       const flagSet = new Set(flags);
+      z._lastDamageFlags = flags; // read by the kill bookkeeping
       const condSpecs = (opts && opts.condSpecs) || null;
       const noFlash = !!(opts && opts.noFlash) || flagSet.has("no_flash");
       const isAshFlag = flagSet.has("ash_death");
@@ -5023,7 +5013,6 @@ export function installZombieRuntime() {
         z.hp = Math.min(capHp, Math.round(Math.max(1, z.hp) + baseMaxH * pctH));
         z.maxHp = Math.max(baseMaxH, z.hp);
       }
-      this.zombieConditionsApplied++;
       if ((z.isChickenFarmer || z.isWeaselHoarder) && !z.releasedCritters && !z.shrunk && (z.freezeTimer || 0) <= 0 && (z.butterTimer || 0) <= 0) {
         const preLen = Array.isArray(this.zombies) ? this.zombies.length : 0;
         this._releaseZombieCritters(z);
@@ -5116,7 +5105,6 @@ export function installZombieRuntime() {
           z.shovelLost = true;
           this._spawnZombiePartDrop(z, "armor", 0, { customLaunch: true, magnetPlant });
         }
-        this.zombieConditionsApplied++;
         return;
       }
       // PlantMagnetShroom::vfunc_121 (0xe174ec): strip ONLY metallic armor layer (e.g. PonchoPlateDefault, NOT non-metallic Poncho cloth!)
@@ -5163,7 +5151,6 @@ export function installZombieRuntime() {
           pd.rot = 0;
         }
       }
-      this.zombieConditionsApplied++;
     },
 
     _popPirateBarrelImps(z) {
@@ -5239,6 +5226,19 @@ export function installZombieRuntime() {
       }
     },
 
+    // The editor's "Clear zombies": they leave the board without dying. The level's reward is thrown from where the last
+    // zombie to leave stood (sub_5eee78), so here from the one nearest the house.
+    clearAllZombies() {
+      let last = null;
+      for (const z of this.zombies || []) {
+        if (z && !z.canSurrender && (!last || z.x < last.x)) last = z;
+      }
+      if (last) rememberLastZombie(this, last);
+      this.zombies = [];
+      this.pendingWaveSpawns = [];
+      this.pendingAmbushActions = [];
+    },
+
     _dropZombieLootAndScoreOnce(z) {
       if (!z || z.lootDropped) return;
       z.lootDropped = true;
@@ -5284,6 +5284,8 @@ export function installZombieRuntime() {
       }
 
       let sunToDrop = (z.stolenSun || 0) + (z.dropSun || 0);
+      // sun a zombie stole and gives back counts as produced; other zombie drops do not
+      this.sunProducedTotal = (this.sunProducedTotal || 0) + (z.stolenSun || 0);
       if (sunToDrop > 0) {
         let orbIdx = 0;
         const dropBaseY = LAWN_Y + (zRowSafe + 0.45) * CELL_H;
@@ -5302,7 +5304,7 @@ export function installZombieRuntime() {
           }
           sunToDrop -= sv;
           const spreadX = ((orbIdx % 5) - 2) * 20 + (Math.random() - 0.5) * 14;
-          this._spawnSunOrb(clamp(z.x + spreadX, LAWN_X + 24, LAWN_X + COLS * CELL_W - 18), dropBaseY - 12, sv, dropBaseY + 14 + (orbIdx % 2) * 10, false);
+          this._spawnSunOrb(clamp(z.x + spreadX, LAWN_X + 24, LAWN_X + COLS * CELL_W - 18), dropBaseY - 12, sv, dropBaseY + 14 + (orbIdx % 2) * 10, false, { produced: false });
           orbIdx++;
         }
       }
@@ -5487,11 +5489,24 @@ export function installZombieRuntime() {
             }
           }
         }
-        const baseScore = z.scoreOverride > 0 ? z.scoreOverride : (z.wavePointCost || 100);
-        this.scoreTotal += baseScore * scoreMult;
-        this.defeatedByType[z.id.toLowerCase()] = (this.defeatedByType[z.id.toLowerCase()] || 0) + 1;
-        if (z.typeName && z.typeName.toLowerCase() !== z.id.toLowerCase()) {
-          this.defeatedByType[z.typeName.toLowerCase()] = (this.defeatedByType[z.typeName.toLowerCase()] || 0) + 1;
+        // Score and "defeat these zombies" ignore kills by a mower (damage flag 0x2000), friendly fire (0x100000) and
+        // hypnotized zombies (team 1); "defeat N zombies in T seconds" counts every kill.
+        const byPlayer = !z.hypnotized && !z._killedByMower && !z.mowedDown && !(z._lastDamageFlags || []).includes("friendly_fire");
+        if (byPlayer) {
+          // kill points: ScoreOverride (x1.3, x1.6, ... for zombie levels 2+) on a score tile multiplier
+          const baseScore = z.scoreOverride != null ? Math.max(0, Math.trunc(Number(z.scoreOverride) || 0)) : (z.wavePointCost || 100);
+          const lvl = Math.max(1, Number(z.zombieLevel || 1));
+          this.scoreTotal += Math.trunc(baseScore * (1 + (lvl - 1) * 0.3)) * scoreMult;
+          this.defeatedByType[z.id.toLowerCase()] = (this.defeatedByType[z.id.toLowerCase()] || 0) + 1;
+          if (z.typeName && z.typeName.toLowerCase() !== z.id.toLowerCase()) {
+            this.defeatedByType[z.typeName.toLowerCase()] = (this.defeatedByType[z.typeName.toLowerCase()] || 0) + 1;
+          }
+        }
+        if (ch.zombieConditionsCount > 0 && (z.ashDeath || z.zapDeath)) {
+          const props = conditionChallengeProps(this);
+          if ((z.ashDeath && props.IncludeBurnedToAsh) || (z.zapDeath && props.IncludeElectrified)) {
+            this.zombieConditionsApplied = (this.zombieConditionsApplied || 0) + 1;
+          }
         }
         this.recentKillTimestamps.push(this.time);
         if (ch.killCount > 0) {
@@ -5697,6 +5712,8 @@ export function installZombieRuntime() {
           x: z.x,
           y: footY - (kind === "arm" ? 42 : 68) * zScale,
           groundY: footY - 12 * zScale,
+          shadowY: LAWN_Y + (zRow + ZOMBIE_CELL_Y) * CELL_H, // ZombieParticle::vfunc_28 (0x89a340)
+          shadowScale: zScale,
           vx: vxVal,
           vy: vyVal,
           gravity: gravVal,
@@ -5942,6 +5959,8 @@ export function installZombieRuntime() {
         x: startX,
         y: startY,
         groundY: footY - restPx,
+        shadowY: LAWN_Y + (zRow + ZOMBIE_CELL_Y) * CELL_H, // ZombieParticle::vfunc_28 (0x89a340)
+        shadowScale: zScale,
         vx: vxVal,
         vy: vyVal,
         gravity: gravVal,

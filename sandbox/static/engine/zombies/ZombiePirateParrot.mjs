@@ -656,16 +656,6 @@ export class ZombiePirateParrot extends Zombie {
         const idx = b.plants.indexOf(plant);
         if (idx !== -1) {
           b.plants.splice(idx, 1);
-          b.plantsLostCount = (b.plantsLostCount || 0) + 1;
-          const chP = (b.state && b.state.challenges) || {};
-          if (chP.maxPlantsLost > 0 && b.plantsLostCount > chP.maxPlantsLost && typeof b._triggerObjectiveFail === "function") {
-            const lawnX = Number(b.LAWN_X || 457);
-            const lawnY = Number(b.LAWN_Y || 180);
-            const cellW = Number(b.CELL_W || 98.304);
-            const cellH = Number(b.CELL_H || 116.736);
-            const px = typeof plant.worldX === "number" ? plant.worldX : (lawnX + (Number(plant.col || 0) + 0.5) * cellW);
-            b._triggerObjectiveFail("TOO MANY\nPLANTS LOST!", `Lose no more than ${chP.maxPlantsLost} plants!`, { wx: px, wy: lawnY + (Number(plant.row || 0) + 0.5) * cellH });
-          }
         }
       }
       this.m_pickedUpPlant = null;

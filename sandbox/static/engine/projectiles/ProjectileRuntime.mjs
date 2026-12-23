@@ -839,7 +839,11 @@ export function installProjectileRuntime() {
       );
 
       const isSpriteLessHelper = Boolean(spec && !spec.hasExplicitVisual && !pamId && !renderImg);
-      if (!impactPam && !isPierce && !isSapfling && !isBowling && !isSpriteLessHelper) {
+      // Projectile::SpawnImpactPAM (0xca0760) returns without an effect when ImpactPAM is empty, so a projectile
+      // type from PROJECTILETYPES keeps exactly its own value (FireFlyJarProjectile has none). Only hand-made
+      // sandbox specs, which name no OBB type, fall back to the pea splat.
+      const isObbProjectileType = Boolean(projAlias && this.catalog && this.catalog.projectiles && this.catalog.projectiles[projAlias]);
+      if (!impactPam && !isObbProjectileType && !isPierce && !isSapfling && !isBowling && !isSpriteLessHelper) {
         impactPam = "POPANIM_EFFECTS_T_SPLAT_PEA";
       }
       if (!pamId && !renderImg && !isPierce && !isSapfling && !isSpriteLessHelper) {

@@ -42,6 +42,7 @@ sys.path.insert(0, SANDBOX_DIR)
 import elm_codec
 import obb_assets
 import wwise_vorbis
+import wwise_music
 from level_codec import (
     PROTECTED_WORKSPACE_FILES,
     compile_level_json,
@@ -1515,6 +1516,21 @@ def _format_media_spec_url(media_sources: dict, mspec) -> str:
 
 def _media_spec_id(mspec) -> int:
     return int(mspec[0]) if isinstance(mspec, tuple) else int(mspec)
+
+
+_MUSIC_GRAPH: dict = {}
+_MUSIC_GRAPH_LOCK = threading.Lock()
+
+
+def _music_graph() -> dict:
+    """Wwise interactive-music graph of the raw soundbanks (wwise_music.py), built once."""
+    with _MUSIC_GRAPH_LOCK:
+        if not _MUSIC_GRAPH:
+            bank_dir = os.path.join(DECOMP_ROOT_DIR, "obb", "raw", "SOUNDBANKS")
+            if not os.path.isdir(bank_dir):
+                return {}
+            _MUSIC_GRAPH.update(wwise_music.build_music_graph(bank_dir))
+        return _MUSIC_GRAPH
 
 
 def _build_wwise_audio_indices():
@@ -3452,6 +3468,10 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 "hasVgmstream": bool(rt.get("vgmstream_bin")),
                 "hasFfmpeg": bool(rt.get("ffmpeg_bin")),
             })
+            return
+
+        if sub == "music_graph":
+            self._send_json(_music_graph())
             return
 
         if sub == "wav" and len(segs) >= 4:

@@ -153,7 +153,6 @@ function cppExecuteSunBeanFatalBite(self, board, p, attackerZombie) {
     if (typeof board._applyZombieCondition === "function" && stunTok) {
       board._applyZombieCondition(attackerZombie, stunTok, 2.0);
     }
-    board.zombieConditionsApplied = (board.zombieConditionsApplied || 0) + 1;
     const supernovaEntry = { zombie: attackerZombie, cap: pfCap, phase: 1 };
     if (subsys) {
       subsys.supernovas.push(supernovaEntry);
@@ -209,7 +208,6 @@ function cppExecuteSunBeanFatalBite(self, board, p, attackerZombie) {
   if (typeof board._playSfx === "function") {
     board._playSfx("Play_Plant_DarkAges_SunBean_Transform");
   }
-  board.zombieConditionsApplied = (board.zombieConditionsApplied || 0) + 1;
   if (subsys) {
     subsys.spewingTrackers.push({
       zombie: attackerZombie,

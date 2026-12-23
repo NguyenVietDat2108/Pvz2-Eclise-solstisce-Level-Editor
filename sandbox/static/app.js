@@ -527,6 +527,12 @@
     return el.value;
   }
 
+  // Rain (sub_5e2444) and low tide (sub_12b4708) pick ColumnStart + rand % (ColumnEnd - ColumnStart), so their
+  // ColumnEnd is one past the last column; storms and the other actions include it
+  function columnEndExcluded(cls) {
+    return /RainZombieSpawnerProps|ZombieRainSpawnerProps|BeachStageEventZombieSpawnerProps/.test(String(cls || ""));
+  }
+
   function findActiveGravestoneAction() {
     if (!gravPickTarget || !STATE || !Array.isArray(STATE.waves)) return null;
     const w = STATE.waves[gravPickTarget.waveIdx];
@@ -805,7 +811,7 @@
             cHi = Math.max(cLo, Math.min(8, Number(act.simColEnd ?? 5)));
           } else {
             cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 5)));
-            cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8)));
+            cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8) - (columnEndExcluded(act.objclass) ? 1 : 0)));
           }
           const rows = Array.isArray(act.simRows) && act.simRows.length
             ? act.simRows
@@ -858,7 +864,7 @@
               act.simColEnd = col;
             } else {
               act.fields.ColumnStart = col;
-              act.fields.ColumnEnd = col;
+              act.fields.ColumnEnd = col + (columnEndExcluded(act.objclass) ? 1 : 0);
             }
           } else {
             const c0 = Math.min(gravPickTarget._anchorCol, col);
@@ -872,7 +878,7 @@
               act.simColEnd = c1;
             } else {
               act.fields.ColumnStart = c0;
-              act.fields.ColumnEnd = c1;
+              act.fields.ColumnEnd = c1 + (columnEndExcluded(act.objclass) ? 1 : 0);
             }
           }
           if (mode !== "ambush_1based") {
@@ -1601,7 +1607,7 @@
       return;
     }
     let extra = "";
-    if (activeBrush.kind === "plant") {
+    if (activeBrush.kind === "plant" && !isLevelObjectPlant(activeBrush.id)) {
       const pcat = lookupPlantCatalog(activeBrush.id);
       extra = ` [${formatPlantLevelTag(activeBrush.level, pcat)}]`;
     } else if (activeBrush.kind === "zombie") {
@@ -1948,9 +1954,7 @@
       $("btnExportElmXlsx").onclick = () => exportCurrentLevelAsElmXlsx();
     }
     $("btnSimClearZombies").onclick = () => {
-      SIM.zombies = [];
-      SIM.pendingWaveSpawns = [];
-      SIM.pendingAmbushActions = [];
+      SIM.clearAllZombies();
       SIM.activeFrostWinds = [];
       SIM.activeDinos = [];
       SIM.gridItems = SIM.gridItems.filter((g) => g.gridClass !== "GridItemZombiePortal");
@@ -2036,7 +2040,7 @@
         document.querySelectorAll("#plantTierBar .tier-btn").forEach((x) => {
           x.classList.toggle("active", x.dataset.level === String(selectedPlantLevel));
         });
-        if (activeBrush && activeBrush.kind === "plant") {
+        if (activeBrush && activeBrush.kind === "plant" && !isLevelObjectPlant(activeBrush.id)) {
           activeBrush.level = selectedPlantLevel;
           activeBrush.tier = nextTier;
           updateBrushReadout();
@@ -2372,7 +2376,7 @@
         const effTier = selectedPlantLevel === null
           ? 1
           : (selectedPlantLevel >= 0 ? Math.min(3, (selectedPlantLevel % 3) + 1) : 1);
-        if (activeBrush && activeBrush.kind === "plant") {
+        if (activeBrush && activeBrush.kind === "plant" && !isLevelObjectPlant(activeBrush.id)) {
           activeBrush.level = selectedPlantLevel;
           activeBrush.tier = effTier;
           updateBrushReadout();
@@ -2840,13 +2844,22 @@
 
   // The mod's level objects that are plants (levels place them with InitialPlantProperties): its codename sheet files them
   // under the plants' "Other" group (firefly jar and the cloaking tile made for it). The plant list's standard order leaves
-  // them out, so the grid item tab lists them and places them as plants.
+  // them out, so the grid item tab lists them and places them as plants. The tile has no card of its own: the levels
+  // always stack it under the jar, so the two are one object here (applySandboxDrop places both).
   function getLevelObjectPlants() {
     const list = (MOD_CODENAMES && Array.isArray(MOD_CODENAMES.plants)) ? MOD_CODENAMES.plants : [];
     const byId = new Map((CATALOG.plants || []).map((p) => [String(p.id).toLowerCase(), p]));
     return list
-      .filter((e) => e && e.group === "Other" && byId.has(String(e.codename).toLowerCase()))
+      .filter((e) => e && e.group === "Other" && byId.has(String(e.codename).toLowerCase())
+        && String(e.codename).toLowerCase() !== "cloaking_tile")
       .map((e) => Object.assign({}, byId.get(String(e.codename).toLowerCase()), { paletteKind: "plant", paletteLabel: e.label }));
+  }
+
+  // The user wants these listed like any other grid item: no seed packet, tier badge or sun cost on the card or brush.
+  function isLevelObjectPlant(id) {
+    const list = (MOD_CODENAMES && Array.isArray(MOD_CODENAMES.plants)) ? MOD_CODENAMES.plants : [];
+    const low = String(id || "").toLowerCase();
+    return list.some((e) => e && e.group === "Other" && String(e.codename).toLowerCase() === low);
   }
 
   function rebuildCategoryFilter() {
@@ -2869,6 +2882,17 @@
 
   function buildItemMetaStrings(kind, item) {
     if (!item) return { title: "", meta: "" };
+    if (kind === "plant" && isLevelObjectPlant(item.id)) {
+      const ts = resolvePlantTierRow(item, null);
+      // cloaking_tile: PlantGroup filter sub_1338bcc; firefly_jar: ExtraProps CanShovel / CanPlantfood false
+      const note = String(item.id).toLowerCase() === "cloaking_tile"
+        ? "Vô hình trong trận; zombie không ăn hay đập được gì chung ô"
+        : "Đặt kèm cloaking tile: zombie không ăn hay đập được; không xúc được, không cho Plant Food được";
+      return {
+        title: `${item.paletteLabel || item.name || item.id} [${item.id}] — Vật trong màn`,
+        meta: `Máu: ${formatCleanNum(ts.hp, 0)} | ${note}`,
+      };
+    }
     if (kind === "plant") {
       const ts = resolvePlantTierRow(item, selectedPlantLevel);
       const lvlLabel = formatPlantLevelTag(selectedPlantLevel, item);
@@ -3031,7 +3055,22 @@
       const metaStrings = buildItemMetaStrings(kind, item);
       cell.title = `${metaStrings.title}\n${metaStrings.meta}`;
 
-      if (kind === "plant") {
+      if (kind === "plant" && tabKind === "grid") {
+        const spImg = document.createElement("img");
+        spImg.className = "main-sp";
+        spImg.loading = "lazy";
+        spImg.alt = "";
+        attachPortraitImgGuard(spImg);
+        spImg.src = `/api/asset/plant/${item.id}.png${assetVerQuery}`;
+        cell.appendChild(spImg);
+        const foot = document.createElement("div");
+        foot.className = "pkt-foot";
+        foot.innerHTML = `<span class="nm"></span><span class="val"></span>`;
+        foot.children[0].textContent = item.id;
+        foot.children[0].title = `${item.paletteLabel || item.name || item.id} [${item.id}]`;
+        foot.children[1].textContent = String(formatCleanNum(resolvePlantTierRow(item, null).hp, 0));
+        cell.appendChild(foot);
+      } else if (kind === "plant") {
         const ts = resolvePlantTierRow(item, selectedPlantLevel);
         const badgeIcon = getLevelTabBadgeIcon(selectedPlantLevel, item);
         const pktBgUrl = resolvePlantPacketBgUrl(item);
@@ -3203,8 +3242,10 @@
       }
 
       cell.onmouseenter = () => showItemStatFooter(kind, item);
+      const levelObject = kind === "plant" && tabKind === "grid";
+      const brushLevel = levelObject ? null : selectedPlantLevel;
       const resolvedBrushTier = kind === "plant"
-        ? (selectedPlantLevel === null ? 0 : (selectedPlantLevel >= 0 ? Math.min(3, (selectedPlantLevel % 3) + 1) : undefined))
+        ? (brushLevel === null ? 0 : (brushLevel >= 0 ? Math.min(3, (brushLevel % 3) + 1) : undefined))
         : undefined;
       let pointerDownScrollTop = null;
       const captureScrollBeforeFocus = () => {
@@ -3223,7 +3264,7 @@
           dinoType: item.dinoType || undefined,
           charmed: kind === "dino" ? isDinoBrushCharmed() : undefined,
           name: item.name || item.id,
-          level: selectedPlantLevel,
+          level: brushLevel,
           tier: resolvedBrushTier,
           row: kind === "zombie" ? getDefaultBrushRow() : null,
         });
@@ -3244,7 +3285,7 @@
             dinoType: item.dinoType || undefined,
             charmed: kind === "dino" ? isDinoBrushCharmed() : undefined,
             name: item.name || item.id,
-            level: selectedPlantLevel,
+            level: brushLevel,
             tier: resolvedBrushTier,
             row: kind === "zombie" ? getDefaultBrushRow() : null,
           })
@@ -3321,6 +3362,14 @@
           return;
         }
       }
+      // The Firefly Jar is firefly_jar plus the cloaking_tile every level stacks on its square (armor layer)
+      const needsTile = String(item.id || "").toLowerCase() === "firefly_jar"
+        && !STATE.lawn.plants.some((p) => p.col === col && p.row === row && String(p.id).toLowerCase() === "cloaking_tile");
+      if (needsTile && STATE.lawn.plants.some((p) => p.col === col && p.row === row
+        && resolveEditorPlantSlot(lookupPlantCatalog(p.id)) === "armor")) {
+        setStatus("Ô này đã có cây cùng lớp — hãy dùng Xẻng/Tẩy trước khi đặt cây khác.");
+        return;
+      }
       STATE.lawn.plants.push({
         col,
         row,
@@ -3328,6 +3377,7 @@
         level: chosenLvl,
         condition: null,
       });
+      if (needsTile) STATE.lawn.plants.push({ col, row, id: "cloaking_tile", level: chosenLvl, condition: null });
       syncCanvasPreview();
       return;
     }
@@ -3424,6 +3474,17 @@
         return;
       }
     }
+    // the Firefly Jar and its cloaking tile move as one object
+    const lowMoving = String(plant.id || "").toLowerCase();
+    const partnerId = lowMoving === "firefly_jar" ? "cloaking_tile" : (lowMoving === "cloaking_tile" ? "firefly_jar" : "");
+    const partner = partnerId
+      ? STATE.lawn.plants.find((p) => p.col === fromCol && p.row === fromRow && String(p.id).toLowerCase() === partnerId)
+      : null;
+    if (partner && STATE.lawn.plants.some((p) => p.col === toCol && p.row === toRow
+      && resolveEditorPlantSlot(lookupPlantCatalog(p.id)) === resolveEditorPlantSlot(lookupPlantCatalog(partner.id)))) {
+      setStatus("Ô đích đã có cây cùng lớp — không thể đặt đè hai cây cùng lớp.");
+      return;
+    }
     for (let i = 0; i < STATE.lawn.plants.length; i++) {
       const p = STATE.lawn.plants[i];
       if (p.col === fromCol && p.row === fromRow && p.id === plant.id) {
@@ -3431,6 +3492,10 @@
         p.row = toRow;
         break;
       }
+    }
+    if (partner) {
+      partner.col = toCol;
+      partner.row = toRow;
     }
     if (Array.isArray(STATE.challenges.protectPlants)) {
       for (let i = 0; i < STATE.challenges.protectPlants.length; i++) {
@@ -3740,11 +3805,24 @@
     return false;
   }
 
+  // WaveCount caps the list in game (only min(WaveCount, waves) run): keep it in step when waves are added or removed
+  function syncWaveCount(prevLength) {
+    const wc = STATE.waveConfig;
+    if (!wc || wc.waveCount === undefined || wc.waveCount === null || wc.waveCount === "") return;
+    const count = Number(wc.waveCount);
+    if (count === 0 || (count !== prevLength && count >= STATE.waves.length)) return;
+    wc.waveCount = STATE.waves.length;
+    const field = $("inpWaveCountMeta");
+    if (field) field.value = wc.waveCount;
+  }
+
   function bindWaveSequencer() {
     $("btnAddWave").onclick = () => {
+      const prevLength = STATE.waves.length;
       STATE.waves.push({
         actions: [{ objclass: "SpawnZombiesJitteredWaveActionProps", fields: {}, zombies: [] }],
       });
+      syncWaveCount(prevLength);
       selectedWaveIdx = STATE.waves.length - 1;
       syncQuickWaveLabels();
       renderWaves();
@@ -3754,6 +3832,7 @@
       const cur = STATE.waves[selectedWaveIdx];
       if (!cur) return;
       STATE.waves.splice(selectedWaveIdx + 1, 0, deepClone(cur));
+      syncWaveCount(STATE.waves.length - 1);
       selectedWaveIdx++;
       syncQuickWaveLabels();
       renderWaves();
@@ -3762,6 +3841,7 @@
     $("btnDelWave").onclick = () => {
       if (!STATE.waves.length) return;
       STATE.waves.splice(selectedWaveIdx, 1);
+      syncWaveCount(STATE.waves.length + 1);
       selectedWaveIdx = Math.max(0, Math.min(selectedWaveIdx, STATE.waves.length - 1));
       gravPickTarget = null;
       syncQuickWaveLabels();
@@ -4253,7 +4333,7 @@
       inpCnt.min = "0";
       inpCnt.max = "60";
       inpCnt.style.width = "44px";
-      inpCnt.value = String(f.SpiderCount ?? 4);
+      inpCnt.value = String(f.SpiderCount ?? 1);
       inpCnt.onchange = () => {
         f.SpiderCount = Math.max(0, parseInt(inpCnt.value || "0", 10) || 0);
         commit(true);
@@ -4262,20 +4342,21 @@
       bar.appendChild(gCnt);
 
       const cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 5)));
-      const cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8)));
+      // the last column that can get a zombie
+      const cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8) - 1));
       const gCol = document.createElement("div");
       gCol.className = "act-rc-group";
       gCol.innerHTML = `<span class="lbl">Cột:</span>`;
       gCol.appendChild(makeColSelect(cLo, (v) => {
         f.ColumnStart = v;
-        if (Number(f.ColumnEnd ?? 8) < v) f.ColumnEnd = v;
+        if (Number(f.ColumnEnd ?? 8) <= v) f.ColumnEnd = v + 1;
         commit(false);
       }));
       const dash = document.createElement("span");
       dash.textContent = "→";
       gCol.appendChild(dash);
       gCol.appendChild(makeColSelect(cHi, (v) => {
-        f.ColumnEnd = v;
+        f.ColumnEnd = v + 1;
         if (Number(f.ColumnStart ?? 5) > v) f.ColumnStart = v;
         commit(false);
       }));
@@ -4385,7 +4466,7 @@
       inpCnt.min = "0";
       inpCnt.max = "60";
       inpCnt.style.width = "44px";
-      inpCnt.value = String(f.ZombieCount ?? 4);
+      inpCnt.value = String(f.ZombieCount ?? 1);
       inpCnt.onchange = () => {
         f.ZombieCount = Math.max(0, parseInt(inpCnt.value || "0", 10) || 0);
         commit(true);
@@ -4394,20 +4475,21 @@
       bar.appendChild(gCnt);
 
       const cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 5)));
-      const cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8)));
+      // the last column that can get a zombie
+      const cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 8) - 1));
       const gCol = document.createElement("div");
       gCol.className = "act-rc-group";
       gCol.innerHTML = `<span class="lbl">Cột:</span>`;
       gCol.appendChild(makeColSelect(cLo, (v) => {
         f.ColumnStart = v;
-        if (Number(f.ColumnEnd ?? 8) < v) f.ColumnEnd = v;
+        if (Number(f.ColumnEnd ?? 8) <= v) f.ColumnEnd = v + 1;
         commit(false);
       }));
       const dash = document.createElement("span");
       dash.textContent = "→";
       gCol.appendChild(dash);
       gCol.appendChild(makeColSelect(cHi, (v) => {
-        f.ColumnEnd = v;
+        f.ColumnEnd = v + 1;
         if (Number(f.ColumnStart ?? 5) > v) f.ColumnStart = v;
         commit(false);
       }));
@@ -6599,12 +6681,29 @@
     }
   }
 
+  // Level names sort by their numbers (FUTURE2 before FUTURE10): digit runs compare as numbers, the text between
+  // them as text, and a shorter world name comes first (every EGYPT<n> before EGYPT_NIGHT<n>).
+  function compareLevelNames(a, b) {
+    const ta = String(a).toUpperCase().match(/\d+|\D+/g) || [];
+    const tb = String(b).toUpperCase().match(/\d+|\D+/g) || [];
+    for (let i = 0; i < ta.length && i < tb.length; i++) {
+      if (ta[i] === tb[i]) continue;
+      if (/^\d/.test(ta[i]) && /^\d/.test(tb[i])) {
+        const diff = Number(ta[i]) - Number(tb[i]);
+        if (diff) return diff;
+        continue;
+      }
+      return ta[i] < tb[i] ? -1 : 1;
+    }
+    return ta.length - tb.length;
+  }
+
   function renderModalLevels() {
     const q = $("modalSearch").value.trim().toLowerCase();
     const list = LEVELS_INDEX[modalSource] || [];
-    const filtered = list.filter(
-      (x) => !q || x.name.toLowerCase().indexOf(q) >= 0 || x.path.toLowerCase().indexOf(q) >= 0
-    );
+    const filtered = list
+      .filter((x) => !q || x.name.toLowerCase().indexOf(q) >= 0 || x.path.toLowerCase().indexOf(q) >= 0)
+      .sort((a, b) => compareLevelNames(a.name, b.name));
     const box = $("modalLevelList");
     box.innerHTML = "";
     const frag = document.createDocumentFragment();

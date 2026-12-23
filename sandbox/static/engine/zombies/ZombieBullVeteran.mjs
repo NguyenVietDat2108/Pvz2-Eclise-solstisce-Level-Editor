@@ -81,7 +81,14 @@ export class ZombieBullVeteran extends ZombieBull {
       const pMax = pBx + 20;
       if (maxBx >= pMin && minBx <= pMax) return p;
     }
-    return null;
+    // the same query as the parent's: a zombie of the other side is hit too
+    const rectH = Math.max(16, Number(buckSpec.mHeight ?? 80)) * scale;
+    return this.cppFindBuckZombie(b, {
+      mX: Math.trunc(minBx),
+      mY: Math.trunc(222.0 + this.row * 76.0 - Number(buckSpec.mY ?? 10) - rectH),
+      mWidth: Math.trunc(maxBx - minBx),
+      mHeight: Math.trunc(rectH),
+    });
   }
 
   // ZombieBullVeteran::vfunc_124 @ 0xae6aa8
@@ -169,7 +176,10 @@ export class ZombieBullVeteran extends ZombieBull {
     if (targetEntity && !isShrunk) {
       // ZombieBullVeteranProps + 0x254: BullRammingDamage (2000.0 in ZombieBullVeteranDefault)
       const ramDmg = Number(props.BullRammingDamage ?? 2000);
-      if (ramDmg > 0) {
+      if (ramDmg > 0 && b && Array.isArray(b.zombies) && b.zombies.includes(targetEntity)) {
+        // vfunc_204 (0xae67bc) sends the same crushing DamageInfo to whatever was hit
+        b._damageZombie(targetEntity, ramDmg, false, [], false, { damageFlags: ["crushing"] });
+      } else if (ramDmg > 0) {
         const pMeta = b && typeof b._h4_getPlantMeta === "function" ? b._h4_getPlantMeta(targetEntity) : null;
         const pProps = (pMeta && pMeta.props) || targetEntity.rawProps || targetEntity.props || {};
         const pChain = (pMeta && pMeta.fwChain)

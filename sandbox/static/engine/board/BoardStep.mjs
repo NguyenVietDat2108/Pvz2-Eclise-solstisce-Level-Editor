@@ -11,7 +11,7 @@ import { stepPlants } from "../plants/PlantPipeline.mjs";
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
 import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
-import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveVisualStates, triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
+import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveSuccess, stepObjectiveVisualStates, stepPlantLosses, stepSimultaneousPlants, stepZombieConditionCount } from "../levelModules/ChallengeSystem.mjs";
 import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem.mjs";
 import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSeedBankOrConveyor, stepSunAndCollectables } from "../levelModules/EconomySystem.mjs";
@@ -23,6 +23,7 @@ import { stepPortals } from "../gridItems/PortalSystem.mjs";
 import { stepTide } from "../levelModules/TideRuntime.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
+import { launchRewardBag } from "../collectables/RewardBag.mjs";
 
 export function stepBoard(sim, dt) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
@@ -46,10 +47,12 @@ export function stepBoard(sim, dt) {
   if (sim.bannerTimer > 0) sim.bannerTimer -= dt;
   sim._stepFlyingCoins(dt);
 
-  // Level Timer challenge check
-  if (ch.levelTimer > 0 && sim.time > ch.levelTimer && !sim.outcome) {
-    triggerObjectiveFail(sim, "TIME'S UP!", `Complete the level within ${ch.levelTimer}s!`);
-    return;
+  // StarChallengeLevelTimer (countdown set up by 0x9a4504, expiry 0x9a4804): surviving the time wins the level
+  // (Board win 0xab3960) without running the end-of-level challenge checks
+  if (ch.levelTimer > 0 && sim.time >= ch.levelTimer && !sim.outcome && !sim.endLevelBag) {
+    sim.pendingWaveSpawns = [];
+    sim.pendingAmbushActions = [];
+    launchRewardBag(sim);
   }
 
   // 1. Pending delayed zombie spawns & ambush callbacks
@@ -59,6 +62,7 @@ export function stepBoard(sim, dt) {
     pw.rem -= dt;
     if (pw.rem <= 0) {
       const ze = pw.ze;
+      sim.m_waveSpawnIdx = pw.waveIdx ?? -1;
       const cnt = Math.max(1, Number(ze.count || 1));
       const pfSet = sim._rollPfIndices(cnt, Number(ze.plantfood || 0));
       for (let k = 0; k < cnt; k++) {
@@ -76,7 +80,11 @@ export function stepBoard(sim, dt) {
     pa.elapsed = (pa.elapsed || 0) + dt;
     if (pa.rem <= 0) {
       sim.pendingAmbushActions.splice(i, 1);
+      sim.m_waveSpawnIdx = pa.waveIdx ?? -1;
+      const queued = sim.pendingAmbushActions.length;
       if (pa.fn) pa.fn();
+      // follow-up spawns a wave action queues stay with its wave
+      for (let j = queued; j < sim.pendingAmbushActions.length; j++) sim.pendingAmbushActions[j].waveIdx = pa.waveIdx;
     }
   }
   sim.m_waveSpawn = false;
@@ -369,4 +377,9 @@ export function stepBoard(sim, dt) {
     sim.fx[i].y -= 22 * dt;
     if (sim.fx[i].t <= 0) sim.fx.splice(i, 1);
   }
+
+  stepPlantLosses(sim);
+  stepSimultaneousPlants(sim, ch);
+  stepZombieConditionCount(sim, ch);
+  stepObjectiveSuccess(sim, ch);
 }

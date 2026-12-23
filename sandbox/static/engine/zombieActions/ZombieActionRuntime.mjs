@@ -1811,7 +1811,10 @@ export function installZombieActionRuntime() {
           z.eating = false;
           z._gsActive = false;
           z.smashClip = String(animName);
-          z.smashTimer = Math.min(3.0, Math.max(0.4, dur));
+          // A general actor is removed by the phase advance below, so its clip has to outlast that wait: a one-shot
+          // clip (PharaohDOTEnd "die") holds its last frame, instead of falling back to idle for a frame before the
+          // actor goes (the whole fire whirlwind flashed back)
+          z.smashTimer = Math.min(3.0, Math.max(0.4, dur)) + (z.isGeneralActor && dur <= 3.0 ? 0.1 : 0);
           z.smashElapsed = 0;
         }
         if (z.isGeneralActor) {
@@ -2512,7 +2515,7 @@ export function installZombieActionRuntime() {
             const at = zombieGroundPoint(this, z);
             spawnLawnCollectable(this, parsedType, { x: at.x + mx, y: at.y, z: at.z });
           } else if (typeof this._spawnSunOrb === "function") {
-            this._spawnSunOrb(z.x + mx * BOARD_TO_PX, LAWN_Y + (baseRow + 0.48) * CELL_H, 50, null, false);
+            this._spawnSunOrb(z.x + mx * BOARD_TO_PX, LAWN_Y + (baseRow + 0.48) * CELL_H, 50, null, false, { produced: false });
           }
         } else if (aType === "add_state" && parsedType && typeof this._applyZombieCondition === "function") {
           this._applyZombieCondition(z, parsedType, 5.0);
@@ -3017,11 +3020,6 @@ export function installZombieActionRuntime() {
               const tpIdx = this.plants.indexOf(tp);
               if (tpIdx !== -1) {
                 this.plants.splice(tpIdx, 1);
-                this.plantsLostCount = (this.plantsLostCount || 0) + 1;
-                const chP = (this.state && this.state.challenges) || {};
-                if (chP.maxPlantsLost > 0 && this.plantsLostCount > chP.maxPlantsLost) {
-                  this._triggerObjectiveFail("TOO MANY\nPLANTS LOST!", `Lose no more than ${chP.maxPlantsLost} plants!`, { wx: px, wy: LAWN_Y + (tp.row + PLANT_CELL_Y) * CELL_H });
-                }
               }
               z._stolenPlantDone = true;
               z._parrotTarget = null;

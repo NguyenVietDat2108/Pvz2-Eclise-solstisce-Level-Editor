@@ -2080,6 +2080,14 @@ export function installPopAnimRig() {
     // 1. Hide root-motion ground reference tracks
     _hideGroundReferenceTracks(hiddenSprites, pam, layerMap, z);
 
+    // ZombieAnimRig_TreasureYeti::vfunc_21 (0xb69bc0): every "worldhat_*" layer is hidden (sub_b69d54); one is shown
+    // only on a level the player has already completed (sub_1241550), which the editor has no record of
+    if (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_TreasureYeti")) {
+      for (const [lowName, indices] of layerMap.lower.entries()) {
+        if (lowName.startsWith("worldhat_")) for (const i of indices) hiddenSprites.add(i);
+      }
+    }
+
     // 2. Apply PAM layerData toggle, armor, and particleLayerOverride baseline hides
     const ld = (pam && pam.layerData) || null;
     if (ld) {

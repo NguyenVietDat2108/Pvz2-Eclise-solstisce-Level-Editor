@@ -112,3 +112,26 @@ html[lang="vi"] :is(.mbtn, .tbtn, .sw-btn, .tier-btn, .lvs-seg-btn, .dtab, .src-
   cursor: pointer;
 }
 .lvs-close:hover, .dlg-close:hover { border: none; filter: brightness(1.15); }
+
+/* Tick boxes use the game's own art: HotUI toggle tick boxes show MAINMENU_CHECKBOX_DISABLED when off and
+   MAINMENU_CHECKBOX_ENABLED when on (HOTUI/ACCOUNTLINKENTRY.json "AccountLinkedCheckbox") */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url("/api/asset/ui/IMAGE_UI_MAINMENU_CHECKBOX_DISABLED.png") center / contain no-repeat;
+  vertical-align: middle;
+  outline: none;
+  cursor: pointer;
+}
+input[type="checkbox"]:checked { background-image: url("/api/asset/ui/IMAGE_UI_MAINMENU_CHECKBOX_ENABLED.png"); }
+input[type="checkbox"]:hover:not(:disabled) { filter: brightness(1.12); }
+input[type="checkbox"]:active:not(:disabled) { filter: brightness(0.88); }
+input[type="checkbox"]:disabled { filter: grayscale(0.7) brightness(0.75); cursor: not-allowed; }

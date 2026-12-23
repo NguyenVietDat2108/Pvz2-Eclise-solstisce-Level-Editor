@@ -225,6 +225,7 @@ export class PlantImitater extends PlantFramework {
     if (board && p && Array.isArray(board.plants)) {
       p.imitaterMorphRem = 0;
       const pIdx = board.plants.indexOf(p);
+      p._notALoss = true; // morphs into its target
       if (pIdx !== -1) {
         board.plants.splice(pIdx, 1);
       }

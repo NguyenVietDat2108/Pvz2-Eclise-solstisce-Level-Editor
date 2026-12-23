@@ -1667,27 +1667,6 @@ export function installPlantFrameworkRuntime() {
       });
     },
 
-    _h2_countsToPlantLoss(p) {
-      if (!p) return false;
-      if (p.extraProps && (p.extraProps.CountsToPlantLoss === false || p.extraProps.countsToPlantLoss === false)) {
-        return false;
-      }
-      if (p.isConsumable || p.isInstant || p.isMint || p.isZombiePlacer) return false;
-      const fwChain = p.frameworkChain || [];
-      if (
-        this._h2_hasItem(fwChain, "PlantChilibean") ||
-        this._h2_hasItem(fwChain, "PlantHypnoShroom") ||
-        this._h2_hasItem(fwChain, "PlantSunBean") ||
-        this._h2_hasItem(fwChain, "PlantEmpowermint") ||
-        this._h2_hasItem(fwChain, "PlantSolarSage") ||
-        this._h2_hasItem(fwChain, "PlantLavaGuava") ||
-        this._h2_hasItem(fwChain, "PlantSweetPotato")
-      ) {
-        return false;
-      }
-      return true;
-    },
-
     _h2_resolveInstantClipKey(pcat, fwChain, tier = 1) {
       const t = Math.max(1, Number(tier || 1));
       if (this._h2_hasItem(fwChain, "PlantGrapeshot")) {
@@ -1730,9 +1709,8 @@ export function installPlantFrameworkRuntime() {
       if (this.mold && this.mold[row] && this.mold[row][col]) return false;
 
       const ch = (this.state && this.state.challenges) || {};
-      const activePlantCount = this.plants.filter((p) => !p.isPad && !p.isVine).length;
-      if (ch.maxSimultaneousPlants > 0 && activePlantCount >= ch.maxSimultaneousPlants) {
-        this._showBanner(`MAX ${ch.maxSimultaneousPlants} PLANTS ON LAWN!`, "advice", 1.8);
+      if (ch.maxSimultaneousPlants > 0 && this._countSimultaneousPlantsForChallenge() >= ch.maxSimultaneousPlants) {
+        this._showBanner("You are at your planting limit! Shovel a plant to plant more.", "advice", 1.8); // ADVICE_PLANT_TOO_MANY_PLANTS
         return false;
       }
 
@@ -2687,6 +2665,7 @@ export function installPlantFrameworkRuntime() {
           return true;
         }
         if (checkOccupancy) return false;
+        this.plants[sameSlot]._notALoss = true; // planted over
         this.plants.splice(sameSlot, 1);
       }
 
@@ -3372,7 +3351,6 @@ export function installPlantFrameworkRuntime() {
                   simSelf._pendingCrushSurvivors.push({
                     plant,
                     prevDeadLen: Array.isArray(simSelf.deadPlantGraveyard) ? simSelf.deadPlantGraveyard.length : 0,
-                    prevLost: simSelf.plantsLostCount || 0,
                   });
                   return;
                 }
@@ -3484,7 +3462,6 @@ export function installPlantFrameworkRuntime() {
                   simSelf._pendingCrushSurvivors.push({
                     plant,
                     prevDeadLen: Array.isArray(simSelf.deadPlantGraveyard) ? simSelf.deadPlantGraveyard.length : 0,
-                    prevLost: simSelf.plantsLostCount || 0,
                   });
                   return;
                 }
@@ -4672,6 +4649,7 @@ export function installPlantFrameworkRuntime() {
           const cp = this.plants[i];
           if (cp && cp.col === col && cp.row === row) {
             if (this.aimingArtilleryPlant === cp) this.aimingArtilleryPlant = null;
+            cp._notALoss = true; // editor eraser
             this.plants.splice(i, 1);
           }
         }
@@ -4725,16 +4703,7 @@ export function installPlantFrameworkRuntime() {
         if (!clearAll && this.mode === "battle" && this.battlePhase === "playing" && rem.plantedCost > 0) {
           // Shovel Boost / Perk (sunshovel_lvl1 / _lvl2): 25% of the plant's sun each pops back out as a sun
           const refundSun = Math.floor(rem.plantedCost * this._profileShovelRefundRatio());
-          if (refundSun > 0) this._spawnSunOrb(fxX, fxY - 24, refundSun, null, false);
-        }
-        if (!clearAll && this.mode === "battle" && this.battlePhase === "playing") {
-          if (this._h2_countsToPlantLoss(rem)) {
-            this.plantsLostCount = (this.plantsLostCount || 0) + 1;
-            const ch = (this.state && this.state.challenges) || {};
-            if (ch.maxPlantsLost > 0 && this.plantsLostCount > ch.maxPlantsLost) {
-              this._triggerObjectiveFail("TOO MANY\nPLANTS LOST!", `Lose no more than ${ch.maxPlantsLost} plants!`, { wx: fxX, wy: fxY });
-            }
-          }
+          if (refundSun > 0) this._spawnSunOrb(fxX, fxY - 24, refundSun, null, false, { produced: false });
         }
         if (!clearAll) return;
       }
@@ -6707,6 +6676,7 @@ export function installPlantFrameworkRuntime() {
 
       if (this._h2_hasItem(fwChain, "PlantSprout") && Array.isArray(tierProps.PlantWeights) && tierProps.PlantWeights.length) {
         const spawnType = this._h2_pickSproutGerminationPlant(p, tierProps);
+        p._notALoss = true; // germinates
         const pIdx = this.plants.indexOf(p);
         if (pIdx !== -1) this.plants.splice(pIdx, 1);
         if (spawnType && this.plantMap.has(spawnType.toLowerCase())) {
@@ -10215,16 +10185,28 @@ export function installPlantFrameworkRuntime() {
         if (Array.isArray(this.deadPlantGraveyard) && this.deadPlantGraveyard.length > rec.prevDeadLen) {
           this.deadPlantGraveyard.length = rec.prevDeadLen;
         }
-        if (typeof rec.prevLost === "number") {
-          this.plantsLostCount = rec.prevLost;
-        }
       }
+    },
+
+    // Zombies only target plants as a cell (PlantGroup, filter sub_1338bcc 0x1338bcc): the group keeps its plants
+    // sorted by MultiPlantLayer (insert 0x1334f5c; armor 0, main 1, ground 2) and the first one decides. An armor plant
+    // zombies cannot damage (the mod's cloaking_tile, a PlantReinforcemint: Plant slot 61 returns 0) therefore keeps
+    // everything on its cell from being eaten, smashed or aimed at. A lily pad is a grid item in the engine, not part
+    // of the group.
+    _isPlantCellCloaked(p) {
+      return this.plants.some((op) => {
+        if (!op || op === p || !(op.hp > 0) || op.removed || op.col !== p.col || op.row !== p.row) return false;
+        if (!(op.isMint || op.invulnerable)) return false;
+        const meta = typeof this._h4_getPlantMeta === "function" ? this._h4_getPlantMeta(op) : null;
+        return String(op.multiPlantLayerSlot || op.multiPlantLayer || (meta && meta.multiPlantLayer) || "").toLowerCase() === "armor";
+      });
     },
 
     _isPlantTargetable(p, includeDucked = false) {
       this._h2_restoreCrushCappedPlants();
       this._h2_ensureTickSubsystems();
       if (!p) return false;
+      if (!p.isPad && this._isPlantCellCloaked(p)) return false;
       const fwChain = p.frameworkChain || [];
       // PlantHurrikale::vfunc_60 (0x101c384), vfunc_61 (0x101c38c), & vfunc_87 (0x101c398): untargetable and undamageable by zombies
       if (Array.isArray(fwChain) && fwChain[0] === "PlantHurrikale" && p.m_framework) {
@@ -11654,7 +11636,6 @@ export function installPlantFrameworkRuntime() {
           tgt.eating = true;
           if (typeof tgt.eatAnimTime !== "number") tgt.eatAnimTime = 0;
         }
-        this.zombieConditionsApplied++;
         if (tierProps.IsConsumable) {
           const selfIdx = this.plants.indexOf(p);
           if (selfIdx !== -1) this.plants.splice(selfIdx, 1);
@@ -14955,6 +14936,7 @@ export function installPlantFrameworkRuntime() {
             const imBaseScale = Number(p.baseScale || 1.0);
             const rawSpawnTier = clamp(Number(p.imitaterTargetTier || p.tier || 1), 1, 3);
             const pIdx = this.plants.indexOf(p);
+            p._notALoss = true; // morphs into its target
             if (pIdx !== -1) this.plants.splice(pIdx, 1);
             if (typeof this._playSfx === "function") {
               this._playSfx("Play_Plant_Imitater_Attack");

@@ -3,7 +3,8 @@
  * Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor)
  * ============================================================================ */
 import { initTide } from "../levelModules/TideRuntime.mjs";
-import { resolveStaticWwiseBgmPlan } from "../audio/WwiseBgmTable.mjs";
+import { resolveStaticWwiseBgmPlan, resolveWorldMusicSuffix } from "../audio/WwiseBgmTable.mjs";
+import { WwiseMusicPlayer } from "../audio/WwiseMusicEngine.mjs";
 import {
   VIEWPORT_SPACE,
   getViewportUseLawnZoom,
@@ -80,7 +81,7 @@ export function installBoard() {
   const CONV_RECT = { x: 18, y: 0, w: 132, h: 768 };
   const HUD_PF_RECT = { x: 192, y: 684, w: 158, h: 88 };
   const HUD_SHOVEL_RECT = { x: 1246, y: 684, w: 79, h: 79 };
-  const HUD_METER_RECT = { x: 440, y: 14, w: 316, h: 32 };
+  const HUD_METER_RECT = { x: 440, y: 14, w: 320, h: 33 };  // UIProgressBar 250x35 units (UI_LAYOUT.json), frame art 33 px tall
   const HUD_COIN_RECT = { x: 1026, y: 9, w: 174, h: 59 };
   const HUD_FAST_RECT = { x: 1208, y: 10, w: 70, h: 70 };
   const HUD_PAUSE_RECT = { x: 1286, y: 10, w: 70, h: 70 };
@@ -93,8 +94,6 @@ export function installBoard() {
   const PAUSE_RESUME_RECT = { x: 852.0, y: 545.0, w: 192.1, h: 63.2 };
   const PAUSE_MUSIC_TRACK = { x: 619, y: 408, w: 289, h: 32 };
   const PAUSE_SFX_TRACK = { x: 619, y: 462, w: 289, h: 32 };
-  const RESTART_CANCEL_RECT = { x: 461, y: 478, w: 128, h: 58 };
-  const RESTART_CONFIRM_RECT = { x: 771, y: 478, w: 134, h: 58 };
   const OBJ_CONT_RECT = { x: 609, y: 581, w: 147, h: 59 };
   const OBJ_WIN_LOG_RECT = { x: 442, y: 576, w: 75, h: 72 };
   const OBJ_WIN_CONT_RECT = { x: 775, y: 581, w: 149, h: 59 };
@@ -4266,7 +4265,7 @@ export function installBoard() {
           if (midCell && typeof this._spawnSunOrb === "function") {
             const ox = LAWN_X + (midCell.col + 0.5) * CELL_W;
             const oy = LAWN_Y + (midCell.row + 0.45) * CELL_H;
-            const visOrb = this._spawnSunOrb(ox, oy, 50, oy, false);
+            const visOrb = this._spawnSunOrb(ox, oy, 50, oy, false, { produced: false });
             if (visOrb) {
               visOrb.val = 0;
               visOrb.collecting = true;
@@ -4716,6 +4715,9 @@ export function installBoard() {
       }
       this._playedOutcomeStinger = "";
       this._musicWavePhase = "";
+      this._musicLastWave = -1;
+      this._musicNextHuge2 = false;
+      this._musicSession = (this._musicSession || 0) + 1;
       this._ambientGroanTimer = 3.5;
       this._ambientGroanActive = false;
       this._playedObjectivesPopupSfx = false;
@@ -4787,6 +4789,8 @@ export function installBoard() {
       this.sunHoldoutTimer = 0;
       this.sunHoldoutAchieved = false;
       this.plantsLostCount = 0;
+      this._lossPrevPlants = null;
+      this._objectiveDone = new Set();
       this.mowersLostCount = 0;
       this.pfUsedCount = 0;
       this.scoreTotal = 0;
@@ -4853,7 +4857,7 @@ export function installBoard() {
       this.chooserAlmanacOpen = false;
       this.challengeViolatedPreStart = false;
       this.flowerFadeTimer = 0;
-      this._flagRiseProgress = {};
+      this._flagRise = null;
 
       const rawStartPf = (typeof mut.startingPfOverride === "number" && mut.startingPfOverride >= 0)
         ? mut.startingPfOverride
@@ -5032,8 +5036,7 @@ export function installBoard() {
       this._buildRuntimeWaves();
 
       this.currentWaveIdx = -1;
-      this.waveElapsed = 0;
-      this.hugeWavePendingTimer = 0;
+      this.hugeWaveAnnounced = false;
       if (typeof mut.firstWaveSecsOverride === "number" && mut.firstWaveSecsOverride >= 0) {
         this.waveCountdown = mut.firstWaveSecsOverride;
       } else if (this.seedMode === "conveyor") {
@@ -5041,8 +5044,13 @@ export function installBoard() {
       } else {
         this.waveCountdown = Number(this.state.waveConfig.firstWaveSecs ?? 12);
       }
+      // level start (0x8d0a5c) sets the wave start time 4 s before the countdown's end, so the 4 s floor ends with it
+      this.waveElapsed = 4 - this.waveCountdown;
       this.waveTriggerHpPct = this._rollNextWaveHpThreshold();
       this.currentWaveMaxHp = 0;
+      this.currentWaveHpThreshold = 0;
+      this.currentWaveSpawnedHp = 0;
+      this.currentWavePlannedHp = 0;
 
       if (this.mode === "battle") {
         const introSpec = (meta.introModule && this.introModulesMap && this.introModulesMap[meta.introModule]) ||
@@ -5420,7 +5428,7 @@ export function installBoard() {
           }
         } else if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
           const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)), 0, COLS - 1);
-          const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS - 1);
+          const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)) - 1, cLo, COLS - 1);
           const tag = /Parachute/i.test(cls) ? "Parachute" : (/Spider/i.test(cls) ? "SpiderRain" : "Rain");
           this.setupPreviewZones.push({
             colStart: cLo,
@@ -5428,7 +5436,7 @@ export function installBoard() {
             rows: Array.isArray(act.simRows) && act.simRows.length ? act.simRows : null,
             color: "rgba(56, 189, 248, 0.85)",
             fill: "rgba(56, 189, 248, 0.10)",
-            label: `W${wNum} · ${tag} x${f.SpiderCount ?? 4} (C${cLo + 1}-C${cHi + 1})`,
+            label: `W${wNum} · ${tag} x${f.SpiderCount ?? 1} (C${cLo + 1}-C${cHi + 1})`,
           });
         } else if (cls === "RaidingPartyZombieSpawnerProps") {
           const cLo = clamp(Math.round(Number(act.simColStart ?? 4)), 0, COLS - 1);
@@ -5455,14 +5463,14 @@ export function installBoard() {
           });
         } else if (cls === "BeachStageEventZombieSpawnerProps") {
           const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)), 0, COLS - 1);
-          const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS - 1);
+          const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)) - 1, cLo, COLS - 1);
           this.setupPreviewZones.push({
             colStart: cLo,
             colEnd: cHi,
             rows: Array.isArray(act.simRows) && act.simRows.length ? act.simRows : null,
             color: "rgba(45, 212, 191, 0.88)",
             fill: "rgba(45, 212, 191, 0.10)",
-            label: `W${wNum} · Low Tide x${f.ZombieCount ?? 4} (C${cLo + 1}-C${cHi + 1})`,
+            label: `W${wNum} · Low Tide x${f.ZombieCount ?? 1} (C${cLo + 1}-C${cHi + 1})`,
           });
         }
       }
@@ -5845,6 +5853,121 @@ export function installBoard() {
   }
 
   /* ===================== REAL OBB WWISE / WEBAUDIO ENGINE (window.PvZ2Audio) ===================== */
+  // Segment cues from the music bank (/api/audio/music_graph): media id -> [{ entry, exit, from, to }] in file seconds,
+  // one per segment clip using the file. A pass plays only [from, to], the part of the file inside its segment.
+  let musicGraph = null;
+  function loadMusicGraph() {
+    if (!musicGraph) {
+      musicGraph = fetch("/api/audio/music_graph")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    return musicGraph;
+  }
+
+  let musicCueIndex = null;
+  function loadMusicCueIndex() {
+    if (!musicCueIndex) {
+      musicCueIndex = loadMusicGraph()
+        .then((graph) => {
+          const byMedia = new Map();
+          const nodes = (graph && graph.nodes) || {};
+          for (const seg of Object.values(nodes)) {
+            if (!seg || seg.type !== "segment" || !seg.markers || seg.markers.length < 2) continue;
+            for (const tid of seg.children || []) {
+              for (const c of (nodes[tid] && nodes[tid].clips) || []) {
+                const base = c.beginTrim - c.playAt; // file ms at segment time 0
+                if (!byMedia.has(c.media)) byMedia.set(c.media, []);
+                byMedia.get(c.media).push({
+                  entry: (base + seg.markers[0]) / 1000,
+                  exit: (base + seg.markers[seg.markers.length - 1]) / 1000,
+                  from: Math.max(c.beginTrim, base) / 1000,
+                  to: Math.min(c.srcDuration + c.endTrim, base + seg.duration) / 1000,
+                });
+              }
+            }
+          }
+          return byMedia;
+        });
+    }
+    return musicCueIndex;
+  }
+
+  // A music playlist on the Wwise timeline: each pass puts its entry cue where the previous pass's exit cue was, so the
+  // next pickup (pre-entry) and the previous tail (post-exit) overlap. That is the playlist transition rule in the
+  // music bank (sync on the exit cue, play post-exit and pre-entry). Items: { buffer, from, to, entry, exit } in file
+  // seconds; after the last one the list repeats from loopFrom. Passes are scheduled ahead on the audio clock, and
+  // pause() keeps the position for resume().
+  function createCuedLoopPlayer(ctx, out, items, loopFrom) {
+    const passes = []; // { item, pos }: pos = music time of the pass's entry cue, 0 = the first entry cue
+    const live = new Set();
+    let base = 0; // audio-clock time of music position 0
+    let pausedAt = null;
+    let timer = 0;
+    const nextPass = () => {
+      const i = passes.length;
+      const loopLen = items.length - loopFrom;
+      if (i >= items.length && loopLen <= 0) return null;
+      const item = items[i < items.length ? i : loopFrom + ((i - loopFrom) % loopLen)];
+      const prev = passes[i - 1];
+      return { item, pos: prev ? prev.pos + (prev.item.exit - prev.item.entry) : 0 };
+    };
+    const play = ({ item, pos }) => {
+      const at = base + pos - (item.entry - item.from);
+      const late = Math.max(0, ctx.currentTime - at);
+      const length = item.to - item.from - late;
+      if (length <= 0.005) return;
+      const src = ctx.createBufferSource();
+      src.buffer = item.buffer;
+      src.connect(out);
+      src.start(Math.max(at, ctx.currentTime), item.from + late, length);
+      live.add(src);
+      src.onended = () => { live.delete(src); src.disconnect(); };
+    };
+    const pump = () => {
+      for (let pass = nextPass(); pass; pass = nextPass()) {
+        if (base + pass.pos - (pass.item.entry - pass.item.from) > ctx.currentTime + 2.0) return;
+        passes.push(pass);
+        play(pass);
+      }
+    };
+    const halt = () => {
+      clearInterval(timer);
+      for (const src of live) {
+        src.onended = null;
+        try { src.stop(0); } catch (_e) {}
+        src.disconnect();
+      }
+      live.clear();
+    };
+    return {
+      start() {
+        if (!items.length) return;
+        base = ctx.currentTime + 0.03 + (items[0].entry - items[0].from);
+        pump();
+        timer = setInterval(pump, 250);
+      },
+      pause() {
+        if (pausedAt !== null) return;
+        pausedAt = ctx.currentTime - base;
+        halt();
+      },
+      resume() {
+        if (pausedAt === null) return;
+        base = ctx.currentTime - pausedAt;
+        pausedAt = null;
+        passes.forEach(play); // passes already over are skipped
+        pump();
+        timer = setInterval(pump, 250);
+      },
+      position() {
+        return pausedAt !== null ? pausedAt : ctx.currentTime - base;
+      },
+      stop() { halt(); },
+      disconnect() {},
+    };
+  }
+
   class PvZ2AudioManager {
     constructor() {
       this.ctx = null;
@@ -5882,6 +6005,8 @@ export function installBoard() {
       this.bgmAudio = null;
       this.bgmCurrentKey = "";
       this.bgmTargetUrl = "";
+      this.worldMusic = new WwiseMusicPlayer(loadMusicGraph);
+      this.worldMusicSession = -1;
       this.bnkParsed = false;
       this._loadSavedPrefs();
       this._bindGestureUnlock();
@@ -6623,6 +6748,59 @@ export function installBoard() {
       };
     }
 
+    // The stage's world music (StageModule's Play_Music_World and Set_Switch_Music_*) is played from the Wwise
+    // music tree itself; bosses, jams, the jukebox and the Zen Garden still go through the event tables.
+    _worldMusicRequest(board, plan) {
+      if (this.jukeboxOverride && this.jukeboxOverride.active) return null;
+      if (board.mode !== "battle" || board.chooserZenGardenOpen || board.loseZenGardenOpen) return null;
+      const jam = String(board.activeJam || "").toLowerCase();
+      if (jam && jam !== "jam_none" && jam !== "none") return null;
+      const boss = Boolean(board.isZombossBattle) || (Array.isArray(board.zombies) &&
+        board.zombies.some((z) => z && (z.isBoss || z.isZombossMech || /^ZombieZombossMech/.test(String(z.zombieClass || "")))));
+      if (boss) return null;
+      const meta = (board.state && board.state.meta) || {};
+      const stageId = String(board.stageId || meta.stage || "TutorialStage").trim();
+      const mt = String(board._levelSongOverrideMusicType || board._levelSongOverride || meta.musicType || meta.music ||
+        this._resolveAutoMinigameMusicType(board, stageId) || "").trim().toLowerCase();
+      const type = mt.includes("minigame_b") || mt === "b" ? "MiniGame_B"
+        : (mt.includes("minigame") || mt === "a" ? "MiniGame_A" : "MainPath");
+      const phase = board.outcome === "win" ? "wingame" : (board.outcome === "lose" ? "losegame" : (plan.musicPhase || "gamestart"));
+      return { world: resolveWorldMusicSuffix(stageId, type !== "MainPath"), type, phase };
+    }
+
+    _syncWorldMusic(board, req) {
+      // StageModule keeps the music going through the win/lose screen: only the other sounds stop
+      if (board.outcome && board._playedOutcomeStinger !== board.outcome) {
+        board._playedOutcomeStinger = board.outcome;
+        this.stopAllSfx(0.02, true);
+      }
+      this.bgmReqToken++; // drop any table track still loading
+      this.bgmCurrentKey = `wwise:${req.world}:${req.type}:${req.phase}`;
+      this.bgmTargetUrl = "";
+      this.bgmPaused = false;
+      if (!this.unlocked || (board.paused && !board.outcome)) {
+        this.worldMusic.pause();
+        return;
+      }
+      if ((this.muted || this.musicVol <= 0.001) && !this.worldMusic.active) return;
+      const ctx = this._ensureContext();
+      if (!ctx || !this.bgmGain) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      this.bgmGain.gain.value = this.muted ? 0 : clamp(this.musicVol * 0.85, 0, 1);
+      this.worldMusic.connect(ctx, this.bgmGain);
+      this.worldMusic.resume();
+      if (!this.worldMusic.nodes) {
+        this.worldMusic.ensureGraph();
+        return;
+      }
+      const session = board._musicSession || 0;
+      if (session !== this.worldMusicSession) { // a level (re)start plays the music from the top
+        this.worldMusic.stop(0.05);
+        this.worldMusicSession = session;
+      }
+      this.worldMusic.play(this.worldMusic.resolve(req.world, req.type, req.phase));
+    }
+
     _desiredBgmTrack(board) {
       const plan = this.resolveEffectiveMusicPlan(board);
       this.ambientCurrentKey = plan.ambientKey || "";
@@ -6646,13 +6824,11 @@ export function installBoard() {
 
       const stopBgmNode = (crossfadeSec = 0) => {
         const ctxNow = this.ctx;
-        if (crossfadeSec > 0.01 && ctxNow && this.bgmTrackGain && (this.bgmSourceNode || this.bgmIntroNode)) {
+        if (crossfadeSec > 0.01 && ctxNow && this.bgmTrackGain && this.bgmSourceNode) {
           const retiringGain = this.bgmTrackGain;
           const retiringSrc = this.bgmSourceNode;
-          const retiringIntro = this.bgmIntroNode;
           this.bgmTrackGain = null;
           this.bgmSourceNode = null;
-          this.bgmIntroNode = null;
           try {
             const t0 = ctxNow.currentTime;
             const curve = new Float32Array(17);
@@ -6663,16 +6839,10 @@ export function installBoard() {
             retiringGain.gain.setValueCurveAtTime(curve, t0, crossfadeSec);
           } catch (_e) {}
           setTimeout(() => {
-            try { if (retiringIntro) { retiringIntro.stop(0); retiringIntro.disconnect(); } } catch (_e1) {}
             try { if (retiringSrc) { retiringSrc.stop(0); retiringSrc.disconnect(); } } catch (_e2) {}
             try { retiringGain.disconnect(); } catch (_e3) {}
           }, Math.ceil(crossfadeSec * 1000) + 25);
         } else {
-          if (this.bgmIntroNode) {
-            try { this.bgmIntroNode.stop(0); } catch (_e) {}
-            try { this.bgmIntroNode.disconnect(); } catch (_e) {}
-            this.bgmIntroNode = null;
-          }
           if (this.bgmSourceNode) {
             try { this.bgmSourceNode.stop(0); } catch (_e) {}
             try { this.bgmSourceNode.disconnect(); } catch (_e) {}
@@ -6700,7 +6870,18 @@ export function installBoard() {
         this.stopSfx("Stop_Zen_Garden_Music", 0.02);
       }
 
-      // VictoryOutroModule.cpp (Set_Switch_Music_WinGame) & PointOfLossModule.cpp (Set_Switch_Music_LoseGame)
+      const worldReq = this._worldMusicRequest(board, wantCheck.plan);
+      if (worldReq) {
+        if (this.bgmSourceNode || (this.bgmAudio && !this.bgmAudio.paused)) stopBgmNode(0.18);
+        this._syncWorldMusic(board, worldReq);
+        return;
+      }
+      if (this.worldMusic.active) {
+        this.worldMusic.stop(0.18);
+        this.bgmCurrentKey = "";
+      }
+
+      // Zomboss battles: the outcome stinger from the event table
       if (board.mode === "battle" && (board.outcome === "win" || board.outcome === "lose")) {
         if (board._playedOutcomeStinger !== board.outcome) {
           board._playedOutcomeStinger = board.outcome;
@@ -6748,10 +6929,14 @@ export function installBoard() {
       }
 
       const want = this._desiredBgmTrack(board);
-      if (!want.url || this.muted || this.musicVol <= 0.001 || this.failedUrls.has(want.url)) {
+      const sameTrack = this.bgmCurrentKey === want.key && this.bgmTargetUrl === want.url;
+      // A muted track keeps running silently (the gain is 0), so it does not start over when the volume comes back
+      const silent = this.muted || this.musicVol <= 0.001;
+      if (!want.url || this.failedUrls.has(want.url) || (silent && !(sameTrack && this.bgmSourceNode))) {
         stopBgmNode();
         this.bgmCurrentKey = "";
         this.bgmTargetUrl = "";
+        this.bgmPaused = false;
         return;
       }
 
@@ -6759,18 +6944,21 @@ export function installBoard() {
       if (ctx && this.bgmGain && typeof fetch === "function") {
         // WebAudio BGM path: prevents Chromium from downmixing >2-channel interactive Wwise stems (4/6/8ch) as 5.1 surround into one lump!
         if (!this.unlocked || board.paused) {
-          if (this.bgmSourceNode) {
-            stopBgmNode();
+          if (this.bgmSourceNode && !this.bgmPaused) {
+            // Pausing the game keeps the music's position; it carries on from there when play resumes
+            if (typeof this.bgmSourceNode.pause === "function") this.bgmSourceNode.pause();
+            else stopBgmNode();
             this.bgmPaused = true;
           }
           return;
         }
-        if (this.bgmPaused && this.bgmCurrentKey === want.key && this.bgmTargetUrl === want.url && !this.bgmSourceNode) {
-          this.bgmCurrentKey = "";
+        if (this.bgmPaused) {
+          this.bgmPaused = false;
+          if (sameTrack && this.bgmSourceNode) this.bgmSourceNode.resume();
+          else if (sameTrack) this.bgmCurrentKey = "";
         }
-        this.bgmPaused = false;
         if (this.bgmCurrentKey !== want.key || this.bgmTargetUrl !== want.url) {
-          const hadPlayingTrack = Boolean(this.bgmSourceNode || this.bgmIntroNode);
+          const hadPlayingTrack = Boolean(this.bgmSourceNode);
           this.bgmCurrentKey = want.key;
           this.bgmTargetUrl = want.url;
           const reqId = ++this.bgmReqToken;
@@ -6782,7 +6970,11 @@ export function installBoard() {
             return stereoBuf;
           };
           const startBufferLoop = (bgmEntry) => {
-            if (!bgmEntry || !bgmEntry.buffer || reqId !== this.bgmReqToken || this.muted || this.musicVol <= 0.001 || board.paused) return;
+            if (!bgmEntry || !bgmEntry.items || reqId !== this.bgmReqToken) return;
+            if (this.muted || this.musicVol <= 0.001 || board.paused) {
+              this.bgmCurrentKey = ""; // not started: ask for it again once it can be heard
+              return;
+            }
             const xfadeSec = hadPlayingTrack ? 0.18 : 0.0;
             stopBgmNode(xfadeSec);
             try {
@@ -6801,116 +6993,65 @@ export function installBoard() {
               }
               trackGain.connect(this.bgmGain);
               this.bgmTrackGain = trackGain;
-              let loopStartAt = t0;
-              if (bgmEntry.introBuffer && bgmEntry.introBuffer.duration > 0.05) {
-                const introSrc = ctx.createBufferSource();
-                introSrc.buffer = bgmEntry.introBuffer;
-                introSrc.loop = false;
-                introSrc.connect(trackGain);
-                introSrc.start(t0);
-                this.bgmIntroNode = introSrc;
-                loopStartAt = t0 + bgmEntry.introBuffer.duration;
-              }
-              const loopBufs = Array.isArray(bgmEntry.loopBuffers) && bgmEntry.loopBuffers.length > 1
-                ? bgmEntry.loopBuffers
-                : [bgmEntry.buffer];
-              if (loopBufs.length === 1) {
-                const src = ctx.createBufferSource();
-                src.buffer = loopBufs[0];
-                src.loop = true;
-                const bufDur = loopBufs[0].duration || 0;
-                if (typeof bgmEntry.loopStartSec === "number" && bgmEntry.loopStartSec >= 0 && bgmEntry.loopStartSec < bufDur - 0.05) {
-                  src.loopStart = bgmEntry.loopStartSec;
-                }
-                if (typeof bgmEntry.loopEndSec === "number" && bgmEntry.loopEndSec > (src.loopStart || 0) + 0.05 && bgmEntry.loopEndSec <= bufDur + 0.05) {
-                  src.loopEnd = Math.min(bufDur, bgmEntry.loopEndSec);
-                }
-                src.connect(trackGain);
-                src.start(loopStartAt);
-                this.bgmSourceNode = src;
-              } else {
-                const scheduleSeqItem = (seqIdx, startAt) => {
-                  if (reqId !== this.bgmReqToken || this.bgmTrackGain !== trackGain || this.muted || board.paused) return;
-                  const segBuf = loopBufs[seqIdx % loopBufs.length];
-                  const segSrc = ctx.createBufferSource();
-                  segSrc.buffer = segBuf;
-                  segSrc.loop = false;
-                  segSrc.connect(trackGain);
-                  const fireAt = Math.max(ctx.currentTime, startAt);
-                  segSrc.onended = () => {
-                    if (reqId === this.bgmReqToken && this.bgmTrackGain === trackGain && !this.muted && !board.paused) {
-                      scheduleSeqItem((seqIdx + 1) % loopBufs.length, ctx.currentTime);
-                    }
-                  };
-                  segSrc.start(fireAt);
-                  this.bgmSourceNode = segSrc;
-                };
-                scheduleSeqItem(0, loopStartAt);
-              }
+              const player = createCuedLoopPlayer(ctx, trackGain, bgmEntry.items, bgmEntry.loopFrom);
+              player.start();
+              this.bgmSourceNode = player;
             } catch (_e) {}
           };
           const planMeta = want.plan || {};
           const cacheKeyBgm = `${want.key}::${want.url}`;
           const cachedBgm = this.bgmBufferCache.get(cacheKeyBgm);
-          if (cachedBgm && cachedBgm.buffer) {
+          if (cachedBgm) {
             startBufferLoop(cachedBgm);
           } else {
-            let hdrLoopStart = typeof planMeta.loopStartSec === "number" ? planMeta.loopStartSec : null;
-            let hdrLoopEnd = typeof planMeta.loopEndSec === "number" ? planMeta.loopEndSec : null;
-            let hdrIntroUrl = String(planMeta.introUrl || "").trim();
-            const extraLoopUrls = Array.isArray(planMeta.loopUrls) && planMeta.loopUrls.length > 1
-              ? planMeta.loopUrls.slice(1)
-              : [];
-            fetch(want.url)
-              .then((r) => {
-                const ct = (r && r.headers && r.headers.get("content-type")) || "";
-                if (!r || !r.ok || ct.includes("text/html")) throw new Error("missing_bgm");
-                const ls = r.headers.get("x-bgm-loop-start");
-                const le = r.headers.get("x-bgm-loop-end");
-                const iu = r.headers.get("x-bgm-intro-url");
-                if (ls !== null && ls !== "") hdrLoopStart = Number(ls);
-                if (le !== null && le !== "") hdrLoopEnd = Number(le);
-                if (iu) hdrIntroUrl = String(iu).trim();
-                return r.arrayBuffer();
-              })
-              .then((ab) => ctx.decodeAudioData(ab))
-              .then(async (rawBuf) => {
-                const stereoBuf = normalizeStereo(rawBuf);
-                let introStereo = null;
-                if (hdrIntroUrl) {
-                  try {
-                    const ir = await fetch(hdrIntroUrl);
-                    if (ir && ir.ok) {
-                      const iab = await ir.arrayBuffer();
-                      const iRaw = await ctx.decodeAudioData(iab);
-                      introStereo = normalizeStereo(iRaw);
-                    }
-                  } catch (_ie) {}
+            // Music segment URLs carry the cues: "...wem/<id>.wav?s=<entry ms>&e=<exit ms>". The whole file is fetched and
+            // the segment's own range is played, so the pickup before the entry cue and the tail after the exit cue
+            // overlap the neighbouring passes. Without the bank data a pass plays exactly [entry, exit].
+            const loadCued = async (u) => {
+              const cue = /^(\/api\/audio\/wem\/(\d+)\.wav)\?s=([\d.]+)&e=([\d.]+)$/.exec(String(u));
+              const r = await fetch(cue ? cue[1] : u);
+              const ct = r.headers.get("content-type") || "";
+              if (!r.ok || ct.includes("text/html")) throw new Error("missing_bgm");
+              const buffer = normalizeStereo(await ctx.decodeAudioData(await r.arrayBuffer()));
+              if (!cue) return { buffer, from: 0, to: buffer.duration, entry: 0, exit: buffer.duration, headers: r.headers };
+              const s = Number(cue[3]) / 1000;
+              const e = Number(cue[4]) / 1000;
+              const exit = Math.min(e, buffer.duration);
+              const entry = Math.min(s, Math.max(0, exit - 0.5));
+              const seg = ((await loadMusicCueIndex()).get(Number(cue[2])) || [])
+                .find((c) => Math.abs(Math.max(0, c.entry) - s) < 0.002 && Math.abs(c.exit - e) < 0.002);
+              if (!seg) return { buffer, from: entry, to: exit, entry, exit, headers: r.headers };
+              return { buffer, from: seg.from, to: Math.min(seg.to, buffer.duration), entry: seg.entry, exit: seg.exit, headers: r.headers };
+            };
+            (async () => {
+              const main = await loadCued(want.url);
+              const items = [];
+              const introUrl = String(main.headers.get("x-bgm-intro-url") || planMeta.introUrl || "").trim();
+              if (introUrl) {
+                try { items.push(await loadCued(introUrl)); } catch (_ie) {}
+              }
+              const loopStart = Number(main.headers.get("x-bgm-loop-start") || planMeta.loopStartSec || NaN);
+              const loopEnd = Number(main.headers.get("x-bgm-loop-end") || planMeta.loopEndSec || NaN);
+              let loopFrom = items.length;
+              if (loopEnd > loopStart && loopStart >= 0) {
+                // one server-sliced file holding intro and loop: play to the loop end, then repeat [loopStart, loopEnd]
+                const end = Math.min(loopEnd, main.to);
+                items.push({ buffer: main.buffer, from: 0, to: loopStart, entry: 0, exit: loopStart });
+                loopFrom = items.length;
+                items.push({ buffer: main.buffer, from: loopStart, to: end, entry: loopStart, exit: end });
+              } else {
+                items.push(main);
+                const extra = Array.isArray(planMeta.loopUrls) && planMeta.loopUrls.length > 1 ? planMeta.loopUrls.slice(1) : [];
+                for (const u of extra) {
+                  try { items.push(await loadCued(u)); } catch (_ee) {}
                 }
-                const loopBuffers = [stereoBuf];
-                for (let eli = 0; eli < extraLoopUrls.length; eli++) {
-                  try {
-                    const er = await fetch(extraLoopUrls[eli]);
-                    if (er && er.ok) {
-                      const eab = await er.arrayBuffer();
-                      const eRaw = await ctx.decodeAudioData(eab);
-                      loopBuffers.push(normalizeStereo(eRaw));
-                    }
-                  } catch (_ee) {}
-                }
-                const entryObj = {
-                  buffer: stereoBuf,
-                  loopBuffers,
-                  introBuffer: introStereo,
-                  loopStartSec: Number.isFinite(hdrLoopStart) ? hdrLoopStart : null,
-                  loopEndSec: Number.isFinite(hdrLoopEnd) ? hdrLoopEnd : null,
-                };
-                this.bgmBufferCache.set(cacheKeyBgm, entryObj);
-                startBufferLoop(entryObj);
-              })
-              .catch(() => {
-                this.failedUrls.add(want.url);
-              });
+              }
+              const entryObj = { items: items.filter((it) => it.exit - it.entry > 0.05), loopFrom };
+              this.bgmBufferCache.set(cacheKeyBgm, entryObj);
+              startBufferLoop(entryObj);
+            })().catch(() => {
+              this.failedUrls.add(want.url);
+            });
           }
         }
         return;
@@ -6992,7 +7133,7 @@ export function installBoard() {
     ZOMBIE_CELL_Y, ASSET_VER, PAM_SCALE, HUD_SUN_HIT, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W,
     SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_COIN_RECT, HUD_FAST_RECT,
     HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT,
-    PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT,
+    PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT,
     OBJ_WIN_CONT_RECT, LOSE_EXIT_RECT, LOSE_RESTART_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT,
     CHOOSER_SORT_RECT, CHOOSER_PREVIEW_RECT, CHOOSER_COSTUME_RECT, CHOOSER_SWITCH_TIER_RECT, CHOOSER_BOOST_RECT,
     CHOOSER_GRID_RECT, CHOOSER_PKT_X0, CHOOSER_PKT_Y0, CHOOSER_CELL_W, CHOOSER_CELL_H, CHOOSER_RELOAD_RECT,

@@ -105,6 +105,7 @@ function cppCompleteSproutGermination(self, board, p, tierProps) {
   const sRow = p.row;
   const sTier = p.tier || 1;
   const pIdx = board.plants.indexOf(p);
+  p._notALoss = true; // germinates
   if (pIdx !== -1) {
     board.plants.splice(pIdx, 1);
   }

@@ -6,6 +6,8 @@
  * Bound Solstice Entities: general_zmech_phase3, boss_discodeity_phase2, boss_discodeity_death, boss_discodeity_storm_container_spawner, boss_discodeity_storm_container, boss_discodeity_storm_container_phase2, boss_leafgal_toughness_buff_spawner, caketank
  */
 import { ZombieGeneralBase } from "./ZombieGeneralBase.mjs";
+import { ZombieProjectileLaunchActionDefinition } from "../zombieActions/ZombieProjectileLaunchActionDefinition.mjs";
+import { ZombieTeleportActionDefinition } from "../zombieActions/ZombieTeleportActionDefinition.mjs";
 
 const CAKE_PHASE_NAME_TO_ID = Object.freeze({
   entering: 1,
@@ -135,6 +137,8 @@ export class ZombieCakeTank extends ZombieGeneralBase {
       this.m_cppActionQueue = [];
       this.m_cppHandler = null;
       this.m_lastPickedActionAlias = "";
+      this.m_cppActionRepeat = 0;
+      this.m_cppRepeatAction = null;
       this.m_pendingPhaseAfter = "";
       this.cppSetCakePhaseId(1);
       this.onActiveActionInterrupted();
@@ -403,7 +407,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
       const sd = b._h3_resolveActionDef(rtidOrAlias);
       if (sd) {
         const keys = [
-          "Phase", "PhaseAfter", "Weight", "CanPickAgain", "Invulnerable", "SoundOnStart",
+          "Phase", "PhaseAfter", "Weight", "CanPickAgain", "RepeatMin", "RepeatMax", "Invulnerable", "SoundOnStart",
           "StopAtColumn", "GridXToStopAt", "WalkBackwards", "WalkOffBoard", "WalkAnimation", "StopWalkAnimation",
           "AnimationToPlay", "Animation", "MinDuration", "MaxDuration",
           "AwardDrop", "EffectPam", "EffectPopAnim", "EffectAnim", "EffectAnimation", "EffectOffsetX", "EffectOffsetY",
@@ -413,7 +417,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
           const val = sd.getField(keys[ki]);
           if (val !== undefined) extracted[keys[ki]] = val;
         }
-        return { alias: sd.id || alias, objclass: sd.objclass, fields: this.cppNormalizeCakeActionFields(extracted, sd.objclass) };
+        return { alias: sd.id || alias, objclass: sd.objclass, fields: this.cppNormalizeCakeActionFields(extracted, sd.objclass), def: sd };
       }
     }
     return null;
@@ -433,6 +437,7 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     this.m_cppActionQueue = [];
     this.m_pendingPhaseAfter = "";
     this.m_cppPendingState = 18;
+    this.m_cppActionRepeat = 0; // sub_107ba00 clears the repeat counter (+0x450)
     return this.cppQueueCakeActionDef(defObj);
   }
 
@@ -585,6 +590,27 @@ export class ZombieCakeTank extends ZombieGeneralBase {
     }
   }
 
+  // ZombieActionDefinition::vfunc_14 (can this action run now): the base returns 1; only the launch (0x1487c0c),
+  // spawn (0x1491834) and teleport (0x148c228) definitions override it (no Cake Tank list holds a spawn action)
+  cppActionCanRun(d, board) {
+    const oc = String((d && d.objclass) || "");
+    const launch = oc === "ZombieProjectileLaunchActionDefinition" || oc === "ZombieInstantTargetAttackActionDefinition";
+    const teleport = oc === "ZombieTeleportActionDefinition";
+    if (!launch && !teleport) return true;
+    const inst = launch ? new ZombieProjectileLaunchActionDefinition() : new ZombieTeleportActionDefinition();
+    const src = d.def;
+    inst.fields = d.fields || {};
+    if (src && typeof src.getField === "function") inst.getField = (name) => src.getField(name);
+    return launch ? inst.cppSelectLaunchTarget(this, board) !== null : Boolean(inst.registerActionSymbols(this));
+  }
+
+  // sub_107b8a8 @ 0x107b8a8: RepeatMin (+0x2c) plus a random 0..(RepeatMax - RepeatMin) when RepeatMax (+0x30) is larger
+  cppRollActionRepeat(fields) {
+    const lo = Math.trunc(Number(fields && fields.RepeatMin) || 0);
+    const hi = Math.trunc(Number(fields && fields.RepeatMax) || 0);
+    return hi > lo ? lo + Math.floor(Math.random() * (hi - lo + 1)) : lo;
+  }
+
   // Standalone state-18 phase post-delay & weighted action selector (0xb6fc44 -> 0x107b0e4)
   cppStepCakePhasePicker(board) {
     const b = board || this.m_board;
@@ -611,15 +637,22 @@ export class ZombieCakeTank extends ZombieGeneralBase {
       this.cppDestroyCakeEntity(b);
       return true;
     }
+    // sub_107b0e4 starts with sub_107ae48 @ 0x107ae48: a repeat still owed by the last action runs first, even if that
+    // action's PhaseAfter already changed the phase
+    if ((this.m_cppActionRepeat || 0) >= 1 && this.m_cppRepeatAction) {
+      const again = this.cppQueueCakeActionDef(this.m_cppRepeatAction);
+      this.m_cppActionRepeat = again ? this.m_cppActionRepeat - 1 : 0;
+      if (again) return true;
+    }
     const rawDefs = this.cppListCakePhaseActions(b);
     if (!rawDefs.length) return false;
     const phaseId = this.cppCakePhaseId();
+    const weightOf = (d) => Math.trunc(Number((d.fields && d.fields.Weight) ?? 1));
     const matching = rawDefs.filter((d) => {
       if (!d || !d.objclass) return false;
       const df = d.fields || {};
       const dp = CAKE_PHASE_NAME_TO_ID[String(df.Phase || "Entering").toLowerCase()] || 0;
-      const w = Number(df.Weight ?? 1);
-      return dp === phaseId && w > 0;
+      return dp === phaseId && weightOf(d) >= 1;
     });
     if (!matching.length) {
       if (phaseId === 6) {
@@ -628,29 +661,30 @@ export class ZombieCakeTank extends ZombieGeneralBase {
       }
       return false;
     }
-    let pool = matching.filter((d) => {
-      const df = d.fields || {};
-      const canAgain = df.CanPickAgain === true || String(df.CanPickAgain ?? "false").toLowerCase() === "true";
-      return canAgain || !this.m_lastPickedActionAlias || d.alias !== this.m_lastPickedActionAlias;
-    });
-    if (!pool.length) pool = matching;
-    let totalW = 0;
-    for (let i = 0; i < pool.length; i++) totalW += Math.max(1, Number((pool[i].fields && pool[i].fields.Weight) ?? 1));
-    let roll = Math.random() * totalW;
-    let chosen = pool[pool.length - 1];
-    for (let i = 0; i < pool.length; i++) {
-      roll -= Math.max(1, Number((pool[i].fields && pool[i].fields.Weight) ?? 1));
-      if (roll <= 0) {
-        chosen = pool[i];
-        break;
+    let pool = matching.filter((d) => this.cppActionCanRun(d, b));
+    while (pool.length) {
+      let roll = Math.random() * pool.reduce((sum, d) => sum + weightOf(d), 0);
+      let chosen = pool[pool.length - 1];
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weightOf(pool[i]);
+        if (roll < 0) {
+          chosen = pool[i];
+          break;
+        }
       }
+      const df = chosen.fields || {};
+      const canAgain = df.CanPickAgain === true || String(df.CanPickAgain ?? "false").toLowerCase() === "true";
+      const sameAsLast = Boolean(this.m_lastPickedActionAlias) && chosen.alias === this.m_lastPickedActionAlias;
+      if ((canAgain || !sameAsLast) && this.cppQueueCakeActionDef(chosen)) {
+        this.m_lastPickedActionAlias = chosen.alias || "";
+        this.m_cppRepeatAction = chosen;
+        this.m_cppActionRepeat = this.cppRollActionRepeat(df);
+        return true;
+      }
+      // the engine drops every entry of a definition that cannot be used and picks again
+      pool = pool.filter((d) => d.alias !== chosen.alias);
     }
-    this.m_lastPickedActionAlias = chosen.alias || "";
-    return this.cppQueueCakeActionDef({
-      alias: chosen.alias || "",
-      objclass: chosen.objclass,
-      fields: chosen.fields || {},
-    });
+    return false;
   }
 
   // Default-runtime Dying handoff: transfer caketank into board.dyingZombies playing ZombieGeneralDying "die" (7.133s)

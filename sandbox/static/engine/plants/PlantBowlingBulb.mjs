@@ -168,6 +168,28 @@ function cppHasTargetInActionRange(self, board, p) {
   );
 }
 
+// sub_df4f9c (0xdf4f9c): after loading a slot, plays that slot's reload clip and sets the plant to state 10
+function cppStartReloadClip(self, b, p, slot) {
+  const pam = typeof b._getPam === "function" ? b._getPam("plant", p.id) : null;
+  const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+  const clip = RELOAD_CLIPS[slot] || "reload";
+  const fallbackFrames = slot === 0 ? 25.0 : (slot === 1 ? 24.0 : 26.0);
+  const dur = (rigApi && pam && typeof rigApi.getClipDuration === "function")
+    ? rigApi.getClipDuration(pam, clip, fallbackFrames / 30.0)
+    : (fallbackFrames / 30.0);
+  self.m_state = 10;
+  p.m_state = 10;
+  self._activeReloadClip = clip;
+  self._activeReloadSlot = slot;
+  self._reloadSfxPlayed = false;
+  self._reloadElapsed = 0;
+  self._reloadDur = Math.max(0.1, dur);
+  p._bulbReloadClip = clip;
+  p._bulbReloadElapsed = 0;
+  p._bulbReloadTimer = self._reloadDur;
+  p._spawnCustomClip = null;
+}
+
 export class PlantBowlingBulb extends PlantFramework {
   static binaryMetadata = Object.freeze({
     sourceBinary: "libPVZ2.so",
@@ -396,9 +418,11 @@ export class PlantBowlingBulb extends PlantFramework {
 
   // PlantBowlingBulb::vfunc_36 @ 0xdf4c20
   updatePlantAbility(board = null, dt = 0, pProps = null, chillRate = 1.0) {
-    // 0xdf4c20: drives Bowling Bulb throw/reload/PF lifecycle; when state == 4, animRig is idle (i32_24c == 1),
-    // and no PF bulbs are loaded, reloads one bulb every AmmoRefreshTime (+0x1c8 = 2.7s) in RegenOrder via sub_df4f9c,
-    // entering state 10 ("reload" / "reload2" / "reload3") with onAnimStoppedCallback -> syncPlantAnimRigClips.
+    // 0xdf4c20: when state == 4, the rig is idle (i32_24c == 1) and no PF bulbs are loaded, reloads one bulb every
+    // AmmoRefreshTime (+0x1c8 = 2.7s) in RegenOrder via sub_df4f9c (state 10 until "reload"/"reload2"/"reload3" stops).
+    // Attacks come from the plant's own timer (0x1272ca8: now > +0xd0 -> sub_12714fc sets now + CooldownTime / speed *
+    // vfunc_19, then vfunc_33). vfunc_33 only needs state 4, so a new throw restarts the rig's clip while the last one
+    // is still playing: every 1 s, or 0.3 s for Plant Food bulbs (their clip launches at frame 7).
     const p = cppResolvePlantEntity(this);
     const b = board || (p && p.m_board) || null;
     if (!p || !b) return false;
@@ -444,9 +468,6 @@ export class PlantBowlingBulb extends PlantFramework {
         } else {
           this.onPlantDying(b, 0, pProps);
         }
-        const act0 = (Array.isArray(p.actions) && p.actions[0]) || {};
-        const baseCd = Math.max(0.2, Number(act0.CooldownTimeMin ?? act0.CooldownTimeMax ?? p.fireInterval ?? 1.0));
-        this._nextFireReadyTime = curTime + baseCd * this.getPlantReloadProgress();
       }
 
       if (this._throwElapsed >= this._throwDur) {
@@ -456,10 +477,7 @@ export class PlantBowlingBulb extends PlantFramework {
         p.attackAnimElapsed = 0;
         this.syncPlantAnimRigClips(b, finished, pProps);
       }
-      return true;
-    }
-
-    if (this.m_state === 10 && this._activeReloadClip) {
+    } else if (this.m_state === 10 && this._activeReloadClip) {
       p._spawnCustomClip = null;
       this._reloadElapsed += stepDt;
       p._bulbReloadClip = this._activeReloadClip;
@@ -484,18 +502,10 @@ export class PlantBowlingBulb extends PlantFramework {
         p._bulbReloadElapsed = 0;
         this.syncPlantAnimRigClips(b, finishedReload, pProps);
       }
-      return true;
-    }
-
-    if (this.m_state === 4 && this.canFireWeaponAction() && curTime + 1e-6 >= this._nextFireReadyTime) {
-      if (this.updatePlantExpiration(b)) {
-        p._spawnCustomClip = null;
-        return true;
-      }
     }
 
     const pfCount = cppCountBulbs(this.m_bulbs, (v) => v === 2);
-    if (this.m_state === 4 && pfCount === 0) {
+    if (this.m_state === 4 && !this._activeThrowClip && pfCount === 0) {
       const prof = cppResolveBulbProfile(b, p);
       const props = cppResolveBulbProps(b, p, pProps, prof);
       const refreshSec = Math.max(0.5, Number(props.AmmoRefreshTime ?? 2.7));
@@ -504,29 +514,25 @@ export class PlantBowlingBulb extends PlantFramework {
         const loadedCount = cppCountBulbs(this.m_bulbs, (v) => v !== 0);
         if (loadedCount < this.m_bulbs.length) {
           const reloadedSlot = cppReloadOneBulbInOrder(this, p);
-          if (reloadedSlot >= 0) {
-            const pam = typeof b._getPam === "function" ? b._getPam("plant", p.id) : null;
-            const rigApi = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-            const rClip = RELOAD_CLIPS[reloadedSlot] || "reload";
-            const fallbackFrames = reloadedSlot === 0 ? 25.0 : (reloadedSlot === 1 ? 24.0 : 26.0);
-            const rDur = (rigApi && pam && typeof rigApi.getClipDuration === "function")
-              ? rigApi.getClipDuration(pam, rClip, fallbackFrames / 30.0)
-              : (fallbackFrames / 30.0);
-            this.m_state = 10;
-            p.m_state = 10;
-            this._activeReloadClip = rClip;
-            this._activeReloadSlot = reloadedSlot;
-            this._reloadSfxPlayed = false;
-            this._reloadElapsed = 0;
-            this._reloadDur = Math.max(0.1, rDur);
-            p._bulbReloadClip = rClip;
-            p._bulbReloadElapsed = 0;
-            p._bulbReloadTimer = this._reloadDur;
-            p._spawnCustomClip = null;
-            return true;
-          }
+          if (reloadedSlot >= 0) cppStartReloadClip(this, b, p, reloadedSlot);
         }
       }
+    }
+
+    // sub_12714fc moves the timer on every time it elapses, whether or not vfunc_33 then throws
+    const speed = Number(chillRate ?? 1.0);
+    if (speed > 0 && curTime + 1e-6 >= this._nextFireReadyTime) {
+      const act0 = (Array.isArray(p.actions) && p.actions[0]) || {};
+      const cdMin = Number(act0.CooldownTimeMin ?? act0.CooldownTimeMax ?? p.fireInterval ?? 1.0);
+      const cdMax = Number(act0.CooldownTimeMax ?? cdMin);
+      const cd = cdMin + Math.random() * Math.max(0, cdMax - cdMin);
+      this._nextFireReadyTime = curTime + (Math.max(0.2, cd) / speed) * this.getPlantReloadProgress();
+      if (this.canFireWeaponAction()) this.updatePlantExpiration(b);
+    }
+
+    if (this._activeThrowClip || this.m_state === 10) {
+      p._spawnCustomClip = null;
+      return true;
     }
 
     if (this.m_hasPlantfoodBulbs) {
@@ -687,17 +693,18 @@ export class PlantBowlingBulb extends PlantFramework {
       if (p) {
         p.m_state = 4;
       }
-      if (b) {
-        this.m_lastAmmoRefreshTime = Number(b.time || 0.0);
-      }
     } else if (clip === "plantfood3") {
+      // one sub_df4f9c per empty slot, each starting its reload clip over the last: the final one is what plays
+      let lastSlot = -1;
       while (cppCountBulbs(this.m_bulbs, (v) => v !== 0) < this.m_bulbs.length) {
-        if (cppReloadOneBulbInOrder(this, p) < 0) break;
+        const slot = cppReloadOneBulbInOrder(this, p);
+        if (slot < 0) break;
+        lastSlot = slot;
       }
-      if (b) {
-        this.m_lastAmmoRefreshTime = Number(b.time || 0.0);
-      }
+      if (lastSlot >= 0 && p && b) cppStartReloadClip(this, b, p, lastSlot);
     }
+    // 0xdf69a4 never writes the reload timestamp (only vfunc_7 and vfunc_36 store it), so the
+    // next reload is AmmoRefreshTime after the previous one started, not after the clip ends.
 
     cppSyncBulbLayers(this, p);
     return 1;

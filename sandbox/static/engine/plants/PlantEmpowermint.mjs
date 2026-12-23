@@ -9,7 +9,7 @@ import { PlantFramework } from "./PlantFramework.mjs";
 
 const EMPOWERMINT_FLT_MAX = 3.402823466e38;
 
-function cppResolveEmpowermintPlant(self) {
+export function cppResolveEmpowermintPlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
 }
 
@@ -17,7 +17,7 @@ function cppGetEmpowermintBoardTime(board) {
   return board && typeof board.time === "number" ? board.time : 0.0;
 }
 
-function cppResolveEmpowermintProps(board, p, prof = null, tierProps = null) {
+export function cppResolveEmpowermintProps(board, p, prof = null, tierProps = null) {
   let resolvedProf = prof;
   if (!resolvedProf && board && p) {
     const pcat = p.plantCat || (board.plantMap && board.plantMap.get(String(p.id || "").toLowerCase()));
@@ -229,14 +229,11 @@ export class PlantEmpowermint extends PlantFramework {
       // PLANTPROPERTIES.json IceshroomDefault BoardFlashColor ({mRed: 115, mGreen: 225, mBlue: 240, mAlpha: 0})
       const flashCol = props.BoardFlashColor;
       if (board && flashCol) {
-        const b = Number(flashCol.mBlue || 0);
-        const r = Number(flashCol.mRed || 0);
-        if (b > r) {
-          if (typeof board._getPam === "function") {
-            board._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
-          }
-          board.iceFlashTimer = 0.75;
+        if (Number(flashCol.mBlue || 0) > Number(flashCol.mRed || 0) && typeof board._getPam === "function") {
+          board._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_ZOMBIE");
         }
+        // the flash fades from mAlpha, so mAlpha 0 (IceshroomDefault) flashes nothing
+        if (Number(flashCol.mAlpha) > 0) board.screenFlash = { color: flashCol, rem: 0.75, dur: 0.75 };
       }
     }
     this.u8_24 = 0;

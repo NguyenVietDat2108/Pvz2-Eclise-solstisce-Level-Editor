@@ -1,4 +1,5 @@
 /* APK SeedBankModule & SeedChooser (engine/levelModules/SeedBankModule.mjs) */
+import { PlantCooldownModifierModule } from "./LevelModuleRegistry.mjs";
 let _installSeedBankModule_done = false;
 export function installSeedBankModule() {
   if (_installSeedBankModule_done) return;
@@ -115,8 +116,9 @@ export function installSeedBankModule() {
       const rMods = (this.state && Array.isArray(this.state.runtimeModules)) ? this.state.runtimeModules : [];
       for (let mi = 0; mi < rMods.length; mi++) {
         const rm = rMods[mi];
-        if (rm && rm.objclass === "PlantCooldownModifierProperties" && rm.objdata && rm.objdata.CooldownMultiplier !== undefined) {
-          cdMult = Number(rm.objdata.CooldownMultiplier);
+        if (rm && rm.objclass === "PlantCooldownModifierProperties" && rm.objdata) {
+          // SeedPacket sub_75bf3c (0x75bf3c): plants from HomeworldToExcludeFromOverride keep their own cooldown
+          cdMult = new PlantCooldownModifierModule(rm.objdata).getCooldownMultiplierFor(pcat);
         }
       }
       const pTypeLow = String((pcat && (pcat.typeName || pcat.id)) || "").toLowerCase();
@@ -206,8 +208,9 @@ export function installSeedBankModule() {
       const rMods = (this.state && Array.isArray(this.state.runtimeModules)) ? this.state.runtimeModules : [];
       for (let mi = 0; mi < rMods.length; mi++) {
         const rm = rMods[mi];
-        if (rm && rm.objclass === "PlantCooldownModifierProperties" && rm.objdata && rm.objdata.CooldownMultiplier !== undefined) {
-          cdMult = Number(rm.objdata.CooldownMultiplier);
+        if (rm && rm.objclass === "PlantCooldownModifierProperties" && rm.objdata) {
+          // SeedPacket sub_75bf3c (0x75bf3c): plants from HomeworldToExcludeFromOverride keep their own cooldown
+          cdMult = new PlantCooldownModifierModule(rm.objdata).getCooldownMultiplierFor(pcat);
         }
       }
       const pTypeLow = String((pcat && (pcat.typeName || pcat.id)) || "").toLowerCase();
@@ -1542,7 +1545,76 @@ export function installSeedBankModule() {
       return v - 1 > 0 ? Math.min(v, 3) : 1;
     },
 
+    // SeedPacket draw 0x1227300: a packet that cannot be used (recharging, or too expensive) is drawn in the 50%
+    // grey of sub_12252fc. While it recharges, sub_1225ab0 adds a black 50% curtain from the top whose height runs
+    // linearly from the card down to 3px. The level tab (sub_1225fc0) is drawn after the curtain, so it is grey but
+    // never covered; the sun cost sets its own colour (sub_1225dec).
+    _drawUnusablePacketCard(ctx, r, pkt, opts, recharging) {
+      const m = ctx.getTransform();
+      const scale = Math.hypot(m.a, m.b) || 1;
+      const sy = r.h / 76.0;
+      const pad = Math.ceil(14 * Math.max(r.w / 119.0, sy));
+      const cv = this._packetDimCanvas || (this._packetDimCanvas = document.createElement("canvas"));
+      const w = Math.ceil((r.w + pad * 2) * scale);
+      const h = Math.ceil((r.h + pad * 2) * scale);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      const g = cv.getContext("2d");
+      const layer = (drawArt, curtain) => {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = "source-over";
+        g.clearRect(0, 0, w, h);
+        g.setTransform(scale, 0, 0, scale, (pad - r.x) * scale, (pad - r.y) * scale);
+        drawArt();
+        g.globalCompositeOperation = "source-atop";
+        g.fillStyle = "rgba(0, 0, 0, 0.5)";
+        g.fillRect(r.x - pad, r.y - pad, r.w + pad * 2, r.h + pad * 2);
+        if (curtain > 0) g.fillRect(r.x, r.y, r.w, curtain);
+        ctx.drawImage(cv, r.x - pad, r.y - pad, w / scale, h / scale);
+      };
+      const pct = recharging ? clamp(pkt.cooldownRem / pkt.cooldownMax, 0, 1) : 0;
+      layer(() => this._drawPacketCard(g, r, pkt, { ...opts, noCooldown: true, showCost: false, hideTier: true }),
+        recharging ? r.h * pct + 3 * sy * (1 - pct) : 0);
+      if (!opts.hideTier) layer(() => this._drawPacketTierTab(g, r, pkt), 0);
+      this._drawPacketCost(ctx, r, pkt, opts);
+    },
+
+    _drawPacketTierTab(ctx, r, pkt) {
+      const tabTier = this._resolvePacketLevelTabTier(pkt);
+      const tImg = tabTier > 0 ? this._getImg(this._resolveTierBadgeUrl(tabTier)) : null;
+      if (!tImg || tImg.width <= 1) return;
+      // IMAGE_UI_PACKETS_LEVEL_TAB_* (37x37) shares the packet canvas too: x:185 y:-10 (1536 units) against the
+      // frame's y:5 puts it unscaled at (+92.5, -7.5), hanging over the top-right corner (sub_1225fc0 draws it there)
+      const sx = r.w / 119.0;
+      const sy = r.h / 76.0;
+      ctx.drawImage(tImg, Math.round(r.x + 92.5 * sx), Math.round(r.y - 7.5 * sy), Math.round(37 * sx), Math.round(37 * sy));
+    },
+
+    _drawPacketCost(ctx, r, pkt, opts = {}) {
+      if (opts.banned || opts.showCost === false || this.seedMode === "conveyor") return;
+      const sy = r.h / 76.0;
+      const canAfford = opts.isSetup || opts.alwaysWhiteCost || this.infSun || this.sun >= pkt.cost;
+      this._drawPvzText(
+        ctx,
+        String(pkt.cost),
+        r.x + r.w - 7.5,
+        r.y + r.h - 3.9 * sy,
+        `${Math.round(34 * sy)}px 'PvZCafeteria', sans-serif`,
+        { fill: canAfford ? "#ffffff" : "#ef1c1c", outline: "#000000", outlineW: 2.6, shadow: "rgba(0,0,0,0.55)", sdx: 0.6, sdy: 1.3, sblur: 0 },
+        "right"
+      );
+    },
+
     _drawPacketCard(ctx, r, pkt, opts = {}) {
+      if (!opts.noCooldown && !opts.isSetup && !opts.banned && !opts.dimmed) {
+        const recharging = pkt.cooldownRem > 0 && pkt.cooldownMax > 0;
+        if (recharging || (this.seedMode !== "conveyor" && !this.infSun && this.sun < pkt.cost)) {
+          this._drawUnusablePacketCard(ctx, r, pkt, opts, recharging);
+          return;
+        }
+      }
       const sx = r.w / 119.0;
       const sy = r.h / 76.0;
       const frameUrl = this._resolvePacketFrameUrl(pkt, opts.boosted ? { boost: true } : null);
@@ -1614,47 +1686,16 @@ export function installSeedBankModule() {
       };
       if (opts.selected && !opts.chooserSelected) drawSelectOverlay();
 
-      const drawCostText = () => {
-        if (opts.banned || opts.showCost === false || this.seedMode === "conveyor") return;
-        const canAfford = opts.isSetup || opts.alwaysWhiteCost || this.infSun || this.sun >= pkt.cost;
-        this._drawPvzText(
-          ctx,
-          String(pkt.cost),
-          r.x + r.w - 7.5,
-          r.y + r.h - 3.9 * sy,
-          `${Math.round(34 * sy)}px 'PvZCafeteria', sans-serif`,
-          { fill: canAfford ? "#ffffff" : "#ef1c1c", outline: "#000000", outlineW: 2.6, shadow: "rgba(0,0,0,0.55)", sdx: 0.6, sdy: 1.3, sblur: 0 },
-          "right"
-        );
-      };
-
       if (opts.dimmed && !opts.banned) {
-        drawCostText();
+        this._drawPacketCost(ctx, r, pkt, opts);
       }
 
       if (opts.banned || opts.dimmed) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
         ctx.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
-      } else if (!opts.noCooldown && !opts.isSetup) {
-        if (pkt.cooldownRem > 0 && pkt.cooldownMax > 0) {
-          const pct = clamp(pkt.cooldownRem / pkt.cooldownMax, 0, 1);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.70)";
-          ctx.fillRect(r.x + 1, r.y + 1, r.w - 2, (r.h - 2) * pct);
-        } else if (this.seedMode !== "conveyor" && !this.infSun && this.sun < pkt.cost) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
-          ctx.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
-        }
       }
 
-      if (!opts.hideTier) {
-        const tabTier = this._resolvePacketLevelTabTier(pkt);
-        const tImg = tabTier > 0 ? this._getImg(this._resolveTierBadgeUrl(tabTier)) : null;
-        if (tImg && tImg.width > 1) {
-          // IMAGE_UI_PACKETS_LEVEL_TAB_* (37x37) shares the packet canvas too: x:185 y:-10 (1536 units) against the
-          // frame's y:5 puts it unscaled at (+92.5, -7.5), hanging over the top-right corner (sub_1225fc0 draws it there)
-          ctx.drawImage(tImg, Math.round(r.x + 92.5 * sx), Math.round(r.y - 7.5 * sy), Math.round(37 * sx), Math.round(37 * sy));
-        }
-      }
+      if (!opts.hideTier) this._drawPacketTierTab(ctx, r, pkt);
 
       if (pkt.locked && this.mode === "battle" && this.battlePhase === "chooser") {
         const lkImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png");
@@ -1665,7 +1706,7 @@ export function installSeedBankModule() {
         const banImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_LOCKED.png");
         if (banImg && banImg.width > 1) ctx.drawImage(banImg, r.x + r.w - 33, r.y + r.h - 32, 29, 29);
       } else if (!opts.dimmed) {
-        drawCostText();
+        this._drawPacketCost(ctx, r, pkt, opts);
       }
 
       // The chooser's inspected-card highlight is a layer above the whole packet: on device its pink rim and inner
@@ -2007,11 +2048,14 @@ export function installSeedBankModule() {
         gridY0: 491,
         // Zombie page: left stat band + description (888x361), right name card (312x361 visible, symmetrical with leftCard),
         // and flush 1-row horizontal zombie packet tray with hollow grey metallic frame rendered above zombie portrait
-        zPanel: { x: 73, y: 106, w: 888, h: 361 },
+        zPanel: { x: 73, y: 106, w: 878, h: 361 },
         zBandH: 117,
-        zDescTrack: { x: 930, y: 231, w: 24, h: 228 },
-        zCard: { x: 976, y: 100, w: 322, h: 374 },
-        zPreviewBox: { x: 999, y: 164, w: 276, h: 273 },
+        zDescTrack: { x: 920, y: 231, w: 24, h: 228 },
+        // Right card (PVZ2UIAlmanacObjectDisplayer). Widget size measured on the real game (~256x294 logical, x1.28);
+        // inside it vfunc_37 0x911d50 puts the name at (12,8,W-24,39) and vfunc_52 0x911c2c the zombie picture at
+        // (12,51,W-24,220) logical units (plants get 170).
+        zCard: { x: 970, y: 101, w: 328, h: 376 },
+        zPreviewBox: { x: 985, y: 166, w: 297, h: 281 },
         zCardW: 110,
         zCardH: 154,
         zPitchX: 126,
@@ -2056,6 +2100,59 @@ export function installSeedBankModule() {
         ctx.drawImage(img, iw - sr, ih - sb, sr, sb, x2, y2, dwR, dhB);
       }
       return true;
+    },
+
+    // PVZ2UIAlmanacObjectDisplayer::vfunc_37 (0x911d50) -> sub_155dfe8: the card art is cut into three columns
+    // (corners = width / 3) and its whole height is stretched to the widget.
+    _drawAlmanacCard3Slice(ctx, img, x, y, w, h) {
+      if (!img || !(img.width > 2) || !(img.height > 0)) return false;
+      const c = Math.floor(img.width / 3);
+      ctx.drawImage(img, 0, 0, c, img.height, x, y, c, h);
+      ctx.drawImage(img, c, 0, img.width - c * 2, img.height, x + c, y, w - c * 2, h);
+      ctx.drawImage(img, img.width - c, 0, c, img.height, x + w - c, y, c, h);
+      return true;
+    },
+
+    // PVZ2UIGameObjectCard::vfunc_37 (0x90d8b8): the backdrop fills the rect inset by 2 logical units (each axis is
+    // centre-cropped when the art is larger, stretched when smaller), then CARDS_BACKGROUNDS_BORDER is boxed over the
+    // whole rect (sub_155e748, corners = size / 3) in the card colour.
+    _drawAlmanacPictureFrame(ctx, bgImg, borderImg, r, borderColor) {
+      if (bgImg && bgImg.width > 1) {
+        const iw = r.w - 4;
+        const ih = r.h - 4;
+        const sw = Math.min(bgImg.width, iw);
+        const sh = Math.min(bgImg.height, ih);
+        ctx.drawImage(bgImg, (bgImg.width - sw) >> 1, (bgImg.height - sh) >> 1, sw, sh, r.x + 2, r.y + 2, iw, ih);
+      } else {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+      }
+      if (!borderImg || !(borderImg.width > 2)) return;
+      let tinted = this._almanacCardBorder;
+      if (!tinted || tinted._color !== borderColor) {
+        tinted = document.createElement("canvas");
+        tinted.width = borderImg.width;
+        tinted.height = borderImg.height;
+        const t = tinted.getContext("2d");
+        t.drawImage(borderImg, 0, 0);
+        t.globalCompositeOperation = "source-in";
+        t.fillStyle = borderColor;
+        t.fillRect(0, 0, tinted.width, tinted.height);
+        tinted._color = borderColor;
+        this._almanacCardBorder = tinted;
+      }
+      const c = Math.floor(tinted.width / 3);
+      const src = [0, c, tinted.width - c];
+      const srcLen = [c, tinted.width - c * 2, c];
+      const dx = [r.x, r.x + c, r.x + r.w - c];
+      const dw = [c, r.w - c * 2, c];
+      const dy = [r.y, r.y + c, r.y + r.h - c];
+      const dh = [c, r.h - c * 2, c];
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          ctx.drawImage(tinted, src[col], src[row], srcLen[col], srcLen[row], dx[col], dy[row], dw[col], dh[row]);
+        }
+      }
     },
 
     // Punches out the flat dark interior window ([9..100, 9..144] = 92x136 in both 112x157 PACKETS_ZOMBIES_READY
@@ -3106,6 +3203,30 @@ export function installSeedBankModule() {
     // Renders & caches a crisp 2x Retina offscreen <canvas> portrait of a zombie in its exact full-health Almanac state
     // (cone, bucket, brick, poncho, newspaper, laptop, surfboard, shovel, clean Zomboss/Gargantuar/Bull/Bug/Camel).
     // Returns null while the PAM or any of its atlases are still loading.
+    // Horizontal bounds of the rig's first frame, relative to its draw anchor, over every visible layer: what
+    // PopAnimRig::vfunc_16 (0x9e03b0) measures once, when the Almanac card is built.
+    _getAlmanacPamFrameSpan(pam, clipName, filterFn) {
+      if (!pam || !pam.images) return null;
+      const clip = this._h5_resolvePamClipWithFallback(pam, clipName || "idle");
+      if (!clip) return null;
+      const anc = this._h5_resolvePamAnchor(pam, null);
+      const calls = this._h5_resolvePamClipFrameCalls(pam, clip, 0) || [];
+      let minX = Infinity, maxX = -Infinity;
+      for (let i = 0; i < calls.length; i++) {
+        const c = calls[i];
+        if (!c || c[7] <= 0.05) continue;
+        if (filterFn && !filterFn(c[8], c.length > 10 ? c[10] : -1, c[0], c)) continue;
+        const im = pam.images[c[0]];
+        if (!im || this._h5_isDummyPamImage(im)) continue;
+        const x0 = c[5] - anc[0];
+        const wx = c[1] * im.aw;
+        const hx = c[3] * im.ah;
+        minX = Math.min(minX, x0, x0 + wx, x0 + hx, x0 + wx + hx);
+        maxX = Math.max(maxX, x0, x0 + wx, x0 + hx, x0 + wx + hx);
+      }
+      return minX < maxX ? { minX, maxX } : null;
+    },
+
     _getAlmanacZombieCardCanvas(zCat, cardW = 102, cardH = 147, withBackdrop = false) {
       if (!zCat || !zCat.id || typeof document === "undefined") return null;
       const zpam = this._getPam("zombie", zCat.id);
@@ -3610,16 +3731,24 @@ export function installSeedBankModule() {
         // Name card on the right (same 83x442 card geometry as the plant card)
         const zCardImg = this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_ZOMBIE_CARD.png")
           || this._getImg("/api/asset/ui/IMAGE_UI_CARDS_ALMANAC_PLANT_CARD.png");
-        if (!(zCardImg && this._drawAlmanacCard9Slice(ctx, zCardImg, zc.x, zc.y, zc.w, zc.h))) {
+        if (!(zCardImg && this._drawAlmanacCard3Slice(ctx, zCardImg, zc.x, zc.y, zc.w, zc.h))) {
           ctx.fillStyle = "#4b5563";
           ctx.fillRect(zc.x + 5, zc.y + 6, zc.w - 10, zc.h - 13);
         }
         const zTitle = this._getAlmanacZombieName(zCat);
-        let zTitlePx = 34;
-        ctx.font = `${zTitlePx}px 'PvZCafeteria', sans-serif`;
-        const zTitleW = ctx.measureText(zTitle).width;
-        if (zTitleW > zc.w - 22) zTitlePx = Math.max(20, Math.floor(zTitlePx * (zc.w - 22) / zTitleW));
-        this._drawPvzText(ctx, zTitle, zc.x + zc.w * 0.5, zc.y + 42, `${zTitlePx}px 'PvZCafeteria', sans-serif`, PVZ_TXT.title);
+        // Name label (sub_9119b8): BLACK_40_THICKOUTLINE, shrinking to its FontIfShrunk sizes 32 and 26 (FONTS.json)
+        const zNameW = lay.zPreviewBox.w;
+        let zTitlePx = 40;
+        let zTitleW = 0;
+        for (const px of [40, 32, 26]) {
+          zTitlePx = px;
+          ctx.font = `${px}px 'PvZCafeteria', sans-serif`;
+          zTitleW = ctx.measureText(zTitle).width;
+          if (zTitleW <= zNameW) break;
+        }
+        if (zTitleW > zNameW) zTitlePx = Math.floor(zTitlePx * zNameW / zTitleW);
+        this._drawPvzText(ctx, zTitle, zc.x + zc.w * 0.5, zc.y + 49, `${zTitlePx}px 'PvZCafeteria', sans-serif`,
+          { ...PVZ_TXT.title, outline: "#000000", outlineW: 2.6 });
 
         const pBox = lay.zPreviewBox;
         const zBgImg = this._getImg(this._resolveCardBackdropUrl(zCat))
@@ -3628,11 +3757,8 @@ export function installSeedBankModule() {
         ctx.beginPath();
         ctx.roundRect(pBox.x, pBox.y, pBox.w, pBox.h, 4);
         ctx.clip();
-        if (zBgImg && zBgImg.width > 1) this._drawCardBackdropCenterCropped(ctx, zBgImg, pBox);
-        else {
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(pBox.x, pBox.y, pBox.w, pBox.h);
-        }
+        // Zombie card colour from the PVZ2UIGameObjectCard ctor (0x90ba24): Color(62, 61, 77) at 0x25739b0
+        this._drawAlmanacPictureFrame(ctx, zBgImg, this._getImg("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_BORDER.png"), pBox, "rgb(62, 61, 77)");
         const zPending = Boolean(zCat && zCat.id) && this._isAlmanacPreviewPending("zombie", zCat.id);
         const zpam = zCat && zCat.id && !zPending ? this._getPam("zombie", zCat.id) : null;
         const rigApi = window.SolsticeAnimRig;
@@ -3653,18 +3779,28 @@ export function installSeedBankModule() {
         let zDrawY = pBox.y + pBox.h * 0.8;
         const zBnd = zpam
           ? (typeof this._h5_getCompositeZombieVisualBounds === "function"
-              ? this._h5_getCompositeZombieVisualBounds(zCat, zpam, `${String(zCat.id).toLowerCase()}:almanac_zombie_v7`, zFilter, zIdleClip, 1.0, zLayerState)
+              ? this._h5_getCompositeZombieVisualBounds(zCat, zpam, `${String(zCat.id).toLowerCase()}:almanac_zombie_portrait`, zFilter, zIdleClip, 1.0, zLayerState)
               : this._getPamPlantVisualBounds(zpam, `${String(zCat.id).toLowerCase()}:almanac_zombie_v7:${zIdleClip}`, zFilter, zIdleClip))
           : null;
-        if (zBnd) {
-          const visMaxY = zBnd.maxY;
-          const visW = Math.max(18, zBnd.maxX - zBnd.minX) * PAM_SCALE;
-          const visH = Math.max(18, visMaxY - zBnd.minY) * PAM_SCALE;
-          const boxMargin = isBossPreview ? 12 : 24;
-          zScale = Math.min(zMaxScale, (pBox.w - boxMargin) / visW, (pBox.h - boxMargin) / visH);
-          const effS = PAM_SCALE * zScale;
-          zDrawX = pBox.x + pBox.w * 0.5 - ((zBnd.minX + zBnd.maxX) * 0.5) * effS;
-          zDrawY = pBox.y + pBox.h * 0.52 - ((zBnd.minY + visMaxY) * 0.5) * effS;
+        if (zpam) {
+          // The engine does not fit the zombie into the box. The preview card (PVZ2UIGameObjectCard, ctor 0x90ba24,
+          // as big as this box) has its GameAssetWidget call sub_1095720 (0x1095720), which draws the rig with the
+          // matrix S(AlmanacScale) * T(x, y):
+          //   x = (W - rect.w) / 2 - rect.x + k * AlmanacOffset.x
+          //   y = 0.75 * H - k * ArtCenter.y + k * AlmanacOffset.y        (0.75 = card+0xdc for a ZombieType)
+          // rect is the rig's first-frame bounds and k = screen height / 600 (sub_6d0d24). So the art is centred at
+          // s * (W / 2 + k * off.x), the ArtCenter (feet) lands at s * (0.75 * H + k * off.y), and one PAM unit
+          // (half a board unit) is s * k / 2 pixels.
+          const s = rawAlmScale > 0 ? rawAlmScale : 1.0;
+          const k = 768 / 600;
+          const off = zPropsOd.AlmanacOffset || {};
+          const art = zPropsOd.ArtCenter || { x: 90, y: 125 };
+          const effS = s * k * 0.5;
+          const anc = this._h5_resolvePamAnchor(zpam, null);
+          const span = this._getAlmanacPamFrameSpan(zpam, zIdleClip, zFilter) || zBnd || { minX: 0, maxX: 0 };
+          zScale = effS / PAM_SCALE;
+          zDrawX = pBox.x + s * (pBox.w * 0.5 + k * (Number(off.x) || 0)) - ((span.minX + span.maxX) * 0.5) * effS;
+          zDrawY = pBox.y + s * (0.75 * pBox.h + k * (Number(off.y) || 0)) - (2 * (Number(art.y) || 0) - anc[1]) * effS;
         }
         const prevOff = this._renderOffsetX;
         this._renderOffsetX = 0;

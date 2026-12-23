@@ -11,6 +11,8 @@ import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 const STATE_GARG_EMP_STUN = 18; // ZombieGargantuarMech sub_b491a0 (0xb491a0): ZS_GARG_EMPeachStun (slots 212, 213, 214)
 const STATE_GARG_EYE_LASER = 19; // ZombieGargantuarMech sub_b491a0 (0xb491a0): ZS_GARG_EyeLaserFiring (slots 215, 216, 217)
 const FLT_MAX_SENTINEL = 3.4028235e38;
+const EYE_LASER_BASE_START_SEC = 53.0 / 30.0; // BASE effect "laser_start" is frames 0..52 at 30 fps
+const EYE_LASER_REACH_BU = 1000.0; // beam length limit: the 1000.0f that sub_b11294 (0xb11294) loads
 
 export class ZombieGargantuarMech extends ZombieGargantuar {
   static binaryMetadata = Object.freeze({
@@ -184,7 +186,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       endY: tgt.endY,
       curX: tgt.startX,
       curY: tgt.startY,
-      reachFrac: 0.08,
+      reachBu: 0,
       sweeping: false,
       laserDmg: this._trackerTotalDmg,
     };
@@ -220,7 +222,10 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
     }
-    const sdt = dt * (spdFactor > 0 ? spdFactor : 1.0);
+    // Zombie::vfunc_29 (0xc3d7a0): while the speed factor (+0x168) is 0 neither the state update nor the state clock
+    // (+0x160) runs, and the zombie's animation holds its frame
+    const held = !(spdFactor > 0);
+    const sdt = held ? 0 : dt * spdFactor;
     this._gargSimClock = (this._gargSimClock || 0) + dt;
     if (!this._gargMechInited) {
       this._gargMechInited = true;
@@ -251,7 +256,10 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (typeof this.cppAdvanceAnim === "function") {
       this.cppAdvanceAnim(this.m_cppState === STATE_GARG_EMP_STUN ? dt : sdt);
     }
-    this.updateObject(sdt);
+    // ZombieGargantuarMech::vfunc_29 (0xb4b444): a suspended mech (sub_c419d4) drops its eye laser at once
+    if (this.cppIsSuspended()) this.cppAbortEyeLaserTracker();
+    // vfunc_29 advances the tracker by the board clock (TimeMgr +0x28), not by the zombie's chill rate
+    this.updateObject(dt);
 
     if (this.m_cppState === STATE_GARG_EMP_STUN) {
       this.eating = false;
@@ -264,7 +272,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (this.m_cppState === STATE_GARG_EYE_LASER) {
       this.eating = false;
       this._gsActive = false;
-      this.updateStateEyeLaserFiring();
+      if (!held) this.updateStateEyeLaserFiring();
       return true;
     }
 
@@ -319,6 +327,17 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       }
     }
 
+    // The three Effect_PopAnims (vfunc_169 0xb4a6fc) run on the board clock: BEAM and SCORCH loop, BASE plays
+    // "laser_start" once, then loops "laser_idle" (vfunc_215) until vfunc_216 switches it to "laser_end"
+    if (this.m_cppState === STATE_GARG_EYE_LASER) {
+      this._laserFxTime = Number(this._laserFxTime || 0) + stepDt;
+      this._laserBaseTime = Number(this._laserBaseTime || 0) + stepDt;
+      if (this._laserBaseClip === "laser_start" && this._laserBaseTime >= EYE_LASER_BASE_START_SEC) {
+        this._laserBaseClip = "laser_idle";
+        this._laserBaseTime -= EYE_LASER_BASE_START_SEC;
+      }
+    }
+
     // sub_b11294(this + 1160, dt) (0xb11294): advance EyeLaserTracker phases 1 (warmUp) -> 2 (sweep + DPS) -> 3 (fadeOut) -> 0
     const phase = Number(this._trackerPhase || 0);
     if (phase === 0) {
@@ -335,7 +354,9 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (phase === 1) {
       if (ls) {
         ls.active = true;
-        ls.reachFrac = Math.min(1.0, Math.max(0.08, this._trackerTime / warmDur));
+        // sub_b11294 (0xb11294): beam length limit = ease 2 (u*u) of t / warmUp times 1000.0f
+        const u1 = Math.min(1.0, this._trackerTime / warmDur);
+        ls.reachBu = EYE_LASER_REACH_BU * u1 * u1;
         ls.curX = ls.startX;
         ls.curY = ls.startY;
         ls.sweeping = false;
@@ -351,7 +372,7 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       const uSw = Math.min(1.0, Math.max(0.0, this._trackerTime / swpDur));
       if (ls) {
         ls.active = true;
-        ls.reachFrac = 1.0;
+        ls.reachBu = EYE_LASER_REACH_BU;
         ls.curX = ls.startX + (ls.endX - ls.startX) * uSw;
         ls.curY = ls.startY + (ls.endY - ls.startY) * uSw;
         ls.sweeping = true;
@@ -389,13 +410,26 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     if (phase === 3) {
       if (ls) {
         ls.sweeping = false;
-        ls.reachFrac = Math.max(0.0, 1.0 - (this._trackerTime / warmDur));
+        // ease 3 (2u - u*u) brings the limit from 1000 down to 0 over the warm-up time again
+        const u3 = Math.min(1.0, this._trackerTime / warmDur);
+        ls.reachBu = EYE_LASER_REACH_BU * (1.0 - u3) * (1.0 - u3);
       }
       if (this._trackerTime > warmDur) {
         this._trackerPhase = 0;
         this._trackerTime = 0.0;
         if (ls) ls.active = false;
       }
+    }
+  }
+
+  // the jump to the fade-out shared by vfunc_29 (suspended) and vfunc_217 (state exit): tracker +8 set (sub_b11294
+  // doubles dt), and unless it is already fading, phase 3 from t = 0
+  cppAbortEyeLaserTracker() {
+    if (Number(this._trackerPhase || 0) === 0) return;
+    this._trackerFastAbort = true;
+    if (this._trackerPhase !== 3) {
+      this._trackerPhase = 3;
+      this._trackerTime = 0.0;
     }
   }
 
@@ -561,6 +595,8 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
     this._laserStartComplete = false;
     this._laserEnding = false;
     this._beamStartVisible = true;
+    this._laserBaseClip = "laser_start";
+    this._laserBaseTime = 0.0;
     const b = this.m_board;
     if (b && typeof b._playSfx === "function") {
       const panCol = (Number(this.x) - (Number(b.LAWN_X) || 0)) / (Number(b.CELL_W) || 64);
@@ -578,6 +614,8 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
       this._laserStartComplete = false;
       this._laserEnding = true;
       this._gargMechLaserState = null;
+      this._laserBaseClip = "laser_end";
+      this._laserBaseTime = 0.0;
       this.cppPlayAnim("laser_end", "once", () => {
         this.cppOnEyeLaserEndComplete();
       });
@@ -587,17 +625,12 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
   // ZombieGargantuarMech::vfunc_217 @ 0xb4c2f8
   exitStateEyeLaserFiring(_nextState) {
     // Aborts active tracker into phase 3 if interrupted, hides m_beamStartRig, sets m_endTimeOfLastLaserAttack = now, and plays "Play_Zomb_Future_Gargantuar_Mvmt_Attack_DeathRay_End" (0xb4c2f8)
-    if (Number(this._trackerPhase || 0) !== 0) {
-      this._trackerFastAbort = true;
-      if (this._trackerPhase !== 3) {
-        this._trackerPhase = 3;
-        this._trackerTime = 0.0;
-      }
-    }
+    this.cppAbortEyeLaserTracker();
     this._beamStartVisible = false;
     this._laserStartComplete = false;
     this._laserEnding = false;
     this._gargMechLaserState = null;
+    this._laserBaseClip = "";
     this._lastLaserEndTime = this.cppNowTime();
     const b = this.m_board;
     if (b && typeof b._playSfx === "function") {

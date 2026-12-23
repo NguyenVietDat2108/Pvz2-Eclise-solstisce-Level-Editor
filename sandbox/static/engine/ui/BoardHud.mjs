@@ -1252,9 +1252,12 @@ export function installBoardHud() {
             ctx.beginPath();
             ctx.rect(trackRight - fillW, my + 8, fillW, mh - 15);
             ctx.clip();
-            for (let gx = trackRight - fillW; gx < trackRight; gx += 18) {
-              ctx.drawImage(fillImg, gx, my + 8, 22, mh - 15);
-            }
+            // One continuous fill: the old loop stamped the 22 px fill sprite every 18 px, so the overlapping sprite edges
+            // drew a row of notches ("ngấn") along the bar. Stretch the sprite's inner columns (its 1 px edge columns
+            // are left out) across the filled part instead.
+            const fsx = fillImg.width > 4 ? 1 : 0;
+            const fsw = Math.max(1, fillImg.width - fsx * 2);
+            ctx.drawImage(fillImg, fsx, 0, fsw, fillImg.height, trackRight - fillW, my + 8, fillW, mh - 15);
             ctx.restore();
           }
           if (meterImg && meterImg.width > 1) {
@@ -1283,7 +1286,10 @@ export function installBoardHud() {
             const nextR = reached ? Math.min(1, prevR + stepR) : 0;
             this._flagRiseProgress[fi] = nextR;
             const easeR = 1 - Math.pow(1 - nextR, 3);
-            const risePx = Math.round(14 * easeR);
+            // The flag climbs to the top of its pole and stays on it: the pole sprite starts 7 px above the flag's
+            // resting top (pole at my - 8, flag at my - 1), so a 14 px rise left the raised flag floating above the
+            // pole with a gap between them.
+            const risePx = Math.round(7 * easeR);
             // Pole stays rigidly anchored to the progress bar while ONLY the red brain flag rises 14px up the pole
             if (poleImg && poleImg.width > 1) ctx.drawImage(poleImg, fx - 5, my - 8, 29, 38);
             if (flagImg && flagImg.width > 1) ctx.drawImage(flagImg, fx, my - 1 - risePx, 27, 22);
@@ -1313,20 +1319,15 @@ export function installBoardHud() {
       }
 
       // G. Top-Right GemBank + CoinBank + FastForward + Pause + ViewZombies
-      const hasActiveGemFlight = Array.isArray(this.flyingCoins) && this.flyingCoins.some((fc) => fc && fc.kind === "gem");
-      if (isChooser || (isChooserOutro && chBarProg > 0.01) || (this.gemPulseTimer || 0) > 0 || hasActiveGemFlight) {
-        const gemOffY = (isChooser || isChooserOutro) ? chTopOffY : topOffY;
-        const gPulse = (this.gemPulseTimer || 0) > 0 ? (1 + Math.sin((this.gemPulseTimer / 0.24) * Math.PI) * 0.14) : 1.0;
+      // the gem bank belongs to the seed chooser; in a level gems fly to the coin bank
+      if (isChooser || (isChooserOutro && chBarProg > 0.01)) {
+        const gemOffY = chTopOffY;
         ctx.save();
         ctx.translate(0, gemOffY);
         const gemImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_GEM.png");
         this._draw3SliceHorizontal(ctx, bg3, 882, 11, 132, 42, 20);
         if (gemImg && gemImg.width > 1) {
-          ctx.save();
-          ctx.translate(880.5, 32);
-          ctx.scale(gPulse, gPulse);
-          ctx.drawImage(gemImg, -36.5, -28, 73, 56);
-          ctx.restore();
+          ctx.drawImage(gemImg, 844, 4, 73, 56);
         }
         const gemStr = Math.round(this.gems || 0).toLocaleString("en-US");
         this._drawPvzText(ctx, gemStr, 962, 43, "33px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
@@ -1336,17 +1337,12 @@ export function installBoardHud() {
       const showCoinBank = isSetup || isChooser || (!isIntro && (hudProg > 0.01 || chBarProg > 0.01));
       if (showCoinBank) {
         const coinOffY = isSetup ? 0 : isChooser ? chTopOffY : isChooserOutro ? 0 : topOffY;
-        const cPulse = this.coinPulseTimer > 0 ? (1 + Math.sin((this.coinPulseTimer / 0.24) * Math.PI) * 0.14) : 1.0;
         ctx.save();
         ctx.translate(0, coinOffY);
         const coinImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_COIN.png");
         this._draw3SliceHorizontal(ctx, bg3, 1050, 11, 136, 42, 20);
         if (coinImg && coinImg.width > 1) {
-          ctx.save();
-          ctx.translate(1051.5, 32.5);
-          ctx.scale(cPulse, cPulse);
-          ctx.drawImage(coinImg, -30.5, -29.5, 61, 59);
-          ctx.restore();
+          ctx.drawImage(coinImg, 1021, 3, 61, 59);
         }
         const coinStr = Math.round(this._coinDisp ?? this.coins ?? 0).toLocaleString("en-US");
         ctx.font = "33px 'PvZCafeteria', sans-serif";

@@ -1,0 +1,71 @@
+/* Loading screens (boot.js): the game's title screen at start-up and the zombie faces between levels. */
+#solsticeBoot {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: #000;
+  transition: opacity 0.3s;
+  user-select: none;
+}
+#solsticeBoot.sb-out { opacity: 0; pointer-events: none; }
+#solsticeBoot .sb-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#solsticeBoot .sb-corner {
+  position: absolute;
+  top: 2vh;
+  left: 2vh;
+  display: flex;
+  align-items: center;
+  gap: 1.2vh;
+  font: 3.2vh "PvZCafeteria", "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 2px 0 #0b1a33, 0 0 6px #0b1a33;
+}
+#solsticeBoot .sb-corner img { width: 9vh; height: 9vh; border-radius: 1.8vh; }
+#solsticeBoot .sb-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#solsticeBoot .sb-stage {
+  min-height: 1.4em;
+  padding: 0 4vw;
+  text-align: center;
+  font: 3.4vh "PvZCafeteria", "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: -2px 0 #14233f, 2px 0 #14233f, 0 -2px #14233f, 0 3px #14233f;
+}
+#solsticeBoot .sb-stage.sb-error { color: #ffb4b4; font-size: 2.4vh; }
+#solsticeBoot .sb-bar { display: block; }
+/* IMAGE_UI_GENERIC_PURPLEBUTTON: green in this mod; the game draws it 182 x 65 on a 768-high screen */
+#solsticeBoot .sb-play {
+  width: calc(182 * 100vh / 768);
+  height: calc(65 * 100vh / 768);
+  margin-top: -2vh;
+  padding: 0;
+  border-style: solid;
+  border-width: calc(20 * 100vh / 768) calc(26 * 100vh / 768);
+  border-image: url("/img/boot/play.png") 20 26 fill stretch;
+  background: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  font: calc(30 * 100vh / 768) / calc(25 * 100vh / 768) "PvZCafeteria", "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 2px 0 #24482f;
+}
+#solsticeBoot .sb-play:hover { filter: brightness(1.08); }
+#solsticeBoot .sb-play:active { border-image-source: url("/img/boot/play_down.png"); }
+#solsticeBoot .sb-play[hidden] { display: none; }
+
+.sb-faces {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.sb-faces.sb-in { opacity: 1; }
+.sb-faces canvas { display: block; width: 100%; height: 100%; }

@@ -1,5 +1,7 @@
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
+import { lawnItemAt } from "../collectables/LawnCoins.mjs";
+import { isOnRewardBag } from "../collectables/RewardBag.mjs";
 let _installBoardInput_done = false;
 export function installBoardInput() {
   if (_installBoardInput_done) return;
@@ -230,63 +232,6 @@ export function installBoardInput() {
       };
     },
 
-    _sweepLawnCoinsToBank() {
-      if (!this.flyingCoins) this.flyingCoins = [];
-      for (let fi = 0; fi < this.flyingCoins.length; fi++) {
-        const fc = this.flyingCoins[fi];
-        if (fc && fc.mode === "ground") {
-          const isGemFc = fc.kind === "gem";
-          if (fc.tx === undefined) fc.tx = isGemFc ? 880.5 : 1051.5;
-          if (fc.ty === undefined) fc.ty = isGemFc ? 32.0 : 32.5;
-        }
-      }
-      if (!this.groundCoins || !this.groundCoins.length) return 0;
-      const camX = this.cameraX || 0;
-      let swept = 0;
-      for (let i = this.groundCoins.length - 1; i >= 0; i--) {
-        const gc = this.groundCoins[i];
-        if (!gc) {
-          this.groundCoins.splice(i, 1);
-          continue;
-        }
-        const isGemGc = gc.kind === "gem";
-        if (!gc.collecting && typeof this._collectGroundCoin === "function") {
-          this._collectGroundCoin(gc);
-          const stillIdx = this.groundCoins.indexOf(gc);
-          if (stillIdx !== -1) this.groundCoins.splice(stillIdx, 1);
-          const lastFc = this.flyingCoins[this.flyingCoins.length - 1];
-          if (lastFc && lastFc.mode === "ground") {
-            lastFc.tx = isGemGc ? 880.5 : 1051.5;
-            lastFc.ty = isGemGc ? 32.0 : 32.5;
-          }
-          swept++;
-        } else {
-          this.groundCoins.splice(i, 1);
-          this.flyingCoins.push({
-            mode: "ground",
-            wx: gc.x,
-            wy: gc.y,
-            sx: gc.x - camX,
-            sy: gc.y,
-            x: gc.x - camX,
-            y: gc.y,
-            tx: isGemGc ? 880.5 : 1051.5,
-            ty: isGemGc ? 32.0 : 32.5,
-            popAnim: gc.popAnim || "",
-            obbScale: gc.obbScale || gc.scale || (gc.kind === "gem" ? 0.86 : (Number(gc.val || 10) >= 50 ? 0.95 : 0.78)),
-            bankPopScale: 1.0,
-            kind: gc.kind || (Number(gc.val || 10) >= 50 ? "gold" : "silver"),
-            val: gc.val || 10,
-            gemVal: gc.kind === "gem" ? Math.max(1, Number(gc.gemVal || 1)) : 0,
-            delay: 0,
-            t: 0,
-          });
-          swept++;
-        }
-      }
-      return swept;
-    },
-
     _bindCanvasEvents() {
       const handlePointerMove = (ev) => {
         const c = this._toCanvasCoords(ev);
@@ -405,13 +350,8 @@ export function installBoardInput() {
             this._collectSun(s);
           }
         }
-        if (this.groundCoins && this.groundCoins.length) {
-          for (const gc of this.groundCoins) {
-            if (!gc.collecting && Math.hypot(gc.x - c.wx, gc.y - c.wy) < 48) {
-              this._collectGroundCoin(gc);
-            }
-          }
-        }
+        const hoveredCoin = lawnItemAt(this, c.wx, c.wy);
+        if (hoveredCoin) this._collectGroundCoin(hoveredCoin);
         if (this.pfDrops && this.pfDrops.length) {
           for (const pfd of this.pfDrops) {
             if (!pfd.collecting && Math.hypot(pfd.x - c.wx, pfd.y - c.wy) < 62) {
@@ -419,9 +359,8 @@ export function installBoardInput() {
             }
           }
         }
-        if (this.endLevelBag && !this.endLevelBag.collected && this.autoSun && Math.hypot(this.endLevelBag.x - c.wx, this.endLevelBag.y - c.wy) < 52) {
+        if (this.autoSun && isOnRewardBag(this, c.wx, c.wy)) {
           this._collectEndLevelBag();
-          this._sweepLawnCoinsToBank();
         }
       };
 
@@ -845,9 +784,8 @@ export function installBoardInput() {
           return;
         }
 
-        if (this.endLevelBag && !this.endLevelBag.collected && Math.hypot(this.endLevelBag.x - c.wx, this.endLevelBag.y - c.wy) < 62) {
+        if (isOnRewardBag(this, c.wx, c.wy)) {
           this._collectEndLevelBag();
-          this._sweepLawnCoinsToBank();
           return;
         }
 
@@ -899,7 +837,7 @@ export function installBoardInput() {
 
         // 1. Top-Right Fast Forward & Pause buttons
         if (this._hitRect(c.sx, c.sy, HUD_FAST_RECT)) {
-          this.speed = this.speed > 1 ? 1 : 2;
+          this.speed = this.speed > 1 ? 1 : 1.5;
           if (this.speed > 1) this._turboFlashStart = performance.now();
           this._playSfx(this.speed > 1 ? "Play_UI_Game_Button_Fast_Forward_On" : "Play_UI_Game_Button_Fast_Forward_Off");
           if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
@@ -963,14 +901,10 @@ export function installBoardInput() {
               }
             }
           }
-          if (this.groundCoins && this.groundCoins.length) {
-            for (let i = this.groundCoins.length - 1; i >= 0; i--) {
-              const gc = this.groundCoins[i];
-              if (!gc.collecting && Math.hypot(gc.x - c.wx, gc.y - c.wy) < 50) {
-                this._collectGroundCoin(gc);
-                return;
-              }
-            }
+          const tappedCoin = lawnItemAt(this, c.wx, c.wy);
+          if (tappedCoin) {
+            this._collectGroundCoin(tappedCoin);
+            return;
           }
           if (this.seedDrops && this.seedDrops.length) {
             for (let i = this.seedDrops.length - 1; i >= 0; i--) {
@@ -1100,7 +1034,7 @@ export function installBoardInput() {
         const activeSandboxBr = this.godSandbox && this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
         if (this.selectedSeedIdx === -1 && this.toolMode === null && !activeSandboxBr) {
           const _isCartLockedBySheep = (ct) => Boolean(
-            ct && Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.cartRef === ct && p.sheepedBy && p.sheepedBy.hp > 0 && Array.isArray(this.zombies) && this.zombies.includes(p.sheepedBy))
+            ct && Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.cartRef === ct && p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && Array.isArray(this.zombies) && this.zombies.includes(p.sheepedBy))))
           );
           const hitCart = this._hitMinecartWorld(c.wx, c.wy);
           if (hitCart && !_isCartLockedBySheep(hitCart)) {

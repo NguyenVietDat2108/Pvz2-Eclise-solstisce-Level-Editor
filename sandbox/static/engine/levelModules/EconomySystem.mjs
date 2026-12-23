@@ -7,6 +7,7 @@
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { stepLawnItems } from "../collectables/LawnCoins.mjs";
+import { stepZombieLoot } from "./LootTable.mjs";
 
 export function stepSeedBankOrConveyor(sim, dt) {
   const { CONV_RECT, SEED_PKT_H } = syncSharedViewport();
@@ -240,6 +241,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
     if (s.life <= 0) sim.suns.splice(i, 1);
   }
 
+  stepZombieLoot(sim);
   stepLawnItems(sim, dt);
 
   // A leaf tapped up from the lawn is only held while the PF cursor is out

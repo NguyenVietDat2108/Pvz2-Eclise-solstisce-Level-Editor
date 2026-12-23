@@ -1009,6 +1009,18 @@ export function installPopAnimRig() {
     }
   }
 
+  // GridItemAnimRig_LilyPad (sub_deeb40 0xdeeb40, run again from vfunc_22 0xdefecc when a clip ends): plays one idle at
+  // a time, picked by weight: "idle" 600, "idle2" 30, "idle3" 10 ("idle" alone is a 2-frame still). PlantLilyPad::vfunc_7
+  // (0xdecfa0) turns a planted pad into this grid item, so planted pads use it too.
+  function selectLilyPadIdle(owner, now, pam) {
+    if (!owner._lilyIdle || now < owner._lilyIdle.start || now - owner._lilyIdle.start >= owner._lilyIdle.dur) {
+      const roll = Math.random() * 640;
+      const clip = roll < 600 ? "idle" : (roll < 630 ? "idle2" : "idle3");
+      owner._lilyIdle = { clip, start: now, dur: getClipDuration(pam, clip, 2.0 / 30.0) };
+    }
+    return { clip: owner._lilyIdle.clip, t: now - owner._lilyIdle.start };
+  }
+
   function getClipDuration(pam, clipName, fallbackSec = 0.75, options = null) {
     const c = resolveClip(pam, clipName);
     if (!c) return fallbackSec;
@@ -2388,13 +2400,17 @@ export function installPopAnimRig() {
         }
         const dynStates = ["_dynamite_extinguished", "dynamite_burnt", "_dynamite_burning_01", "_dynamite_burning_02", "_dynamite_burning_03"];
         for (let i = 0; i < dynStates.length; i++) _addSpritesByName(hiddenSprites, layerMap, dynStates[i]);
-        if (z.prospectorBlasted || z.prospectorPhase) {
+        // The flame grows with the fuse, not with damage: vfunc_29 (0xaf0974) sets rig state 1 / 2 / 3 at fuse
+        // progress <= 50% / <= 80% / above (sub_af326c 0xaf326c: _dynamite_burning_01/02/03; 4 burnt at "explode",
+        // 5 extinguished). z.m_fuseStage is that state.
+        const rigState = typeof z.m_fuseStage === "number" ? z.m_fuseStage : null;
+        if (rigState === 4 || (rigState === null && (z.prospectorBlasted || z.prospectorPhase))) {
           _deleteSpritesByName(hiddenSprites, layerMap, "dynamite_burnt");
-        } else if (z.dynamiteExtinguished || z.torchOut || (z.chillTimer || 0) > 0 || (z.freezeTimer || 0) > 0) {
+        } else if (rigState === 5 || z.dynamiteExtinguished || z.torchOut || (z.chillTimer || 0) > 0 || (z.freezeTimer || 0) > 0) {
           _deleteSpritesByName(hiddenSprites, layerMap, "_dynamite_extinguished");
         } else {
-          const fuseStage = clampedHp <= 0.66 ? "_dynamite_burning_03" : (clampedHp <= 0.85 ? "_dynamite_burning_02" : "_dynamite_burning_01");
-          _deleteSpritesByName(hiddenSprites, layerMap, fuseStage);
+          const stage = rigState === 2 || rigState === 3 ? rigState : 1;
+          _deleteSpritesByName(hiddenSprites, layerMap, "_dynamite_burning_0" + stage);
         }
       }
 
@@ -2639,7 +2655,10 @@ export function installPopAnimRig() {
             if (ld && Array.isArray(ld.armor) && alayers === ar.layers) {
               for (let k = 0; k < ld.armor.length; k++) {
                 const entry = ld.armor[k];
-                if (entry && entry.armor === aIdx && entry.index === stageIdx && Array.isArray(entry.sprites) && entry.sprites.length) {
+                // the PAM's layer data is keyed by the armor's place in the zombie type's list: armor attached at run time
+                // (knighting) takes that place with other layers, so the layer name has to agree too
+                if (entry && entry.armor === aIdx && entry.index === stageIdx && Array.isArray(entry.sprites) && entry.sprites.length &&
+                  String(entry.name || "").toLowerCase() === String(alayers[stageIdx] || "").toLowerCase()) {
                   for (let s = 0; s < entry.sprites.length; s++) hiddenSprites.delete(entry.sprites[s]);
                   unhidViaLd = true;
                 }
@@ -3957,21 +3976,8 @@ export function installPopAnimRig() {
       _addSpritesByName(hiddenSprites, layerMap, "Ripple_Under_Shadow_Base copy");
       _addSpritesByName(hiddenSprites, layerMap, "Ripple_Trail_Base");
     }
-    // Tangle Kelp silent submerge: slip beneath water quietly without sea-foam Bubble_Burst / poison-foam spray layers
-    if (ent && ent._kelpAttackState && (ent._kelpAttackState.phase === "submerge" || ent._kelpAttackState.phase === "emerge") && layerMap.lower.has("tanglekelp_tentacle1_bottom")) {
-      _addSpritesByName(hiddenSprites, layerMap, "Bubble_Burst");
-      _addSpritesByName(hiddenSprites, layerMap, "Bubble_Under");
-      _addSpritesByName(hiddenSprites, layerMap, "Bubble_Poison_Highlight_Base");
-      _addSpritesByName(hiddenSprites, layerMap, "Bubble_Poison_Highlight2_Base");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_01_back copy");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_droplet_02");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_froth_02");
-      _addSpritesByName(hiddenSprites, layerMap, "node_pirate_water_splash_froth");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_03_front");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_02_back");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_02_front");
-      _addSpritesByName(hiddenSprites, layerMap, "water_splash_droplet_01 copy");
-    }
+    // Tangle Kelp attack_submerge / attack / attack_emerge draw every layer, as PlantAnimRig_TangleKelp hides none
+    // (hiding Bubble_Burst and the splash layers only in submerge/emerge made them pop on at each phase change).
     if (!(ent && ent.costumeTag) && layerMap.lower.has("powerlily_back_right")) {
       _addSpritesByName(hiddenSprites, layerMap, "_custom");
       _addSpritesByName(hiddenSprites, layerMap, "custom_1");
@@ -4354,10 +4360,6 @@ export function installPopAnimRig() {
     const hiddenSprites = new Set();
 
     _hideGroundReferenceTracks(hiddenSprites, pam, layerMap, fx);
-    const pamIdUp = String((pam && pam.popAnim) || "").toUpperCase();
-    if (pamIdUp === "POPANIM_EFFECTS_COIN_SILVER" || pamIdUp === "POPANIM_EFFECTS_COIN_GOLD") {
-      _addSpritesByName(hiddenSprites, layerMap, "coinglow");
-    }
 
     if (fx && fx.eightiesJamGenre) {
       const curG = String(fx.eightiesJamGenre || "").toLowerCase().replace(/^jam_/, "");
@@ -5326,10 +5328,14 @@ export function installPopAnimRig() {
 
     if (p._kelpAttackState) {
       const kpClip = firstExistingClip(pam, [p._kelpAttackState.clip || "attack", "attack"]);
-      const kpT = typeof p._kelpAttackState.animTime === "number"
+      const kpRawT = typeof p._kelpAttackState.animTime === "number"
         ? p._kelpAttackState.animTime
         : (p._kelpAttackState.elapsed || 0);
-      if (kpClip) return { clip: kpClip, t: kpT };
+      // attack_submerge / attack / attack_emerge are one-shot: hold the last frame instead of wrapping back to frame 0
+      // on the frame the phase ends (that one-frame jump back to the first pose was the kelp "flicker" while grabbing)
+      const kpDur = kpClip ? getClipDuration(pam, kpClip, 0) : 0;
+      const kpT = kpDur > 0 ? Math.min(Math.max(0, kpRawT), Math.max(0, kpDur - 1.0 / 60.0)) : kpRawT;
+      if (kpClip) return { clip: kpClip, t: kpT, forceOneShot: true };
     }
 
     if (p._parsnipRushState) {
@@ -5597,7 +5603,14 @@ export function installPopAnimRig() {
           return { clip: rlEndClip, t: Math.max(0, endDur - p.reloadTimer) };
         }
 
-        if (cdLoop) return { clip: cdLoop, t: idleT };
+        if (cdLoop) {
+          // a newly played clip starts at frame 0 (PlantMissileToe::vfunc_96 0xf36c8c plays "reload_idle" when "reload"
+          // stops), so the loop runs from the end of the intro, not from the shared idle clock; plants cooling down on their
+          // own timers have no reload clock, and an idle clip standing in for the loop is not restarted: both keep the idle one
+          const timed = (p.reloadTimer || 0) > 0 && typeof p.reloadElapsed === "number" && !isArmedIdleName(cdLoop);
+          const introDur = rlStart && rlStart !== cdLoop && rlStart !== rlEndClip ? getClipDuration(pam, rlStart, 0.65) : 0;
+          return { clip: cdLoop, t: timed ? Math.max(0, p.reloadElapsed - introDur) : idleT };
+        }
       }
     }
 
@@ -5884,23 +5897,8 @@ export function installPopAnimRig() {
 
     // Coconut Cannon armed state (PlantAnimRig_CoconutCannon slot 33 @ 0xeb86ec):
     // Weighted random armed clips: idle (weight 10), idle2 (weight 5), idle3 bounce (weight 1) ONLY while armed (reloadTimer <= 0).
-    if (String(p.id || "").toLowerCase() === "lilypad" && hasClip(pam, "idle3") && hasClip(pam, "idle5")) {
-      const lpPool = ["idle3", "idle2", "idle4", "idle5"].map((k) => _findActualClipKey(pam, k)).filter(Boolean);
-      if (lpPool.length > 0) {
-        if (!p._lpIdleClip || typeof p._lpIdleStartT !== "number" || idleT < p._lpIdleStartT) {
-          p._lpIdleIdx = ((Number(p.col || 0) * 3 + Number(p.row || 0)) % lpPool.length + lpPool.length) % lpPool.length;
-          p._lpIdleClip = lpPool[p._lpIdleIdx];
-          p._lpIdleStartT = idleT;
-        } else {
-          const lpCurDur = Math.max(0.3, getClipDuration(pam, p._lpIdleClip, 2.0));
-          if (idleT - p._lpIdleStartT >= lpCurDur) {
-            p._lpIdleIdx = ((p._lpIdleIdx || 0) + 1) % lpPool.length;
-            p._lpIdleClip = lpPool[p._lpIdleIdx];
-            p._lpIdleStartT = idleT;
-          }
-        }
-        return { clip: p._lpIdleClip, t: Math.max(0, idleT - p._lpIdleStartT) };
-      }
+    if (String(p.id || "").toLowerCase() === "lilypad" && hasClip(pam, "idle2") && hasClip(pam, "idle3")) {
+      return selectLilyPadIdle(p, idleT, pam);
     }
 
     const isCoconutRig = Boolean(rigInfo && rigInfo.chainSet && rigInfo.chainSet.has("PlantAnimRig_CoconutCannon"));
@@ -6879,6 +6877,9 @@ export function installPopAnimRig() {
       z._gsSeededOnce = true;
       z._gsActive = false;
       z.walkAnimTime = 0;
+      if (z.launchArc.clip && hasClip(zpam, z.launchArc.clip)) {
+        return { clip: _findActualClipKey(zpam, z.launchArc.clip) || z.launchArc.clip, t: liveT, forceLoop: true };
+      }
       if (hasClip(zpam, "fall") && hasClip(zpam, "transition")) {
         const podClip = hasClip(zpam, "drop") ? "drop" : "fall";
         return { clip: _findActualClipKey(zpam, podClip) || podClip, t: z.launchArc.elapsed || 0, forceLoop: true };
@@ -7662,6 +7663,7 @@ export function installPopAnimRig() {
     getClipGroundTravel,
     selectGridItemClip,
     selectDinoClip,
+    selectLilyPadIdle,
   };
 
   // Binary-compiled ZombieAnimRig & GridItemAnimRig slot accessors backed 100% by window.APK_COMPILED_RIGS.rigs.classes

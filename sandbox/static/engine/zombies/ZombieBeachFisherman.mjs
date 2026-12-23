@@ -604,6 +604,15 @@ export class ZombieBeachFisherman extends Zombie {
 
     for (const movingP of cellStack) {
       if (flingOff) {
+        // The hooked plant is dragged past the Fisherman and flung off the lawn with the normal fling arc + spin
+        // (Plant::Relocate off-board, 1.5 s) instead of vanishing on the spot with no animation.
+        if (typeof b._h4_startPlantRelocation === "function" && b._h4_startPlantRelocation(movingP, cols, row, {
+          dir: 1,
+          flingOffBoard: true,
+          instigator: this,
+        })) {
+          continue;
+        }
         const pIdx = b.plants.indexOf(movingP);
         if (pIdx !== -1) b.plants.splice(pIdx, 1);
         continue;
@@ -622,6 +631,16 @@ export class ZombieBeachFisherman extends Zombie {
         hasExact(mFw, "PlantRotobaga") ||
         hasExact(mFw, "PlantCaulipower")
       );
+      if (openWaterDest && !isAquatic && typeof b._h4_startPlantRelocation === "function" && b._h4_startPlantRelocation(movingP, destCol, row, {
+        dir: 1,
+        forceArc: false,
+        dur: 0.50,
+        flingOffBoard: false,
+        instigator: this,
+      })) {
+        // pulled into open water: it slides there first, then sinks (Plant::Relocate drownOnLand plays the drowning clip)
+        continue;
+      }
       if (openWaterDest && !isAquatic) {
         if (typeof b._getPam === "function") b._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
         if (Array.isArray(b.splats)) {
@@ -687,10 +706,16 @@ export class ZombieBeachFisherman extends Zombie {
     }
   }
 
+  // "onCastCompleted" delegate (0xac9124): when "cast" ends while the hook is still flying (state 18) the rod goes
+  // straight on to "cast_loop"; hooking the plant later only changes state. Holding the last cast frame until the
+  // catch and then jumping to "cast_loop" was a visible hitch.
   cppOnCastCompleted() {
-    if (this.cppState() === FISHERMAN_STATE.CAST && !this._cppHookProj) {
+    if (this.cppState() !== FISHERMAN_STATE.CAST) return;
+    if (!this._cppHookProj) {
       this.cppSetState(FISHERMAN_STATE.IDLE);
+      return;
     }
+    this.cppStartFishermanClip("cast_loop", "loop", 1.0 / 30.0, null);
   }
 
   cppOnHookReeledIn() {

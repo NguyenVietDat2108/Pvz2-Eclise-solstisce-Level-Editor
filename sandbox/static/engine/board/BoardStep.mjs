@@ -20,6 +20,7 @@ import { dropRomanHealerStaffAt, shatterSurfboardAt, stepMinecartsAndGridItems }
 import { stepMowers } from "../boardEntities/MowerSystem.mjs";
 import { cellHasLilyPad } from "../plants/PlantAbilitiesSystem.mjs";
 import { stepPortals } from "../gridItems/PortalSystem.mjs";
+import { stepTide } from "../levelModules/TideRuntime.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 
@@ -41,7 +42,7 @@ export function stepBoard(sim, dt) {
     sim.sunHoldoutAchieved = true;
   }
   if (sim.enlightenTimer > 0) sim.enlightenTimer = Math.max(0, sim.enlightenTimer - dt);
-  if (sim.iceFlashTimer > 0) sim.iceFlashTimer = Math.max(0, sim.iceFlashTimer - dt);
+  if (sim.screenFlash && (sim.screenFlash.rem -= dt) <= 0) sim.screenFlash = null;
   if (sim.bannerTimer > 0) sim.bannerTimer -= dt;
   sim._stepFlyingCoins(dt);
 
@@ -52,6 +53,7 @@ export function stepBoard(sim, dt) {
   }
 
   // 1. Pending delayed zombie spawns & ambush callbacks
+  sim.m_waveSpawn = true;
   for (let i = sim.pendingWaveSpawns.length - 1; i >= 0; i--) {
     const pw = sim.pendingWaveSpawns[i];
     pw.rem -= dt;
@@ -77,6 +79,7 @@ export function stepBoard(sim, dt) {
       if (pa.fn) pa.fn();
     }
   }
+  sim.m_waveSpawn = false;
 
   if (typeof sim._h2_ensureTickSubsystems === "function") {
     sim._h2_ensureTickSubsystems();
@@ -88,6 +91,9 @@ export function stepBoard(sim, dt) {
   stepDinos(sim, dt, caches);
   stepPortals(sim);
   stepAudioSubsystems(sim, dt);
+
+  // TideModule sub_80cbb8 (0x80cbb8): move the sea level toward a TidalChange target every frame
+  stepTide(sim, dt);
 
   if (sim.activeTideWave) {
     sim.activeTideWave.elapsed += dt;

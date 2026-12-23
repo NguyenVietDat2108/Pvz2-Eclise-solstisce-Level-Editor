@@ -9,6 +9,7 @@
  */
 import { Zombie, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY } from "./Zombie.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 
 // C++ EntityCondition enum IDs referenced in ZombieGargantuar.cpp:
 // 23 = hypnotized (sub_b546b8 @ 0xb546b8), 43 = shrinking, 44 = shrunk (vfunc_71 @ 0xb5495c, vfunc_96 @ 0xb53ef0, vfunc_105 @ 0xb54010, vfunc_211 @ 0xb5414c)
@@ -258,7 +259,10 @@ function findGargantuarMeleeTarget(z, boardArg) {
       // Sort frontmost column first, then outer armor/vine layers before inner plant, then main plant before Lily Pad carrier (sub_13357a8 @ 0x13357a8)
       const layerPriority = (p) => {
         const idLow = String(p.id || "").toLowerCase();
-        if (idLow.includes("vine") || idLow.includes("pumpkin")) return 0;
+        // by the plant's layer, not its name: the mod reuses names ("pyrevine" is a Shadow Shroom,
+        // "pumpkin" a Missile Toe, "blover" an Explode-o-vine)
+        const layerLow = String(p.multiPlantLayerSlot || p.multiPlantLayer || "").toLowerCase();
+        if (p.isVine || p.isArmorPlant || layerLow === "armor") return 0;
         if (idLow === "lilypad") return 2;
         return 1;
       };
@@ -269,6 +273,17 @@ function findGargantuarMeleeTarget(z, boardArg) {
       const frontCol = matchedPlants[0].col;
       const cellGroup = matchedPlants.filter((p) => p.col === frontCol);
       return { kind: "plant", entity: cellGroup[0], plantsInCell: cellGroup };
+    }
+  }
+
+  // GridItemLilyPad::vfunc_50 (0xdef5c4): off water only a Gargantuar can attack a lily pad grid item
+  if (atkRect && Array.isArray(board.gridItems) && typeof board._rectsOverlapStrictBoard === "function") {
+    for (const g of board.gridItems) {
+      if (!g || g.row !== z.row || !(g.hp > 0) || String(g.id || "").toLowerCase() !== "lilypad") continue;
+      if (g.col >= Number(board.tideCol ?? Infinity)) continue; // water column
+      // GridItem::vfunc_20 (0x806550): x = col*64 + 200 + HitRectOffsetX (10), width 64 + HitRectOffsetWidth (-30)
+      const gRect = { mX: 210 + g.col * 64, mY: 160 + g.row * 76, mWidth: 34, mHeight: 76 };
+      if (board._rectsOverlapStrictBoard(atkRect, gRect)) return { kind: "grid", entity: g };
     }
   }
 
@@ -303,10 +318,15 @@ function findGargantuarMeleeTarget(z, boardArg) {
   return null;
 }
 
-// sub_1337020 (0x1337020) & sub_127b810 (0x127b810): smash frontmost plant in PlantGroup using SmashDamage Info
+// sub_1337020 (0x1337020): the smash goes through the whole PlantGroup of the target cell, outer layer first
 function applyGargantuarSmashToPlantGroup(z, board, plantsInCell, dmgInfo) {
   if (!board || !Array.isArray(plantsInCell) || plantsInCell.length === 0) return;
-  const targetPlant = plantsInCell[0];
+  const front = plantsInCell[0];
+  smashPlantStack(board, front.col, front.row, (p) => smashPlantByGargantuar(z, board, p, dmgInfo));
+}
+
+// one plant of that group: its own smash hook (PlantFramework vfunc_81)
+function smashPlantByGargantuar(z, board, targetPlant, dmgInfo) {
   if (!targetPlant || !(targetPlant.hp > 0)) return;
 
   const pm = typeof board._h4_getPlantMeta === "function" ? board._h4_getPlantMeta(targetPlant) : null;

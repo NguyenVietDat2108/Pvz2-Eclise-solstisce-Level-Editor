@@ -105,11 +105,11 @@ function spawnSun(board, spec, point, velocity) {
 
 /**
  * Drops one collectable at a ground point in board units ({ x, y, z }): the random toss of sub_650b5c, or the given
- * velocity. Suns and Plant Food go to their own systems.
+ * velocity (afterToss: tossed first, then given the velocity). Suns and Plant Food go to their own systems.
  */
-export function spawnLawnCollectable(board, typeId, point, { velocity = null, delay = 0 } = {}) {
-  const index = board._h2_ensureCollectableIndex();
-  const spec = findSpec(board, typeId) || index.lowCoin;
+export function spawnLawnCollectable(board, typeId, point, { velocity = null, afterToss = false, delay = 0 } = {}) {
+  const spec = findSpec(board, typeId);
+  if (!spec) return null;
   if (spec.objclass === "CollectableSunType" || spec.objclass === "CollectableSunBombType") {
     return spawnSun(board, spec, point, velocity);
   }
@@ -118,8 +118,8 @@ export function spawnLawnCollectable(board, typeId, point, { velocity = null, de
     return board._spawnPfDrop(at.x, at.y);
   }
   const motion = createMotion(point.x, point.y, point.z || 0, { width: spec.width, height: spec.height, keepOnBoard: true });
+  if (!velocity || afterToss) startToss(motion);
   if (velocity) startBallistic(motion, velocity);
-  else startToss(motion);
   const item = Object.assign(makeItem(board, spec, motion), {
     fadeOutDuration: spec.fadeOutDuration,
     life: spec.expireDuration,
@@ -152,6 +152,12 @@ export function dropCollectableFan(board, typeIds, point, speed) {
 export function zombieGroundPoint(board, z) {
   const row = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
   return { x: board._screenToBoardX(z.x), y: row * 76 + 222, z: Number(z.zHeightBoard || 0) };
+}
+
+/** Position of a projectile in board units: the ground line of its lane and its height above it. */
+export function projectileBoardPoint(board, pr, groundWorldY) {
+  const ground = worldToBoard(pr.x, Number(pr.groundY ?? groundWorldY ?? pr.y));
+  return { x: ground.x, y: ground.y, z: Math.max(0, ground.y - worldToBoard(pr.x, pr.y).y) };
 }
 
 function bankPoint(board, item) {

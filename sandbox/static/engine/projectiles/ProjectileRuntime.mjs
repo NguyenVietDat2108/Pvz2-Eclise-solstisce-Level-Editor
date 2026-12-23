@@ -1,4 +1,5 @@
 /* APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs) */
+import { findSquidPlant, wrapPlantWithSquid } from "./SquidProjectile.mjs";
 let _installProjectileRuntime_done = false;
 export function installProjectileRuntime() {
   if (_installProjectileRuntime_done) return;
@@ -198,17 +199,16 @@ export function installProjectileRuntime() {
             ? clamp(this.targetCol, 0, COLS - 1)
             : clamp(Math.floor((this.x - LAWN_X) / CELL_W), 0, COLS - 1);
           const sqId = (this.pamId && caches && caches.squidByPopAnim && caches.squidByPopAnim.get(String(this.pamId).toUpperCase())) || (caches && caches.defaultSquidGridId);
-          if (sqId) {
-            const gi = board.spawnGridItem(sqId, tc, dstR);
-            if (gi) gi.spawnElapsed = 0;
-          }
-          if (this.impactSound && typeof board._playSfx === "function") board._playSfx(this.impactSound, tc);
+          const sqPlant = sqId ? findSquidPlant(board, tc, dstR) : null;
+          if (sqPlant) wrapPlantWithSquid(board, sqPlant, sqId);
+          else if (this.impactSound && typeof board._playSfx === "function") board._playSfx(this.impactSound, tc);
           return true;
         }
         const hitP = board.plants.find((p) => p.row === prRow && p.instantFuse <= 0 && Math.abs(LAWN_X + (p.col + 0.5) * CELL_W - this.x) < 30);
         if (hitP) {
           const sqId = (this.pamId && caches && caches.squidByPopAnim && caches.squidByPopAnim.get(String(this.pamId).toUpperCase())) || (caches && caches.defaultSquidGridId);
-          if (sqId) board.spawnGridItem(sqId, hitP.col, prRow);
+          const sqPlant = sqId ? findSquidPlant(board, hitP.col, prRow) : null;
+          if (sqPlant) wrapPlantWithSquid(board, sqPlant, sqId);
           return true;
         }
         return false;

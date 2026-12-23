@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_iceage, zombossmech_iceage2, zombossmech_iceage_battlez, zombossmech_iceage_battlez2, zombossmech_iceage_battlez3, zombossmech_iceage_rift, zombossmech_modern_iceage
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 const ICE_CRUST_DAMAGE_LAYERS = Object.freeze([
   "damage_01",
@@ -350,6 +351,7 @@ export class ZombieZombossMech_IceAge extends ZombieZombossMech {
         if (!p || p.col !== col || p.row !== row) continue;
         if (p.indestructible || p.isIndestructible) continue;
         board.plants.splice(i, 1);
+        removeLilyPadsAt(board, col, row);
       }
     }
 

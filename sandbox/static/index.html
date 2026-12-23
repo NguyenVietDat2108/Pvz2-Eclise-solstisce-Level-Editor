@@ -3,12 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solstice Level Editor &amp; 60FPS Sandbox</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23facc15' stroke='%23ca8a04' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23fef08a'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/style.css?v=2.8.9" />
-  <link rel="stylesheet" href="/level_settings.css?v=2.8.9" />
+  <title>ECLISE: Solstice Level Editor</title>
+  <link rel="icon" type="image/png" href="/img/boot/icon.png?v=331" />
+  <link rel="stylesheet" href="/style.css?v=331" />
+  <link rel="stylesheet" href="/level_settings.css?v=331" />
+  <link rel="stylesheet" href="/mod_buttons.css?v=331">
+  <link rel="stylesheet" href="/boot.css?v=331" />
 </head>
 <body>
+  <!-- Start-up loading screen (boot.js) -->
+  <div id="solsticeBoot">
+    <img class="sb-art" src="/img/boot/title.jpg?v=331" alt="" />
+    <div class="sb-corner"><img src="/img/boot/icon.png?v=331" alt="" />ECLISE: Solstice</div>
+    <div class="sb-center">
+      <div class="sb-stage">Starting…</div>
+      <canvas class="sb-bar" width="1" height="1"></canvas>
+      <button type="button" class="sb-play" hidden>PLAY</button>
+    </div>
+  </div>
+  <script src="/boot.js?v=331"></script>
   <!-- DESKTOP COMMAND BAR -->
   <header class="menubar">
     <div class="menu-left">
@@ -30,7 +43,7 @@
       <button id="btnOpenAlmanac" class="mbtn" title="Mở Almanac chuẩn PvZ2 xem chỉ số theo từng Tier">Almanac</button>
       <div class="dd" id="ddUpgrades">
         <button type="button" class="mbtn dd-btn cup-btn" title="Cúp nâng cấp hồ sơ (Sun khởi đầu, ô hạt, Plant Food, xẻng hoàn Sun, First Aid, máy cắt cỏ) — dùng cho cả Thiết kế &amp; Vào trận">
-          <img src="/api/asset/ui/IMAGE_WORLDMAP_COMMON_UPGRADE_STARTING_SUN.png?v=305" alt="" /> Cúp nâng cấp <span class="dd-badge" id="lblUpgradeCount"></span><span class="dd-caret">▾</span>
+          <img src="/api/asset/ui/IMAGE_WORLDMAP_COMMON_UPGRADE_STARTING_SUN.png?v=331" alt="" /> Cúp nâng cấp <span class="dd-badge" id="lblUpgradeCount"></span><span class="dd-caret">▾</span>
         </button>
         <div class="dd-panel cup-panel" id="panelUpgrades"></div>
       </div>
@@ -66,16 +79,16 @@
         <div class="sub-left">
           <button class="tbtn active" data-tool="cursor" id="toolCursor" title="Chọn / Kéo di chuyển cây đã đặt trên sân">Con trỏ</button>
           <button class="tbtn" data-tool="eraser" title="Xóa đối tượng (hỗ trợ Nhấn giữ & Quét liên tục hoặc giữ Chuột phải)">
-            <img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png?v=305" alt="" /> Xẻng xóa
+            <img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_SHOVEL_ICON.png?v=331" alt="" /> Xẻng xóa
           </button>
           <button class="tbtn" data-tool="mold" title="Quét Nấm mốc cấm trồng cây">
-            <img src="/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png?v=305" alt="" /> Nấm mốc
+            <img src="/api/asset/ui/IMAGE_EFFECTS_STAR_OBJECTIVE_MOLD_STAR_OBJECTIVE_MOLD_146X84.png?v=331" alt="" /> Nấm mốc
           </button>
           <button class="tbtn" data-tool="rail" title="Click các ô cùng cột để nối đường ray">
-            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MID.png?v=305" alt="" /> Đường ray
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MID.png?v=331" alt="" /> Đường ray
           </button>
           <button class="tbtn" data-tool="cart" title="Đặt xe goòng lên đường ray">
-            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png?v=305" alt="" /> Xe goòng
+            <img src="/api/asset/ui/IMAGE_RAILCART_COWBOY_MINING_CART.png?v=331" alt="" /> Xe goòng
           </button>
           <span class="sep"></span>
           <label class="mchk" title="Bật / Tắt nhanh 5 máy cắt cỏ đầu sân (tự cập nhật vào Modules của màn)">
@@ -199,13 +212,13 @@
           <div id="plantTierBar" class="tier-strip">
             <span class="tlbl">Bậc cây:</span>
             <button class="tier-btn active" data-level="0" data-tier="1" title="Bậc I (Đồng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png?v=305" alt="" /> Tier I
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png?v=331" alt="" /> Tier I
             </button>
             <button class="tier-btn" data-level="1" data-tier="2" title="Bậc II (Bạc) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png?v=305" alt="" /> Tier II
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png?v=331" alt="" /> Tier II
             </button>
             <button class="tier-btn" data-level="2" data-tier="3" title="Bậc III (Vàng) — cây đặt từ editor và cây đang trên sân (Seed Chooser và Almanac giữ bậc riêng)">
-              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png?v=305" alt="" /> Tier III
+              <img src="/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png?v=331" alt="" /> Tier III
             </button>
           </div>
 
@@ -776,41 +789,42 @@
   </div>
 
   <!-- WWISE INTERACTIVE JUKEBOX MODAL -->
-  <div id="jukeboxModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:600px">
-      <div class="modal-hdr">
-        <h3>🎵 Hộp nhạc Wwise &amp; Điều phối 5 Pha Nhạc Động</h3>
-        <button type="button" class="mbtn" data-close-jukebox title="Đóng cửa sổ Hộp nhạc">✕</button>
+  <div id="jukeboxModal" class="dlg-backdrop hidden">
+    <div class="dlg-window jb-window">
+      <div class="dlg-titlebar jb-titlebar">
+        <span>🎵 Hộp nhạc Wwise &amp; Điều phối 5 Pha Nhạc Động</span>
+        <button type="button" class="dlg-close" data-close-jukebox title="Đóng cửa sổ Hộp nhạc">✕</button>
       </div>
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;padding:14px 16px">
-        <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:9px 12px;font-size:12.5px">
-          <strong style="color:#38bdf8">Trạng thái phát trực tiếp:</strong>
-          <div id="jukeboxNowPlaying" style="margin-top:4px;color:#e2e8f0;font-family:monospace">(Đang chờ vào trận / Audition)</div>
+      <div class="jb-body">
+        <div class="jb-now">
+          <strong>Trạng thái phát trực tiếp:</strong>
+          <div id="jukeboxNowPlaying">(Đang chờ vào trận / Audition)</div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+        <div class="jb-grid">
+          <label class="jb-field">
             <span>Sân thế giới (StageModule):</span>
-            <select id="jbStageSelect" class="msel" style="width:100%"></select>
+            <select id="jbStageSelect" class="msel"></select>
           </label>
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+          <label class="jb-field">
             <span>Chủ đề nhạc / Minigame:</span>
-            <select id="jbThemeSelect" class="msel" style="width:100%"></select>
+            <select id="jbThemeSelect" class="msel"></select>
           </label>
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+          <label class="jb-field">
             <span>Pha cường độ đợt quái:</span>
-            <select id="jbPhaseSelect" class="msel" style="width:100%"></select>
+            <select id="jbPhaseSelect" class="msel"></select>
           </label>
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">
+          <label class="jb-field">
             <span>Nhạc Jam thập niên 80 (80s Jam):</span>
-            <select id="jbJamSelect" class="msel" style="width:100%"></select>
+            <select id="jbJamSelect" class="msel"></select>
           </label>
         </div>
-        <label class="mchk" style="font-size:12.5px">
+        <label class="mchk jb-check">
           <input type="checkbox" id="jbAmbientCheck" checked /> Bật kênh âm thanh môi trường sân (AmbientAudioSuffix)
         </label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px">
+        <div class="jb-actions">
           <button type="button" id="btnJbResetAuto" class="mbtn">Khôi phục Tự động OBB</button>
           <button type="button" id="btnJbStopPreview" class="mbtn">Dừng nghe thử</button>
+          <span class="jb-spacer"></span>
           <button type="button" id="btnJbApplyToLevel" class="mbtn">Ghi vào JSON màn</button>
           <button type="button" id="btnJbAudition" class="mbtn accent">▶ Nghe thử ngay</button>
         </div>
@@ -818,12 +832,12 @@
     </div>
   </div>
 
-  <script src="/i18n.js?v=305"></script>
-  <script type="module" src="/engine/SolsticeBootstrap.mjs?v=305"></script>
-  <script type="module" src="/custom_cursor.mjs?v=305"></script>
-  <script type="module" src="/elm_engine.js?v=305"></script>
-  <script type="module" src="/schema_inspector.js?v=305"></script>
-  <script type="module" src="/level_settings.js?v=305"></script>
-  <script type="module" src="/app.js?v=305"></script>
+  <script src="/i18n.js?v=331"></script>
+  <script type="module" src="/engine/SolsticeBootstrap.mjs?v=331"></script>
+  <script type="module" src="/custom_cursor.mjs?v=331"></script>
+  <script type="module" src="/elm_engine.js?v=331"></script>
+  <script type="module" src="/schema_inspector.js?v=331"></script>
+  <script type="module" src="/level_settings.js?v=331"></script>
+  <script type="module" src="/app.js?v=331"></script>
 </body>
 </html>

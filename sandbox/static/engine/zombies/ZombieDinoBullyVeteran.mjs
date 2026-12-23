@@ -7,6 +7,7 @@
  */
 import { stateTableForChain } from "../core/CppCores.mjs";
 import { ZombieDinoBully } from "./ZombieDinoBully.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 
 // sub_b0bcdc @ 0xb0bcdc: registers state 18 "ZS_ZombieDinoBully_Smashing" (enter=212, update=213, exit=214)
 const ZS_WALK = 1;
@@ -46,6 +47,8 @@ function getPlantLayerPriority(board, pl) {
 
 function isPlantEligibleForVeteranTarget(zombie, board, p) {
   if (!p || !(p.hp > 0) || p.row !== zombie.row) return false;
+  // off water a bare lily pad is a grid item only a Gargantuar can attack (GridItemLilyPad::vfunc_50 0xdef5c4)
+  if (p.isPad && !(typeof board?.tideCol === "number" && p.col >= board.tideCol)) return false;
   if (board && typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) return false;
   if (p.invulnerable || p.isMint) return false;
   const hasExact = board && typeof board._h4_hasExact === "function"
@@ -282,19 +285,20 @@ export class ZombieDinoBullyVeteran extends ZombieDinoBully {
     this._smashAnchorPlant = null;
     if (!grp || !grp.plants.length) return 0;
 
-    // sub_1337020 @ 0x1337020 (PlantGroup) / sub_b0cab4 @ 0xb0cab4: smashes outermost plant layer on the target cell
-    const outerPlant = grp.plants[0];
-    const hpBefore = Number(outerPlant.hp) || 0;
-    if (typeof b._damagePlant === "function") {
-      b._damagePlant(outerPlant, smashDamage);
-    }
-    if ((Number(outerPlant.hp) || 0) > hpBefore - smashDamage) {
-      outerPlant.hp = hpBefore - smashDamage;
-    }
-    if (!(outerPlant.hp > 0) && Array.isArray(b.plants)) {
-      const idx = b.plants.indexOf(outerPlant);
-      if (idx >= 0) b.plants.splice(idx, 1);
-    }
+    // 0xb0c858 -> sub_1337020 (0x1337020): the whole PlantGroup of the cell is smashed, outer layer first
+    smashPlantStack(b, grp.col, grp.row, (target) => {
+      const hpBefore = Number(target.hp) || 0;
+      if (typeof b._damagePlant === "function") {
+        b._damagePlant(target, smashDamage);
+      }
+      if ((Number(target.hp) || 0) > hpBefore - smashDamage) {
+        target.hp = hpBefore - smashDamage;
+      }
+      if (!(target.hp > 0) && Array.isArray(b.plants)) {
+        const idx = b.plants.indexOf(target);
+        if (idx >= 0) b.plants.splice(idx, 1);
+      }
+    });
 
     // 0xb0c858 -> sub_b0cc58 @ 0xb0cc58: only spawns scorched-earth crater when PlantGroup on (col, row) is now empty
     const hasRemainingPlant = Array.isArray(b.plants) && b.plants.some(

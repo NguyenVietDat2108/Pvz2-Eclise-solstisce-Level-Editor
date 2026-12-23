@@ -25,7 +25,9 @@ export function stepMowers(sim, dt, ch, caches) {
   const despawnScreenX = boardToScreenXFromSim(sim, caches.board.mowerDespawnBoardX);
   const parkScreenX = boardToScreenXFromSim(sim, caches.board.mowerParkedBoardX);
   const explodeCol = typeof sim.mowerExplodeCol === "number" ? sim.mowerExplodeCol : caches.board.defaultExplodeGridX;
-  const rigApi = typeof window !== "undefined" ? globalThis.PvZ2PopAnimRig : null;
+  // the PopAnim rig API is published as window.SolsticeAnimRig (PopAnimRig.mjs); PvZ2PopAnimRig was never defined, so the
+  // weighted idle / idle2 / idle3 rotation never ran
+  const rigApi = typeof window !== "undefined" ? (globalThis.SolsticeAnimRig || globalThis.PvZ2PopAnimRig || null) : null;
   const activeMowerPop = sim.mowerPopAnim || "";
   const mowerPam = activeMowerPop ? sim._getPam("popanim", activeMowerPop) : null;
 
@@ -146,18 +148,9 @@ export function stepMowers(sim, dt, ch, caches) {
         if (z.row === m.row && Math.abs(z.x - m.x) < 52) {
           if (typeof m.triggerLawnMowerLaunch === "function") m.triggerLawnMowerLaunch();
           sim._playSfx("Play_Splat");
-          sim._getPam("popanim", "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT");
-          sim.splats.push({
-            pam: "POPANIM_EFFECTS_MOWER_ZOMBIE_HIT",
-            clip: "animation",
-            pamAnchor: [195.0, 195.0],
-            pamAnchorInPamUnits: true,
-            x: z.x,
-            y: LAWN_Y + (m.row + 0.62) * CELL_H,
-            scale: (CELL_H / 152.0) / 0.78,
-            elapsed: 0,
-            dur: 0.34,
-          });
+          // POPANIM_EFFECTS_MOWER_ZOMBIE_HIT is never played as an effect: Zombie::vfunc_27 (0xc4e098) only samples its
+          // "zombie_transform" layer (sub_9df2f4, frames 0..6 over the 0.33 s squash) to bend the mowed zombie. Drawing
+          // the whole PopAnim put that layer's reference zombie art (an Egypt zombie) on screen for a frame or two.
           if (z.isBoss || z.isZombossMech) {
             const my = LAWN_Y + (m.row + 0.5) * CELL_H;
             sim.explosions.push({ x: m.x, y: my, t: 0.55, scale: 1.15 });
@@ -175,19 +168,11 @@ export function stepMowers(sim, dt, ch, caches) {
 
           if (explWhenMowed) {
             sim._dropZombieLootAndScoreOnce(z);
-            sim.lastKilledZombiePos = {
-              x: z.x,
-              y: LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H,
-            };
             sim.zombies.splice(j, 1);
           } else if (normWhenMowed) {
             z.hp = 0;
           } else {
             sim._dropZombieLootAndScoreOnce(z);
-            sim.lastKilledZombiePos = {
-              x: z.x,
-              y: LAWN_Y + (clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1) + ZOMBIE_CELL_Y) * CELL_H,
-            };
             const noLimbs = z.isStandaloneBarrel || z.isCannon || hasExact(zChain, "ZombiePirateBarrel") || hasExact(zChain, "ZombiePirateCannon");
             const armFrac = typeof z.armDropFraction === "number" ? z.armDropFraction : Number(zProps.ArmDropFraction ?? 0.5);
             if (armFrac >= 0 && !z._droppedArmFx && !noLimbs) {

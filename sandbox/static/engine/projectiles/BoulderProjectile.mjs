@@ -8,15 +8,17 @@
  * Bound Solstice Entities: BoulderOne, BoulderTwo, BoulderFallingForward
  */
 import { installCppCores } from "../core/CppCores.mjs";
+import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { Projectile } from "./Projectile.mjs";
 
 const LAWN_ORIGIN_X_600 = 200.0;
 const LAWN_ORIGIN_Y_600 = 160.0;
 const CELL_W_600 = 64.0;
 const CELL_H_600 = 76.0;
+const BOULDER_FLING_SIDE_600 = 850.0; // BoulderProjectile::vfunc_35 (0x1235d3c): x -/+ 850 (g_data 0x1c2a2f0)
 const BOULDER_FLING_Z_LIFT_600 = 150.0; // BoulderProjectile::vfunc_35 (0x1235d3c): +150.0f Z lift
-const BOULDER_FLING_SPEED_600 = 400.0; // BoulderProjectile::vfunc_35 (0x1235d3c) -> sub_c52bfc (0xc52bfc): farg0 = 400.0f
-const BOULDER_FLING_GRAVITY_600 = -1120.0; // BoulderProjectile::vfunc_35 (0x1235d3c) -> sub_c52bfc (0xc52bfc): farg1 = -1120.0f
+const BOULDER_FLING_SPEED_600 = 400.0; // -> sub_c52bfc (0xc52bfc): farg0 = 400 units/s
+const BOULDER_FLING_SPIN_DEG = -1120.0; // -> sub_c52bfc (0xc52bfc): farg1 = -1120 deg/s
 
 // sub_c52bfc (0xc52bfc lines 781-860): persistent condition IDs preserved across boulder zombie fling
 const PERSISTENT_FLING_COND_IDS = new Set([14, 15, 16, 17, 18, 19, 27, 44]);
@@ -111,7 +113,8 @@ function cppCanBoulderCollideTarget(self, target) {
   if (!target || typeof target !== "object") return false;
   if (self.hitEntityUids && target.uid && self.hitEntityUids.has(target.uid)) return false;
   if (cppIsZombieEntity(target, null)) {
-    if (target.hypnotized || target.isDead || target.mowedDown || target.bleedingOut || Number(target.hp ?? 0) <= 0) {
+    // a hypnotized zombie is hit too: vfunc_35 cannot flick it (vfunc_96) and damages it instead
+    if (target.isDead || target.mowedDown || target.bleedingOut || Number(target.hp ?? 0) <= 0) {
       return false;
     }
   }
@@ -120,7 +123,7 @@ function cppCanBoulderCollideTarget(self, target) {
 
 // sub_ca2070 (0xca2070): computes integer 600p Board-Space CollisionRect of the boulder
 function cppGetBoulderCollisionBox600p(self, props, vp) {
-  const cr = (self && self.collisionRect) || (props && props.CollisionRect) || { mX: -15, mY: -15, mWidth: 30, mHeight: 30 };
+  const cr = (self && (self.collisionRectBoard || self.collisionRect)) || (props && props.CollisionRect) || { mX: -15, mY: -15, mWidth: 30, mHeight: 30 };
   const bx = cppScreenToBoardX(self, vp);
   const by = cppScreenToBoardY(self, vp);
   const bz = typeof self.zHeight === "number" ? (self.zHeight / vp.bpxY) : Number(self.boardZ || 0);
@@ -141,11 +144,9 @@ function cppGetTargetCollisionBox600p(target, board, vp) {
     const zr = board._getZombieCollisionRectBoard(target);
     if (zr && typeof zr.mX === "number") return zr;
   }
-  if (typeof target.col === "number" && typeof target.row === "number") {
-    // Plant::vfunc_20 base {51, 64} centered around (232 + col * 64, 222 + row * 76)
-    const px = 232.0 + target.col * CELL_W_600;
-    const py = 222.0 + target.row * CELL_H_600;
-    return { mX: Math.trunc(px - 25), mY: Math.trunc(py - 54), mWidth: 51, mHeight: 64 };
+  // Plant::vfunc_20 (0x1276dac), HitRectAdjust included; a PlantGroup answers with its plant's rectangle (0x13394d0)
+  if (board && typeof board._getPlantCollisionRectBoard === "function" && typeof target.col === "number") {
+    return board._getPlantCollisionRectBoard(target);
   }
   const tx = LAWN_ORIGIN_X_600 + (((Number(target.x ?? vp.lawnX) - vp.lawnX) / vp.cellW) * CELL_W_600);
   const trow = typeof target.visualRow === "number" ? target.visualRow : Number(target.row || 0);
@@ -194,36 +195,28 @@ function cppFlingZombieByBoulder(self, board, zombie, props, vp) {
 
   const bBox = cppGetBoulderCollisionBox600p(self, props, vp);
   const zBox = cppGetTargetCollisionBox600p(zombie, board, vp);
-  const boulderCenterX = bBox.mX + bBox.mWidth * 0.5;
-  const zombieCenterX = zBox.mX + zBox.mWidth * 0.5;
-  // 0x1235e70: g_data_0x1c2a2f0 side sign offset around zombie->m_position.x (+0x18) and z + 150.0f (+0x20)
-  const dirSign = zombieCenterX > boulderCenterX ? 1.0 : -1.0;
-  const zPosX = LAWN_ORIGIN_X_600 + (((Number(zombie.x ?? vp.lawnX) - vp.lawnX) / vp.cellW) * CELL_W_600);
-  const zRow = typeof zombie.visualRow === "number" ? zombie.visualRow : Number(zombie.row || 0);
-  const zPosY = 222.0 + zRow * CELL_H_600;
-  const zPosZ = Number(zombie.zHeightBoard || 0);
-  const targetX = zPosX + dirSign * 200.0;
-  const targetY = zPosY;
-  const targetZ = zPosZ + BOULDER_FLING_Z_LIFT_600;
-  const dx = zPosX - targetX;
-  const dy = zPosY - targetY;
-  const dz = zPosZ - targetZ;
-  const dist = Math.hypot(dx, dy, dz) || 1.0;
-  // 0xc52f40..0xc52f58: +0x1cc = dist / 400.0f, +0x1d0 = (dist / 400.0f) * -1120.0f, sub_c3d428(zombie, 8, 0)
-  zombie._flickTargetBoard = { x: targetX, y: targetY, z: targetZ };
-  zombie._flickDuration = dist / BOULDER_FLING_SPEED_600;
-  zombie._flickGravity = zombie._flickDuration * BOULDER_FLING_GRAVITY_600;
-
-  const baseDmg = Math.max(1, Number(self.dmg ?? props.BaseDamage ?? 99999));
-  const rawFlags = Array.isArray(self.damageFlags) && self.damageFlags.length
-    ? self.damageFlags
-    : (Array.isArray(props.DamageFlags) && props.DamageFlags.length ? props.DamageFlags : ["rolling", "bypass_shield"]);
-  if (board && typeof board._damageZombie === "function") {
-    board._damageZombie(zombie, baseDmg, true, [], false, { damageFlags: rawFlags });
-  } else {
-    zombie.hp = Math.max(0, Number(zombie.hp || 0) - baseDmg);
-  }
+  // 0x1235e70: away from the boulder, by the side of the zombie's hit rectangle centre
+  const side = zBox.mX + zBox.mWidth * 0.5 > bBox.mX + bBox.mWidth * 0.5 ? 1 : -1;
+  // sub_c52bfc -> state 8 (flicked off): it flies there spinning, nothing can hit it, and it is gone at the screen edge
+  zombie.cppFlickOff(
+    board,
+    board._screenToBoardX(zombie.x) + side * BOULDER_FLING_SIDE_600,
+    Number(zombie.zHeightBoard || 0) + BOULDER_FLING_Z_LIFT_600,
+    BOULDER_FLING_SPEED_600,
+    BOULDER_FLING_SPIN_DEG
+  );
   return 1;
+}
+
+// Zombie::vfunc_96 (0xc56908): a zombie of the zombie team (+0x24 & 2) whose props have CanBeFlickedOff (+0x229; the
+// property sheet constructor 0xc136a4 writes 1 there, so only an explicit false in the data stops it).
+// ZombieGargantuar::vfunc_96 (0xb53ef0) also lets a shrunk gargantuar go; ZombieGeneralBase (0xbffad8) and
+// ZombieZombossMech (0xc079d8) return 0.
+function cppZombieCanBeFlickedOff(z, board) {
+  if (z.hypnotized || z.isAlliedZomboid) return false;
+  const zm = getZombieMeta(board, z);
+  if (!(zm && zm.props && zm.props.CanBeFlickedOff === false)) return true;
+  return typeof z.isHeavyGargantuar === "function" && Boolean(z.isHeavyGargantuar(board));
 }
 
 // libSnowie sub_827d0 @ 0x827d0 (inline hook replacing sub_1274888 @ 0x1274888):
@@ -245,7 +238,7 @@ function cppCanPlantBeDamagedSnowie827d0(plant, board) {
 
 // sub_13388a8 (0x13388a8) -> sub_9e84dc (0x9e84dc) + sub_1279f70 (0x1279f70) + libSnowie sub_827d0 (0x827d0)
 function cppCanBoulderFlingPlantGroup(plant, board) {
-  if (!plant || plant.isPad || plant.instantFuse > 0) return false;
+  if (!plant || plant.isPad || plant.instantFuse > 0 || !board || typeof board._h4_pushPlantStack !== "function") return false;
   if (plant._boulderBouncing) return false;
   return cppCanPlantBeDamagedSnowie827d0(plant, board);
 }
@@ -256,52 +249,10 @@ function cppCanBoulderFlingPlantGroup(plant, board) {
 function cppFlingPlantByBoulder(self, board, plant, props, vp) {
   const bBox = cppGetBoulderCollisionBox600p(self, props, vp);
   const pBox = cppGetTargetCollisionBox600p(plant, board, vp);
-  const boulderCenterX = bBox.mX + bBox.mWidth * 0.5;
-  const plantCenterX = pBox.mX + pBox.mWidth * 0.5;
-  // 0x1235fb8: push direction (+1 right or -1 left) from AABB center comparison
-  const pushDir = plantCenterX > boulderCenterX ? 1 : -1;
-
-  if (board && typeof board._playSfx === "function") {
-    // sub_9e83f4 (0x9e83f4) & sub_9e92f0 (0x9e92f0 line 549) -> sub_10b0608: Play_Zomb_Future_Football_Mvmt_Fling
-    board._playSfx("Play_Zomb_Future_Football_Mvmt_Fling", plant.col);
-  }
-
-  const row = Number(plant.row ?? 0);
-  const startCol = Number(plant.col ?? 0);
-  let targetCol = -1;
-  if (board && Array.isArray(board.plants)) {
-    // sub_9e8e04 (0x9e8e04) / sub_9e9c28 (0x9e9c28): check immediate neighbor first, then scan outward in pushDir across [0, cols)
-    for (let step = 1; step < vp.cols; step++) {
-      const candCol = startCol + pushDir * step;
-      if (candCol < 0 || candCol >= vp.cols) break;
-      const occupiedByPlant = board.plants.some((op) => op && op !== plant && !op.isPad && op.row === row && op.col === candCol && op.hp > 0);
-      const blockedByGrid = Array.isArray(board.gridItems) && board.gridItems.some((g) => {
-        if (!g || g.row !== row || g.col !== candCol) return false;
-        const gm = typeof board._h4_getGridMeta === "function" ? board._h4_getGridMeta(g) : null;
-        return Boolean(gm && (gm.isGravestone || gm.isCrater || gm.isFreezeEncase || gm.isOctoTarget || gm.isVase || gm.isTent));
-      });
-      if (!occupiedByPlant && !blockedByGrid) {
-        targetCol = candCol;
-        break;
-      }
-    }
-  }
-
-  if (targetCol >= 0) {
-    // sub_1271b1c (0x1271b1c): relocate plant to (232 + targetCol * 64, 212 + row * 76)
-    plant.col = targetCol;
-    plant.worldX = vp.lawnX + (targetCol + 0.5) * vp.cellW;
-    plant.boardX = 232.0 + targetCol * CELL_W_600;
-    plant.boardY = 212.0 + row * CELL_H_600;
-  } else if (board) {
-    // sub_9e8528 (0x9e8528): off-lawn landing target (col >= 10 or col <= -4) removes displaced plant
-    if (typeof board._squishPlant === "function") {
-      board._squishPlant(plant, null, Number(self.dmg ?? props.BaseDamage ?? 99999));
-    } else if (Array.isArray(board.plants)) {
-      const idx = board.plants.indexOf(plant);
-      if (idx >= 0) board.plants.splice(idx, 1);
-    }
-  }
+  // 0x1235fb8: +1 (right) when the plant's centre is right of the boulder's, else -1 (0x2513098 / 0x2513094)
+  const pushDir = pBox.mX + pBox.mWidth * 0.5 > bBox.mX + bBox.mWidth * 0.5 ? 1 : -1;
+  // sub_9e8f44: the whole stack hops to the next free cell that way, or flies off the lawn (the Punk's push)
+  board._h4_pushPlantStack(plant, pushDir, null);
   return 1;
 }
 
@@ -366,9 +317,8 @@ export class BoulderProjectile extends Projectile {
       const isPlant = !isZombie && cppIsPlantOrGroupEntity(targetEntity, b);
 
       // 0x1235de4..0x1235ea8: Zombie::vfunc_96 (canBeFlicked) -> sub_ca2070 + sub_c52bfc (with libSnowie sub_87458)
-      const canFlingZombie = isZombie && !isMech && !targetEntity.isGeneralActor && (
-        typeof targetEntity.canBeFlicked === "function" ? Boolean(targetEntity.canBeFlicked()) : true
-      );
+      const canFlingZombie = isZombie && !isMech && !targetEntity.isGeneralActor &&
+        typeof targetEntity.cppFlickOff === "function" && cppZombieCanBeFlickedOff(targetEntity, b);
 
       if (canFlingZombie) {
         cppFlingZombieByBoulder(this, b, targetEntity, props, vp);

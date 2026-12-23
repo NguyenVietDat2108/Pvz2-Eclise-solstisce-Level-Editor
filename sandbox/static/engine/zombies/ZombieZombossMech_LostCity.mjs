@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_lostcity, zombossmech_lostcity2, zombossmech_lostcity_battlez, zombossmech_lostcity_rift, zombossmech_modern_lostcity
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 
 export class ZombieZombossMech_LostCity extends ZombieZombossMech {
   static binaryMetadata = Object.freeze({
@@ -256,6 +257,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
         if (!p || p.col !== col || p.row !== row) continue;
         if (p.indestructible || p.isIndestructible) continue;
         board.plants.splice(i, 1);
+        removeLilyPadsAt(board, col, row);
       }
     }
 

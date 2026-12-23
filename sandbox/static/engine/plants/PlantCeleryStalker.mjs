@@ -252,7 +252,7 @@ function cppTransitionCeleryState(self, nextState, board = null) {
     p._celeryAttackEndRem = 0;
     p._celeryPhaseElapsed = 0;
     p._celeryState = "lowering";
-    p.hiding = Boolean(p._celeryInitialPlantDuck);
+    p.hiding = true; // state 13 is ground height from the start of the "down" clip (vfunc_80 0xe353ac)
     if (b && typeof b._playSfx === "function" && (!p._celeryInitialPlantDuck || !p._celeryPlayedPlantDownSfx)) {
       if (p._celeryInitialPlantDuck) p._celeryPlayedPlantDownSfx = true;
       b._playSfx("Play_Plant_CeleryStalker_Down");
@@ -374,10 +374,12 @@ export class PlantCeleryStalker extends PlantFramework {
 
     if (this.m_state === 13) {
       if (p._celeryState === "lowering") {
-        p.hiding = Boolean(p._celeryInitialPlantDuck);
+        p.hiding = true;
         p._celeryAttacking = false;
         p._celeryPhaseElapsed = (p._celeryPhaseElapsed || 0) + stepDt;
-        if (p._celeryPhaseElapsed >= 32.0 / 30.0) {
+        if (behindZombies.length > 0) {
+          cppTransitionCeleryState(this, 14, b); // 0xe32ef0: state 13 takes a target at any time, also mid "down"
+        } else if (p._celeryPhaseElapsed >= 32.0 / 30.0) {
           this.syncPlantAnimRigClips("down", b);
         }
       } else {
@@ -393,12 +395,7 @@ export class PlantCeleryStalker extends PlantFramework {
       p._celeryAttacking = false;
       p._celeryPhaseElapsed = (p._celeryPhaseElapsed || 0) + stepDt;
       if (p._celeryPhaseElapsed >= 32.0 / 30.0) {
-        this.syncPlantAnimRigClips("up", b);
-        if (behindZombies.length > 0) {
-          cppTransitionCeleryState(this, 10, b);
-        } else {
-          this.m_lastAttack = curTime;
-        }
+        this.syncPlantAnimRigClips("up", b); // state 4; the next step picks attack or duck (0xe34fd0)
       }
     } else if (this.m_state === 4) {
       p.hiding = false;
@@ -406,7 +403,8 @@ export class PlantCeleryStalker extends PlantFramework {
       p._celeryAttacking = false;
       if (behindZombies.length > 0) {
         cppTransitionCeleryState(this, 10, b);
-      } else if (this.m_lastAttack !== CELERY_FLT_MAX && curTime >= this.m_lastAttack + retractDelay) {
+      } else if (this.m_lastAttack === CELERY_FLT_MAX || curTime >= this.m_lastAttack + retractDelay) {
+        // 0xe331b4: with no target it ducks at once if it never attacked, else RetractionDelay after the last strike
         p._celeryInitialPlantDuck = false;
         cppTransitionCeleryState(this, 13, b);
       }
@@ -536,9 +534,7 @@ export class PlantCeleryStalker extends PlantFramework {
     // 0xe34fa4..0xe34fd0: calls PlantFramework::onPlantFoodEnded (0x7c8cc4) and sets m_plant->m_state (+0x9c) = 4
     const p = cppResolvePlantEntity(this);
     const b = board || (p && p.m_board) || null;
-    const curTime = Number((b && (b.time ?? b.animTime)) || 0.0);
-    this.m_lastAttack = curTime;
-    cppTransitionCeleryState(this, 4, b);
+    cppTransitionCeleryState(this, 4, b); // 0xe34fa4 leaves m_lastAttack alone
     if (p) {
       p._celeryPfSpawnedThisActivation = false;
     }

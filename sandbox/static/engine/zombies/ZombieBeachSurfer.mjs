@@ -129,7 +129,7 @@ export class ZombieBeachSurfer extends Zombie {
       for (const p of b.plants) {
         if (!p || !(p.hp > 0) || p.row !== row) continue;
         if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) continue;
-        if (p.isUnderground || p.id === "spikeweed" || p.id === "spikerock" || p.id === "goldleaf") continue;
+        if (p.isUnderground || p.id === "spikeweed" || p.id === "spikerock" || (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantGoldLeaf"))) continue;
         const pRect = b._getPlantCollisionRectBoard(p);
         if (pRect && b._rectsOverlapStrictBoard(atk, pRect)) {
           if (p.col >= bestCol) {
@@ -228,7 +228,7 @@ export class ZombieBeachSurfer extends Zombie {
         for (let i = b.plants.length - 1; i >= 0; i--) {
           const p = b.plants[i];
           if (!p || p.col !== targetCol || p.row !== targetRow) continue;
-          if (p.isUnderground || p.id === "spikeweed" || p.id === "spikerock" || p.id === "goldleaf") continue;
+          if (p.isUnderground || p.id === "spikeweed" || p.id === "spikerock" || (Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantGoldLeaf"))) continue;
           if (typeof b._squishPlant === "function") {
             b._squishPlant(p, this, 4500);
           } else {

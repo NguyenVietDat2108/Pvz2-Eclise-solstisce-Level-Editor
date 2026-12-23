@@ -1,0 +1,114 @@
+/* Buttons, tabs and close boxes drawn with the mod's own UI sprites (OBB atlases, served by /api/asset/ui).
+   In the mod the "PURPLEBUTTON" art is green and the "GREENBUTTON" art is slate grey. */
+:root {
+  --mod-green: url("/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON.png");
+  --mod-green-down: url("/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN.png");
+  --mod-slate: url("/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON.png");
+  --mod-slate-down: url("/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON_DOWN.png");
+}
+
+.mbtn, .tbtn, .sw-btn, .spd-btn, .tier-btn, .lvs-seg-btn, .mini-act-btn, .wgrp-del-btn, .sf-cpp-btn,
+.sf-costume-btn, .cup-restart-btn {
+  height: 26px;
+  min-width: 28px;
+  padding: 0 9px 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image: var(--mod-slate) 13 13 15 13 fill / 5px 5px 6px 5px stretch;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
+  cursor: pointer;
+}
+.mbtn:hover, .tbtn:hover, .sw-btn:hover, .spd-btn:hover, .tier-btn:hover, .lvs-seg-btn:hover, .mini-act-btn:hover,
+.sf-cpp-btn:hover, .sf-costume-btn:hover, .cup-restart-btn:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+  filter: brightness(1.12);
+}
+.mbtn:active, .tbtn:active, .sw-btn:active, .spd-btn:active, .tier-btn:active, .lvs-seg-btn:active,
+.mini-act-btn:active, .sf-cpp-btn:active, .sf-costume-btn:active, .cup-restart-btn:active {
+  border-image-source: var(--mod-slate-down);
+}
+
+/* chosen / primary: the green button */
+.mbtn.accent, .tbtn.active, .tbtn.primary, .sw-btn.active, .sw-btn.play.active, .spd-btn.active, .tier-btn.active,
+.lvs-seg-btn.active, .sf-costume-btn.active, .dd.open > .dd-btn {
+  border-image-source: var(--mod-green);
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+}
+.mbtn.accent:active, .tbtn.active:active, .sw-btn.active:active, .tier-btn.active:active {
+  border-image-source: var(--mod-green-down);
+}
+
+.tbtn.warn-flat { background: transparent; border-color: transparent; color: #ffe38a; }
+.tbtn.danger-flat, .wgrp-del-btn { background: transparent; border-color: transparent; color: #ffc2c2; }
+
+.mbtn:disabled, .tbtn:disabled, .tbtn:disabled:hover, .mini-act-btn:disabled {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: #c9c9c9;
+  filter: grayscale(0.8) brightness(0.72);
+  cursor: not-allowed;
+}
+
+/* grouped switches stand as separate stones */
+.mode-switch, .spd-bar, .lvs-seg { border: none; gap: 2px; overflow: visible; }
+.sw-btn, .spd-btn { border-right: 1px solid transparent; }
+
+/* the game's lettering has no Vietnamese accents, so it is used for English only */
+html[lang="en"] :is(.mbtn, .tbtn, .sw-btn, .tier-btn, .lvs-seg-btn, .dtab, .src-tab, .cup-restart-btn) {
+  font-family: "PvZCafeteria", "Segoe UI", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+}
+html[lang="vi"] :is(.mbtn, .tbtn, .sw-btn, .tier-btn, .lvs-seg-btn, .dtab, .src-tab, .cup-restart-btn) {
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* tabs: the mod's cream-rimmed dialog tabs, green with its pointer when chosen */
+.dock-tabs { background: var(--bg-well); border-bottom: none; padding: 3px 3px 8px; column-gap: 3px; }
+.dtab, .src-tab {
+  height: 26px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image: url("/api/asset/ui/IMAGE_UI_GENERIC_BLUETAB_DOWN.png") 14 14 6 14 fill / 7px 7px 3px 7px stretch;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 2px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
+}
+.dtab:hover, .src-tab:hover { background: transparent; filter: brightness(1.12); }
+.dtab.active {
+  border-image: url("/api/asset/ui/IMAGE_UI_GENERIC_GREENTAB_ACTIVE.png") 14 14 21 14 fill / 7px 7px 8px 7px / 0 0 8px 0 stretch;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+.src-tab.active {
+  border-image-source: url("/api/asset/ui/IMAGE_UI_GENERIC_GREENTAB_DOWN.png");
+  background: transparent;
+  border-color: transparent;
+}
+
+/* close boxes */
+.dlg-close, .lvs-close {
+  width: 30px;
+  height: 27px;
+  border: none;
+  background: url("/api/asset/ui/IMAGE_UI_GENERIC_CLOSE_BTN.png") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  text-shadow: none;
+  cursor: pointer;
+}
+.lvs-close:hover, .dlg-close:hover { border: none; filter: brightness(1.15); }

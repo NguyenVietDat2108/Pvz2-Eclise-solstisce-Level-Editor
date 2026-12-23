@@ -1,0 +1,240 @@
+Sửa lỗi bugs.txt — PvZ2 Eclipse/Solstice Level Editor (ngày 22/12/2026)
+
+Cách dùng (chọn 1):
+1) Chép đè thư mục "files/" vào gốc repo (giữ nguyên đường dẫn), hoặc
+2) Trong repo chạy:  git apply sua-loi-bugs.patch
+
+Cập nhật lại 2 file ENGINE_MASTER_MAP sau này:  python3 docs/build_engine_master_map.py
+
+Mục đã sửa (số theo bugs.txt) (ghi chú () là những chỗ duet sửa sai):
+1  SeedPacket: thẻ đang hồi chiêu chuyển xám toàn thẻ + màn tối phần còn lại.
+(vẫn chưa sửa đúng)
+2  Punk: chỉ đá cây ở ô trước mặt; ô sau trống thì cây nhảy theo đường cong sang ô đó, không trống/hết sân thì cây bay ra khỏi sân.
+(Cách cây bay khỏi sân vẫn chưa được sửa cho đúng)
+3  Raptor: chỉ đá zombie cùng hàng (trước đây khung va chạm cao của zombie dính sang hàng trên, gây đá lặp hàng 3-4).
+4  Flame spreader: dùng hiệu ứng lửa jalapeno theo ô; Boulder trap: toạ độ khoá đúng ô, đè từng hàng theo thời gian lăn thay vì đè ngay lập tức.
+(Boulder vẫn không hất văng cả cây lẫn zombie ở trên đường đi của nó, lửa của nó là lửa xanh, không phải của jala)
+5  Beach surfer: không bị hạ thấp theo thuỷ triều khi đang lướt; lúc lên bờ có trượt theo animation. Gargantuar dưới nước: độ chìm tính theo khung va chạm (bỏ nhân scale hai lần).
+6  Imp dưới nước sâu: đạn bắn thẳng (kiểu peashooter) bay qua không trúng.
+7  Spring bean: theo code gốc (Zombie::vfunc_97(0)) chỉ xét cờ CanBePlantTossedStrong, kể cả lúc PF; trước đây dùng nhầm cờ Weak nên hất văng cả zombie không được hất (như dino bully). Chard guard vốn đã dùng đúng cờ này.
+8  Prospector: khói bay ra từng cụm rời (mỗi 10 đơn vị một cụm).
+(ở dưới nước vẫn kích nổ bình thường)
+10 Garlic/Garlimite PF: bỏ mây xanh; thời lượng PF lấy theo animation, giới hạn bởi PlantFoodDurationSeconds.
+11 Tangle kelp: hết nháy khi kéo zombie (animation không lặp lại từ đầu).
+(vẫn bị nháy, chắc do lệch frame hay khung hình thì phải)
+12 Beach fisherman: cây bị kéo đi có animation di chuyển (kể cả khi kéo ra khỏi sân / xuống nước).
+(fisherman lúc bắt được cây bị khựng 1 frame thì phải)
+14 Thanh wave: bỏ các ngấn, cờ giơ lên không còn hở khỏi cán.
+15 Máy cắt cỏ: clip chạy được phát lặp khi bật; sửa tên API rig dùng nhầm.
+16 Raiding party ra đúng zombie "swashbuckler" như code gốc (RaidingPartyZombieSpawner 0x11e084c); số lượng/nhóm mặc định theo code gốc (0 và 1).
+   Low tide: giá trị mặc định theo code gốc (ZombieCount 1, TimeBetweenGroups 1.0, ColumnStart 5).
+   Sandstorm, SnowStorm Zombie đi qua hoa không còn bị tính thua sớm/muộn.
+11 Lilypad griditem: trồng được cây lên lá súng griditem trên nước; vẫn chặn lilypad, tangle kelp và danh sách PlantsWhichCannotBePlantedOnLilypads như GridItemLilyPad::vfunc_55.
+13 Snorkel: khi đang lặn mà gặp cây thì trồi lên (0,5 giây) rồi mới ăn, ăn xong lặn lại.
+
+Đã kiểm lại 2 chỗ đoán bằng dữ liệu trong compiled_editor_schema.json: Gargantuar có MaxTideLoweredPercent 0,5 (độ chìm = 0,5 x chiều cao khung va chạm, đúng như bản sửa); Garlic/Garlimite có PlantFoodDurationSeconds 3 giây (bản sửa giới hạn PF theo đúng số này).
+
+Chưa sửa / chưa chắc (cần chị mô tả thêm hoặc dữ liệu game OBB không có trong repo):
+8 lửa của phầm bom không cháy to dần lúc tiến vào vị trí nhảy
+9  Sheep amulet: đạn bị cản và targeted (tra code để rõ).
+11 Lilypad griditem: không thấy animation idle giống như lilypad thường, cả lilypad thường lẫn grid item đều bị gargantuar/... đè cùng lúc nếu có cây trồng lên đó và lilypad/grid item không nằm trong danh sách bị bạch tuộc
+(bản thân lilypad plants đã có sẵn tính chất grid items rồi)
+14 phần wave manager module (đang sai phần thời gian zombie và preview, cả phần sandbox live cũng sai luôn)
+16 challengeModule đang sấp xỉ sai hoàn toàn / sandstorm / snowstorm / lowtide / Bot swarm(riêng cái này không có khẩu hiệu này),
+17 music manager (sai hầu hết do cái này còn xấp xỉ không chính xác) 
+18 Intensive carrot (cây không hồi sinh và không hiện cây đã mất (có điều kiện để hồi sinh nữa)).
+19 Cập nhật ENGINE_MASTER_MAP_EN/VIE + engine_master_map.json (914 file).
+20. Sandbox live đang bị kẹt trạng thái giữa các lần chuyển
+21. Lúc octo chưa rơi xuống cây mà cây biến mất thì không còn bạch tuộc nữa, lúc bạch tuộc chết thì cái sushi hiện ra không có thực vật, sushi biến mất mới hiện lại thực vật
+22. pharaoh lại đang sai so với bản mod (cái lốc lửa 3x3 trước làm lại đâu mất rồi)
+23. celery stalker lại đang rụt xuống rồi lại tự động nhảy lên (như set trạng thái sai đó)
+24. dino bully tiếp cận chardguard cũng phải chardguard vào trạng thái chuẩn bị húc
+25. newspaper zombies rách báo vào mode furious tăng tốc độ (đánh thường phải rách báo trước)
+26. tia laser future gargantuar đang sai( tia laser đang không có animation và vẫn còn giữ cái layer bắn laser lúc chuẩn bị)
+27. zombie bị thôi miên không có animation ăn/ crush /function như zombie chưa thôi miên
+28. iceshroom có lớp flashbang ngay tức thì lúc trồng xuống(vứt cái layer đấy đi là xong, đồng thời cũng phải làm zombie đứng yên kể cả khi firefly jar sưởi cái freeze nữa)
+29. missle toe bắn xong là lại khựng animation chuyển tiếp
+30. bowling đang sai cách tấn công và nạp lại đạn
+31. parasol đạn nảy khỏi dù không gây sát thương cho zombie, kể cả là đạn của AKEE
+32. excavator không ignore celery stalker(check lại list)
+33. dark wizard lại không chuyển động
+34. night camel lúc vỡ tấm lại chết luôn mà không để ra egypt (sao mấy cái sửa này đi đâu hết rồi???)
+35. zombies kings phong mũ hiệp sĩ thì không được giữ lại mũ cũ nữa(hủy nó đi luôn)
+36. hot potato lúc trồng lên octo thì bắt đầu nên biến thành sushi (tra lại animation sequence)
+
+Bổ sung 22/12 (lần 4) — 4 lớp còn thiếu so với bản mod:
+- PlantGroup (boardEntities/PlantGroup.mjs): nhóm các cây trên cùng một ô; trúng đòn thì cây ngoài cùng chịu (giáp/dây leo, rồi cây chính, rồi lá súng), trúng nổ lan thì cả ô chịu.
+- PlantCooldownModifierProperties + PlantCooldownModifierModule (LevelModuleRegistry): nhân thời gian hồi theo CooldownMultiplier, nhưng cây cùng thế giới với HomeworldToExcludeFromOverride (vd "dark") giữ nguyên thời gian hồi, như SeedPacket sub_75bf3c. Trước đây sandbox nhân cho mọi cây.
+- PlantFullRowChallenge (LevelModuleRegistry): đếm số cây nhiều nhất trên một hàng so với NumPlantsInRowNeeded. Chưa màn nào trong bản mod dùng thử thách này.
+- 16 cây iz_sprout: thật ra đã được gắn vào PlantSprout từ trước (em đếm nhầm lúc đầu).
+- ZombieEighties8BitBasic: dùng tiếng nhai riêng Play_Zomb_Eighties_8Bit_Chomp như bản mod.
+- Kết quả rà toàn bộ cây/zombie: xem RA-SOAT-BAN-MOD.txt. Script rà lại: python3 docs/audit_mod_slots.py .
+
+=== Lần 5 (22/12, tối) ===
+- Lá súng (grid item): trồng được cây lên trên (cả bằng cọ sandbox); trên cạn zombie không ăn lá súng trống, chỉ Gargantuar phá được (GridItemLilyPad::vfunc_50).
+- Không cho trồng lá súng lên ô có tangle kelp, và tangle kelp lên ô có lá súng.
+- Nút tua nhanh: 1x <-> 1.5x.
+- Tangle kelp nháy khi bắt: bỏ các đoạn ẩn ảnh theo số thứ tự (86-93, 86-107, 94-107 sau khi dìm) và ẩn lớp bọt nước chỉ trong pha chìm/nổi; code gốc không ẩn lớp nào (PlantAnimRig_TangleKelp). Xúc tu đặt lệch 10 BU về trái so với zombie như sub_df2320.
+- Mực nước biển (file mới levelModules/TideRuntime.mjs):
+  * mức nước là số thực = số cột nước tính từ mép phải; tideCol = 9 - mức nước;
+  * TidalChange: absolute = ChangeAmount, relative = mức hiện tại + ChangeAmount (mặc định là relative, ChangeAmount 0);
+  * nước chạy tới mức mới trong 4,0 giây theo đường cong 2u - u^2 (sub_80cbb8 + sub_7ca638(3)), không phải smoothstep; cả logic (zombie lội, ô nước) lẫn hình vẽ đi theo mức đang chạy;
+  * tiếng Play_Amb_Beach_Tide_Increase / Decrease khi nước lên / xuống;
+  * nước dâng tới tâm ô thì cây trên cạn bị dìm (POPANIM_EFFECTS_PLANT_DROWNING + Play_Plant_Water_Splash), trừ lá súng, cây đứng trên lá súng, cây CanLiveOnWaves; cây đứng trên lá súng grid item thì giữ, riêng tangle kelp bị xoá; grid item Sap / Lava / BombegranateSeeds / Oil bị cuốn đi (BoardRegionTideWater::vfunc_17).
+- Zombie punk (theo sub_9e92f0 / sub_9e9c28, dùng chung với football mech): dò từng ô phía sau, cây nhảy tới ô trống đầu tiên; ô ngay sau thì trượt 0,5 s không nảy, ô xa hơn thì nhảy 0,5 s cao 100 BU; hết sân không còn ô trống thì cây bay khỏi sân 1,5 s cao 100 BU, xoay 2 vòng. Thông số mặc định theo props: PushCooldown 2.0, PushDamageToZombies 100, KickFallbackDPS 100.
+- Máy cắt cỏ: bỏ vẽ POPANIM_EFFECTS_MOWER_ZOMBIE_HIT. Code gốc (Zombie::vfunc_27) chỉ đọc lớp "zombie_transform" của PopAnim này để uốn zombie bị cán, không vẽ nó; vẽ cả PopAnim làm lộ hình zombie mẫu (Ai Cập) 1-2 frame.
+
+=== Lần 6: nhóm mint của bản mod ===
+Mỗi mint giờ chạy hiệu ứng của chính nó (vfunc_123) đúng lúc khung "use_action" của clip intro (Spearmint: khung "spawn_plants", như libSnowie của bản mod), thay cho số đoán cũ trong PlantFrameworkRuntime:
+- Ailmint: mọi zombie địch dính độc (điều kiện 45) trong PoisonDuration (mặc định 10 s), sát thương PoisonDamage (mặc định 10). Bỏ phần làm chậm và cộng dồn tự đặt trước đây.
+- Spearmint: trồng PlantTypeToSpawn (mặc định spikerock) từ cột 9 về cột 1, mỗi cột từ hàng 5 lên hàng 1, ô nào trồng được thì trồng, tới đủ NumPlantsToSpawn (mặc định 5), cấp LevelOfSpawnedPlants.
+- Enlightenmint: ra lượng nắng của power thứ hai (SunProducer, vd SunProducer300), chia viên như Sunflower.
+- Bombardmint: NumExplosions vụ nổ (mặc định 4, OBB 3), cách nhau TimeBetweenExplosions (mặc định 1 s, OBB 0.5 s); mỗi vụ nổ chọn ô có nhiều zombie nhất (bằng nhau thì chọn ngẫu nhiên, không có zombie thì ô ngẫu nhiên), hiệu ứng cherry bomb TOP/REAR cỡ 1.5, sát thương và bán kính lấy từ ExplodeRadius (DamageRadius) của cây.
+- Concealmint: kéo xuống đất tối đa NumSwallowTargets zombie chọn ngẫu nhiên (mặc định 4; OBB của mod để 0 nên thường chỉ có hào quang bóng tối), bỏ qua Zomboss và danh sách CannotBeSwallowed. Hào quang supershadowboosted giữ như cũ.
+
+=== Lần 7: GoldLeaf, Puffball, PerfumeShroom ===
+- GoldLeaf (PlantGoldLeaf): như Power Plant. Phát Play_Plant_Power_Plant_Spawn, chạy clip một lần, tới khung "_special" thì đặt grid item "goldtile" lên đúng ô của nó (nếu ô chưa có), hết clip thì rời sân. Zombie không ăn được.
+- Puffball (PlantPuffball): chạy clip một lần rồi nổ.
+  * Hiệu ứng POPANIM_EFFECTS_PUFFBALL_EXPLOSION, clip theo cấp: animation / animation_2 / animation_3 (bảng 0x2442d58).
+  * Vùng trúng: 3 cột (cột của nó và 2 cột hai bên), mọi hàng; nếu Action có RectTriggerRange thì dùng khung đó.
+  * Mỗi zombie trúng: sát thương Action.Damage, choáng Action.StunDuration, và độc "decaypoison" (điều kiện 47) không hết hạn, mỗi giây DecayPoisonDPS (OBB 50). Nổ nhiều lần thì độc cộng dồn (sub_c437f4 cộng giá trị mới vào giá trị cũ), đúng mô tả "repeated Puffball explosions add to the poison".
+  * Hoa giấy "puffball_confetti" lan lên xuống từng hàng, mỗi ConfettiPropagationDelay giây (mặc định 0.1). Phần này gọi board.spawnEffectObject; engine chưa có hàm đó nên hoa giấy chưa hiện, logic không đổi.
+- PerfumeShroom (PlantPerfumeShroom): chạy "attack" một lần; tới khung "use_action" thì mở CharmBurstProps (OBB: row, charm, 0.075 s, POPANIM_EFFECTS_PERFSHROOM_CLOUDS lặp 6 lần, ContinualAction).
+  * Mây nước hoa hiện trên từng ô của hàng, ô cách cây k ô thì hiện sau k x 0.075 s.
+  * Trong lúc mây còn, khủng long nào trong hàng đó, nằm trong vùng mây đã lan tới, đều bị quyến rũ (charmed) như khi màn chơi thả khủng long có Charmed. Zombie không bị gì (ComponentPropagatedBurst sub_dc7838 chỉ quyến rũ Dinosaur).
+  * Khác bản gốc một chút: bản gốc giấu cây tới khi mây tan, engine chưa có trạng thái giấu cây nên cây rời sân ngay khi hết "attack".
+
+=== Lần 8: Goldbloom, Pumpkin, EMPea ===
+- Goldbloom (PlantGoldbloom): đợi hết thời gian hồi của Action (CooldownTimeMin..Max), chỉ nở khi màn đang chơi; lúc nở chạy clip, ra lượng nắng của power PowerPropsSunProducer (chia viên như Sunflower, tiếng Play_Plant_GoldBloom), hết clip thì rời sân. Zombie không ăn được.
+- Pumpkin (PlantPumpkin): là lớp giáp bọc ngoài cây (ô "armor"), máu lấy từ PowerPropsShield.Health; cho ăn plant food thì máu đầy lại và phát Play_Plant_Pumpkin_Plantfood; bị cắn kêu Play_Chomp_Soft; không bắn.
+- EMPea (PlantEMPea): sửa phần cũ đoán số. Vùng ảnh hưởng là hình tròn bán kính ActivationRadius (mặc định 200 BU, khoảng 3 ô) quanh cây, thay cho khung chữ nhật đoán; thời gian choáng là StunTime (OBB 10 s, mặc định 16 s), không còn ép tối thiểu 4 s; thêm hiệu ứng POPANIM_EFFECTS_EMPEACH_BLAST và tiếng Play_Plant_EMPeach_Attack. Bản mod để ActivateImmediately = true nên cây nổ ngay; trường hợp đợi zombie tới gần (ActivateImmediately = false) chưa làm.
+
+=== Lần 9: HeathSeeker, Blover ===
+- HeathSeeker (PlantHeathSeeker): sửa phần cũ.
+  * Mỗi phi tiêu bay ra cách nhau DartsDiffTime giây (mặc định 0.2, OBB 0.01), thay cho bắn cả loạt cùng lúc.
+  * DartStartOffset là góc tính bằng độ, không phải khoảng cách. Phi tiêu thứ i bay theo góc DartStartOffset + DartSlotDegree x i (OBB: 40, 65, 90, ... độ), hướng lên rồi vòng ra sau, thay cho kiểu xoè đều quanh hướng ngang.
+  * Mục tiêu: danh sách zombie địch xáo ngẫu nhiên, phi tiêu thứ i nhắm zombie thứ i (quay vòng nếu ít zombie), thay cho xếp theo x.
+  * Mặc định khi thiếu props lấy theo code gốc: DartCount 5, PiercingDamage 40, FinalDamage 300, MaxTargets 3.
+- Blover (PlantBlover): sửa phần cũ.
+  * Thổi liên tục suốt clip (mỗi khung hình), thay cho thổi một lần ở giây 0.35, nên zombie bay tới giữa chừng cũng bị thổi.
+  * Zombie bị thổi không biến mất ngay: nó bị đẩy sang phải với gia tốc WindAccel (100 BU/s²) và bay lên theo UpPercent (OBB 0.25), ra khỏi sân mới bị tính là chết. Có thêm tiếng Play_Plant_Blover_Attack.
+
+=== Lần 10: BoomFlower ===
+- BoomFlower (PlantBoomFlower): sửa phần cũ.
+  * Cây thả bóng mà không cần có zombie trong hàng. Phần cũ chỉ thả khi có zombie, và đặt bóng ngay trên đầu zombie đó.
+  * Mỗi lần chỉ có một quả bóng của cây trên sân. Bóng mất (nổ hoặc hết thời gian) thì đợi NormalRechargeSeconds (mặc định 5 s, OBB 10 s) mới thả quả tiếp.
+  * Bóng bay ra từ cây với tốc độ của đạn. Cây đứng bên phải mốc x 467,2 BU (từ cột 5 trở đi) thì bóng bay ngược về bên trái (sub_fdb7d4).
+  * Hết clip plant food thì cũng đợi NormalRechargeSeconds rồi mới thả bóng thường.
+
+=== Lần 11: SunGun ===
+- SunGun (PlantSunGun): trước đây chưa có logic.
+  * Lúc trồng, cây lấy hết số nắng mà các zombie Ra đang giữ (ZombieRaSubSystem / SunOwnerLink), số nắng đó về 0 nên zombie Ra chết sẽ không rơi lại lần nữa.
+  * Chạy lần lượt 4 clip plantfood_on, plantfood_collection, plantfood, plantfood_off rồi rời sân.
+  * Tới khung "throw_object" thì ném lại số nắng đó: cứ 50 nắng một viên (làm tròn lên), mỗi viên theo một góc ngẫu nhiên trong khoảng ±AngleVarianceInDegrees (mặc định 45 độ).
+  * Chỗ chưa chắc: code gốc ném với tốc độ 500 BU/s trên mặt sân; engine không có kiểu viên nắng trượt như vậy nên em cho viên nắng nảy lên rồi rơi xuống, rơi lệch sang phải và lệch hàng theo góc ném.
+
+=== Lần 12: Iceweed ===
+- Iceweed (PlantIceweed) đi chung đường với Spikeweed trong engine; em sửa 2 chỗ lệch so với code gốc (sub_ebc974, sub_ebcc30):
+  * Mỗi lần đâm, ngoài làm chậm (ChillDuration) còn đóng băng theo FreezeDuration của Action nếu có. Trước đây chỉ làm chậm.
+  * Iceweed bỏ qua đàn piano và các thùng (pirate_barrel, birthday_barrel, hero_barrel, bighead_barrel): không đâm, không phá thùng.
+- Phần plant food (lưỡi băng) giữ như cũ. Phần đếm số lần bị đè (vfunc_81) chưa làm.
+
+=== Lần 13: Blastberry ===
+- Blastberry (PlantBlastberry): trước đây bắn thẳng như dây leo thường; giờ ném vòng cầu như code gốc (vfunc_18, sub_f8e66c).
+  * Nhắm chỗ zombie đầu hàng sẽ tới sau ProjectileTimeOfFlight giây (mặc định 1.2 s); không có zombie thì ném xa 600 BU phía trước.
+  * Thời gian bay và độ cao (ProjectileLobHeight, OBB 325) mỗi lần lệch ngẫu nhiên ±10%. Có tiếng Play_Pepperpult_Throw.
+  * Chỗ chưa giống: quả nổ ra ChildProjectileNum quả con (OBB 5), mỗi quả ChildDamage (OBB 15) trong bán kính ChildSplashRadius; engine chưa có quả con nên em gộp sát thương các quả con thành một lần nổ lan cùng bán kính.
+  * Plant food (ném PlantfoodProjectilesToFire quả vào ô có zombie) chưa làm, vẫn như cũ.
+
+=== Lần 14: Dusklobber ===
+- Dusklobber (PlantDusklobber): trước đây phần ném của Dusklobber chỉ chạy khi cây thuộc lớp HomingThistle / Dartichoke, nên cây của bản mod (lớp PlantDusklobber) không vào được; giờ có nhánh riêng theo vfunc_18:
+  * Ném vào hàng của nó; khi được bóng tối tăng sức (shadow-powered, như cây đứng cạnh Moonflower) thì ném cả hàng trên và hàng dưới.
+  * Mỗi hàng nhắm zombie đầu hàng, đúng giữa khung va chạm của zombie (không đón trước); không có zombie thì nhắm grid item phá được.
+  * Ném vòng cầu với ProjectileTimeOfFlight (1.2 s) và ProjectileLobHeight (OBB 500), tiếng Play_Pepperpult_Throw.
+- Sửa nhỏ BoomFlower: đổi toạ độ BU theo đúng quy ước của engine (mép sân = 200 BU), mốc 467,2 BU vẫn rơi vào cột 5.
+
+=== Lần 15: PyreVine ===
+- PyreVine (PlantPyreVine): trước đây bị coi như dây leo bắn đạn thẳng; giờ là súng phun lửa theo sub_f97e14:
+  * Mỗi khung hình gây FlamethrowerDPS x thời gian khung (mặc định 40/s, OBB 20/s, sát thương lửa) cho mọi zombie và grid item phá được ở các ô từ cột ngay trước mặt tới GridLengthOfFlamethrower ô (OBB 2 ô), không quá cột cuối.
+  * Khi đang trúng thứ gì thì hiện lửa POPANIM_EFFECTS_JALAPENO_FIRE trên từng ô đó; hết mục tiêu thì tắt lửa và phát Play_Plant_PyreVine_Attack_End.
+  * Chưa làm: plant food (PFFlameDamage 1800) và vùng sưởi ấm (WarmingRadius).
+
+=== Lần 16: MoonFlower ===
+- Nắng của Moonflower (PlantMoonFlower, sub_e8b8a0, sub_e8bb9c): số nắng = nắng gốc + SunPerNeighbor x số cây kề bên, tối đa MaxSunProduction (OBB 25 và 100).
+  * Trước đây engine đếm mọi cây bóng tối kề bên. Code gốc chỉ đếm cây khớp danh sách ShadowBoostable; bản mod để danh sách này chỉ có "moonflower", nên giờ chỉ Moonflower kề bên mới cộng nắng (đúng như mô tả trong game: "25 more sun for each adjacent Moonflower").
+  * Kề bên là ô 3x3 quanh nó (vòng BoostRadius 1,5 ô chạm tới). Khi Concealmint đang chạy thì cho luôn mức tối đa như cũ.
+- Plant food (vfunc_40, vfunc_42): giờ đặt một khiên "moonflowershield" ngay trên ô của Moonflower; ăn plant food lần nữa thì hồi đầy khiên; khiên còn nguyên thì không ăn được. Phần nắng plant food giữ như cũ.
+  * Chưa làm: khiên tự mất khi Moonflower chết (vfunc_31); hiệu ứng sáng ô (MoonFlowerPoweredTilesSubsystem) và đổi lớp ảnh khi đạt nắng tối đa.
+
+=== Lần 17: Murkadamia ===
+- Murkadamia (PlantMurkadamia, vfunc_7, vfunc_36, vfunc_77, vfunc_40/41): trước đây là khung trống; giờ có 2 lớp khiên:
+  * Khiên bóng tối: chỉ có khi cây được bóng tối tăng sức (đứng cạnh Moonflower...). Lúc vừa được tăng sức thì có MurkArmorInitial máu (OBB 500), tự hồi MurkRegenerationDPS máu/giây (OBB 5) sau MurkRegenerationDelay giây không bị đánh (OBB 0,5), tối đa MurkArmorMax (OBB 2000). Mất tăng sức thì khiên mất.
+  * Zombie cắn vào khiên bóng tối bị dội lại MurkReflectionDamage x phần sát thương khiên đỡ (OBB 0,5 tức một nửa).
+  * Khiên plant food: tối đa bằng Health của PowerPropsShield, ban đầu rỗng; plant food hồi đầy khiên này, và hồi đầy cả khiên bóng tối nếu đang được tăng sức.
+  * Khi bị cắn: khiên bóng tối đỡ trước, rồi khiên plant food, rồi mới tới thân cây. Tiếng bị cắn Play_Chomp_Soft.
+  * Chưa làm: hiệu ứng xúc tu "murkadamia_tentacles", đổi lớp ảnh sáng/tối và ảnh hư hại; sát thương không phải do cắn (đạn, đè) vẫn đánh thẳng vào thân cây.
+  * Chỗ chưa chắc: em không thấy file OBB nên không chắc cây murkadamia trong bản mod dùng lớp PlantMurkadamia hay PlantSolarSage (engine đang ghi murkadamia thuộc SolarSage). Phần mới chỉ chạy khi cây thuộc lớp PlantMurkadamia, nên nếu nó là SolarSage thì không đổi gì.
+
+=== Lần 18: Rà lại toàn bộ cây (bảng ở BANG-CAY-BAN-MOD.txt) ===
+- Em lập bảng đủ 277 mã cây của bản mod với lớp code thật chạy mỗi cây (lấy theo PLANTTYPES của bản mod). Bản mod dùng lại nhiều mã cây cũ cho cây khác, như chị nói về Garlimite: mã "ailmint" là Garlimite chạy bằng lớp Garlic. Có 23 mã như vậy, ví dụ "iceweed" là Cold Snapdragon, "goldleaf" là Jack-o-lantern, "empea" là Kiwibeast, "pyrevine" là Shadow Shroom, "pumpkin" chạy bằng lớp Missile Toe.
+- Sửa lại nhận định ở các lần 7 tới 17 và lần port mint: các lớp em port lúc đó (GoldLeaf, Puffball, PerfumeShroom, Goldbloom, Pumpkin, EMPea, HeathSeeker, Blover, BoomFlower, SunGun, Iceweed, Blastberry, Dusklobber, PyreVine, MoonFlower, Murkadamia, cùng Ailmint, Bombardmint, Concealmint, Enlightenmint, Spearmint) có trong file game nhưng không cây nào của bản mod dùng. Code đó đi theo đúng lớp nên không làm sai cây nào, chỉ là không có tác dụng trong bản mod. Lỗi ở cách em rà lúc đầu: em tính mọi lớp có trong file game là lớp bản mod dùng.
+- 147 lớp mà cây bản mod thật sự dùng: đều đã có code trong engine cho các hàm riêng của lớp đó (rà bằng docs/audit_mod_slots.py).
+- Các chỗ engine nhận cây theo tên mã mà bản mod đã đổi cây, em sửa sang nhận theo lớp:
+  * Gargantuar chọn cây để đập: trước đây cây có tên chứa "vine" hoặc "pumpkin" được coi là lớp giáp ngoài, nên Shadow Shroom (mã pyrevine) và Missile Toe (mã pumpkin) bị đập trước cây chính. Giờ xét theo lớp giáp thật của cây.
+  * Zombie Surfer bỏ qua cây mã "goldleaf" (vốn là Gold Leaf nằm sát đất); trong bản mod đó là Jack-o-lantern nên giờ Surfer đánh nó như cây thường.
+  * Ô vàng (Gold Tile) không tính cây mã "goldleaf" là cây đứng trên ô; giờ Jack-o-lantern đứng trên ô vàng vẫn được tính.
+  * Zcorp Racer: trước đây chỉ cần có cây mã "blover" trên sân là imp đang bay bị coi như trúng gió; trong bản mod đó là Explode-o-vine không thổi gió. Giờ chỉ tính khi có Blover thật đang thổi.
+- Bỏ lại 2 thay đổi của em không đúng với bản mod: khiên plant food của Moonflower (chỉ có ở lớp PlantMoonFlower, cây moonflower của bản mod chạy lớp Sunflower nên plant food vẫn ra nắng như cũ), và việc gắn mã "goldleaf" vào lớp PlantGoldLeaf.
+- Giữ lại cách tính nắng Moonflower ở lần 16 (chỉ Moonflower kề bên mới cộng nắng), vì dữ liệu của cây (ShadowBoostable chỉ có moonflower) và mô tả trong game đều nói vậy.
+- Những chỗ engine nhận theo tên mã nhưng là đúng theo code game gốc thì em để nguyên (game gốc cũng so tên mã, nên cây mới mang mã cũ cũng bị đối xử như vậy), ví dụ Zomboss không đè được cây mã "empea", Garlimite nhận theo mã "ailmint".
+
+SỬA LẠI (22/12/2026, lần 18): danh sách lớp cây dưới đây là các lớp có trong file game, KHÔNG phải lớp cây bản mod dùng. Không cây nào của bản mod chạy bằng các lớp cây này; bảng đúng các lớp cây bản mod dùng nằm ở BANG-CAY-BAN-MOD.txt. 147 lớp mà cây bản mod dùng đều đã có code trong engine.
+
+Rà soát cây / zombie so với bản mod Eclipse Solstice (22/12/2026)
+
+Cách rà: so từng hàm ảo (vtable) mà bản mod tự viết riêng cho mỗi lớp, trong decompiled_apk_obb/apk/libPVZ2_decompiled/cpp_classes,
+với code sandbox/static/engine. Lớp nào có hàm riêng mà engine chưa nhắc tới (theo số vfunc hoặc địa chỉ) thì ghi ở đây.
+Lớp gốc PlantFramework / PlantStatefulFramework / Zombie không tính vì engine viết lại theo kiểu khác (PlantFrameworkRuntime, ZombieRuntime).
+
+CÂY (27 lớp; phần lớn trong engine mới là khung trống 24 dòng, cây chạy theo luật chung):
+- PlantAilmint: 2/2 hàm riêng chưa có trong engine (v7@0xf614ec, v123@0xf61528)
+- PlantBlastberry: 11/11 hàm riêng chưa có trong engine (v7@0xf8e1a0, v16@0xf8eca4, v18@0xf8e1a4, v25@0xf8eacc, v26@0xf8ebb8, v40@0xf8e148, v41@0xf8e150, v42@0xf8f1f4, v76@0x1022330, v111@0xf8eab8, v116@0xf8f1f8)
+- PlantBlover: 9/9 hàm riêng chưa có trong engine (v7@0xe47d58, v16@0xe47f94, v36@0xe4815c, v60@0x1014f08, v61@0x1014f10, v81@0x1014f18, v86@0xe487fc, v87@0x1014f1c, v96@0xe487ec)
+- PlantBombardmint: 3/3 hàm riêng chưa có trong engine (v7@0xf5fa5c, v36@0xf5fe9c, v123@0xf60734)
+- PlantBoomFlower: 9/9 hàm riêng chưa có trong engine (v7@0xfdaf70, v31@0xfdc620, v36@0xfdc8b0, v40@0xfdca60, v41@0xfdca68, v86@0xfdb754, v96@0xfdcf7c, v100@0xfdb584, v107@0xfdba90)
+- PlantConcealmint: 4/4 hàm riêng chưa có trong engine (v7@0xf672b4, v121@0xf672f0, v122@0xf674bc, v123@0xf674dc)
+- PlantDraftodil: 9/9 hàm riêng chưa có trong engine (v7@0xfd7d48, v18@0xfd7ff4, v36@0xfd80d8, v40@0x1025764, v60@0x102576c, v61@0x1025774, v86@0xfd8cb4, v87@0x102577c, v115@0xfd7fe0)
+- PlantDusklobber: 9/9 hàm riêng chưa có trong engine (v7@0xe9689c, v16@0xe976f0, v18@0xe96a58, v33@0xe963a0, v36@0xe96a54, v40@0xe96390, v41@0xe96398, v42@0xe98104, v75@0xe96848)
+- PlantEMPea: 9/9 hàm riêng chưa có trong engine (v7@0xe4bee8, v36@0xe4cbe8, v57@0xe4c3c8, v60@0x1015258, v61@0x1015260, v81@0x1015268, v86@0xe4c568, v87@0x101526c, v110@0xe4c3d0)
+- PlantEnlightenmint: 2/2 hàm riêng chưa có trong engine (v7@0xf5e060, v123@0xf5e09c)
+- PlantGloomVine: 13/13 hàm riêng chưa có trong engine (v7@0xfd5618, v36@0xfd6a60, v40@0x10254b4, v41@0xfd6848, v42@0xfd6a00, v70@0xfd61a8, v78@0xfd67cc, v92@0xfd63d4, v93@0xfd6498, v96@0xfd6a38, v102@0xfd61c0, v103@0xfd62c4, v116@0xfd6568)
+- PlantGoldLeaf: 7/7 hàm riêng chưa có trong engine (v7@0xe87c74, v12@0xe87e80, v60@0xe87e70, v76@0xe87e78, v86@0xe87ea8, v87@0xe87e68, v96@0xe87e98)
+- PlantGoldbloom: 11/11 hàm riêng chưa có trong engine (v7@0xe57940, v9@0xe57b28, v36@0xe57b38, v40@0xe5800c, v60@0x1015400, v61@0x1015408, v69@0xe57e2c, v76@0xe57e24, v81@0x1015410, v87@0x1015414, v96@0xe57df4)
+- PlantHeathSeeker: 9/9 hàm riêng chưa có trong engine (v7@0xff53b4, v18@0xff5cd4, v36@0xff5894, v57@0xff5e20, v60@0x1026ec0, v61@0x1026ec8, v81@0x1026ed0, v87@0x1026ed4, v96@0xff6420)
+- PlantHocusCrocus: 7/7 hàm riêng chưa có trong engine (v7@0xfd04fc, v36@0xfd166c, v40@0xfd06d8, v41@0xfd06ec, v42@0xfd0a18, v86@0xfd14ac, v99@0xfd0a44)
+- PlantHotDate: 11/11 hàm riêng chưa có trong engine (v7@0xf442f8, v17@0x101f418, v36@0xf446b8, v40@0xf44d24, v61@0xf45938, v77@0xf44dfc, v81@0xf459d8, v87@0x101f41c, v96@0xf4595c, v116@0xf45a10, v121@0xf45834)
+- PlantIceweed: 12/12 hàm riêng chưa có trong engine (v7@0xebc17c, v29@0xebe2f4, v30@0xebc7a0, v36@0xebcef8, v40@0xebd464, v41@0xebd47c, v42@0xebd518, v57@0xebd430, v72@0xebd458, v76@0x101a170, v81@0xebceb0, v86@0xebe330)
+- PlantJackOLantern: 16/16 hàm riêng chưa có trong engine (v7@0xf0ed80, v30@0xf0f4c0, v31@0xf11134, v34@0xf0ff28, v36@0xf101c0, v40@0x101dbac, v41@0xf11ac8, v42@0xf11c20, v72@0xf12fc4, v86@0xf123a8, v92@0xf13228, v93@0xf13260, v94@0xf12fd0, v95@0xf13270, v96@0xf11ddc, v116@0xf1327c)
+- PlantMiniPeashooter: 3/3 hàm riêng chưa có trong engine (v18@0xf77218, v40@0xf76980, v41@0xf77010)
+- PlantMoonFlower: 13/13 hàm riêng chưa có trong engine (v7@0xe8a7b8, v31@0xe8b64c, v36@0xe8ad28, v40@0xe8bf6c, v41@0xe8c048, v42@0xe8c070, v69@0xe8b718, v70@0xe8bf54, v92@0xe8b49c, v93@0xe8b56c, v102@0xe8b288, v103@0xe8b38c, v118@0xe8bdf4)
+- PlantMurkadamia: 13/13 hàm riêng chưa có trong engine (v7@0xfbe988, v15@0xfc0150, v30@0xfbf270, v36@0xfc1198, v40@0xfbf9fc, v41@0xfbfb44, v42@0xfbfd78, v49@0xfbfda4, v50@0xfbfe68, v77@0xfbf520, v81@0xfbffa8, v83@0xfc0084, v118@0xfc15d0)
+- PlantPerfumeShroom: 9/9 hàm riêng chưa có trong engine (v7@0xe1de30, v36@0xe1de90, v57@0xe1e3b0, v60@0x1013944, v61@0x101394c, v81@0x1013954, v86@0xe1e028, v87@0x1013958, v96@0xe1e1d0)
+- PlantPuffball: 8/8 hàm riêng chưa có trong engine (v7@0xfb2714, v36@0xfb2828, v57@0xfb2df0, v60@0x1023ad8, v61@0x1023ae0, v81@0x1023ae8, v87@0x1023aec, v114@0xfb2df8)
+- PlantPumpkin: 11/11 hàm riêng chưa có trong engine (v7@0xf9bb08, v15@0xf9c544, v40@0xf9bf50, v41@0xf9c014, v42@0xf9c16c, v49@0xf9c198, v50@0xf9c25c, v76@0x1022b78, v77@0xf9be78, v81@0xf9c39c, v83@0xf9c478)
+- PlantPyreVine: 14/14 hàm riêng chưa có trong engine (v7@0xf9747c, v30@0xf9785c, v31@0xf98f24, v34@0xf979c8, v36@0xf979cc, v40@0x1022adc, v41@0xf98f30, v42@0xf99310, v76@0x1022b00, v92@0xf9a728, v94@0xf9a3c4, v96@0xf99774, v102@0xf9a734, v116@0xf9a74c)
+- PlantSpearmint: 2/2 hàm riêng chưa có trong engine (v7@0xf685c4, v123@0xf68600)
+- PlantSunGun: 10/10 hàm riêng chưa có trong engine (v7@0xe69dc8, v36@0xe69ee0, v40@0x10160e0, v60@0x10160e8, v61@0x10160f0, v81@0x10160f8, v86@0xe6a2dc, v87@0x10160fc, v96@0xe69f2c, v121@0xe6a790)
+
+Đã xử lý trong bản này: ZombieEighties8BitBasic v203 (tiếng nhai riêng Play_Zomb_Eighties_8Bit_Chomp).
+
+=== Lần 19: Giao diện mới, màn loading, icon, ẩn CMD ===
+- Thanh menu gọn lại: các nút Màn mới, Mở màn, Xuất JSON, Nhập/Xuất ELM gom vào menu "Tệp"; Almanac, Hộp nhạc, Mã nguồn APK/OBB gom vào menu "Công cụ". Nút Lưu tệp, Hoàn tác/Làm lại, Cài đặt màn, Cúp nâng cấp, chọn Sân giữ nguyên chỗ. Các nút vẫn giữ id cũ nên mọi chức năng chạy như trước.
+- Thanh 3 bước dưới thanh menu: 1 Sân (chế độ Thiết kế, khay cây/quái), 2 Đợt zombie (mở danh sách đợt trong Cài đặt màn), 3 Chạy thử (Vào trận 60FPS). Thanh này tự sáng theo chế độ đang mở, kể cả khi chị bấm nút cũ hay phím tắt.
+- Giao diện kiểu PvZ2: nền gỗ nâu, nút bo tròn xanh lá/vàng, chữ tiêu đề font PvZ. Tắt/bật trong Công cụ > Giao diện kiểu PvZ2 (nhớ lựa chọn cho lần sau).
+- Màn loading lúc mở editor: tải trước ảnh tất cả cây, zombie, vật cản và dựng sẵn thẻ zombie. Trước đây thẻ zombie được vẽ lại và nén PNG ngay lúc mở tab Quái nên bị tụt FPS; giờ việc đó làm trong lúc loading. Sau 6 giây có nút "Bỏ qua, vào luôn".
+  * Hoạt ảnh loading: editor đọc file PAM trong OBB như mọi hoạt ảnh khác (máy chủ đổi PAM sang JSON, engine vẽ bằng bộ vẽ PopAnim có sẵn), không cần đổi file. Editor tự tìm PopAnim có chữ LOADING (hoặc SPLASH) trong RESOURCES.json của OBB và chạy lặp. Muốn chọn đúng một hoạt ảnh thì ghi tên PopAnim vào dòng đầu file sandbox/static/img/boot_popanim.txt. Khi chưa tìm được, màn loading hiện icon nhấp nhô.
+  * Máy chủ có thêm đường /api/popanim_search?q=... để tìm tên PopAnim.
+- Icon: sandbox/static/img/eclipse_solstice_icon.png (biểu tượng tab trình duyệt, góc thanh menu, cạnh chữ ECLIPSE SOLSTICE) và sandbox/static/img/solstice_icon.png (giữa màn loading). Tạm thời em để icon chiếc lá vàng lấy từ APK của bản mod (res/mipmap-xxxhdpi/pvz2_icon.png); chị chép icon của chị đè lên 2 file này, giữ nguyên tên.
+- Ẩn CMD: chạy START_SOLSTICE_AN_CMD.vbs thay cho file .bat, máy chủ chạy ngầm không hiện cửa sổ, trình duyệt vẫn tự mở. Tắt máy chủ bằng TAT_SOLSTICE.vbs (file .bat được thêm cờ .sandbox_stop để vòng tự khởi động lại dừng hẳn). File .bat cũ vẫn chạy được như trước.
+- Chưa kiểm tra được trong trình duyệt thật (máy em không có OBB để chạy máy chủ); chỉ kiểm cú pháp và patch áp được vào repo gốc.
+

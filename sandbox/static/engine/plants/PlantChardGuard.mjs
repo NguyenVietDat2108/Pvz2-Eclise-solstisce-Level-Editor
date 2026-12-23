@@ -6,6 +6,7 @@
 
 import { installCppCores, decodePamEvent } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { laneWideGridSpan } from "../core/UpdateCaches.mjs";
 
 const CHARD_STATE_IDLE = 10;
 const CHARD_STATE_PROX_ENTER = 11;
@@ -97,6 +98,14 @@ function cppGetPlantBoardPos(board, p) {
   return { posX, posY, effRow };
 }
 
+// By listing, vfunc_110 (0xe76424) only counts zombies Chard Guard can toss, and ZombieDinoBullyDefault has
+// CanBePlantTossedStrong = false. In the user's game the Dino Bully still puts Chard Guard in its ready stance, so it
+// counts for proximity only: the flip (state 13) keeps the toss filter, and the bully is never flung
+function cppIsDinoBullyThreat(z) {
+  return /^dino_bully/.test(String(z.typeName || z.id || "")) && Number(z.hp || 0) > 0 &&
+    !z.hypnotized && !z.isPlantTeam && !z.bleedingOut && !z.mowedDown;
+}
+
 function cppHasZombieInProximity(self, board, p, tierProps) {
   // sub_e75c74 (0xe75c74): queries zombies on m_plant->m_row (+0xb8) overlapping m_plant.pos + RectZombieProximity (+0x1e0)
   if (!board || !p || !Array.isArray(board.zombies)) return false;
@@ -112,7 +121,7 @@ function cppHasZombieInProximity(self, board, p, tierProps) {
   for (let i = 0; i < board.zombies.length; i++) {
     const z = board.zombies[i];
     if (!z || z.row !== p.row) continue;
-    if (!self.canTriggerAbilityNow(z, board)) continue;
+    if (!self.canTriggerAbilityNow(z, board) && !cppIsDinoBullyThreat(z)) continue;
     const zHit = typeof board._getZombieCollisionRectBoard === "function"
       ? board._getZombieCollisionRectBoard(z)
       : null;
@@ -601,7 +610,8 @@ export class PlantChardGuard extends PlantFramework {
       for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
         const g = b.gridItems[gi];
         if (!g || g.hp <= 0 || Math.abs(Number(g.row || 0) - Number(p.row || 0)) > rowSpan) continue;
-        const gx = 232.0 + Number(g.col || 0) * 64.0;
+        const wide = laneWideGridSpan(b, g);
+        const gx = wide ? Math.max(wide[0], Math.min(wide[1], actRectB.mX + actRectB.mWidth / 2)) : 232.0 + Number(g.col || 0) * 64.0;
         if (gx >= actRectB.mX && gx <= actRectB.mX + actRectB.mWidth) {
           b._damageGridItem(g, rawDmg);
         }

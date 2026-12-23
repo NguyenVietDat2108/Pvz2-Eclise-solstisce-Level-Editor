@@ -7,6 +7,7 @@
  */
 import { Zombie } from "./Zombie.mjs";
 import { decodePamEvent } from "../core/CppCores.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 
 const BALLISTA_STATE_WALK = 1;
 const BALLISTA_STATE_DIE = 4;
@@ -237,19 +238,24 @@ export class ZombieRomanBallista extends Zombie {
       // slot 88 (0xc4de78): rect.mX = int32_t((m_position.x - (mWidth >> 1)) + (s2 * mX)), s2 = (i32_174 == 0 ? 1.0f : -1.0f)
       const atkLeft = Math.trunc((curBoardX - halfW) + (facingRight ? -atkX : atkX));
       const atkRight = atkLeft + atkW;
+      // sub_1337020 (0x1337020): every overlapped cell is smashed as a whole PlantGroup
+      const hitCols = new Set();
       for (const p of b.plants) {
+        // a bare lily pad is a grid item only a Gargantuar can destroy (GridItemLilyPad::vfunc_50 0xdef5c4)
         if (!p || !(p.hp > 0) || p.row !== this.row || p.isPad) continue;
-        if (Boolean(p.hypnotized) === Boolean(this.hypnotized)) {
-          const pBoardX = 232.0 + Number(p.col || 0) * 64.0;
-          if (pBoardX + 20.0 >= atkLeft && pBoardX - 20.0 <= atkRight) {
-            if (p.invincible || p.pfActive) continue;
-            if (typeof b._damagePlant === "function") {
-              b._damagePlant(p, Math.max(99999, Number(p.maxHp || p.hp || 1000) + 1000), this);
-            } else {
-              p.hp = 0;
-            }
+        if (Boolean(p.hypnotized) !== Boolean(this.hypnotized)) continue;
+        const pBoardX = 232.0 + Number(p.col || 0) * 64.0;
+        if (pBoardX + 20.0 >= atkLeft && pBoardX - 20.0 <= atkRight) hitCols.add(p.col);
+      }
+      for (const col of hitCols) {
+        smashPlantStack(b, col, this.row, (p) => {
+          if (p.invincible || p.pfActive) return;
+          if (typeof b._damagePlant === "function") {
+            b._damagePlant(p, Math.max(99999, Number(p.maxHp || p.hp || 1000) + 1000), this);
+          } else {
+            p.hp = 0;
           }
-        }
+        });
       }
     }
   }

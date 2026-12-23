@@ -23,6 +23,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 SANDBOX_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SANDBOX_DIR)
+# The server may run without a console (pythonw). A console program it starts would open a window of its own.
+_NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}  # CREATE_NO_WINDOW
 STATIC_DIR = os.path.join(SANDBOX_DIR, "static")
 DECOMP_ROOT_DIR = os.path.join(ROOT_DIR, "decompiled_apk_obb")
 _DECOMP_LEVELS_DIR = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES", "LEVELS")
@@ -93,6 +95,44 @@ SERVER_BUILD_ID = _compute_server_build_id()
 
 _runtime_init_lock = threading.Lock()
 _runtime_loaded = False
+# Progress of the background OBB load, sent by /api/health for the loading screen. progress/span: share of the whole
+# load done when the current stage starts and when it ends.
+_boot_state = {"ready": False, "progress": 0.0, "span": 0.02, "stage": "Starting the server…", "error": None}
+
+
+def _boot_stage(progress: float, span: float, stage: str) -> None:
+    _boot_state.update(progress=progress, span=span, stage=stage)
+
+
+# A server started by launch.py stops after the last editor window closes: a window says /api/bye when it goes
+# away, any later request (a reload, another window's heartbeat) cancels that.
+_auto_exit = os.environ.get("SOLSTICE_AUTO_EXIT") == "1"
+_auto_exit_grace_sec = 150.0  # hidden windows' timers run at most once a minute
+_bye_at = None
+
+
+def _exit_when_closed(server):
+    while True:
+        time.sleep(5)
+        if _bye_at is not None and time.time() - _bye_at > _auto_exit_grace_sec:
+            print("[Solstice Sandbox] Editor closed; stopping.", flush=True)
+            server.shutdown()
+            return
+
+
+_assets_lock = threading.Lock()
+_assets_obj = None
+
+
+def _get_assets():
+    """The OBB asset manager on its own (about 0.5 s). The page's own UI images and fonts need only this, so they
+    are served while the rest of the runtime still loads; otherwise they would hold the browser's connections."""
+    global _assets_obj
+    if _assets_obj is None:
+        with _assets_lock:
+            if _assets_obj is None:
+                _assets_obj = ObbAssetManager()
+    return _assets_obj
 _runtime_state = {
     "catalog": None,
     "ext_sets": None,
@@ -1005,7 +1045,7 @@ def _decode_wem_bytes_to_wav(raw_bytes: bytes, cache_key: str, rt=None, trim_sta
                         if not cmd:
                             continue
                         try:
-                            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=18, check=False)
+                            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=18, check=False, **_NO_WINDOW)
                             if os.path.isfile(tmp_out) and os.path.getsize(tmp_out) > 44:
                                 with open(tmp_out, "rb") as rf:
                                     audio_out = rf.read()
@@ -2933,9 +2973,11 @@ def _ensure_runtime_loaded():
         if _runtime_loaded:
             return _runtime_state
         print("[Solstice Sandbox] Loading OBB catalog, reflection schema, PTX atlases & Wwise audio...", flush=True)
+        _boot_stage(0.02, 0.28, "Reading plant, zombie and level data…")
         cat = build_full_catalog()
         ext_sets = cat.pop("extSets")
-        assets = ObbAssetManager()
+        _boot_stage(0.28, 0.31, "Opening the OBB image atlases…")
+        assets = _get_assets()
         if os.path.isfile(DECOMP_REPORT_PATH):
             with open(DECOMP_REPORT_PATH, "r", encoding="utf-8") as rf:
                 decomp_report = json.load(rf)
@@ -2943,11 +2985,13 @@ def _ensure_runtime_loaded():
             decomp_report = {}
 
         vgm_bin, ffm_bin = _detect_external_audio_tools()
+        _boot_stage(0.31, 0.63, "Indexing the sound banks…")
         audio_idx = _build_wwise_audio_indices()
         wav_index = audio_idx["wav_index"]
         wem_to_wav = audio_idx["wem_to_wav"]
         event_wav_map = audio_idx["event_wav_map"]
         # Enrich catalog plants & zombies directly from PLANTALMANACDATA.json + LAWNSTRINGS-EN-US.json (zero guessing)
+        _boot_stage(0.63, 0.65, "Writing almanac text…")
         try:
             _pkg_dir = os.path.join(DECOMP_ROOT_DIR, "obb", "compiled", "rton_json", "PACKAGES")
             _ls_path = os.path.join(_pkg_dir, "LAWNSTRINGS-EN-US.json")
@@ -3014,6 +3058,7 @@ def _ensure_runtime_loaded():
         cat["audioStopMap"] = audio_idx["event_stop_wav_map"]
         cat["audioSwitchEventMap"] = audio_idx["event_switch_wav_map"]
 
+        _boot_stage(0.65, 0.92, "Indexing the game engine files…")
         text_index = []
         _live_engine_dir = os.path.join(STATIC_DIR, "engine")
         if os.path.isdir(_live_engine_dir):
@@ -3198,7 +3243,7 @@ def _find_adb():
     for c in candidates:
         if c == "adb" or os.path.exists(c):
             try:
-                r = subprocess.run([c, "version"], capture_output=True, text=True, timeout=3)
+                r = subprocess.run([c, "version"], capture_output=True, text=True, timeout=3, **_NO_WINDOW)
                 if r.returncode == 0:
                     return c
             except Exception:
@@ -3206,11 +3251,28 @@ def _find_adb():
     return None
 
 
+def _boot_runtime():
+    """Load everything behind the loading screen: the OBB runtime, then the packed catalog."""
+    try:
+        _ensure_runtime_loaded()
+        _boot_stage(0.92, 0.99, "Packing the catalog…")
+        _prewarm_heavy_caches()
+        _boot_stage(1.0, 1.0, "Server ready")
+        _boot_state["ready"] = True
+    except Exception as exc:  # shown on the loading screen; the console window may be hidden
+        _boot_state["error"] = "%s: %s" % (type(exc).__name__, exc)
+        import traceback
+        traceback.print_exc()
+
+
 class ReusableThreadingHTTPServer(ThreadingHTTPServer):
     # CRITICAL Windows Winsock rule: SO_REUSEADDR on Windows allows two processes to double-bind the SAME active port!
     # Keep allow_reuse_address enabled ONLY on POSIX (TIME_WAIT reuse) and enforce SO_EXCLUSIVEADDRUSE on Windows.
     allow_reuse_address = os.name != "nt"
     daemon_threads = True
+    # The page opens many connections at once while the OBB is still loading; with the default backlog of 5 the
+    # server refused some of them (the loading screen lost its script and its icon).
+    request_queue_size = 128
 
     def server_bind(self):
         if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -3495,6 +3557,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_GET(self):
+        global _bye_at
+        _bye_at = None
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
@@ -3507,6 +3571,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
                     "pid": os.getpid(),
                     "buildId": SERVER_BUILD_ID,
                     "cacheVersion": _get_cache_version(),
+                    "boot": dict(_boot_state),
                 },
                 status=200,
                 cache_control="no-store, no-cache, must-revalidate",
@@ -3539,8 +3604,13 @@ class SandboxHandler(BaseHTTPRequestHandler):
             )
             return
 
-        rt = _ensure_runtime_loaded()
-        assets = rt["assets"]
+        if segs[:1] != ["api"]:  # the page's own files: never wait for the OBB load (the loading screen is one)
+            rt, assets = None, None
+        elif not _runtime_loaded and (segs[:2] == ["api", "font"] or segs[:3] == ["api", "asset", "ui"]):
+            rt, assets = None, _get_assets()
+        else:
+            rt = _ensure_runtime_loaded()
+            assets = rt["assets"]
 
         if path == "/api/fonts":
             try:
@@ -3772,8 +3842,14 @@ class SandboxHandler(BaseHTTPRequestHandler):
         )
 
     def do_POST(self):
+        global _bye_at
         parsed = urlparse(self.path)
         path = parsed.path
+        if path == "/api/bye":
+            _bye_at = time.time()
+            self._send_json({"ok": True}, status=200)
+            return
+        _bye_at = None
 
         if path == "/api/shutdown":
             client_ip = self.client_address[0] if self.client_address else ""
@@ -3910,7 +3986,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 if not adb_bin:
                     self._send_json({"error": "Không tìm thấy công cụ ADB trên máy."}, 400)
                     return
-                devs = subprocess.run([adb_bin, "devices"], capture_output=True, text=True, timeout=5).stdout.splitlines()
+                devs = subprocess.run([adb_bin, "devices"], capture_output=True, text=True, timeout=5, **_NO_WINDOW).stdout.splitlines()
                 online = [l.split()[0] for l in devs[slice(1, None)] if "\tdevice" in l]
                 if not online:
                     self._send_json({"error": "Chưa có thiết bị Android / WSA / điện thoại nào đang kết nối ADB."}, 400)
@@ -3925,8 +4001,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
                     json.dump(doc, f, indent=2, ensure_ascii=False)
                 remote = "/sdcard/Android/data/com.ea.game.pvz2_sol/files/No_Backup/CDN.9.6/levels/Custom.json"
                 dev = online[0]
-                subprocess.run([adb_bin, "-s", dev, "shell", "rm", "-f", remote.replace(".json", ".rton")], timeout=8)
-                pr = subprocess.run([adb_bin, "-s", dev, "push", tmp_path, remote], capture_output=True, text=True, timeout=12)
+                subprocess.run([adb_bin, "-s", dev, "shell", "rm", "-f", remote.replace(".json", ".rton")], timeout=8, **_NO_WINDOW)
+                pr = subprocess.run([adb_bin, "-s", dev, "push", tmp_path, remote], capture_output=True, text=True, timeout=12, **_NO_WINDOW)
                 if pr.returncode != 0:
                     self._send_json({"error": pr.stderr or pr.stdout}, 500)
                     return
@@ -3997,14 +4073,14 @@ def _find_local_python_listener_pids(port: int):
                 ["netstat", "-ano", "-p", "tcp"],
                 capture_output=True,
                 text=True,
-                timeout=3,
+                timeout=3, **_NO_WINDOW,
             )
             cand_pids = set()
             ns_all = subprocess.run(
                 ["netstat", "-ano"],
                 capture_output=True,
                 text=True,
-                timeout=3,
+                timeout=3, **_NO_WINDOW,
             )
             for line in ((ns.stdout or "") + "\n" + (ns_all.stdout or "")).splitlines():
                 parts = line.split()
@@ -4025,7 +4101,7 @@ def _find_local_python_listener_pids(port: int):
                         ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
                         capture_output=True,
                         text=True,
-                        timeout=2,
+                        timeout=2, **_NO_WINDOW,
                     )
                     out_low = (tl.stdout or "").lower()
                     if "python" in out_low or "py.exe" in out_low:
@@ -4097,7 +4173,7 @@ def _terminate_local_python_listener(port: int):
                     ["taskkill", "/F", "/T", "/PID", str(pid)],
                     capture_output=True,
                     text=True,
-                    timeout=4,
+                    timeout=4, **_NO_WINDOW,
                 )
             except Exception:
                 try:
@@ -4191,8 +4267,6 @@ def main():
             open_app_window(url)
         return
 
-    _ensure_runtime_loaded()
-
     server = None
     port = base_port
     for cand in range(base_port, base_port + _port_scan_span):
@@ -4207,7 +4281,9 @@ def main():
     if server is None:
         raise RuntimeError(f"Không thể mở cổng nội bộ {base_port}..{base_port + _port_scan_span - 1} cho Solstice Sandbox.")
 
-    threading.Thread(target=_prewarm_heavy_caches, daemon=True).start()
+    threading.Thread(target=_boot_runtime, daemon=True).start()
+    if _auto_exit:
+        threading.Thread(target=_exit_when_closed, args=(server,), daemon=True).start()
     url = f"http://{bind_host}:{port}"
     print(f"[Solstice Sandbox] Running at {url} (buildId={SERVER_BUILD_ID})", flush=True)
     if os.environ.get("NO_OPEN_BROWSER") != "1":

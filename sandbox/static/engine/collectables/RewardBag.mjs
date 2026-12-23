@@ -4,7 +4,7 @@
  * VictoryOutroModule sub_5f2684). board.endLevelBag is the bag from the drop until the white fade.
  */
 import { EASING_CURVE, boardToWorld, createMotion, startBallistic, startShrink, stepMotion } from "./CollectableMotion.mjs";
-import { burstMoneyBag, collectAllLawnItems, throwCoin } from "./LawnCoins.mjs";
+import { burstMoneyBag, collectAllLawnItems, throwCoin, zombieGroundPoint } from "./LawnCoins.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 // sub_aac8f8: 1.8 s from the last zombie to the middle of the lawn
@@ -36,6 +36,11 @@ function collectEverythingOnLawn(board) {
   collectAllLawnItems(board);
 }
 
+/** sub_5eee78 throws the reward from where the last zombie that left the board was. */
+export function rememberLastZombie(board, z) {
+  board.lastKilledZombiePos = zombieGroundPoint(board, z);
+}
+
 /** The level is won: everything on the lawn is collected and the reward is thrown from where the last zombie fell. */
 export function launchRewardBag(board) {
   if (board.endLevelBag) return;
@@ -62,6 +67,7 @@ export function launchRewardBag(board) {
   board._playSfx("Play_Spawn_Sun");
   board.endLevelBag = {
     spec,
+    standaloneImage: spec.standaloneImage,
     motion,
     x: at.x,
     y: at.y,

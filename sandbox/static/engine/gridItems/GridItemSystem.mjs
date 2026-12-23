@@ -101,6 +101,28 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
     const gProps = (gm && gm.props) || {};
     const isPushBlock = (typeof sim._isPushableBlock === "function" && sim._isPushableBlock(g)) || Boolean(gm && gm.isPushable);
 
+    // GridItemPlantConditionTarget::vfunc_72 (0xc95c50): the octopus / sauce goes with the plant it covers: it follows
+    // the plant and is removed silently (sub_8aeb28, no death clip) as soon as that plant is gone
+    if (gm && (gm.isOctoTarget || gm.isSauceTarget)) {
+      if (!g._wrappedPlant) {
+        g._wrappedPlant = sim.plants.find((p) => p && p.col === g.col && p.row === g.row && p.hp > 0 && !p.isPad && !(p.instantFuse > 0) && !p._hotPotatoMelting) || null;
+      }
+      const wp = g._wrappedPlant;
+      if (wp) {
+        if (!(wp.hp > 0) || !sim.plants.includes(wp)) {
+          sim.gridItems.splice(i, 1);
+          continue;
+        }
+        g.col = wp.col;
+        g.row = wp.row;
+      }
+    }
+    if (g._dying) {
+      g._dying.elapsed += dt;
+      if (g._dying.elapsed >= g._dying.dur) sim._destroyGridItemAt(i, { deathAnimDone: true });
+      continue;
+    }
+
     if (isPushBlock) {
       if (g.sliding) {
         g.slideElapsed = (g.slideElapsed || 0) + dt;
@@ -250,7 +272,8 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
 
     const lifeLimit = Number(gProps.Lifetime || gProps.EvaporateTimeSeconds || 0);
     if (lifeLimit > 0 && g.timer >= lifeLimit) {
-      sim.gridItems.splice(i, 1);
+      if (gm && gm.isSauceTarget) sim._destroyGridItemAt(i, null); // plays its death clip first
+      else sim.gridItems.splice(i, 1);
     }
   }
 }
@@ -288,6 +311,7 @@ export function destroyGridItemWithEffects(sim, giIdx, fromWarmThaw = false) {
     sim._shatterIceBlockItem(giIdx, fromWarmThaw);
     return;
   }
+  if (typeof sim._beginGridDeathAnim === "function" && sim._beginGridDeathAnim(g)) return;
   const gx = g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W);
   const gy = LAWN_Y + (g.row + 0.45) * CELL_H;
   if (gm) {

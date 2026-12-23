@@ -8,6 +8,7 @@
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
 import { ZombieProjectileLaunchActionDefinition } from "../zombieActions/ZombieProjectileLaunchActionDefinition.mjs";
+import { isLilyPadPlant } from "../boardEntities/PlantGroup.mjs";
 
 const FLT_MAX_SENTINEL = 3.4028235e+38; // 0x7f7fffff initialized in setupFromProps (0xacbddc)
 
@@ -117,13 +118,9 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     if (target.isGridItem || target.gridItemType || /shield|iceblock|glacier|grave|surfboard/i.test(gId)) {
       return false;
     }
+    // a lily pad is a grid item in the engine: the zombie chews it (vfunc_127 0xacc4ec), it does not toss at it
+    if (this.m_board && isLilyPadPlant(this.m_board, target)) return false;
     return typeof target.col === "number" && typeof target.row === "number";
-  }
-
-  // True when an octopus projectile launched by this zombie is still mid-flight toward plant p
-  cppIsTargetAwaitingInFlightSquid(plant, board = null) {
-    if (!plant || !this._cppInFlightPlant || this._cppInFlightPlant !== plant) return false;
-    return this.cppGetSimTime(board) < Number(this._cppInFlightUntil || 0);
   }
 
   // Bridge for Zombie::vfunc_108() AttackRect target query on current lane
@@ -131,9 +128,7 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     if (this._cppLiveEatTarget && this._cppLiveEatTarget.hp > 0) {
       const liveTarget = this._cppLiveEatTarget;
       this._cppLiveEatTarget = null;
-      if (!this.cppIsTargetAwaitingInFlightSquid(liveTarget, board)) {
-        return liveTarget;
-      }
+      return liveTarget;
     }
     // Under ?engine=cpp, let BoardUpdate's eat phase invoke cppOnEatTarget -> updateStateEat on contact
     if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
@@ -179,9 +174,13 @@ export class ZombieBeachOctopus extends ZombieWithActions {
       let bestCol = -999;
       for (const p of b.plants) {
         if (!p || !(p.hp > 0) || Number(p.row) !== zRow) continue;
-        if (this.cppIsTargetAwaitingInFlightSquid(p, b)) continue;
         if (typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(p)) continue;
+        // GridItemLilyPad::vfunc_50 (0xdef5c4): a bare pad on land is a target for a Gargantuar only; in water it can be
+        // chewed, after the plant standing on it
+        const isPad = isLilyPadPlant(b, p);
+        if (isPad && !(typeof b.tideCol === "number" && p.col >= b.tideCol)) continue;
         if (b._rectsOverlapStrictBoard(atk, b._getPlantCollisionRectBoard(p))) {
+          if (isPad && bestPlant && Number(p.col) === bestCol) continue;
           if (Number(p.col) >= bestCol) {
             bestCol = Number(p.col);
             bestPlant = p;
@@ -199,9 +198,6 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     if (board && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: board, writable: true, enumerable: false, configurable: true });
     }
-    if (target && this.cppIsTargetAwaitingInFlightSquid(target, board)) {
-      return true;
-    }
     this._cppLiveEatTarget = target || null;
     return Boolean(this.updateStateEat(board));
   }
@@ -214,14 +210,9 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     if (!this._cppForcedActionTarget && typeof def.registerActionSymbols === "function" && !def.registerActionSymbols(this, b)) {
       return null;
     }
-    const handler = typeof def.createActionHandler === "function"
+    return typeof def.createActionHandler === "function"
       ? def.createActionHandler(this, b, this._cppForcedActionTarget || null)
       : super.cppCreateActionHandler(def);
-    if (handler && handler.m_target) {
-      this._cppInFlightPlant = handler.m_target;
-      this._cppInFlightUntil = this.cppGetSimTime(b) + 3.4;
-    }
-    return handler;
   }
 
   // sub_107af44 (0x107af44): validates target via def.registerActionSymbols, creates handler via def.createActionHandler, and enters action state
@@ -261,10 +252,6 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     this._cppForcedActionTarget = null;
     if (!handler) return false;
 
-    if (handler.m_target) {
-      this._cppInFlightPlant = handler.m_target;
-      this._cppInFlightUntil = this.cppGetSimTime(b) + 3.4;
-    }
     this.m_cppHandler = handler;
     this.eating = false;
     if (typeof handler.cppStart === "function") {
@@ -446,8 +433,6 @@ export class ZombieBeachOctopus extends ZombieWithActions {
     this.m_trackedTargets = [];
     this.m_nextLaunchTime = FLT_MAX_SENTINEL;
     this._cppOctoEating = false;
-    this._cppInFlightPlant = null;
-    this._cppInFlightUntil = 0;
   }
 
   // ZombieBeachOctopus::vfunc_189 @ 0xbfeb58

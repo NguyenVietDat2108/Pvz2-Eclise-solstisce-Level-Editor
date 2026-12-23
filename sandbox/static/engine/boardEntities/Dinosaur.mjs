@@ -3,9 +3,8 @@
  * libPVZ2.so Dinosaur (vtable 0x2497f70, 96 slots) -> Creature -> BoardEntity -> ... -> Sexy::RtObject.
  *
  * Shared engine behaviour of the dinosaurs, on the live objects of board.activeDinos (RtClassRegistry promotes them to
- * their species class; no constructor runs, so everything is set up on the first step). A species that defines
- * cppStepDinosaur runs its own state machine through cppDriveDinosaur below (DinosaurRaptor, DinosaurPterodactyl);
- * the others are still driven by DinosaurRuntime.stepDinos.
+ * their species class; no constructor runs, so everything is set up on the first step). Each species runs its own state
+ * machine through cppDriveDinosaur below (cppStepDinosaur).
  *
  * Positions are kept in board units (600p) through cppX / cppSetPos; dn.x stays the screen position the renderer and the
  * editor read, dn._flyLiftY the height above the ground in screen px.
@@ -28,6 +27,8 @@ export const CREATURE_STATE = Object.freeze({ IDLE: 0, WALK: 1, READY: 3, ACTION
 export const ZCOND = Object.freeze({
   HYPNOTIZED: 23, ICECUBED: 31, PRESENT_BOXED: 34, SHRINKING: 43, SHRUNKEN: 44, STONEBLOCKED: 60, STICKYBOMBED: 61, PETRIFIED: 62,
 });
+
+const IMMOVABLE_CONDITIONS = [ZCOND.ICECUBED, ZCOND.PRESENT_BOXED, ZCOND.STONEBLOCKED];
 
 function rigApi() {
   return typeof window !== "undefined" ? window.SolsticeAnimRig : null;
@@ -196,8 +197,8 @@ export class Dinosaur extends Creature {
     return this.popAnim && b && typeof b._getPam === "function" ? b._getPam("popanim", this.popAnim) : null;
   }
 
-  // sub_9e13b8 / sub_9dc3e4: the variants are prefix, prefix2, prefix3 ... until one is missing; the index runs from 0 to
-  // count - 1 and both 0 and 1 mean the plain prefix, so the last variant never plays
+  // sub_9e13b8 counts the variants prefix, prefix2, prefix3 ... until one is missing; sub_9dc3e4 names index 0 prefix and
+  // index i prefix(i+1)
   cppVariantCount(pam, prefix) {
     const api = rigApi();
     if (!api || !pam || typeof api.hasClip !== "function") return 1;
@@ -216,7 +217,7 @@ export class Dinosaur extends Creature {
         anim.index = k >= anim.index ? k + 1 : k;
       }
     } else anim.index = 0;
-    anim.clip = anim.index > 1 ? anim.prefix + anim.index : anim.prefix;
+    anim.clip = anim.index > 0 ? anim.prefix + (anim.index + 1) : anim.prefix;
     this.clip = anim.clip;
   }
 
@@ -348,6 +349,11 @@ export class Dinosaur extends Creature {
     return Boolean(z._pteroGrabbedBy || z._stegoGrabbedBy || z.launchArc || z.swingState || z.parachutePhase || z.isUnderDancerPiano);
   }
 
+  // sub_c4cdf4: not flagged unmovable (+0x170 bit 18: in flight, held on a tail) and not boxed, iced or stoned
+  cppIsMovable(z) {
+    return !z._untargetableByPlants && !IMMOVABLE_CONDITIONS.some((c) => this.cppZombieHas(z, c));
+  }
+
   cppIsUnaffected(z) {
     const list = this.cppProps().UnaffectedZombies;
     if (!list) return false;
@@ -355,10 +361,42 @@ export class Dinosaur extends Creature {
     return evalRestrictionSet(this.m_board, list, [z.id, z.typeName], (zm && zm.classChain) || z.classChain || []);
   }
 
-  cppZombiesIn(rect) {
+  // A zombie's position and grid cell (sub_10b035c: floor((x-200)/64), floor((y-160)/76)), y on the ground line of its lane
+  cppZombieCell(z) {
+    const lane = typeof z.visualRow === "number" ? z.visualRow : Number(z.row || 0);
+    const bx = this.m_board._screenToBoardX(z.x);
+    const by = 222 + lane * 76;
+    return { x: Math.trunc(bx), y: Math.trunc(by), col: Math.floor((bx - 200) / 64), row: Math.floor((by - 160) / 76) };
+  }
+
+  // sub_86f340: zombies this dinosaur may act on whose hit rectangle overlaps rect, in the lanes given or else the lanes
+  // rect covers
+  cppZombiesIn(rect, minRow = Math.trunc((rect.mY - 160) / 76), maxRow = Math.trunc((rect.mY + rect.mHeight - 160) / 76)) {
     const b = this.m_board;
-    return (b.zombies || []).filter((z) => z && !this.cppIsDying(z)
-      && b._rectsOverlapStrictBoard(rect, b._getZombieCollisionRectBoard(z)) && this.canAffectZombie(z));
+    return (b.zombies || []).filter((z) => {
+      if (!z || this.cppIsDying(z)) return false;
+      const { row } = this.cppZombieCell(z);
+      return row >= minRow && row <= maxRow && b._rectsOverlapStrictBoard(rect, b._getZombieCollisionRectBoard(z))
+        && this.canAffectZombie(z);
+    });
+  }
+
+  // sub_86efa4: every zombie whose position is inside rect (right and bottom edges excluded); the caller filters
+  cppZombiesAt(rect) {
+    return (this.m_board.zombies || []).filter((z) => {
+      if (!z) return false;
+      const c = this.cppZombieCell(z);
+      return c.x >= rect.mX && c.x < rect.mX + rect.mWidth && c.y >= rect.mY && c.y < rect.mY + rect.mHeight;
+    });
+  }
+
+  // sub_86f180: every zombie whose grid cell lies in the block of cells; the caller filters
+  cppZombiesInGrid(col, row, width, height) {
+    return (this.m_board.zombies || []).filter((z) => {
+      if (!z) return false;
+      const c = this.cppZombieCell(z);
+      return c.col >= col && c.col < col + width && c.row >= row && c.row < row + height;
+    });
   }
 
   // ------------------------------------------------------------------------------------------------ vtable slots

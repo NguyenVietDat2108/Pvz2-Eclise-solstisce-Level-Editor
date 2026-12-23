@@ -158,13 +158,10 @@ export class ZombieProspector extends Zombie {
       return this.m_prospectorState === PROSPECTOR_STATE_STUNNED;
     }
 
-    // Water / active chill or freeze check before launch
+    // Only chill, freeze and gum put the fuse out (vfunc_71 0xaf0e40). The fuse tick in vfunc_29 (0xaf0974) has no
+    // water test, so a Prospector standing in the tide still blasts off.
     if (!this.walkingRight && this.m_dynamiteLit && !this.dynamiteOut) {
-      const prosInWater = Boolean(
-        b && typeof b.tideCol === "number" && b.tideCol < L.COLS &&
-        this.x >= L.LAWN_X + b.tideCol * L.CELL_W + 14
-      );
-      if ((this.chillTimer || 0) > 0 || (this.freezeTimer || 0) > 0 || prosInWater) {
+      if ((this.chillTimer || 0) > 0 || (this.freezeTimer || 0) > 0) {
         this.onConditionApplied(b, 0, 0);
       }
     }
@@ -407,18 +404,24 @@ export class ZombieProspector extends Zombie {
     const dx = curBoardX - this.m_lastSmokeBoardX;
     const dy = curBoardY - this.m_lastSmokeBoardY;
     const dist = Math.hypot(dx, dy);
-    if (dist >= 10.0 && b && Array.isArray(b.splats)) {
+    // One puff every 10 BU of flight, each puff its own separate cloud: the last puff point is advanced 10 BU at a
+    // time along the path (the leftover distance carries to the next frame). The old loop re-stamped the previous
+    // frame's end point and the current position every frame, which merged the puffs into one solid smoke line.
+    const SMOKE_STEP_BU = 10.0;
+    if (dist >= SMOKE_STEP_BU && b && Array.isArray(b.splats)) {
       if (typeof b._getPam === "function") {
         b._getPam("popanim", "POPANIM_EFFECTS_ZOMBIE_PROSPECTOR_SMOKE_ARC");
       }
       const nx = dx / dist;
       const ny = dy / dist;
       const smokeClips = ["animation", "animation2", "animation3"];
-      for (let s = dist; s >= 0.0; s -= 10.0) {
+      const steps = Math.floor(dist / SMOKE_STEP_BU);
+      for (let k = 1; k <= steps; k++) {
+        const along = k * SMOKE_STEP_BU;
         // sub_14a4210 @ 0x14a4210: Sexy::RandRangeFloat(-10.0f, 10.0f) in ZombieProspector::vfunc_208 (0xaf1598)
         const jitter = (Math.random() * 20.0) - 10.0;
-        const bx = (curBoardX - nx * (dist - s)) - ny * jitter;
-        const by = (curBoardY - 30.0 - ny * (dist - s)) + nx * jitter;
+        const bx = (this.m_lastSmokeBoardX + nx * along) - ny * jitter;
+        const by = (this.m_lastSmokeBoardY - 30.0 + ny * along) + nx * jitter;
         const sClip = smokeClips[(this._prosSmokeIdx || 0) % smokeClips.length];
         this._prosSmokeIdx = (this._prosSmokeIdx || 0) + 1;
         const sx = typeof b._boardToScreenX === "function"
@@ -437,8 +440,8 @@ export class ZombieProspector extends Zombie {
           dur: 0.35,
         });
       }
-      this.m_lastSmokeBoardX = curBoardX;
-      this.m_lastSmokeBoardY = curBoardY;
+      this.m_lastSmokeBoardX += nx * steps * SMOKE_STEP_BU;
+      this.m_lastSmokeBoardY += ny * steps * SMOKE_STEP_BU;
     }
   }
 

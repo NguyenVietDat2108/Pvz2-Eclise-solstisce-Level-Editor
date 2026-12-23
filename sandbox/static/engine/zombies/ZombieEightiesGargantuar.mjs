@@ -7,6 +7,7 @@
  */
 import { ZombieGargantuar } from "./ZombieGargantuar.mjs";
 import { ZOMBIE_STATE } from "../core/CppCores.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 
 // ZombieGargantuar state registered by sub_b53900 (0xb53900):
 //   16 -> ZS_Gargantuar_Smashing
@@ -99,6 +100,8 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
       return 0;
     }
     const ev = typeof cmd === "string" ? cmd : (typeof _arg === "string" ? _arg : "");
+    // vfunc_170 calls ZombieGargantuar's handler first; its "cannon_fire" throws the imp
+    if (ev === "cannon_fire") return super.onPopAnimEvent(cmd, _arg, _frame);
     const isSmashEvent = ev === "smash_left" || ev === "smash_righ" || (ev.length >= 10 && ev.slice(0, 10) === "smash_righ");
     if (isSmashEvent && !this._boardAlreadySquished) {
       const b = this.m_board;
@@ -107,7 +110,7 @@ export class ZombieEightiesGargantuar extends ZombieGargantuar {
         const props = this.cppResolveEightiesGargProps();
         // ZOMBIEPROPERTIES.json ZombieEightiesGargantuar SmashDamage = 999999
         const smashDmg = Number(this.smashDamage || props.SmashDamage || 1500);
-        b._squishPlant(eatVictim, this, smashDmg);
+        smashPlantStack(b, eatVictim.col, eatVictim.row, (p) => b._squishPlant(p, this, smashDmg)); // sub_1337020
       }
     }
     if (this.m_isJamming && isSmashEvent) {

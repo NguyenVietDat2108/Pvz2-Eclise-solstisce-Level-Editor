@@ -2,6 +2,9 @@
 import { popPirateBarrelImps } from "./PirateBarrelImps.mjs";
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
+import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
+import { rememberLastZombie } from "../collectables/RewardBag.mjs";
+import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs";
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -1088,7 +1091,6 @@ export function installZombieRuntime() {
       }
 
       const sunDenominations = [];
-      const coinDenominations = [];
       let defaultSunValue = 0;
       for (const ct of cat.collectableTypes || []) {
         const od = (ct && ct.obb && ct.obb.objdata) || {};
@@ -1099,14 +1101,9 @@ export function installZombieRuntime() {
           if (defaultSunValue === 0 && (od.ExpireDuration ?? 1) >= 10 && (od.Scale ?? 1) === 1) {
             defaultSunValue = od.SunValue;
           }
-        } else if (ct.objclass === "CollectableCoinType" && typeof od.CoinValue === "number" && od.CoinValue > 0 && od.CoinValue <= 1000) {
-          if (!coinDenominations.includes(od.CoinValue)) {
-            coinDenominations.push(od.CoinValue);
-          }
         }
       }
       sunDenominations.sort((a, b) => b - a);
-      coinDenominations.sort((a, b) => a - b);
       if (defaultSunValue <= 0 && sunDenominations.length > 0) {
         defaultSunValue = sunDenominations[Math.floor(sunDenominations.length / 2)];
       }
@@ -1204,7 +1201,6 @@ export function installZombieRuntime() {
         condValueToName,
         toggleTemplate,
         sunDenominations,
-        coinDenominations,
         defaultSunValue,
         localObjectsByAlias,
         localZombiesByType,
@@ -3024,6 +3020,7 @@ export function installZombieRuntime() {
       if (isGeneralCaesar && typeof z.setupFromProps === "function") {
         z.setupFromProps(this);
       }
+      assignZombieLoot(this, z);
       return z;
     },
 
@@ -3390,7 +3387,10 @@ export function installZombieRuntime() {
       if (typeof z._eatSfxNextTime === "number" && now <= z._eatSfxNextTime) return;
       z._eatSfxNextTime = now + 1.0;
       const pan = (z.x - LAWN_X) / CELL_W;
-      if (z.soundOnEat) this._playSfx(z.soundOnEat, pan);
+      // ZombieEighties8BitBasic::vfunc_203 (0xb26850) replaces the zombie's SoundOnEat with Play_Zomb_Eighties_8Bit_Chomp
+      const zEatChain = Array.isArray(z.classChain) ? z.classChain : [];
+      if (zEatChain.includes("ZombieEighties8BitBasic")) this._playSfx("Play_Zomb_Eighties_8Bit_Chomp", pan);
+      else if (z.soundOnEat) this._playSfx(z.soundOnEat, pan);
       let chomp = "Play_Chomp_Soft";
       if (targetIsPlant && target) {
         const pcat = this.plantMap.get(String(target.id || "").toLowerCase()) || null;
@@ -3439,7 +3439,7 @@ export function installZombieRuntime() {
           if (targetPlant._sbState === 13 && (targetPlant._sbPhaseElapsed || 0) <= (targetPlant._sbInvulnSec || 0.35)) {
             return;
           }
-          if (targetPlant._sbState === 12 && z && typeof this._h4_isValidSpringbeanTarget === "function" && this._h4_isValidSpringbeanTarget(targetPlant, z, false)) {
+          if (targetPlant._sbState === 12 && z && typeof this._h4_isValidSpringbeanTarget === "function" && this._h4_isValidSpringbeanTarget(targetPlant, z, true)) {
             return;
           }
         }
@@ -3592,6 +3592,11 @@ export function installZombieRuntime() {
         if (targetPlant.m_framework.getWeaponSpawnOffset(this, 0)) {
           return;
         }
+      }
+      if (dmg > 0 && pFwChain.includes("PlantMurkadamia") && targetPlant.m_framework && typeof targetPlant.m_framework.absorbDamage === "function") {
+        // PlantMurkadamia::vfunc_77 @ 0xfbf520: murk shield (sends part of the bite back), then Plant Food shield
+        dmg = targetPlant.m_framework.absorbDamage(this, dmg, z, true);
+        if (dmg <= 0) return;
       }
       targetPlant.hp -= dmg;
       targetPlant.regenTimer = 0;
@@ -4279,8 +4284,9 @@ export function installZombieRuntime() {
 
     _damageZombie(z, amount, ignoreShield, conds, isFire = false, opts = null) {
       if (!z || z.invincible || z.bleedingOut || z.mowedDown || (z.hp <= 0 && !(opts && opts.allowDead))) return;
-      // Zombie::vfunc_21 (0xc4d594): held by a Pterodactyl (flag 0x80000) or thrown off the lawn (state 8), nothing hits it
-      if (z._pteroGrabbedBy || z._flick) return;
+      // Zombie::vfunc_21 (0xc4d594): held by a Pterodactyl or a Stegosaurus (flag 0x80000) or thrown off the lawn
+      // (state 8), nothing hits it
+      if (z._pteroGrabbedBy || z._stegoGrabbedBy || z._flick) return;
       const idx = this._h3_ensureZombieEngineIndex();
       const flags = ((opts && opts.damageFlags) || []).map((f) => String(f).toLowerCase());
       const flagSet = new Set(flags);
@@ -4404,7 +4410,8 @@ export function installZombieRuntime() {
       }
 
       if (fireHit) {
-        if (z.isNewspaper && !z.enraged) {
+        // fire only sets a newspaper alight (NewspaperArmor::vfunc_16, see the armor loop below); the help desk laptop is its own case
+        if (z.isHelpdesk && z.isNewspaper && !z.enraged) {
           this._triggerHelpdeskLaptopThrowOrNewspaperRage(z, true);
         }
         z.chillTimer = 0;
@@ -4462,9 +4469,13 @@ export function installZombieRuntime() {
           }
           if (z.isStiltwalker && !ar.helm && z.stiltsLost) continue;
 
-          const isShieldSkipped = ar.shield && !ar.helm && (ar.isTopOverheadShield
-            ? (!flagSet.has("lobbed") && !flagSet.has("catapult") && !flagSet.has("bypass_shield") && !zapBypassesShield && !isAshFlag && !isFatalFlag && !isSuperFatal && !isMowerFlag)
-            : bypassShield);
+          // NewspaperArmor keeps Armor::vfunc_13 (0x11519a0), which skips an armor only for damage-flag bits 2 / 3, so the
+          // hit's flags decide (not the ignoreShield shortcut that lobbed shots pass): lobbed, catapult and fire hits tear the paper
+          const isShieldSkipped = ar.isNewspaperSheet
+            ? (flagSet.has("bypass_shield") || zapBypassesShield || isFatalFlag || isSuperFatal || isMowerFlag)
+            : ar.shield && !ar.helm && (ar.isTopOverheadShield
+              ? (!flagSet.has("lobbed") && !flagSet.has("catapult") && !flagSet.has("bypass_shield") && !zapBypassesShield && !isAshFlag && !isFatalFlag && !isSuperFatal && !isMowerFlag)
+              : bypassShield);
           if (isShieldSkipped) continue;
 
           const oldArmorHp = Math.max(0, Number(ar.hp || 0));
@@ -4474,6 +4485,12 @@ export function installZombieRuntime() {
             this._h3_syncArmorDamageLayer(ar);
             if (ar.hp < oldArmorHp) {
               hitArmor = true;
+              // NewspaperArmor::vfunc_16 (0x1153438): the first fire damage sets the paper alight (its FireLayer); it still
+              // has to lose all its health before the zombie enrages
+              if (ar.isNewspaperSheet && fireHit) {
+                ar.burnedByFire = true;
+                z._newspaperBurnedByFire = true;
+              }
               if (!flagSet.has("no_sound") && ar.impactSoundEvent && typeof this._playSfx === "function") {
                 this._playSfx(ar.impactSoundEvent, (z.x - LAWN_X) / CELL_W);
               }
@@ -5064,6 +5081,8 @@ export function installZombieRuntime() {
         elapsed: 0,
         dur: 66.0 / 30.0,
       });
+      // ZombieBull::vfunc_71 (0xae53a0, shared by ZombieBullVeteran): condition 23 starts ZS_BULL_Rearing
+      if (z.isBull && typeof z.onConditionApplied === "function") z.onConditionApplied(this, 23);
     },
 
     _isMetalArmorZombie(z) {
@@ -5223,6 +5242,7 @@ export function installZombieRuntime() {
     _dropZombieLootAndScoreOnce(z) {
       if (!z || z.lootDropped) return;
       z.lootDropped = true;
+      rememberLastZombie(this, z);
       // C++ class cores (?engine=cpp): Zombie::vfunc_12 (removal) of the class, e.g. ZombieDarkWizard turns its sheep back
       if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && typeof z.vfunc_12 === "function") z.vfunc_12();
       const idx = this._h3_ensureZombieEngineIndex();
@@ -5234,8 +5254,8 @@ export function installZombieRuntime() {
         this._spawnPfDrop(clamp(z.x, LAWN_X + 26, LAWN_X + COLS * CELL_W - 22), LAWN_Y + (zRowSafe + 0.48) * CELL_H);
       }
 
-      if (z.collectableType && typeof this._spawnLawnCoin === "function") {
-        this._spawnLawnCoin(clamp(z.x, LAWN_X + 24, LAWN_X + COLS * CELL_W - 22), LAWN_Y + (zRowSafe + 0.5) * CELL_H, 10, 0, z.collectableType);
+      if (z.collectableType) {
+        dropLoot(this, z.collectableType, zombieGroundPoint(this, z));
       } else if (z.isCarnieMonkey && typeof z.onDeathCleanup === "function") {
         // ZombieCarnieMonkey::vfunc_185 (0xbf4c20 -> sub_14a4318 & sub_894668)
         z.onDeathCleanup(this);
@@ -5450,11 +5470,7 @@ export function installZombieRuntime() {
         this._releaseZombieCritters(z);
       }
 
-      if (!z.collectableType && Math.random() < 0.35) {
-        const cDenoms = idx.coinDenominations.length >= 2 ? idx.coinDenominations : [10, 100];
-        const cnVal = Math.random() < 0.2 ? cDenoms[1] : cDenoms[0];
-        this._spawnLawnCoin(clamp(z.x + (Math.random() - 0.5) * 18, LAWN_X + 24, LAWN_X + COLS * CELL_W - 22), LAWN_Y + (zRowSafe + 0.52) * CELL_H, cnVal, 0);
-      }
+      dropZombieLoot(this, z);
 
       const countsToKilled = !(z.extraProps && (z.extraProps.CountsToZombiesKilled === false || z.extraProps.countsToZombiesKilled === false));
       if (countsToKilled) {
@@ -5509,11 +5525,24 @@ export function installZombieRuntime() {
     },
 
     // ZombieDarkWizard::sub_afc3ec (0xafc3ec): play 33-frame "animation2" (Play_Zomb_DarkAges_Sheep_Explosion) when reverting sheeped plants
+    // True while whatever sheeped this plant (a Wizard zombie, or a Sheep Amulet grid item) is still active.
+    _isSheepSourceActive(sp) {
+      const src = sp && sp.sheepedBy;
+      if (!src || !(src.hp > 0)) return false;
+      if (Array.isArray(this.zombies) && this.zombies.includes(src)) return true;
+      if (sp._sheepByGridItem && Array.isArray(this.gridItems) && this.gridItems.includes(src)) {
+        return !(typeof sp._sheepUntil === "number" && Number(this.time || 0) >= sp._sheepUntil);
+      }
+      return false;
+    },
+
     _revertWizardSheepPlant(sp) {
       if (!sp || !sp.sheepedBy) return;
       const sheepPam = sp._sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
       const shOff = sp._sheepOffset || { mX: 0, mY: 20 };
       sp.sheepedBy = null;
+      sp._sheepByGridItem = undefined;
+      sp._sheepUntil = undefined;
       sp._sheepElapsed = undefined;
       sp._sheepOffset = undefined;
       if (Array.isArray(this.splats)) {

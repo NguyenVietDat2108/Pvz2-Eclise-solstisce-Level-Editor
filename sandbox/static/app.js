@@ -590,7 +590,77 @@
     }
   }
 
+  // Another level opened: its art loads behind the game's zombie-face screen (boot.js).
+  function withLevelScreen(job) {
+    const boot = window.SolsticeBoot;
+    if (!boot) return job();
+    return boot.transition(job, () => boot.loadLevelArt(SIM, STATE, CATALOG, 8000));
+  }
+
+  // Everything the first minutes of editing need, fetched behind the start-up screen (boot.js).
+  async function warmUpEditor(boot) {
+    const v = assetVerQuery;
+    try {
+      await boot.preload("Loading plant images…",
+        (CATALOG.plants || []).flatMap((p) => [`/api/asset/plant/${p.id}.png${v}`, resolvePlantPacketBgUrl(p)]), 0.65, 0.73);
+      await boot.preload("Loading zombie images…",
+        (CATALOG.zombies || []).map((z) => `/api/asset/zombie/${zombiePortraitId(z.id)}.png${v}`), 0.73, 0.82);
+      const gridImgs = await boot.preload("Loading grid item images…",
+        (CATALOG.gridItems || []).map((g) => `/api/asset/grid/${String(g.id).toLowerCase()}.png${v}`), 0.82, 0.85);
+      boot.setStage("Drawing zombie cards…");
+      await prerenderCardArt(gridImgs, (f) => boot.setProgress(0.85 + 0.12 * f), 30000);
+      boot.setStage("Loading the level…");
+      await boot.loadLevelArt(SIM, STATE, CATALOG, 8000);
+    } catch (_) {
+      // a missing image must not keep the screen up
+    }
+    boot.finish();
+  }
+
+  // The tier picked in the palette and the tiers picked per plant in the Seed Chooser / Almanac come back next start.
+  // The chooser changes them from several places in the engine, so they are saved when they differ from the last save.
+  // (Costume choices are saved by the engine itself.)
+  const TIER_PREFS_STORE_KEY = "solstice.tiers.v1";
+  let savedTierPrefs = "";
+
+  function tierPrefsText() {
+    return JSON.stringify({ palette: selectedPlantLevel, chooser: SIM.chooserTier, plants: SIM.chooserPlantTiers || {} });
+  }
+
+  function restoreTierPrefs() {
+    let prefs = null;
+    try { prefs = JSON.parse(window.localStorage.getItem(TIER_PREFS_STORE_KEY) || "null"); } catch (_) {}
+    if (prefs) {
+      const isTier = (t) => Number.isInteger(t) && t >= 1 && t <= 3;
+      if (prefs.palette === null || Number.isInteger(prefs.palette)) selectedPlantLevel = prefs.palette;
+      if (isTier(prefs.chooser)) SIM.chooserTier = prefs.chooser;
+      for (const [id, tier] of Object.entries(prefs.plants || {})) {
+        if (isTier(tier)) SIM.chooserPlantTiers[id] = tier;
+      }
+      document.querySelectorAll("#plantTierBar .tier-btn").forEach((x) => {
+        x.classList.toggle("active", x.dataset.level === String(selectedPlantLevel));
+      });
+    }
+    savedTierPrefs = tierPrefsText();
+  }
+
+  function saveTierPrefs() {
+    if (!SIM) return;
+    const text = tierPrefsText();
+    if (text === savedTierPrefs) return;
+    try {
+      window.localStorage.setItem(TIER_PREFS_STORE_KEY, text);
+      savedTierPrefs = text;
+    } catch (_) {}
+  }
+
   async function init() {
+    const boot = window.SolsticeBoot;
+    if (boot) {
+      await boot.serverReady;
+      boot.setStage("Loading the editor…");
+      boot.setProgress(0.62);
+    }
     const [catRes, modCnRes] = await Promise.all([
       fetch(`/api/catalog${assetVerQuery}`),
       fetch(`/solstice_codenames.json${assetVerQuery}`).catch(() => null),
@@ -870,6 +940,9 @@
       },
     });
     applyAccountUpgrades(loadAccountUpgrades(), false);
+    restoreTierPrefs();
+    setInterval(saveTierPrefs, 500);
+    window.addEventListener("pagehide", saveTierPrefs);
 
     syncUIFromState();
     SIM.setMode("setup", STATE);
@@ -878,6 +951,7 @@
     const apkCnt = (dr.apk && dr.apk.unpackedFiles) || 0;
     const obbCnt = (dr.obb && dr.obb.unpackedSubfiles) || 0;
     setStatus(`APK ${apkCnt}/${apkCnt} + OBB ${obbCnt}/${obbCnt} | ${CATALOG.plants.length} cây | ${CATALOG.zombies.length} quái | ${LEVELS_INDEX.obb.length} màn`);
+    if (boot) warmUpEditor(boot);
   }
 
   function fitStageBox() {
@@ -1085,7 +1159,7 @@
     if (!el) return;
     el.textContent = msg;
     el.title = msg;
-    el.style.color = isErr ? "#e06c75" : "#969696";
+    el.style.color = isErr ? "#e06c75" : "#a9a183";
   }
 
   function updateJsonMetaLabel(text, tone = "normal") {
@@ -1093,8 +1167,8 @@
     if (!el) return;
     el.textContent = text;
     if (tone === "err") el.style.color = "#e06c75";
-    else if (tone === "warn") el.style.color = "#e5c07b";
-    else el.style.color = "#8a8a93";
+    else if (tone === "warn") el.style.color = "#f4c55c";
+    else el.style.color = "#a39b7a";
   }
 
   // whether an editor view (old dock tab id: waves, props = JSON, elm, schema) is on screen in the level settings panel
@@ -1759,7 +1833,7 @@
       }
     };
 
-    $("btnNewLevel").onclick = async () => {
+    $("btnNewLevel").onclick = () => withLevelScreen(async () => {
       const res = await fetch(`/api/catalog${assetVerQuery}`);
       const d = await res.json();
       STATE = d.defaultState;
@@ -1775,7 +1849,7 @@
       syncQuickFlagFromState();
       if (SIM.mode === "battle") SIM.resetWithState(STATE);
       setStatus("Đã tạo màn mới.");
-    };
+    });
 
     $("btnSaveDisk").onclick = async () => {
       const fname = $("saveFilename").value.trim() || "Custom_Sandbox.json";
@@ -2178,15 +2252,17 @@
         setStatus(out.error || "Không nhập được tệp ELM .xlsx!", true);
         return;
       }
-      captureEditorHistorySnapshot();
-      STATE = out.state;
-      selectedWaveIdx = 0;
-      rawJsonEditedByUser = false;
-      rawJsonDirtyFromEditor = true;
-      const cleanStem = file.name.replace(/\.xlsx$/i, "").replace(/[^A-Za-z0-9_.-]+/g, "_");
-      if ($("saveFilename") && cleanStem) $("saveFilename").value = `${cleanStem}.json`;
-      syncUIFromState();
-      if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+      await withLevelScreen(async () => {
+        captureEditorHistorySnapshot();
+        STATE = out.state;
+        selectedWaveIdx = 0;
+        rawJsonEditedByUser = false;
+        rawJsonDirtyFromEditor = true;
+        const cleanStem = file.name.replace(/\.xlsx$/i, "").replace(/[^A-Za-z0-9_.-]+/g, "_");
+        if ($("saveFilename") && cleanStem) $("saveFilename").value = `${cleanStem}.json`;
+        syncUIFromState();
+        if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+      });
       const totZ = (out.summary && out.summary.allZombies && out.summary.allZombies.total) || 0;
       setStatus(`Đã nhập ELM .xlsx: ${file.name} (${(STATE.waves || []).length} đợt, ${totZ} quái, Ramp ${(out.elmMeta && out.elmMeta.pointGuide) || ""})`);
     } catch (err) {
@@ -2237,18 +2313,20 @@
         setStatus(out.error || "JSON ELM không hợp lệ!", true);
         return;
       }
-      captureEditorHistorySnapshot();
-      STATE = out.state;
-      if (parsed && typeof parsed["#comment"] === "string") {
-        if (!STATE.elmMeta) STATE.elmMeta = {};
-        const mRamp = /Ramp:\s*([^|]+)/i.exec(parsed["#comment"]);
-        if (mRamp) STATE.elmMeta.pointGuide = mRamp[1].trim();
-      }
-      selectedWaveIdx = 0;
-      rawJsonEditedByUser = false;
-      rawJsonDirtyFromEditor = true;
-      syncUIFromState();
-      if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+      await withLevelScreen(async () => {
+        captureEditorHistorySnapshot();
+        STATE = out.state;
+        if (parsed && typeof parsed["#comment"] === "string") {
+          if (!STATE.elmMeta) STATE.elmMeta = {};
+          const mRamp = /Ramp:\s*([^|]+)/i.exec(parsed["#comment"]);
+          if (mRamp) STATE.elmMeta.pointGuide = mRamp[1].trim();
+        }
+        selectedWaveIdx = 0;
+        rawJsonEditedByUser = false;
+        rawJsonDirtyFromEditor = true;
+        syncUIFromState();
+        if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+      });
       setStatus(`Đã nạp JSON từ ô Level Code!D9 (${(STATE.waves || []).length} đợt).`);
     } catch (err) {
       setStatus(`Lỗi cú pháp JSON D9: ${err.message || err}`, true);
@@ -2391,6 +2469,7 @@
       return `Unlisted (${item.homeWorld || item.category || "other"})`;
     }
     if (kind === "grid" || kind === "gridItems") {
+      if (item.paletteKind === "plant") return "Other";
       const mg = getModGridEntry(low);
       if (mg) return mg.group;
       return `Unlisted (${item.category || "other"})`;
@@ -2583,31 +2662,137 @@
     SIM._renderOffsetX = prevOff;
   }
 
+  // A zombie card picture is drawn from its rig (a canvas render plus a PNG encode). Doing that for every card each
+  // time the Zombies tab opened froze the page for more than a second, so the finished pictures are kept: the cards of
+  // the standard list are drawn behind the start-up screen (prerenderCardArt), any other card when it scrolls into view.
+  const zombieThumbCache = new Map();
+  const zombieThumbFailed = new Set(); // no rig picture: the card shows the server's PNG
+  const gridThumbDrawn = new Set(); // grid items whose live picture was drawn ahead
+  const zombieThumbQueue = [];
+  let zombieThumbPumping = false;
+  let zombieThumbObserver = null;
+
+  // Draws every picture a tab needs before the tab is opened, so no card changes size or pops in later: the standard
+  // zombie cards, the grid items whose card is a live render, and the rigs of the dinosaur cards.
+  async function prerenderCardArt(gridImgs, onProgress, timeoutMs) {
+    if (!SIM || typeof SIM.getZombiePortraitDataUrl !== "function") return;
+    const rigsBefore = new Set(SIM._pamCache.keys());
+    const jobs = [];
+    const zombieIds = new Set(getFilteredPaletteBaseItems("zombies", true).map((z) => zombiePortraitId(z.id)));
+    for (const id of zombieIds) {
+      jobs.push({
+        run: () => {
+          const url = SIM.getZombiePortraitDataUrl(id, 88, 112);
+          if (url) zombieThumbCache.set(id, url);
+          return Boolean(url);
+        },
+        giveUp: () => zombieThumbFailed.add(id),
+      });
+    }
+    for (const g of CATALOG.gridItems || []) {
+      const img = gridImgs && gridImgs.get(`/api/asset/grid/${String(g.id).toLowerCase()}.png${assetVerQuery}`);
+      const noStaticArt = !img || (img.naturalWidth <= 1 && img.naturalHeight <= 1);
+      if (!noStaticArt && !GRID_FORCE_LIVE_PORTRAIT_RE.test(String(g.id))) continue;
+      jobs.push({
+        run: () => {
+          if (!SIM.getGridItemPortraitDataUrl(g.id, 84, 84)) return false;
+          gridThumbDrawn.add(g.id);
+          return true;
+        },
+      });
+    }
+    for (const popAnim of new Set(getCatalogDinoItems().map((d) => d.popAnim).filter(Boolean))) {
+      jobs.push({
+        run: () => {
+          const pam = SIM._getPam("popanim", popAnim);
+          return Boolean(pam && SIM._isPamAtlasReady(pam));
+        },
+      });
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const stillLoading = () => Array.from(SIM._pamCache.values()).some((e) => e.loading)
+      || Array.from(SIM._imgCache.values()).some((e) => e.img && !e.img.complete);
+    const until = performance.now() + timeoutMs;
+    let pending = jobs;
+    let idle = 0;
+    while (pending.length && performance.now() < until) {
+      const left = [];
+      let slice = performance.now();
+      for (const job of pending) {
+        if (performance.now() - slice > 12) {
+          await sleep(0); // lets the loading bar move
+          slice = performance.now();
+        }
+        if (!job.run()) left.push(job);
+      }
+      // nothing new and nothing on its way: the rest has no rig picture
+      idle = left.length === pending.length && !stillLoading() ? idle + 1 : 0;
+      pending = left;
+      onProgress((jobs.length - pending.length) / jobs.length);
+      if (idle >= 6) break;
+      await sleep(60);
+    }
+    for (const job of pending) if (job.giveUp) job.giveUp();
+    // The rigs loaded only to draw these pictures take hundreds of MB. The pictures stay; a rig loads again when it is
+    // used. The dinosaur cards are canvases painted when the tab opens, so their rigs stay.
+    const dinoKeys = new Set(getCatalogDinoItems().map((d) => `popanim:${String(d.popAnim).toUpperCase()}`));
+    for (const key of Array.from(SIM._pamCache.keys())) {
+      if (!rigsBefore.has(key) && !dinoKeys.has(key)) SIM._pamCache.delete(key);
+    }
+  }
+
+  function showZombieThumb(imgEl, dataUrl) {
+    imgEl.style.visibility = "visible";
+    imgEl.style.opacity = "1";
+    if (imgEl.src !== dataUrl) imgEl.src = dataUrl;
+  }
+
+  function pumpZombieThumbs() {
+    if (zombieThumbPumping || !zombieThumbQueue.length) return;
+    zombieThumbPumping = true;
+    requestAnimationFrame(() => {
+      const started = performance.now();
+      while (zombieThumbQueue.length && performance.now() - started < 6) {
+        const job = zombieThumbQueue.shift();
+        if (!job.img.isConnected) continue;
+        const dataUrl = zombieThumbCache.get(job.id) || SIM.getZombiePortraitDataUrl(job.id, 88, 112);
+        if (dataUrl) {
+          zombieThumbCache.set(job.id, dataUrl);
+          showZombieThumb(job.img, dataUrl);
+        } else if (job.tries++ < 40) {
+          // the rig and its atlases are still loading
+          setTimeout(() => { zombieThumbQueue.push(job); pumpZombieThumbs(); }, 200);
+        } else {
+          zombieThumbFailed.add(job.id);
+          showZombieThumb(job.img, job.img.dataset.fallbackSrc);
+        }
+      }
+      zombieThumbPumping = false;
+      pumpZombieThumbs();
+    });
+  }
+
   function upgradeZombieCardPortraitAsync(imgEl, portraitId) {
     if (!imgEl || !portraitId || !SIM || typeof SIM.getZombiePortraitDataUrl !== "function") return;
-    const trySwap = (attempt) => {
-      if (attempt > 0 && !imgEl.isConnected) return;
-      const dataUrl = SIM.getZombiePortraitDataUrl(portraitId, 88, 112);
-      if (dataUrl) {
-        imgEl.style.visibility = "visible";
-        imgEl.style.opacity = "1";
-        if (imgEl.src !== dataUrl) imgEl.src = dataUrl;
-        return;
-      }
-      if (attempt < 24) {
-        setTimeout(() => trySwap(attempt + 1), 160);
-      }
-    };
-    const immediate = SIM.getZombiePortraitDataUrl(portraitId, 88, 112);
-    if (immediate) {
-      imgEl.style.visibility = "visible";
-      imgEl.src = immediate;
-    } else {
-      const zCatObj = CATALOG && Array.isArray(CATALOG.zombies) ? CATALOG.zombies.find((z) => String(z.id).toLowerCase() === String(portraitId).toLowerCase()) : null;
-      const rigC = String((zCatObj && zCatObj.animRigClass) || "");
-      if (zCatObj && (zCatObj.isGarg || zCatObj.isBoss || rigC === "ZombieAnimRig_Piano" || rigC === "ZombieAnimRig_ZombossMech_Eighties" || rigC === "ZombieAnimRig_ChickenFarmer" || rigC === "ZombieAnimRig_WeaselHoarder"))
-      trySwap(0);
+    const cached = zombieThumbCache.get(portraitId);
+    if (cached) {
+      showZombieThumb(imgEl, cached);
+      return;
     }
+    if (!zombieThumbObserver) {
+      zombieThumbObserver = new IntersectionObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          if (!e.isIntersecting) continue;
+          zombieThumbObserver.unobserve(e.target);
+          zombieThumbQueue.push({ img: e.target, id: e.target.dataset.thumbId, tries: 0 });
+        }
+        pumpZombieThumbs();
+      }, { root: $("paletteList"), rootMargin: "300px" });
+    }
+    imgEl.dataset.thumbId = portraitId;
+    zombieThumbObserver.observe(imgEl);
   }
 
   const GRID_FORCE_LIVE_PORTRAIT_RE = /^(vase|boosttile|zombieportal|speaker|lava|wisp|whack_puddle|railcart_|score_|plank|protectorshield|hatstand_|sheepforce|iz_sheepforce|markertile|gravestonesunondestruction|gravestone_(cowboy|dino|iceage|eighties|shortcut|battlez))/i;
@@ -2650,7 +2835,18 @@
     if (tabName === "dinos") {
       return getCatalogDinoItems();
     }
-    return sortGridItemsBySolsticeCodename(CATALOG.gridItems || [], standardOnly);
+    return sortGridItemsBySolsticeCodename(CATALOG.gridItems || [], standardOnly).concat(getLevelObjectPlants());
+  }
+
+  // The mod's level objects that are plants (levels place them with InitialPlantProperties): its codename sheet files them
+  // under the plants' "Other" group (firefly jar and the cloaking tile made for it). The plant list's standard order leaves
+  // them out, so the grid item tab lists them and places them as plants.
+  function getLevelObjectPlants() {
+    const list = (MOD_CODENAMES && Array.isArray(MOD_CODENAMES.plants)) ? MOD_CODENAMES.plants : [];
+    const byId = new Map((CATALOG.plants || []).map((p) => [String(p.id).toLowerCase(), p]));
+    return list
+      .filter((e) => e && e.group === "Other" && byId.has(String(e.codename).toLowerCase()))
+      .map((e) => Object.assign({}, byId.get(String(e.codename).toLowerCase()), { paletteKind: "plant", paletteLabel: e.label }));
   }
 
   function rebuildCategoryFilter() {
@@ -2789,16 +2985,19 @@
     const ctxKey = `${currentCatTab}|${cat}|${wl ? 1 : 0}|${q}`;
     const prevScrollTop = ctxKey === lastMatrixContextKey ? box.scrollTop : 0;
     lastMatrixContextKey = ctxKey;
+    if (zombieThumbObserver) zombieThumbObserver.disconnect();
+    zombieThumbQueue.length = 0;
     box.innerHTML = "";
 
     const src = getFilteredPaletteBaseItems(currentCatTab, q ? false : wl);
-    const kind = currentCatTab === "plants" ? "plant" : currentCatTab === "zombies" ? "zombie" : currentCatTab === "dinos" ? "dino" : "grid";
+    const tabKind = currentCatTab === "plants" ? "plant" : currentCatTab === "zombies" ? "zombie" : currentCatTab === "dinos" ? "dino" : "grid";
 
     const filtered = src.filter((item) => {
+      const kind = item.paletteKind || tabKind;
       const itemCat = resolvePaletteCategoryLabel(currentCatTab, item);
       if (cat && itemCat !== cat) return false;
       const modEntry = kind === "zombie" ? getModZombieEntry(item.id) : (kind === "grid" ? getModGridEntry(item.id) : null);
-      const modLbl = modEntry ? String(modEntry.label || "").toLowerCase() : "";
+      const modLbl = String(item.paletteLabel || (modEntry && modEntry.label) || "").toLowerCase();
       if (
         q &&
         modLbl.indexOf(q) < 0 &&
@@ -2812,7 +3011,7 @@
     });
 
     const nameFreq = new Map();
-    if (kind === "zombie" || kind === "grid") {
+    if (tabKind === "zombie" || tabKind === "grid") {
       for (let i = 0; i < filtered.length; i++) {
         const nmKey = String(filtered[i].name || filtered[i].id || "").trim().toLowerCase();
         nameFreq.set(nmKey, (nameFreq.get(nmKey) || 0) + 1);
@@ -2822,6 +3021,7 @@
     const frag = document.createDocumentFragment();
     for (let i = 0; i < filtered.length; i++) {
       const item = filtered[i];
+      const kind = item.paletteKind || tabKind;
       const cell = document.createElement("div");
       const isSel = activeBrush && activeBrush.kind === kind && activeBrush.id === item.id;
       cell.className = `pkt-cell ${isSel ? "selected" : ""}`;
@@ -2903,8 +3103,17 @@
             }
           });
         }
-        spImg.src = `/api/asset/zombie/${zPortraitKey}.png${assetVerQuery}`;
-        upgradeZombieCardPortraitAsync(spImg, zPortraitKey);
+        // One picture per card: the rig render when there is one, else the server's PNG (showing the PNG first and
+        // swapping it made the cards visibly change size).
+        spImg.dataset.fallbackSrc = `/api/asset/zombie/${zPortraitKey}.png${assetVerQuery}`;
+        const drawn = zombieThumbCache.get(zPortraitKey);
+        if (drawn) {
+          showZombieThumb(spImg, drawn);
+        } else if (zombieThumbFailed.has(zPortraitKey)) {
+          spImg.src = spImg.dataset.fallbackSrc;
+        } else {
+          upgradeZombieCardPortraitAsync(spImg, zPortraitKey);
+        }
         cell.appendChild(spImg);
 
         const rawNm = String((mzEntry && mzEntry.label) || item.name || item.id || "");
@@ -2955,7 +3164,11 @@
           }
         });
         attachPortraitImgGuard(spImg);
-        spImg.src = `/api/asset/grid/${String(item.id).toLowerCase()}.png${assetVerQuery}`;
+        const wantsLive = gridThumbDrawn.has(item.id) || GRID_FORCE_LIVE_PORTRAIT_RE.test(String(item.id));
+        const liveGridArt = wantsLive && SIM && SIM.getGridItemPortraitDataUrl
+          ? SIM.getGridItemPortraitDataUrl(item.id, 84, 84)
+          : "";
+        spImg.src = liveGridArt || `/api/asset/grid/${String(item.id).toLowerCase()}.png${assetVerQuery}`;
         const tOdG = (item.obb && item.obb.type && item.obb.type.objdata) || {};
         const pOdG = (item.obb && item.obb.props && item.obb.props.objdata) || {};
         const pWorld = item.portalWorld || pOdG.World || "";
@@ -3365,7 +3578,7 @@
         <option value="2" ${numLvl === 2 ? "selected" : ""}>T3 (2)</option>
         ${isCustomLvl ? `<option value="${numLvl}" selected>Lv ${numLvl}</option>` : ""}
       </select>
-      <input id="tiLevelRaw" type="number" min="-1" max="1502" value="${curLvl ?? ""}" placeholder="Lv" style="width:46px;height:21px;background:#141416;border:1px solid #3c3c3c;color:#fef08a;font-family:Consolas,monospace;font-size:11px;padding:0 3px" title="Nhập trực tiếp chỉ số Level PLANTLEVELS (-1..1502)" />
+      <input id="tiLevelRaw" type="number" min="-1" max="1502" value="${curLvl ?? ""}" placeholder="Lv" style="width:46px;height:21px;background:#292931;border:1px solid #4d4d5b;color:#fef08a;font-family:Consolas,monospace;font-size:11px;padding:0 3px" title="Nhập trực tiếp chỉ số Level PLANTLEVELS (-1..1502)" />
       <button class="tbtn ${isFrozen ? "active" : ""}" id="tiFreeze">Đóng băng</button>
       <button class="tbtn ${isProtected ? "active" : ""}" id="tiProtect">Bảo vệ</button>
       ${cosOpts.length > 0 ? `<button class="tbtn sf-costume-btn ${curCosIdx >= 0 ? "active" : ""}" id="tiCostume" title="Đổi trang phục hiển thị của cây này">Trang phục (${curCosIdx >= 0 ? curCosIdx + 1 : 0}/${cosOpts.length})</button>` : ""}
@@ -3982,7 +4195,7 @@
           const inp = document.createElement("input");
           inp.type = "text";
           inp.value = curZid || "";
-          inp.style.cssText = "width:110px;font-size:11px;padding:1px 4px;background:#161618;color:#fff;border:1px solid #007acc;";
+          inp.style.cssText = "width:110px;font-size:11px;padding:1px 4px;background:#2b2b33;color:#fff;border:1px solid #7da775;";
           const finish = (applyVal) => {
             if (applyVal && inp.value.trim()) {
               f[fieldKey] = inp.value.trim();
@@ -4494,7 +4707,7 @@
         const opt = document.createElement("option");
         opt.value = val;
         opt.textContent = txt;
-        if (String(tc.ChangeType || "absolute").toLowerCase() === val) opt.selected = true;
+        if (String(tc.ChangeType || "relative").toLowerCase() === val) opt.selected = true;
         selT.appendChild(opt);
       }
       selT.onchange = () => {
@@ -5775,8 +5988,8 @@
     summary.className = "sch-prov";
     summary.style.lineHeight = "1.45";
     summary.innerHTML = `
-      <div><strong>LevelDefinition.fields đang đặt (${mKeys.length}):</strong> ${mKeys.length ? mKeys.map((k) => `<code style="color:#dcdcaa">${k}</code>`).join(", ") : "(không có)"}</div>
-      <div><strong>WaveManagerProperties.fields đang đặt (${wKeys.length}):</strong> ${wKeys.length ? wKeys.map((k) => `<code style="color:#9cdcfe">${k}</code>`).join(", ") : "(không có)"}</div>
+      <div><strong>LevelDefinition.fields đang đặt (${mKeys.length}):</strong> ${mKeys.length ? mKeys.map((k) => `<code style="color:#ffdf8a">${k}</code>`).join(", ") : "(không có)"}</div>
+      <div><strong>WaveManagerProperties.fields đang đặt (${wKeys.length}):</strong> ${wKeys.length ? wKeys.map((k) => `<code style="color:#b6e3e6">${k}</code>`).join(", ") : "(không có)"}</div>
     `;
     host.appendChild(summary);
   }
@@ -6174,7 +6387,7 @@
         const subDiv = document.createElement("div");
         subDiv.className = "decomp-file-sub sub";
         subDiv.textContent = vh ? `${vh.symbol} @ ${vh.funcVa} · ${parentDir}` : parentDir;
-        if (vh) subDiv.style.color = "#e5c07b";
+        if (vh) subDiv.style.color = "#f4c55c";
 
         div.appendChild(fnDiv);
         div.appendChild(subDiv);
@@ -6399,8 +6612,8 @@
       const item = filtered[i];
       const div = document.createElement("div");
       div.className = "lvl-row";
-      div.innerHTML = `<strong title="${item.path}">${item.name}</strong><span style="color:#777;flex-shrink:0">${modalSource === "workspace" ? Math.round((item.size || 0) / 1024) + "K" : "OBB"}</span>`;
-      div.onclick = async () => {
+      div.innerHTML = `<strong title="${item.path}">${item.name}</strong><span style="color:#858598;flex-shrink:0">${modalSource === "workspace" ? Math.round((item.size || 0) / 1024) + "K" : "OBB"}</span>`;
+      div.onclick = () => withLevelScreen(async () => {
         const r = await fetch(`/api/levels/load?source=${modalSource}&path=${encodeURIComponent(item.path)}`);
         const out = await r.json();
         if (!r.ok || out.error) {
@@ -6418,7 +6631,7 @@
         if (out.validation) renderValidationStrip(out.validation, STATE.source);
         if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
         setStatus(`Đã mở: ${item.path} (${STATE.waves.length} đợt)`);
-      };
+      });
       frag.appendChild(div);
     }
     box.appendChild(frag);
@@ -6643,6 +6856,7 @@
         try { setupV142Enhancements(); } catch (_e) {}
       })
       .catch((err) => {
+        if (window.SolsticeBoot) window.SolsticeBoot.finish(); // show the editor with its error banner
         try { setStatus(`Lỗi kết nối server (:8766): ${err && err.message ? err.message : err}`, true); } catch (_e) {}
         if ($("serverOfflineBanner")) $("serverOfflineBanner").classList.remove("hidden");
         try { setupV142Enhancements(); } catch (_e) {}

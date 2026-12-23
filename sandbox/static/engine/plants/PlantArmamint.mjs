@@ -55,8 +55,6 @@ function cppLaunchArmamintVolley(self, board, prof, tierProps) {
   const footY = lawnY + (Number(p.row || 0) + plantCellY) * cellH;
   const soX = Number((mintAct && mintAct.SpawnOffset && mintAct.SpawnOffset.x) ?? 0);
   const soY = Number((mintAct && mintAct.SpawnOffset && mintAct.SpawnOffset.y) ?? -240);
-  const flashCol = props.BoardFlashColor;
-  const wantsIceFlash = Boolean(flashCol && Number(flashCol.mBlue || 0) > Number(flashCol.mRed || 0));
 
   const spawnOneDrop = (targetX, targetRow) => {
     if (!Array.isArray(board.plants)) return;
@@ -73,7 +71,6 @@ function cppLaunchArmamintVolley(self, board, prof, tierProps) {
       pr.lob = false;
       pr._isBallisticArc = true;
       pr._hasExplicitCFlags = true;
-      pr._triggerIceFlash = wantsIceFlash;
       pr.vx = 0;
       pr.vy = 0;
       pr.vz = Number(mintProj.velZ || -120) * bpxY;

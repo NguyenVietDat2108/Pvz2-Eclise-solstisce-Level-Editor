@@ -11,11 +11,242 @@ import { makeTosserLaunchArc } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasCI, hasExact, parseRtidAlias, sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
-import { pushAnkyloPlantChainLeft } from "../boardEntities/DinosaurRuntime.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
+import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
+
+// ZombieDarkKing::vfunc_51 @ 0xafae10 / vfunc_52 @ 0xafaaf4: the peasant to knight is a ValidKnightTargets zombie of the
+// same side, in the KnightingAreaX x KnightingAreaY cells ending at the king's cell, that does not already wear an
+// unbroken Crown / KnightHelm (any other helmet is allowed: vfunc_170 strips it), the one closest to the house
+function pickKnightTarget(sim, king, zProps, S) {
+  const valid = Array.isArray(zProps.ValidKnightTargets) ? zProps.ValidKnightTargets : [];
+  if (!valid.length) return null;
+  const colOf = (q) => Math.floor((q.x - S.LAWN_X) / S.CELL_W);
+  const areaX = Math.max(1, Math.trunc(Number(zProps.KnightingAreaX ?? 4)));
+  const areaY = Math.max(1, Math.trunc(Number(zProps.KnightingAreaY ?? 3)));
+  const kingCol = colOf(king);
+  const minRow = Math.round(king.row) - Math.trunc(areaY / 2);
+  let best = null;
+  for (const oz of sim.zombies) {
+    if (!oz || oz === king || !(oz.hp > 0) || oz.bleedingOut || oz.dyingHeadless) continue;
+    if (Boolean(oz.hypnotized) !== Boolean(king.hypnotized)) continue;
+    const col = colOf(oz);
+    const row = Math.round(oz.row);
+    if (col < kingCol + 1 - areaX || col >= kingCol + 1 || row < minRow || row >= minRow + areaY) continue;
+    const crowned = Array.isArray(oz.armors) && oz.armors.some((a) => a && !a.broken && Number(a.hp) > 0 &&
+      (/^(crown|knighthelm)$/i.test(a.armorType || "") || /^(crowndefault|knighthelmdefault)$/i.test(a.alias || "")));
+    if (crowned || !(hasCI(valid, oz.typeName) || hasCI(valid, oz.id))) continue;
+    if (!best || oz.x < best.x) best = oz;
+  }
+  return best;
+}
+
+// The clocks the zombie clips read (eat uses eatAnimTime, most others animClock). Hypnotized zombies run
+// the same clips, so both the hypnotized branch and the normal path advance them here.
+function advanceZombieAnimClocks(z, step) {
+  z.animClock = (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0)) + step;
+  if (z.eating) {
+    z.eatAnimTime = (z._wasEating ? (z.eatAnimTime || 0) : 0) + step;
+    z._wasEating = true;
+  } else {
+    z.eatAnimTime = 0;
+    z._wasEating = false;
+  }
+}
+
+// Gargantuar smash clips and hit times for the classes without the ZombieGargantuar state port
+function startGargSmashClips(sim, z) {
+  const pam = sim._getPam("zombie", z.id);
+  const rigApi = globalThis.SolsticeAnimRig;
+  const hasEatW = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "eat"));
+  const hasSmL = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "smash_left"));
+  const hasSmR = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "smash_right"));
+  z.eating = false;
+  z._gsActive = false;
+  z.smashClipOffset = 0;
+  z.smashElapsed = 0;
+  z.smashDealt = false;
+  if (hasEatW && hasSmL && hasSmR) {
+    // Gargantuar Prime (POPANIM_ZOMBIE_GARGANTUAR): "eat" (34f=1.1333s) -> "smash_left" (45f=1.50s, Hit #1 @ f0) -> "smash_right" (12f=0.40s, Hit #2 @ f0)
+    const eatDur = rigApi.getClipDuration(pam, "eat", 34.0 / 30.0);
+    const leftDur = rigApi.getClipDuration(pam, "smash_left", 45.0 / 30.0);
+    const rightDur = rigApi.getClipDuration(pam, "smash_right", 12.0 / 30.0);
+    z._isMechDoubleSmash = true;
+    z.smashClip = "eat";
+    z.smashNextClip1 = "smash_left";
+    z.smashNextClip2 = "smash_right";
+    z.smashHitTime = eatDur;
+    z.smashSecondHitTime = eatDur + leftDur;
+    z.smashSecondDealt = false;
+    z.smashTimer = eatDur + leftDur + rightDur;
+  } else if (hasEatW && hasSmL) {
+    // Standard 2-clip Gargantuars: "eat" (38f=1.2667s windup) -> "smash_left" (53f=1.7667s, Hit #1 @ f0)
+    const eatDur = rigApi.getClipDuration(pam, "eat", 38.0 / 30.0);
+    const leftDur = rigApi.getClipDuration(pam, "smash_left", 53.0 / 30.0);
+    z._isMechDoubleSmash = false;
+    z.smashClip = "eat";
+    z.smashNextClip1 = "smash_left";
+    z.smashNextClip2 = "";
+    z.smashHitTime = eatDur;
+    z.smashSecondHitTime = 0;
+    z.smashSecondDealt = true;
+    z.smashTimer = eatDur + leftDur;
+  } else if (hasEatW) {
+    // ZCorp Gargantuar single-clip "eat" (91f=3.0333s, impact @ f39=1.30s)
+    const eatDur = rigApi.getClipDuration(pam, "eat", 91.0 / 30.0);
+    z._isMechDoubleSmash = false;
+    z.smashClip = "eat";
+    z.smashNextClip1 = "";
+    z.smashNextClip2 = "";
+    z.smashHitTime = Math.min(1.30, eatDur * 0.45);
+    z.smashSecondHitTime = 0;
+    z.smashSecondDealt = true;
+    z.smashTimer = eatDur;
+  } else {
+    const smClipKey = (rigApi && pam && rigApi.firstExistingClip && rigApi.firstExistingClip(pam, ["smash_left", "smash"])) || "smash_left";
+    const fullClipDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, smClipKey, 1.767) : 1.767;
+    z._isMechDoubleSmash = false;
+    z.smashClip = smClipKey;
+    z.smashNextClip1 = "";
+    z.smashNextClip2 = "";
+    z.smashHitTime = 1.00;
+    z.smashSecondHitTime = 0;
+    z.smashSecondDealt = true;
+    z.smashTimer = Math.max(1.35, fullClipDur);
+  }
+}
+
+// A hypnotized zombie's smash or tackle against a zombie: `clip`, then `nextClip` at hitTime, when it lands
+function startHypnoSmash(z, victim, clip, nextClip, hitTime, total, damage, sfx, ignoreShield = false) {
+  z.eating = false;
+  z._gsActive = false;
+  z.smashClip = clip;
+  z.smashClipOffset = 0;
+  z.smashElapsed = 0;
+  z.smashHitTime = hitTime;
+  z.smashTimer = total;
+  z.smashDealt = false;
+  z.smashNextClip1 = nextClip;
+  z.smashSecondHitTime = 0;
+  z._isMechDoubleSmash = false;
+  z.smashZombieTarget = victim;
+  z._hypSmash = { damage, sfx, ignoreShield };
+}
+
+// The hit and clip switches of the plant-side smash, aimed at zombies
+function stepHypnoSmash(sim, z, step) {
+  z.smashElapsed = (z.smashElapsed || 0) + step;
+  z.smashTimer -= step;
+  const hit = () => {
+    const atk = sim._getZombieAttackRectBoard(z);
+    const isFoe = (oz) => oz && oz !== z && !oz.hypnotized && !oz.bleedingOut && !oz.mowedDown && !oz.flying && oz.hp > 0 && oz.row === z.row;
+    const victim = hasExact(sim.zombies, z.smashZombieTarget) && isFoe(z.smashZombieTarget)
+      ? z.smashZombieTarget
+      : sim.zombies.find((oz) => isFoe(oz) && sim._rectsOverlapStrictBoard(atk, sim._getZombieCollisionRectBoard(oz)));
+    if (victim) sim._damageZombie(victim, z._hypSmash.damage, z._hypSmash.ignoreShield, [], false, { damageFlags: ["crushing"] });
+    if (z._hypSmash.sfx && typeof sim._playSfx === "function") sim._playSfx(z._hypSmash.sfx);
+  };
+  if (!z.smashDealt && z.smashElapsed >= (z.smashHitTime || 1.0)) {
+    z.smashDealt = true;
+    if (z.smashNextClip1) {
+      z.smashClip = z.smashNextClip1;
+      z.smashClipOffset = z.smashHitTime || z.smashElapsed;
+    }
+    if (z._isMechDoubleSmash && typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Future_Gargantuar_Mvmt_Attack_Melee_Impact");
+    hit();
+  }
+  if (z.smashDealt && !z.smashSecondDealt && (z.smashSecondHitTime || 0) > 0 && z.smashElapsed >= z.smashSecondHitTime) {
+    z.smashSecondDealt = true;
+    if (z.smashNextClip2) {
+      z.smashClip = z.smashNextClip2;
+      z.smashClipOffset = z.smashSecondHitTime;
+    }
+    if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Future_Gargantuar_Mvmt_Attack_Melee_Impact");
+    hit();
+  }
+  if (z.smashTimer <= 0) {
+    z.smashTimer = 0;
+    z.smashClip = "";
+    z.smashClipOffset = 0;
+    z.smashZombieTarget = null;
+    z._hypSmash = null;
+    z._gsActive = false;
+    z._gsSeededOnce = true;
+    z.walkAnimTime = 0;
+  }
+}
+
+// Lost City pilot parachute phases (drop, hang, cut); true while the zombie is still on the rope or falling
+function stepZombieParachute(sim, z, dt, spdFactor, zProps) {
+  const { CELL_W, COLS, LAWN_X } = syncSharedViewport();
+  z._gsActive = false;
+  z.parachuteElapsed = (z.parachuteElapsed || 0) + dt * spdFactor;
+  if (z.parachutePhase === "drop") {
+    z._parachuteLanded = false;
+    if (!z._pilotDropSfx && z.parachuteElapsed >= (2.0 / 30.0)) {
+      z._pilotDropSfx = true;
+      if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Drop");
+    }
+    z.zHeightBoard = 0;
+    z.parachuteTimer = (typeof z.parachuteTimer === "number" ? z.parachuteTimer : (47.0 / 30.0)) - dt * spdFactor;
+    if (z.parachuteTimer <= 0 || z.parachuteElapsed >= (47.0 / 30.0)) {
+      z.parachutePhase = "hang";
+      z.parachuteElapsed = 0;
+      z.parachuteHangNoEatTimer = Math.max(1.5, Number(z.parachuteHangNoEatTimer ?? zProps.HangingNoEatTimeUntilDrop ?? 6.0));
+      z.zHeightBoard = 0;
+    }
+  } else if (z.parachutePhase === "hang") {
+    z._parachuteLanded = false;
+    z.zHeightBoard = 0;
+    const pColNow = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
+    const hangTargetP = sim.plants
+      .filter((p) => {
+        if (!p || p.row !== z.row || p.col !== pColNow || !sim._isPlantTargetable(p) || p.invulnerable || p.isMint) return false;
+        const pm = getPlantMeta(sim, p);
+        const pFw = (pm && pm.frameworkChain) || p.frameworkChain || [];
+        if (hasExact(pFw, "PlantSpikeweed") || hasExact(pFw, "PlantSpikerock") || hasExact(pFw, "PlantGoldLeaf")) return false;
+        return true;
+      })
+      .sort((a, b) => (b.isVine ? 1 : 0) - (a.isVine ? 1 : 0))[0] || null;
+    if (hangTargetP) {
+      z.eating = true;
+      const hangEatMult = (z.shrunk ? 0.5 : 1.0) * spdFactor;
+      const hangBite = Math.max(40, Number(z.eatDps || zProps.EatDPS || 100)) * hangEatMult * dt;
+      sim._playZombieEatSfx(z, hangTargetP, true);
+      sim._damagePlantFromEat(z, hangTargetP, hangBite);
+      hangTargetP.biteFlashTimer = 0.11;
+    } else {
+      z.eating = false;
+      z.parachuteHangNoEatTimer = (typeof z.parachuteHangNoEatTimer === "number" ? z.parachuteHangNoEatTimer : Number(zProps.HangingNoEatTimeUntilDrop ?? 6.0)) - dt * spdFactor;
+      if (z.parachuteHangNoEatTimer <= 0) {
+        z.parachutePhase = "cut";
+        z.parachuteElapsed = 0;
+        z.parachuteTimer = 44.0 / 30.0;
+        if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Fall_Start");
+      }
+    }
+  } else {
+    z.eating = false;
+    if (!z._pilotCutImpactSfx && z.parachuteElapsed >= (7.0 / 30.0)) {
+      z._pilotCutImpactSfx = true;
+      if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Fall_Impact");
+    }
+    z.zHeightBoard = 0;
+    if (z.parachuteElapsed >= (20.0 / 30.0)) {
+      z._parachuteLanded = true;
+      z.zHeightBoard = 0;
+    }
+    z.parachuteTimer = (typeof z.parachuteTimer === "number" ? z.parachuteTimer : (44.0 / 30.0)) - dt * spdFactor;
+    if (z.parachuteTimer <= 0 || z.parachuteElapsed >= (44.0 / 30.0)) {
+      z.parachutePhase = null;
+      z._parachuteLanded = true;
+      z.zHeightBoard = 0;
+    }
+  }
+  return Boolean(z.parachutePhase);
+}
 
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -212,7 +443,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.zHeightBoard = z.launchLiftY / (CELL_H / 76.0);
       }
       z.eating = false;
-      if (typeof z.launchThrownImpArc === "function" && !z._impArcActive) {
+      if (typeof z.launchThrownImpArc === "function" && !z._impArcActive && !z.launchArc.onLand) {
         const endBx = 200.0 + ((Number(z.launchArc.endX || z.x) - LAWN_X) / CELL_W) * 64.0;
         const apexBu = (Number(z.launchArc.apexPx || 95.0) / CELL_H) * 76.0;
         z.launchThrownImpArc(endBx, z.posY, 0, Boolean(z.launchArc.invincibleWhileInAir), durL, apexBu, sim);
@@ -221,7 +452,7 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z.launchArc && typeof z.updateStateFlying === "function" && z.updateStateFlying(sim)) {
         continue;
       }
-      if (z.launchArc && !z.hypnotized && z.launchArc.endX < z.launchArc.startX) {
+      if (z.launchArc && !z.hypnotized && !z.launchArc.noTallBlock && z.launchArc.endX < z.launchArc.startX) {
         const tallBlock = sim.plants.find((tp) => {
           if (!tp || tp.row !== z.row || !sim._isPlantTargetable(tp)) return false;
           const tpm = getPlantMeta(sim, tp);
@@ -276,7 +507,8 @@ export function stepZombies(sim, dt, ch, caches) {
           uL = z.cppStepBloverAirBonk(sim, dt, uL);
         }
         if (z.launchArc && uL >= 1) {
-          const wasEject = Boolean(z.launchArc.ejectOffBoard || z.launchArc.dinoOffscreenKill);
+          const wasEject = Boolean(z.launchArc.ejectOffBoard);
+          const onLand = z.launchArc.onLand;
           z.x = z.launchArc.endX;
           if (typeof z.launchArc.endRow === "number") {
             z.row = clamp(Math.round(z.launchArc.endRow), 0, ROWS - 1);
@@ -291,6 +523,10 @@ export function stepZombies(sim, dt, ch, caches) {
           if (wasEject || (!z.flying && sim._checkZombieWaterDropDrown(z))) {
             sim._dropZombieLootAndScoreOnce(z);
             sim.zombies.splice(i, 1);
+            continue;
+          }
+          if (onLand) {
+            onLand(z);
             continue;
           }
           const landPam = sim._getPam("zombie", typeof zombiePamId === "function" ? zombiePamId(sim, z) : (z.assetId || z.id));
@@ -434,46 +670,16 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     if (z._stegoGrabbedBy) {
+      // held on a Stegosaurus tail: it only waits (its conditions keep running) until the tail lets go
+      tickZombieConditions(sim, z, dt, false);
       if (!sim.activeDinos || !sim.activeDinos.includes(z._stegoGrabbedBy)) {
+        z._stegoGrabbedBy.cppRelease?.(z);
         z._stegoGrabbedBy = null;
         z.launchLiftY = 0;
       } else {
         z.eating = false;
         continue;
       }
-    }
-
-    if (z._ankyloSlide && z.hp > 0) {
-      const sl = z._ankyloSlide;
-      const prevSlideX = z.x;
-      const stepPx = Math.min(sl.remPx, (sl.speedPx || 560) * dt);
-      z.x = Math.max(sl.minX, z.x - stepPx);
-      sl.remPx -= stepPx;
-      z.eating = false;
-      // DinosaurAnkylosaurus.cpp: strictly collide ONLY with plants in columns to the LEFT of the zombie's start column (p.col < sl.startCol)
-      const maxHitCol = typeof sl.startCol === "number" ? (sl.startCol - 1) : Math.floor((prevSlideX - LAWN_X) / CELL_W);
-      const frontPlant = sim.plants
-        .filter((p) => {
-          if (!p || p.row !== z.row || p.isPad || p.isMint || p.hp <= 0 || p.instantFuse > 0 || !sim._isPlantTargetable(p)) return false;
-          return p.col <= maxHitCol;
-        })
-        .sort((a, b) => b.col - a.col)[0];
-      if (frontPlant) {
-        const fpRightX = LAWN_X + (frontPlant.col + 0.72) * CELL_W;
-        if (z.x <= fpRightX) {
-          z.x = fpRightX;
-          if (!sl.pushedChain) {
-            sl.pushedChain = true;
-            pushAnkyloPlantChainLeft(sim, z.row, frontPlant.col, z);
-          }
-          z._ankyloSlide = null;
-          continue;
-        }
-      }
-      if (sl.remPx <= 0.5 || z.x <= sl.minX + 0.5) {
-        z._ankyloSlide = null;
-      }
-      continue;
     }
 
     if (z.hp <= 0) {
@@ -485,7 +691,6 @@ export function stepZombies(sim, dt, ch, caches) {
       const deathRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
       const deathVisRow = typeof z.visualRow === "number" ? z.visualRow : deathRow;
       const deathY = LAWN_Y + (deathVisRow + ZOMBIE_CELL_Y) * CELL_H - ((!z.swingState && !z.parachutePhase && Number(z.zHeightBoard || 0) > 0) ? (Number(z.zHeightBoard) * (CELL_H / 76.0)) : 0);
-      sim.lastKilledZombiePos = { x: z.x, y: deathY };
       const noLimbs = isStandaloneBarrelPre || isAirBarrelPre || isBallModePre || z.isCannon || hasExact(zChain, "ZombiePirateCannon");
       if ((z.isCannon || hasExact(zChain, "ZombiePirateCannon")) && !z._cannonDeathHandled && typeof z.executeDeath === "function") {
         z.executeDeath(z._lastDamagerPlant || null, sim); // ZombiePirateCannon::vfunc_74 (0xbc89b4) -> vfunc_197 (0xbc73f8)
@@ -1178,12 +1383,16 @@ export function stepZombies(sim, dt, ch, caches) {
       sim._applyZombieCondition(z, "sapped", sapStepDuration);
     }
 
-    if (z.hypnotized) {
+    // A newly hypnotized bull is still in ZS_BULL_Rearing: the smash block below runs its "bull jump back"
+    if (z.hypnotized && !(z.isBull && z.smashClip === "bull jump back" && (z.smashTimer || 0) > 0)) {
       z.walkingRight = true;
       z.canTriggerWin = false;
       tickZombieConditions(sim, z, dt, isBallModePre && !z.ballBroken);
       const hSpdMul = sim._getZombieConditionSpeedFactor(z);
       if (hSpdMul <= 0) continue;
+
+      // ZombieLostCityLostPilot::vfunc_71 (0xbadce0) cuts a hanging pilot's rope on hypnosis; it still has to land
+      if (z.parachutePhase === "cut" && stepZombieParachute(sim, z, dt, hSpdMul, zProps)) continue;
 
       // ZombieTigerGrassTiger step dispatch (0xb85818, 0xb85320, 0xb85328, 0xb84e0c, 0xb853bc, 0xb8543c)
       if ((z.isTigerCreature || hasExact(zChain, "ZombieTigerGrassTiger")) && typeof z.cppStep === "function") {
@@ -1199,6 +1408,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.eating = false;
         continue;
       }
+      advanceZombieAnimClocks(z, dt * hSpdMul);
 
       // Zombie::vfunc_108 @ 0xc41910 -> Zombie::vfunc_88 @ 0xc4de78 -> sub_c41a24 @ 0xc41a24 ->
       // ZombieGeneralBase::vfunc_102 @ 0xb6f52c (CollideHypnotizedZombies != "ignore") -> sub_c35778 @ 0xc35778 -> sub_86f68c @ 0x86f68c
@@ -1245,28 +1455,97 @@ export function stepZombies(sim, dt, ch, caches) {
       if ((z.isAllStar || hasExact(zChain, "ZombieModernAllStar") || hasExact(zChain, "ZombieBigHeadAllStar")) && !z.tackled && enemyZ) {
         z.tackled = true;
         z.lostTackleCharge = true;
-        sim._damageZombie(enemyZ, Number(z.smashDamage || zProps.SmashDamage || 1500), false, [], false, { damageFlags: ["crushing"] });
+        // the same "tackle" clip and use_action hit as against a plant
+        const tackleDmg = Number(z.smashDamage || zProps.SmashDamage || 1500);
+        const tkPam = sim._getPam("zombie", z.assetId || z.id);
+        const tkRig = globalThis.SolsticeAnimRig;
+        if (tkPam && tkRig && tkRig.hasClip && tkRig.hasClip(tkPam, "tackle")) {
+          const tkEvt = tkRig.getClipEventTime(tkPam, "tackle", ["use_action"], 5.0 / 30.0);
+          startHypnoSmash(z, enemyZ, "tackle", "", tkEvt > 0.02 ? tkEvt : 5.0 / 30.0,
+            tkRig.getClipDuration(tkPam, "tackle", 39.0 / 30.0), tackleDmg, "");
+        } else {
+          sim._damageZombie(enemyZ, tackleDmg, false, [], false, { damageFlags: ["crushing"] });
+        }
         continue;
       }
 
       const isAlliedGarg = Boolean(z.isGarg || hasExact(zChain, "ZombieZoybeanPodGargantuar") || hasExact(zChain, "ZombieGargantuar"));
-      if (isAlliedGarg && enemyZ) {
-        z.eating = false;
-        if (!(zm && zm.zombieClass === "ZombieGargantuar" && typeof z.enterStateGargantuarSmashing === "function")) {
-          z._hypnoSmashCd = (typeof z._hypnoSmashCd === "number" ? z._hypnoSmashCd : 0) - dt * hSpdMul;
-          if (z._hypnoSmashCd <= 0) {
-            z._hypnoSmashCd = 1.35;
-            z.smashClip = "smash_left";
-            const dmgObj = typeof z.buildSmashDamageInfo === "function" ? z.buildSmashDamageInfo() : null;
-            const smashAmt = dmgObj ? dmgObj.amount : Math.max(1500, Number(z.smashDamage || zProps.SmashDamage || 1500));
-            sim._damageZombie(enemyZ, smashAmt, true, [], false, { damageFlags: ["crushing"] });
-          }
-        } else if (z.m_gargState !== 16 && z.m_gargState !== 17 && hSpdMul > 0) {
-          z.m_gargState = 16;
-          z.enterStateGargantuarSmashing(1);
-        }
-        applyEnemyReturnBite(enemyZ, sim._getZombieConditionSpeedFactor(enemyZ));
+      // A mech hypnotized while its laser is out finishes it; ZombieGargantuarMech::vfunc_124 (0xb4c534) never starts
+      // one for the plant side
+      if (z.isGargMech && z.m_cppState === 19 && z.cppStepDefaultGargMech(dt, hSpdMul, sim)) continue;
+      const biteBack = () => { if (enemyZ) applyEnemyReturnBite(enemyZ, sim._getZombieConditionSpeedFactor(enemyZ)); };
+      // ZombieBeachFisherman has no walk state and hypnosis does not change its state: it stays where it is and runs
+      // its own states, without plant targets
+      if ((z.isFisherman || z.zombieClass === "ZombieBeachFisherman") && typeof z.cppDriveFishermanRuntime === "function" && z.cppDriveFishermanRuntime(dt, hSpdMul, sim)) {
+        biteBack();
         continue;
+      }
+      // ZombieWithActions::vfunc_208 (0x107bfe4): hypnosis (sub_c41d3c) does not cancel a running action, so a toss
+      // already started finishes at the plant picked before; ZombieBeachOctopus::vfunc_124 (0xacbff4) only stops new ones
+      if ((z.isOcto || hasExact(zChain, "ZombieBeachOctopus")) && z.m_cppHandler && typeof z.cppDriveDefaultOctopus === "function" && z.cppDriveDefaultOctopus(dt, hSpdMul, sim)) {
+        biteBack();
+        continue;
+      }
+      // ZombieEightiesBreakDancer::vfunc_124 (0xb2e184): hypnosis does not stop the jam toss; sub_b2e6c0 (0xb2e6c0)
+      // only accepts zombies of the dancer's own team, so it now throws other hypnotized zombies
+      if ((z.isBreakdancer || hasExact(zChain, "ZombieEightiesBreakDancer")) && typeof z.cppStepBreakDancerBoard === "function" && z.cppStepBreakDancerBoard(sim, dt, hSpdMul)) {
+        biteBack();
+        continue;
+      }
+      if (z._hypSmash) {
+        stepHypnoSmash(sim, z, dt * hSpdMul);
+        z.eating = false;
+        biteBack();
+        continue;
+      }
+      // ZombieDinoBullyVeteran::vfunc_124 (0xb0c58c): an eat target (a zombie, for the plant side) starts the smash,
+      // whose "smash_left" event damages a non-plant target (sub_b0cab4 @ 0xb0cab4)
+      if ((z.isRockpuncher || hasExact(zChain, "ZombieDinoBullyVeteran")) && enemyZ) {
+        const vPam = sim._getPam("zombie", z.id);
+        const vRig = globalThis.SolsticeAnimRig;
+        const windup = (vRig && vPam && vRig.getClipDuration) ? vRig.getClipDuration(vPam, "eat", 1.0) : 1.0;
+        const recov = (vRig && vPam && vRig.getClipDuration) ? vRig.getClipDuration(vPam, "smash_left", 41.0 / 26.0) : (41.0 / 26.0);
+        startHypnoSmash(z, enemyZ, "eat", "smash_left", windup, windup + recov, Number(zProps.SmashDamage || 999999),
+          "Play_Zomb_Egypt_Gargantuar_Mvmt_Attack_Weapon_Impact");
+        biteBack();
+        continue;
+      }
+      if (isAlliedGarg && typeof z.enterStateGargantuarSmashing === "function") {
+        if (isExactZombieGargantuar) {
+          // ZombieGargantuar's own smash and throw states (stepped above): stand still while one runs
+          if (z.m_gargState !== 16 && z.m_gargState !== 17 && enemyZ) {
+            z.m_gargState = 16;
+            z.enterStateGargantuarSmashing(1);
+          }
+          if (z.m_gargState === 16 || z.m_gargState === 17) {
+            z.eating = false;
+            biteBack();
+            continue;
+          }
+        } else {
+          // BigHead / Eighties / LostCity / ZCorp / ZoybeanPod gargantuars and the mech: the same smash as against
+          // plants, then ZombieGargantuar's imp throw (vfunc_208..210; vfunc_211 has no hypnosis check and
+          // sub_b546b8 hypnotizes the imp)
+          if (z.m_gargState === 17) {
+            z.updateStateGargantuarThrowImp(dt * hSpdMul, sim);
+            z.eating = false;
+            biteBack();
+            continue;
+          }
+          if (enemyZ) {
+            startGargSmashClips(sim, z);
+            z.smashZombieTarget = enemyZ;
+            z._hypSmash = { damage: Number(z.smashDamage || zProps.SmashDamage || 1500), sfx: "", ignoreShield: true };
+            biteBack();
+            continue;
+          }
+          if (z.shouldThrowImpAtCurrentHealth() && sim._screenToBoardX(z.x) > Number(zProps.MinPosXThrowImp ?? 450)) {
+            z.m_gargState = 17;
+            z.enterStateGargantuarThrowImp(1);
+            z.eating = false;
+            continue;
+          }
+        }
       }
 
       // Zombie::vfunc_196 @ 0xc50e60: exact EatDPS * condEatMul * scaleEatMul * dt with zero unsourced floor
@@ -1418,7 +1697,8 @@ export function stepZombies(sim, dt, ch, caches) {
     const condSpdFactor = sim._getZombieConditionSpeedFactor(z);
     if (condSpdFactor <= 0) {
       if (z.isGargMech && typeof z.cppStepDefaultGargMech === "function") {
-        // ZombieGargantuarMech::vfunc_212 (0xb4bb5c): EMPeach stun cancels active eye-laser beam immediately
+        // ZombieGargantuarMech::vfunc_212 (0xb4bb5c): EMPeach stun cancels active eye-laser beam immediately; so does
+        // any suspension (vfunc_29 0xb4b444), with the tracker and the state-18 clock still running
         z.cppStepDefaultGargMech(dt, 0, sim);
       }
       continue;
@@ -1436,14 +1716,7 @@ export function stepZombies(sim, dt, ch, caches) {
       // ZombieGargantuarMech::vfunc_29 (0xb4b444), sub_b11514 (0xb11514) & ZombieGargantuarMech::vfunc_124 (0xb4c534): drive EyeLaserTracker and state 18/19 machine
       if (z.cppStepDefaultGargMech(dt, spdFactor, sim)) continue;
     }
-    z.animClock = (typeof z.animClock === "number" ? z.animClock : (z.animOffset || 0)) + dt * spdFactor;
-    if (z.eating) {
-      z.eatAnimTime = (z._wasEating ? (z.eatAnimTime || 0) : 0) + dt * spdFactor;
-      z._wasEating = true;
-    } else {
-      z.eatAnimTime = 0;
-      z._wasEating = false;
-    }
+    advanceZombieAnimClocks(z, dt * spdFactor);
     if (z.slideCooldown > 0) z.slideCooldown -= dt;
 
     // ZombieProspector launch sequence driven by ZombieProspectorProps (blastoff f4=0.133s explode -> fly -> land + StunTime)
@@ -1451,8 +1724,8 @@ export function stepZombies(sim, dt, ch, caches) {
       if (z.updateObject(sim, dt, spdFactor, zProps)) continue;
     }
     if (!z.isProspector && hasExact(zChain, "ZombieProspector") && !z.walkingRight && !z.dynamiteOut) {
-      const prosInWater = typeof sim.tideCol === "number" && sim.tideCol < COLS && z.x >= LAWN_X + sim.tideCol * CELL_W + 14;
-      if ((z.chillTimer || 0) > 0 || (z.freezeTimer || 0) > 0 || prosInWater) {
+      // chill / freeze put the fuse out; water does not (vfunc_71 0xaf0e40, vfunc_29 0xaf0974)
+      if ((z.chillTimer || 0) > 0 || (z.freezeTimer || 0) > 0) {
         if (!z.prospectorPhase) {
           z.dynamiteOut = true;
           z.dynamiteExtinguished = true;
@@ -2166,7 +2439,22 @@ export function stepZombies(sim, dt, ch, caches) {
       if (bullMovePam) {
         const clipT0 = Number(z.smashClipOffset || 0);
         const moved = bullMoveRig.getClipGroundTravel(bullMovePam, bullMoveClip, prevSmashEl - clipT0, z.smashElapsed - clipT0, z.groundTrackName).travel;
-        z.x += ((z.hypnotized || z.walkingRight) ? 1.0 : -1.0) * moved * bullPxPerUnit;
+        // the rearing bull keeps its facing until exitStateRearing (0xae5c98), even when hypnotized
+        const bullDir = z.walkingRight || (z.hypnotized && bullMoveClip !== "bull jump back") ? 1.0 : -1.0;
+        z.x += bullDir * moved * bullPxPerUnit;
+      }
+      // ZombieBeachSurfer ZS_Surfer_SurfingToWalking (vfunc_210 @ 0xad368c): the "surf_transition" clip is the jump off the
+      // board onto the sand. The zombie is carried by the clip's ground track (it moves forward while it hops off), it does
+      // not freeze on the water line for the whole clip and then pop forward.
+      if (z.isSurfer && z.smashClip === "surf_transition") {
+        const sfRigT = globalThis.SolsticeAnimRig;
+        const sfPamT = sfRigT && typeof sfRigT.getClipGroundTravel === "function" ? sim._getPam("zombie", zombiePamId(sim, z)) : null;
+        if (sfPamT) {
+          const clipT0 = Number(z.smashClipOffset || 0);
+          const g = sfRigT.getClipGroundTravel(sfPamT, "surf_transition", prevSmashEl - clipT0, z.smashElapsed - clipT0, z.groundTrackName);
+          const pxPerUnit = PAM_SCALE * (z.shrunk ? 0.55 : 1.0) * (z.artScale || 1.0);
+          if (g && Number.isFinite(g.travel)) z.x += ((z.hypnotized || z.walkingRight) ? 1.0 : -1.0) * Math.abs(g.travel) * pxPerUnit;
+        }
       }
       if (z._pendingWindupAction && !z._pendingWindupAction.fired && z.smashElapsed >= z._pendingWindupAction.fireSec) {
         const pwa = z._pendingWindupAction;
@@ -2522,16 +2810,24 @@ export function stepZombies(sim, dt, ch, caches) {
               const bpxYB = CELL_H / 76.0;
               const riderStartX = clamp(z.x - 60.0 * BOARD_TO_PX, LAWN_X + 20, LAWN_X + COLS * CELL_W);
               const riderTargetX = Math.max(LAWN_X + 0.45 * CELL_W, z.x - 256.0 * BOARD_TO_PX);
-              sim.spawnZombie(pwa.riderId, z.row, riderStartX, false, {
+              const rider = sim.spawnZombie(pwa.riderId, z.row, riderStartX, false, {
                 thrownRider: true,
                 zHeightBoard: 50.0,
                 launchLiftY: 50.0 * bpxYB,
                 launchArc: makeTosserLaunchArc(riderStartX, riderTargetX, 50.0, 0.0, 220.0, 0.75),
               });
+              // sub_ae4ff8 (0xae514c): a hypnotized bull's rider gets condition 23 and its team
+              if (rider && z.hypnotized) {
+                rider.hypnotized = true;
+                rider.walkingRight = true;
+              }
             }
           }
+          if (z.isBullVeteran) {
+            z._pendingWindupAction = { kind: "bull_rear_done", fireSec: Number(pwa.rearDoneSec || (115.0 / 24.0 - 1.0 / 60.0)), fired: false };
+          }
         } else if (pwa.kind === "bull_rear_done") {
-          if (!z.isBullVeteran && typeof z.exitStateRearing === "function") {
+          if ((!z.isBullVeteran || z.hypnotized) && typeof z.exitStateRearing === "function") {
             z.exitStateRearing(sim);
             z.enterStateWalk(sim, zProps);
           }
@@ -2674,37 +2970,12 @@ export function stepZombies(sim, dt, ch, caches) {
           // sub_b23eb4 (0xb23eb4): spawn bone from "zombie_egypt_tr_bone" hand bone at f58 of "power" (-26.2 BU, +34.25 BU above footY) to (col*64+232, row*76+222) BU
           // POPANIM_EFFECTS_ZOMBIE_EGYPT_TOMBRAISER_BONE_HIT & IMAGE_ZOMBIE_BONE_PROJECTILE delegated to ZombieTombRaiser.cppOnThrow
           if (z && typeof z.cppOnThrow === "function") z.cppOnThrow(sim, zProps, caches);
-        } else if (pwa.kind === "octo_toss") {
-          let cand = (pwa.cand && pwa.cand.hp > 0 && hasExact(sim.plants, pwa.cand) && sim._isPlantTargetable(pwa.cand))
-            ? pwa.cand
-            : null;
-          if (!cand) {
-            const zColOctNow = Math.floor((z.x - LAWN_X) / CELL_W);
-            cand = sim.plants
-              .filter((p) => sim._isPlantTargetable(p) && (LAWN_X + (p.col + 0.5) * CELL_W) <= z.x + 28)
-              .sort((a, b) => {
-                const drA = Math.abs(a.row - z.row);
-                const drB = Math.abs(b.row - z.row);
-                if (drA !== drB) return drA - drB;
-                return Math.abs(a.col - zColOctNow) - Math.abs(b.col - zColOctNow);
-              })[0] || null;
-          }
-          if (cand && typeof sim._fireOctoProjectileNow === "function") {
-            sim._fireOctoProjectileNow(z, cand);
-          }
         } else if (pwa.kind === "dark_king_knight") {
-          let peasant = (pwa.peasant && pwa.peasant.hp > 0 && !pwa.peasant.hypnotized && (pwa.peasant.armorHp || 0) <= 0 && hasExact(sim.zombies, pwa.peasant))
-            ? pwa.peasant
-            : null;
-          if (!peasant) {
-            const validTargets = Array.isArray(zProps.ValidKnightTargets) && zProps.ValidKnightTargets.length ? zProps.ValidKnightTargets : null;
-            peasant = sim.zombies.find((oz) => {
-              if (oz === z || oz.hp <= 0 || oz.hypnotized || oz.armorHp > 0 || oz.isGarg || oz.isImp) return false;
-              if (validTargets) return hasCI(validTargets, oz.id) || hasCI(validTargets, oz.typeName);
-              const ozm = getZombieMeta(sim, oz);
-              return Boolean(ozm && String(ozm.homeWorld || "").toLowerCase() === zWorld);
-            }) || null;
-          }
+          // the target picked when the cast began, else whoever qualifies now
+          const picked = pwa.peasant;
+          const stillValid = picked && picked.hp > 0 && !picked.bleedingOut && !picked.hypnotized && hasExact(sim.zombies, picked) &&
+            !(picked.armors || []).some((a) => a && !a.broken && /^(crowndefault|knighthelmdefault)$/i.test(a.alias || ""));
+          const peasant = stillValid ? picked : pickKnightTarget(sim, z, zProps, { LAWN_X, CELL_W });
           if (peasant) {
             // ZombieDarkKing::vfunc_170 (0xafaf74): knighting grants ShoulderArmorDefault (passdamage) + CrownDefault (1600 HP metallic helm)
             const zIdxK = typeof sim._h3_ensureZombieEngineIndex === "function" ? sim._h3_ensureZombieEngineIndex() : null;
@@ -3137,7 +3408,7 @@ export function stepZombies(sim, dt, ch, caches) {
         const vic1 = pickGargSmashVictim();
         if (vic1) {
           const gSmashDmg = Number(z.smashDamage || zProps.SmashDamage || 1500);
-          squishPlant(sim, vic1, z, gSmashDmg);
+          smashPlantStack(sim, vic1.col, vic1.row, (p) => squishPlant(sim, p, z, gSmashDmg)); // sub_1337020: the whole cell
         }
           if (hasExact(zChain, "ZombieEightiesGargantuar") && typeof z.cppOnBoardMeleeSmashEvent === "function") {
             // ZombieEightiesGargantuar::vfunc_170 (0xb30c24) -> sub_b30f18 (0xb30f18) & sub_b3089c (0xb3089c)
@@ -3170,7 +3441,7 @@ export function stepZombies(sim, dt, ch, caches) {
         const vic2 = pickGargSmashVictim();
         if (vic2) {
           const gSmashDmg2 = Number(z.smashDamage || zProps.SmashDamage || 1500);
-          squishPlant(sim, vic2, z, gSmashDmg2);
+          smashPlantStack(sim, vic2.col, vic2.row, (p) => squishPlant(sim, p, z, gSmashDmg2));
         }
       }
       if ((z.isHunter || hasExact(zChain, "ZombieIceAgeHunter")) && z.hunterShotPending && z.smashElapsed >= (z.hunterFireDelay || 0.833)) {
@@ -3495,13 +3766,7 @@ export function stepZombies(sim, dt, ch, caches) {
         } else if (isDarkKingZ) {
           if (z.hypnotized) continue;
           z.specialTimer = Math.max(0.5, Number(zProps.DelayBetweenKnightings ?? 2.5));
-          const validTargets = Array.isArray(zProps.ValidKnightTargets) && zProps.ValidKnightTargets.length ? zProps.ValidKnightTargets : null;
-          const peasant = sim.zombies.find((oz) => {
-            if (!oz || oz === z || oz.hp <= 0 || oz.bleedingOut || oz.hypnotized || (oz.armorHp || 0) > 0 || oz.isGarg || oz.isImp) return false;
-            if (validTargets) return hasCI(validTargets, oz.id) || hasCI(validTargets, oz.typeName);
-            const ozm = getZombieMeta(sim, oz);
-            return Boolean(ozm && String(ozm.homeWorld || "").toLowerCase() === zWorld);
-          });
+          const peasant = pickKnightTarget(sim, z, zProps, { LAWN_X, CELL_W });
           if (peasant) {
             const kPam = sim._getPam("zombie", z.id);
             const kRig = globalThis.SolsticeAnimRig;
@@ -3710,73 +3975,7 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       continue;
     }
-    if (z.parachutePhase) {
-      z._gsActive = false;
-      z.parachuteElapsed = (z.parachuteElapsed || 0) + dt * spdFactor;
-      if (z.parachutePhase === "drop") {
-        z._parachuteLanded = false;
-        if (!z._pilotDropSfx && z.parachuteElapsed >= (2.0 / 30.0)) {
-          z._pilotDropSfx = true;
-          if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Drop");
-        }
-        z.zHeightBoard = 0;
-        z.parachuteTimer = (typeof z.parachuteTimer === "number" ? z.parachuteTimer : (47.0 / 30.0)) - dt * spdFactor;
-        if (z.parachuteTimer <= 0 || z.parachuteElapsed >= (47.0 / 30.0)) {
-          z.parachutePhase = "hang";
-          z.parachuteElapsed = 0;
-          z.parachuteHangNoEatTimer = Math.max(1.5, Number(z.parachuteHangNoEatTimer ?? zProps.HangingNoEatTimeUntilDrop ?? 6.0));
-          z.zHeightBoard = 0;
-        }
-      } else if (z.parachutePhase === "hang") {
-        z._parachuteLanded = false;
-        z.zHeightBoard = 0;
-        const pColNow = clamp(Math.floor((z.x - LAWN_X) / CELL_W), 0, COLS - 1);
-        const hangTargetP = sim.plants
-          .filter((p) => {
-            if (!p || p.row !== z.row || p.col !== pColNow || !sim._isPlantTargetable(p) || p.invulnerable || p.isMint) return false;
-            const pm = getPlantMeta(sim, p);
-            const pFw = (pm && pm.frameworkChain) || p.frameworkChain || [];
-            if (hasExact(pFw, "PlantSpikeweed") || hasExact(pFw, "PlantSpikerock") || hasExact(pFw, "PlantGoldLeaf")) return false;
-            return true;
-          })
-          .sort((a, b) => (b.isVine ? 1 : 0) - (a.isVine ? 1 : 0))[0] || null;
-        if (hangTargetP) {
-          z.eating = true;
-          const hangEatMult = (z.shrunk ? 0.5 : 1.0) * spdFactor;
-          const hangBite = Math.max(40, Number(z.eatDps || zProps.EatDPS || 100)) * hangEatMult * dt;
-          sim._playZombieEatSfx(z, hangTargetP, true);
-          sim._damagePlantFromEat(z, hangTargetP, hangBite);
-          hangTargetP.biteFlashTimer = 0.11;
-        } else {
-          z.eating = false;
-          z.parachuteHangNoEatTimer = (typeof z.parachuteHangNoEatTimer === "number" ? z.parachuteHangNoEatTimer : Number(zProps.HangingNoEatTimeUntilDrop ?? 6.0)) - dt * spdFactor;
-          if (z.parachuteHangNoEatTimer <= 0) {
-            z.parachutePhase = "cut";
-            z.parachuteElapsed = 0;
-            z.parachuteTimer = 44.0 / 30.0;
-            if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Fall_Start");
-          }
-        }
-      } else {
-        z.eating = false;
-        if (!z._pilotCutImpactSfx && z.parachuteElapsed >= (7.0 / 30.0)) {
-          z._pilotCutImpactSfx = true;
-          if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_LostCity_Pilot_Fall_Impact");
-        }
-        z.zHeightBoard = 0;
-        if (z.parachuteElapsed >= (20.0 / 30.0)) {
-          z._parachuteLanded = true;
-          z.zHeightBoard = 0;
-        }
-        z.parachuteTimer = (typeof z.parachuteTimer === "number" ? z.parachuteTimer : (44.0 / 30.0)) - dt * spdFactor;
-        if (z.parachuteTimer <= 0 || z.parachuteElapsed >= (44.0 / 30.0)) {
-          z.parachutePhase = null;
-          z._parachuteLanded = true;
-          z.zHeightBoard = 0;
-        }
-      }
-      if (z.parachutePhase) continue;
-    }
+    if (z.parachutePhase && stepZombieParachute(sim, z, dt, spdFactor, zProps)) continue;
     if (z._tentExitTimer && z._tentExitTimer > 0) {
       z._tentExitElapsed = (z._tentExitElapsed || 0) + dt * spdFactor;
       z._tentExitTimer = Math.max(0, z._tentExitTimer - dt * spdFactor);
@@ -4247,12 +4446,29 @@ export function stepZombies(sim, dt, ch, caches) {
         if (pl.isPad || layer === "water") return 1;
         return 2;
       };
+      // ZombieExcavator::vfunc_103 (0xba22e0) returns true for every plant height, so its shovel also reaches a ducked
+      // (ground-height) Celery Stalker or Cactus that other zombies walk over (mod player: celery is scooped even while
+      // it is down)
+      const scoopsDucked = Boolean((z.isExcavator || hasExact(zChain, "ZombieExcavator")) && !z.shovelLost && !z.hypnotized);
       const cellPlants = sim.plants
         .filter((p) => {
-          if (p.row !== z.row || Math.abs(p.col - zCol) > 2 || !sim._isPlantTargetable(p)) return false;
+          if (p.row !== z.row || Math.abs(p.col - zCol) > 2) return false;
+          // GridItemLilyPad::vfunc_50 (0xdef5c4): in the sea a pad is a target as soon as nothing on it can be eaten. The
+          // octopus covers the plant group, never the pad, so the pad under it gets chewed (and the plant then drowns)
+          const padUnderOcto = Boolean(p.isPad && typeof sim.tideCol === "number" && p.col >= sim.tideCol &&
+            sim.gridItems.some((g) => g && g.col === p.col && g.row === p.row && getGridMeta(sim, g)?.isOctoTarget) &&
+            !sim.plants.some((op) => op !== p && !op.isPad && op.hp > 0 && op.col === p.col && op.row === p.row && sim._isPlantTargetable(op, scoopsDucked)));
+          if (!padUnderOcto && !sim._isPlantTargetable(p, scoopsDucked)) return false;
           if (p.invulnerable || p.isMint) return false;
+          // GridItemLilyPad::vfunc_50 (0xdef5c4): outside the water region a lily pad can only be destroyed by a
+          // Gargantuar (sub_b304a8); other zombies walk over a bare pad on land and only eat what stands on it
+          if (p.isPad && !(isGargEntity || z.isGarg || hasExact(zChain, "ZombieGargantuar")) && !(typeof sim.tideCol === "number" && p.col >= sim.tideCol)) return false;
           const pm = getPlantMeta(sim, p);
           const pFw = (pm && pm.frameworkChain) || p.frameworkChain || [];
+          // Plant::sub_1274910 (0x1274910): not eatable while vfunc_87 is true. Springbean returns it in states 12..13
+          // (0xeb360c), so a zombie it cannot toss (Dino Bully) walks over a readied Springbean; Chard Guard has no such state
+          if (!isGargEntity && hasExact(pFw, "PlantSpringbean") && p.m_framework &&
+              typeof p.m_framework.isPlantUntargetableLow === "function" && p.m_framework.isPlantUntargetableLow()) return false;
           if (
             p._svTriggered ||
             p._iceburgTriggered ||
@@ -4289,7 +4505,7 @@ export function stepZombies(sim, dt, ch, caches) {
         const cpm = getPlantMeta(sim, cp);
         const cpFw = (cpm && cpm.frameworkChain) || cp.frameworkChain || [];
         const cpProps = getPlantTierProps(sim, cp);
-        if (cp.hiding && (hasExact(cpFw, "PlantCeleryStalker") || hasExact(cpFw, "PlantCactus"))) continue;
+        if (!scoopsDucked && cp.hiding && (hasExact(cpFw, "PlantCeleryStalker") || hasExact(cpFw, "PlantCactus"))) continue;
         const isParrotZ = Boolean(z.isParrot || hasExact(zChain, "ZombiePirateParrot") || hasExact(zChain, "ZombieCarnieDove"));
         const blocksAirborne = Boolean(cp.blocksFlying || (cpm && cpm.isTall) || cpProps.Height === "tall" || hasExact(cpFw, "PlantTallnut"));
         if (stiltsSkippingPlants && !blocksAirborne) continue;
@@ -4372,6 +4588,24 @@ export function stepZombies(sim, dt, ch, caches) {
     if (cppOn && typeof z.cppHasCore === "function" && z.cppHasCore()) {
       z._cppLiveEatTarget = targetPlant || null;
       if (targetPlant && z.cppOnEatTarget(targetPlant, sim)) continue;
+    }
+    // ZombieBeachSnorkel::vfunc_124 (0xacdb90): a submerged Snorkel that reaches a plant first rises (state 17
+    // ZS_SNORKEL_Emerge, sub_ace170 -33 -> 0 BU over 0.5s, Play_Zomb_Beach_Snorkel_Change_Lanes) and only then eats
+    // (vfunc_208 0xace41c -> ZS_Eat). The walk step that drives these states is skipped while a plant is in reach,
+    // so without this the Snorkel bit plants while still under water and never surfaced.
+    if (!cppOn && targetPlant && !z.hypnotized && (z.isSnorkel || hasExact(zChain, "ZombieBeachSnorkel")) && typeof z.cppStepSnorkelDefault === "function") {
+      z._cppLiveEatTarget = targetPlant;
+      const snSt = z.cppState();
+      if (snSt === 16 || snSt === 17) {
+        z.cppStepSnorkelDefault(sim);
+      } else if (z.m_isSubmerged) {
+        z.cppSetState(17);
+      }
+      const snStNow = z.cppState();
+      if (snStNow === 16 || snStNow === 17) {
+        z.eating = false;
+        continue;
+      }
     }
 
     const blockedByHoloShield =!z.bleedingOut && !z.hypnotized && !z.walkingRight && !z.ignorePlantCollision && sim.gridItems.find((gg) => {
@@ -4746,9 +4980,9 @@ export function stepZombies(sim, dt, ch, caches) {
       z.visualRow = z.row;
     }
 
-    if (targetPlant && isOctoEntity && !z.hypnotized) {
-      z.eating = false;
-      sim._octoLaunchAtPlant(z, targetPlant);
+    // ZombieBeachOctopus::vfunc_127 (0xacc4ec): a PlantGroup in reach gets the same toss action as the timed one;
+    // anything else (a lily pad in water) is chewed like any zombie does
+    if (targetPlant && isOctoEntity && !z.hypnotized && typeof z.cppOnEatTarget === "function" && z.cppOnEatTarget(targetPlant, sim)) {
       continue;
     }
     if (targetPlant && typeof z.vfunc_127_UpdateEating === "function") {
@@ -5471,67 +5705,10 @@ export function stepZombies(sim, dt, ch, caches) {
       }
 
       if (isGargEntity) {
-        const pam = sim._getPam("zombie", z.id);
-        const rigApi = globalThis.SolsticeAnimRig;
-        const hasEatW = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "eat"));
-        const hasSmL = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "smash_left"));
-        const hasSmR = Boolean(rigApi && pam && rigApi.hasClip && rigApi.hasClip(pam, "smash_right"));
-        z.eating = false;
-        z._gsActive = false;
-        z.smashClipOffset = 0;
-        z.smashElapsed = 0;
         z.smashTarget = targetPlant;
         z.smashTargetCol = targetPlant.col;
         z.smashTargetRow = targetPlant.row;
-        z.smashDealt = false;
-        if (hasEatW && hasSmL && hasSmR) {
-          // Gargantuar Prime (POPANIM_ZOMBIE_GARGANTUAR): "eat" (34f=1.1333s) -> "smash_left" (45f=1.50s, Hit #1 @ f0) -> "smash_right" (12f=0.40s, Hit #2 @ f0)
-          const eatDur = rigApi.getClipDuration(pam, "eat", 34.0 / 30.0);
-          const leftDur = rigApi.getClipDuration(pam, "smash_left", 45.0 / 30.0);
-          const rightDur = rigApi.getClipDuration(pam, "smash_right", 12.0 / 30.0);
-          z._isMechDoubleSmash = true;
-          z.smashClip = "eat";
-          z.smashNextClip1 = "smash_left";
-          z.smashNextClip2 = "smash_right";
-          z.smashHitTime = eatDur;
-          z.smashSecondHitTime = eatDur + leftDur;
-          z.smashSecondDealt = false;
-          z.smashTimer = eatDur + leftDur + rightDur;
-        } else if (hasEatW && hasSmL) {
-          // Standard 2-clip Gargantuars: "eat" (38f=1.2667s windup) -> "smash_left" (53f=1.7667s, Hit #1 @ f0)
-          const eatDur = rigApi.getClipDuration(pam, "eat", 38.0 / 30.0);
-          const leftDur = rigApi.getClipDuration(pam, "smash_left", 53.0 / 30.0);
-          z._isMechDoubleSmash = false;
-          z.smashClip = "eat";
-          z.smashNextClip1 = "smash_left";
-          z.smashNextClip2 = "";
-          z.smashHitTime = eatDur;
-          z.smashSecondHitTime = 0;
-          z.smashSecondDealt = true;
-          z.smashTimer = eatDur + leftDur;
-        } else if (hasEatW) {
-          // ZCorp Gargantuar single-clip "eat" (91f=3.0333s, impact @ f39=1.30s)
-          const eatDur = rigApi.getClipDuration(pam, "eat", 91.0 / 30.0);
-          z._isMechDoubleSmash = false;
-          z.smashClip = "eat";
-          z.smashNextClip1 = "";
-          z.smashNextClip2 = "";
-          z.smashHitTime = Math.min(1.30, eatDur * 0.45);
-          z.smashSecondHitTime = 0;
-          z.smashSecondDealt = true;
-          z.smashTimer = eatDur;
-        } else {
-          const smClipKey = (rigApi && pam && rigApi.firstExistingClip && rigApi.firstExistingClip(pam, ["smash_left", "smash"])) || "smash_left";
-          const fullClipDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, smClipKey, 1.767) : 1.767;
-          z._isMechDoubleSmash = false;
-          z.smashClip = smClipKey;
-          z.smashNextClip1 = "";
-          z.smashNextClip2 = "";
-          z.smashHitTime = 1.00;
-          z.smashSecondHitTime = 0;
-          z.smashSecondDealt = true;
-          z.smashTimer = Math.max(1.35, fullClipDur);
-        }
+        startGargSmashClips(sim, z);
         continue;
       }
 
@@ -5933,7 +6110,9 @@ export function stepZombies(sim, dt, ch, caches) {
     }
 
     const fl = Number(ch.zombieDistance || 0);
-    if (!z.bleedingOut && !z.mowedDown && fl > 0 && !z.flying && z.x < LAWN_X + fl * CELL_W - CELL_W * 0.5) {
+    // StarChallengeZombieDistance: a walking zombie that reaches the flower line drawn at LAWN_X + fl * CELL_W has
+    // trampled the flowers. The old extra half-cell slack let zombies walk visibly past the flowers without failing.
+    if (!z.bleedingOut && !z.mowedDown && !z.hypnotized && fl > 0 && !z.flying && !z.isSpawnedFlying && z.x < LAWN_X + fl * CELL_W) {
       sim.flowerTrampled = true;
       triggerObjectiveFail(sim, 
         "Don't let the zombies trample the flowers",

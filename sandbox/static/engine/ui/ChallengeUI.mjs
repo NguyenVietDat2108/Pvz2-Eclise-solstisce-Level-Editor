@@ -243,7 +243,7 @@ export function installChallengeUI() {
         return;
       }
 
-      const rigApi = typeof window !== "undefined" ? window.PvZ2PopAnimRig : null;
+      const rigApi = typeof window !== "undefined" ? (window.SolsticeAnimRig || window.PvZ2PopAnimRig || null) : null;
       const okImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUCCESS.png");
       const starImg = this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_STAR_ICON.png");
       const sunMeterPam = this._getPam("popanim", "POPANIM_SUNOBJECTIVE_METER");

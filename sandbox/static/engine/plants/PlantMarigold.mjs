@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
 
 const MARIGOLD_STATE_READY = 4;
 const MARIGOLD_STATE_PLANTFOOD = 5;
@@ -121,23 +122,15 @@ function cppResolveSilverCoinValue(board) {
   return DEFAULT_SILVER_COIN_VALUE;
 }
 
-function cppSpawnMarigoldSilverCoin(board, p, spawnOffset, vxBoard = 0.0, vzBoard = 0.0) {
-  // sub_aa4180 (0xaa4180) / AddCoin @ 0x102cf2c: spawns "coin_silver" at (m_plant->x + SpawnOffset.x, m_plant->z - SpawnOffset.y)
+function cppSpawnMarigoldSilverCoin(board, p, spawnOffset, velocity = null) {
+  // "coin_silver" at (plant x + SpawnOffset.x, plant ground line, height -SpawnOffset.y). AddCoin (0x102cf2c) tosses it
+  // and then, for the Plant Food fan, gives it its own velocity
   if (!board || !p) return 0;
-  const { lawnX, lawnY, cellW, cellH, boardToPx, plantCellY } = cppGetMarigoldLayoutMetrics();
-  const bpxY = cellH / 76.0;
-  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : Number(p.row || 0);
-  const footX = p.worldX ?? (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-  const footY = lawnY + (effRow + plantCellY) * cellH;
-  const offX = Number((spawnOffset && spawnOffset.x) ?? 0) * boardToPx;
-  const offY = Number((spawnOffset && spawnOffset.y) ?? -52) * bpxY;
-  const driftX = Number(vxBoard || 0) * 0.25 * boardToPx;
-  const liftY = Number(vzBoard || 0) * 0.12 * bpxY;
-  const coinVal = cppResolveSilverCoinValue(board);
-  if (typeof board._spawnLawnCoin === "function") {
-    board._spawnLawnCoin(footX + offX + driftX, footY + offY - liftY, coinVal, 0, "coin_silver");
-  }
-  return coinVal;
+  const row = p.cartRef && typeof p.cartRef.rowPos === "number" ? p.cartRef.rowPos : Number(p.row || 0);
+  const plantX = p.worldX != null ? board._screenToBoardX(p.worldX) : 232 + Number(p.col || 0) * 64;
+  const point = { x: plantX + Number(spawnOffset?.x ?? 0), y: 222 + row * 76, z: -Number(spawnOffset?.y ?? -52) };
+  spawnLawnCollectable(board, "coin_silver", point, { velocity, afterToss: true });
+  return cppResolveSilverCoinValue(board);
 }
 
 function cppResolveMarigoldSpecialClipAndTiming(board, p) {
@@ -311,14 +304,14 @@ export class PlantMarigold extends PlantFramework {
       let delayAcc = 0.3;
       for (let k = 1; k <= coinCount; k++) {
         const theta = ((k * 3.1415927) / (coinCount + 1)) + 1.5707964;
-        const vx = Math.cos(theta) * -100.0;
-        const vz = Math.sin(theta) * 100.0;
+        // PlantMarigold::vfunc_41 (0xe67538): x = 100 sin, z = -100 cos
+        const velocity = { x: Math.sin(theta) * 100.0, z: Math.cos(theta) * -100.0 };
         const fireRem = delayAcc;
         board.pendingAmbushActions.push({
           rem: fireRem,
           fn: () => {
             if (!Array.isArray(board.plants) || !board.plants.includes(p)) return;
-            cppSpawnMarigoldSilverCoin(board, p, resolved.spawnOffset, vx, vz);
+            cppSpawnMarigoldSilverCoin(board, p, resolved.spawnOffset, velocity);
           },
         });
         delayAcc += stepDelay;
@@ -355,7 +348,7 @@ export class PlantMarigold extends PlantFramework {
     const spawnOffset = (actionSpec && actionSpec.SpawnOffset)
       || p._marigoldSpawnOffset
       || cppResolveMarigoldProps(activeBoard, p).spawnOffset;
-    const coinVal = cppSpawnMarigoldSilverCoin(activeBoard, p, spawnOffset, 0.0, 0.0);
+    const coinVal = cppSpawnMarigoldSilverCoin(activeBoard, p, spawnOffset);
     const sys = cppEnsureMarigoldGameSystem(activeBoard);
     sys.coinCount = Math.trunc(Number(sys.coinCount || 0) + coinVal);
     if (sys.coinCount >= sys.maxCoins && p._marigoldState === MARIGOLD_STATE_READY) {

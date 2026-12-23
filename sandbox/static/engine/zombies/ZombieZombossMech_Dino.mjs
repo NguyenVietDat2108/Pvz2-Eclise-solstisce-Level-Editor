@@ -6,6 +6,7 @@
  * Bound Solstice Entities: zombossmech_dino, zombossmech_dino2, zombossmech_dino_battlez, zombossmech_dino_rift, zombossmech_modern_dino
  */
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 export class ZombieZombossMech_Dino extends ZombieZombossMech {
@@ -210,6 +211,7 @@ export class ZombieZombossMech_Dino extends ZombieZombossMech {
           continue;
         }
         board.plants.splice(i, 1);
+        removeLilyPadsAt(board, col, row);
       }
     }
 

@@ -1,5 +1,6 @@
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
+import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave } from "../gridItems/PortalSystem.mjs";
 
 let _installWaveManagerModule_done = false;
@@ -619,15 +620,21 @@ export function installWaveManagerModule() {
       if (chain.has("RaidingPartyZombieSpawnerProps")) {
         const bannerTxt = this._h3_resolveBannerMessage("[WARNING_RAIDINGPARTY]", "Raiding Party!");
         if (bannerTxt) this._showBanner(bannerTxt, "warning", 7.5);
-        const swashId = this._h3_pickZombieByCppClass("ZombieSwashbuckler");
+        // RaidingPartyZombieSpawner::vfunc_16 (0x11e084c) / vfunc_18 (0x11e0a14) look up the zombie type named
+        // "swashbuckler" in the ZombieTypes directory (RaidingPartyZombieSpawnerProps has no zombie-name field).
+        // Picking "the first ZombieSwashbuckler-class zombie" could land on a template or the Feastivus variant.
+        const hasZombieId = (id) => Boolean(id && this.zombieMap && this.zombieMap.has(String(id).toLowerCase()));
+        const swashId = hasZombieId("swashbuckler") ? "swashbuckler" : this._h3_pickZombieByCppClass("ZombieSwashbuckler");
         if (!swashId) return;
         this._getPam("zombie", swashId);
         const swashSpec = this._h3_resolveZombieSpec(swashId);
         const minLand = swashSpec ? Number(swashSpec.getProp("MinLandingColumn") ?? 5) : 5;
         const maxLand = swashSpec ? Math.max(minLand, Number(swashSpec.getProp("MaxLandingColumn") ?? 5)) : 5;
 
-        const cnt = Math.max(1, Number(getField("SwashbucklerCount") || 4));
-        const gSize = Math.max(1, Number(getField("GroupSize") || 2));
+        // RaidingPartyZombieSpawnerProps defaults (schema ctor): SwashbucklerCount 0, GroupSize 1, TimeBetweenGroups 1.0
+        const cnt = Math.max(0, Math.round(Number(getField("SwashbucklerCount") ?? 0) || 0));
+        if (cnt <= 0) return;
+        const gSize = Math.max(1, Number(getField("GroupSize") ?? 1) || 1);
         const gGap = Math.max(0.25, Number(getField("TimeBetweenGroups") ?? 1.0));
         const hasSimCols = typeof actionRef.simColStart === "number" || typeof actionRef.simColEnd === "number";
         const raidColLo = hasSimCols
@@ -731,15 +738,16 @@ export function installWaveManagerModule() {
           : this._h3_resolveBannerMessage("[WARNING_LOW_TIDE]", "Low Tide!");
         if (cleanMsg) this._showBanner(cleanMsg, "warning", 7.5);
         const rawBeachCnt = getField("ZombieCount");
-        const cnt = (rawBeachCnt !== undefined && rawBeachCnt !== null) ? Math.max(0, Math.round(Number(rawBeachCnt) || 0)) : 4;
+        // BeachStageEventZombieSpawnerProps defaults (schema ctor): ZombieCount 1, GroupSize 1, TimeBetweenGroups 1.0, ColumnStart 5, ColumnEnd 8
+        const cnt = (rawBeachCnt !== undefined && rawBeachCnt !== null) ? Math.max(0, Math.round(Number(rawBeachCnt) || 0)) : 1;
         if (cnt <= 0) return;
 
         // BeachStageEventZombieSpawnerProps ColumnStart/ColumnEnd are 0-based grid columns (0..8, C++ default 5..8)
         const nextTideBase = typeof this.tideCol === "number" && this.tideCol < COLS ? this.tideCol : 5;
-        const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? nextTideBase)), 0, COLS - 1);
+        const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
         const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS - 1);
         const gSize = Math.max(1, Number(getField("GroupSize") || 1));
-        const gGap = Math.max(0.2, Number(getField("TimeBetweenGroups") ?? 0.5));
+        const gGap = Math.max(0.2, Number(getField("TimeBetweenGroups") ?? 1.0));
         const zid = String(getField("ZombieName") || "") || this._h3_pickStageEntityId("basic");
         if (!zid) return;
         const pfCount = this._h3_resolveActionPlantfoodCount(fields);
@@ -954,24 +962,12 @@ export function installWaveManagerModule() {
       }
 
       if (chain.has("TidalChangeWaveActionProps")) {
-        const tc = getField("TidalChange") || {};
-        const changeType = String(tc.ChangeType || "absolute").toLowerCase();
-        const changeAmt = Number(tc.ChangeAmount ?? 0);
-        const prevTideCol = (typeof this.tideCol === "number" && this.tideCol <= COLS) ? this.tideCol : COLS;
-        if (changeType === "relative") {
-          this.tideCol = clamp(prevTideCol - changeAmt, 0, COLS);
-        } else {
-          this.tideCol = clamp(COLS - changeAmt, 0, COLS);
-        }
+        // TidalChangeWaveAction::vfunc_13 (0x7c0388): absolute = ChangeAmount, relative (ctor default) = current level +
+        // ChangeAmount, then the sea moves there over 4.0 s (TideRuntime, sub_80ca5c / sub_80cbb8)
+        const tideTarget = applyTidalChange(this, getField("TidalChange") || {});
         this._getPam("popanim", "POPANIM_BACKGROUNDS_WAVE_BIG");
         this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_TIDE_LINE");
-        this._tideTransition = {
-          startN: COLS - prevTideCol,
-          endN: COLS - this.tideCol,
-          elapsed: 0,
-          dur: 4.0,
-        };
-        this.activeTideWave = { elapsed: 0, dur: 1.80, targetCol: this.tideCol, mode: "tidal_change" };
+        this.activeTideWave = { elapsed: 0, dur: 1.80, targetCol: COLS - tideTarget, mode: "tidal_change" };
         return;
       }
 
@@ -1236,6 +1232,8 @@ export function installWaveManagerModule() {
       }
 
       const w = this.runtimeWaves[this.currentWaveIdx];
+      // zombies of the wave lists can carry loot (LootTable.mjs)
+      this.m_waveSpawn = true;
       const waveCtx = {
         plannedHp: 0,
         maxDelay: 0,
@@ -1287,6 +1285,7 @@ export function installWaveManagerModule() {
           this._executeAmbush(amb);
         }
       }
+      this.m_waveSpawn = false;
 
       this.currentWaveMaxHp = Math.max(1, waveCtx.plannedHp);
       this.waveElapsed = 0;
@@ -1571,12 +1570,14 @@ export function installWaveManagerModule() {
             zombieItems.push({ id: rId, displayName: resolveZombieTitle(rId), rowLabel: "R?", colLabel: defaultColLabel, count: rCnt, pf: addPf > 0 });
           }
         } else if (cls === "RaidingPartyZombieSpawnerProps") {
-          const swId = this._h3_pickZombieByCppClass("ZombieSwashbuckler") || "";
-          const swCnt = Math.max(1, Number(f.SwashbucklerCount ?? 4));
+          // same zombie the Raiding Party really spawns: the "swashbuckler" zombie type (0x11e084c)
+          const swId = (this.zombieMap && this.zombieMap.has("swashbuckler") ? "swashbuckler" : "")
+            || this._h3_pickZombieByCppClass("ZombieSwashbuckler") || "";
+          const swCnt = Math.max(0, Number(f.SwashbucklerCount ?? 0));
           zombieItems.push({ id: swId, displayName: resolveZombieTitle(swId), rowLabel: "R?", colLabel: defaultColLabel, count: swCnt, pf: false });
         } else if (cls === "BeachStageEventZombieSpawnerProps") {
           const bId = cleanRtidAlias(f.ZombieName) || this._h3_pickStageEntityId("basic");
-          const bCnt = Math.max(0, Number(f.ZombieCount ?? 4));
+          const bCnt = Math.max(0, Number(f.ZombieCount ?? 1));
           if (bId && bCnt > 0) {
             zombieItems.push({ id: bId, displayName: resolveZombieTitle(bId), rowLabel: "R?", colLabel: defaultColLabel, count: bCnt, pf: addPf > 0 });
           }
@@ -1913,8 +1914,8 @@ export function installWaveManagerModule() {
           objclass: "TidalChangeWaveActionProps",
           fields: {
             TidalChange: {
-              ChangeType: amb.changeType || "absolute",
-              ChangeAmount: amb.amount ?? 4,
+              ChangeType: amb.changeType || "relative",
+              ChangeAmount: amb.amount ?? 0,
             },
           },
         }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });

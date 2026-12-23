@@ -7,7 +7,7 @@ export function installBoardInput() {
   if (_installBoardInput_done) return;
   _installBoardInput_done = true;
 
-  const { COLS, ROWS, ZOMBIE_CELL_Y, SEED_COL_X, SEED_PKT_W, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, CHOOSER_PANEL, CHOOSER_CELL_H, CHOOSER_ROCK_RECT, clamp } = window.PvZ2ApkShared;
+  const { COLS, ROWS, ZOMBIE_CELL_Y, SEED_COL_X, SEED_PKT_W, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, CHOOSER_PANEL, CHOOSER_CELL_H, CHOOSER_ROCK_RECT, clamp } = window.PvZ2ApkShared;
   let { LAWN_X, LAWN_Y, CELL_W, CELL_H, BOARD_TO_PX } = window.PvZ2ApkShared;
   if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; }); }
 
@@ -637,13 +637,7 @@ export function installBoardInput() {
         // ==================== BATTLE MODE ====================
         if (this.paused) {
           if (this.restartConfirmOpen || this.exitConfirmOpen) {
-            const cSpec = typeof this._getPauseConfirmSpec === "function"
-              ? this._getPauseConfirmSpec()
-              : {
-                  kind: this.exitConfirmOpen ? "exit" : "restart",
-                  cancelRect: RESTART_CANCEL_RECT,
-                  confirmRect: this.exitConfirmOpen ? { x: 752, y: RESTART_CONFIRM_RECT.y, w: 172, h: RESTART_CONFIRM_RECT.h } : RESTART_CONFIRM_RECT,
-                };
+            const cSpec = this._getPauseConfirmSpec();
             if (cSpec && this._hitRect(c.sx, c.sy, cSpec.cancelRect)) {
               this.restartConfirmOpen = false;
               this.exitConfirmOpen = false;
@@ -762,7 +756,7 @@ export function installBoardInput() {
           const isBrainsLose = !(!this.loseZombie && this.challengeFailedReason);
           const minBtnT = isBrainsLose ? 9.63 : 5.90;
           if ((this.loseElapsed || 0) >= minBtnT) {
-            if (this._hitRect(c.sx, c.sy, { x: 634, y: 654, w: 75, h: 72 })) {
+            if (this._hitRect(c.sx, c.sy, { x: 634, y: 657, w: 75, h: 72 })) {
               this.loseZenGardenOpen = true;
               this._playSfx("Play_UI_Map_ZG_Select_Release");
               if (this.hooks.onOpenZenGarden) this.hooks.onOpenZenGarden();
@@ -1710,6 +1704,13 @@ export function installBoardInput() {
           }
           if (spawnedOk && this.plants.length) {
             this._resolvePlantExtraProps(this.plants[this.plants.length - 1]);
+            // The Firefly Jar is one level object made of two plants: every level places firefly_jar together with the
+            // cloaking_tile made for it on the same square, so the editor drops both (tile placed as levels do).
+            if (lowId === "firefly_jar"
+              && !this.plants.some((pl) => pl && pl.col === col && pl.row === row && String(pl.id || "").toLowerCase() === "cloaking_tile")
+              && this.spawnPlant("cloaking_tile", col, row, 1, false, false, false, true)) {
+              this._resolvePlantExtraProps(this.plants[this.plants.length - 1]);
+            }
           }
         }
       } else if (item.kind === "zombie") {

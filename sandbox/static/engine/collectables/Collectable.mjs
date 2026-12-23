@@ -229,7 +229,6 @@ export function installCollectable() {
               if (s.collectElapsed >= 0.80) {
                 const sunCap = Number(this.maxSunCurrency || 9900);
                 this.sun = clamp((this.sun || 0) + (s.val || 50), 0, sunCap);
-                this.sunProducedTotal = (this.sunProducedTotal || 0) + (s.val || 50);
                 this.suns.splice(i, 1);
               }
             }
@@ -455,6 +454,10 @@ export function installCollectable() {
         collected: false,
       };
       this.suns.push(orb);
+      // StarChallengeSunProduced (0x13268c4) counts sun when it is made (plant production, sun bean, gravestone sun,
+      // gold tile, sun returned by zombies, direct grants), not when it is picked up. Callers pass produced:false for
+      // sky sun, shovel refunds and loot.
+      if (!isBomb && !(opts && opts.produced === false)) this.sunProducedTotal = (this.sunProducedTotal || 0) + useVal;
       return orb;
     },
 

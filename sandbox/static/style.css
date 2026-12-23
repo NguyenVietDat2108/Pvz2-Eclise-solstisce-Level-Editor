@@ -1,8 +1,11 @@
 /* DESKTOP LEVEL EDITOR THEME (QT / TILED / WIN32 GRAPHITE - ZERO ROUNDED CORNERS) */
-@font-face { font-family: "PvZBrianne"; src: url("/api/font/briannetod.ttf?v=45") format("truetype"); font-display: swap; }
-@font-face { font-family: "PvZTerror"; src: url("/api/font/houseofterror.ttf?v=45") format("truetype"); font-display: swap; }
-@font-face { font-family: "PvZCafeteria"; src: url("/api/font/FBUSV8C5EI.ttf?v=45") format("truetype"); font-display: swap; }
-@font-face { font-family: "PvZPico"; src: url("/api/font/pico12.ttf?v=45") format("truetype"); font-display: swap; }
+/* game buttons behave like the game's: clicking them leaves no focus frame */
+button:focus, button:focus-visible { outline: none; }
+
+@font-face { font-family: "PvZBrianne"; src: url("/api/font/briannetod.ttf?v=45") format("truetype"); font-display: block; }
+@font-face { font-family: "PvZTerror"; src: url("/api/font/houseofterror.ttf?v=45") format("truetype"); font-display: block; }
+@font-face { font-family: "PvZCafeteria"; src: url("/api/font/FBUSV8C5EI.ttf?v=45") format("truetype"); font-display: block; }
+@font-face { font-family: "PvZPico"; src: url("/api/font/pico12.ttf?v=45") format("truetype"); font-display: block; }
 
 :root {
   --bg-well: #24242c;
@@ -2238,6 +2241,9 @@ body {
   color: #f6eedc;
   user-select: none;
 }
+/* Tiles 06 / 07 are real buttons (and 04 a real input) to show their cursors; they look like the other tiles */
+button.sol-cur-test-pill { font-family: inherit; cursor: pointer; }
+button.sol-cur-test-pill:disabled { color: #8f8d9c; cursor: not-allowed; }
 .sol-cur-body {
   padding: 10px 12px;
   display: flex;
@@ -2318,12 +2324,15 @@ body {
 }
 .sol-cur-test-inp {
   flex: 1;
-  height: 22px;
-  background: var(--bg-inp);
-  border: 1px solid var(--border);
-  color: var(--text);
+  height: 24px;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #3a3a45;
+  border: 1px solid #545464;
+  color: #f6eedc;
   padding: 0 6px;
   font-size: 11px;
+  text-align: center;
 }
 .sol-cur-hotspot-col {
   background: var(--bg-base);

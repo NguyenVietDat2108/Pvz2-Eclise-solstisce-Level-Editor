@@ -44,7 +44,7 @@
 #solsticeBoot .sb-play {
   width: calc(182 * 100vh / 768);
   height: calc(65 * 100vh / 768);
-  margin-top: -2vh;
+  margin-top: 0.8vh;
   padding: 0;
   border-style: solid;
   border-width: calc(20 * 100vh / 768) calc(26 * 100vh / 768);
@@ -56,6 +56,9 @@
   color: #fff;
   text-shadow: 0 2px 0 #24482f;
 }
+/* game buttons never show a browser focus frame (PLAY is focused so Enter presses it) */
+#solsticeBoot .sb-play:focus,
+#solsticeBoot .sb-play:focus-visible { outline: none; }
 #solsticeBoot .sb-play:hover { filter: brightness(1.08); }
 #solsticeBoot .sb-play:active { border-image-source: url("/img/boot/play_down.png"); }
 #solsticeBoot .sb-play[hidden] { display: none; }

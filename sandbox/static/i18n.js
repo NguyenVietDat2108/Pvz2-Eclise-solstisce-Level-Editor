@@ -1074,6 +1074,12 @@
     [/^Máu vật cản: (.+?) \| Cao: (.+?)( \| PowerTile: .+?)? \| Phân lớp: (.*)$/,
       "Obstacle HP: $1 | Height: $2$3 | Class: $4"],
     [/^Máu vật cản: (.+) \| Phân lớp: (.*)$/, "Obstacle HP: $1 | Class: $2"],
+    // Level objects the mod built from plants (firefly jar, cloaking tile)
+    [/^(.+) \[(.+)\] — Vật trong màn$/, "$1 [$2] — Level object"],
+    [/^Máu: (.+) \| Đặt kèm cloaking tile: zombie không ăn hay đập được; không xúc được, không cho Plant Food được$/,
+      "HP: $1 | Placed with its cloaking tile: zombies cannot eat or smash it; cannot be shoveled or given Plant Food"],
+    [/^Máu: (.+) \| Vô hình trong trận; zombie không ăn hay đập được gì chung ô$/,
+      "HP: $1 | Invisible in battle; zombies cannot eat or smash anything on its tile"],
     [/^(.+):Trống(\(w=.+\))?$/, "$1:Unset$2"],
     [/^(\[R\d+,C\d+\] .+):Trống$/, "$1:Unset"],
     [/^Bậc (\d+)$/, "Tier $1"],

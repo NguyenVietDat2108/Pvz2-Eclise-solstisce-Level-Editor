@@ -39,9 +39,13 @@ export function countDefeatedForFilter(sim, typesFilter) {
 }
 
 export function resolveDestroyGridCount(sim, targetGridType) {
-  const key = String(targetGridType || "").toLowerCase();
+  const raw = String(targetGridType || "");
+  const rtid = raw.match(/^RTID\(([^@)]+)@/i);
+  const key = (rtid ? rtid[1] : raw).toLowerCase();
   if (!key) return 0;
-  const direct = Number((sim.destroyedGridByType && sim.destroyedGridByType[key]) || 0);
+  // StarChallengeDestroyGridItems (0x91e558) counts every destroyed grid item whose type name contains GridItemType
+  let direct = 0;
+  for (const [k, v] of Object.entries(sim.destroyedGridByType || {})) if (k.includes(key)) direct += Number(v || 0);
   if (direct > 0) return direct;
 
   // Check OBB source objects for trap-coupled plant-count objectives (GridItemProjectileTrapProps -> SnapPeaMedusaProjectileProps)
@@ -66,7 +70,7 @@ export function resolveDestroyGridCount(sim, targetGridType) {
 }
 
 export function triggerObjectiveFail(sim, headline, detailReason, focusPoint = null) {
-  if (sim.outcome) return;
+  if (sim.outcome || sim.endLevelBag) return; // once the reward is thrown the level is already won
   sim.challengeFailedReason = detailReason || headline || "Objective failed!";
   sim.loseZombie = null;
   sim.loseElapsed = 0;
@@ -77,44 +81,154 @@ export function triggerObjectiveFail(sim, headline, detailReason, focusPoint = n
   if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
 }
 
+// Plant deaths are counted in this one place. libPVZ2's die path (0x1273244) sends 0x126b934 for every plant still on
+// the board, however it died (eaten, crushed, exploded, expired, shovelled). StarChallengePlantsLost (0x133c878) counts
+// each one, except plants whose CountsToPlantLoss is false (libSnowie sub_82590) and during Last Stand preparation.
+// Removals that are not a death (Imitater morph, sprout germination, planting over, editor eraser) set p._notALoss.
+export function stepPlantLosses(sim) {
+  if (typeof sim._h2_restoreCrushCappedPlants === "function") sim._h2_restoreCrushCappedPlants();
+  const now = new Set(sim.plants);
+  const prev = sim._lossPrevPlants;
+  sim._lossPrevPlants = now;
+  if (!prev || sim.battlePhase !== "playing" || sim.isBeghouled || sim.endLevelBag) return;
+  for (const p of prev) {
+    if (p && !now.has(p) && !p._notALoss) onPlantLost(sim, p);
+  }
+}
+
+// STARCHALLENGE_PLANTS_LOST(_SINGLE)
+export function plantsLostText(max) {
+  return `Don't lose more than ${max} plant${Number(max) === 1 ? "" : "s"}`;
+}
+
+function onPlantLost(sim, p) {
+  const { CELL_W, CELL_H, LAWN_X, LAWN_Y } = syncSharedViewport();
+  const ch = (sim.state && sim.state.challenges) || {};
+  const effRow = (p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row;
+  const at = { wx: LAWN_X + (p.col + 0.5) * CELL_W, wy: LAWN_Y + (effRow + 0.52) * CELL_H };
+
+  // ProtectThePlant (0x827850 -> 0x8276d4): fails as soon as the protected plants left are fewer than MustProtectCount,
+  // or on any loss when MustProtectCount is 0
+  if (p.endangered) {
+    const need = Number(ch.protectPlantCount || 0);
+    const offLawn = ((sim.state && sim.state.offLawnProtectedPlants) || []).length;
+    const alive = sim.plants.filter((q) => q && q.endangered && q.hp > 0).length + offLawn;
+    if (need <= 0 || alive < need) {
+      triggerObjectiveFail(sim, "THE ZOMBIES\nATE YOUR\nPLANT!", "Protect the endangered plants", at);
+    }
+  }
+
+  const ep = p.extraProps || {};
+  if (ep.CountsToPlantLoss === false || ep.countsToPlantLoss === false) return;
+  sim.plantsLostCount = (sim.plantsLostCount || 0) + 1;
+  if (ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost) {
+    triggerObjectiveFail(sim, "TOO MANY\nPLANTS LOST!", plantsLostText(ch.maxPlantsLost), at);
+  }
+}
+
+// A challenge reached in the middle of a level plays its success sound once (0x789668: state running -> success):
+// SunProduced, SpendSunHoldout, KillZombiesInTime, DestroyGridItems, ApplyZombieConditions, and at victory the flowers
+// that were never trampled.
+export function stepObjectiveSuccess(sim, ch) {
+  if (sim.outcome === "lose") return;
+  if (!sim._objectiveDone) sim._objectiveDone = new Set();
+  const done = sim._objectiveDone;
+  const mark = (key, reached) => {
+    if (!reached || done.has(key)) return;
+    done.add(key);
+    sim._playSfx("Play_UI_Game_Objective_Success_Flower");
+  };
+  mark("sunProduced", ch.sunProduced > 0 && (sim.sunProducedTotal || 0) >= ch.sunProduced);
+  mark("sunHoldout", ch.sunHoldoutSeconds > 0 && sim.sunHoldoutAchieved);
+  mark("killInTime", ch.killCount > 0 && sim.killInTimeAchieved);
+  mark("destroyGrid", !!ch.destroyGridType && ch.destroyGridCount > 0 && resolveDestroyGridCount(sim, ch.destroyGridType) >= ch.destroyGridCount);
+  mark("conditions", ch.zombieConditionsCount > 0 && (sim.zombieConditionsApplied || 0) >= ch.zombieConditionsCount);
+  mark("flowers", Number(ch.zombieDistance || 0) > 0 && !!sim.endLevelBag && !sim.flowerTrampled);
+}
+
+// StarChallengeSimultaneousPlants (0x8a19a8): planting is blocked at the limit; going over it (an Imitater turning
+// into a plant) fails the level
+export function stepSimultaneousPlants(sim, ch) {
+  if (!(ch.maxSimultaneousPlants > 0) || sim.battlePhase !== "playing" || !sim._countSimultaneousPlantsForChallenge) return;
+  if (sim._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants) {
+    triggerObjectiveFail(sim, "TOO MANY\nPLANTS!", `Never have more than ${ch.maxSimultaneousPlants} plants`);
+  }
+}
+
+export function conditionChallengeProps(sim) {
+  const objs = sim.state && sim.state.source && sim.state.source.objects;
+  const obj = Array.isArray(objs) ? objs.find((o) => o && o.objclass === "ApplyZombieConditionsChallengeProps") : null;
+  return (obj && obj.objdata) || {};
+}
+
+const CONDITION_ACTIVE = {
+  stalled: (z) => (z.stallTimer || 0) > 0,
+  poisoned: (z) => (z.poisonTimer || 0) > 0 || (z._poisonRem || 0) > 0,
+};
+
+// ApplyZombieConditions (0x10ed7dc): counts each time one of ConditionToInflict starts on a zombie. The engine's apply
+// (0xc43614) reports a condition only when it was not already active, so this watches for that change. Ash and electric
+// deaths are counted by the kill bookkeeping when the level includes them.
+export function stepZombieConditionCount(sim, ch) {
+  if (!(ch.zombieConditionsCount > 0) || sim.battlePhase !== "playing") return;
+  const wanted = (conditionChallengeProps(sim).ConditionToInflict || []).map((c) => String(c).toLowerCase());
+  for (const z of sim.zombies) {
+    if (!z) continue;
+    for (const cond of wanted) {
+      const active = CONDITION_ACTIVE[cond] ? CONDITION_ACTIVE[cond](z) : (z[`${cond}Timer`] || 0) > 0;
+      const key = `_challengeCond_${cond}`;
+      if (active && !z[key]) sim.zombieConditionsApplied = (sim.zombieConditionsApplied || 0) + 1;
+      z[key] = active;
+    }
+  }
+}
+
+// StarChallengeZombieDistance (0xd30250): a zombie of the zombie team tramples the flowers when it is within 2.5 board
+// units of the line. A line through the middle of a column is held by a plant standing there.
+export function zombieAtFlowerLine(sim, z, fl) {
+  const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
+  if (Math.abs(z.x - (LAWN_X + fl * CELL_W)) > 2.5 * BOARD_TO_PX) return false;
+  return !(fl % 1 !== 0 && (sim.plants || []).some((pl) => pl && pl.hp > 0 && pl.col === Math.floor(fl) && pl.row === z.row));
+}
+
 export function stepObjectiveVisualStates(sim, dt, ch) {
   const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
   // 1. StarChallengeZombieDistance 7-clip state machine (idle, zombies->zombies_idle, fail->fail_idle, win->win_idle)
   const flD = Number((ch && ch.zombieDistance) || 0);
   if (flD > 0) {
     const flX = LAWN_X + flD * CELL_W;
-    const warnDistPx = 80.0 * BOARD_TO_PX;
+    const warnDistPx = 64.0 * BOARD_TO_PX; // warning state while 0 <= zombie - line < 64 board units
     const curSt = sim._flowerLineState || "idle";
     sim._flowerStateElapsed = (sim._flowerStateElapsed || 0) + dt;
+    // the idle clip of each state starts when its one-shot clip ends (onAnimStopped, 0xd3122c); the PAM's clips are
+    // 54, 50 and 61 frames at 30 fps
+    const clipSeconds = { zombies: 54 / 30, fail: 50 / 30, win: 61 / 30 };
     const isWon = sim.outcome === "win" || Boolean(sim.endLevelBag);
     if (sim.flowerTrampled) {
       if (curSt !== "fail" && curSt !== "fail_idle") {
         sim._flowerLineState = "fail";
         sim._flowerStateElapsed = 0;
-      } else if (curSt === "fail" && sim._flowerStateElapsed >= 0.48) {
+      } else if (curSt === "fail" && sim._flowerStateElapsed >= clipSeconds.fail) {
         sim._flowerLineState = "fail_idle";
       }
     } else if (isWon) {
       if (curSt !== "win" && curSt !== "win_idle") {
         sim._flowerLineState = "win";
         sim._flowerStateElapsed = 0;
-      } else if (curSt === "win" && sim._flowerStateElapsed >= 0.55) {
+      } else if (curSt === "win" && sim._flowerStateElapsed >= clipSeconds.win) {
         sim._flowerLineState = "win_idle";
       }
     } else {
       const zNear = Array.isArray(sim.zombies) && sim.zombies.some((z) =>
         z && z.hp > 0 && !z.bleedingOut && !z.mowedDown && !z.hypnotized &&
-        !z.flying && !z.isSpawnedFlying && z.x >= flX - CELL_W * 0.5 && z.x <= flX + warnDistPx
+        !z.flying && !z.isSpawnedFlying && z.x >= flX && z.x < flX + warnDistPx
       );
       if (zNear) {
         if (curSt === "idle") {
           sim._flowerLineState = "zombies";
           sim._flowerStateElapsed = 0;
-          if ((sim._objFlashCooldown || 0) <= 0) {
-            sim._objFlashCooldown = 1.25;
-            sim._playSfx("Play_UI_Game_Objective_Flash");
-          }
-        } else if (curSt === "zombies" && sim._flowerStateElapsed >= 0.40) {
+          sim._playSfx("Play_UI_Game_Objective_Flash");
+        } else if (curSt === "zombies" && sim._flowerStateElapsed >= clipSeconds.zombies) {
           sim._flowerLineState = "zombies_idle";
         }
       } else if (curSt === "zombies" || curSt === "zombies_idle") {
@@ -122,9 +236,6 @@ export function stepObjectiveVisualStates(sim, dt, ch) {
         sim._flowerStateElapsed = 0;
       }
     }
-  }
-  if ((sim._objFlashCooldown || 0) > 0) {
-    sim._objFlashCooldown = Math.max(0, sim._objFlashCooldown - dt);
   }
 
   // 2. ProtectThePlantChallengeModule endangered plant danger pulse & alert SFX
@@ -385,57 +496,28 @@ export function stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ) {
   }
 }
 
+// Checked when the level is won: a goal that was never reached fails it (mid-level failures such as lost plants or a
+// trampled flower line end the level as soon as they happen). Texts are the game's LawnStrings.
 export function evaluateEndOfLevelChallenges(sim) {
-  const { COLS, ROWS } = syncSharedViewport();
   const ch = (sim.state && sim.state.challenges) || {};
   const defeatFilter = ch.defeatTypesToKill || ch.defeatZombieType || null;
-  const mustProtectCount = Number(ch.protectPlantCount || 0);
-  const protectedSpecs = Array.isArray(ch.protectPlants) ? ch.protectPlants : [];
-
-  if (ch.saveMowersChallenge && (sim.mowersLostCount || 0) > 0) {
-    sim.challengeFailedReason = "Don't lose any lawn mowers!";
-  } else if (ch.noPlantfood && (sim.pfUsedCount || 0) > 0) {
-    sim.challengeFailedReason = "Don't use any Plant Food!";
-  } else if (ch.sunProduced > 0 && sim.sunProducedTotal < ch.sunProduced) {
-    sim.challengeFailedReason = `Produce at least ${ch.sunProduced} sun!`;
-  } else if (ch.maxSunUsed > 0 && sim.sunUsedTotal > ch.maxSunUsed) {
-    sim.challengeFailedReason = `Spend no more than ${ch.maxSunUsed} sun!`;
-  } else if (ch.sunHoldoutSeconds > 0 && !sim.sunHoldoutAchieved && sim.sunHoldoutTimer < ch.sunHoldoutSeconds) {
-    sim.challengeFailedReason = `Don't spend sun for ${ch.sunHoldoutSeconds} seconds!`;
-  } else if (ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost) {
-    sim.challengeFailedReason = `Lose no more than ${ch.maxPlantsLost} plants!`;
-  } else if ((mustProtectCount > 0 || protectedSpecs.length > 0) && mustProtectCount > 0) {
-    let aliveProtected = sim.plants.filter((p) => p && p.endangered && p.hp > 0).length;
-    if (aliveProtected === 0 && protectedSpecs.length > 0) {
-      for (const spec of protectedSpecs) {
-        if (spec.col >= 0 && spec.col < COLS && spec.row >= 0 && spec.row < ROWS) {
-          const found = sim.plants.some(
-            (p) => p && p.hp > 0 && p.col === spec.col && p.row === spec.row && String(p.id || "").toLowerCase() === String(spec.id || "").toLowerCase()
-          );
-          if (found) aliveProtected++;
-        } else {
-          aliveProtected++;
-        }
-      }
-    }
-    if (aliveProtected < mustProtectCount && (sim._initialEndangeredCount || 0) > 0) {
-      sim.challengeFailedReason = "Protect the endangered plants!";
-    }
-  } else if (ch.killCount > 0 && !sim.killInTimeAchieved) {
-    sim.challengeFailedReason = `Defeat ${ch.killCount} zombies in ${ch.killTime} seconds!`;
-  } else if (ch.targetScore > 0 && sim.scoreTotal < ch.targetScore) {
-    sim.challengeFailedReason = `Score at least ${ch.targetScore.toLocaleString("en-US")} points!`;
-  } else if (ch.zombieConditionsCount > 0 && sim.zombieConditionsApplied < ch.zombieConditionsCount) {
-    sim.challengeFailedReason = `Affect ${ch.zombieConditionsCount} zombies with conditions!`;
-  } else if (defeatFilter && ch.defeatZombieCount > 0) {
-    const got = countDefeatedForFilter(sim, defeatFilter);
-    if (got < ch.defeatZombieCount) {
-      sim.challengeFailedReason = ch.defeatZombieDesc || `Defeat ${ch.defeatZombieCount} target zombies!`;
-    }
-  } else if (ch.destroyGridType && ch.destroyGridCount > 0) {
-    const got = resolveDestroyGridCount(sim, ch.destroyGridType);
-    if (got < ch.destroyGridCount) {
-      sim.challengeFailedReason = ch.destroyGridDesc || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}!`;
-    }
-  }
+  const checks = [
+    [ch.saveMowersChallenge && (sim.mowersLostCount || 0) > 0, "Survive without any lawn mowers"],
+    [ch.noPlantfood && (sim.pfUsedCount || 0) > 0, "Don't use any Plant Food!"],
+    [ch.sunProduced > 0 && sim.sunProducedTotal < ch.sunProduced, `Produce at least ${ch.sunProduced} sun`],
+    [ch.maxSunUsed > 0 && sim.sunUsedTotal > ch.maxSunUsed, `Spend no more than ${ch.maxSunUsed} sun`],
+    [ch.sunHoldoutSeconds > 0 && !sim.sunHoldoutAchieved && sim.sunHoldoutTimer < ch.sunHoldoutSeconds,
+      `Don't spend any sun for ${ch.sunHoldoutSeconds} seconds`],
+    [ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost, plantsLostText(ch.maxPlantsLost)],
+    [ch.killCount > 0 && !sim.killInTimeAchieved, `Defeat ${ch.killCount} zombies in ${ch.killTime} seconds`],
+    [ch.targetScore > 0 && sim.scoreTotal < ch.targetScore, `You missed the target score: ${Number(ch.targetScore || 0).toLocaleString("en-US")}`],
+    [ch.zombieConditionsCount > 0 && sim.zombieConditionsApplied < ch.zombieConditionsCount,
+      `Affect ${ch.zombieConditionsCount} zombies with conditions!`],
+    [defeatFilter && ch.defeatZombieCount > 0 && countDefeatedForFilter(sim, defeatFilter) < ch.defeatZombieCount,
+      ch.defeatZombieDesc || `Defeat ${ch.defeatZombieCount} target zombies!`],
+    [ch.destroyGridType && ch.destroyGridCount > 0 && resolveDestroyGridCount(sim, ch.destroyGridType) < ch.destroyGridCount,
+      ch.destroyGridDesc || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}!`],
+  ];
+  const failed = checks.find(([bad]) => bad);
+  if (failed) sim.challengeFailedReason = failed[1];
 }

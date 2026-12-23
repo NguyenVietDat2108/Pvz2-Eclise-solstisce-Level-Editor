@@ -2859,7 +2859,6 @@ export function stepProjectiles(sim, dt, caches) {
             const sapId = sapName || (sapGridMeta ? sapGridMeta.id : "");
             if (sapId && sim.gridMap && sim.gridMap.has(sapId.toLowerCase())) {
               sim.spawnGridItem(sapId, sc, z.row);
-              sim.zombieConditionsApplied++;
             }
             if (pr.projObjClass === "ButtercupProjectileProps" || pr.projClassName === "ButtercupProjectile") {
               if (pr && !pr._bcProjPromoted) { pr._bcProjPromoted = true; const _reg = (typeof window !== "undefined" && globalThis.PvZ2Apk && globalThis.PvZ2Apk.RtClassRegistry) || null; const _BcCtor = _reg && (typeof _reg.getClassConstructor === "function" ? _reg.getClassConstructor("ButtercupProjectile") : (_reg.classes && (_reg.classes.ButtercupProjectile || (_reg.classes.get && _reg.classes.get("ButtercupProjectile")))) || (_reg._classes && _reg._classes.get && _reg._classes.get("ButtercupProjectile"))); if (_BcCtor && _BcCtor.prototype && typeof pr.onFlightComplete !== "function") Object.setPrototypeOf(pr, _BcCtor.prototype); } if (typeof pr.onFlightComplete === "function") {

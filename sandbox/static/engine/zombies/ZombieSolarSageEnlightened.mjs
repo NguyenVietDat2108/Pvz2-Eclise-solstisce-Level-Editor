@@ -114,7 +114,9 @@ export class ZombieSolarSageEnlightened extends Zombie {
       this.m_lastSpewCallback = "SpewSunOnAnim";
       this.m_nextSunSpewTime = curTime + Math.max(0.1, Number(this.m_sunSpewInterval ?? 3.0));
       if (b && typeof b.sun === "number") {
-        b.sun += Math.max(0, Number(this.m_sunSpewAmount ?? 25));
+        const spew = Math.max(0, Number(this.m_sunSpewAmount ?? 25));
+        b.sun += spew;
+        b.sunProducedTotal = (b.sunProducedTotal || 0) + spew; // message 0x5fe718 counts for "produce sun"
       }
     }
     return 0;

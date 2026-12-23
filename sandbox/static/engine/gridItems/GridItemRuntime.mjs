@@ -717,7 +717,6 @@ export function installGridItemRuntime() {
         isSpeaker ||
         isPlantCondTarget ||
         isZombieCondTarget ||
-        isPortal ||
         isSeeds
       );
 
@@ -769,7 +768,7 @@ export function installGridItemRuntime() {
         portalWorld: String(g.portalWorld || mergedProps.World || ""),
         invisibleOnLawn: isScriptMarker,
         destructible,
-        // GridItem::vfunc_21: plants cannot aim at a portal, only blasts hurt it
+        // GridItem::vfunc_21: plants cannot aim at a portal
         hasDirectHitRect: !isPortal &&
           (64 + Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetWidth) || 0))) > 0 &&
           Math.trunc(Number((mergedProps && mergedProps.HitRectOffsetX) || 0)) > -1000 &&
@@ -1277,6 +1276,8 @@ export function installGridItemRuntime() {
       if (window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry && typeof window.PvZ2Apk.RtClassRegistry.promoteEntity === "function") {
         window.PvZ2Apk.RtClassRegistry.promoteEntity(item, "GridItem", this);
       }
+      // A zombie portal is never damaged, by plants or zombies (confirmed in the game): its health cannot go down
+      if (gm.isPortal) Object.defineProperty(item, "hp", { get: () => useHp, set: () => {}, enumerable: true, configurable: true });
       const savedNumericAnimOff = item.animOffset;
       if (typeof item.vfunc_49_Init === "function") {
         item.vfunc_49_Init(this, gm, extra);
@@ -1464,7 +1465,7 @@ export function installGridItemRuntime() {
           spawnLawnCollectable(this, cRec.id, { x: 232 + g.col * 64, y: 222 + g.row * 76, z: 0 });
         } else if (typeof this._spawnSunOrb === "function") {
           const sv = (cRec && cRec.sunValue > 0) ? cRec.sunValue : 50;
-          this._spawnSunOrb(gx, gy, sv, gy + 16, false);
+          this._spawnSunOrb(gx, gy, sv, gy + 16, false, { produced: false });
         }
         return { kind: "collectable", id: g.vaseCollectableId };
       }

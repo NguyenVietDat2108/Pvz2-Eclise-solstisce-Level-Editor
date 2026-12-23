@@ -105,6 +105,20 @@ export function installWaveManagerModule() {
       return pickedLane;
     },
 
+    // Where a wave zombie comes in (screen px): the stage's spawn x (StageModule::vfunc_25 0x681a50 = 820) plus its
+    // HitRect width (vfunc_27 0x5e1098), then sub_5e011c 0x5e011c adds random(0, 30) and its row's offset, and the row
+    // moves on by 80 plus the pattern's RowBetweenOffset
+    _h3_waveEntryX(zombieId, lane, rowOffsets, pattern = null) {
+      const spec = this._h3_resolveZombieSpec(zombieId);
+      const hitRect = spec ? spec.getProp("HitRect") : null;
+      let boardX = 820 + Number((hitRect && hitRect.mWidth) || 0) + Math.floor(Math.random() * 30);
+      if (lane >= 0 && lane < ROWS) {
+        boardX += rowOffsets[lane];
+        rowOffsets[lane] += 80 + (pattern ? Number(pattern.RowBetweenOffset[lane] ?? 0) : 0);
+      }
+      return this._boardToScreenX(boardX);
+    },
+
     _h3_resolveSpawnPattern(action, fields) {
       if (
         action &&
@@ -243,11 +257,62 @@ export function installWaveManagerModule() {
       };
     },
 
+    // WaveManager sub_8d5820 (0x8d5820): the next wave comes early once the current wave's remaining health is at most
+    // int(random(MinNextWaveHealthPercentage, MaxNextWaveHealthPercentage) * the wave's health); the property
+    // constructor (0x8ce764) defaults them to 0.7 and 0.85
     _rollNextWaveHpThreshold() {
       const wc = (this.state && this.state.waveConfig) || {};
-      const lo = clamp(Number(wc.minNextWaveHp ?? 0.24), 0.05, 0.98);
-      const hi = clamp(Number(wc.maxNextWaveHp ?? 0.32), lo, 0.99);
-      return Math.round((lo + Math.random() * (hi - lo)) * 100) / 100;
+      const defs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
+      const lo = Number(wc.minNextWaveHp ?? defs.MinNextWaveHealthPercentage ?? 0.7);
+      const hi = Number(wc.maxNextWaveHp ?? defs.MaxNextWaveHealthPercentage ?? 0.85);
+      return lo + Math.random() * (hi - lo);
+    },
+
+    // What the wave adds up is Zombie::vfunc_54 (0xc4126c): body health and the zombie's own shield, not its armor.
+    // ZombieModernNewspaper (0xbbea44), ZombieZCorpHelpdesk (0xbedd38) and ZombiePoncho (0xaeee44) add theirs.
+    _h3_waveHpCountsArmor(classChain) {
+      return ["ZombieModernNewspaper", "ZombieZCorpHelpdesk", "ZombiePoncho"].some((c) => classChain.includes(c));
+    },
+
+    _h3_zombieWaveHp(z) {
+      const armorToo = this._h3_waveHpCountsArmor(z.classChain || []);
+      return Math.max(0, Math.trunc(z.hp || 0)) + (armorToo ? Math.max(0, Math.trunc(z.armorHp || 0)) : 0);
+    },
+
+    // sub_1405e70 (0x1405e70): the health of the current wave's zombies still alive, those that can surrender included (it
+    // only leaves out the dying ones, 0xc3e204). The same function gives the wave's starting health (0x8d5820). The engine
+    // creates all of a wave's zombies at once, so the ones the sandbox still has to bring on count with their full health
+    _h3_currentWaveRemainingHp() {
+      const idx = this.currentWaveIdx;
+      let hp = 0;
+      for (const z of this.zombies || []) {
+        if (!z || z.waveIdx !== idx || z.hp <= 0 || z.bleedingOut || z.mowedDown) continue;
+        hp += this._h3_zombieWaveHp(z);
+      }
+      const pending = (this.pendingWaveSpawns || []).some((p) => p.waveIdx === idx) ||
+        (this.pendingAmbushActions || []).some((p) => p.waveIdx === idx);
+      if (pending) hp += Math.max(0, (this.currentWavePlannedHp || 0) - (this.currentWaveSpawnedHp || 0));
+      return hp;
+    },
+
+    _h3_flagWaveInterval() {
+      const wc = (this.state && this.state.waveConfig) || {};
+      const defs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
+      const raw = wc.flagWaveInterval ?? wc.flagInterval ?? (wc.fields && wc.fields.FlagWaveInterval);
+      return raw !== undefined && raw !== null && raw !== "" ? Number(raw) : Number(defs.FlagWaveInterval ?? 10);
+    },
+
+    // The wave list (0x8d14d4) marks as flag waves (type 2) the last wave, every FlagWaveInterval-th wave and the
+    // AdditionalFlagWaves (0-based wave indices)
+    _h3_isFlagWave(waveIdx) {
+      const total = (this.runtimeWaves || []).length;
+      if (waveIdx < 0 || waveIdx >= total) return false;
+      if (waveIdx === total - 1) return true;
+      const iv = this._h3_flagWaveInterval();
+      if (iv >= 1 && waveIdx % iv === iv - 1) return true;
+      const wc = (this.state && this.state.waveConfig) || {};
+      const extra = (wc.fields && wc.fields.AdditionalFlagWaves) || wc.additionalFlagWaves;
+      return Array.isArray(extra) && extra.some((v) => Number(v) === waveIdx);
     },
 
     _buildRuntimeWaves() {
@@ -266,11 +331,13 @@ export function installWaveManagerModule() {
         (Array.isArray(manual[0].ambushes) && manual[0].ambushes.length > 0)
       );
       const explicitZeroWaves = !esc.enabled && manual.length === 0 && wc.waveCount === 0;
+      // The engine runs min(WaveCount, listed waves), or the whole list when WaveCount is 0 (0x8d1720-0x8d17f0)
+      const listed = manual.length && waveCountCfg > 0 ? Math.min(waveCountCfg, manual.length) : manual.length;
       const total = explicitZeroWaves
         ? 0
         : (esc.enabled && (!manual.length || (manual.length === 1 && !firstHasContent))
           ? Math.max(1, Number(esc.flagCount || 2) * Number(esc.wavesPerFlag || 8))
-          : Math.max(1, manual.length || waveCountCfg || 1));
+          : Math.max(1, listed || waveCountCfg || 1));
 
       this.runtimeWaves = [];
       for (let i = 0; i < total; i++) {
@@ -350,7 +417,8 @@ export function installWaveManagerModule() {
       return set;
     },
 
-    _h3_estimateZombieTotalHp(zid) {
+    // the wave health (_h3_zombieWaveHp) of a zombie that is not on the board yet
+    _h3_estimateZombieWaveHp(zid) {
       const zSpec = this._h3_resolveZombieSpec(zid);
       if (!zSpec) return 270;
       const stages = zSpec.getProp("Stages");
@@ -361,6 +429,7 @@ export function installWaveManagerModule() {
         }
       }
       const baseHp = stagesHp > 0 ? stagesHp : Number(zSpec.getProp("Hitpoints") ?? 270);
+      if (!this._h3_waveHpCountsArmor(zSpec.classChain || [])) return baseHp;
       let armorHp = 0;
       for (const ar of zSpec.armorsSrc || []) {
         const flags = new Set((ar.flags || []).map((f) => String(f).toLowerCase()));
@@ -434,7 +503,7 @@ export function installWaveManagerModule() {
         for (let k = 0; k < trigMax; k++) {
           const d = trigTime + k * trigIv;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, d);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(spawnType);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(spawnType);
           const fireHeroWave = () => {
             const anchorZ = (activeHero && activeHero.hp > 0)
               ? activeHero
@@ -513,7 +582,7 @@ export function installWaveManagerModule() {
           const gCell = targets[zIdx % targets.length];
           const delay = waitSec + Math.floor(zIdx / groupSize) * groupGap + (zIdx % groupSize) * 0.16;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(ze.id);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           const overrides = {
             ...(sunSet.has(zIdx) ? { dropSun: sunDropAmt } : {}),
             ...(speedMult > 0 && speedMult !== 1.0 ? { speedMultiplier: speedMult } : {}),
@@ -550,7 +619,7 @@ export function installWaveManagerModule() {
           const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
           const delay = zIdx * 0.16;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(ze.id);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           const overrides = {
             hasPf: pfSet.has(zIdx),
             ...(nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : {}),
@@ -582,23 +651,28 @@ export function installWaveManagerModule() {
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
         const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS - 1);
         const gSize = Math.max(1, Number(getField("GroupSize") || 1));
-        const gGap = Math.max(0.2, Number(getField("TimeBetweenGroups") ?? 1.0));
+        const gGap = Math.max(0, Number(getField("TimeBetweenGroups") ?? 1.0));
+        // vfunc_14 (0xa74580): a group every TimeBetweenGroups; all that is left comes at TimeBeforeFullSpawn
+        const tFull = Number(getField("TimeBeforeFullSpawn") ?? Infinity);
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
         const pfCount = this._h3_resolveActionPlantfoodCount(fields);
         const pfSet = this._rollPfIndices(zEntries.length, pfCount);
         const simRowsStorm = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
+        const stormCells = isHamsterSpawner ? null : this._h3_pickStormCells(zEntries.length, cLo, cHi, ROWS);
 
         zEntries.forEach((ze, zIdx) => {
           const hasExplicitZeRow = ze && ze.row !== null && ze.row !== undefined && ze.row !== "";
           const lane = (!hasExplicitZeRow && simRowsStorm.length > 0)
             ? simRowsStorm[zIdx % simRowsStorm.length]
-            : this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
-          const delay = Math.floor(zIdx / gSize) * gGap + (zIdx % gSize) * 0.18;
-          const targetCol = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
+            : (stormCells && !hasExplicitZeRow ? stormCells[zIdx].row : this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id));
+          const delay = isHamsterSpawner
+            ? Math.floor(zIdx / gSize) * gGap + (zIdx % gSize) * 0.18
+            : Math.min(Math.floor(zIdx / gSize) * gGap, tFull);
+          const targetCol = stormCells ? stormCells[zIdx].col : cLo + Math.floor(Math.random() * (cHi - cLo + 1));
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(ze.id);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
           this._getPam("zombie", ze.id);
           const spawnFn = () => {
             if (isHamsterSpawner) {
@@ -651,7 +725,7 @@ export function installWaveManagerModule() {
         for (let i = 0; i < cnt; i++) {
           const delay = Math.floor(i / gSize) * gGap + (i % gSize) * 0.24;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(swashId);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(swashId);
           let pickRow = Math.floor(Math.random() * ROWS);
           if (simRowsRaid.length > 0) pickRow = simRowsRaid[i % simRowsRaid.length];
           else if (raidLanes.length > 0) pickRow = raidLanes.splice(Math.floor(Math.random() * raidLanes.length), 1)[0];
@@ -673,40 +747,53 @@ export function installWaveManagerModule() {
       if (chain.has("ZombieRainSpawnerProps")) {
         const isParachute = chain.has("ParachuteRainZombieSpawnerProps");
         const isBass = chain.has("BassRainZombieSpawnerProps");
-        const defaultFallbackMsg = isParachute ? "Parachute Rain!" : "Ambush!";
-        const cleanMsg = this._h3_resolveBannerMessage(getField("WaveStartMessage"), defaultFallbackMsg);
+        // The props constructors set the banner: SpiderRain "[WARNING_SPIDERRAIN]" (0x91fb84), ParachuteRain
+        // "[WARNING_PARACHUTERAIN]" (0x110bfec), plain ZombieRain none (0x5e2f34). A level value, even " ", wins
+        const ownMsg = chain.has("SpiderRainZombieSpawnerProps")
+          ? "[WARNING_SPIDERRAIN]"
+          : (isParachute ? "[WARNING_PARACHUTERAIN]" : "");
+        const cleanMsg = this._h3_resolveBannerMessage(getField("WaveStartMessage") ?? ownMsg, isParachute ? "Parachute Rain!" : "Bot Swarm!");
         if (cleanMsg) this._showBanner(cleanMsg, "warning", 7.5);
 
-        // ParachuteRain / SpiderRain / ZombieRain ColumnStart/ColumnEnd are 0-based grid columns (0..8, C++ default 5..8)
+        // Constructor defaults (0x5e2f34): SpiderCount 1, GroupSize 1, TimeBetweenGroups 1.0, ZombieFallTime 1.5,
+        // ColumnStart 5, ColumnEnd 8. 0x5e2444: column = ColumnStart + rand % (ColumnEnd - ColumnStart), so ColumnEnd
+        // is never picked
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
-        const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS - 1);
+        const cEnd = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS);
+        const colSpan = Math.max(1, cEnd - cLo);
         const rawRainCnt = getField("SpiderCount") ?? getField("ZombieCount");
-        const cnt = (rawRainCnt !== undefined && rawRainCnt !== null) ? Math.max(0, Math.round(Number(rawRainCnt) || 0)) : 4;
+        const cnt = (rawRainCnt !== undefined && rawRainCnt !== null) ? Math.max(0, Math.round(Number(rawRainCnt) || 0)) : 1;
         if (cnt <= 0) return;
         const gSize = Math.max(1, Number(getField("GroupSize") || 1));
-        const gGap = Math.max(0.2, Number(getField("TimeBetweenGroups") ?? 1.0));
-        const fallDur = Math.max(0.6, Number(getField("ZombieFallTime") ?? 1.5));
+        const gGap = Math.max(0, Number(getField("TimeBetweenGroups") ?? 1.0));
+        const tFull = Number(getField("TimeBeforeFullSpawn") ?? Infinity);
+        const fallDur = Math.max(0.05, Number(getField("ZombieFallTime") ?? 1.5));
         const simRowsRain = Array.isArray(actionRef.simRows)
           ? actionRef.simRows.map((r) => Number(r)).filter((r) => r >= 0 && r < ROWS)
           : [];
+        // The first row is rand % 5 (vfunc_17 0x5e2e14); sub_5e2444 then moves one lane further for each zombie
+        const firstRow = Math.floor(Math.random() * ROWS);
 
+        // sub_5e2908: every rain class drops "future_imp" when SpiderZombieName is empty
         let zid = String(getField("SpiderZombieName") || getField("ZombieName") || "");
         if (!zid) {
-          zid = isParachute
-            ? this._h3_pickZombieByCppClass("ZombieLostCityLostPilot")
-            : (isBass ? this._h3_pickZombieByCppClass("ZombieEighties8BitBasic") : this._h3_pickZombieByCppClass("ZombieFutureImp"));
+          zid = isBass
+            ? this._h3_pickZombieByCppClass("ZombieEighties8BitBasic")
+            : (this.zombieMap && this.zombieMap.has("future_imp") ? "future_imp" : this._h3_pickZombieByCppClass("ZombieFutureImp"));
         }
         if (!zid) return;
         this._getPam("zombie", zid);
 
         for (let i = 0; i < cnt; i++) {
-          const delay = Math.floor(i / gSize) * gGap + (i % gSize) * 0.24;
-          const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
-          const pickRow = simRowsRain.length > 0 ? simRowsRain[i % simRowsRain.length] : -1;
+          // vfunc_14 (0x5e2754): a whole group at once, the rest at TimeBeforeFullSpawn
+          const delay = Math.min(Math.floor(i / gSize) * gGap, tFull);
+          const col = cLo + Math.floor(Math.random() * colSpan);
+          const pickRow = simRowsRain.length > 0 ? simRowsRain[i % simRowsRain.length] : (firstRow + i) % ROWS;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(zid);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
           const spawnFn = () => {
-            const z = this.spawnZombie(zid, pickRow, LAWN_X + (col + 0.5) * CELL_W);
+            // 0x5e2444: x = col * 64 + 232 - 10, falling from z = 600
+            const z = this.spawnZombie(zid, pickRow, LAWN_X + (col + 0.5) * CELL_W - 10.0 * BOARD_TO_PX);
             if (!z) return;
             if (isParachute && z.isLostPilot) {
               const zmLp = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(z) : null;
@@ -742,14 +829,17 @@ export function installWaveManagerModule() {
         const cnt = (rawBeachCnt !== undefined && rawBeachCnt !== null) ? Math.max(0, Math.round(Number(rawBeachCnt) || 0)) : 1;
         if (cnt <= 0) return;
 
-        // BeachStageEventZombieSpawnerProps ColumnStart/ColumnEnd are 0-based grid columns (0..8, C++ default 5..8)
+        // BeachStageEventZombieSpawnerProps ColumnStart/ColumnEnd are 0-based grid columns (0..8, C++ default 5..8).
+        // sub_12b4708 (0x12b4708): column = ColumnStart + rand % (ColumnEnd - ColumnStart), ColumnStart itself when the
+        // range is empty
         const nextTideBase = typeof this.tideCol === "number" && this.tideCol < COLS ? this.tideCol : 5;
         const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 5)), 0, COLS - 1);
-        const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS - 1);
+        const colSpan = Math.max(1, clamp(Math.round(Number(getField("ColumnEnd") ?? 8)), cLo, COLS) - cLo);
         const gSize = Math.max(1, Number(getField("GroupSize") || 1));
-        const gGap = Math.max(0.2, Number(getField("TimeBetweenGroups") ?? 1.0));
-        const zid = String(getField("ZombieName") || "") || this._h3_pickStageEntityId("basic");
-        if (!zid) return;
+        const gGap = Math.max(0, Number(getField("TimeBetweenGroups") ?? 1.0));
+        const tFull = Number(getField("TimeBeforeFullSpawn") ?? Infinity);
+        // sub_12b4a60: an empty ZombieName means "beach"
+        const zid = String(getField("ZombieName") || "") || "beach";
         const pfCount = this._h3_resolveActionPlantfoodCount(fields);
         const pfSet = this._rollPfIndices(cnt, pfCount);
         const simRowsBeach = Array.isArray(actionRef.simRows)
@@ -765,13 +855,16 @@ export function installWaveManagerModule() {
           targetCol: nextTideBase,
           mode: "wave_crash",
         };
+        // The first row is rand % 5 (vfunc_17 0x12b5120); sub_12b4708 moves 17 rows on, i.e. two lanes, before each zombie
+        const firstRowBeach = Math.floor(Math.random() * ROWS);
         for (let i = 0; i < cnt; i++) {
-          const col = cLo + Math.floor(Math.random() * (cHi - cLo + 1));
-          const pickRow = simRowsBeach.length > 0 ? simRowsBeach[i % simRowsBeach.length] : -1;
-          const delay = 0.35 + Math.floor(i / gSize) * gGap + (i % gSize) * 0.20;
+          const col = cLo + Math.floor(Math.random() * colSpan);
+          const pickRow = simRowsBeach.length > 0 ? simRowsBeach[i % simRowsBeach.length] : (firstRowBeach + 17 * (i + 1)) % ROWS;
+          // vfunc_13 / vfunc_14 (0x12b42b8 / 0x12b4ba0): a whole group at once, the rest at TimeBeforeFullSpawn
+          const delay = Math.min(Math.floor(i / gSize) * gGap, tFull);
           const overrides = { ...(pfSet.has(i) ? { hasPf: true } : {}), lowTideSpawn: true };
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delay);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(zid);
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(zid);
           if (delay <= 0.02) this._spawnRisingZombie(zid, col, pickRow, overrides);
           else this.pendingAmbushActions.push({ rem: delay, fn: () => this._spawnRisingZombie(zid, col, pickRow, overrides) });
         }
@@ -785,36 +878,14 @@ export function installWaveManagerModule() {
         const pfSet = this._rollPfIndices(zEntries.length, pfCount);
         const pattern = this._h3_resolveSpawnPattern(actionRef, fields);
         const forcedCond = getField("ForcedCondition");
-        const laneCounts = Array.from({ length: ROWS }, () => 0);
+        // The engine creates every zombie of the action at once (sub_5dfcac 0x5dfcac) and only places them apart
+        // (_h3_waveEntryX); the ones further right simply walk in later
+        const rowOffsets = Array.from({ length: ROWS }, (_, r) => (pattern ? Number(pattern.RowStartOffset[r] ?? 0) : 0));
 
         zEntries.forEach((ze, zIdx) => {
           const lane = this._h3_resolveStatefulRow(ze.row, rowTracker, ze.id);
-          const zSpec = this._h3_resolveZombieSpec(ze.id);
-          const zBoardSpeed = Math.max(0.05, Number(zSpec ? zSpec.getProp("Speed") : 0.16) * nimbleMult);
-          const boardUnitsPerSec = zBoardSpeed * idx.cellWBoard;
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id);
 
-          let delaySec = 0;
-          let extraScreenPx = zIdx * 28;
-          if (pattern && lane >= 0 && lane < ROWS) {
-            const startOff = Number(pattern.RowStartOffset[lane] ?? 0);
-            const betweenOff = Number(pattern.RowBetweenOffset[lane] ?? 0);
-            const kInLane = laneCounts[lane];
-            laneCounts[lane] = kInLane + 1;
-            const totalBoardOffset = startOff + kInLane * betweenOff;
-            if (totalBoardOffset > 0) {
-              delaySec = totalBoardOffset / boardUnitsPerSec;
-              extraScreenPx = 0;
-            } else {
-              delaySec = 0;
-              extraScreenPx = totalBoardOffset * BOARD_TO_PX;
-            }
-          }
-
-          waveCtx.maxDelay = Math.max(waveCtx.maxDelay, delaySec);
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(ze.id);
-
-          const hasPf = pfSet.has(zIdx);
-          const spawnX = LAWN_X + COLS * CELL_W + 30 + extraScreenPx;
           const hasForced = Boolean(forcedCond && forcedCond.Condition && forcedCond.Condition !== "none");
           const overrides = (hasForced || nimbleMult !== 1.0)
             ? {
@@ -822,28 +893,7 @@ export function installWaveManagerModule() {
               ...(nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : {}),
             }
             : null;
-
-          if (delaySec > 0.05) {
-            this._getPam("zombie", ze.id);
-            if (!overrides) {
-              this.pendingWaveSpawns.push({
-                rem: delaySec,
-                ze: {
-                  id: ze.id,
-                  row: lane + 1,
-                  count: 1,
-                  plantfood: hasPf ? 1 : 0,
-                },
-              });
-            } else {
-              this.pendingAmbushActions.push({
-                rem: delaySec,
-                fn: () => this.spawnZombie(ze.id, lane, spawnX, hasPf, overrides),
-              });
-            }
-          } else {
-            this.spawnZombie(ze.id, lane, spawnX, hasPf, overrides);
-          }
+          this.spawnZombie(ze.id, lane, this._h3_waveEntryX(ze.id, lane, rowOffsets, pattern), pfSet.has(zIdx), overrides);
         });
         return;
       }
@@ -993,7 +1043,7 @@ export function installWaveManagerModule() {
           remSun -= sv;
           const x = LAWN_X + (0.8 + ((dropIdx * 1.7 + Math.random()) % 7.4)) * CELL_W;
           const targetY = LAWN_Y + (0.7 + Math.random() * 3.6) * CELL_H;
-          this._spawnSunOrb(x, LAWN_Y - 36, sv, targetY, false);
+          this._spawnSunOrb(x, LAWN_Y - 36, sv, targetY, false, { produced: false });
           dropIdx++;
         }
         return;
@@ -1145,6 +1195,19 @@ export function installWaveManagerModule() {
       }
     },
 
+    // StageModule switches the music once per wave, on the flag-wave announcement (0x8d5050 -> 0x821bc4) or else when
+    // the wave starts (0x8d5820 -> 0x821c30): FinalWave on the last wave; flag waves alternate HugeWave, HugeWave_2
+    _h3_switchWaveMusic(waveIdx, isLast, isFlag) {
+      if (waveIdx <= (this._musicLastWave ?? -1)) return;
+      if (isLast) {
+        this._musicWavePhase = "finalwave";
+      } else if (isFlag) {
+        this._musicWavePhase = this._musicNextHuge2 ? "hugewave2" : "hugewave";
+        this._musicNextHuge2 = !this._musicNextHuge2;
+      }
+      this._musicLastWave = waveIdx;
+    },
+
     triggerNextWave(skipHugeBanner = false) {
       if (!this.runtimeWaves || this.currentWaveIdx + 1 >= this.runtimeWaves.length) return;
       this.currentWaveIdx++;
@@ -1160,21 +1223,12 @@ export function installWaveManagerModule() {
       const wNum = this.currentWaveIdx + 1;
       const totWaves = this.runtimeWaves.length;
       const wc = (this.state && this.state.waveConfig) || {};
-      const wcFields = (wc && wc.fields) || {};
-      const schemaDefaultFlagIv = Number(
-        (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties &&
-          this.catalog.classDefaults.WaveManagerProperties.FlagWaveInterval) ?? 10
-      );
-      const rawFlagIv = wc.flagWaveInterval ?? wc.flagInterval ?? wcFields.FlagWaveInterval;
-      const flagIv = (rawFlagIv !== undefined && rawFlagIv !== null && rawFlagIv !== "")
-        ? Number(rawFlagIv)
-        : schemaDefaultFlagIv;
-      const flagCount = (Number.isFinite(flagIv) && flagIv > 0 && flagIv <= totWaves)
-        ? Math.floor(totWaves / flagIv)
-        : 0;
       const isLastWave = totWaves >= 1 && wNum === totWaves;
-      const isFinal = flagCount > 0 && isLastWave;
-      const isFlag = flagCount > 0 && (isFinal || (wNum % flagIv === 0 && Math.floor(wNum / flagIv) < flagCount));
+      const isFlag = this._h3_isFlagWave(this.currentWaveIdx);
+      const isFinal = isFlag && isLastWave;
+      // the number of this flag wave (1-based): picks the veteran override and the music
+      let flagNumber = 0;
+      for (let i = 0; i <= this.currentWaveIdx; i++) if (this._h3_isFlagWave(i)) flagNumber++;
 
       if (isLastWave) {
         const ch = (this.state && this.state.challenges) || {};
@@ -1197,13 +1251,11 @@ export function installWaveManagerModule() {
         this._musicWavePhase = "gamestart";
         this._playSfx("Play_Awooga");
       }
+      this._h3_switchWaveMusic(this.currentWaveIdx, isLastWave, isFlag);
       if (isFinal) {
-        this._musicWavePhase = "finalwave";
         this._showBanner("FINAL WAVE", "final", 1.8);
         if (!skipHugeBanner) this._playSfx("Play_Siren");
       } else if (isFlag) {
-        const flagIdxMusic = Math.max(1, Math.floor(wNum / Math.max(1, flagIv || 4)));
-        this._musicWavePhase = flagIdxMusic >= 2 ? "hugewave2" : "hugewave";
         if (!skipHugeBanner) {
           this._showBanner("A HUGE WAVE OF ZOMBIES IS APPROACHING!", "huge", 7.5);
           this._playSfx("Play_Siren");
@@ -1213,29 +1265,37 @@ export function installWaveManagerModule() {
       if (isFlag && typeof window !== "undefined" && window.PvZ2Es6Classes && window.PvZ2Es6Classes.levelModules && window.PvZ2Es6Classes.levelModules.SpawnGravestoneZombiesOnFlagWavesModule) {
         window.PvZ2Es6Classes.levelModules.SpawnGravestoneZombiesOnFlagWavesModule.triggerOnFlagWave(this);
       }
+      // Zombie +0x1a4 is the wave a zombie came with: WaveManager adds up the current wave's health by it
+      this.m_waveSpawnIdx = this.currentWaveIdx;
+      this.currentWaveSpawnedHp = 0;
+      let flagZombieHp = 0;
       if (isFlag && !wc.suppressFlagZombie) {
-        const flagIndex = Math.floor(wNum / flagIv);
         const vetOverrides = wc.fields && Array.isArray(wc.fields.FlagWaveVeteranOverrideTypes)
           ? wc.fields.FlagWaveVeteranOverrideTypes
           : [];
         let flagId = "";
-        if (flagIndex >= 1 && vetOverrides[flagIndex - 1]) {
-          const parsedVet = this._h3_parseRtid(vetOverrides[flagIndex - 1]);
-          flagId = parsedVet ? parsedVet.alias : String(vetOverrides[flagIndex - 1]);
+        if (flagNumber >= 1 && vetOverrides[flagNumber - 1]) {
+          const parsedVet = this._h3_parseRtid(vetOverrides[flagNumber - 1]);
+          flagId = parsedVet ? parsedVet.alias : String(vetOverrides[flagNumber - 1]);
         }
         if (!flagId || !this.zombieMap.has(flagId.toLowerCase())) {
-          flagId = this._h3_pickStageEntityId(flagIndex >= 2 ? "veteran_flag" : "flag");
+          flagId = this._h3_pickStageEntityId(flagNumber >= 2 ? "veteran_flag" : "flag");
         }
-        if (flagId) {
-          this.spawnZombie(flagId, -1);
+        const flagZombie = flagId ? this.spawnZombie(flagId, -1) : null;
+        if (flagZombie) {
+          flagZombie.waveIdx = this.currentWaveIdx;
+          flagZombieHp = this._h3_zombieWaveHp(flagZombie);
+          this.currentWaveSpawnedHp += flagZombieHp;
         }
       }
 
       const w = this.runtimeWaves[this.currentWaveIdx];
+      const pendingFrom = this.pendingWaveSpawns.length;
+      const ambushFrom = this.pendingAmbushActions.length;
       // zombies of the wave lists can carry loot (LootTable.mjs)
       this.m_waveSpawn = true;
       const waveCtx = {
-        plannedHp: 0,
+        plannedHp: flagZombieHp,
         maxDelay: 0,
         rowTracker: { prev: 0 },
       };
@@ -1246,10 +1306,11 @@ export function installWaveManagerModule() {
         }
       } else {
         const nimbleMult = this._r4_getNimbleSpeedMultiplier();
+        const rowOffsets = new Array(ROWS).fill(0);
         for (const ze of w.zombies || []) {
           const dSec = Number(ze.delay || 0);
           const cnt = Math.max(1, Number(ze.count || 1));
-          waveCtx.plannedHp += this._h3_estimateZombieTotalHp(ze.id) * cnt;
+          waveCtx.plannedHp += this._h3_estimateZombieWaveHp(ze.id) * cnt;
           waveCtx.maxDelay = Math.max(waveCtx.maxDelay, dSec);
 
           const pfSet = this._rollPfIndices(cnt, Number(ze.plantfood || 0));
@@ -1268,7 +1329,7 @@ export function installWaveManagerModule() {
                 },
               });
             } else {
-              this.spawnZombie(ze.id, lane, LAWN_X + COLS * CELL_W + 30 + k * 34, pfSet.has(k), nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : null);
+              this.spawnZombie(ze.id, lane, this._h3_waveEntryX(ze.id, lane, rowOffsets), pfSet.has(k), nimbleMult !== 1.0 ? { speedMultiplier: nimbleMult } : null);
             }
           }
         }
@@ -1277,7 +1338,7 @@ export function installWaveManagerModule() {
           const lane = this._h3_resolveStatefulRow(sz.row, waveCtx.rowTracker, sz.id);
           const z = this.spawnZombie(sz.id, lane, LAWN_X + COLS * CELL_W + 35 + (idxExtra % 6) * 32, false, sz);
           if (z && !z.invincible && !z.canSurrender) {
-            waveCtx.plannedHp += z.hp + z.armorHp;
+            waveCtx.plannedHp += this._h3_estimateZombieWaveHp(sz.id);
           }
         });
 
@@ -1285,32 +1346,57 @@ export function installWaveManagerModule() {
           this._executeAmbush(amb);
         }
       }
+      for (let i = pendingFrom; i < this.pendingWaveSpawns.length; i++) this.pendingWaveSpawns[i].waveIdx = this.currentWaveIdx;
+      for (let i = ambushFrom; i < this.pendingAmbushActions.length; i++) this.pendingAmbushActions[i].waveIdx = this.currentWaveIdx;
       this.m_waveSpawn = false;
 
-      this.currentWaveMaxHp = Math.max(1, waveCtx.plannedHp);
-      this.waveElapsed = 0;
-      this.hugeWavePendingTimer = 0;
+      // WaveManager +0x34 (0x8d5820): sub_1405e70 over the wave just created, not an estimate from the wave lists
+      this.currentWavePlannedHp = waveCtx.plannedHp;
+      this.currentWaveMaxHp = this._h3_currentWaveRemainingHp();
       this.waveTriggerHpPct = this._rollNextWaveHpThreshold();
-      this.currentWaveDuration = (isFlag ? 30 : 25) + waveCtx.maxDelay;
+      this.currentWaveHpThreshold = Math.trunc(this.waveTriggerHpPct * this.currentWaveMaxHp);
+      this.waveElapsed = 0;
+      this.hugeWaveAnnounced = false;
+      // sub_8d5820: the next wave comes 45 s after this one when it is a flag wave, else 25 s plus random(0, 6)
+      this.currentWaveDuration = this._h3_isFlagWave(this.currentWaveIdx + 1) ? 45 : 25 + Math.random() * 6;
       this.waveCountdown = this.currentWaveDuration;
       if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+    },
+
+    // StormZombieSpawner::vfunc_17 (0xa74a88): each zombie takes a row not used yet (any row once all are used) and a
+    // column of that row not used yet in [ColumnStart, ColumnEnd] (any column of the range once they are used up)
+    _h3_pickStormCells(count, cLo, cHi, rows) {
+      const freeRows = Array.from({ length: rows }, (_, r) => r);
+      const freeCols = freeRows.map(() => Array.from({ length: cHi - cLo + 1 }, (_, i) => cLo + i));
+      const cells = [];
+      for (let i = 0; i < count; i++) {
+        const row = freeRows.length
+          ? freeRows.splice(Math.floor(Math.random() * freeRows.length), 1)[0]
+          : Math.floor(Math.random() * rows);
+        const list = freeCols[row];
+        const col = list.length
+          ? list.splice(Math.floor(Math.random() * list.length), 1)[0]
+          : cLo + Math.floor(Math.random() * (cHi - cLo + 1));
+        cells.push({ col, row });
+      }
+      return cells;
     },
 
     _spawnStormZombie(zid, stormKind, targetCol, specOverrides = null) {
       const rowArg = (specOverrides && typeof specOverrides.row === "number") ? specOverrides.row : -1;
       const hasPf = !!(specOverrides && specOverrides.hasPf);
-      // StormZombieSpawner (sub_c4cbe0 @ 0xc4cbe0): starts at targetBoardX + 600.0f BU and glides to (col*64 + 232, row*76 + 222)
+      // sub_c4cbe0 (0xc4cbe0): starts 600 BU right of (col * 64 + 232, row * 76 + 222) and flies there in state 11
+      // (Zombie::vfunc_163 0xc553b8, see ZombiePipeline); vfunc_162 plays Play_Gravestone_rumble
       const tgtX = LAWN_X + (clamp(targetCol, 0, COLS - 1) + 0.5) * CELL_W;
-      const startX = Math.max(LAWN_X + COLS * CELL_W + 48, tgtX + 600.0 * BOARD_TO_PX);
+      const startX = tgtX + 600.0 * BOARD_TO_PX;
       const z = this.spawnZombie(zid, rowArg, startX, hasPf, specOverrides);
       if (z) {
         z.stormKind = stormKind;
-        z.stormWaitTimer = 0.65;
         z.stormElapsed = 0;
-        z.stormSlideDur = 7.0;
-        z.stormEmergeTimer = stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
+        z.stormOutroTimer = 0;
         z.targetX = tgtX;
         z.stormStartX = startX;
+        this._playSfx("Play_Gravestone_rumble");
       }
     },
 
@@ -1331,9 +1417,13 @@ export function installWaveManagerModule() {
         if (specOverrides && specOverrides.lowTideSpawn) {
           z._hasLowTideSeaweed = true;
         }
-        z.riseDirtDelay = isLowTideWater ? 0.12 : 0.30;
-        z.riseDur = 0.60;
-        z.riseTimer = z.riseDirtDelay + z.riseDur;
+        // Every spawn that comes out of the ground or the water goes through Zombie::vfunc_57 (0xc4cad4) into state 9:
+        // vfunc_156 (0xc5471c) puts the zombie at z = -120, plays Play_Gravestone_rumble and starts the ground effect,
+        // vfunc_157 (0xc54928) lifts it to the ground over 1 s of state time, eased 2t - t^2
+        z.riseDur = 1.0;
+        z.riseTimer = 1.0;
+        z.riseDepthBu = 120;
+        this._playSfx("Play_Gravestone_rumble");
         if (isLowTideWater) {
           this._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
           this.splats.push({
@@ -1463,7 +1553,8 @@ export function installWaveManagerModule() {
       } else if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
         typeLabel = /Parachute/i.test(cls) ? "Parachute Rain" : (/Spider/i.test(cls) ? "Bug Bot Rain" : (/Bass/i.test(cls) ? "Speaker Rain" : "Rain Ambush"));
         const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)) + 1, 1, COLS);
-        const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)) + 1, cLo, COLS);
+        // ColumnEnd is left out of the pick, so as a 1-based column it names the last one used
+        const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS);
         defaultColLabel = fmtColSpan(cLo, cHi);
         regionLabel = defaultColLabel;
       } else if (cls === "RaidingPartyZombieSpawnerProps") {
@@ -1475,7 +1566,7 @@ export function installWaveManagerModule() {
       } else if (cls === "BeachStageEventZombieSpawnerProps") {
         typeLabel = "Low Tide";
         const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)) + 1, 1, COLS);
-        const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)) + 1, cLo, COLS);
+        const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS);
         defaultColLabel = fmtColSpan(cLo, cHi);
         regionLabel = defaultColLabel;
       } else if (cls === "TidalChangeWaveActionProps") {
@@ -1678,12 +1769,12 @@ export function installWaveManagerModule() {
         });
       } else if (kind === "parachute_rain") {
         const pilotId = this._h3_pickZombieByCppClass("ZombieLostCityLostPilot");
-        this._executeAmbush({ kind: "parachute_rain", zombieId: pilotId, count: 4, colStart: 3, colEnd: 7, fallTime: 1.5 });
+        this._executeAmbush({ kind: "parachute_rain", zombieId: pilotId, count: 4, colStart: 3, colEnd: 8, fallTime: 1.5 });
       } else if (kind === "raiding_party") {
         this._executeAmbush({ kind: "raiding_party", count: 4, groupSize: 2, timeBetweenGroups: 0.8 });
       } else if (kind === "spider_rain") {
         const impId = this._h3_pickZombieByCppClass("ZombieFutureImp");
-        this._executeAmbush({ kind: "spider_rain", zombieId: impId, count: 5, colStart: 3, colEnd: 7, fallTime: 1.2 });
+        this._executeAmbush({ kind: "spider_rain", zombieId: impId, count: 5, colStart: 3, colEnd: 8, fallTime: 1.2 });
       } else if (kind === "ground_spawn") {
         this._executeAmbush({
           kind: "ground_spawn",
@@ -1726,7 +1817,7 @@ export function installWaveManagerModule() {
         this.spawnDino(chosenType, pickRow);
       } else if (kind === "tidal_change" || kind === "low_tide") {
         this._executeAmbush({ kind: "tidal_change", amount: 5 });
-        this._executeAmbush({ kind: "low_tide", zombieId: basicZ, count: 3, colStart: 4, colEnd: 7, message: "Low Tide!" });
+        this._executeAmbush({ kind: "low_tide", zombieId: basicZ, count: 3, colStart: 4, colEnd: 8, message: "Low Tide!" });
       } else if (kind === "modern_portal") {
         this._executeAmbush({ kind: "modern_portal", portalType: getPortalTypeForWorld(this, (this.stageInfo && this.stageInfo.prefix) || ""), col: 6, row: 2 });
       } else if (kind && kind.startsWith("jam_")) {
@@ -1848,12 +1939,12 @@ export function installWaveManagerModule() {
         this._h3_executeRawWaveAction({
           objclass: kind === "spider_rain" ? "SpiderRainZombieSpawnerProps" : "ParachuteRainZombieSpawnerProps",
           fields: {
-            SpiderZombieName: amb.zombieId || "",
+            SpiderZombieName: amb.zombieId || (kind === "parachute_rain" ? this._h3_pickZombieByCppClass("ZombieLostCityLostPilot") : ""),
             SpiderCount: amb.count ?? 4,
             ColumnStart: amb.colStart ?? 3,
-            ColumnEnd: amb.colEnd ?? 7,
+            ColumnEnd: amb.colEnd ?? 8,
             ZombieFallTime: amb.fallTime ?? 1.45,
-            WaveStartMessage: amb.message || "",
+            ...(amb.message ? { WaveStartMessage: amb.message } : {}),
           },
         }, { plannedHp: 0, maxDelay: 0, rowTracker: { prev: 0 } });
         return;

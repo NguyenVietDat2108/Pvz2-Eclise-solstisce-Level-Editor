@@ -106,7 +106,7 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
       sim.skySunTimer = sim.skySunInterval;
       const x = LAWN_X + (0.7 + Math.random() * 7.6) * CELL_W;
       const targetY = LAWN_Y + (0.6 + Math.random() * 3.8) * CELL_H;
-      sim._spawnSunOrb(x, LAWN_Y - 36, caches.collectables.defaultSunVal, targetY, sunBombMode);
+      sim._spawnSunOrb(x, LAWN_Y - 36, caches.collectables.defaultSunVal, targetY, sunBombMode, { produced: false });
     }
   }
 
@@ -176,7 +176,6 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
       if (u >= 1) {
         const nextSun = sim.sun + s.val;
         sim.sun = clamp(nextSun, 0, sunCap);
-        sim.sunProducedTotal += s.val;
         sim.suns.splice(i, 1);
       }
       continue;

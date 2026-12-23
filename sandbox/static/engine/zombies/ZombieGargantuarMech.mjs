@@ -399,6 +399,38 @@ export class ZombieGargantuarMech extends ZombieGargantuar {
             }
           }
         }
+        // 0xb4b580 -> sub_86f770: a point query with mask 0x26 (zombies, grid items, plants), no team test; the row
+        // is floor((y - 160) / 76) and an entity takes the tick when its rect (vfunc_20) holds the truncated point.
+        // The DamageInfo carries fire | ash_death | friendly_fire (0x100a00)
+        const bx = Math.trunc(200.0 + ((ls.curX - lawnX) / cellW) * 64.0);
+        const by = Math.trunc(160.0 + ((ls.curY - lawnY) / cellH) * 76.0);
+        const beamRow = Math.floor((by - 160.0) / 76.0);
+        if (Array.isArray(b.zombies) && typeof b._getZombieCollisionRectBoard === "function") {
+          for (let zi = b.zombies.length - 1; zi >= 0; zi--) {
+            const oz = b.zombies[zi];
+            if (!oz || oz === this || !(oz.hp > 0) || oz.row !== beamRow) continue;
+            const r = b._getZombieCollisionRectBoard(oz);
+            if (!r || bx < r.mX || bx >= r.mX + r.mWidth || by < r.mY || by >= r.mY + r.mHeight) continue;
+            b._damageZombie(oz, stepLaserDmg, false, [], true, { damageFlags: ["fire", "ash_death", "friendly_fire"] });
+          }
+        }
+        if (Array.isArray(b.gridItems)) {
+          for (let gi = b.gridItems.length - 1; gi >= 0; gi--) {
+            const g = b.gridItems[gi];
+            if (!g || !g.destructible || !(g.hp > 0) || g.row !== beamRow) continue;
+            // GridItem::vfunc_20 (0x806550): {200 + col * 64 + HitRectOffsetX, 159 + row * 76,
+            // 64 + HitRectOffsetWidth, 76}
+            const gp = g.props || (g.obb && g.obb.props && g.obb.props.objdata) || {};
+            const gx0 = 200 + g.col * 64 + Math.trunc(Number(gp.HitRectOffsetX || 0));
+            const gw = 64 + Math.trunc(Number(gp.HitRectOffsetWidth || 0));
+            const gy0 = 159 + g.row * 76;
+            if (bx < gx0 || bx >= gx0 + gw || by < gy0 || by >= gy0 + 76) continue;
+            g.hp -= stepLaserDmg;
+            if (g.hp <= 0 && typeof b._h4_destroyGridItemWithEffects === "function") {
+              b._h4_destroyGridItemWithEffects(gi, true);
+            }
+          }
+        }
       }
       if (this._trackerTime > swpDur) {
         this._trackerPhase = 3;

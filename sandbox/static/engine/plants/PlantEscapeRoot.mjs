@@ -500,7 +500,10 @@ export class PlantEscapeRoot extends PlantFramework {
         targetPlant.isInstant ||
         targetPlant.invulnerable ||
         Number(targetPlant.frostStage || 0) >= 3 ||
-        targetPlant.sheepedBy
+        targetPlant.sheepedBy ||
+        // The mod's firefly jar: the game lets Escape Root move it, which its developer calls a bug to be fixed in the
+        // next update (user, 2026-12-23), so here the jar stays put.
+        String(targetPlant.id || "").toLowerCase() === "firefly_jar"
       ) {
         return 0;
       }

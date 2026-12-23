@@ -460,6 +460,19 @@ export class ZombieBull extends Zombie {
     return true;
   }
 
+  // ZombieBull::vfunc_215 (0xae4818) queries mask 0x26, so besides plants any zombie of the other side in the BuckRect
+  // counts (every zombie class keeps height 2): a hypnotized zombie stops the charge like a plant does
+  cppFindBuckZombie(board, buckRectB) {
+    const b = board || this.m_board || null;
+    if (!b || !Array.isArray(b.zombies) || typeof b._getZombieCollisionRectBoard !== "function") return null;
+    return b.zombies.find((oz) => {
+      if (!oz || oz === this || oz.row !== this.row || !(oz.hp > 0) || oz.bleedingOut || oz.dyingHeadless || oz.mowedDown) return false;
+      if (Boolean(oz.hypnotized) === Boolean(this.hypnotized)) return false;
+      const r = b._getZombieCollisionRectBoard(oz);
+      return Boolean(r && r.mWidth > 0 && r.mHeight > 0 && b._rectsOverlapStrictBoard(buckRectB, r));
+    }) || null;
+  }
+
   // ZombieBull::vfunc_215 @ 0xae4818
   updateStateRunning(board = null, zProps = null, caches = null, zWorld = "") {
     // 0xae4818: queries BuckRect (+0x234..0x240: mX=-45, mY=10, mWidth=40, mHeight=80) for opposing targets
@@ -489,10 +502,11 @@ export class ZombieBull extends Zombie {
       if ((bHeight === "ground" || bHeight === "low") && !b._h4_hasExact(bpFw, "PlantBrambleBush")) return false;
       return b._rectsOverlapStrictBoard(buckRectB, b._getPlantCollisionRectBoard(bp));
     }) : null;
-    if (buckPlant) {
+    const buckHit = buckPlant || this.cppFindBuckZombie(b, buckRectB);
+    if (buckHit) {
       this.m_hitEntity = true;
       this.m_walkCycled = false;
-      return this.canBullStartCharge(b, buckPlant, props, caches, zWorld);
+      return this.canBullStartCharge(b, buckHit, props, caches, zWorld);
     }
     this.m_walkCycled = false;
     return false;

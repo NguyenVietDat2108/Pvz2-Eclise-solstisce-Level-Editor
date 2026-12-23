@@ -282,6 +282,9 @@ export class ZombieTombRaiser extends Zombie {
     const shared = window.PvZ2ApkShared || {};
     const lawnX = Number(b?.LAWN_X ?? shared.LAWN_X ?? 457);
     const cellW = Number(b?.CELL_W ?? shared.CELL_W ?? 98.304);
+    // the dirt effect of the raised gravestone is loaded ahead of the impact
+    const dirtPam = b && typeof b._h3_getStageModuleObjdata === "function" ? b._h3_getStageModuleObjdata().DirtSpawnEffectName : "";
+    if (dirtPam) b._getPam("popanim", dirtPam);
     if (b && typeof b._playSfx === "function") {
       b._playSfx("Play_TombRaiser_Puke", (this.x - lawnX) / cellW);
     }

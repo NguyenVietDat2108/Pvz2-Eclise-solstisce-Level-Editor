@@ -29,6 +29,36 @@ export function installBoardRender() {
   let { LAWN_X, LAWN_Y, CELL_W, CELL_H, STAGE_DRAW_X, BOARD_TO_PX, STAGE_DRAW_Y } = window.PvZ2ApkShared;
   if (typeof window.PvZ2ApkShared.onViewportChange === "function") { window.PvZ2ApkShared.onViewportChange((vp) => { LAWN_X = vp.LAWN_X; LAWN_Y = vp.LAWN_Y; CELL_W = vp.CELL_W; CELL_H = vp.CELL_H; STAGE_DRAW_X = vp.STAGE_DRAW_X; BOARD_TO_PX = vp.BOARD_TO_SCREEN_X; STAGE_DRAW_Y = vp.STAGE_DRAW_Y; }); }
 
+  // ZombieProperties and dinosaur sheets carry ShadowOffset {x, y, z} and ShadowScaling {x, y}; the engine defaults are
+  // {0, 0, 1.2} and {1, 1}. z sizes the shadow.
+  const zombieShadowPlacement = (od, defaults = null) => {
+    const off = (od && od.ShadowOffset) || (defaults && defaults.ShadowOffset) || {};
+    const scaling = (od && od.ShadowScaling) || {};
+    const z = off.z !== undefined ? Number(off.z) : 1.2;
+    return {
+      x: Number(off.x) || 0,
+      y: Number(off.y) || 0,
+      sx: z * (scaling.x !== undefined ? Number(scaling.x) : 1.0),
+      sy: z * (scaling.y !== undefined ? Number(scaling.y) : 1.0),
+    };
+  };
+
+  // PlantFramework::v72 (shadow offset, board units) / v73 (shadow scale) overrides; see Plant::vfunc_28 (0x1274c20)
+  const PLANT_SHADOW_BY_FRAMEWORK = Object.freeze({
+    PlantSpikeweed: { y: 20 }, // 0xeb0bfc, shared with PlantSpikerock
+    PlantSpikerock: { y: 20 },
+    PlantIceweed: { y: 20 }, // 0xebd458
+    PlantSpringbean: { x: -5, y: 5, scale: 0.6 }, // 0xeb2e78, 0xeb2e6c
+    PlantJackOLantern: { y: 7 }, // 0xf12fc4
+    PlantCactus: { x: 2, y: 8 }, // 0x101d378
+    PlantLightningReed: { scale: 0.5 }, // 0xe0639c
+    PlantPotatomine: { scale: 0.5 }, // 0xe23060
+    PlantIceburg: { scale: 0.7 }, // 0x1013fb4
+    PlantLavaGuava: { scale: 0.7 }, // 0x101c5f4
+    PlantShrinkingViolet: { scale: 0.7 }, // 0x101df4c
+    PlantBurnade: { scale: 0.7 }, // 0x1021b84
+  });
+
 
   // Lõi đánh giá clip PAM đã port sang ES6 (pam/PamClipEvaluator.mjs, kiểm thử so khớp với bản closure cũ).
   // rigApi tra cứu window.SolsticeAnimRig tại thời điểm gọi để giữ nguyên hành vi (resolveClip đầy đủ theo slot của rig class).
@@ -2285,14 +2315,17 @@ export function installBoardRender() {
           : (this.flowerTrampled ? "fail_idle" : "idle");
         const isOneShotFlower = fClip === "zombies" || fClip === "fail" || fClip === "win";
         const fTime = isOneShotFlower ? (this._flowerStateElapsed || 0) : (this.animTime || 0);
+        // 0xd30dd0: one Effect_PopAnim per row at board size, its canvas corner at (line - 97.5, row baseline - 130) board
+        // units, so the 390x390 canvas centre sits on the line, 29.5 units under the row's top. All rows play in step.
+        const fScale = (CELL_H / 152.0) / PAM_SCALE;
+        const fAniso = (CELL_W / 64.0) / (CELL_H / 76.0);
         const fAlpha = this.flowerTrampled && this.flowerFadeTimer > 0 ? clamp(this.flowerFadeTimer / 5.0, 0, 1) : 1.0;
         const fFilter = rigApi && flowerPam ? rigApi.buildEffectRigLayerFilter(null, flowerPam) : null;
         ctx.save();
         ctx.globalAlpha = fAlpha;
         for (let r = 0; r < ROWS; r++) {
-          const fy = LAWN_Y + (r + 0.58) * CELL_H;
-          const rowTime = isOneShotFlower ? fTime : (fTime + r * 0.2);
-          if (!this._drawPamRig(ctx, flowerPam, fClip, rowTime, fx, fy, 0.78, fAlpha, fFilter, 1.0, null, 0, null, isOneShotFlower ? { _isOneShotSplat: true } : null)) {
+          const fy = LAWN_Y + (r + 29.5 / 76.0) * CELL_H;
+          if (!this._drawPamRig(ctx, flowerPam, fClip, fTime, fx, fy, fScale, fAlpha, fFilter, fAniso, [195.0, 195.0], 0, null, isOneShotFlower ? { _isOneShotSplat: true } : null)) {
             ctx.strokeStyle = "#fde047";
             ctx.strokeRect(fx - 3, LAWN_Y + r * CELL_H, 6, CELL_H);
           }
@@ -2578,6 +2611,15 @@ export function installBoardRender() {
         this._h5_drawSplatPam(ctx, sp, rigApi);
       }
 
+      // 8c. ZombieParticle::vfunc_28 (0x89a340): a ground shadow under each dropped head, arm or armor, fading with it
+      if (shadowImg) {
+        for (const pd of (this.partDrops || [])) {
+          if (!pd || pd._magnetPull || !Number.isFinite(pd.shadowY)) continue;
+          const pdAlpha = pd.settled ? clamp(1.0 - ((pd.restTime || 0) - 2.0) / 0.5, 0, 1) : 1.0;
+          this._drawGroundShadow(ctx, shadowImg, pd.x, pd.shadowY, pd.shadowScale, pd.shadowScale, pdAlpha);
+        }
+      }
+
       // 9. Row-by-row 2.5D depth-sorted pass
       const icePlantFrontPam =this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_PLANT");
       const icePlantBackPam = this._getPam("popanim", "POPANIM_EFFECTS_FROSTBITE_ICE_BLOCK_PLANT_BEHIND");
@@ -2639,11 +2681,10 @@ export function installBoardRender() {
           const mPivotY = LAWN_Y + ((mBoardY - 160.0) / 76.0) * CELL_H;
           const mowerAnchor = [236.0, 270.0];
           const showMowerBody = !m.entering || ((m.entryDelay || 0) <= 0 && (m.entryElapsed || 0) >= 0.16);
-          if (shadowImg && showMowerBody) {
-            ctx.save();
-            ctx.globalAlpha = 0.28;
-            ctx.drawImage(shadowImg, mPivotX - 46, mPivotY - 18, 92, 24);
-            ctx.restore();
+          // LawnMower::vfunc_28 (0xc6b608): IMAGE_PLANTSHADOW2 at the mower position (-2, -20) board units
+          if (showMowerBody) {
+            this._drawGroundShadow(ctx, this._getImg("/api/asset/ui/IMAGE_PLANTSHADOW2.png"),
+              m.x - 2.0 * bpxX, mPivotY - 20.0 * bpxY, 1.0, 1.0);
           }
           const hpct = (!m.active && m.holding && (m.holdCharge || 0) > 0) ? clamp(m.holdCharge / 1.0, 0, 1) : 0;
           const mowerScale = 1.0 + 0.3 * hpct;
@@ -2772,6 +2813,11 @@ export function installBoardRender() {
           const x = gxCenter - CELL_W * 0.5;
           const y = LAWN_Y + g.row * CELL_H;
           const footX = gxCenter;
+
+          // GridItemVase::vfunc_28 (0xa338bc): shadow at (col*64 + 232, row*76 + 222), scaled 0.85 once it has landed
+          if (meta && meta.isVase && shadowImg) {
+            this._drawGroundShadow(ctx, shadowImg, footX, y + ZOMBIE_CELL_Y * CELL_H, 0.85, 0.85);
+          }
 
           // a melting PlantHotPotato flattens its target (sub_e6f680 sets the item's +0x14c); it never springs back
           const hpMeltScaleY = this.mode !== "setup" && typeof g._meltScaleY === "number" ? Math.max(0.001, g._meltScaleY) : 1.0;
@@ -3087,20 +3133,26 @@ export function installBoardRender() {
               });
               continue;
             }
-            // GridItemGravestone::sub_1267240 (0x1267240): Tomb Raiser gravestone rises smoothly from ground over 1.0s (ease-out sub_7ca638(4))
+            // GridItemGravestone sub_1267240: a gravestone a Tomb Raiser raises comes out of the ground over 1.0 s on ease
+            // curve 4 (sub_7ca638: smoothstep twice), sunk by its own height at the start (sub_126742c). From 0.15 s the
+            // stage's dirt effect plays over it (sub_9070cc: StageModuleProperties DirtSpawnEffectName, "tomb_dirt_anim").
             let tombRiseOffsetY = 0;
             let appliedTombRiseClip = false;
+            let tombDirtElapsed = -1;
             if (isGraveGrid && g._tombRising && this.mode !== "setup") {
               const riseEl = Math.max(0, Number(g.spawnElapsed || 0));
               if (riseEl < 1.0) {
-                const uRise = clamp(riseEl / 1.0, 0, 1);
-                const easeRise = 1.0 - Math.pow(1.0 - uRise, 3.0);
-                tombRiseOffsetY = (1.0 - easeRise) * (108.0 * PAM_SCALE * gScale);
+                const smooth = (t) => t * t * (3 - 2 * t);
+                const box = this._h5_getPamClipBox(gPam, gClip);
+                const pxPerUnit = PAM_SCALE * gScale * gRsY;
+                const groundY = box ? gFootY + (box.bottom - (gCustomAnc ? gCustomAnc[1] : box.bottom)) * pxPerUnit : gFootY;
+                tombRiseOffsetY = (1.0 - smooth(smooth(riseEl))) * (box ? box.bottom - box.top : 216) * pxPerUnit;
                 ctx.save();
                 ctx.beginPath();
-                ctx.rect(footX - 95, gFootY - 190, 190, 196);
+                ctx.rect(footX - 95, groundY - 240, 190, 240);
                 ctx.clip();
                 appliedTombRiseClip = true;
+                tombDirtElapsed = riseEl - 0.15;
               } else {
                 g._tombRising = false;
               }
@@ -3149,6 +3201,22 @@ export function installBoardRender() {
             }
             if (appliedTombRiseClip) {
               ctx.restore();
+            }
+            if (tombDirtElapsed >= 0 && tombDirtElapsed < 20 / 30) {
+              const dirtPam = this._h3_getStageModuleObjdata().DirtSpawnEffectName;
+              // the effect's top-left corner: the gravestone's position (col * 64 + 232, row * 76 + 222) + (-40, -68)
+              if (dirtPam) {
+                this._h5_drawSplatPam(ctx, {
+                  pam: dirtPam,
+                  clip: "tomb_dirt_anim",
+                  elapsed: tombDirtElapsed,
+                  x: LAWN_X + (g.col - 0.125) * CELL_W,
+                  y: LAWN_Y + (g.row - 6.0 / 76.0) * CELL_H,
+                  pamAnchor: [0, 0],
+                  pamAnchorInPamUnits: true,
+                  scale: (CELL_H / 152.0) / PAM_SCALE,
+                }, rigApi);
+              }
             }
             if (appliedGbGraveClip) {
               ctx.restore();
@@ -3344,18 +3412,10 @@ export function installBoardRender() {
           const onBareOceanWater = p.col >= this.tideCol && (p.isPad || !this.plants.some((pad) => pad !== p && pad.col === p.col && pad.row === p.row && pad.isPad));
           const isActivelySheeped = Boolean(p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && this.zombies.includes(p.sheepedBy))) && (typeof p._sheepElapsed !== "number" || p._sheepElapsed >= (8.0 / 30.0)));
           if (!isBackVineOnly && !isHpPlantEarly && !isActivelySheeped && !onBareOceanWater && shadowImg && p.hasShadow !== false && !p.isVine && p.multiPlantLayer !== "ground") {
-            const rawOdP = (p.obb && p.obb.props && p.obb.props.objdata) || {};
-            const rawTypeOdP = (p.obb && p.obb.type && p.obb.type.objdata) || {};
-            const shScaleRaw = Number(p.shadowScale ?? (p.extraProps && p.extraProps.shadowScale) ?? rawOdP.ShadowScale ?? rawTypeOdP.ShadowScale ?? 1.0);
-            const shScale = (Number.isFinite(shScaleRaw) && shScaleRaw > 0) ? shScaleRaw : 1.0;
-            const shOff = p.shadowOffset || (p.extraProps && p.extraProps.shadowOffset) || rawOdP.ShadowOffset || rawTypeOdP.ShadowOffset || null;
-            // Plant::Draw (0x1274fc8): shadow remains projected on ground plane while plant body rises along relocation/abduction Z
-            const airDropMul = 1.0 - 0.38 * clamp((relocLiftPx + Math.max(0, parrotLiftPx)) / 180.0, 0, 1);
-            const sw = 76 * shScale * airDropMul;
-            const sh = 22 * shScale * airDropMul;
-            const sx = footX - sw * 0.5 + (shOff ? Number(shOff.x || 0) * BOARD_TO_PX : 0);
-            const sy = footY - 6 * shScale * airDropMul + (shOff ? Number(shOff.y || 0) * (CELL_H / 76.0) : 0);
-            ctx.save(); ctx.globalAlpha = 0.28 * airDropMul; ctx.drawImage(shadowImg, sx, sy, sw, sh); ctx.restore();
+            // the shadow stays on the ground while the body rises (relocation, abduction)
+            const shSpec = this._plantShadowSpec(p);
+            const shScale = shSpec.scale * (Number(p.baseScale) > 0 ? Number(p.baseScale) : 1.0);
+            this._drawGroundShadow(ctx, shadowImg, footX + shSpec.x * (CELL_W / 64.0), footY + shSpec.y * (CELL_H / 76.0), shScale, shScale);
           }
 
           const rawMintOd = (p.obb && p.obb.props && p.obb.props.objdata) || {};
@@ -4208,17 +4268,9 @@ export function installBoardRender() {
           const dzPamAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
           if (dzScale > 0.002 && fade > 0.002) {
             if (shadowImg && !dzTideSub && dz.x < LAWN_X + COLS * CELL_W + 32 && this._h5_zombieCastsShadow(dz)) {
-              const dzPropsSh = (dz && dz.obb && dz.obb.props && dz.obb.props.objdata) || {};
-              const dzShOff = dzPropsSh.ShadowOffset || null;
-              const dzShMul = (dzShOff && Number(dzShOff.z) > 0) ? (Number(dzShOff.z) / 1.2) : 1.0;
-              const swDz = (dz.isGarg ? 108 : dz.isImp ? 54 : 80) * dzShMul;
-              const shDz = 22 * dzShMul;
-              const dzShX = dz.x + (dzShOff ? dzFlipX * Number(dzShOff.x || 0) * BOARD_TO_PX * dzScale : 0);
-              const dzShY = LAWN_Y + (dzVisRow + ZOMBIE_CELL_Y) * CELL_H + (dzShOff ? Number(dzShOff.y || 0) * (CELL_H / 76.0) * dzScale : 0);
-              ctx.save();
-              ctx.globalAlpha = 0.28 * fade;
-              ctx.drawImage(shadowImg, dzShX - swDz * 0.5 * dzScale, dzShY - 6 * dzScale * dzShMul, swDz * dzScale, shDz * dzScale);
-              ctx.restore();
+              const sh = zombieShadowPlacement((dz && dz.obb && dz.obb.props && dz.obb.props.objdata) || {});
+              this._drawGroundShadow(ctx, shadowImg, dz.x + sh.x * BOARD_TO_PX,
+                LAWN_Y + (dzVisRow + ZOMBIE_CELL_Y) * CELL_H + sh.y * (CELL_H / 76.0), sh.sx * dzScale, sh.sy * dzScale, fade);
             }
             if (dzTideSub) {
               ctx.save();
@@ -4258,6 +4310,11 @@ export function installBoardRender() {
           const isMainRow = true;
           const { pam: dPam, rigTarget } = this._h5_resolveDinoSpecAndPam(dn);
           const dFootY = LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H - (!dn.isSetupPreview && !dn.isStreetPreview ? Number(dn._flyLiftY || 0) : 0);
+          if (dPam && shadowImg) {
+            // the dinosaurs' shadow draw (0xd46514): same placement as a zombie, on the ground even while the pterodactyl flies
+            const sh = zombieShadowPlacement(dn.sheet || {});
+            this._drawGroundShadow(ctx, shadowImg, dn.x + sh.x * BOARD_TO_PX, LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H + sh.y * (CELL_H / 76.0), sh.sx, sh.sy);
+          }
           if (dPam) {
             const dFilter = rigApi && rigApi.buildDinoLayerFilter ? rigApi.buildDinoLayerFilter(rigTarget, dPam) : null;
             const dAlpha = dn.isSetupPreview ? 0.94 : 1.0;
@@ -5097,14 +5154,11 @@ export function installBoardRender() {
         ctx.restore();
       }
 
-      // 12. In-game HUD + Live ChallengeUI Progress Trackers
+      // 12. In-game HUD
       const bagNow = this.endLevelBag;
       const fadedOut = Boolean(bagNow && bagNow.collected && bagNow.collectElapsed >= bagNow.fadeStart + 1.0);
       if (this.mode === "setup" || (!this.winObjectivesResult && !fadedOut)) {
         this._renderPvz2Hud(ctx);
-        if (typeof this._renderLiveChallengeHud === "function") {
-          this._renderLiveChallengeHud(ctx);
-        }
       }
 
       // Collected coins and gems fly to the coin bank in front of the HUD
@@ -5260,8 +5314,9 @@ export function installBoardRender() {
           }
         }
       } else if (this.mode === "battle" && this.paused) {
-        if (this.confirmRestartModal) {
-          if (hit(shConst.RESTART_CANCEL_RECT) || hit(shConst.RESTART_CONFIRM_RECT)) role = "pointer";
+        if (this.restartConfirmOpen || this.exitConfirmOpen) {
+          const cSpec = this._getPauseConfirmSpec();
+          if (cSpec && (hit(cSpec.cancelRect) || hit(cSpec.confirmRect))) role = "pointer";
         } else if (
           hit(shConst.PAUSE_EXIT_RECT) ||
           hit(shConst.PAUSE_RESTART_RECT) ||
@@ -5707,6 +5762,30 @@ export function installBoardRender() {
           : `ZCOND_${mr}_${mg}_${mb}`;
       }
       return { scaleMul, tintKey, isPoisonActive };
+    },
+
+    // The drawn top and bottom of a clip's first frame, in PAM units
+    _h5_getPamClipBox(pam, clipName) {
+      if (!pam || !pam.images) return null;
+      if (!pam._clipBoxes) pam._clipBoxes = {};
+      if (pam._clipBoxes[clipName] !== undefined) return pam._clipBoxes[clipName];
+      const clip = this._h5_resolvePamClipWithFallback(pam, clipName);
+      const calls = clip ? this._h5_resolvePamClipFrameCalls(pam, clip, 0) || [] : [];
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (const call of calls) {
+        const img = call && call[7] > 0.02 ? pam.images[call[0]] : null;
+        if (!img || this._h5_isDummyPamImage(img)) continue;
+        const w = Number(img.aw || img.w || 0);
+        const h = Number(img.ah || img.h || 0);
+        const [, , b, , d, , ty] = call;
+        for (const y of [ty, b * w + ty, d * h + ty, b * w + d * h + ty]) {
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+      }
+      if (!Number.isFinite(top) || !Number.isFinite(bottom)) return null;
+      return (pam._clipBoxes[clipName] = { top, bottom });
     },
 
     _h5_drawSplatPam(ctx, sp, rigApi) {
@@ -6214,6 +6293,32 @@ export function installBoardRender() {
       return out;
     },
 
+    // Ground shadow. The engine draws IMAGE_PLANTSHADOW (110x46 px in the 768p art, black, peak alpha 89/255) centred on
+    // the object's ground position and never fades it on its own: the softness is in the image. 768p art is 1.28 px per
+    // board unit and a cell is 64 units wide, so one art pixel is CELL_W / 64 / 1.28 screen pixels.
+    _drawGroundShadow(ctx, img, cx, cy, scaleX, scaleY, alpha = 1) {
+      if (!img || !(scaleX > 0) || !(scaleY > 0) || !(alpha > 0)) return;
+      const artPx = (CELL_W / 64.0) / 1.28;
+      const w = 110 * artPx * scaleX;
+      const h = 46 * artPx * scaleY;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, cx - w * 0.5, cy - h * 0.5, w, h);
+      ctx.restore();
+    },
+
+    // Plant::vfunc_28 (0x1274c20) centres the shadow on the plant position plus PlantFramework::v72 (board units) and
+    // scales it by PlantFramework::v73. Every framework not listed returns (0, 0) and 1.0.
+    _plantShadowSpec(p) {
+      const chain = p.frameworkChain || [];
+      const spec = { x: 0, y: 0, scale: 1.0 };
+      for (let i = 0; i < chain.length; i++) {
+        const hit = PLANT_SHADOW_BY_FRAMEWORK[chain[i]];
+        if (hit) return { ...spec, ...hit };
+      }
+      return spec;
+    },
+
     // Invisible helper zombies (ZombieProperties ArtCenter moved 9999+ away from the art: ra_projectile, dummy2,
     // ra_caketank...) and ShadowScaling 0 have no shadow (user-confirmed 2026-12-11: the mod's Ra projectile is invisible
     // and casts no shadow)
@@ -6282,7 +6387,8 @@ export function installBoardRender() {
       } else if (z.riseTimer && z.riseTimer > 0) {
         if (z.riseTimer > (z.riseDur || 0.60)) return;
         const emergeFrac = clamp((z.riseTimer || 0) / Math.max(0.1, z.riseDur || 0.60), 0, 1);
-        footY = baseFootY + (tideSub ? 56 : 76) * emergeFrac;
+        // riseDepthBu: state 9's z = -120 * (1 - t)^2, t the fraction of its second done
+        footY = baseFootY + (z.riseDepthBu ? z.riseDepthBu * bpxY * emergeFrac * emergeFrac : (tideSub ? 56 : 76) * emergeFrac);
       }
       if (tideSub) footY += tideSub.lowerPx;
       if (kelpSinkProg > 0) {
@@ -6332,38 +6438,20 @@ export function installBoardRender() {
       }
 
       if (shadowImg && !forceIdle && !z._impPitchFinishing && !tideSub && (isPreviewZombies || z.x < LAWN_X + COLS * CELL_W + 32) && this._h5_zombieCastsShadow(z)) {
-        // Zombie::vfunc_28 (0xc4f814): project ShadowOffset ({x, y, z}) on ground plane (m_position.x + facingSign*x, m_position.y + y)
-        const zPropsSh = (z && z.obb && z.obb.props && z.obb.props.objdata) || {};
-        const zShOff = zPropsSh.ShadowOffset || null;
-        const zShMul = (zShOff && Number(zShOff.z) > 0) ? (Number(zShOff.z) / 1.2) : 1.0;
-        const sw = (z.isGarg ? 108 : z.isImp ? 54 : 80) * zShMul;
-        const shH = 22 * zShMul;
-        // a hypnotized bull keeps its facing through ZS_BULL_Rearing; ZombieBull::vfunc_219 (0xae5c98) turns it on exit
-        const rearingBull = Boolean(z.isBull && z.smashClip === "bull jump back" && !z.walkingRight);
-        const shFacing = (!isPreviewZombies && ((z.hypnotized && !rearingBull) || z.walkingRight)) ? -1.0 : 1.0;
-        const airElevFrac = clamp(Number(z.zHeightBoard || 0) / ((z.airDropTimer && z.airDropTimer > 0) ? 600.0 : 180.0), 0, 1);
-        const dropScale = (z.airDropTimer && z.airDropTimer > 0)
-          ? (0.35 + 0.65 * (1.0 - airElevFrac))
-          : (1.0 - 0.42 * airElevFrac);
-        const shCenterX = z.x + (zShOff ? shFacing * Number(zShOff.x || 0) * BOARD_TO_PX * zScale : 0);
-        const shGroundY = groundFootY + (zShOff ? Number(zShOff.y || 0) * bpxY * zScale : 0);
-        ctx.save();
-        ctx.globalAlpha = 0.28 * dropScale * zAlpha;
-        ctx.drawImage(shadowImg, shCenterX - sw * 0.5 * zScale * dropScale, shGroundY - 6 * zScale * zShMul * dropScale, sw * zScale * dropScale, shH * zScale * dropScale);
-        ctx.restore();
+        // Zombie::vfunc_28 (0xc4f814): centred on the ground position plus ShadowOffset (x, y; not mirrored with the
+        // facing), scaled by ShadowOffset.z (default 1.2), ShadowScaling and the zombie's own scale; no height shrink
+        const sh = zombieShadowPlacement((z && z.obb && z.obb.props && z.obb.props.objdata) || {});
+        this._drawGroundShadow(ctx, shadowImg, z.x + sh.x * BOARD_TO_PX, groundFootY + sh.y * bpxY, sh.sx * zScale, sh.sy * zScale, zAlpha);
       }
-      if (z.stormWaitTimer && z.stormWaitTimer > 0) {
-        return;
-      }
-      if (z.stormKind && z.targetX !== null) {
+      if (z.stormKind) {
         const isSnowSt = z.stormKind === "snowstorm";
         const rearId = isSnowSt ? "POPANIM_EFFECTS_SNOWSTORM_REAR" : "POPANIM_EFFECTS_SANDSTORM_REAR";
         const rearPam = this._getPam("popanim", rearId);
         const rearFilter = rigApi && rearPam ? rigApi.buildEffectRigLayerFilter(null, rearPam) : null;
         const segDur = isSnowSt ? (20.0 / 30.0) : (20.0 / 60.0);
-        const isOutroSt = typeof z.stormEmergeTimer === "number" && z.x <= z.targetX + 1.5 && z.stormEmergeTimer <= segDur;
+        const isOutroSt = z.targetX === null || z.targetX === undefined;
         const sClip = isOutroSt ? "outro" : ((z.stormElapsed || 0) < segDur ? "intro" : "loop");
-        const sTime = isOutroSt ? Math.max(0, segDur - z.stormEmergeTimer) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
+        const sTime = isOutroSt ? Math.max(0, segDur - (z.stormOutroTimer || 0)) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
         const rearStormAnc = [137.5, 160.0];
         this._drawPamRig(
           ctx,
@@ -7121,15 +7209,15 @@ export function installBoardRender() {
           }
         }
       }
-      if (z.stormKind && z.targetX !== null) {
+      if (z.stormKind) {
         const isSnowSt = z.stormKind === "snowstorm";
         const topId = isSnowSt ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP";
         const topPam = this._getPam("popanim", topId);
         const topFilter = rigApi && topPam ? rigApi.buildEffectRigLayerFilter(null, topPam) : null;
         const segDur = isSnowSt ? (20.0 / 30.0) : (20.0 / 60.0);
-        const isOutroSt = typeof z.stormEmergeTimer === "number" && z.x <= z.targetX + 1.5 && z.stormEmergeTimer <= segDur;
+        const isOutroSt = z.targetX === null || z.targetX === undefined;
         const sClip = isOutroSt ? "outro" : ((z.stormElapsed || 0) < segDur ? "intro" : "loop");
-        const sTime = isOutroSt ? Math.max(0, segDur - z.stormEmergeTimer) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
+        const sTime = isOutroSt ? Math.max(0, segDur - (z.stormOutroTimer || 0)) : (sClip === "loop" ? Math.max(0, (z.stormElapsed || 0) - segDur) : (z.stormElapsed || 0));
         const topStormAnc = [137.5, 160.0];
         this._drawPamRig(
           ctx,

@@ -9,7 +9,6 @@ import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { rayHitsGroundPlane2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasExact } from "../core/RtidHelpers.mjs";
-import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
 
 export function isWarmPlantEntity(sim, p) {
   if (!p) return false;
@@ -692,7 +691,6 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
   }
 
   p.hp = 0;
-  const wasEndangered = Boolean(p.endangered);
   if (Array.isArray(sim.deadPlantGraveyard)) {
     sim.deadPlantGraveyard.push({
       col: p.col,
@@ -705,27 +703,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
   const pIdx = sim.plants.indexOf(p);
   if (pIdx !== -1) sim.plants.splice(pIdx, 1);
   removeLilyPadsAt(sim, p.col, p.row); // a crushed plant takes the pad under it (see PlantGroup.removeLilyPadsAt)
-
-  const ep = p.extraProps || (pm && pm.extraProps) || null;
-  const excludedFromLoss = Boolean(
-    (ep && (ep.CountsToPlantLoss === false || ep.countsToPlantLoss === false)) ||
-    (pProps && pProps.IsConsumable) ||
-    (pm && pm.isConsumable) ||
-    hasExact(fwChain, "PlantChilibean") ||
-    hasExact(fwChain, "PlantHypnoShroom") ||
-    hasExact(fwChain, "PlantSunBean")
-  );
-  if (!excludedFromLoss) {
-    sim.plantsLostCount = (sim.plantsLostCount || 0) + 1;
-  }
-
-  const ch = (sim.state && sim.state.challenges) || {};
-  const lostPos = { wx: cellX, wy: LAWN_Y + (effRow + 0.52) * CELL_H };
-  if (wasEndangered) {
-    triggerObjectiveFail(sim, "THE ZOMBIES\nATE YOUR\nPLANT!", "Protect the endangered plants!", lostPos);
-  } else if (!excludedFromLoss && ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost) {
-    triggerObjectiveFail(sim, "TOO MANY\nPLANTS LOST!", `Lose no more than ${ch.maxPlantsLost} plants!`, lostPos);
-  }
+  // plant-loss and protected-plant objectives are settled by stepPlantLosses at the end of the step
   if (attackerZ && attackerZ.eating) attackerZ.eating = false;
   return true;
 }

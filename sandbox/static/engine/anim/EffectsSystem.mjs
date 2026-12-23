@@ -134,6 +134,8 @@ export function spawnPartDropGuaranteed(sim, z, kind, dirOverride = 0, opts = nu
       x: z.x,
       y: footY - (kind === "arm" ? 42 : 68) * zScale,
       groundY: footY - 12 * zScale,
+      shadowY: LAWN_Y + (zRow + ZOMBIE_CELL_Y) * CELL_H,
+      shadowScale: zScale,
       vx: launch.vx,
       vy: launch.vy,
       gravity: launch.gravity,

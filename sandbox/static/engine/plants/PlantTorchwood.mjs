@@ -468,7 +468,6 @@ function cppRemoveExplodedTorchwood(board, p) {
       id: p.id,
       tier: p.tier || 1,
     });
-    board.plantsLostCount = (board.plantsLostCount || 0) + 1;
   }
   board.plants.splice(idx, 1);
 }

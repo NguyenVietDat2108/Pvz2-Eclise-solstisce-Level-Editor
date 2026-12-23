@@ -135,6 +135,15 @@ export class ZombieRomanMedusa extends ZombieIceAgeTroglobite {
   // ZombieRomanMedusa::vfunc_124 @ 0xbe1924
   updateStateWalk(board = null, pushFields = null) {
     const b = board || this.m_board || null;
+    if (this.cppTryPetrify(b)) return true;
+    // 0xbe194c: tail-call parent updateStateWalk (0xcea330) when petrify did not start
+    return super.updateStateWalk(b, pushFields);
+  }
+
+  // sub_be1958 @ 0xbe1958: the petrify half of vfunc_124. It runs in the walk state for both sides (a hypnotized
+  // medusa uses it too); true when a petrify action started
+  cppTryPetrify(board = null) {
+    const b = board || this.m_board || null;
     if (b && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
     }
@@ -193,9 +202,7 @@ export class ZombieRomanMedusa extends ZombieIceAgeTroglobite {
         }
       }
     }
-
-    // 0xbe194c: tail-call parent updateStateWalk (0xcea330) when petrify did not start
-    return super.updateStateWalk(b, pushFields);
+    return false;
   }
 
   // ZombieRomanMedusa::vfunc_169 @ 0xbe18a0

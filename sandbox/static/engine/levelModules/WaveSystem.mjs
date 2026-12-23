@@ -6,7 +6,7 @@
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { boardToScreenXFromSim, ensureUpdateCaches, getZombieMeta } from "../core/UpdateCaches.mjs";
-import { evaluateEndOfLevelChallenges, triggerObjectiveFail } from "./ChallengeSystem.mjs";
+import { evaluateEndOfLevelChallenges, triggerObjectiveFail, zombieAtFlowerLine } from "./ChallengeSystem.mjs";
 import { stepStreetPreviewDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSplats } from "../anim/EffectsSystem.mjs";
 import { hasActiveZombieSpawner } from "../gridItems/PortalSystem.mjs";
@@ -25,7 +25,7 @@ export function stepPreStartZombies(sim, dt, allowAnyZombie = false) {
     const zSpd = (z.speed || 0.16) * CELL_W * condMult;
     z.x = Math.max(parkScreenX, z.x - zSpd * dt);
     z.animClock = (typeof z.animClock === "number" ? z.animClock : 0) + dt * 2.25;
-    if (!allowAnyZombie && flD > 0 && !z.flying && !z.isSpawnedFlying && z.x < LAWN_X + flD * CELL_W) {
+    if (!allowAnyZombie && flD > 0 && !z.flying && !z.isSpawnedFlying && zombieAtFlowerLine(sim, z, flD)) {
       sim.flowerTrampled = true;
       sim.challengeViolatedPreStart = true;
       if (!sim.flowerFadeTimer) sim.flowerFadeTimer = 5.0;
@@ -45,39 +45,24 @@ export function stepWaveProgression(sim, dt) {
     return false;
   }
   if (sim.runtimeWaves && sim.currentWaveIdx + 1 < sim.runtimeWaves.length) {
-    if (sim.hugeWavePendingTimer > 0) {
-      sim.hugeWavePendingTimer -= dt;
-      if (sim.hugeWavePendingTimer <= 0) {
-        sim.triggerNextWave(true);
-      }
-    } else {
-      sim.waveCountdown -= dt;
-      sim.waveElapsed = (sim.waveElapsed || 0) + dt;
-      const liveWaveHp = sim.zombies.reduce((acc, z) => {
-        if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.invincible || z.canSurrender || z.isUnderDancerPiano) return acc;
-        const zm = getZombieMeta(sim, z);
-        if (zm && zm.props && zm.props.CanSurrender) return acc;
-        return acc + Math.max(0, z.hp || 0) + Math.max(0, z.armorHp || 0);
-      }, 0);
-      const hasPending = sim.pendingWaveSpawns.length > 0 || sim.pendingAmbushActions.length > 0;
-      const hpRatio = sim.currentWaveMaxHp > 0 ? liveWaveHp / sim.currentWaveMaxHp : 0;
-      const threshold = sim.waveTriggerHpPct || Number((sim.state && sim.state.waveConfig && sim.state.waveConfig.maxNextWaveHp) || 0.58);
-      const hpTriggered = sim.currentWaveIdx >= 0 && !hasPending && sim.waveElapsed >= 3.5 && hpRatio <= threshold;
-
-      if (sim.waveCountdown <= 0 || hpTriggered) {
-        const nextWNum = sim.currentWaveIdx + 2;
+    // WaveManager::Update (sub_8d33f4 0x8d33f4): the next wave comes when its countdown runs out, or earlier once the
+    // current wave's health is down to the threshold, but never within 4 s of the current one. A flag wave is announced
+    // first (sub_8d5050) and comes ZombieCountdownHugeWaveDelay later.
+    sim.waveCountdown -= dt;
+    sim.waveElapsed = (sim.waveElapsed || 0) + dt;
+    if (!sim.hugeWaveAnnounced && sim.currentWaveIdx >= 0 && sim._h3_currentWaveRemainingHp() <= sim.currentWaveHpThreshold) {
+      sim.waveCountdown = Math.min(sim.waveCountdown, 0);
+    }
+    if (sim.waveCountdown <= 0 && sim.waveElapsed >= 4.0) {
+      if (!sim.hugeWaveAnnounced && sim._h3_isFlagWave(sim.currentWaveIdx + 1)) {
         const wc = (sim.state && sim.state.waveConfig) || {};
-        const flagIv = Math.max(1, Number(wc.flagInterval || 8));
-        const nextIsFinal = sim.runtimeWaves.length >= 1 && nextWNum === sim.runtimeWaves.length;
-        const nextIsFlag = (sim.runtimeWaves.length >= flagIv && nextWNum % flagIv === 0) || nextIsFinal;
-        const hugeDelay = Math.max(0, Number(wc.hugeWaveDelay ?? 5));
-        if (nextIsFlag && sim.currentWaveIdx >= 0 && hugeDelay > 0.2 && liveWaveHp > 0) {
-          sim.hugeWavePendingTimer = hugeDelay;
-          sim._showBanner("A HUGE WAVE OF ZOMBIES IS APPROACHING!", "huge", 7.5);
-          sim._playSfx("Play_Siren");
-        } else {
-          sim.triggerNextWave(false);
-        }
+        sim.hugeWaveAnnounced = true;
+        sim._h3_switchWaveMusic(sim.currentWaveIdx + 1, sim.currentWaveIdx + 2 === sim.runtimeWaves.length, true);
+        sim.waveCountdown += Math.max(0, Number(wc.hugeWaveDelay ?? 5));
+        sim._showBanner("A HUGE WAVE OF ZOMBIES IS APPROACHING!", "huge", 7.5);
+        sim._playSfx("Play_Siren");
+      } else {
+        sim.triggerNextWave(sim.hugeWaveAnnounced);
       }
     }
   } else if (

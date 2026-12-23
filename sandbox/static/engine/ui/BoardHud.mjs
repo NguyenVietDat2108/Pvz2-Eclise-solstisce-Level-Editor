@@ -1,11 +1,13 @@
 /* APK BoardHud, StarChallengeHud & Pause/Outcome Dialogs (engine/uiAndTransitions/BoardHud.mjs) */
+import { plantsLostText, resolveDestroyGridCount } from "../levelModules/ChallengeSystem.mjs";
+
 let _installBoardHud_done = false;
 export function installBoardHud() {
   if (_installBoardHud_done) return;
   _installBoardHud_done = true;
 
   const {
-    HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, RESTART_CANCEL_RECT, RESTART_CONFIRM_RECT, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, PVZ_TXT, clamp,
+    HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, PVZ_TXT, clamp,
   } = window.PvZ2ApkShared;
 
 
@@ -34,27 +36,19 @@ export function installBoardHud() {
       return slots === 3 ? 158 : slots === 4 ? 182 : 206;
     },
 
+    // StarChallengeSimultaneousPlants (count 0x8a2140): every plant on the board but Imitater and Intensive Carrot, a
+    // Pea Pod's extra heads, and lily pads
     _countSimultaneousPlantsForChallenge() {
-      if (!Array.isArray(this.plants) || !this.plants.length) return 0;
       let total = 0;
-      for (let i = 0; i < this.plants.length; i++) {
-        const p = this.plants[i];
+      for (const p of this.plants || []) {
         if (!p || p.hp <= 0) continue;
-        const fw = p.role || "";
         const chain = Array.isArray(p.frameworkChain) ? p.frameworkChain : [];
-        if (
-          fw === "PlantGoldLeaf" ||
-          fw === "PlantPowerPlant" ||
-          chain.includes("PlantGoldLeaf") ||
-          chain.includes("PlantPowerPlant")
-        ) {
-          continue;
-        }
+        const has = (name) => p.role === name || chain.includes(name);
+        if (has("PlantImitater") || has("PlantIntensiveCarrot") || (p.imitaterMorphRem || 0) > 0) continue;
         total += 1;
-        if ((fw === "PlantPeapod" || fw === "PlantPeaPod" || chain.includes("PlantPeapod") || chain.includes("PlantPeaPod")) && Number(p.heads) > 1) {
-          total += Math.max(0, Math.floor(Number(p.heads)) - 1);
-        }
+        if ((has("PlantPeapod") || has("PlantPeaPod")) && Number(p.heads) > 1) total += Math.floor(Number(p.heads)) - 1;
       }
+      for (const g of this.gridItems || []) if (g && String(g.id || "").toLowerCase() === "lilypad") total += 1;
       return total;
     },
 
@@ -201,8 +195,8 @@ export function installBoardHud() {
         items.push({
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png",
           txt: this._formatChallengeTimer(ch.levelTimer - this.time),
-          ok: false,
-          fail: this.time > ch.levelTimer,
+          ok: this.time >= ch.levelTimer,
+          fail: false,
         });
       }
       if (ch.targetScore > 0) {
@@ -237,7 +231,7 @@ export function installBoardHud() {
       }
       if (ch.destroyGridType && ch.destroyGridCount > 0) {
         const gLow = String(ch.destroyGridType).toLowerCase();
-        const destroyed = (this.destroyedGridByType && this.destroyedGridByType[gLow]) || 0;
+        const destroyed = resolveDestroyGridCount(this, ch.destroyGridType);
         const rem = Math.max(0, ch.destroyGridCount - destroyed);
         const gCat = this.gridMap ? this.gridMap.get(gLow) : null;
         const useGridIcon = Boolean(gCat && gCat.isGravestone && gCat.popAnim && !ch.destroyGridDesc);
@@ -263,172 +257,105 @@ export function installBoardHud() {
     },
 
     _hasSpecialLevelObjectives() {
-      const ch = (this.state && this.state.challenges) || {};
-      const lawn = (this.state && this.state.lawn) || {};
-      if (ch.beatDescription) return true;
-      const hasProt = (ch.protectPlantCount || 0) > 0 ||
-        (Array.isArray(ch.protectPlants) && ch.protectPlants.length > 0) ||
-        (lawn.plants || []).some((p) => p.endangered);
-      if (hasProt) return true;
-      if (this._hasMoldColonies(lawn)) return true;
-      if (
-        ch.zombieDistance > 0 ||
-        ch.saveMowersChallenge ||
-        ch.saveMowers ||
-        ch.noPlantfood ||
-        ch.sunBombChallenge ||
-        ch.sunBombs ||
-        ch.lastStand ||
-        ch.sunProduced > 0 ||
-        ch.targetSunProduced > 0 ||
-        ch.maxSunUsed > 0 ||
-        ch.sunHoldoutSeconds > 0 ||
-        ch.maxSimultaneousPlants > 0 ||
-        ch.maxPlantsLost > 0 ||
-        ch.killCount > 0 ||
-        ch.levelTimer > 0 ||
-        ch.targetScore > 0 ||
-        ch.zombieConditionsCount > 0 ||
-        ch.defeatZombieCount > 0 ||
-        (ch.destroyGridType && ch.destroyGridCount > 0)
-      ) {
-        return true;
-      }
-      return false;
+      return this._getObjectiveCardEntries().length > 0;
     },
 
+    // A lawn string by its "[KEY]" (a description not in brackets is its own text), with its {NAME} values filled in
+    _challengeText(value, vals) {
+      let s = String(value || "");
+      const m = /^\[([A-Z0-9_]+)\]$/.exec(s.trim());
+      if (m) {
+        const strings = (this.catalog && this.catalog.strings) || {};
+        s = String(strings[m[1]] ?? m[1]);
+      }
+      for (const k in vals || {}) s = s.split(`{${k}}`).join(String(vals[k]));
+      return s;
+    },
+
+    // Where a challenge sits in the StarChallengeModule's Challenges list, or null when it is not in it. A level
+    // without a record of the module is one made in the editor, which writes its challenges into that list.
+    _challengeListPos(refs, key, listedByDefault) {
+      const claim = refs && refs[key] && refs[key].claim;
+      if (Array.isArray(claim)) {
+        const at = claim.indexOf("Challenges");
+        return at < 0 ? null : (Number(claim[at + 1]) || 0) * 100 + (Number(claim[at + 2]) || 0);
+      }
+      return listedByDefault ? 10000 : null;
+    },
+
+    // The "Level Objectives" card: the challenges of the StarChallengeModule's list, in its order, each by its own
+    // Description or by the text its class gives (vfunc_15: [STARCHALLENGE_PROTECT_THE_PLANT] at 0x827e24). A challenge
+    // that is only one of the level's Modules (a ProtectThePlant over off-lawn trap plants, Last Stand, sun bombs) is
+    // not listed.
     _getObjectiveCardEntries() {
       const ch = (this.state && this.state.challenges) || {};
       const lawn = (this.state && this.state.lawn) || {};
-      const entries = [];
-      if (ch.beatDescription) {
-        const descLines = String(ch.beatDescription).split("\n").map((s) => s.trim()).filter(Boolean);
-        descLines.forEach((ln, idx) => entries.push({ text: ln, bullet: idx === 0, done: false, fail: false }));
+      const listed = [];
+      const add = (pos, text, done = false, fail = false) => {
+        if (pos === null) return;
+        String(text).split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+          .forEach((ln, i) => listed.push({ pos, text: ln, bullet: i === 0, done, fail }));
+      };
+      const at = (key, listedByDefault = true) => this._challengeListPos(ch._refs, key, listedByDefault);
+      const str = (key, vals) => this._challengeText(`[${key}]`, vals);
+
+      if (ch.beatDescription) add(at("beatTheLevel"), this._challengeText(ch.beatDescription));
+      if ((ch.protectPlantCount || 0) > 0 || (Array.isArray(ch.protectPlants) && ch.protectPlants.length > 0)) {
+        add(at("protectThePlant", false), str("STARCHALLENGE_PROTECT_THE_PLANT"));
       }
-      const hasEndangered = (ch.protectPlantCount || 0) > 0 ||
-        (Array.isArray(ch.protectPlants) && ch.protectPlants.length > 0) ||
-        (lawn.plants || []).some((p) => p.endangered);
-      if (hasEndangered) {
-        entries.push({ text: "Protect the endangered plants!", bullet: true, done: false, fail: false });
+      // the mold challenge is listed even when its board map is missing and no cell is moldy (DARK27)
+      if (this._hasMoldColonies(lawn) || (lawn._refs && lawn._refs.moldChallenge)) {
+        add(this._challengeListPos(lawn._refs, "moldChallenge", true), str("STARCHALLENGE_PLANT_BEFORE_LINE"));
       }
-      if (this._hasMoldColonies(lawn)) {
-        entries.push({ text: "Don't plant on Dave's mold colonies", bullet: true, done: false, fail: false });
-      }
-      if (ch.zombieDistance > 0) {
-        entries.push({ text: "Never let the zombies trample the flowers", bullet: true, done: false, fail: false });
-      }
-      if (ch.saveMowersChallenge || ch.saveMowers) {
-        entries.push({ text: "Don't lose any lawn mowers", bullet: true, done: false, fail: false });
-      }
-      if (ch.noPlantfood) {
-        entries.push({ text: "Don't use any Plant Food", bullet: true, done: false, fail: false });
-      }
+      if (ch.zombieDistance > 0) add(at("zombieDistance"), str("STARCHALLENGE_ZOMBIE_DISTANCE"));
+      if (ch.saveMowersChallenge || ch.saveMowers) add(at("saveMowersChallenge"), str("STARCHALLENGE_RETAIN_MOWERS"));
+      if (ch.noPlantfood) add(at("noPlantfood"), "Don't use any Plant Food");
       if (ch.sunProduced > 0) {
-        entries.push({
-          text: `Produce at least ${ch.sunProduced} sun`,
-          bullet: true,
-          done: this.sunProducedTotal >= ch.sunProduced,
-          fail: false,
-        });
+        add(at("sunProduced"), str("STARCHALLENGE_SUN_PRODUCED", { COUNT: ch.sunProduced }), this.sunProducedTotal >= ch.sunProduced);
       }
       if (ch.maxSunUsed > 0) {
-        entries.push({
-          text: `Spend no more than ${ch.maxSunUsed} sun`,
-          bullet: true,
-          done: false,
-          fail: this.sunUsedTotal > ch.maxSunUsed,
-        });
+        add(at("sunUsed"), str("STARCHALLENGE_SUN_USED", { COUNT: ch.maxSunUsed }), false, this.sunUsedTotal > ch.maxSunUsed);
       }
       if (ch.sunHoldoutSeconds > 0) {
-        const achieved = !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds;
-        entries.push({
-          text: `Don't spend sun for ${ch.sunHoldoutSeconds} seconds`,
-          bullet: true,
-          done: achieved,
-          fail: false,
-        });
+        add(at("sunHoldout"), str("STARCHALLENGE_SPEND_SUN_HOLDOUT", { COUNT: ch.sunHoldoutSeconds }),
+          !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds);
       }
       if (ch.maxSimultaneousPlants > 0) {
-        entries.push({
-          text: `Never have more than ${ch.maxSimultaneousPlants} plants`,
-          bullet: true,
-          done: false,
-          fail: this._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants,
-        });
+        add(at("simultaneousPlants"), str("STARCHALLENGE_PLANTS_AT_ONCE", { COUNT: ch.maxSimultaneousPlants }),
+          false, this._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants);
       }
-      if (ch.maxPlantsLost > 0) {
-        entries.push({
-          text: `Lose no more than ${ch.maxPlantsLost} plants`,
-          bullet: true,
-          done: false,
-          fail: this.plantsLostCount > ch.maxPlantsLost,
-        });
-      }
+      if (ch.maxPlantsLost > 0) add(at("plantsLost"), plantsLostText(ch.maxPlantsLost), false, this.plantsLostCount > ch.maxPlantsLost);
       if (ch.killCount > 0) {
-        entries.push({
-          text: `Defeat ${ch.killCount} zombies in ${ch.killTime || 10} seconds`,
-          bullet: true,
-          done: !!this.killInTimeAchieved,
-          fail: false,
-        });
+        add(at("killInTime"), str("STARCHALLENGE_KILL_ZOMBIES_IN_TIME", { ZOMBIES: ch.killCount, TIME: ch.killTime || 10 }),
+          !!this.killInTimeAchieved);
       }
       if (ch.levelTimer > 0) {
-        entries.push({
-          text: `Complete the level within ${this._formatChallengeTimer(ch.levelTimer)}`,
-          bullet: true,
-          done: false,
-          fail: this.time > ch.levelTimer,
-        });
+        add(at("levelTimer"), str("STARCHALLENGE_SURVIVE_LEVEL_TIME", { TIME: Math.round(ch.levelTimer / 60) }),
+          this.time >= ch.levelTimer);
       }
       if (ch.targetScore > 0) {
-        entries.push({
-          text: `Score at least ${ch.targetScore.toLocaleString("en-US")} points`,
-          bullet: true,
-          done: this.scoreTotal >= ch.targetScore,
-          fail: false,
-        });
+        const text = ch.targetScoreDesc ? this._challengeText(ch.targetScoreDesc)
+          : `Score at least ${ch.targetScore.toLocaleString("en-US")} points`;
+        add(at("targetScore"), text, this.scoreTotal >= ch.targetScore);
       }
       if (ch.zombieConditionsCount > 0) {
-        entries.push({
-          text: `Affect ${ch.zombieConditionsCount} zombies with ${ch.zombieCondition || "status effects"}`,
-          bullet: true,
-          done: this.zombieConditionsApplied >= ch.zombieConditionsCount,
-          fail: false,
-        });
+        add(at("zombieConditions"), str("CHALLENGE_APPLY_ZOMBIE_CONDITIONS_OF_TYPE",
+          { TYPE: ch.zombieCondition || "Affected", COUNT: ch.zombieConditionsCount }),
+          this.zombieConditionsApplied >= ch.zombieConditionsCount);
       }
       if (ch.defeatZombieCount > 0) {
         const defInfo = this._h1_countDefeatedForChallenge(ch);
         if (defInfo.active) {
-          entries.push({
-            text: ch.defeatZombieDesc || `Defeat ${ch.defeatZombieCount} ${defInfo.label}`,
-            bullet: true,
-            done: defInfo.count >= ch.defeatZombieCount,
-            fail: false,
-          });
+          add(at("defeatZombies"), ch.defeatZombieDesc ? this._challengeText(ch.defeatZombieDesc)
+            : `Defeat ${ch.defeatZombieCount} ${defInfo.label}`, defInfo.count >= ch.defeatZombieCount);
         }
       }
       if (ch.destroyGridType && ch.destroyGridCount > 0) {
-        const gLow = String(ch.destroyGridType).toLowerCase();
-        const got = (this.destroyedGridByType && this.destroyedGridByType[gLow]) || 0;
-        entries.push({
-          text: ch.destroyGridDesc || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}`,
-          bullet: true,
-          done: got >= ch.destroyGridCount,
-          fail: false,
-        });
+        add(at("destroyGridItems"), ch.destroyGridDesc ? this._challengeText(ch.destroyGridDesc)
+          : `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}`,
+          resolveDestroyGridCount(this, ch.destroyGridType) >= ch.destroyGridCount);
       }
-      if (ch.sunBombChallenge || ch.sunBombs) {
-        entries.push({
-          text: "Don't trigger purple Sun Bombs before they turn golden",
-          bullet: true,
-          done: false,
-          fail: false,
-        });
-      }
-      if (!entries.length) {
-        entries.push({ text: "Survive and protect your lawn!", bullet: true, done: false, fail: false });
-      }
-      return entries;
+      return listed.sort((a, b) => a.pos - b.pos).map(({ pos, ...e }) => e);
     },
 
     _wrapObjectiveEntries(ctx, entries, maxTextW, maxRows = 6) {
@@ -1056,7 +983,8 @@ export function installBoardHud() {
         const curWaveNum = isSetup
           ? (this.hooks.getSelectedWaveIndex ? this.hooks.getSelectedWaveIndex() : 0)
           : clamp(this.currentWaveIdx + 1, 0, totWaves);
-        const showMeter = !this.isBeghouled && !this.isVaseBreaker && !this.isZombossBattle && (isSetup || (!isPreBattle && curWaveNum >= 1));
+        const timedLevel = !!(this.state && this.state.challenges && this.state.challenges.levelTimer > 0);
+        const showMeter = !this.isBeghouled && !this.isVaseBreaker && !this.isZombossBattle && (isSetup || (!isPreBattle && curWaveNum >= 1 && !timedLevel));
 
         if (this.isBeghouled) {
           const mx = 440;
@@ -1202,32 +1130,27 @@ export function installBoardHud() {
         }
 
         if (showMeter) {
-          // WaveProgressMeter::vfunc_13 (libPVZ2.so @ 0x108f370):
-          // Monotonic RTL progress reaching flag i as wave i*FlagWaveInterval spawns and 1.0 on final wave
+          // WaveProgressMeter::vfunc_13 (0x108f370): the fill grows from the right under a three-slice frame, the flags are
+          // spaced evenly and the zombie head rides the fill's leading edge. The engine's design units (600 tall) are x1.28
+          // on this canvas
           const nowMeterT = Number(this.animTime || 0);
           const dtMeter = clamp(nowMeterT - (typeof this._hudMeterLastT === "number" ? this._hudMeterLastT : nowMeterT), 0, 0.1);
           this._hudMeterLastT = nowMeterT;
 
-          let nextTargetProg;
+          // WaveManager (0x8d53e0): (wave index + the share of this wave's health gone) out of (waves - 1), whole percents.
+          // The meter walks up to it by 2.0 x 1.28 percent a second and drops to it at once
+          const waveIdxNow = Number(this.currentWaveIdx ?? -1);
+          let targetPct = 0;
           if (isSetup) {
-            nextTargetProg = clamp(curWaveNum / Math.max(1, totWaves), 0, 1);
-          } else if (curWaveNum <= 0) {
-            nextTargetProg = 0;
-          } else if (curWaveNum >= totWaves) {
-            nextTargetProg = 1.0;
-          } else {
-            const waveDur = Math.max(1, Number(this.currentWaveDuration || 25));
-            const waveFrac = clamp(1.0 - Number(this.waveCountdown ?? waveDur) / waveDur, 0, 0.98);
-            nextTargetProg = clamp(((curWaveNum - 1) + waveFrac) / totWaves, 0, 1);
+            targetPct = clamp(curWaveNum / Math.max(1, totWaves), 0, 1) * 100;
+          } else if (waveIdxNow >= 0) {
+            const ratio = this._h3_currentWaveRemainingHp() / Math.max(1, Number(this.currentWaveMaxHp) || 0);
+            const gone = ratio > 0 ? 1 - Math.min(ratio, 1) : 1;
+            const perWave = 100 / Math.max(1, totWaves - 1);
+            targetPct = Math.trunc(clamp(perWave * waveIdxNow + perWave * gone, 0, 100));
           }
-
-          if (isSetup || curWaveNum <= 0 || typeof this._hudMeterSmoothProg !== "number") {
-            this._hudMeterSmoothProg = nextTargetProg;
-          } else if (nextTargetProg > this._hudMeterSmoothProg) {
-            const catchupRate = Math.max(0.42, (nextTargetProg - this._hudMeterSmoothProg) * 3.6);
-            this._hudMeterSmoothProg = Math.min(nextTargetProg, this._hudMeterSmoothProg + catchupRate * Math.max(dtMeter, 1 / 120));
-          }
-          const prog = isSetup ? nextTargetProg : clamp(this._hudMeterSmoothProg, 0, 1);
+          this._hudMeterPct = (isSetup || waveIdxNow < 0) ? targetPct : Math.min((this._hudMeterPct || 0) + dtMeter * 2.56, targetPct);
+          const pct = this._hudMeterPct;
 
           const meterImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER.png");
           const fillImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FILL.png");
@@ -1243,25 +1166,21 @@ export function installBoardHud() {
           const mh = HUD_METER_RECT.h;
           this._hudLastMeterCenterX = mx + mw * 0.5;
 
-          const trackLeft = mx + 9;
-          const trackRight = mx + mw - 9;
-          const trackW = trackRight - trackLeft;
-          const fillW = Math.round(trackW * prog);
-          if (fillW > 1 && fillImg && fillImg.width > 1) {
+          // the fill box starts 5 units in (6 px) and is 3 units taller than the sprite; only its right part is let through:
+          // what the percentage covers less two thirds of the sprite's width, which the head stands in front of
+          const boxW = Math.trunc(mw - 12.8);
+          const headLead = fillImg && fillImg.width > 1 ? fillImg.width / 3 : 0;
+          const shown = Math.max((mw - 12.8) * pct / 100 - 2 * headLead, 0);
+          if (shown > 0 && fillImg && fillImg.width > 1) {
             ctx.save();
             ctx.beginPath();
-            ctx.rect(trackRight - fillW, my + 8, fillW, mh - 15);
+            ctx.rect(mx + Math.trunc(6.4 + (mw - 12.8) - shown), my + 7, boxW, 3 + fillImg.height);
             ctx.clip();
-            // One continuous fill: the old loop stamped the 22 px fill sprite every 18 px, so the overlapping sprite edges
-            // drew a row of notches ("ngấn") along the bar. Stretch the sprite's inner columns (its 1 px edge columns
-            // are left out) across the filled part instead.
-            const fsx = fillImg.width > 4 ? 1 : 0;
-            const fsw = Math.max(1, fillImg.width - fsx * 2);
-            ctx.drawImage(fillImg, fsx, 0, fsw, fillImg.height, trackRight - fillW, my + 8, fillW, mh - 15);
+            this._draw3SliceHorizontal(ctx, fillImg, mx + 6, my + 7, boxW, 3 + fillImg.height, Math.trunc(fillImg.width / 3));
             ctx.restore();
           }
           if (meterImg && meterImg.width > 1) {
-            this._draw3SliceHorizontal(ctx, meterImg, mx, my, mw, mh, 28);
+            this._draw3SliceHorizontal(ctx, meterImg, mx, my, mw, mh, Math.trunc(meterImg.width / 3));
           }
 
           const schemaDefaultFlagIv = Number(
@@ -1272,32 +1191,44 @@ export function installBoardHud() {
           const flagIv = (rawFlagIv !== undefined && rawFlagIv !== null && rawFlagIv !== "")
             ? Number(rawFlagIv)
             : schemaDefaultFlagIv;
-          const flagCount = (Number.isFinite(flagIv) && flagIv > 0 && flagIv <= totWaves)
-            ? Math.floor(totWaves / flagIv)
-            : 0;
-          if (!this._flagRiseProgress || curWaveNum <= 0) this._flagRiseProgress = {};
-          for (let fi = 1; fi <= flagCount; fi++) {
-            const waveNum = fi === flagCount ? totWaves : (fi * flagIv);
-            const posFrac = fi === flagCount ? 1.0 : (waveNum / totWaves);
-            const fx = Math.round(trackRight - posFrac * trackW);
-            const reached = !isSetup && !isPreBattle && curWaveNum >= waveNum;
-            const prevR = this._flagRiseProgress[fi] || 0;
-            const stepR = Math.max(dtMeter, 1 / 60) / 0.30;
-            const nextR = reached ? Math.min(1, prevR + stepR) : 0;
-            this._flagRiseProgress[fi] = nextR;
-            const easeR = 1 - Math.pow(1 - nextR, 3);
-            // The flag climbs to the top of its pole and stays on it: the pole sprite starts 7 px above the flag's
-            // resting top (pole at my - 8, flag at my - 1), so a 14 px rise left the raised flag floating above the
-            // pole with a gap between them.
-            const risePx = Math.round(7 * easeR);
-            // Pole stays rigidly anchored to the progress bar while ONLY the red brain flag rises 14px up the pole
-            if (poleImg && poleImg.width > 1) ctx.drawImage(poleImg, fx - 5, my - 8, 29, 38);
-            if (flagImg && flagImg.width > 1) ctx.drawImage(flagImg, fx, my - 1 - risePx, 27, 22);
-          }
+          const flagCount = (Number.isFinite(flagIv) && flagIv >= 1) ? Math.floor(totWaves / flagIv) : 0;
 
+          // +0x1a1 the flags reached (the flag waves started, 0x8d5820), +0x1a8 when each one's rise ends (0x108f25c):
+          // 0.3 s each, those reached together 0.5 / n apart
+          let reached = 0;
+          if (!isSetup && !isPreBattle) {
+            for (let i = 0; i <= waveIdxNow && reached < flagCount; i++) if (this._h3_isFlagWave(i)) reached++;
+          }
+          if (!this._flagRise || curWaveNum <= 0) this._flagRise = { n: 0, ends: [] };
+          const rise = this._flagRise;
+          for (let k = rise.n; k < reached; k++) rise.ends[k] = nowMeterT + 0.3 + (k - rise.n) * (0.5 / (reached - rise.n));
+          rise.n = reached;
+
+          // pole and flag move together: 5 units down from the frame's top until reached, then 12 units up with an
+          // ease out (curve 3, 0x7ca6ec). Only the pole is clipped (-15 to 25 units, SetClipRect 0x1551b30): the clip
+          // is cleared (0x1551be4) before the flag, so the flags and the zombie head are drawn whole
+          if (flagCount > 0) {
+            const spacing = Math.trunc((mw - 12.8) / flagCount);
+            for (let i = 0; i < flagCount; i++) {
+              let off = 0;
+              if (i < rise.n) {
+                const t = clamp((nowMeterT - (rise.ends[i] - 0.3)) / 0.3, 0, 1);
+                off = Math.trunc(t * (2 - t) * -15);
+              }
+              const left = mw - 6.4 - (i + 1) * spacing;
+              if (poleImg && poleImg.width > 1) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(mx, my - 19, mw * 1.28, 51);
+                ctx.clip();
+                ctx.drawImage(poleImg, mx + Math.trunc(left + 2), my + 6 + off);
+                ctx.restore();
+              }
+              if (flagImg && flagImg.width > 1) ctx.drawImage(flagImg, mx + Math.trunc(left + 5), my + 6 + off);
+            }
+          }
           if (headImg && headImg.width > 1) {
-            const hx = curWaveNum <= 0 ? trackRight : clamp(Math.round(trackRight - fillW), trackLeft, trackRight);
-            ctx.drawImage(headImg, hx - 21, my - 7, 42, 45);
+            ctx.drawImage(headImg, mx + mw - 6.4 - shown - headLead - Math.trunc(headImg.width / 2), my - 5);
           }
         }
 
@@ -1721,12 +1652,16 @@ export function installBoardHud() {
       if (brainImg && brainImg.width > 1 && brainAlpha > 0.005) {
         ctx.save();
         ctx.globalAlpha = brainAlpha;
-        ctx.drawImage(brainImg, 492, 390, 382, 250);
+        // Sexy::GameOverDialog's draw (0x1081ffc): the art at its own size, centred, with 0.7 of its height above the
+        // button row (+0xc0, 662)
+        const bw = brainImg.naturalWidth || brainImg.width;
+        const bh = brainImg.naturalHeight || brainImg.height;
+        ctx.drawImage(brainImg, 683 - Math.trunc(bw / 2), Math.trunc(662 - 0.7 * bh), bw, bh);
         ctx.restore();
       }
       if (t >= minBtnT) {
         this._drawPvz2Button(ctx, { x: 412, y: 662, w: 177, h: 62 }, "slate", "EXIT TO MAP");
-        const zgRect = { x: 634, y: 654, w: 75, h: 72 };
+        const zgRect = { x: 634, y: 657, w: 75, h: 72 };
         this._drawIconButton(
           ctx,
           zgRect,
@@ -1734,20 +1669,20 @@ export function installBoardHud() {
           "/api/asset/ui/IMAGE_UI_GENERIC_BUTTONS_HUD_ZG_SELECTED.png",
           false
         );
-        ctx.save();
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath();
-        ctx.arc(708, 666, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.font = "bold 20px 'PvZBrianne', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText("!", 708, 666);
-        ctx.restore();
+        // the button's notification mark (0x10dd748): the notification icon at 0.6, placed at (button width - half the
+        // mark, -a quarter of it) with "!" in BLACK_24_HARDSHADOW (FONTS.json: fbUsv8C5eI, white, hard black shadow)
+        const mark = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_NOTIFICATION_ICON.png");
+        if (mark && mark.width > 1) {
+          const mw = 0.6 * (mark.naturalWidth || mark.width);
+          const mh = 0.6 * (mark.naturalHeight || mark.height);
+          const mx = zgRect.x + Math.trunc(zgRect.w - 0.5 * mw);
+          const my = zgRect.y + Math.trunc(-0.25 * mh);
+          const w = Math.trunc(mw);
+          const h = Math.trunc(mh);
+          ctx.drawImage(mark, mx, my, w, h);
+          this._drawPvzText(ctx, "!", mx + w * 0.5, my + h * 0.5 + 8, "24px 'PvZCafeteria', sans-serif",
+            { fill: "#ffffff", shadow: "#000000", sdx: 1.5, sdy: 2, sblur: 0 });
+        }
         this._drawPvz2Button(ctx, { x: 754, y: 653, w: 198, h: 85 }, "green", "RETRY");
       }
     },
@@ -1966,28 +1901,42 @@ export function installBoardHud() {
       };
     },
 
-    // Exact PVZ2UIDialog::sub_7db464 (libPVZ2.so @ 0x7db464) 2-button horizontal layout inside dialog inner width:
-    // s8 = (innerW - (w0 + w1)) / 2; x0 = innerX + 0.5 * s8; x1 = x0 + w0 + s8
-    // Guarantees leftMargin === rightMargin === middleGap / 2 and button-pair midpoint === 683.0.
+    // The pause confirms are PVZ2UIDialogs (sub_12dc738 0x12dc738): S(490) x S(280) with S = 768 / 600, centred on the
+    // 1366 x 768 UI (the pause menu's centre line is x = 683)
+    _getConfirmDialogRect() {
+      const S = 768 / 600;
+      const w = Math.trunc(490 * S);
+      const h = Math.trunc(280 * S);
+      return { x: Math.trunc((1366 - w) / 2), y: Math.trunc((768 - h) / 2), w, h };
+    },
+
+    // PVZ2UIDialog layout (v92 0x10de0e0): the buttons sit at y = height - 1.35 * button height and are spread across
+    // the width by sub_7db464 (0x7db464). A button is as wide as its label + 2 * S(15), within S(105)..S(150), and as
+    // tall as the button image (sub_7db1f8 0x7db1f8, ctor metrics 0x1c13420).
     _layoutConfirmDialogButtons(cancelLabel, confirmLabel) {
-      const innerX = 383;
-      const innerW = 600;
-      const btnY = RESTART_CANCEL_RECT.y;
-      const btnH = RESTART_CANCEL_RECT.h;
+      const d = this._getConfirmDialogRect();
+      const S = 768 / 600;
+      const btnH = 65;
+      if (!this._labelMeasureCtx) this._labelMeasureCtx = document.createElement("canvas").getContext("2d");
+      const mc = this._labelMeasureCtx;
+      mc.font = "34.5px 'PvZCafeteria', sans-serif";
       const calcBtnW = (lbl) => {
-        const s = String(lbl || "");
-        if (s.length <= 6) return 128;
-        if (s.length === 7) return 132;
-        return Math.max(132, Math.min(184, Math.round(s.length * 11.6 + 36)));
+        const text = Math.ceil(mc.measureText(String(lbl || "")).width);
+        return Math.min(Math.trunc(150 * S), Math.max(Math.trunc(105 * S), text + 2 * Math.trunc(15 * S)));
       };
       const w0 = calcBtnW(cancelLabel);
       const w1 = calcBtnW(confirmLabel);
-      const s8 = (innerW - (w0 + w1)) * 0.5;
-      const x0 = Math.round((innerX + s8 * 0.5) * 2) * 0.5;
-      const x1 = Math.round((x0 + w0 + s8) * 2) * 0.5;
+      let left = 0;
+      let usable = d.w;
+      if (w0 + w1 > usable) {
+        left -= (w0 + w1 - usable) >> 1;
+        usable = w0 + w1;
+      }
+      const gap = (usable - w0 - w1) / 2;
+      const y = d.y + Math.trunc(d.h - 1.35 * btnH);
       return {
-        cancelRect: { x: x0, y: btnY, w: w0, h: btnH },
-        confirmRect: { x: x1, y: btnY, w: w1, h: btnH },
+        cancelRect: { x: d.x + Math.trunc(left + gap / 2), y, w: w0, h: btnH },
+        confirmRect: { x: d.x + Math.trunc(left + gap / 2 + w0 + gap), y, w: w1, h: btnH },
       };
     },
 
@@ -2239,22 +2188,33 @@ export function installBoardHud() {
         // Clear underlying Pause button registrations while modal confirmation sub-dialog is open
         if (Array.isArray(this._uiBtnRects)) this._uiBtnRects.length = 0;
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        // PVZ2UIDialog::v37 (0x10de660): dim the screen (alpha 0x80), then the frame is the dialog minus half a button
+        // height; sub_10de82c stretches DIALOGTEXTURE over it, clipped to inside the border cells, then draws
+        // DIALOGBORDER as an image box
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
         ctx.fillRect(0, 0, W, H);
-        const rx = 378, ry = 209, rw = 610, rh = 308;
+        const dr = this._getConfirmDialogRect();
+        const rx = dr.x, ry = dr.y, rw = dr.w, rh = dr.h - Math.trunc(65 / 2);
+        const cell = dlgBorder && dlgBorder.width > 1 ? Math.trunc(dlgBorder.width / 3) : 52;
+        const ix = rx + Math.trunc(cell * 0.43);
+        const iy = ry + Math.trunc(cell * 0.35);
+        const iw = rw - 2 * Math.trunc(cell * 0.43);
+        const ih = rh - Math.trunc(cell * 0.35) - Math.trunc(cell * 0.4);
 
-        // Rounded clip prevents dark interior fill & DIALOGTEXTURE from poking outside DIALOGBORDER corners
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(rx + 14, ry + 13, rw - 28, rh - 27, 26);
-        ctx.clip();
-        ctx.fillStyle = "#33343d";
-        ctx.fillRect(rx + 12, ry + 10, rw - 24, rh - 23);
-        if (dlgTex) ctx.drawImage(dlgTex, rx + 12, ry + 10, rw - 24, rh - 23);
-        ctx.restore();
+        if (dlgTex && dlgTex.width > 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(ix, iy, iw, ih);
+          ctx.clip();
+          ctx.drawImage(dlgTex, rx, ry, rw, rh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#33343d";
+          ctx.fillRect(ix, iy, iw, ih);
+        }
 
         if (dlgBorder) {
-          this._draw9Slice(ctx, dlgBorder, rx, ry, rw, rh, 42);
+          this._draw9Slice(ctx, dlgBorder, rx, ry, rw, rh, cell);
         } else {
           ctx.strokeStyle = "#8e94a4";
           ctx.lineWidth = 6;

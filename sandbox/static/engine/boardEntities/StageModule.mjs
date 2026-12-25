@@ -60,8 +60,10 @@ function getStageModuleObjdata(stage, board) {
 // through ObjectTypeDirectory<ZombieType>::Get (sub_5e5924 @ 0x5e5924)
 function resolveCachedStageZombieProp(stage, board, cacheKey, propName) {
   const stageKey = (board && board.stageId) || "";
-  if (stage.m_cachedZombieStageId !== stageKey) {
+  const state = (board && board.state) || null; // a level may define its own stage under a shared stage's name
+  if (stage.m_cachedZombieStageId !== stageKey || stage.m_cachedZombieState !== state) {
     stage.m_cachedZombieStageId = stageKey;
+    stage.m_cachedZombieState = state;
     stage.m_cachedZombieTypes = Object.create(null);
   }
   const cache = stage.m_cachedZombieTypes || (stage.m_cachedZombieTypes = Object.create(null));
@@ -193,7 +195,8 @@ function ensureStageTexturesLoaded(stage, board) {
 
   let compositeImg = null;
   if (b && typeof b._getImg === "function" && stageKey) {
-    compositeImg = b._getImg(`/api/asset/stage/${stageKey}.jpg?native=1`) || b._getImg(`/api/asset/stage/${stageKey}.jpg`);
+    const artKey = typeof b._stageArtId === "function" ? b._stageArtId(stageKey) : stageKey;
+    compositeImg = b._getImg(`/api/asset/stage/${artKey}.jpg?native=1`) || b._getImg(`/api/asset/stage/${artKey}.jpg`);
   }
 
   stage.m_boundTextureStageId = stageKey;
@@ -561,7 +564,8 @@ export class StageModule extends LevelModule {
 
     const compositeImg = tex.compositeImg || (
       b && typeof b._getImg === "function" && b.stageId
-        ? (b._getImg(`/api/asset/stage/${b.stageId}.jpg?native=1`) || b._getImg(`/api/asset/stage/${b.stageId}.jpg`))
+        ? (b._getImg(`/api/asset/stage/${b._stageArtId ? b._stageArtId() : b.stageId}.jpg?native=1`)
+          || b._getImg(`/api/asset/stage/${b._stageArtId ? b._stageArtId() : b.stageId}.jpg`))
         : null
     );
     if (!compositeImg || !(compositeImg.width > 1)) {

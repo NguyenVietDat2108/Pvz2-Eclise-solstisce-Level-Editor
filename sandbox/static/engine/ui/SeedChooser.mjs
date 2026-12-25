@@ -506,7 +506,7 @@ export class SeedChooser {
     if (board.chooserViewingLawn) {
       if (pt.x >= 1106 && pt.x <= 1352 && pt.y >= 694 && pt.y <= 752) {
         board.chooserViewingLawn = false;
-        board.cameraTargetX = board.introStreetCamX;
+        board.cameraTargetX = board.introChooserCamX ?? 364;
         board._playSfx("Play_UI_Game_SeedChooser_Arrive");
         return true;
       }

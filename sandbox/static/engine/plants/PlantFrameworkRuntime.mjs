@@ -1,4 +1,7 @@
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
+import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
+import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
+
 let _installPlantFrameworkRuntime_done = false;
 export function installPlantFrameworkRuntime() {
   if (_installPlantFrameworkRuntime_done) return;
@@ -1705,15 +1708,16 @@ export function installPlantFrameworkRuntime() {
 
     tryPlantFromPacket(pkt, col, row) {
       if (pkt.cooldownRem > 0) return false;
-      if (this.seedMode !== "conveyor" && !this.infSun && this.sun < pkt.cost) return false;
+      if (this.seedMode !== "conveyor" && !this.infSun && this._spendableSun() < pkt.cost) return false;
       if (this.mold && this.mold[row] && this.mold[row][col]) return false;
 
       const ch = (this.state && this.state.challenges) || {};
-      if (ch.maxSimultaneousPlants > 0 && this._countSimultaneousPlantsForChallenge() >= ch.maxSimultaneousPlants) {
+      if (hasLimit(ch.maxSimultaneousPlants) && this._countSimultaneousPlantsForChallenge() >= ch.maxSimultaneousPlants) {
         this._showBanner("You are at your planting limit! Shovel a plant to plant more.", "advice", 1.8); // ADVICE_PLANT_TOO_MANY_PLANTS
         return false;
       }
 
+      this._packetBoost = Boolean(pkt.forceBoosted); // a ForceBoosted belt packet, spent by spawnPlant
       if (pkt.imitaterOf && this.mode === "battle" && this.battlePhase !== "last_stand_setup") {
         let imCat = this.plantMap ? this.plantMap.get(String(pkt.id || "").toLowerCase()) : null;
         if (!imCat || !this._h2_hasItem(imCat.frameworkChain || [], "PlantImitater")) {
@@ -1762,14 +1766,7 @@ export function installPlantFrameworkRuntime() {
           spawned.plantedCost = pkt.cost || 0;
         }
       }
-      if (this.seedMode !== "conveyor" && !this.infSun) {
-        this.sun -= pkt.cost;
-        this.sunUsedTotal += pkt.cost;
-        if (pkt.cost > 0 && !this.sunHoldoutAchieved) this.sunHoldoutTimer = 0;
-        if (ch.maxSunUsed > 0 && this.sunUsedTotal > ch.maxSunUsed) {
-          this._triggerObjectiveFail("OBJECTIVE\nFAILED!", `Spend no more than ${ch.maxSunUsed} sun!`);
-        }
-      }
+      if (this.seedMode !== "conveyor" && !this.infSun) spendSun(this, pkt.cost);
       pkt.cooldownRem = this.battlePhase === "last_stand_setup" ? 0 : pkt.cooldownMax;
       return true;
     },
@@ -2203,15 +2200,16 @@ export function installPlantFrameworkRuntime() {
       return cleanTier;
     },
 
-    // Board::sub_9bb5d8 (0x9bb5d8) hooked by libSnowie planting effect dispatcher:
-    // plays Play_Plant / Play_Plant_Water, skips PlantGhostPepper, spawns centered POPANIM_EFFECTS_PLANT_PLANTED at y - 15.0f
+    // Board::sub_9bb5d8 (0x9bb5d8) is replaced outright by libSnowie sub_85a48: Play_Plant and a centred
+    // POPANIM_EFFECTS_PLANT_PLANTED at y - 15, on land and water alike. The water sound and effect need
+    // WaterProps.UseWaterPlantSound / UseWaterPlantEffect (both default off, no mod data sets them);
+    // PlantGhostPepper gets the sound only
     _h2_emitBoardPlantingEffect(col, row, fwChain, tierProps, isGraveBuster, isHotPotato, inBwbWater, isPad, plantRef = null) {
       if (this._suppressNextPlantingFx || (tierProps && tierProps.HidePlantingEffects)) return;
       const fxX = LAWN_X + (col + 0.5) * CELL_W;
       const fxY = LAWN_Y + (row + PLANT_CELL_Y) * CELL_H;
-      const isWaterCell = Boolean(inBwbWater || (isPad && col >= this.tideCol));
       if (typeof this._playSfx === "function") {
-        this._playSfx(isWaterCell ? "Play_Plant_Water" : "Play_Plant");
+        this._playSfx("Play_Plant");
       }
       if (this._h2_hasItem(fwChain, "PlantGhostPepper")) {
         return;
@@ -2264,23 +2262,6 @@ export function installPlantFrameworkRuntime() {
         }
       } else if (this._suppressPlantingSplatOnce) {
         this._suppressPlantingSplatOnce = false;
-      } else if (isWaterCell) {
-        // Board::sub_9bb5d8 (0x9bb5d8) + libSnowie water planting hook: water placement plays Play_Plant_Water
-        // and spawns subtle POPANIM_EFFECTS_PLANT_PLANTED plop (never surfer sea-foam wave POPANIM_EFFECTS_WATER_SPLASH!)
-        const plantedWaterPam = this._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
-        const plantedWaterDur = (window.SolsticeAnimRig && plantedWaterPam && window.SolsticeAnimRig.getClipDuration)
-          ? window.SolsticeAnimRig.getClipDuration(plantedWaterPam, "animation", 1.00)
-          : 1.00;
-        this.splats.push({
-          pam: "POPANIM_EFFECTS_PLANT_PLANTED",
-          clip: "animation",
-          x: fxX,
-          y: fxY - 12.0 * (CELL_H / 76.0),
-          scale: 0.88,
-          elapsed: 0,
-          dur: plantedWaterDur,
-          waitAtlasReady: true,
-        });
       } else {
         const plantedPam = this._getPam("popanim", "POPANIM_EFFECTS_PLANT_PLANTED");
         if (plantedPam && typeof this._isPamAtlasReady === "function") {
@@ -2303,6 +2284,8 @@ export function installPlantFrameworkRuntime() {
     },
 
     spawnPlant(pid, col, row, tier = 1, frozen = false, endangered = false, checkOccupancy = false, isPreplaced = false, isImitated = false) {
+      const packetBoost = Boolean(this._packetBoost); // set by tryPlantFromPacket for this one spawn
+      this._packetBoost = false;
       const lowPid = String(pid || "").toLowerCase();
       const pcat = this.plantMap.get(lowPid);
       if (!pcat) return false;
@@ -2313,6 +2296,7 @@ export function installPlantFrameworkRuntime() {
       const prof = this._h2_resolvePlantTierProfile(pcat, useTierArg);
       const fwChain = prof.fwChain;
       const tierProps = prof.tierProps;
+      if (typeof this._setPlantLevelSwitch === "function") this._setPlantLevelSwitch(useTierArg); // 0x126f438
 
       if (!isPreplaced && this._h2_hasItem(fwChain, "PlantIntensiveCarrot")) {
         const foundRec = this._w6b_findRevivableDeadRecord(col, row);
@@ -3206,12 +3190,7 @@ export function installPlantFrameworkRuntime() {
           for (let gi = this.deadPlantGraveyard.length - 1; gi >= 0; gi--) {
             const gd = this.deadPlantGraveyard[gi];
             if (!gd || gd.col !== col || gd.row !== row) continue;
-            const gCat = this.plantMap ? this.plantMap.get(String(gd.id || "").toLowerCase()) : null;
-            const gProf = gCat ? this._h2_resolvePlantTierProfile(gCat, gd.tier || 1) : null;
-            const gSlot = gCat && gProf ? this._h2_resolvePlantSlotKind(gCat, gProf, gProf.fwChain, gProf.tierProps) : "main";
-            if (gSlot === slotKind) {
-              this.deadPlantGraveyard.splice(gi, 1);
-            }
+            this.deadPlantGraveyard.splice(gi, 1); // sub_e42b6c (0xe42b6c): any plant planted here clears the cell's record
           }
         }
       }
@@ -3449,8 +3428,7 @@ export function installPlantFrameworkRuntime() {
                 const nextHp = curHpVal - plant.maxInstantCrushDamage;
                 if (nextHp > 0) {
                   curHpVal = nextHp;
-                  plant.biteFlashTimer = 0.14;
-                  plant.eatFlashTimer = 0.14;
+                  flashDamagedPlant(plant);
                   simSelf.squishedPlants.pop();
                   if (Array.isArray(simSelf.crushedPlants) && simSelf.crushedPlants !== simSelf.squishedPlants && simSelf.crushedPlants.length > 0) {
                     const lastCr = simSelf.crushedPlants[simSelf.crushedPlants.length - 1];
@@ -3700,7 +3678,11 @@ export function installPlantFrameworkRuntime() {
       }
       if (!isPreplaced && !isInstant && !isPowerMint && this.mode === "battle" && this.battlePhase !== "last_stand_setup") {
         let boostedOnPlant = false;
-        if (this.chooserBoostedPlants && this.chooserBoostedPlants.has(lowPid)) {
+        if (packetBoost) {
+          plant.pfShineTimer = 0.85;
+          this._activateSinglePlantPF(plant, false);
+          boostedOnPlant = true;
+        } else if (this.chooserBoostedPlants && this.chooserBoostedPlants.has(lowPid)) {
           this.chooserBoostedPlants.delete(lowPid);
           plant.pfShineTimer = 0.85;
           this._activateSinglePlantPF(plant, false);
@@ -4636,7 +4618,7 @@ export function installPlantFrameworkRuntime() {
     _tryPlantFoodRefreshPacket(pkt) {
       if (!pkt || !this._hasAccountUpgrade("pf_refresh") || !this._plantFoodUnlocked() || this.mode !== "battle" || this.battlePhase !== "playing") return false;
       if (this.seedMode === "conveyor" || !((pkt.cooldownRem || 0) > 0)) return false;
-      if (!(this.plantFood > 0) && !this._pfFromLawn && !this.infSun && !this.godSandbox) return false;
+      if (!(this.plantFood > 0) && !this._pfFromLawn) return false;
       this._consumePlantFoodUse();
       pkt.cooldownRem = 0;
       this._playSfx("Play_FoodApply");
@@ -4699,6 +4681,7 @@ export function installPlantFrameworkRuntime() {
           });
         }
         if (this.aimingArtilleryPlant === rem) this.aimingArtilleryPlant = null;
+        rem._diesForGood = true; // shovelled: Plant::vfunc_40 (0x1276564) dies with flag 0x40
         this.plants.splice(pIdx, 1);
         if (!clearAll && this.mode === "battle" && this.battlePhase === "playing" && rem.plantedCost > 0) {
           // Shovel Boost / Perk (sunshovel_lvl1 / _lvl2): 25% of the plant's sun each pops back out as a sun
@@ -4723,7 +4706,7 @@ export function installPlantFrameworkRuntime() {
 
     triggerPlantFoodAt(col, row) {
       if (this.battlePhase === "last_stand_setup" || !this._plantFoodUnlocked()) return false;
-      if (this.plantFood <= 0 && !this._pfFromLawn && !this.infSun && !this.godSandbox) return false;
+      if (this.plantFood <= 0 && !this._pfFromLawn) return false;
       const canReceivePf = (p) => {
         const allowPowerLilyPf = Boolean(
           p &&
@@ -4793,7 +4776,6 @@ export function installPlantFrameworkRuntime() {
       this._activateSinglePlantPF(target, false);
       if (coVine) this._activateSinglePlantPF(coVine, true);
       if (pt) {
-        this._playSfx("Play_UI_Future_PowerTile_Nitro_Activate");
         const ptClass = getTileClass(pt);
         for (const g of this.gridItems) {
           if (g === pt || (g.col === col && g.row === row) || !isTilePower(g)) continue;
@@ -10225,7 +10207,14 @@ export function installPlantFrameworkRuntime() {
         const untargetLowPad = typeof p.m_framework.isPlantUntargetableLow === "function" ? Boolean(p.m_framework.isPlantUntargetableLow(this)) : true;
         p._isUntargetableLow = untargetLowPad;
         if (!canEatPad) {
-          const hasTopOccupant = Array.isArray(this.plants) && this.plants.some((op) => op && op !== p && op.hp > 0 && !op.isPad && !op.isMint && !op.invulnerable && op.col === p.col && op.row === p.row);
+          // GridItemLilyPad::vfunc_50 (0xdef5c4 -> sub_1338bcc): the pad is no target while the plant on it can be damaged
+          // (PlantFramework::vfunc_61) and is not being moved, even while that plant itself cannot be bitten (a Squash rearing up to
+          // jump has vfunc_60 = 0 outside state 4): the zombie does not turn to the pad under it then
+          const hasTopOccupant = Array.isArray(this.plants) && this.plants.some((op) => {
+            if (!op || op === p || !(op.hp > 0) || op.isPad || op.isMint || op._relocation || op.col !== p.col || op.row !== p.row) return false;
+            const fw = op.m_framework;
+            return !(fw && typeof fw.canBeDamagedByZombies === "function") || Boolean(fw.canBeDamagedByZombies(this));
+          });
           if (hasTopOccupant) return false;
         }
       }
@@ -10267,6 +10256,8 @@ export function installPlantFrameworkRuntime() {
       const isEscapeRoot = this._h2_hasItem(fwChain, "PlantEscapeRoot");
       const isTeleportato = this._h2_hasItem(fwChain, "PlantTeleportatoMine");
       const tierProps = (prof && prof.tierProps) || {};
+      // PlantEscapeRoot's explosion (0xf1f21c) posts this itself; Potato Mine posts it from its own class
+      if (isEscapeRoot && typeof this._playSfx === "function") this._playSfx("Play_Potato_Mine", p.col);
       if (isTeleportato && !p._teleportatoWarpedAlready) {
         const tpTargets = Array.isArray(p.teleportatoTargets) && p.teleportatoTargets.length > 0
           ? p.teleportatoTargets
@@ -15797,7 +15788,7 @@ export function installPlantFrameworkRuntime() {
               this._spawnSunOrb(z.x, LAWN_Y + (z.row + 0.4) * CELL_H, orbAmt, null, false);
             }
           }
-          if (z.x > LAWN_X + (COLS + 0.8) * CELL_W) {
+          if (z.x > this._boardToScreenX(1000)) { // gone past x 1000 (Zombie::vfunc_29 0xc3d7a0)
             this.zombies.splice(zi, 1);
             continue;
           }

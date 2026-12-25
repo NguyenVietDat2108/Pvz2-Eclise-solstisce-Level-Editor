@@ -71,6 +71,13 @@
     return num >= 0 ? Math.floor(num + 0.5 + 1e-12) : -Math.floor(Math.abs(num) + 0.5 + 1e-12);
   }
 
+  // icons are the game's own art (the same pictures as game_icons.mjs)
+  const gico = (id, alt = "") => `<img class="gico" alt="${alt}" title="${alt}" draggable="false" src="/api/asset/ui/${id}.png">`;
+  const FLAG_ICO = () => gico("IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_DEFAULT", "flag");
+  const RAND_ICO = () => gico("IMAGE_UI_JOUST_AVATARS_AVATAR_MYSTERY", tx("random lane", "hàng ngẫu nhiên"));
+  const PF_ICO = () => gico("IMAGE_UI_DANGERROOM_PLANTFOOD_ICON", "Plant Food");
+  const AUTO_ICO = () => gico("IMAGE_UI_PERKS_RIFT_ICON_SHOCKWAVE");
+
   function escHtml(s) {
     return String(s === null || s === undefined ? "" : s)
       .replace(/&/g, "&amp;")
@@ -313,6 +320,7 @@
   function resizeLevelWaves(state, targetCount) {
     const n = Math.max(0, Math.min(200, Math.round(Number(targetCount) || 0)));
     if (!Array.isArray(state.waves)) state.waves = [];
+    const isNewWaveList = state.waves.length === 0;
     while (state.waves.length < n) {
       const wn = state.waves.length + 1;
       state.waves.push({
@@ -329,7 +337,9 @@
     }
     if (!state.waveConfig) state.waveConfig = {};
     state.waveConfig.waveCount = state.waves.length;
-    if (!state.waveConfig.flagInterval) {
+    // the mod profile's interval is written for a new wave list only: an existing level that leaves it out runs
+    // with the game's default of 10, and writing another value would change how it plays
+    if (!state.waveConfig.flagInterval && isNewWaveList) {
       const meta = ensureElmMeta(state);
       const rules = (elmCatalog.modProfileRules && elmCatalog.modProfileRules[meta.modType]) || {};
       state.waveConfig.flagInterval = Number(rules.defaultFlagInterval || 7);
@@ -374,7 +384,7 @@
     const includeEsc = Boolean(meta.includeEscalation);
 
     const wcfg = st.waveConfig || {};
-    const flagInterval = Math.max(1, Math.round(Number(wcfg.flagInterval || profRules.defaultFlagInterval || 7)));
+    const flagInterval = Math.max(1, Math.round(Number(wcfg.flagInterval || 10)));
     const esc = wcfg.escalation || {};
     const escStart = Number(esc.startingPoints || 0);
     const escInc = Number(esc.pointIncrement || 0);
@@ -640,7 +650,7 @@
     let out = `
       <div class="elm-wave-box ${wSum.isFlag ? "is-flag" : ""}">
         <div class="elm-wave-hdr">
-          <strong>#${wNum}${wSum.isFlag ? " 🚩" : ""}</strong>
+          <strong>#${wNum}${wSum.isFlag ? ` ${FLAG_ICO()}` : ""}</strong>
           <span class="elm-pts-pill ${deltaCls}" title="${tx("Used / Point Guide Budget", "Đã dùng / Ngân sách Point Guide")}">
             ${wSum.usedPoints} / ${wSum.targetPoints} ${tx("pts", "đ")} (${remTxt})
           </span>
@@ -657,7 +667,7 @@
     const laneKeys = [1, 2, 3, 4, 5, 0];
     for (let li = 0; li < laneKeys.length; li++) {
       const lk = laneKeys[li];
-      const laneLbl = lk === 0 ? "🎲" : `R${lk}`;
+      const laneLbl = lk === 0 ? RAND_ICO() : `R${lk}`;
       const lPts = lk === 0 ? wSum.randomPoints : wSum.lanePoints[lk - 1];
       const entries = laneMap[lk];
       out += `
@@ -666,8 +676,8 @@
             <div class="elm-lane-zlist">
               ${entries.map((ent) => `
                 <span class="elm-zpill">
-                  ${escHtml(ent.cname)}${Number(ent.ze.count || 1) > 1 ? `×${ent.ze.count}` : ""}${ent.ze.plantfood ? "🌿" : ""}
-                  <button type="button" data-zpf="${wi}:${ent.idx}" title="${tx("Toggle Plant Food", "Bật/tắt Plant Food")}">🌿</button>
+                  ${escHtml(ent.cname)}${Number(ent.ze.count || 1) > 1 ? `×${ent.ze.count}` : ""}${ent.ze.plantfood ? PF_ICO() : ""}
+                  <button type="button" data-zpf="${wi}:${ent.idx}" title="${tx("Toggle Plant Food", "Bật/tắt Plant Food")}">${PF_ICO()}</button>
                   <button type="button" data-zdel="${wi}:${ent.idx}" title="${tx("Remove", "Xóa")}">×</button>
                 </span>
               `).join("")}
@@ -765,7 +775,7 @@
         if (!st.waves || !st.waves[wi]) return;
         const pAct = ensurePrimaryJitterAction(st.waves[wi], wi + 1);
         pAct.zombies.push({ id: zid, domain: "", row: lk >= 1 && lk <= 5 ? lk : null, count: 1, plantfood: false });
-        notifyChanged(tx(`Added ${zid} to Wave #${wi + 1} ${lk ? `R${lk}` : "🎲"}`, `Đã thêm ${zid} vào Đợt #${wi + 1} ${lk ? `R${lk}` : "🎲"}`), true);
+        notifyChanged(tx(`Added ${zid} to Wave #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`, `Đã thêm ${zid} vào Đợt #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`), true);
       };
     });
 
@@ -787,7 +797,7 @@
             if (!st.waves || !st.waves[wi]) return;
             const pAct = ensurePrimaryJitterAction(st.waves[wi], wi + 1);
             pAct.zombies.push({ id: d.id, domain: "", row: lk >= 1 && lk <= 5 ? lk : null, count: 1, plantfood: false });
-            notifyChanged(tx(`Dropped ${d.id} onto Wave #${wi + 1} ${lk ? `R${lk}` : "🎲"}`, `Đã thả ${d.id} vào Đợt #${wi + 1} ${lk ? `R${lk}` : "🎲"}`), true);
+            notifyChanged(tx(`Dropped ${d.id} onto Wave #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`, `Đã thả ${d.id} vào Đợt #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`), true);
           }
         } catch (_) {}
       };
@@ -825,7 +835,7 @@
           }
         }
         inp.value = "";
-        notifyChanged(tx(`Added zombie(s) to Wave #${wi + 1} ${lk ? `R${lk}` : "🎲"}`, `Đã thêm quái vào Đợt #${wi + 1} ${lk ? `R${lk}` : "🎲"}`), true);
+        notifyChanged(tx(`Added zombie(s) to Wave #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`, `Đã thêm quái vào Đợt #${wi + 1} ${lk ? `R${lk}` : tx("random lane", "hàng ngẫu nhiên")}`), true);
       };
     });
   }
@@ -839,7 +849,7 @@
           <button type="button" class="tbtn" data-elm-qwaves="12">${tx("+ 12 Waves", "+ 12 Đợt")}</button>
           <button type="button" class="tbtn" data-elm-qwaves="16">${tx("+ 16 Waves", "+ 16 Đợt")}</button>
           <button type="button" class="tbtn accent" data-elm-qwaves="21">${tx("+ 21 Waves (3 Flags)", "+ 21 Đợt (3 Cờ)")}</button>
-          <button type="button" class="tbtn warn-flat" data-elm-qwaves="autofill21">${tx("⚡ 21W + Auto-Fill", "⚡ 21 Đợt + Auto-Fill")}</button>
+          <button type="button" class="tbtn warn-flat" data-elm-qwaves="autofill21">${AUTO_ICO()}${tx("21W + Auto-Fill", "21 Đợt + Auto-Fill")}</button>
           <button type="button" class="tbtn" data-elm-qwaves="import">${tx("Import .xlsx", "Nhập .xlsx")}</button>
         </div>
       </div>`;
@@ -914,10 +924,10 @@
         <label class="mchk" title="${tx("Events!D6: include event zombie costs in wave Used Points", "Events!D6: cộng điểm quái sự kiện vào ngân sách đợt")}">
           <input type="checkbox" id="wElmIncEvPts" ${meta.includeEventPoints ? "checked" : ""} /> ${tx("Event Pts", "Điểm Event")}
         </label>
-        <label class="mchk" title="${tx("Show interactive ELM 5-Row + 🎲 matrix directly in Waves & actions", "Hiện ma trận ELM 5 hàng + 🎲 ngay trong tab Đợt & Action")}">
-          <input type="checkbox" id="wElmShowMatrix" ${meta.showInlineMatrix !== false ? "checked" : ""} /> ${tx("5-Row + 🎲", "Ma trận 5 hàng")}
+        <label class="mchk" title="${tx("Show interactive ELM 5-Row + Random matrix directly in Waves & actions", "Hiện ma trận ELM 5 hàng + ngẫu nhiên ngay trong tab Đợt & Action")}">
+          <input type="checkbox" id="wElmShowMatrix" ${meta.showInlineMatrix !== false ? "checked" : ""} /> ${tx("5-Row + Random", "Ma trận 5 hàng")}
         </label>
-        <button type="button" class="tbtn warn-flat" id="wElmAutoFillBtn" title="${tx("Distribute Zombies Present across waves to match Point Guide budget", "Tự rải quái theo ngân sách Point Guide")}">⚡ Auto-Fill</button>
+        <button type="button" class="tbtn warn-flat" id="wElmAutoFillBtn" title="${tx("Distribute Zombies Present across waves to match Point Guide budget", "Tự rải quái theo ngân sách Point Guide")}">${AUTO_ICO()}Auto-Fill</button>
         <button type="button" class="tbtn" id="wElmOpenStudioBtn" title="${tx("Open full ELM 9.2 Studio (Enumerator, 18 Events, Extended Grid, Summary, XLSX)", "Mở trọn bộ ELM 9.2 Studio")}">ELM 9.2 ↗</button>
       </div>`;
 
@@ -1080,7 +1090,7 @@
             <div class="elm-chk-strip">
               <button type="button" class="tbtn" data-elm-act="add_wave">${tx("+ Wave", "+ Thêm đợt")}</button>
               <button type="button" class="tbtn" data-elm-act="apply_mod_rules" title="${tx("Apply Mod Profile Starting Sun, Wave 1 Delay & Flag Interval", "Áp dụng Sun đầu, Trễ đợt 1 & Chu kỳ cờ chuẩn của Hệ Mod")}">${tx("Apply Mod Rules", "Chuẩn Hệ Mod")}</button>
-              <button type="button" class="tbtn warn-flat" data-elm-act="autofill_waves">⚡ ${tx("Auto-Fill Budget", "Auto-Fill Point Guide")}</button>
+              <button type="button" class="tbtn warn-flat" data-elm-act="autofill_waves">${AUTO_ICO()}${tx("Auto-Fill Budget", "Auto-Fill Point Guide")}</button>
             </div>
           </div>
 
@@ -1385,7 +1395,7 @@
                 <table class="elm-matrix-tbl">
                   <thead><tr><th>${tx("Kind", "Loại")}</th><th>ID</th><th>X</th><th>Y</th><th>${tx("Flags", "Cờ")}</th><th></th></tr></thead>
                   <tbody>
-                    ${plants.map((p, idx) => `<tr><td>Plant</td><td>${escHtml(p.id)}</td><td>${p.col}</td><td>${p.row}</td><td>T${p.tier || 1}${p.frozen ? " ❄️" : ""}${p.endangered ? " 🛡️" : ""}${p.dead ? " 💀" : ""}</td><td><button type="button" class="tbtn" data-initdel="plant:${idx}">×</button></td></tr>`).join("")}
+                    ${plants.map((p, idx) => `<tr><td>Plant</td><td>${escHtml(p.id)}</td><td>${p.col}</td><td>${p.row}</td><td>T${p.tier || 1}${p.frozen ? ` ${gico("IMAGE_UI_PERKS_RIFT_ICON_APPLYFREEZE", "frozen")}` : ""}${p.endangered ? ` ${gico("IMAGE_UI_PERKS_RIFT_ICON_SHIELD", "endangered")}` : ""}${p.dead ? ` ${gico("IMAGE_UI_HUD_INGAME_CHALLENGE_PLANT_LOST_ICON", "dead")}` : ""}</td><td><button type="button" class="tbtn" data-initdel="plant:${idx}">×</button></td></tr>`).join("")}
                     ${grids.map((g, idx) => `<tr><td>Grid</td><td>${escHtml(g.id)}</td><td>${g.col}</td><td>${g.row}</td><td></td><td><button type="button" class="tbtn" data-initdel="grid:${idx}">×</button></td></tr>`).join("")}
                     ${initZ.map((z, idx) => `<tr><td>Zom</td><td>${escHtml(z.id)}</td><td>${z.col}</td><td>${z.row}</td><td>${escHtml(z.condition || "")}</td><td><button type="button" class="tbtn" data-initdel="zombie:${idx}">×</button></td></tr>`).join("")}
                   </tbody>
@@ -1470,7 +1480,7 @@
             <div class="elm-tbl-scroll">
               <table class="elm-matrix-tbl elm-sum-tbl">
                 <thead>
-                  <tr><th>Zombie</th><th>${tx("Cost", "Giá")}</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th><th>🎲</th><th>Σ</th></tr>
+                  <tr><th>Zombie</th><th>${tx("Cost", "Giá")}</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th><th>${RAND_ICO()}</th><th>Σ</th></tr>
                 </thead>
                 <tbody>
                   <tr class="elm-sum-all">
@@ -1510,7 +1520,7 @@
                 <tbody>
                   ${sum.waves.map((w) => `
                     <tr>
-                      <td>#${w.wave}${w.isFlag ? " 🚩" : ""}</td>
+                      <td>#${w.wave}${w.isFlag ? ` ${FLAG_ICO()}` : ""}</td>
                       <td>${w.targetPoints}</td>
                       <td>${w.usedPoints}</td>
                       <td>${w.remainingPoints >= 0 ? `+${w.remainingPoints}` : w.remainingPoints}</td>
@@ -1667,7 +1677,7 @@
       if (fiInp) {
         fiInp.onchange = () => {
           if (!st.waveConfig) st.waveConfig = {};
-          st.waveConfig.flagInterval = Math.max(1, Math.round(Number(fiInp.value) || 7));
+          st.waveConfig.flagInterval = Math.max(1, Math.round(Number(fiInp.value) || 10));
           notifyChanged(`FlagWaveInterval = ${st.waveConfig.flagInterval}`, true);
         };
       }

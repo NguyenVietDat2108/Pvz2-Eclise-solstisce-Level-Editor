@@ -24,8 +24,8 @@ export const JUKEBOX_STAGES = Object.freeze([
 export const JUKEBOX_THEMES = Object.freeze([
   { id: "auto", labelEn: "Auto (OBB Stage / Minigame Rule)", labelVi: "Tự động (Chuẩn OBB / Minigame)" },
   { id: "world", labelEn: "World Stage Interactive Stems", labelVi: "Nhạc Sân Thế Giới (5 pha động)" },
-  { id: "MiniGame_A", labelEn: "MiniGame_A (Ultimate Battle)", labelVi: "MiniGame_A (Ultimate Battle)" },
-  { id: "MiniGame_B", labelEn: "MiniGame_B (Demonstration Mini-Game)", labelVi: "MiniGame_B (Demonstration Mini-Game)" },
+  { id: "MiniGame_A", labelEn: "Minigame A (Ultimate Battle)", labelVi: "Minigame A (Ultimate Battle)" },
+  { id: "MiniGame_B", labelEn: "Minigame B (Demonstration Minigame)", labelVi: "Minigame B (Demonstration Minigame)" },
   { id: "zomboss", labelEn: "Zomboss Battle Theme", labelVi: "Nhạc Đấu Trùm Zomboss" },
   { id: "zengarden", labelEn: "Zen Garden Theme", labelVi: "Nhạc Vườn Thiền (Zen Garden)" },
   { id: "Music_Anniversary", labelEn: "Birthdayz / Anniversary Override", labelVi: "Nhạc Sinh Nhật (Music_Anniversary)" },
@@ -42,12 +42,12 @@ export const JUKEBOX_PHASES = Object.freeze([
 
 export const JUKEBOX_JAMS = Object.freeze([
   { id: "", labelEn: "None (Standard Stage Music)", labelVi: "Không bật Jam (Nhạc sân chuẩn)" },
-  { id: "jam_punk", labelEn: "80s Jam: Punk (speedup1)", labelVi: "80s Jam: Punk (Tăng tốc độ 1)" },
-  { id: "jam_pop", labelEn: "80s Jam: Pop / Glitter (speeddown2)", labelVi: "80s Jam: Pop / Kim tuyến (Giảm tốc 2)" },
-  { id: "jam_rap", labelEn: "80s Jam: Rap / MC Zom-B (speeddown1)", labelVi: "80s Jam: Rap / Breakdance (Giảm tốc 1)" },
-  { id: "jam_metal", labelEn: "80s Jam: Hair Metal Gargantuar (speedup2)", labelVi: "80s Jam: Metal / Gargantuar (Tăng tốc 2)" },
-  { id: "jam_8bit", labelEn: "80s Jam: 8-Bit Arcade (speednormal)", labelVi: "80s Jam: 8-Bit Điện Tử (Tốc độ chuẩn)" },
-  { id: "jam_ballad", labelEn: "80s Jam: Boombox Ballad (speedup1)", labelVi: "80s Jam: Ballad Trữ Tình (Tăng tốc 1)" },
+  { id: "jam_punk", labelEn: "80s Jam: Punk (all zombies ×1.5 speed)", labelVi: "80s Jam: Punk (mọi zombie đi nhanh ×1,5)" },
+  { id: "jam_pop", labelEn: "80s Jam: Pop / Glitter (all zombies ×0.8 speed)", labelVi: "80s Jam: Pop / Kim tuyến (mọi zombie đi chậm ×0,8)" },
+  { id: "jam_rap", labelEn: "80s Jam: Rap / MC Zom-B (no speed change)", labelVi: "80s Jam: Rap / Breakdance (không đổi tốc độ)" },
+  { id: "jam_metal", labelEn: "80s Jam: Hair Metal Gargantuar (all zombies ×1.25 speed)", labelVi: "80s Jam: Metal / Gargantuar (mọi zombie đi nhanh ×1,25)" },
+  { id: "jam_8bit", labelEn: "80s Jam: 8-Bit Arcade (no speed change)", labelVi: "80s Jam: 8-Bit Điện tử (không đổi tốc độ)" },
+  { id: "jam_ballad", labelEn: "80s Jam: Boombox Ballad (no speed change)", labelVi: "80s Jam: Ballad trữ tình (không đổi tốc độ)" },
 ]);
 
 export function installJukeboxWidget() {
@@ -215,7 +215,7 @@ export function installJukeboxWidget() {
       });
     }
 
-    g.addEventListener("solstice:langchange", syncOptionsLang);
+    g.addEventListener("solstice-lang-changed", syncOptionsLang);
     setInterval(() => {
       if (!modal.classList.contains("hidden")) refreshNowPlayingBadge();
     }, 600);

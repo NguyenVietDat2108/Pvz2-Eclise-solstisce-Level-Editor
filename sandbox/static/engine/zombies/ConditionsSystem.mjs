@@ -452,6 +452,12 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
       sim._playSfx(z.soundOnActivate, (z.x - LAWN_X) / CELL_W);
     }
   }
+  // Disco / Football mechs inherit ZombieMech::vfunc_204..206 but are not ticked through updateObject above, so run
+  // their EMP stun state here (16 = ZS_MECH_EMPeachStun); leaving it posts SoundOnActivate (vfunc_206)
+  if (isZombieMechTick && z._mechStateId === 16 && z.classChain[0] !== "ZombieMech" &&
+      typeof z.updateStateMechEMPeachStun === "function") {
+    z.updateStateMechEMPeachStun(sim, dt);
+  }
   if (z.sunFxTimer > 0) z.sunFxTimer = Math.max(0, z.sunFxTimer - dt);
   if (z.headStunFxTimer > 0) z.headStunFxTimer = Math.max(0, z.headStunFxTimer - dt);
   if (z.stallFxTimer > 0) z.stallFxTimer = Math.max(0, z.stallFxTimer - dt);

@@ -1,0 +1,303 @@
+/**
+ * OffLawnObjective.mjs
+ * What a level keeps off the lawn (columns outside 0..8): the sun meter (Magnifying Grass at columns 27-30, its statue
+ * at column -2, brought back on screen by PopAnimRenderOffset, HitRectAdjust and SpawnOffset), the projectile trap
+ * tiles of the mod's custom rules (their TriggerRect and ProjectileFireOriginOffset reach back onto the lawn) and the
+ * hidden gravestones their shots destroy.
+ *
+ * Tapping the plant's hit rectangle pays its MagnifyingGrass_SunMoneyPerShot and fires its Actions[1] projectile
+ * (PlantMagnifyingGrass::vfunc_107 0xe50df8). Where it lands, a SandbagProjectile sets off the trap tiles
+ * (SandbagProjectile::vfunc_36 0x7eac28 -> sub_a83588 0xa83588 -> GridItemProjectileTrap::vfunc_72 0x12a3424) and any
+ * other projectile damages the grid items it covers. A level's SpawnZombiesFromGridItemSpawner "Check" action only finds
+ * the meter while it still has health.
+ */
+import { syncSharedViewport } from "../core/ViewportState.mjs";
+import { spendSun } from "../levelModules/ChallengeSystem.mjs";
+import { spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+
+const COL0 = 200; // board units of the lawn's top-left corner and of one cell
+const ROW0 = 160;
+const CELL_X = 64;
+const CELL_Y = 76;
+const FOOT_Y = 62; // an entity stands 62 units below the top of its cell (row * 76 + 222)
+const MONEY_STAT = "MagnifyingGrass_SunMoneyPerShot";
+
+const low = (s) => String(s || "").toLowerCase();
+const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+const first = (range) => (range && typeof range === "object" ? num(range.Min ?? range.Max) : num(range));
+
+function screenOf(bx, by) {
+  const { LAWN_X, LAWN_Y, CELL_H, BOARD_TO_PX } = syncSharedViewport();
+  return { x: LAWN_X + (bx - COL0) * BOARD_TO_PX, y: LAWN_Y + (by - ROW0) * (CELL_H / CELL_Y) };
+}
+
+function boardOf(x, y) {
+  const { LAWN_X, LAWN_Y, CELL_H, BOARD_TO_PX } = syncSharedViewport();
+  return { x: COL0 + (x - LAWN_X) / BOARD_TO_PX, y: ROW0 + (y - LAWN_Y) / (CELL_H / CELL_Y) };
+}
+
+export function isOffLawnShooter(sim, plantId, col, row) {
+  const { COLS, ROWS } = syncSharedViewport();
+  if (col >= 0 && col < COLS && row >= 0 && row < ROWS) return false;
+  const pcat = sim.plantMap && sim.plantMap.get(low(plantId));
+  return Boolean(pcat && Array.isArray(pcat.frameworkChain) && pcat.frameworkChain.includes("PlantMagnifyingGrass"));
+}
+
+function buildShooter(sim, rec) {
+  const pcat = sim.plantMap.get(low(rec.id));
+  const od = (pcat.obb && pcat.obb.props && pcat.obb.props.objdata) || {};
+  const levels = (pcat.obb && pcat.obb.levels && pcat.obb.levels.objdata) || {};
+  const money = (levels.FloatStats || []).find((s) => s && s.Name === MONEY_STAT);
+  const values = (money && Array.isArray(money.Values)) ? money.Values : [];
+  const at = Math.max(0, Math.min(values.length - 1, num(rec.levelIndex)));
+  const action = (Array.isArray(od.Actions) && od.Actions[1]) || {};
+  const adj = od.HitRectAdjust || {};
+  const spawn = action.SpawnOffset || {};
+  if (!action.Projectile) return null;
+  return {
+    id: pcat.id,
+    col: rec.col,
+    row: rec.row,
+    cost: Math.max(0, num(values.length ? values[at] : od.SunMoneyPerShot, 50)),
+    projectile: action.Projectile,
+    // Plant hit rectangle (one cell) + HitRectAdjust
+    hit: {
+      x: COL0 + rec.col * CELL_X + num(adj.mX),
+      y: ROW0 + rec.row * CELL_Y + num(adj.mY),
+      w: CELL_X + num(adj.mWidth),
+      h: CELL_Y + num(adj.mHeight),
+    },
+    // SpawnOffset.y lifts the projectile (its InitialVelocity z brings it down)
+    from: { x: COL0 + (rec.col + 0.5) * CELL_X + num(spawn.x), y: ROW0 + rec.row * CELL_Y + FOOT_Y, z: Math.max(0, -num(spawn.y)) },
+    wait: -1,
+  };
+}
+
+/** Rebuild the level's off-lawn meter from sim.offLawnSimGrids and the shooters found while the level was read. */
+export function resetOffLawnObjective(sim, shooters) {
+  sim.offLawnShooters = (shooters || []).map((rec) => buildShooter(sim, rec)).filter(Boolean);
+  sim.offLawnItems = [];
+  sim.offLawnShots = [];
+  sim.offLawnTraps = [];
+  for (const source of sim.offLawnSimGrids || []) adopt(sim, source);
+}
+
+function adopt(sim, source) {
+  const meta = sim._h2_ensureGridIndex().byId.get(low(source.TypeName || source.id));
+  if (!meta) return;
+  const item = {
+    id: meta.id, gridClass: meta.gridClass, classChain: meta.classChain, propsClass: meta.propsClass, obb: meta.obb,
+    props: meta.props || {}, popAnim: meta.popAnim || "", popAnimIdleAnim: meta.popAnimIdleAnim || "",
+    col: num(source.GridX ?? source.col), row: num(source.GridY ?? source.row), hp: meta.hp, maxHp: meta.hp,
+    damagePhases: meta.damagePhases, spawnElapsed: 10, animOffset: 0,
+  };
+  if (item.popAnim) sim._getPam("popanim", item.popAnim);
+  const entry = { source, meta, item };
+  if (meta.isProjectileTrap) sim.offLawnTraps.push(entry);
+  sim.offLawnItems.push(entry);
+}
+
+/** A grid item put off the lawn while the battle runs (spawn_grid): necromancy finds it, shots can destroy it. */
+export function addOffLawnGridItem(sim, type, col, row) {
+  const source = { TypeName: type, GridX: col, GridY: row };
+  (sim.offLawnSimGrids || (sim.offLawnSimGrids = [])).push(source);
+  if (!sim.offLawnItems) sim.offLawnItems = [];
+  if (!sim.offLawnTraps) sim.offLawnTraps = [];
+  adopt(sim, source);
+}
+
+/** A click on the battle screen; true when it was on the meter. */
+export function tapOffLawnObjective(sim, wx, wy) {
+  const at = boardOf(wx, wy);
+  for (const s of sim.offLawnShooters || []) {
+    if (at.x < s.hit.x || at.x > s.hit.x + s.hit.w || at.y < s.hit.y || at.y > s.hit.y + s.hit.h) continue;
+    if (s.wait >= 0) return true;
+    if (!sim.infSun) {
+      if (sim._spendableSun() < s.cost) { // sub_abaf74: nothing is fired without the sun for it (flying suns count)
+        sim._playSfx("Play_Buzzer");
+        return true;
+      }
+      spendSun(sim, s.cost);
+    }
+    const pam = sim._getPam("plant", s.id);
+    const rig = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
+    const useAction = rig && pam && rig.getClipEventTime
+      ? rig.getClipEventTime(pam, "attack", ["use_action", "use_special"], 8 / 30)
+      : 8 / 30;
+    s.wait = Math.max(1 / 60, useAction);
+    return true;
+  }
+  return false;
+}
+
+export function stepOffLawnObjective(sim, dt) {
+  if (dt > 0 && sim.battlePhase === "playing") {
+    // the same trap step as on the lawn: cooldown, TriggerRect, shot (GridItemRuntime)
+    for (const t of sim.offLawnTraps || []) sim._r4_stepProjectileTrap(t.item, t.meta, t.item.props, dt);
+    hitByTrapShots(sim);
+  }
+  for (const s of sim.offLawnShooters || []) {
+    if (s.wait < 0) continue;
+    s.wait -= dt;
+    if (s.wait > 0) continue;
+    s.wait = -1;
+    sim._playSfx("Play_Plant_MagGrass_Attack");
+    launch(sim, s.projectile, s.from);
+  }
+  const shots = sim.offLawnShots || [];
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const shot = shots[i];
+    shot.z += shot.vz * dt;
+    if (shot.z > 0) continue;
+    shots.splice(i, 1);
+    land(sim, shot);
+  }
+}
+
+// a flying trap shot whose CollisionFlags name "griditems" meets the hit rects of the hidden items of its row
+// (GridItem::vfunc_20 0x806550: x = col * 64 + 200 + HitRectOffsetX, width 64 + HitRectOffsetWidth)
+function hitByTrapShots(sim) {
+  const list = sim.projectiles || [];
+  if (!(sim.offLawnItems || []).length) return;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const pr = list[i];
+    if (!pr || !pr.trapShot || !(pr.collisionFlags || []).includes("griditems")) continue;
+    const box = pr.collisionRectBoard || { mX: -15, mWidth: 30 };
+    const x = sim._screenToBoardX(pr.x) + num(box.mX);
+    for (const entry of [...sim.offLawnItems]) {
+      const { meta, item } = entry;
+      if (!meta.destructible || !(item.hp > 0) || item.row !== pr.row) continue;
+      const x0 = COL0 + item.col * CELL_X + num(item.props.HitRectOffsetX);
+      if (x + num(box.mWidth) <= x0 || x >= x0 + CELL_X + num(item.props.HitRectOffsetWidth)) continue;
+      if (pr.hitSet && pr.hitSet.has(item)) continue;
+      if (pr.hitSet) pr.hitSet.add(item);
+      hurt(sim, entry, num(pr.dmg));
+      if (!pr.pierce) {
+        list.splice(i, 1);
+        break;
+      }
+    }
+  }
+}
+
+function launch(sim, projectile, from) {
+  const def = sim._h3_resolveProjectileDef(projectile);
+  const velocity = (def && def.getField("InitialVelocity")) || [];
+  const vz = first(velocity[2]);
+  if (!def || vz >= 0) return; // it never comes down on an item
+  sim.offLawnShots.push({ def, x: from.x, y: from.y, z: from.z, vz });
+}
+
+function land(sim, shot) {
+  if (String(shot.def.getField("ClassName") || "") === "SandbagProjectile") {
+    const col = Math.floor((shot.x - COL0) / CELL_X);
+    const row = Math.floor((shot.y - ROW0) / CELL_Y);
+    for (const { meta, item } of [...sim.offLawnItems]) {
+      if (!meta.isProjectileTrap || item.col !== col || item.row !== row) continue;
+      const off = item.props.ProjectileFireOriginOffset || {};
+      sim._playSfx("Play_LostCity_Trap_TriggerPlate");
+      launch(sim, item.props.ProjectileTypeToSpawn, {
+        x: COL0 + (item.col + 0.5) * CELL_X + num(off.x),
+        y: ROW0 + item.row * CELL_Y + FOOT_Y + num(off.y),
+        z: Math.max(0, num(off.z)),
+      });
+    }
+    return;
+  }
+  const field = (name) => shot.def.getField(name);
+  const flags = (field("CollisionFlags") || []).map(low);
+  const damage = num(field("BaseDamage"));
+  const splash = num(field("SplashDamage"));
+  const radius = num(field("SplashRadius"));
+  const box = field("CollisionRect") || { mX: -15, mY: -15, mWidth: 30, mHeight: 30 };
+  const left = shot.x + num(box.mX);
+  const top = shot.y + num(box.mY);
+  for (const entry of [...sim.offLawnItems]) {
+    const { meta, item } = entry;
+    if (!meta.destructible || !(item.hp > 0)) continue;
+    const x = COL0 + item.col * CELL_X + num(item.props.HitRectOffsetX);
+    const w = CELL_X + num(item.props.HitRectOffsetWidth);
+    const y = ROW0 + item.row * CELL_Y;
+    const covered = left < x + w && left + num(box.mWidth) > x && top < y + CELL_Y && top + num(box.mHeight) > y;
+    // SplashRadius is in cells; the statues' own rectangles are moved away so that only the splash reaches them
+    const dx = (COL0 + (item.col + 0.5) * CELL_X - shot.x) / CELL_X;
+    const dy = (y + FOOT_Y - shot.y) / CELL_Y;
+    const splashed = radius > 0 && Math.hypot(dx, dy) <= radius;
+    hurt(sim, entry, (covered && flags.includes("griditems") ? damage : 0) + (splashed ? splash : 0));
+  }
+  const pam = String(field("ImpactPAM") || "");
+  if (!pam) return;
+  const at = screenOf(shot.x, shot.y);
+  spawnProjectileImpactSplat(sim, {
+    impactPam: pam,
+    impactClips: field("ImpactPAMAnimationToPlay") || [],
+    impactOffsetSpec: field("ImpactOffset") || null,
+    impactSound: String(field("ImpactSoundEvent") || ""),
+  }, at.x, at.y);
+}
+
+function hurt(sim, entry, amount) {
+  const { source, meta, item } = entry;
+  if (!(amount > 0)) return;
+  item.hp -= amount;
+  if (item.hp > 0) return;
+  item.hp = 0;
+  sim.offLawnItems = sim.offLawnItems.filter((e) => e !== entry);
+  sim.offLawnSimGrids = (sim.offLawnSimGrids || []).filter((g) => g !== source); // "Check" no longer finds it
+  if (meta.isGravePlantOnDestruction) { // gravestone_containmintX29Y5 plants a mint over the shooter of its column
+    sim.offLawnShooters = sim.offLawnShooters.filter((s) => s.col !== item.col);
+    return;
+  }
+  if (meta.isGraveZombieOnDestruction && (item.col < 0 || item.col >= syncSharedViewport().COLS)) {
+    // the zombie comes out where the hidden grave stands, not on the nearest lawn column
+    const zid = String((item.props && item.props.ZombieTypeName) || "") || sim._h3_pickStageEntityId("basic");
+    const { LAWN_X, CELL_W, ROWS } = syncSharedViewport();
+    if (zid) {
+      sim.spawnZombie(zid, item.row, LAWN_X + (item.col + 0.5) * CELL_W, false,
+        item.row < 0 || item.row >= ROWS ? { allowOffLawnRow: true } : null);
+    }
+    return;
+  }
+  sim._r4_applyGridDestructionSideEffects(item, meta, null);
+}
+
+/** Draw the meter / statues whose row is `row` (rows under the lawn go with the last one). */
+export function drawOffLawnObjective(sim, ctx, row) {
+  if (!sim.offLawnItems || !sim.offLawnItems.length) return;
+  const { ROWS } = syncSharedViewport();
+  for (const { meta, item } of sim.offLawnItems) {
+    if (Math.max(0, Math.min(ROWS - 1, item.row)) !== row || !meta.destructible || meta.isProjectileTrap) continue;
+    drawHiddenItem(sim, ctx, meta, item);
+  }
+}
+
+/** The plates of the off-lawn traps lie flat on the lawn, under the tiles of their row: a grid item's render order is
+ *  -col within a row (GridItemAnimation 0x9e06e4 caller, 0xabb948), a gold tile's is +1. */
+export function drawOffLawnTraps(sim, ctx) {
+  const traps = sim.offLawnTraps;
+  if (!traps || !traps.length) return;
+  const ordered = [...traps].sort((a, b) => a.item.row - b.item.row || b.item.col - a.item.col);
+  for (const { meta, item } of ordered) drawHiddenItem(sim, ctx, meta, item);
+}
+
+function drawHiddenItem(sim, ctx, meta, item) {
+  if (!item.popAnim) return;
+  const offset = item.props.PopAnimRenderOffset || item.props.ArtCenter || (meta.isGravestone ? { x: 98, y: 127 } : null);
+  if (!offset || Math.abs(num(offset.x)) > 50000) return;
+  const scale = item.props.PopAnimRenderScale || {};
+  const sx = num(scale.x, 1);
+  const sy = num(scale.y, 1);
+  if (sx <= 0.001 || sy <= 0.001) return;
+  const rig = window.SolsticeAnimRig;
+  const pam = sim._getPam("popanim", item.popAnim);
+  if (!pam || !rig) return;
+  const { LAWN_X, LAWN_Y, CELL_W, CELL_H, PAM_SCALE } = syncSharedViewport();
+  // same placing as a grid item on the lawn (GridItemAnimation::Draw 0x76e288): (col * 64 + 232, row * 76 + 222)
+  sim._drawPamRig(
+    ctx, pam, rig.selectGridItemClip(item, pam, false), sim.animTime || 0,
+    LAWN_X + (item.col + 0.5) * CELL_W, LAWN_Y + (item.row + 62 / 76) * CELL_H,
+    ((CELL_H / 152) / PAM_SCALE) * sy, 1.0, rig.buildGridItemLayerFilter(item, pam),
+    ((CELL_W / 64) / (CELL_H / 76)) * (sx / sy), [num(offset.x) * 2, num(offset.y) * 2],
+    0, null, { _forceLoopClip: true }
+  );
+}

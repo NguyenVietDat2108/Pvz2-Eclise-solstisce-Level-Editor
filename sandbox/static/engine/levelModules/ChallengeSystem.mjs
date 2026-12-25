@@ -7,9 +7,31 @@
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
 import { getZombieMeta } from "../core/UpdateCaches.mjs";
 import { hasCI } from "../core/RtidHelpers.mjs";
+import { recordLostPlant } from "../plants/LostPlants.mjs";
 
+// "No more than N" objectives (sun spent, plants lost, plants at once) hold with N = 0 too: the first one fails the
+// level (0xd51774, 0x133c878). An objective the level does not have is null.
+export function hasLimit(v) {
+  return v !== null && v !== undefined && v !== "" && Number(v) >= 0;
+}
+
+// Board's sun spending (0xabae38) reports any sun spent (0x5fe6c8), on whatever: StarChallengeSunUsed (0xd51774) adds it
+// up, and StarChallengeSpendSunHoldout (0x119145c) starts its wait again
+export function spendSun(sim, amount) {
+  const n = Number(amount) || 0;
+  sim.sun -= n;
+  if (!(n > 0)) return;
+  sim.sunUsedTotal = (sim.sunUsedTotal || 0) + n;
+  if (!sim.sunHoldoutAchieved) sim.sunHoldoutTimer = 0;
+  const max = ((sim.state && sim.state.challenges) || {}).maxSunUsed;
+  if (hasLimit(max) && sim.sunUsedTotal > max) {
+    triggerObjectiveFail(sim, "OBJECTIVE\nFAILED!", `Spend no more than ${max} sun!`);
+  }
+}
+
+// DefeatZombiesOfType without a TypesToKill counts every zombie (the class default is an empty excludelist)
 export function countDefeatedForFilter(sim, typesFilter) {
-  if (!typesFilter) return 0;
+  if (!typesFilter) typesFilter = { ListType: "excludelist", List: [] };
   if (typeof typesFilter === "string") {
     return Number((sim.defeatedByType && sim.defeatedByType[typesFilter.toLowerCase()]) || 0);
   }
@@ -32,7 +54,7 @@ export function countDefeatedForFilter(sim, typesFilter) {
   }
   let total = 0;
   const excl = new Set(list.map((x) => String(x || "").toLowerCase()));
-  for (const [k, v] of Object.entries(sim.defeatedByType || {})) {
+  for (const [k, v] of Object.entries(sim.defeatedTypeNames || {})) {
     if (!excl.has(k.toLowerCase())) total += Number(v || 0);
   }
   return total;
@@ -90,10 +112,21 @@ export function stepPlantLosses(sim) {
   const now = new Set(sim.plants);
   const prev = sim._lossPrevPlants;
   sim._lossPrevPlants = now;
+  const grids = sim.destroyedGridByType || (sim.destroyedGridByType = {});
+  const prevPads = sim._lossPrevPads || 0;
+  sim._lossPrevPads = grids.lilypad || 0;
   if (!prev || sim.battlePhase !== "playing" || sim.isBeghouled || sim.endLevelBag) return;
+  // In the game a planted Lily Pad is a grid item (0xdecfa0): losing one is a lost plant (0xdecc1c) and a destroyed
+  // "lilypad" grid item. Here planted pads stay plants, and only the level's own pads are grid items.
+  for (let n = (grids.lilypad || 0) - prevPads; n > 0; n--) loseOnePlant(sim, null);
   for (const p of prev) {
-    if (p && !now.has(p) && !p._notALoss) onPlantLost(sim, p);
+    if (p && !now.has(p) && !p._notALoss) {
+      recordLostPlant(sim, p);
+      onPlantLost(sim, p);
+      if (p.isPad) grids.lilypad = (grids.lilypad || 0) + 1;
+    }
   }
+  sim._lossPrevPads = grids.lilypad || 0;
 }
 
 // STARCHALLENGE_PLANTS_LOST(_SINGLE)
@@ -120,10 +153,28 @@ function onPlantLost(sim, p) {
 
   const ep = p.extraProps || {};
   if (ep.CountsToPlantLoss === false || ep.countsToPlantLoss === false) return;
+  loseOnePlant(sim, at);
+}
+
+function loseOnePlant(sim, at) {
+  const max = ((sim.state && sim.state.challenges) || {}).maxPlantsLost;
   sim.plantsLostCount = (sim.plantsLostCount || 0) + 1;
-  if (ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost) {
-    triggerObjectiveFail(sim, "TOO MANY\nPLANTS LOST!", plantsLostText(ch.maxPlantsLost), at);
+  if (hasLimit(max) && sim.plantsLostCount > max) {
+    triggerObjectiveFail(sim, "TOO MANY\nPLANTS LOST!", plantsLostText(max), at);
   }
+}
+
+// StarChallengeKillZombiesInTime (0x114c060): each frame the kills older than Time stop counting
+export function stepKillInTime(sim, ch) {
+  if (!(ch.killCount > 0) || sim.killInTimeAchieved || !Array.isArray(sim.recentKillTimestamps)) return;
+  const winSec = Number(ch.killTime || 10);
+  sim.recentKillTimestamps = sim.recentKillTimestamps.filter((t) => sim.time - t <= winSec);
+}
+
+// {TIME} of "[STARCHALLENGE_SURVIVE_LEVEL_TIME]" (0x9a4930): whole minutes as "%d", otherwise with one decimal
+export function levelTimerMinutes(seconds) {
+  const s = Number(seconds) || 0;
+  return Math.trunc(s) % 60 === 0 ? String(Math.trunc(s / 60)) : (s / 60).toFixed(1);
 }
 
 // A challenge reached in the middle of a level plays its success sound once (0x789668: state running -> success):
@@ -144,12 +195,17 @@ export function stepObjectiveSuccess(sim, ch) {
   mark("destroyGrid", !!ch.destroyGridType && ch.destroyGridCount > 0 && resolveDestroyGridCount(sim, ch.destroyGridType) >= ch.destroyGridCount);
   mark("conditions", ch.zombieConditionsCount > 0 && (sim.zombieConditionsApplied || 0) >= ch.zombieConditionsCount);
   mark("flowers", Number(ch.zombieDistance || 0) > 0 && !!sim.endLevelBag && !sim.flowerTrampled);
+  // MoldColonyChallenge (0x131e4a0) plays its own looping sound with its win clip; leaving the level silences it
+  if (sim.endLevelBag && !done.has("mold") && (sim.mold || []).some((r) => r && r.some(Boolean))) {
+    done.add("mold");
+    sim._playSfx("Play_UI_Game_Objective_Success_Mold_LP");
+  }
 }
 
 // StarChallengeSimultaneousPlants (0x8a19a8): planting is blocked at the limit; going over it (an Imitater turning
 // into a plant) fails the level
 export function stepSimultaneousPlants(sim, ch) {
-  if (!(ch.maxSimultaneousPlants > 0) || sim.battlePhase !== "playing" || !sim._countSimultaneousPlantsForChallenge) return;
+  if (!hasLimit(ch.maxSimultaneousPlants) || sim.battlePhase !== "playing" || !sim._countSimultaneousPlantsForChallenge) return;
   if (sim._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants) {
     triggerObjectiveFail(sim, "TOO MANY\nPLANTS!", `Never have more than ${ch.maxSimultaneousPlants} plants`);
   }
@@ -166,6 +222,10 @@ const CONDITION_ACTIVE = {
   poisoned: (z) => (z.poisonTimer || 0) > 0 || (z._poisonRem || 0) > 0,
 };
 
+export function zombieHasCondition(z, cond) {
+  return CONDITION_ACTIVE[cond] ? CONDITION_ACTIVE[cond](z) : (z[`${cond}Timer`] || 0) > 0;
+}
+
 // ApplyZombieConditions (0x10ed7dc): counts each time one of ConditionToInflict starts on a zombie. The engine's apply
 // (0xc43614) reports a condition only when it was not already active, so this watches for that change. Ash and electric
 // deaths are counted by the kill bookkeeping when the level includes them.
@@ -175,7 +235,7 @@ export function stepZombieConditionCount(sim, ch) {
   for (const z of sim.zombies) {
     if (!z) continue;
     for (const cond of wanted) {
-      const active = CONDITION_ACTIVE[cond] ? CONDITION_ACTIVE[cond](z) : (z[`${cond}Timer`] || 0) > 0;
+      const active = zombieHasCondition(z, cond);
       const key = `_challengeCond_${cond}`;
       if (active && !z[key]) sim.zombieConditionsApplied = (sim.zombieConditionsApplied || 0) + 1;
       z[key] = active;
@@ -192,6 +252,7 @@ export function zombieAtFlowerLine(sim, z, fl) {
 }
 
 export function stepObjectiveVisualStates(sim, dt, ch) {
+  if (sim._stepCustomObjectives) sim._stepCustomObjectives(dt); // CustomObjectives.mjs
   const { BOARD_TO_PX, CELL_W, LAWN_X } = syncSharedViewport();
   // 1. StarChallengeZombieDistance 7-clip state machine (idle, zombies->zombies_idle, fail->fail_idle, win->win_idle)
   const flD = Number((ch && ch.zombieDistance) || 0);
@@ -320,7 +381,9 @@ export function syncMoldVisualState(sim) {
   );
   const nowMoldT = Number(sim.animTime || 0);
   const prevMoldState = sim._moldVisualState || 0;
-  const nextMoldState = sim.outcome === "win" ? 3 : (sim._moldChallengeFailed ? 2 : (isHoveringMoldWithPlant ? 1 : 0));
+  // the win clip starts when the level is won (the reward is thrown), not when the reward is picked up
+  const moldWon = sim.outcome === "win" || Boolean(sim.endLevelBag);
+  const nextMoldState = sim._moldChallengeFailed ? 2 : (moldWon ? 3 : (isHoveringMoldWithPlant ? 1 : 0));
   if (nextMoldState !== prevMoldState) {
     sim._moldVisualState = nextMoldState;
     sim._moldStateStartT = nowMoldT;
@@ -499,24 +562,29 @@ export function stepMinigamesAndZomboss(sim, dt, bgCellsBeforeZ) {
 // Checked when the level is won: a goal that was never reached fails it (mid-level failures such as lost plants or a
 // trampled flower line end the level as soon as they happen). Texts are the game's LawnStrings.
 export function evaluateEndOfLevelChallenges(sim) {
+  if (sim._judgeCustomObjectives) sim._judgeCustomObjectives(); // CustomObjectives.mjs
   const ch = (sim.state && sim.state.challenges) || {};
   const defeatFilter = ch.defeatTypesToKill || ch.defeatZombieType || null;
+  const text = (s, vals) => (s && sim._challengeText ? sim._challengeText(s, vals) : s);
+  const points = (n) => Number(n || 0).toLocaleString("en-US");
   const checks = [
     [ch.saveMowersChallenge && (sim.mowersLostCount || 0) > 0, "Survive without any lawn mowers"],
     [ch.noPlantfood && (sim.pfUsedCount || 0) > 0, "Don't use any Plant Food!"],
     [ch.sunProduced > 0 && sim.sunProducedTotal < ch.sunProduced, `Produce at least ${ch.sunProduced} sun`],
-    [ch.maxSunUsed > 0 && sim.sunUsedTotal > ch.maxSunUsed, `Spend no more than ${ch.maxSunUsed} sun`],
+    [hasLimit(ch.maxSunUsed) && sim.sunUsedTotal > ch.maxSunUsed, `Spend no more than ${ch.maxSunUsed} sun`],
     [ch.sunHoldoutSeconds > 0 && !sim.sunHoldoutAchieved && sim.sunHoldoutTimer < ch.sunHoldoutSeconds,
       `Don't spend any sun for ${ch.sunHoldoutSeconds} seconds`],
-    [ch.maxPlantsLost > 0 && sim.plantsLostCount > ch.maxPlantsLost, plantsLostText(ch.maxPlantsLost)],
+    [hasLimit(ch.maxPlantsLost) && sim.plantsLostCount > ch.maxPlantsLost, plantsLostText(ch.maxPlantsLost)],
     [ch.killCount > 0 && !sim.killInTimeAchieved, `Defeat ${ch.killCount} zombies in ${ch.killTime} seconds`],
-    [ch.targetScore > 0 && sim.scoreTotal < ch.targetScore, `You missed the target score: ${Number(ch.targetScore || 0).toLocaleString("en-US")}`],
+    // StarChallengeTargetScore::v22 (0x9f7b34): DescriptionFailure, then the score against the target
+    [ch.targetScore > 0 && sim.scoreTotal < ch.targetScore,
+      `${text(ch.targetScoreFailDesc) || "You missed the target score:"} ${points(sim.scoreTotal)}/${points(ch.targetScore)}`],
     [ch.zombieConditionsCount > 0 && sim.zombieConditionsApplied < ch.zombieConditionsCount,
       `Affect ${ch.zombieConditionsCount} zombies with conditions!`],
-    [defeatFilter && ch.defeatZombieCount > 0 && countDefeatedForFilter(sim, defeatFilter) < ch.defeatZombieCount,
-      ch.defeatZombieDesc || `Defeat ${ch.defeatZombieCount} target zombies!`],
+    [ch.defeatZombieCount > 0 && countDefeatedForFilter(sim, defeatFilter) < ch.defeatZombieCount,
+      text(ch.defeatZombieDesc, { NUMBER: ch.defeatZombieCount }) || `Defeat ${ch.defeatZombieCount} target zombies!`],
     [ch.destroyGridType && ch.destroyGridCount > 0 && resolveDestroyGridCount(sim, ch.destroyGridType) < ch.destroyGridCount,
-      ch.destroyGridDesc || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}!`],
+      text(ch.destroyGridDesc, { GRID_ITEMS: ch.destroyGridCount }) || `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}!`],
   ];
   const failed = checks.find(([bad]) => bad);
   if (failed) sim.challengeFailedReason = failed[1];

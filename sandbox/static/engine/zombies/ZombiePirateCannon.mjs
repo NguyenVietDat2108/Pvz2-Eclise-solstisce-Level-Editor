@@ -188,6 +188,9 @@ export class ZombiePirateCannon extends Zombie {
 
   // ZombiePirateCannon::vfunc_49 @ 0xbc7a2c
   onSpawned(board = null) {
+    // spawnZombie runs this through the vfunc_49 alias; the first cppStep must not run it (and its roll sound) again
+    this._pcannonSpawned = true;
+    this._cppInited = true;
     const b = board || this.m_board;
     const props = this.cppResolveProps(b);
     this.m_ammoRemaining = Math.max(0, Math.trunc(Number(props.Ammo ?? 5))); // 0xbc7a2c +0x6c -> i32_448

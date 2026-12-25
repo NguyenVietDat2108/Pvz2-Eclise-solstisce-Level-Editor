@@ -137,6 +137,10 @@ export function installPopAnimRig() {
       tctx.filter = "grayscale(0.95) contrast(1.16) brightness(1.06)";
       tctx.drawImage(atlasImg, ax, ay, aw, ah, 0, 0, aw, ah);
       tctx.filter = "none";
+    } else if (hexColor === "SATURATION_0") {
+      tctx.filter = "grayscale(1)"; // PopAnimRig Saturation 0 (0x9dcc7c)
+      tctx.drawImage(atlasImg, ax, ay, aw, ah, 0, 0, aw, ah);
+      tctx.filter = "none";
     } else if (zCondParts && zCondParts.length >= 3) {
       // Exact ZombieConditionTracker::sub_679190 (0x679190) + sub_153bdf4 (0x153bdf4) + libSnowie condition tint overlay:
       // Slot +0x83 COLORIZE_OVERLAY (cr,cg,cb,ca) + Slot +0x84 MULTIPLICATIVE_OVERLAY (mr,mg,mb) with >255 boost.
@@ -2158,7 +2162,6 @@ export function installPopAnimRig() {
     }
     if (!z._newspaperBurnedByFire) {
       _addSpritesByName(hiddenSprites, layerMap, "_zombie_newspaper_flame");
-      _addSpritesByName(hiddenSprites, layerMap, "newspaper_dmg2_flame");
     }
     if (rigInfo && (rigInfo.chainSet && rigInfo.chainSet.has("ZombieAnimRig_Poncho"))) {
       if (z && typeof z.updateCustomArmorState === "function") {
@@ -2998,6 +3001,15 @@ export function installPopAnimRig() {
           }
         }
       }
+    }
+
+    // Despite its name "newspaper_dmg2_flame" is the art of the paper's last damage stage: _zombie_newspaper_dmg2 draws it
+    // as its child, and eat_newspaper draws it directly. It shows with that armor layer (ARMORTYPES NewspaperDefault
+    // ArmorLayers[2]) or while the paper burns, never with the earlier stages
+    const paperLast = layerMap.lower.get("_zombie_newspaper_dmg2");
+    if (paperLast && !z._newspaperBurnedByFire) {
+      if (paperLast.every((i) => hiddenSprites.has(i))) _addSpritesByName(hiddenSprites, layerMap, "newspaper_dmg2_flame");
+      else _deleteSpritesByName(hiddenSprites, layerMap, "newspaper_dmg2_flame");
     }
 
     return _makeChainVisibilityFilter(pam, hiddenSprites);
@@ -3874,14 +3886,8 @@ export function installPopAnimRig() {
       }
     }
 
-    // Pepper-pult (POPANIM_PLANT_PEPPERPULT): hide embedded PF fireball layers during normal non-PF clips
-    if (layerMap.lower.has("snapdragon_plantfood_fireball_frame_01 copy")) {
-      if (!stateCtx.pfActive) {
-        for (let f = 1; f <= 5; f++) {
-          _addSpritesByName(hiddenSprites, layerMap, `snapdragon_plantfood_fireball_frame_0${f} copy`);
-        }
-      }
-    }
+    // Pepper-pult's "snapdragon_plantfood_fireball_frame_0N copy" layers are the fire on its pepper in every clip, not
+    // Plant Food effects: PlantAnimRig_Pepperpult overrides no layer logic, and the base rig only hides "custom_" layers
 
     // Tall-nut (POPANIM_PLANT_TALLNUT, fw=PlantPrimalWallnut in Solstice): 3-stage PF armor strictly gated on hasPfArmor
     if (layerMap.lower.has("_tallnut_plantfood_armor") || layerMap.lower.has("tallnut_plantfood_armor_norm")) {
@@ -6803,8 +6809,13 @@ export function installPopAnimRig() {
       const isFhLoop = fh.phase === "loop";
       return { clip: fhClip, t: fh.elapsed || 0, forceLoop: isFhLoop, forceOneShot: !isFhLoop };
     }
+    // out of the ground (state 9, Zombie::vfunc_156 0xc5471c) and carried by a storm (state 11, vfunc_162 0xc54a70) the
+    // zombie plays its idle (rig vfunc_32 0x8dc27c, clip "idle"); walking, and its blend, start when the state ends
+    if (z.riseTimer && z.riseTimer > 0) {
+      return { clip: firstExistingClip(zpam, [...rigIdleClips, "idle"]) || "idle", t: Math.max(0, Number(z.riseDur || 1) - z.riseTimer), forceLoop: true };
+    }
     if (z.stormKind && z.targetX !== null) {
-      return { clip: firstExistingClip(zpam, [...rigIdleClips, "idle"]) || "idle", t: (z.stormElapsed || 0) * 2.4, forceLoop: true };
+      return { clip: firstExistingClip(zpam, [...rigIdleClips, "idle"]) || "idle", t: z.stormElapsed || 0, forceLoop: true };
     }
     if ((z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (z.isStationaryActor && ((z.gumTimer || 0) > 0 || (z.gumHp || 0) > 0))) {
       // ZombieAnimRig_FutureProtector::vfunc_68 (0xb484d8) & ZombieTreasureYeti: stun_start -> stun_idle / stun_loop

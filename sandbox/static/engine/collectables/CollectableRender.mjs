@@ -3,6 +3,7 @@
  * Draws coins, gems, sprouts, money bags and the reward of a won level (libPVZ2 Collectable draw 0x652144).
  * The PopAnims are centred on half their size and loop from the moment the collectable was made; collectables have no shadow.
  */
+import { DESIGN_WIDTH } from "../core/BoardCoordinates.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { PRIZE_SPAWN_PAM } from "./RewardBag.mjs";
@@ -85,7 +86,7 @@ export function drawFlyingItems(board, ctx) {
 export function drawRewardBag(board, ctx) {
   const bag = board.endLevelBag;
   if (bag.collected && bag.fancyCollect) {
-    board._renderFancyRewardShowcase(ctx, ctx.canvas.width, ctx.canvas.height, bag);
+    board._renderFancyRewardShowcase(ctx, DESIGN_WIDTH, ctx.canvas.height, bag);
     return;
   }
   const pulse = bag.collected

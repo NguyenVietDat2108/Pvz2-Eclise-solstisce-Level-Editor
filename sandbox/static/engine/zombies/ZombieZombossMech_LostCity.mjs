@@ -406,6 +406,7 @@ export class ZombieZombossMech_LostCity extends ZombieZombossMech {
         while (this.i32_520 < 5 && blowStep >= this.i32_520) {
           this.i32_520 += 1;
           this.hitFlashTimer = 0.25; // sub_c44d48(this, 0.25f) @ 0xb5fad4
+          this.cppPlaySfx("Play_Zomb_Global_Zomboss_Damage_Debris"); // 0xb5fad4
           this.m_lastDebrisRenderOrder = this.getRenderOrder() + 1; // 0xb5fad4 queries slot 44 + 1
         }
         if (this.m_stageChangeElapsed >= 4.0) {

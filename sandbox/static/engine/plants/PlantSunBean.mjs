@@ -182,6 +182,7 @@ function cppExecuteSunBeanFatalBite(self, board, p, attackerZombie) {
             });
           }
           cppSpawnSunBurstOrbs(board, attackerZombie.x, lawnY + (curRow + 0.42) * cellH, burstSun, false);
+          board._playSfx("Play_Plant_DarkAges_SunBean_Disintegrate"); // sub_e14fe4 (0xe14fe4)
           if (typeof board._damageZombie === "function") {
             attackerZombie.helmHp = 0;
             attackerZombie.shieldHp = 0;

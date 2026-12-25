@@ -1,5 +1,12 @@
 /* APK BoardHud, StarChallengeHud & Pause/Outcome Dialogs (engine/uiAndTransitions/BoardHud.mjs) */
-import { plantsLostText, resolveDestroyGridCount } from "../levelModules/ChallengeSystem.mjs";
+import { conditionChallengeProps, countDefeatedForFilter, hasLimit, plantsLostText, resolveDestroyGridCount, levelTimerMinutes } from "../levelModules/ChallengeSystem.mjs";
+
+// the challenge widgets Board::ArrangeChallengeUI places, in its order (the list built at 0x55e454)
+const CHALLENGE_SHEET_ORDER = [
+  "UIChallengeSunCounter", "UIChallengePlantCounter", "UIChallengePlantLostCounter", "UIChallengeSunTimer",
+  "UIChallengeLevelTimer", "UIChallengeZombieCombo", "UIChallengeScoringSubsystem", "UIChallengeGeneralPhasesCounter",
+  "UIChallengeZombieKillCounter", "UIChallengeApplyConditionCounter", "UIChallengeGridItemCounter",
+];
 
 let _installBoardHud_done = false;
 export function installBoardHud() {
@@ -7,7 +14,7 @@ export function installBoardHud() {
   _installBoardHud_done = true;
 
   const {
-    HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, PVZ_TXT, clamp,
+    HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_FAST_RECT, HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT, PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT, OBJ_WIN_CONT_RECT, PVZ_TXT, clamp, HUD_L, HUD_R,
   } = window.PvZ2ApkShared;
 
 
@@ -55,27 +62,14 @@ export function installBoardHud() {
     _h1_countDefeatedForChallenge(ch) {
       const spec = (ch && ch.defeatTargetSpec) || this._h1_extractDefeatTargetSpec(ch);
       const ids = (spec && spec.ids) || [];
-      const defeated = this.defeatedByType || {};
-      if (!ids.length) return { count: 0, label: "", active: false };
-      let sum = 0;
-      if (spec.listType === "excludelist") {
-        const exSet = new Set(ids);
-        const keys = Object.keys(defeated);
-        for (let i = 0; i < keys.length; i++) {
-          const k = keys[i];
-          if (!exSet.has(k.toLowerCase())) sum += Number(defeated[k] || 0);
-        }
-      } else {
-        for (let i = 0; i < ids.length; i++) {
-          sum += Number(defeated[ids[i]] || 0);
-        }
-      }
+      const sum = countDefeatedForFilter(this, { ListType: spec.listType, List: ids });
+      if (spec.listType === "excludelist") return { count: sum, label: "zombies" };
       const names = [];
       for (let i = 0; i < ids.length; i++) {
         const zc = this.zombieMap ? this.zombieMap.get(ids[i]) : null;
         names.push((zc && zc.name) || ids[i]);
       }
-      return { count: sum, label: names.join(", "), active: true };
+      return { count: sum, label: names.join(", ") };
     },
 
     _draw3SliceHorizontal(ctx, img, x, y, w, h, capW = 22) {
@@ -137,17 +131,21 @@ export function installBoardHud() {
       const ch = (this.state && this.state.challenges) || {};
       const items = [];
       if (ch.sunProduced > 0) {
-        const rem = Math.max(0, Math.ceil(ch.sunProduced - this.sunProducedTotal));
+        // ChallengeCounterUI::vfunc_46 (0x13465f0) prints "%d/%d" once the widget has a target; this challenge gives it
+        // TargetSun (0x1326aec) and shows min(produced, target) (0x1326edc)
+        const got = Math.trunc(Math.min(ch.sunProduced, this.sunProducedTotal || 0));
         items.push({
+          sheet: "UIChallengeSunCounter",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_PRODUCED_ICON.png",
-          txt: `${rem} Left`,
-          ok: rem <= 0,
+          txt: `${got}/${Math.trunc(ch.sunProduced)}`,
+          ok: got >= ch.sunProduced,
           fail: false,
         });
       }
-      if (ch.maxSunUsed > 0) {
+      if (hasLimit(ch.maxSunUsed)) {
         const rem = Math.max(0, Math.floor(ch.maxSunUsed - this.sunUsedTotal));
         items.push({
+          sheet: "UIChallengeSunCounter",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_SPENT_ICON.png",
           txt: `${rem} Left`,
           ok: false,
@@ -157,25 +155,28 @@ export function installBoardHud() {
       if (ch.sunHoldoutSeconds > 0) {
         const achieved = !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds;
         items.push({
+          sheet: "UIChallengeSunTimer",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png",
           txt: achieved ? "0:00" : this._formatChallengeTimer(ch.sunHoldoutSeconds - this.sunHoldoutTimer),
           ok: achieved,
           fail: false,
         });
       }
-      if (ch.maxSimultaneousPlants > 0) {
+      if (hasLimit(ch.maxSimultaneousPlants)) {
         const activeCnt = this._countSimultaneousPlantsForChallenge();
         const rem = Math.max(0, ch.maxSimultaneousPlants - activeCnt);
         items.push({
+          sheet: "UIChallengePlantCounter",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_PLANT_COUNT_ICON.png",
           txt: `${rem} Left`,
           ok: false,
           fail: activeCnt > ch.maxSimultaneousPlants,
         });
       }
-      if (ch.maxPlantsLost > 0) {
+      if (hasLimit(ch.maxPlantsLost)) {
         const rem = Math.max(0, ch.maxPlantsLost - this.plantsLostCount);
         items.push({
+          sheet: "UIChallengePlantLostCounter",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_PLANT_LOST_ICON.png",
           txt: `${rem} Left`,
           ok: false,
@@ -185,14 +186,17 @@ export function installBoardHud() {
       if (ch.killCount > 0) {
         const rem = this.killInTimeAchieved ? 0 : Math.max(0, ch.killCount - this.recentKillTimestamps.length);
         items.push({
+          sheet: "UIChallengeZombieCombo",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
           txt: `${rem} Left`,
+          combo: true,
           ok: !!this.killInTimeAchieved,
           fail: false,
         });
       }
       if (ch.levelTimer > 0) {
         items.push({
+          sheet: "UIChallengeLevelTimer",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUN_TIMER_ICON.png",
           txt: this._formatChallengeTimer(ch.levelTimer - this.time),
           ok: this.time >= ch.levelTimer,
@@ -202,6 +206,7 @@ export function installBoardHud() {
       if (ch.targetScore > 0) {
         const rem = Math.max(0, ch.targetScore - this.scoreTotal);
         items.push({
+          sheet: "UIChallengeScoringSubsystem",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png",
           txt: `${rem.toLocaleString("en-US")} Left`,
           ok: rem <= 0,
@@ -211,6 +216,7 @@ export function installBoardHud() {
       if (ch.zombieConditionsCount > 0) {
         const rem = Math.max(0, ch.zombieConditionsCount - this.zombieConditionsApplied);
         items.push({
+          sheet: "UIChallengeApplyConditionCounter",
           iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_APPLY_CONDITION_ICON.png",
           txt: `${rem} Left`,
           ok: rem <= 0,
@@ -218,16 +224,14 @@ export function installBoardHud() {
         });
       }
       if (ch.defeatZombieCount > 0) {
-        const defInfo = this._h1_countDefeatedForChallenge(ch);
-        if (defInfo.active) {
-          const rem = Math.max(0, ch.defeatZombieCount - defInfo.count);
-          items.push({
-            iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
-            txt: `${rem} Left`,
-            ok: rem <= 0,
-            fail: false,
-          });
-        }
+        const rem = Math.max(0, ch.defeatZombieCount - this._h1_countDefeatedForChallenge(ch).count);
+        items.push({
+          sheet: "UIChallengeZombieKillCounter",
+          iconUrl: "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_ZOMBIE_HEAD.png",
+          txt: `${rem} Left`,
+          ok: rem <= 0,
+          fail: false,
+        });
       }
       if (ch.destroyGridType && ch.destroyGridCount > 0) {
         const gLow = String(ch.destroyGridType).toLowerCase();
@@ -236,6 +240,7 @@ export function installBoardHud() {
         const gCat = this.gridMap ? this.gridMap.get(gLow) : null;
         const useGridIcon = Boolean(gCat && gCat.isGravestone && gCat.popAnim && !ch.destroyGridDesc);
         items.push({
+          sheet: "UIChallengeGridItemCounter",
           iconUrl: useGridIcon
             ? `/api/asset/grid/${encodeURIComponent(gCat.id)}.png`
             : "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png",
@@ -313,45 +318,50 @@ export function installBoardHud() {
       if (ch.sunProduced > 0) {
         add(at("sunProduced"), str("STARCHALLENGE_SUN_PRODUCED", { COUNT: ch.sunProduced }), this.sunProducedTotal >= ch.sunProduced);
       }
-      if (ch.maxSunUsed > 0) {
+      if (hasLimit(ch.maxSunUsed)) {
         add(at("sunUsed"), str("STARCHALLENGE_SUN_USED", { COUNT: ch.maxSunUsed }), false, this.sunUsedTotal > ch.maxSunUsed);
       }
       if (ch.sunHoldoutSeconds > 0) {
         add(at("sunHoldout"), str("STARCHALLENGE_SPEND_SUN_HOLDOUT", { COUNT: ch.sunHoldoutSeconds }),
           !!this.sunHoldoutAchieved || this.sunHoldoutTimer >= ch.sunHoldoutSeconds);
       }
-      if (ch.maxSimultaneousPlants > 0) {
+      if (hasLimit(ch.maxSimultaneousPlants)) {
         add(at("simultaneousPlants"), str("STARCHALLENGE_PLANTS_AT_ONCE", { COUNT: ch.maxSimultaneousPlants }),
           false, this._countSimultaneousPlantsForChallenge() > ch.maxSimultaneousPlants);
       }
-      if (ch.maxPlantsLost > 0) add(at("plantsLost"), plantsLostText(ch.maxPlantsLost), false, this.plantsLostCount > ch.maxPlantsLost);
+      if (hasLimit(ch.maxPlantsLost)) add(at("plantsLost"), plantsLostText(ch.maxPlantsLost), false, this.plantsLostCount > ch.maxPlantsLost);
       if (ch.killCount > 0) {
         add(at("killInTime"), str("STARCHALLENGE_KILL_ZOMBIES_IN_TIME", { ZOMBIES: ch.killCount, TIME: ch.killTime || 10 }),
           !!this.killInTimeAchieved);
       }
       if (ch.levelTimer > 0) {
-        add(at("levelTimer"), str("STARCHALLENGE_SURVIVE_LEVEL_TIME", { TIME: Math.round(ch.levelTimer / 60) }),
+        add(at("levelTimer"), str("STARCHALLENGE_SURVIVE_LEVEL_TIME", { TIME: levelTimerMinutes(ch.levelTimer) }),
           this.time >= ch.levelTimer);
       }
       if (ch.targetScore > 0) {
-        const text = ch.targetScoreDesc ? this._challengeText(ch.targetScoreDesc)
+        // 0x9f827c: {NUMBER} in the description is the target score ("%d")
+        const text = ch.targetScoreDesc ? this._challengeText(ch.targetScoreDesc, { NUMBER: Math.trunc(ch.targetScore) })
           : `Score at least ${ch.targetScore.toLocaleString("en-US")} points`;
         add(at("targetScore"), text, this.scoreTotal >= ch.targetScore);
       }
       if (ch.zombieConditionsCount > 0) {
+        // 0x10ee124: the text of the first condition's name, else [ASH], else [ELECTRIFY]
+        const props = conditionChallengeProps(this);
+        const cond = Array.isArray(props.ConditionToInflict) && props.ConditionToInflict[0];
+        const typeKey = cond ? String(cond).toUpperCase() : props.IncludeBurnedToAsh ? "ASH" : props.IncludeElectrified ? "ELECTRIFY" : "";
         add(at("zombieConditions"), str("CHALLENGE_APPLY_ZOMBIE_CONDITIONS_OF_TYPE",
-          { TYPE: ch.zombieCondition || "Affected", COUNT: ch.zombieConditionsCount }),
+          { TYPE: typeKey ? str(typeKey) : "Affect", COUNT: ch.zombieConditionsCount }),
           this.zombieConditionsApplied >= ch.zombieConditionsCount);
       }
       if (ch.defeatZombieCount > 0) {
         const defInfo = this._h1_countDefeatedForChallenge(ch);
-        if (defInfo.active) {
-          add(at("defeatZombies"), ch.defeatZombieDesc ? this._challengeText(ch.defeatZombieDesc)
-            : `Defeat ${ch.defeatZombieCount} ${defInfo.label}`, defInfo.count >= ch.defeatZombieCount);
-        }
+        // 0x12b71e0: {NUMBER} is NumZombiesToKill
+        add(at("defeatZombies"), ch.defeatZombieDesc ? this._challengeText(ch.defeatZombieDesc, { NUMBER: ch.defeatZombieCount })
+          : `Defeat ${ch.defeatZombieCount} ${defInfo.label}`, defInfo.count >= ch.defeatZombieCount);
       }
       if (ch.destroyGridType && ch.destroyGridCount > 0) {
-        add(at("destroyGridItems"), ch.destroyGridDesc ? this._challengeText(ch.destroyGridDesc)
+        // 0x91e9ec: {GRID_ITEMS} is GridItemsToDestroy
+        add(at("destroyGridItems"), ch.destroyGridDesc ? this._challengeText(ch.destroyGridDesc, { GRID_ITEMS: ch.destroyGridCount })
           : `Destroy ${ch.destroyGridCount} ${ch.destroyGridType}`,
           resolveDestroyGridCount(this, ch.destroyGridType) >= ch.destroyGridCount);
       }
@@ -494,7 +504,7 @@ export function installBoardHud() {
         if (a > 0.005) {
           ctx.save();
           ctx.fillStyle = `rgba(0, 0, 0, ${a.toFixed(3)})`;
-          ctx.fillRect(0, 0, W, H);
+          this._fillView(ctx);
           ctx.restore();
         }
         return;
@@ -502,7 +512,7 @@ export function installBoardHud() {
 
       ctx.save();
       ctx.fillStyle = isWinResult ? "#000000" : "rgba(0, 0, 0, 0.50)";
-      ctx.fillRect(0, 0, W, H);
+      this._fillView(ctx);
 
       // Outer dialog frame: authentic OBB DIALOGTEXTURE + 9-slice DIALOGBORDER (318..1048 x 209..622)
       const ox = 318, oy = 209, ow = 730, oh = 413;
@@ -629,7 +639,7 @@ export function installBoardHud() {
     _renderWinTravelLogModal(ctx, W, H, entries) {
       ctx.save();
       ctx.fillStyle = "rgba(8, 10, 16, 0.82)";
-      ctx.fillRect(0, 0, W, H);
+      this._fillView(ctx);
 
       const px = 216, py = 74, pw = 934, ph = 640;
       const dlgTex = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png");
@@ -672,10 +682,16 @@ export function installBoardHud() {
       ctx.restore();
     },
 
+    // the sandbox's Zen Garden popup: its BACK button sits inside the dialog (228..1138 x 96..686), not at the
+    // screen's corner where the real Zen Garden screen has it
+    _zenGardenBackRect() {
+      return { x: 573, y: 582, w: 220, h: 68 };
+    },
+
     _renderLoseZenGardenOverlay(ctx, W, H) {
       ctx.save();
       ctx.fillStyle = "rgba(12, 24, 18, 0.94)";
-      ctx.fillRect(0, 0, W, H);
+      this._fillView(ctx);
 
       const px = 228, py = 96, pw = 910, ph = 590;
       const dlgTex = this._getImg("/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png");
@@ -695,8 +711,7 @@ export function installBoardHud() {
       this._drawPvzText(ctx, "ZEN GARDEN", W * 0.5, py + 72, "50px 'PvZCafeteria', sans-serif", PVZ_TXT.title);
       this._drawPvzText(ctx, "Boosted plants in Chooser start with Plant Food!", W * 0.5, py + 260, "34px 'PvZCafeteria', sans-serif", PVZ_TXT.level);
 
-      const backRect = { x: 18, y: 14, w: 156, h: 56 };
-      this._drawPvz2Button(ctx, backRect, "green", "BACK", null, { fontPx: 30 });
+      this._drawPvz2Button(ctx, this._zenGardenBackRect(), "green", "BACK", null, { fontPx: 34 });
       ctx.restore();
     },
 
@@ -710,7 +725,8 @@ export function installBoardHud() {
 
       const sbProg = isSetup ? 1 : clamp(this.seedBankSlide ?? 1, 0, 1);
       const sbEase = 1 - Math.pow(1 - sbProg, 3);
-      const sbOffX = isSetup ? -Math.round(this.cameraX || 0) : Math.round(-(1 - sbEase) * 154);
+      // hidden, the bank is past the screen's left edge
+      const sbOffX = isSetup ? -Math.max(0, Math.round(this.cameraX || 0)) : Math.round(-(1 - sbEase) * (this.beltBesideBank ? 340 : 190));
 
       const hudProg = isSetup ? 1 : clamp(this.hudSlide ?? 1, 0, 1);
       const hudEase = 1 - Math.pow(1 - hudProg, 3);
@@ -747,16 +763,18 @@ export function installBoardHud() {
       }
       if (!isChooser && hudProg > 0.01 && this.seedMode !== "conveyor") {
         ctx.save();
-        ctx.translate(0, topOffY);
+        // editor street view: the counter leaves the screen with the seed bank (user-confirmed 2026-12-25)
+        ctx.translate(isSetup ? sbOffX : 0, topOffY);
         const sunIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_SUN.png");
-        this._draw3SliceHorizontal(ctx, bg3, 45, 11, 120, 42, 20);
+        this._draw3SliceHorizontal(ctx, bg3, 45 + HUD_L, 11, 120, 42, 20);
         if (sunIcon && sunIcon.width > 1) {
-          ctx.drawImage(sunIcon, 13, -1, 70, 71);
+          ctx.drawImage(sunIcon, 13 + HUD_L, -1, 70, 71);
         }
         const isInfSun = Boolean(this.infSun && !isSetup);
-        const sunStr = isInfSun ? "∞" : String(Math.round(this._sunDisp ?? this.sun));
+        // the number never goes below zero (SunBank number draw 0xce8870)
+        const sunStr = isInfSun ? "∞" : String(Math.max(0, Math.round(this._sunDisp ?? this.sun)));
         if (isInfSun) {
-          this._drawPvzText(ctx, sunStr, 116, 44, "38px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+          this._drawPvzText(ctx, sunStr, 116 + HUD_L, 44, "38px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
         } else {
           ctx.font = "33px 'PvZCafeteria', sans-serif";
           const sunW = ctx.measureText(sunStr).width;
@@ -764,7 +782,7 @@ export function installBoardHud() {
           this._drawPvzText(
             ctx,
             sunStr,
-            116,
+            116 + HUD_L,
             31.5 + sunPx * 0.35,
             `${sunPx.toFixed(1)}px 'PvZCafeteria', sans-serif`,
             PVZ_TXT.counter
@@ -782,69 +800,58 @@ export function installBoardHud() {
         ctx.restore();
       } else {
         this._objHudHitRect = null;
-        this._lastObjHudEndX = 0;
       }
 
       // C. UISeedBank / UIConveyorSeedBank
-      if (sbProg > 0.01) {
+      if (sbProg > 0.01 && this.seedMode !== "none") {
         ctx.save();
         ctx.translate(sbOffX, 0);
-        if (this.seedMode === "conveyor") {
+        if (this.seedMode === "conveyor" || this.beltBesideBank) {
+          const belt = this._beltRect();
           const cBelt = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_BELT.png");
           const cTop = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_TOP.png");
           const cSide = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_SIDE.png");
           ctx.fillStyle = "rgba(14, 16, 20, 0.90)";
-          ctx.fillRect(CONV_RECT.x, CONV_RECT.y, CONV_RECT.w, CONV_RECT.h);
+          ctx.fillRect(belt.x, belt.y, belt.w, belt.h);
           if (cBelt && cBelt.width > 1) {
             const tileH = Math.max(18, cBelt.height || 18);
-            let convSpdScale = 1.0;
-            if (Array.isArray(this.conveyorSpeedConditions) && this.conveyorSpeedConditions.length) {
-              let bestMax = -1;
-              let bestSpd = 100;
-              const curCnt = (this.seedPackets && this.seedPackets.length) || 0;
-              for (let si = 0; si < this.conveyorSpeedConditions.length; si++) {
-                const sc = this.conveyorSpeedConditions[si];
-                const mp = Number(sc && sc.MaxPackets);
-                if (Number.isFinite(mp) && mp > bestMax && mp <= curCnt && typeof sc.Speed === "number") {
-                  bestMax = mp;
-                  bestSpd = sc.Speed;
-                }
-              }
-              convSpdScale = clamp(bestSpd / 100, 0.25, 2.5);
-            }
-            const scrollOff = isSetup || isPreBattle ? 0 : ((this.time * 44 * convSpdScale) % tileH);
+            const scrollOff = (this.conveyorScroll || 0) % tileH; // the belt runs at the packets' speed
             ctx.save();
             ctx.beginPath();
-            ctx.rect(CONV_RECT.x + 3, 0, CONV_RECT.w - 6, CONV_RECT.h);
+            ctx.rect(belt.x + 3, 0, belt.w - 6, belt.h);
             ctx.clip();
-            for (let by = -tileH; by < CONV_RECT.h + tileH; by += tileH) {
-              ctx.drawImage(cBelt, CONV_RECT.x + 3, by - scrollOff, 127, tileH);
+            for (let by = -tileH; by < belt.h + tileH; by += tileH) {
+              ctx.drawImage(cBelt, belt.x + 3, by - scrollOff, 127, tileH);
             }
             ctx.restore();
           }
           if (cTop && cTop.width > 1) {
-            ctx.drawImage(cTop, CONV_RECT.x + 3, CONV_RECT.y, 127, 10);
+            ctx.drawImage(cTop, belt.x + 3, belt.y, 127, 10);
           }
           if (cSide && cSide.width > 1) {
             const sw = Math.max(8, Math.min(13, cSide.width));
             const sh = Math.max(64, cSide.height);
-            for (let sy = 0; sy < CONV_RECT.h; sy += sh) {
-              ctx.drawImage(cSide, CONV_RECT.x - 3, sy, sw, sh);
+            for (let sy = 0; sy < belt.h; sy += sh) {
+              ctx.drawImage(cSide, belt.x - 3, sy, sw, sh);
               ctx.save();
-              ctx.translate(CONV_RECT.x + CONV_RECT.w + 3, sy);
+              ctx.translate(belt.x + belt.w + 3, sy);
               ctx.scale(-1, 1);
               ctx.drawImage(cSide, 0, 0, sw, sh);
               ctx.restore();
             }
           }
           for (let i = 0; i < this.seedPackets.length; i++) {
-            this._drawSingleSeedPacket(ctx, i, this.seedPackets[i], isSetup || isPreBattle);
+            if (this._isBeltPacket(this.seedPackets[i])) this._drawSingleSeedPacket(ctx, i, this.seedPackets[i], isSetup || isPreBattle);
           }
-        } else {
+        }
+        if (this.seedMode !== "conveyor" || this.beltBesideBank) {
           const lay = this._getSeedSlotLayout();
           const inChooserView = isChooser || isChooserOutro;
           const emptyImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_EMPTY_PACKET.png");
-          const maxDraw = Math.min(lay.count, this.seedPackets.length);
+          // the seed bank's own packets; the belt's share the list
+          const bankIdx = [];
+          for (let i = 0; i < this.seedPackets.length; i++) if (!this._isBeltPacket(this.seedPackets[i])) bankIdx.push(i);
+          const maxDraw = Math.min(lay.count, bankIdx.length);
           const isSlotCardInFlight = (slotIdx, pkt) => Boolean(
             pkt &&
             this.flyingChooserCards &&
@@ -863,9 +870,9 @@ export function installBoardHud() {
             ctx.globalAlpha = 0.42;
             for (let slotIdx = 0; slotIdx < lay.count; slotIdx++) {
               const targetY = this._getSeedPacketTargetY(slotIdx);
-              const pkt = slotIdx < maxDraw ? this.seedPackets[slotIdx] : null;
+              const pkt = slotIdx < maxDraw ? this.seedPackets[bankIdx[slotIdx]] : null;
               const inFlight = isSlotCardInFlight(slotIdx, pkt);
-              const pktRect = (!inFlight && pkt) ? this._getSeedPacketRect(slotIdx, pkt) : null;
+              const pktRect = (!inFlight && pkt) ? this._getSeedPacketRect(bankIdx[slotIdx], pkt) : null;
               const seatedFlush = Boolean(pktRect && Math.abs(pktRect.y - targetY) <= 0.5);
               if (!seatedFlush) {
                 ctx.drawImage(emptyImg, SEED_COL_X, targetY, lay.w, lay.h);
@@ -874,10 +881,10 @@ export function installBoardHud() {
             ctx.restore();
           }
           for (let slotIdx = 0; slotIdx < maxDraw; slotIdx++) {
-            const pkt = this.seedPackets[slotIdx];
+            const pkt = this.seedPackets[bankIdx[slotIdx]];
             if (!pkt) continue;
             if (!isSlotCardInFlight(slotIdx, pkt)) {
-              this._drawSingleSeedPacket(ctx, slotIdx, pkt, isSetup || isPreBattle);
+              this._drawSingleSeedPacket(ctx, bankIdx[slotIdx], pkt, isSetup || isPreBattle);
             }
           }
         }
@@ -903,7 +910,7 @@ export function installBoardHud() {
             ctx.drawImage(pfBankImg, iw - rightCap, 0, rightCap, ih, HUD_PF_RECT.x + leftW, HUD_PF_RECT.y, rightCap, HUD_PF_RECT.h);
           }
           const pfBtnHit = { x: HUD_PF_RECT.x, y: HUD_PF_RECT.y, w: pfW, h: HUD_PF_RECT.h };
-          const hasAnyPf = this.plantFood > 0 || (this.infSun && !isSetup);
+          const hasAnyPf = this.plantFood > 0;
           const pfPressed = !isSetup && (this.toolMode === "pf" || (hasAnyPf && this._isUiBtnHeld(pfBtnHit)));
           if (pfPressed) {
             const btnDown = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON_DOWN.png");
@@ -1014,7 +1021,7 @@ export function installBoardHud() {
             const shRect = { x: 736, y: 10, w: 122, h: 36 };
             this._beghouledShuffleRect = shRect;
             this._registerUiButton(shRect);
-            ctx.fillStyle = (this.infSun || this.sun >= (this.beghouledShuffleCost || 200)) ? "rgba(30, 64, 175, 0.90)" : "rgba(51, 65, 85, 0.72)";
+            ctx.fillStyle = (this.infSun || this._spendableSun() >= (this.beghouledShuffleCost || 200)) ? "rgba(30, 64, 175, 0.90)" : "rgba(51, 65, 85, 0.72)";
             ctx.fillRect(shRect.x, shRect.y, shRect.w, shRect.h);
             ctx.strokeStyle = "#93c5fd";
             ctx.strokeRect(shRect.x, shRect.y, shRect.w, shRect.h);
@@ -1025,7 +1032,7 @@ export function installBoardHud() {
               const crRect = { x: 866, y: 10, w: 124, h: 36 };
               this._beghouledCraterRect = crRect;
               this._registerUiButton(crRect);
-              ctx.fillStyle = (this.infSun || this.sun >= (this.beghouledCraterCost || 200)) ? "rgba(21, 128, 61, 0.90)" : "rgba(51, 65, 85, 0.72)";
+              ctx.fillStyle = (this.infSun || this._spendableSun() >= (this.beghouledCraterCost || 200)) ? "rgba(21, 128, 61, 0.90)" : "rgba(51, 65, 85, 0.72)";
               ctx.fillRect(crRect.x, crRect.y, crRect.w, crRect.h);
               ctx.strokeStyle = "#86efac";
               ctx.strokeRect(crRect.x, crRect.y, crRect.w, crRect.h);
@@ -1158,11 +1165,10 @@ export function installBoardHud() {
           const poleImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_POLE.png");
           const flagImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_DEFAULT.png");
 
-          const paddedEndX = (this._lastObjHudEndX || 0) + 20;
-          const maxMeterRight = 868;
-          const mx = this._lastObjHudEndX > 0 ? clamp(paddedEndX, HUD_METER_RECT.x, maxMeterRight - 210) : HUD_METER_RECT.x;
+          const slot = this._arrangeTopHud(this._getObjectiveItems());
+          const mx = slot.meterX;
           const my = HUD_METER_RECT.y;
-          const mw = mx + HUD_METER_RECT.w > maxMeterRight ? Math.max(210, maxMeterRight - mx) : HUD_METER_RECT.w;
+          const mw = slot.meterW || HUD_METER_RECT.w;
           const mh = HUD_METER_RECT.h;
           this._hudLastMeterCenterX = mx + mw * 0.5;
 
@@ -1188,9 +1194,10 @@ export function installBoardHud() {
               this.catalog.classDefaults.WaveManagerProperties.FlagWaveInterval) ?? 10
           );
           const rawFlagIv = wcHud.flagWaveInterval ?? wcHud.flagInterval ?? wcHudFields.FlagWaveInterval;
-          const flagIv = (rawFlagIv !== undefined && rawFlagIv !== null && rawFlagIv !== "")
-            ? Number(rawFlagIv)
-            : schemaDefaultFlagIv;
+          // the wave manager's interval also covers the escalation module overwriting it
+          const flagIv = typeof this._h3_flagWaveInterval === "function"
+            ? this._h3_flagWaveInterval()
+            : ((rawFlagIv !== undefined && rawFlagIv !== null && rawFlagIv !== "") ? Number(rawFlagIv) : schemaDefaultFlagIv);
           const flagCount = (Number.isFinite(flagIv) && flagIv >= 1) ? Math.floor(totWaves / flagIv) : 0;
 
           // +0x1a1 the flags reached (the flag waves started, 0x8d5820), +0x1a8 when each one's rise ends (0x108f25c):
@@ -1256,12 +1263,12 @@ export function installBoardHud() {
         ctx.save();
         ctx.translate(0, gemOffY);
         const gemImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_GEM.png");
-        this._draw3SliceHorizontal(ctx, bg3, 882, 11, 132, 42, 20);
+        this._draw3SliceHorizontal(ctx, bg3, 882 + HUD_R, 11, 132, 42, 20);
         if (gemImg && gemImg.width > 1) {
-          ctx.drawImage(gemImg, 844, 4, 73, 56);
+          ctx.drawImage(gemImg, 844 + HUD_R, 4, 73, 56);
         }
         const gemStr = Math.round(this.gems || 0).toLocaleString("en-US");
-        this._drawPvzText(ctx, gemStr, 962, 43, "33px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
+        this._drawPvzText(ctx, gemStr, 962 + HUD_R, 43, "33px 'PvZCafeteria', sans-serif", PVZ_TXT.counter);
         ctx.restore();
       }
 
@@ -1271,15 +1278,15 @@ export function installBoardHud() {
         ctx.save();
         ctx.translate(0, coinOffY);
         const coinImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_COIN.png");
-        this._draw3SliceHorizontal(ctx, bg3, 1050, 11, 136, 42, 20);
+        this._draw3SliceHorizontal(ctx, bg3, 1050 + HUD_R, 11, 136, 42, 20);
         if (coinImg && coinImg.width > 1) {
-          ctx.drawImage(coinImg, 1021, 3, 61, 59);
+          ctx.drawImage(coinImg, 1021 + HUD_R, 3, 61, 59);
         }
         const coinStr = Math.round(this._coinDisp ?? this.coins ?? 0).toLocaleString("en-US");
         ctx.font = "33px 'PvZCafeteria', sans-serif";
         const coinW = ctx.measureText(coinStr).width;
         const coinPx = coinW > 82 ? 33 * 82 / coinW : 33;
-        this._drawPvzText(ctx, coinStr, 1130, 31.5 + coinPx * 0.35, `${coinPx.toFixed(1)}px 'PvZCafeteria', sans-serif`, PVZ_TXT.counter);
+        this._drawPvzText(ctx, coinStr, 1130 + HUD_R, 31.5 + coinPx * 0.35, `${coinPx.toFixed(1)}px 'PvZCafeteria', sans-serif`, PVZ_TXT.counter);
         ctx.restore();
       }
 
@@ -1405,46 +1412,98 @@ export function installBoardHud() {
       ctx.textAlign = "left";
     },
 
+    // Board::ArrangeChallengeUI (0xab7e08): the counters, in the order of the engine's widget name list (built at
+    // 0x55e454), then UIProgressBar, go on the top bar between the sun bank's right edge (S(129), sun counter or not)
+    // and the coin bank's left edge, with equal gaps max((span - widths) / (n + 1), S(8)) (0xa3cacc); when they do not
+    // fit, the progress bar gives up the shortfall. Widths are UI_LAYOUT.json VirtualWidth, S = 1.28 (0x6d0e74)
+    _arrangeTopHud(items) {
+      const S = (v) => Math.trunc(v * 1.28);
+      const rank = (it) => {
+        const i = CHALLENGE_SHEET_ORDER.indexOf(it.sheet);
+        return i < 0 ? CHALLENGE_SHEET_ORDER.length : i; // the editor's own objectives come after the game's
+      };
+      const sorted = (items || []).slice().sort((a, b) => rank(a) - rank(b));
+      const widths = sorted.map((it) => S(it.sheet === "UIChallengeSunCounter" ? 117 : it.sheet === "UIChallengeZombieCombo" ? 70 : 80));
+      // UNVERIFIED: whether a vase level builds a UIProgressBar widget at all; its meter is never drawn here
+      let meterW = this.isVaseBreaker ? 0 : HUD_METER_RECT.w;
+      // UICoinBank stands at TopRight -70, as wide as its button art (181 px); UIPauseButton at TopRight -8
+      const left = HUD_L + S(129);
+      const right = HUD_PAUSE_RECT.x + HUD_PAUSE_RECT.w + S(8) - S(70) - 181;
+      const n = widths.length + (meterW ? 1 : 0);
+      const sum = widths.reduce((a, b) => a + b, 0);
+      const spare = right - left - S(n * 8 + 8) - sum - meterW;
+      if (spare < 0) meterW = Math.max(0, meterW + spare);
+      const gap = Math.max((right - left - sum - meterW) / (n + 1), S(8));
+      let x = left + gap;
+      const pills = sorted.map((item, k) => {
+        const pill = { item, x: Math.trunc(x), w: widths[k] };
+        x += widths[k] + gap;
+        return pill;
+      });
+      return { pills, meterX: Math.trunc(x), meterW };
+    },
+
+    // The in-battle objective counters are the game's ChallengeCounterUI widgets: UI_LAYOUT.json UIChallenge* gives
+    // VirtualWidth (sun counter 117, combo 70, the rest 80), y 8, as tall as the 3-slice plate; S = 1.28 at 768 lines
+    // (sub_6d0e74; the sun bank's 94 is the 120 px drawn above). ChallengeUI::vfunc_13 (0x810efc) with the ctor
+    // values at 0x1346568: icon at S(5),S(5) at its own size, tick / cross at S(-5),S(15), text in the rect right of
+    // the icon (+S(7)), S(5) from top and bottom, font BLACK_26_SHADED shrinking through FontIfShrunk.
     _renderObjectiveHud(ctx, items) {
       if (!items || items.length === 0) {
         this._objHudHitRect = null;
-        this._lastObjHudEndX = 0;
         return;
       }
 
+      const S = 1.28;
       const bg3 = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_BACKGROUND_3SLICE.png");
       const okImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_SUCCESS.png");
       const failImg = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_FAILED.png");
 
-      const startX = this.seedMode === "conveyor" ? 210 : 286;
-      let ox = startX;
-      const oy = 14;
-      const oh = 38;
+      const { pills } = this._arrangeTopHud(items);
+      const oy = Math.floor(8 * S);
+      const oh = 42;
 
-      ctx.font = "25px 'PvZCafeteria', sans-serif";
-      ctx.textAlign = "left";
-      ctx.lineJoin = "round";
-      for (let idx = 0; idx < items.length && idx < 2; idx++) {
-        const it = items[idx];
-        const txtW = ctx.measureText(it.txt).width;
-        const pillW = Math.max(104, Math.ceil(txtW) + 46);
-        this._draw3SliceHorizontal(ctx, bg3, ox, oy, pillW, oh, 18);
-        const ic = this._getImg(it.iconUrl || "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png");
-        if (ic) ctx.drawImage(ic, ox - 8, oy, 36, 38);
-        if (it.fail && failImg) ctx.drawImage(failImg, ox - 13, oy + 18, 23, 24);
-        else if (it.ok && okImg) ctx.drawImage(okImg, ox - 13, oy + 18, 23, 24);
+      // ChallengeUI::vfunc_13 (0x810efc): once the challenge succeeds or fails (0x81155c) or the level ends (0x811750),
+      // the widget fades out over 5 s
+      const fades = this._objFade || (this._objFade = new Map());
+      const over = Boolean(this.outcome || this.endLevelBag);
+      const now = Number(this.animTime || 0);
+      for (const { item: it, x: ox, w: pillW } of pills) {
+        const key = it.sheet || it.iconUrl;
+        if (this.mode === "setup") fades.delete(key);
+        else if (!fades.has(key) && (it.ok || it.fail || over)) fades.set(key, now);
+        const alpha = fades.has(key) ? clamp(1 - (now - fades.get(key)) / 5, 0, 1) : 1;
+        if (alpha <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        const url = it.iconUrl || "/api/asset/ui/IMAGE_UI_HUD_INGAME_CHALLENGE_GENERAL_PROGRESS.png";
+        this._draw3SliceHorizontal(ctx, bg3, ox, oy, pillW, oh, 20);
+        const ic = this._getImg(url);
+        const icReady = Boolean(ic && ic.width > 1);
+        // the icons are about 37x37 and drawn 1:1; a grid item's own picture is scaled into that box
+        const k = icReady ? Math.min(1, 37 / ic.width, 37 / ic.height) : 1;
+        const iw = icReady ? Math.round(ic.width * k) : 37;
+        const pad = Math.floor(5 * S);
+        if (icReady) ctx.drawImage(ic, ox + pad, oy + pad, iw, Math.round(ic.height * k));
+        const mark = it.fail ? failImg : it.ok ? okImg : null;
+        if (mark && mark.width > 1) ctx.drawImage(mark, ox + Math.floor(-5 * S), oy + Math.floor(15 * S));
 
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 3.8;
-        ctx.strokeText(it.txt, ox + 32, oy + 26);
-        ctx.fillStyle = it.fail ? "#f87171" : it.ok ? "#4ade80" : "#ffffff";
-        ctx.fillText(it.txt, ox + 32, oy + 26);
-        ctx.lineWidth = 1;
-        ox += pillW + 16;
+        const tx = ox + iw + Math.floor(7 * S);
+        const tw = pillW - iw - Math.floor(7 * S);
+        let px = 20 * S;
+        for (const size of [20, 18, 16, 14, 13]) {
+          px = size * S;
+          ctx.font = `${px}px 'PvZCafeteria', sans-serif`;
+          if (ctx.measureText(it.txt).width <= tw) break;
+        }
+        const ascent = ctx.measureText("0").actualBoundingBoxAscent || px * 0.7;
+        const style = it.fail ? PVZ_TXT.objectiveFail : it.ok ? PVZ_TXT.objectiveOk : PVZ_TXT.objective;
+        this._drawPvzText(ctx, it.txt, tx, oy + oh / 2 + ascent / 2, `${px.toFixed(1)}px 'PvZCafeteria', sans-serif`, style, "left");
+        ctx.restore();
       }
 
-      this._objHudHitRect = { x: startX - 4, y: oy - 4, w: Math.max(44, ox - startX), h: oh + 8 };
-      this._lastObjHudEndX = ox - 10;
+      const last = pills[pills.length - 1];
+      this._objHudHitRect = { x: pills[0].x - 4, y: oy - 4, w: last.x + last.w - pills[0].x + 8, h: oh + 8 };
     },
 
     _pvzTextBitmap(text, font, st) {
@@ -1553,13 +1612,16 @@ export function installBoardHud() {
         sp = this._getImg(upUrl) ||
           ((kind === "currency" || kind === "gems_buy") ? this._getImg("/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON.png") : null);
       }
+      // "Tier Locked": flat grey button, white text (user's screenshot of the mod's next update, 2026-12-25: fill 136,
+      // bottom edge 71; this sprite's centre is 154 once desaturated, hence 0.88)
+      const grey = disabled && !!(opts && opts.grey);
       if (sp) {
-        if (tintDown) {
+        if (tintDown || grey) {
           ctx.save();
-          ctx.filter = "brightness(0.72)";
+          ctx.filter = grey ? "grayscale(1) brightness(0.88)" : "brightness(0.72)";
         }
         this._draw3SliceHorizontal(ctx, sp, r.x, r.y, r.w, r.h, Math.min(32, Math.floor(r.w * 0.42)));
-        if (tintDown) ctx.restore();
+        if (tintDown || grey) ctx.restore();
       } else {
         ctx.fillStyle = kind === "green" ? "#6d9663" : kind === "blue" ? "#1d6fb8" : "#7d8694";
         ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -1573,7 +1635,7 @@ export function installBoardHud() {
         ctx.drawImage(iconImg, r.x + (r.w - iw) * 0.5, r.y + (r.h - ih) * 0.5, iw, ih);
         return;
       }
-      const btnPx = (opts && opts.fontPx) || (label === "Switch Tier" ? 31 : label === "CONTINUE" ? 34 : 34.5);
+      const btnPx = (opts && opts.fontPx) || (label === "Switch Tier" || label === "Tier Locked" ? 31 : label === "CONTINUE" ? 34 : 34.5);
       const tx = iconImg ? r.x + r.w * 0.57 : r.x + r.w * 0.5;
       const ty = r.y + r.h * 0.5 + btnPx * 0.335;
       if (iconImg) {
@@ -1698,7 +1760,7 @@ export function installBoardHud() {
           if (t >= 2.55) {
             const dimAlpha = clamp((t - 2.55) / 2.00, 0, 1);
             ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha.toFixed(3)})`;
-            ctx.fillRect(0, 0, W, H);
+            this._fillView(ctx);
           }
           if (this.loseZombie) {
             ctx.save();
@@ -1734,7 +1796,7 @@ export function installBoardHud() {
         } else {
           const dimAlpha = clamp(t / 2.00, 0, 1);
           ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha.toFixed(3)})`;
-          ctx.fillRect(0, 0, W, H);
+          this._fillView(ctx);
 
           const y0 = 22, yRest = 320, yApex = 206;
           let cyTxt = y0;
@@ -1771,7 +1833,7 @@ export function installBoardHud() {
         } else if (this.winWhiteElapsed && this.winWhiteElapsed > 0) {
           const wa = clamp(this.winWhiteElapsed / 1.0, 0, 1);
           ctx.fillStyle = `rgba(255, 255, 255, ${wa.toFixed(3)})`;
-          ctx.fillRect(0, 0, W, H);
+          this._fillView(ctx);
         }
       }
 
@@ -1780,23 +1842,23 @@ export function installBoardHud() {
     },
 
     _renderReadySetPlant(ctx, W, H) {
-      const dur = Math.max(0.1, this.readyDuration || 1.85);
+      const dur = Math.max(0.1, this.readyDuration || 1.82);
       const elapsed = clamp(dur - this.readyTimer, 0, dur);
       let word = "PLANT!";
       let scale = 1.0;
       let fontPx = 66;
       let anchorTop = false;
       let yPos = 394;
-      if (elapsed < 0.55) {
+      if (elapsed < 0.5) {
         word = "Ready...";
         fontPx = 50;
-        scale = 1.0 + 0.21 * (elapsed / 0.55);
+        scale = 1.0 + 0.21 * (elapsed / 0.5);
         anchorTop = true;
         yPos = 363;
-      } else if (elapsed < 1.10) {
+      } else if (elapsed < 1.0) {
         word = "Set...";
         fontPx = 44;
-        scale = 1.0 + 0.22 * ((elapsed - 0.55) / 0.55);
+        scale = 1.0 + 0.22 * ((elapsed - 0.5) / 0.5);
         anchorTop = true;
         yPos = 361;
       }
@@ -2029,7 +2091,7 @@ export function installBoardHud() {
 
       ctx.save();
       ctx.fillStyle = "rgba(0, 0, 0, 0.51)";
-      ctx.fillRect(0, 0, W, H);
+      this._fillView(ctx);
       const pauseDown = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON_DOWN.png");
       const pauseUp = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_PAUSE_BUTTON.png");
       const pauseImg = (pauseDown && pauseDown.width > 1 ? pauseDown : null) || (pauseUp && pauseUp.width > 1 ? pauseUp : null);
@@ -2165,7 +2227,13 @@ export function installBoardHud() {
         const kx = track.x + track.w * clamp(val, 0, 1);
         const ky = track.y + track.h * 0.5;
         if (boltImg) {
-          ctx.drawImage(boltImg, kx - 22, ky - 22, 44, 44);
+          // the pause sliders' bolt turns with the value: PauseDialog sets sub_163beec(slider, -8.0f) and
+          // Sexy::Slider::vfunc_37 draws the thumb at value x that angle (clockwise while the value rises)
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.rotate(8 * clamp(val, 0, 1));
+          ctx.drawImage(boltImg, -22, -22, 44, 44);
+          ctx.restore();
         }
       };
 
@@ -2192,7 +2260,7 @@ export function installBoardHud() {
         // height; sub_10de82c stretches DIALOGTEXTURE over it, clipped to inside the border cells, then draws
         // DIALOGBORDER as an image box
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-        ctx.fillRect(0, 0, W, H);
+        this._fillView(ctx);
         const dr = this._getConfirmDialogRect();
         const rx = dr.x, ry = dr.y, rw = dr.w, rh = dr.h - Math.trunc(65 / 2);
         const cell = dlgBorder && dlgBorder.width > 1 ? Math.trunc(dlgBorder.width / 3) : 52;

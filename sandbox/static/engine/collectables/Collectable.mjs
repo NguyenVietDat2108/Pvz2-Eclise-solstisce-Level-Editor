@@ -226,9 +226,10 @@ export function installCollectable() {
           if (s.collecting) {
             if (standaloneTick && !s.isBomb) {
               s.collectElapsed = (s.collectElapsed || 0) + dt;
-              if (s.collectElapsed >= 0.80) {
+              if (s.collectElapsed >= 1.0) {
                 const sunCap = Number(this.maxSunCurrency || 9900);
-                this.sun = clamp((this.sun || 0) + (s.val || 50), 0, sunCap);
+                // AddSunMoney (0xaa4070) only caps the top: the bank may still be below zero
+                this.sun = Math.min(sunCap, (this.sun || 0) + (s.val || 50));
                 this.suns.splice(i, 1);
               }
             }
@@ -470,6 +471,43 @@ export function installCollectable() {
       // OBB COLLECTABLETYPES sun CollectSound is "Play_Spawn_Sun"
       const sfx = s.collectSound || this._h2_pickOrbSpec(s.val, s.isBomb).collectSound || "Play_Spawn_Sun";
       if (sfx) this._playSfx(sfx);
+    },
+
+    // The suns still flying to the bank (sub_aa35e4). Board::CanTakeSunMoney (0xabaf74), TakeSunMoney (0xabae38) and
+    // the seed packets (SeedPacket::vfunc_53, on the tap event 0x5fe640) count them: a tapped sun can be spent at once,
+    // and the bank goes below zero until it lands.
+    _spendableSun() {
+      let total = Number(this.sun) || 0;
+      for (const s of this.suns || []) {
+        if (s && s.collecting && !s.isBomb) total += Number(s.val) || 0;
+      }
+      return total;
+    },
+
+    // SunBank: it only hears the bank change. A landed sun (event 0x5fe6c4, sent by AddSunMoney 0xaa4070) sets the
+    // number to the bank plus every sun still flying, a spend (0x5fe6c0, TakeSunMoney) to the bank alone, and
+    // vfunc_35 (0xce8c84) rolls to it linearly over min(0.005 s per sun, 0.25 s) (vfunc_7 handlers 0xce8448 / 0xce84f8).
+    _stepSunBank(dt) {
+      const sun = Number(this.sun) || 0;
+      if (this._sunSeen === undefined || this._sunDisp === undefined) {
+        this._sunSeen = sun;
+        this._sunDisp = sun;
+        this._sunTarget = sun;
+      }
+      if (sun !== this._sunSeen) {
+        const cap = Number(this.maxSunCurrency || 9900);
+        this._sunTarget = sun > this._sunSeen ? Math.min(cap, this._spendableSun()) : sun;
+        this._sunSeen = sun;
+        this._sunRollLeft = Math.min(0.005 * Math.abs(this._sunTarget - this._sunDisp), 0.25);
+      }
+      const left = Number(this._sunRollLeft) || 0;
+      if (left > dt) {
+        this._sunDisp += Math.trunc(((this._sunTarget - this._sunDisp) / left) * dt);
+        this._sunRollLeft = left - dt;
+      } else {
+        this._sunDisp = this._sunTarget ?? sun;
+        this._sunRollLeft = 0;
+      }
     },
 
     _collectEndLevelBag() {

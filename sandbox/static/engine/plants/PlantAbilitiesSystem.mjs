@@ -9,6 +9,7 @@ import { removeLilyPadsAt } from "../boardEntities/PlantGroup.mjs";
 import { getGridMeta, getPlantMeta, getPlantTierProps, getZombieMeta } from "../core/UpdateCaches.mjs";
 import { rayHitsGroundPlane2D } from "../core/Collision2D.mjs";
 import { evalRestrictionSet, hasExact } from "../core/RtidHelpers.mjs";
+import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 
 export function isWarmPlantEntity(sim, p) {
   if (!p) return false;
@@ -36,17 +37,17 @@ export function startThymeWarpFx(sim, z, clip) {
 
 export function startPotatoMineSwell(sim, p) {
   if (!p || p._mineSwellState) return;
-  // Armed/swelling Potato Mine & Primal Potato Mine are non-blocking: zombies walk freely right through during the 17f swell!
+  // Armed/swelling Potato Mine & Primal Potato Mine are non-blocking: zombies walk freely right through during the swell!
+  // PlantPotatomine::vfunc_36 (0xe237a0) detonates when the "attack" clip has finished; the Primal Potato Mine clip posts
+  // its own Attack_Start (frame 1) and Attack_Explode (frame 17) sounds.
   p.invulnerable = true;
   p._ccSkipBlendOnce = true;
+  const pamPm = sim._getPam("plant", p.id);
+  const rigPm = globalThis.SolsticeAnimRig;
   p._mineSwellState = {
     elapsed: 0,
-    dur: 17.0 / 30.0,
+    dur: (rigPm && pamPm && rigPm.getClipDuration) ? rigPm.getClipDuration(pamPm, "attack", 20.0 / 30.0) : 20.0 / 30.0,
   };
-  const lowIdPm = String(p.id || "").toLowerCase();
-  if (typeof sim._playSfx === "function" && lowIdPm.includes("primal")) {
-    sim._playSfx("Play_Plant_PrimalPotatoMine_Attack_Start");
-  }
 }
 
 export function triggerStalliaAttack(sim, p) {
@@ -403,8 +404,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
     if (typeof p.remainingSmashes !== "number") p.remainingSmashes = 3;
     if (p.remainingSmashes > 1) {
       p.remainingSmashes--;
-      p.biteFlashTimer = 0.11;
-      p.eatFlashTimer = 0.11;
+      flashDamagedPlant(p);
       return false;
     }
     p.remainingSmashes = 0;
@@ -613,8 +613,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
         p.hp -= remCrush;
       }
       p.regenTimer = 0;
-      p.biteFlashTimer = 0.11;
-      p.eatFlashTimer = 0.11;
+      flashDamagedPlant(p);
       if (attackerZ && attackerZ.eating) attackerZ.eating = false;
       return false;
     }
@@ -633,8 +632,7 @@ export function squishPlant(sim, p, attackerZ = null, rawCrushDmg = 1500) {
       }
     }
     p.regenTimer = 0;
-    p.biteFlashTimer = 0.11;
-    p.eatFlashTimer = 0.11;
+    flashDamagedPlant(p);
     if (attackerZ && attackerZ.eating) attackerZ.eating = false;
     return false;
   }

@@ -443,7 +443,6 @@ export class SeedPacket {
       isAlmanacSelected = false,
       isPickedInChooser = false,
       isDimmed = false,
-      isLocked = false,
       isConveyor = false,
       readyFlashTimer = 0,
       showTierBadge = true,
@@ -648,14 +647,6 @@ export class SeedPacket {
         ctx.strokeStyle = "#f0abfc";
         ctx.lineWidth = 3;
         ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
-      }
-    }
-
-    // 8. Locked preset badge (IMAGE_UI_PACKETS_LOCK_SMALL)
-    if (isLocked) {
-      const lockImg = renderer.getUiImage("/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png");
-      if (lockImg && lockImg._loadedOk) {
-        ctx.drawImage(lockImg, x + Math.round(5 * scale), y + h - Math.round(27 * scale), Math.round(19 * scale), Math.round(25 * scale));
       }
     }
 

@@ -45,6 +45,7 @@ STATE_FORMAT = "solstice-level-state/2"
 VIEW_LOCAL_DOMAINS = ("CurrentLevel", ".")
 LEVELMODULES_PACKAGE = "LEVELMODULES.json"
 PROPERTYSHEETS_PACKAGE = "PROPERTYSHEETS.json"
+BOARDGRIDMAPS_PACKAGE = "BOARDGRIDMAPS.json"
 _SKIP = object()
 
 
@@ -232,7 +233,8 @@ GROUPS = [
     _Group("seedBank", "seedBank", "SeedBankProperties", "modules", special="seedbank",
            fields=[("seedSlots", "OverrideSeedSlotsCount", None), ("includePlants", "PlantIncludeList", None),
                    ("excludePlants", "PlantExcludeList", None), ("dropDelayConditions", "DropDelayConditions", None),
-                   ("speedConditions", "SpeedConditions", None), ("manualPacketSpawning", "ManualPacketSpawning", None)],
+                   ("speedConditions", "SpeedConditions", None), ("manualPacketSpawning", "ManualPacketSpawning", None),
+                   ("excludeSunProducers", "ExcludeListSunProducers", None)],
            lists=[("presetPlants", "PresetPlantList", E_PRESET_PLANT), ("conveyorPlants", "InitialPlantList", E_CONVEYOR_PLANT)]),
     _Group("planks", "lawn", "PiratePlankProperties", "modules", fields=[("plankRows", "PlankRows", None)]),
     _Group("railcarts", "lawn", "RailcartProperties", "modules", fields=[("railcartType", "RailcartType", None)],
@@ -257,7 +259,8 @@ GROUPS = [
            fields=[("killCount", "ZombiesToKill", None), ("killTime", "Time", None)]),
     _Group("levelTimer", "challenges", "StarChallengeLevelTimerProperties", "challenges", fields=[("levelTimer", "TimeLimit", None)]),
     _Group("targetScore", "challenges", "StarChallengeTargetScoreProps", "challenges",
-           fields=[("targetScore", "TargetScore", None), ("targetScoreDesc", "Description", None)]),
+           fields=[("targetScore", "TargetScore", None), ("targetScoreDesc", "Description", None),
+                   ("targetScoreFailDesc", "DescriptionFailure", None)]),
     _Group("zombieConditions", "challenges", "ApplyZombieConditionsChallengeProps", "challenges",
            fields=[("zombieConditionsCount", "NumZombieConditionsToApply", None)]),
     _Group("defeatZombies", "challenges", "DefeatZombiesOfTypeChallengeProps", "challenges",
@@ -288,6 +291,7 @@ MOLD_CHALLENGE_CLASS = "MoldColonyChallengeProps"
 MOLD_FIELD, MOLD_VALUES = "Locations", "Values"
 MOLD_BOARD_CLASS = "BoardGridMapProps"
 CHALLENGE_MODULE_CLASS = "StarChallengeModuleProperties"
+SCORING_MODULE_CLASS = "LevelScoringModuleProperties"
 WAVE_MANAGER_CLASS = "WaveManagerProperties"
 WAVE_MODULE_CLASS = "WaveManagerModuleProperties"
 WAVE_LINK_FIELD = "WaveManagerProps"
@@ -349,7 +353,9 @@ class _Lvl(object):
             self.challenge_modules.append(e["obj"])
             groups = self.od(e["obj"]).get("Challenges") if self.od(e["obj"]) else None
             if isinstance(groups, list):
-                for g, grp in enumerate(groups):
+                # BaseChallengeModule::v23 (0x8cb450) starts only Challenges[Board+0x304], which is 0 in a level: the
+                # objectives of a later group never run, so they are not shown (and are written back as they are)
+                for g, grp in enumerate(groups[:1]):
                     if isinstance(grp, list):
                         for k, v in enumerate(grp):
                             self.challenges.append(self.entry(v, ["objects", e["obj"], "objdata", "Challenges", g, k]))
@@ -574,6 +580,11 @@ def _build(doc):
         if bod is not None and MOLD_VALUES in bod:
             lawn["mold"] = copy.deepcopy(bod[MOLD_VALUES])
             lawn["_refs"]["mold"] = L.ref(bi, ["objects", bi])
+        elif bi is None and mod:
+            shared = _core.package_objects_by_alias(BOARDGRIDMAPS_PACKAGE).get(parse_rtid(mod.get(MOLD_FIELD))[0])
+            sod = shared.get("objdata") if shared else None
+            if isinstance(sod, dict) and MOLD_VALUES in sod:   # RTID(Cowboy31@BoardGridMaps): a map several levels share
+                lawn["mold"] = copy.deepcopy(sod[MOLD_VALUES])
 
     # ---- wave manager
     wc = views["waveConfig"]
@@ -1038,6 +1049,12 @@ class _Compiler(object):
             self.pending_wm_links.append(od)
         idx, rt = self.new_object(objclass, od)
         self.add_reference(g.home, rt)
+        if (g.key == "targetScore" and not any(SCORING_MODULE_CLASS in e["chain"] for e in self.L.modules)
+                and not any(o.get("objclass") == SCORING_MODULE_CLASS for o in self.objs)):
+            # no LevelScoringSubsystem without its module: the score would stay 0 (values of the levels that have one)
+            _i, srt = self.new_object(SCORING_MODULE_CLASS, {"PlantBonusMultiplier": 0, "PlantBonuses": [],
+                                                             "ScoringRulesType": "NoMultiplier", "StartingPlantfood": 0})
+            self.add_reference("modules", srt)
 
     # ------------------------------------------------------------------ lawn
     def apply_lawn(self):
@@ -1091,8 +1108,9 @@ class _Compiler(object):
         if value is None:
             self.remove_claim(e)
             return
-        if bi is None:
-            self.warn("lawn.mold: the mold challenge's %s does not name a board object of this level; not written" % MOLD_FIELD)
+        if bi is None:                       # a shared BoardGridMaps map: this level gets a map of its own
+            _bidx, brt = self.new_object(MOLD_BOARD_CLASS, {MOLD_VALUES: copy.deepcopy(value)})
+            self.group_objdata(e)[MOLD_FIELD] = brt
             return
         o = self.objs[bi]
         if not isinstance(o.get("objdata"), dict):
@@ -1271,7 +1289,9 @@ class _Compiler(object):
                     groups.insert(0, [])
                 groups[0].extend(ops["append"])
             else:
-                _i, rt = self.new_object(CHALLENGE_MODULE_CLASS, {"Challenges": [list(ops["append"])]})
+                # StarChallengeModule::v17 (0x8caf64): without the flag the objectives wait for the level to be won once
+                _i, rt = self.new_object(CHALLENGE_MODULE_CLASS, {"Challenges": [list(ops["append"])],
+                                                                  "ChallengesAlwaysAvailable": True})
                 self.mod_ops["append"].append(rt)
 
     def apply_module_ops(self):
@@ -1475,3 +1495,10 @@ def validate_level_json(level_doc, ext_sets=None):
     for (t, d), n in sorted(ext_missing.items()):
         warnings.append("RTID(%s@%s) not found in the OBB packages (%d reference(s))" % (t, d, n))
     return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
+
+
+# =============================================================================================== objective workshop
+# More fields per objective and several objectives of one class (challenges.extraObjectives): see objective_ext.py
+import objective_ext  # noqa: E402
+
+objective_ext.install(globals())

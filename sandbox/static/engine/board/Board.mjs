@@ -4,12 +4,18 @@
  * ============================================================================ */
 import { initTide } from "../levelModules/TideRuntime.mjs";
 import { resolveStaticWwiseBgmPlan, resolveWorldMusicSuffix } from "../audio/WwiseBgmTable.mjs";
-import { WwiseMusicPlayer } from "../audio/WwiseMusicEngine.mjs";
+import { WwiseMusicPlayer, walkSwitchTree, wwiseHash, GROUP_WORLD, FADE_OUT_SHAPES } from "../audio/WwiseMusicEngine.mjs";
+import { WwiseSfxPlayer } from "../audio/WwiseSfxEngine.mjs";
+import { isOffLawnShooter, resetOffLawnObjective } from "./OffLawnObjective.mjs";
 import {
   VIEWPORT_SPACE,
   getViewportUseLawnZoom,
   setViewportUseLawnZoom,
   onViewportSpaceChange,
+  computeIntroCamera,
+  BATTLE_CAM_X,
+  HUD_SHIFT_LEFT,
+  HUD_SHIFT_RIGHT,
 } from "../core/BoardCoordinates.mjs";
 import {
   getPlantTierProps,
@@ -17,6 +23,7 @@ import {
 } from "../core/UpdateCaches.mjs";
 import {
   evaluateEndOfLevelChallenges,
+  spendSun,
   triggerObjectiveFail,
 } from "../levelModules/ChallengeSystem.mjs";
 import {
@@ -29,6 +36,21 @@ import { launchRewardBag, tapRewardBag } from "../collectables/RewardBag.mjs";
 import { stepBoard } from "./BoardStep.mjs";
 import { getPortalMeta } from "../gridItems/PortalSystem.mjs";
 import { PIRATE_STAGE_IMAGE_URLS } from "../boardEntities/PirateStageRender.mjs";
+
+// The battle draws in the 1366x768 design frame on a wider canvas (VIEWPORT_SPACE.ORIGIN_X, BoardCoordinates), so
+// every absolute transform of its context is moved right by that margin; offscreen canvases are left alone
+function installViewOrigin(ctx) {
+  if (!ctx || ctx._viewOriginInstalled || typeof ctx.setTransform !== "function") return;
+  const set = ctx.setTransform.bind(ctx);
+  ctx.setTransform = (a, b, c, d, e, f) => {
+    const ox = VIEWPORT_SPACE.ORIGIN_X;
+    if (a === undefined) return set(1, 0, 0, 1, ox, 0);
+    if (typeof a === "object") return set(a.a, a.b, a.c, a.d, a.e + ox, a.f);
+    return set(a, b, c, d, e + ox, f);
+  };
+  ctx.resetTransform = () => set(1, 0, 0, 1, VIEWPORT_SPACE.ORIGIN_X, 0);
+  ctx._viewOriginInstalled = true;
+}
 
 let _installBoard_done = false;
 export function installBoard() {
@@ -64,28 +86,50 @@ export function installBoard() {
     BOARD_TO_PX = vp.BOARD_TO_SCREEN_X;
   });
 
-  const ASSET_VER = "v288";
+  // Battle state that its own code creates on the board only when first needed: missing here means not started yet.
+  const BATTLE_LEFTOVERS = [
+    // screen effects and squashed plants
+    "boardShakeTimer", "boardShakeMag", "shakeTimer", "shakeAmpX", "shakeAmpY", "screenFlash", "_shadowBombFlashTimer",
+    "_stalliaScreenFade", "squishedPlants", "blueberryClouds", "_w4bLavaPools",
+    // objectives
+    "_flowerLineState", "_flowerStateElapsed", "_endangeredUnderAttack", "_endangeredDangerCells", "_objFlashCooldown",
+    "_w6cZombossDefeatElapsed", "_allStarSmashedPlant53d", "_iceageWeaselTriggeredSlider",
+    // plants
+    "_placedPowerPlantCount", "_squashReservedCells", "_electricCurrantFenceSystem", "_cppCoconutWatchList",
+    "_missileToeListeners", "_marigoldGameSystem", "_sunBeanSubsystem", "_sweetPotatoSubsystem", "_w4bActiveConcealmint",
+    "_activeShrinkMultiplier", "_bloverBlownTicker", "_lastPlantedNonImitater", "_pendingImitaterSpec",
+    "_lastStackedPlant", "_lastFirstAidPlant", "_suppressPlantingSplatOnce", "_suppressNextPlantingFx", "_w6bRevivingNow",
+    // zombies, loot and the pointer
+    "_explorerTrackedSet", "_trackedGargantuars", "_raSubsystemTracked", "_yetiVoxActiveSet", "m_waveSpawn",
+    "m_waveSpawnIdx", "m_lootPlan", "_pfFromLawn", "_rightClickSweep", "isPaintingSandbox", "_sandboxPlantDropActive",
+  ];
+
+  // Same query as app.js `assetVerQuery`, so art the start-up screen already fetched is the art the board asks for.
+  const ASSET_VER = "288";
   const PAM_SCALE = 0.78;
   let _pamUidCounter = 0;
 
   // 1366x768 In-Game HUD Geometry (calibrated 1:1 to PvZ2 Solstice baseline)
-  const HUD_SUN_HIT = { x: 10, y: 0, w: 160, h: 68 };
-  const HUD_ZG_RECT = { x: 8, y: 8, w: 64, h: 64 };
-  const HUD_ALMANAC_RECT = { x: 76, y: 8, w: 64, h: 64 };
-  const SEED_COL_X = 6;
+  // HUD_L / HUD_R: the side clusters' shift to the screen's edges on the wide view (BoardCoordinates)
+  const HUD_L = HUD_SHIFT_LEFT;
+  const HUD_R = HUD_SHIFT_RIGHT;
+  const HUD_SUN_HIT = { x: 10 + HUD_L, y: 0, w: 160, h: 68 };
+  const HUD_ZG_RECT = { x: 8 + HUD_L, y: 8, w: 64, h: 64 };
+  const HUD_ALMANAC_RECT = { x: 76 + HUD_L, y: 8, w: 64, h: 64 };
+  const SEED_COL_X = 6 + HUD_L;
   const SEED_COL_Y = 86;
   const SEED_PKT_W = 119;
   const SEED_PKT_H = 75;
   const SEED_PKT_GAP = 1;
 
-  const CONV_RECT = { x: 18, y: 0, w: 132, h: 768 };
-  const HUD_PF_RECT = { x: 192, y: 684, w: 158, h: 88 };
-  const HUD_SHOVEL_RECT = { x: 1246, y: 684, w: 79, h: 79 };
+  const CONV_RECT = { x: 18 + HUD_L, y: 0, w: 132, h: 768 };
+  const HUD_PF_RECT = { x: 192 + HUD_L, y: 684, w: 158, h: 88 };
+  const HUD_SHOVEL_RECT = { x: 1246 + HUD_R, y: 684, w: 79, h: 79 };
   const HUD_METER_RECT = { x: 440, y: 14, w: 320, h: 33 };  // UIProgressBar 250x35 units (UI_LAYOUT.json), frame art 33 px tall
-  const HUD_COIN_RECT = { x: 1026, y: 9, w: 174, h: 59 };
-  const HUD_FAST_RECT = { x: 1208, y: 10, w: 70, h: 70 };
-  const HUD_PAUSE_RECT = { x: 1286, y: 10, w: 70, h: 70 };
-  const HUD_VIEW_ZOMBIES_RECT = { x: 1286, y: 88, w: 70, h: 70 };
+  const HUD_COIN_RECT = { x: 1026 + HUD_R, y: 9, w: 174, h: 59 };
+  const HUD_FAST_RECT = { x: 1208 + HUD_R, y: 10, w: 70, h: 70 };
+  const HUD_PAUSE_RECT = { x: 1286 + HUD_R, y: 10, w: 70, h: 70 };
+  const HUD_VIEW_ZOMBIES_RECT = { x: 1286 + HUD_R, y: 88, w: 70, h: 70 };
 
   // In-canvas Pause Modal & Outcome Button Geometry
   const PAUSE_BOX = { x: 278, y: 295, w: 808, h: 305 };
@@ -103,26 +147,25 @@ export function installBoard() {
   // Pre-Battle Seed Chooser & PVZ2UILevelUpgradeDialog Geometry
   // Device capture: the dialog rim is ~2/3 of the 768 DIALOGBORDER band and its inner edge sits ~8 units right of the
   // last card column, so the level tab hanging off that column (+7.5 past the card) stays whole against the rim
-  const CHOOSER_PANEL = { x: 128, y: 75, w: 669, h: 678 };
+  const CHOOSER_PANEL = { x: 128 + HUD_L, y: 75, w: 669, h: 678 };
   const CHOOSER_PANEL_RIM_SCALE = 2 / 3;
-  const CHOOSER_CARD_RECT = { x: 148.3, y: 91.8, w: 626.5, h: 241 };
-  const CHOOSER_FAV_RECT = { x: 158, y: 105, w: 56, h: 44 };
-  const CHOOSER_SORT_RECT = { x: 710, y: 102, w: 51, h: 51 };
-  const CHOOSER_PREVIEW_RECT = { x: 160, y: 169, w: 200, h: 148 };
-  const CHOOSER_COSTUME_RECT = { x: 318, y: 175, w: 36, h: 31 };
-  const CHOOSER_SWITCH_TIER_RECT = { x: 370.5, y: 271.5, w: 211, h: 48 };
-  const CHOOSER_BOOST_RECT = { x: 594, y: 271.5, w: 153, h: 46 };
-  const CHOOSER_GRID_RECT = { x: 142, y: 329, w: 641, h: 415 };
-  const CHOOSER_PKT_X0 = 149.4;
+  const CHOOSER_CARD_RECT = { x: 148.3 + HUD_L, y: 91.8, w: 626.5, h: 241 };
+  const CHOOSER_FAV_RECT = { x: 158 + HUD_L, y: 105, w: 56, h: 44 };
+  const CHOOSER_SORT_RECT = { x: 710 + HUD_L, y: 102, w: 51, h: 51 };
+  const CHOOSER_PREVIEW_RECT = { x: 160 + HUD_L, y: 169, w: 200, h: 148 };
+  const CHOOSER_COSTUME_RECT = { x: 318 + HUD_L, y: 175, w: 36, h: 31 };
+  const CHOOSER_SWITCH_TIER_RECT = { x: 370.5 + HUD_L, y: 271.5, w: 211, h: 48 };
+  const CHOOSER_BOOST_RECT = { x: 594 + HUD_L, y: 271.5, w: 153, h: 46 };
+  const CHOOSER_GRID_RECT = { x: 142 + HUD_L, y: 329, w: 641, h: 415 };
+  const CHOOSER_PKT_X0 = 149.4 + HUD_L;
   const CHOOSER_PKT_Y0 = 350.9;
   const CHOOSER_CELL_W = 126.57;
   const CHOOSER_CELL_H = 83.03;
-  const CHOOSER_RELOAD_RECT = { x: 5.1, y: 703.5, w: 119.5, h: 63.2 };
-  const CHOOSER_ROCK_RECT = { x: 1138.9, y: 691.5, w: 216.9, h: 63.2 };
-  // Taller than before (user request): four rows of tier stats end at y 642, so the card reaches y 744 and CONTINUE
-  // sits inside it below the last row
-  const TIER_MODAL_BOX = { x: 3.1, y: 155.8, w: 1360, h: 588 };
-  const TIER_MODAL_CONT_RECT = { x: 607.9, y: 662, w: 150.3, h: 63.2 };
+  const CHOOSER_RELOAD_RECT = { x: 5.1 + HUD_L, y: 703.5, w: 119.5, h: 63.2 };
+  const CHOOSER_ROCK_RECT = { x: 1138.9 + HUD_R, y: 691.5, w: 216.9, h: 63.2 };
+  // "Tier swap completed!" dialog: the card's visible edges and CONTINUE straddling its bottom, as in the real game
+  const TIER_MODAL_BOX = { x: 3.1, y: 158, w: 1360, h: 452 };
+  const TIER_MODAL_CONT_RECT = { x: 607.9, y: 571, w: 150.3, h: 63.2 };
   const TIER_T_SLIDE = 0.22;
   const TIER_T_CONTENT = 0.78;
   const TIER_T_COUNT0 = 1.30;
@@ -191,6 +234,11 @@ export function installBoard() {
     valueYellow: { fill: "#f0c222", outline: "#000000", outlineW: 2.4, shadow: "rgba(0,0,0,0.6)", sdx: 0.8, sdy: 0.9, sblur: 0 },
     valueGreen: { fill: "#00d600", outline: "#000000", outlineW: 2.4, shadow: "rgba(0,0,0,0.6)", sdx: 0.8, sdy: 0.9, sblur: 0 },
     counter: { fill: "#ffffff", outline: "#000000", outlineW: 2.4, shadow: "rgba(0,0,0,0.5)", sdx: 0.8, sdy: 1.2, sblur: 0 },
+    // BLACK_26_SHADED (FONTS.json Effect "Shadow"): a drop shadow, no outline
+    // UNVERIFIED: the shadow's offset and softness are PrimeText's, set by eye from the HUD counter in footage
+    objective: { fill: "#ffffff", outline: "", outlineW: 0, shadow: "rgba(0,0,0,0.8)", sdx: 1.2, sdy: 1.8, sblur: 0.6 },
+    objectiveOk: { fill: "#4ade80", outline: "", outlineW: 0, shadow: "rgba(0,0,0,0.8)", sdx: 1.2, sdy: 1.8, sblur: 0.6 },
+    objectiveFail: { fill: "#f87171", outline: "", outlineW: 0, shadow: "rgba(0,0,0,0.8)", sdx: 1.2, sdy: 1.8, sblur: 0.6 },
   };
 
   function clamp(v, lo, hi) {
@@ -245,6 +293,7 @@ export function installBoard() {
       this._initApkModulesAndEntityLists();
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
+      installViewOrigin(this.ctx);
       this.hooks = hooks || {};
       this.useLawnZoom = getViewportUseLawnZoom();
       this.LAWN_X = LAWN_X;
@@ -297,6 +346,7 @@ export function installBoard() {
       this.godSandbox = true;
       this.autoSun = false;
       this.infSun = false;
+      this.autoFillPf = false; // toolbar "Tự nạp PF": the bank stays full
       this.coins = 0;
       this.bonusStartingSun = true;
       // Profile upgrades (the "cups" of GAMEFEATURES.json) keyed by engine feature name; the editor's cup menu sets them.
@@ -309,11 +359,15 @@ export function installBoard() {
 
       this.battlePhase = "playing";
       this.introElapsed = 0;
+      this.levelTitleElapsed = null;
       this.introHoldDur = 0.0;
-      this.introPanDur = 1.20;
-      this.introStreetHoldDur = 0.45;
-      this.introReturnDur = 1.20;
+      this.introPanDur = 1.5;
+      this.introMidDur = 1.5;
+      this.introStreetHoldDur = 0;
+      this.introReturnDur = 1.5;
+      this.introStartCamX = 0;
       this.introStreetCamX = 468;
+      this.introChooserCamX = 364;
       this.objectivesDismissed = false;
       this.objectivesFadeElapsed = 0;
       this.restartConfirmOpen = false;
@@ -340,7 +394,7 @@ export function installBoard() {
       this.pauseAnimProg = 0;
       this.winElapsed = 0;
       this.readyTimer = 0;
-      this.readyDuration = 1.85;
+      this.readyDuration = 1.82;
       this.chooserTier = 1;
       this.chooserPlantTiers = {};
       this.chooserInspectedId = this._defaultChooserPlantId || "";
@@ -550,6 +604,42 @@ export function installBoard() {
 
     // The live stage module takes the level's C++ stage class (LEVELMODULES.json <X>StageProperties -> <X>Stage, e.g.
     // EgyptStage; StageModuleProperties -> StageModule), so the boardEntities stage modules' ported slots reach it
+    // A stage the level defines itself (LevelDefinition.StageModule "RTID(Name@CurrentLevel)") is drawn and typed like
+    // the shared stage with the same background art; its own fields are the ones the level wrote.
+    _levelStageBase() {
+      if (!this.stageMap || this.stageMap.has(this.stageId)) return null;
+      const own = this._ownStageObject();
+      if (!own) return null;
+      if (this._levelStage && this._levelStage.own === own) return this._levelStage.base;
+      const od = own.objdata;
+      const stages = Array.from(this.stageMap.values());
+      const sameArt = (s) => s.backgroundImagePrefix === od.BackgroundImagePrefix;
+      const base = stages.find((s) => sameArt(s) && s.objclass === own.objclass) || stages.find(sameArt)
+        || stages.find((s) => s.objclass === own.objclass) || null;
+      const modules = this.catalog && this.catalog.levelModules;
+      const shared = base && modules && modules[base.id];
+      if (shared) {
+        modules[this.stageId] = { ...shared, id: this.stageId, aliases: [this.stageId], obb: { ...shared.obb, objdata: od } };
+      }
+      this._levelStage = { own, base };
+      return base;
+    }
+
+    _resolveStageInfo() {
+      const known = this.stageMap.get(this.stageId);
+      if (known) return known;
+      const base = this._levelStageBase();
+      if (!base) return { prefix: "", isTideStage: false };
+      const od = this._ownStageObject().objdata;
+      return { ...base, prefix: od.StagePrefix || base.prefix, musicSuffix: od.MusicSuffix || base.musicSuffix };
+    }
+
+    /** The stage id the background image is asked for. */
+    _stageArtId(id = this.stageId) {
+      const base = id === this.stageId ? this._levelStageBase() : null;
+      return base ? base.id : id;
+    }
+
     _promoteStageModuleToLevelStage() {
       if (typeof window !== "undefined") window.__solsticeActiveBoard = this;
       const Reg = window.PvZ2Apk && window.PvZ2Apk.RtClassRegistry;
@@ -890,7 +980,6 @@ export function installBoard() {
         "/api/asset/ui/IMAGE_UI_PACKETS_HOMELESS.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_ICEAGE.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LOCKED.png",
-        "/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LOSTCITY.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_MODERN.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_PIRATE.png",
@@ -1944,15 +2033,19 @@ export function installBoard() {
       const adaptedGridItems = [];
       this._baseGridMap = new Map();
       this._powerTileByClass = new Map();
+      // Two GridItemTypes can share a name (spend_100..1000: the statue levels put at column -2, later the sun meter);
+      // the first declaration is used
+      const addGrid = (key, ag) => {
+        const low = String(key).toLowerCase();
+        if (!this._baseGridMap.has(low)) this._baseGridMap.set(low, ag);
+      };
       for (let i = 0; i < rawGridItems.length; i++) {
         const ag = this._h1_adaptGridItemRecord(rawGridItems[i], classDefaults, defaultPtDelay);
         adaptedGridItems.push(ag);
-        this._baseGridMap.set(ag.id.toLowerCase(), ag);
-        if (ag.typeName) this._baseGridMap.set(String(ag.typeName).toLowerCase(), ag);
+        addGrid(ag.id, ag);
+        if (ag.typeName) addGrid(ag.typeName, ag);
         if (Array.isArray(ag.aliases)) {
-          for (let j = 0; j < ag.aliases.length; j++) {
-            this._baseGridMap.set(String(ag.aliases[j]).toLowerCase(), ag);
-          }
+          for (let j = 0; j < ag.aliases.length; j++) addGrid(ag.aliases[j], ag);
         }
         if (ag.isPowerTile && ag.tileClass) {
           this._powerTileByClass.set(String(ag.tileClass).toLowerCase(), ag.id);
@@ -2447,7 +2540,7 @@ export function installBoard() {
 
     _h1_extractDefeatTargetSpec(ch) {
       const raw = ch && (ch.defeatTypesToKill ?? ch.defeatZombieType ?? null);
-      if (!raw) return { listType: "includelist", ids: [] };
+      if (!raw) return { listType: "excludelist", ids: [] }; // the class default: every zombie counts
       if (typeof raw === "string") {
         const s = raw.trim().toLowerCase();
         return { listType: "includelist", ids: s ? [s] : [] };
@@ -2809,10 +2902,10 @@ export function installBoard() {
         } else if (mOc === "VictoryOutroProperties" && this.victoryOutrosMap[parsed.alias]) {
           simState.victoryOutroConfig = this.victoryOutrosMap[parsed.alias];
         } else if (mOc === "ConveyorSeedBankProperties") {
-          if (mOd.ManualPacketSpawning !== undefined) sb.manualPacketSpawning = Boolean(mOd.ManualPacketSpawning);
-          if (typeof mOd.InitialDelay === "number") sb.initialDelay = mOd.InitialDelay;
-          if (Array.isArray(mOd.DropDelayConditions)) sb.dropDelayConditions = mOd.DropDelayConditions;
-          if (Array.isArray(mOd.SpeedConditions)) sb.speedConditions = mOd.SpeedConditions;
+          // the seed bank section carries these when the belt is the level's first bank; fill only what it left out
+          if (sb.manualPacketSpawning == null && mOd.ManualPacketSpawning !== undefined) sb.manualPacketSpawning = Boolean(mOd.ManualPacketSpawning);
+          if (sb.dropDelayConditions == null && Array.isArray(mOd.DropDelayConditions)) sb.dropDelayConditions = mOd.DropDelayConditions;
+          if (sb.speedConditions == null && Array.isArray(mOd.SpeedConditions)) sb.speedConditions = mOd.SpeedConditions;
         } else if (mOc === "LastStandMinigameProperties") {
           if (typeof mOd.AdditionalStartingSun === "number") {
             ch.lastStandAdditionalSun = mOd.AdditionalStartingSun;
@@ -3008,37 +3101,58 @@ export function installBoard() {
         }
       }
 
-      // 3. SeedBank level -> tier mapping (preserving level: -1 / null vs fixed 0..N)
-      if (Array.isArray(sb.presetPlants)) {
-        const mappedPreset = [];
-        for (let i = 0; i < sb.presetPlants.length; i++) {
-          const pp = sb.presetPlants[i];
-          const item = typeof pp === "string" ? { id: pp, level: null } : { ...pp };
-          const lvInfo = this._h1_levelToTier(item.id, item.level, fixedPlantLevel);
-          item.tier = item.tier || lvInfo.tier;
-          item.isAccountLevel = lvInfo.isAccountLevel;
-          item.rawLevelIndex = lvInfo.rawLevelIndex;
-          mappedPreset.push(item);
-        }
-        sb.presetPlants = mappedPreset;
-      } else {
-        sb.presetPlants = [];
+      // 2b. A second seed bank (EGYPT25, ICEAGE13, SOLARBANK...): the game builds a widget for each SeedBank module,
+      // while the seed bank section holds the first one only
+      const banks = simState.runtimeModules.filter((m) => m.objclass === "SeedBankProperties" || m.objclass === "ConveyorSeedBankProperties");
+      const firstIsBelt = String(sb.mode || "").toLowerCase() === "conveyor";
+      const second = banks.slice(1).find((m) => (m.objclass === "ConveyorSeedBankProperties") !== firstIsBelt);
+      delete sb.sideBelt;
+      delete sb.sidePresetPlants;
+      const rawPlant = (e) => (typeof e === "string" ? { id: e, level: null } : {
+        id: String((e && e.PlantType) || ""),
+        level: e && typeof e.Level === "number" ? e.Level : null,
+        weight: e && e.Weight,
+        minCount: e && e.MinCount,
+        minWeightFactor: e && e.MinWeightFactor,
+        maxCount: e && e.MaxCount,
+        maxWeightFactor: e && e.MaxWeightFactor,
+        maxDelivered: e && e.MaxDelivered,
+        maxCountCooldownSeconds: e && e.MaxCountCooldownSeconds,
+        forceBoosted: e && e.ForceBoosted,
+      });
+      if (second && firstIsBelt) {
+        sb.sidePresetPlants = (second.objdata.PresetPlantList || []).map(rawPlant).filter((p) => p.id);
+      } else if (second) {
+        sb.sideBelt = {
+          plants: (second.objdata.InitialPlantList || []).map(rawPlant).filter((p) => p.id),
+          dropDelayConditions: second.objdata.DropDelayConditions,
+          speedConditions: second.objdata.SpeedConditions,
+          manualPacketSpawning: second.objdata.ManualPacketSpawning,
+        };
       }
 
-      if (Array.isArray(sb.conveyorPlants)) {
-        const mappedConv = [];
-        for (let i = 0; i < sb.conveyorPlants.length; i++) {
-          const cp = { ...sb.conveyorPlants[i] };
-          const lvInfo = this._h1_levelToTier(cp.id, cp.level, fixedPlantLevel);
-          cp.tier = cp.tier || lvInfo.tier;
-          cp.isAccountLevel = lvInfo.isAccountLevel;
-          cp.rawLevelIndex = lvInfo.rawLevelIndex;
-          mappedConv.push(cp);
-        }
-        sb.conveyorPlants = mappedConv;
-      } else {
-        sb.conveyorPlants = [];
-      }
+      // 3. SeedBank level -> tier mapping (preserving level: -1 / null vs fixed 0..N)
+      const withTiers = (list) => (Array.isArray(list) ? list : []).map((pp) => {
+        const item = typeof pp === "string" ? { id: pp, level: null } : { ...pp };
+        const lvInfo = this._h1_levelToTier(item.id, item.levelIndex ?? item.level, fixedPlantLevel);
+        item.tier = item.tier || lvInfo.tier;
+        item.isAccountLevel = lvInfo.isAccountLevel;
+        item.rawLevelIndex = lvInfo.rawLevelIndex;
+        return item;
+      });
+      // PresetPlantList "Level". A preset (lock and loaded) bank counts from 0: 1-6 Bloomerang 0, 1, 2 are tiers I, II,
+      // III. The Seed Chooser counts from 1: libPVZ2 0x984d30 gives the packet Level - 1, and the player's own tier for
+      // 0 or below (HMG-4 Homing Thistle 1 is tier I, S-9 Akee 3 is tier III). Both user-confirmed 2026-12-25. Locking
+      // the tier comes from the mod's next update (user-confirmed 2026-12-25): this APK has no code for the lock.
+      const fromOne = (list) => (Array.isArray(list) ? list : []).map((pp) => (
+        pp && typeof pp === "object" && pp.level !== null && pp.level !== undefined && pp.level !== ""
+          ? { ...pp, levelIndex: Number(pp.level) >= 1 ? Number(pp.level) - 1 : -1 } : pp
+      ));
+      const bankTiers = (list, method) => withTiers(/^(|normal|default|chooser)$/i.test(String(method || "")) ? fromOne(list) : list);
+      sb.presetPlants = bankTiers(sb.presetPlants, sb.mode);
+      sb.conveyorPlants = withTiers(sb.conveyorPlants);
+      if (sb.sidePresetPlants) sb.sidePresetPlants = bankTiers(sb.sidePresetPlants, second.objdata.SelectionMethod);
+      if (sb.sideBelt) sb.sideBelt.plants = withTiers(sb.sideBelt.plants);
 
       // 4. Lawn mold (nullable in solstice-level-state/2), power tiles, grid items, plants + challenges.protectPlants
       lawn.hasMoldChallenge = Array.isArray(lawn.mold) && lawn.mold.some((r) => Array.isArray(r) && r.some((v) => Number(v) > 0));
@@ -3073,8 +3187,13 @@ export function installBoard() {
 
       const mappedPlants = [];
       const rawLawnPlants = Array.isArray(lawn.plants) ? lawn.plants : [];
+      simState.offLawnShooters = [];
       for (let i = 0; i < rawLawnPlants.length; i++) {
         const lp = { ...rawLawnPlants[i] };
+        if (isOffLawnShooter(this, lp.id, Number(lp.col), Number(lp.row))) {
+          simState.offLawnShooters.push({ id: lp.id, col: Number(lp.col), row: Number(lp.row), levelIndex: Number(lp.level) || 0 });
+          continue;
+        }
         const lvInfo = this._h1_levelToTier(lp.id, lp.level, fixedPlantLevel);
         lp.tier = lp.tier || lvInfo.tier;
         lp.isAccountLevel = lvInfo.isAccountLevel;
@@ -3090,7 +3209,12 @@ export function installBoard() {
         if (!pp || !pp.id) continue;
         const pc = Number(pp.col ?? 0);
         const pr = Number(pp.row ?? 0);
-        const lvInfo = this._h1_levelToTier(pp.id, pp.level, fixedPlantLevel);
+        // sub_8272bc (0x8273ec): this list counts levels from 1 (InitialPlantPlacements counts from 0)
+        const protLevel = Number(pp.level) >= 1 ? Number(pp.level) - 1 : null;
+        const lvInfo = this._h1_levelToTier(pp.id, protLevel, fixedPlantLevel);
+        if (isOffLawnShooter(this, pp.id, pc, pr)) {
+          simState.offLawnShooters.push({ id: pp.id, col: pc, row: pr, levelIndex: protLevel || 0 });
+        }
         if (pc < 0 || pc >= COLS || pr < 0 || pr >= ROWS) {
           simState.offLawnProtectedPlants.push({ ...pp, col: pc, row: pr, tier: lvInfo.tier, endangered: true });
           continue;
@@ -3444,7 +3568,13 @@ export function installBoard() {
 
     _getPam(kind, id) {
       if (!id) return null;
-      const cleanId = kind === "popanim" ? String(id).toUpperCase() : String(id).toLowerCase();
+      let cleanId = kind === "popanim" ? String(id).toUpperCase() : String(id).toLowerCase();
+      if (kind === "zombie") {
+        // a zombie type the level declares (custom ones, or a catalog id given another PopAnim, as S-11's holiday
+        // `piano`) names the catalog zombie whose animation it uses in its record's assetId
+        const rec = this.zombieMap && this.zombieMap.get(cleanId);
+        if (rec && rec.assetId) cleanId = String(rec.assetId).toLowerCase();
+      }
       const key = `${kind}:${cleanId}`;
       let entry = this._pamCache.get(key);
       if (!entry) {
@@ -3539,7 +3669,6 @@ export function installBoard() {
         "/api/asset/ui/IMAGE_UI_PACKETS_SELECTED.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_SELECTED_PREMIUM.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LOCKED.png",
-        "/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_BRONZE.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_SILVER.png",
         "/api/asset/ui/IMAGE_UI_PACKETS_LEVEL_TAB_GOLD.png",
@@ -3740,18 +3869,24 @@ export function installBoard() {
       return nextVal;
     }
 
+    // camera of the battle view (BoardCoordinates BATTLE_CAM_X)
+    get battleCamX() {
+      return VIEWPORT_SPACE.USE_LAWN_ZOOM ? 0 : BATTLE_CAM_X; // UNVERIFIED: no zoom-out recording to measure
+    }
+
     setStreetPreview(enabled) {
       this.showStreetPreview = !!enabled;
       if (this.showStreetPreview) this.hoverCell = null;
-      this.cameraTargetX = this.mode === "setup" && this.showStreetPreview ? 390 : 0;
+      if (this.mode === "setup" && this._setupQueueList) this.streetPreviewZombies = this._buildSetupWaveQueue(this._setupQueueList);
+      this.cameraTargetX = this.mode !== "setup" ? this.battleCamX : (this.showStreetPreview ? 390 : 0);
       if (this.hooks.onToggleStreetPreview) this.hooks.onToggleStreetPreview(this.showStreetPreview);
     }
 
     setMode(mode, editorState) {
       this.mode = mode === "battle" ? "battle" : "setup";
-      this.cameraTargetX = this.mode === "setup" && this.showStreetPreview ? 390 : 0;
+      this.cameraTargetX = this.mode !== "setup" ? this.battleCamX : (this.showStreetPreview ? 390 : 0);
       if (this.mode === "battle") {
-        this.cameraX = 0;
+        this.cameraX = this.battleCamX;
         this.speed = 1;
       }
       this.selectedSeedIdx = -1;
@@ -4258,7 +4393,7 @@ export function installBoard() {
           const orbCount = clamp(rawOrbs, 1, 5);
           const sunAward = orbCount * 50;
           const sunCap = Number(this.maxSunCurrency || 9900);
-          this.sun = clamp((this.sun || 0) + sunAward, 0, sunCap);
+          this.sun = Math.min(sunCap, (this.sun || 0) + sunAward);
           this.sunProducedTotal = (this.sunProducedTotal || 0) + sunAward;
 
           const midCell = run.cells[Math.floor(run.cells.length * 0.5)] || run.cells[0];
@@ -4397,14 +4532,13 @@ export function installBoard() {
       if (!this.isBeghouled || this.outcome) return false;
       const pkt = this.seedPackets && this.seedPackets[pktIdx];
       if (!pkt || !pkt.beghouledUpgrade) return false;
-      if (!this.infSun && this.sun < pkt.cost) {
+      if (!this.infSun && this._spendableSun() < pkt.cost) {
         this._playSfx("Play_Buzzer");
         this._showBanner((this.adviceStrings && this.adviceStrings.ADVICE_NOT_ENOUGH_SUN) || "Not enough currency!", "advice", 3.5);
         return false;
       }
       if (!this.infSun) {
-        this.sun -= pkt.cost;
-        this.sunUsedTotal = (this.sunUsedTotal || 0) + pkt.cost;
+        spendSun(this, pkt.cost);
       }
 
       const upLow = String(pkt.id || "").toLowerCase();
@@ -4479,13 +4613,12 @@ export function installBoard() {
       if (!this.isBeghouled || this.outcome) return false;
       if (chargeSun && !this.infSun) {
         const cost = Number(this.beghouledShuffleCost || 200);
-        if (this.sun < cost) {
+        if (this._spendableSun() < cost) {
           this._playSfx("Play_Buzzer");
           this._showBanner((this.adviceStrings && this.adviceStrings.ADVICE_NOT_ENOUGH_SUN) || "Not enough currency!", "advice", 3.0);
           return false;
         }
-        this.sun -= cost;
-        this.sunUsedTotal = (this.sunUsedTotal || 0) + cost;
+        spendSun(this, cost);
       }
       const coords = [];
       const ids = [];
@@ -4532,13 +4665,12 @@ export function installBoard() {
       if (craterIdx < 0) return false;
       if (chargeSun && !this.infSun) {
         const cost = Number(this.beghouledCraterCost || 200);
-        if (this.sun < cost) {
+        if (this._spendableSun() < cost) {
           this._playSfx("Play_Buzzer");
           this._showBanner((this.adviceStrings && this.adviceStrings.ADVICE_NOT_ENOUGH_SUN) || "Not enough currency!", "advice", 3.0);
           return false;
         }
-        this.sun -= cost;
-        this.sunUsedTotal = (this.sunUsedTotal || 0) + cost;
+        spendSun(this, cost);
       }
       const pitItem = this.gridItems[craterIdx];
       this.gridItems.splice(craterIdx, 1);
@@ -4564,6 +4696,71 @@ export function installBoard() {
       if (this.isBeghouled || this.isIZombie) tapRewardBag(this);
       this.playState = "won";
       if (this.hooks && this.hooks.onHudUpdate) this.hooks.onHudUpdate();
+    }
+
+    // Editor (design mode): the selected wave stands at the right end of the row each zombie walks in on - on the lawn,
+    // or out on the sidewalk while the camera looks there. Left click / drop adds, right click removes, dragging moves to
+    // another row (BoardInput, app.js).
+    _buildSetupWaveQueue(list) {
+      this._setupQueueList = list;
+      // lawn: stack leftwards, clear of the view-zombies button; sidewalk: stack rightwards
+      const firstCol = this.showStreetPreview ? COLS + 0.6 : COLS - 0.7;
+      const step = this.showStreetPreview ? 0.5 : -0.5;
+      const perRow = Array.from({ length: ROWS }, () => []);
+      const anyRow = [];
+      for (const pz of list) {
+        if (!pz || !pz.id) continue;
+        if (pz.row >= 1 && pz.row <= ROWS) perRow[pz.row - 1].push(pz);
+        else anyRow.push(pz);
+      }
+      // entries without a Row (the game picks a lane) stand in the emptiest rows
+      for (const pz of anyRow) {
+        let best = 0;
+        for (let r = 1; r < ROWS; r++) if (perRow[r].length < perRow[best].length) best = r;
+        perRow[best].push({ ...pz, anyRow: true });
+      }
+      const SHOWN = 8;
+      this.setupQueueMore = [];
+      const out = [];
+      perRow.forEach((items, row) => {
+        for (let k = 0; k < Math.min(SHOWN, items.length); k++) {
+          const pz = items[k];
+          const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || { id: pz.id, hp: 190, armorHp: 0, armorType: "" };
+          this._getPam("zombie", zcat.id);
+          this._getImg(`/api/asset/zombie/${zcat.id}.png`);
+          const wx = LAWN_X + (firstCol + k * step) * CELL_W;
+          const spz = this._makeStreetPreviewZombie(zcat, row, wx, pz.pf, pz.delay, (out.length * 0.37) % 3.0, pz.spec);
+          spz.visualRow = row;
+          spz.m_isStreetZombie = true;
+          spz._queueRef = pz.ref || null;
+          spz._queueAnyRow = Boolean(pz.anyRow);
+          out.push(spz);
+        }
+        if (items.length > SHOWN) {
+          this.setupQueueMore.push({ row, count: items.length - SHOWN, x: LAWN_X + (firstCol + (SHOWN - 0.2) * step) * CELL_W });
+        }
+      });
+      out.sort((a, b) => a.row - b.row || a.x - b.x);
+      return out;
+    }
+
+    // The queued zombie under a board point. A zombie stands taller than its cell, so its head reaches into the row above.
+    hitSetupQueue(wx, wy) {
+      if (this.mode !== "setup") return null;
+      let best = null;
+      let bestScore = Infinity;
+      for (const z of this.streetPreviewZombies || []) {
+        if (!z._queueRef) continue;
+        const dx = Math.abs(wx - z.x) / CELL_W;
+        const ry = (wy - LAWN_Y) / CELL_H - z.row;
+        if (dx > 0.4 || ry < -0.45 || ry >= 1) continue;
+        const score = (ry < 0 ? 1 : 0) + dx;
+        if (score < bestScore) {
+          best = z;
+          bestScore = score;
+        }
+      }
+      return best;
     }
 
     syncEditorState(editorState) {
@@ -4710,6 +4907,9 @@ export function installBoard() {
   }
 
   resetWithState(editorState) {
+      // a level that is loaded, restarted or left starts unpaused and without anything of the battle before it
+      this.paused = false;
+      for (const field of BATTLE_LEFTOVERS) delete this[field];
       if (window.PvZ2Audio && typeof window.PvZ2Audio.stopAllSfx === "function") {
         window.PvZ2Audio.stopAllSfx(0.015);
       }
@@ -4745,6 +4945,15 @@ export function installBoard() {
       // ZombieChickenFarmer / ZombieWeaselHoarder critter streams belong to the board of the level that released them;
       // a stream left running kept spawning chickens / weasels into the restarted level
       this._activeCritterStreams = [];
+      // The 80s jam and Boombox override belong to the previous battle. Its stage lights fade out on this.time,
+      // which restarts at 0, so a kept fade start would hold the old genre's lights on the new level
+      this.activeJam = "";
+      this._jamEnvPrevJam = "";
+      this._jamEnvStartTime = 0;
+      this._pfFullWarnedAt = undefined;
+      this._r4ActiveJamCond = "";
+      this._boomboxOverrideDepth = 0;
+      this._jamBeforeBoombox = undefined;
       this.activeTideWave = null;
       this.streetPreviewZombies = [];
       this.projectiles = [];
@@ -4766,6 +4975,8 @@ export function installBoard() {
       this.fx = [];
       this.partDrops = [];
       this.explosions = [];
+      this.bossRockets = [];
+      this.bossDebris = [];
       this.crushedPlants = [];
       this.mowers = [];
       this.selectedSeedIdx = -1;
@@ -4790,14 +5001,17 @@ export function installBoard() {
       this.sunHoldoutAchieved = false;
       this.plantsLostCount = 0;
       this._lossPrevPlants = null;
+      this._lossPrevPads = 0;
       this._objectiveDone = new Set();
       this.mowersLostCount = 0;
       this.pfUsedCount = 0;
       this.scoreTotal = 0;
+      this._scoredGraves = 0;
       this.zombieConditionsApplied = 0;
       this.recentKillTimestamps = [];
       this.killInTimeAchieved = false;
       this.defeatedByType = {};
+      this.defeatedTypeNames = {};
       this.destroyedGridByType = {};
       this.flowerTrampled = false;
       this.challengeFailedReason = "";
@@ -4805,6 +5019,7 @@ export function installBoard() {
       this.showObjectivePopup = false;
       this.objectiveIntroTimer = 0;
       this._objHudHitRect = null;
+      this._objFade = null;
       this.offLawnSimGrids = [];
       this._initialEndangeredCount = 0;
 
@@ -4814,7 +5029,7 @@ export function installBoard() {
       const metaFields = meta.fields || {};
       const ch = this.state.challenges || {};
       this.stageId = meta.stage || this._defaultStageId || "";
-      if (this.stageId) this._getImg(`/api/asset/stage/${this.stageId}.jpg?native=1&v=${ASSET_VER}`);
+      if (this.stageId) this._getImg(`/api/asset/stage/${this._stageArtId()}.jpg?native=1&v=${ASSET_VER}`);
 
       const mut = this.state.mutators || {};
       const catalogMaxSun = Number((this.catalog && this.catalog.solsticeRules && this.catalog.solsticeRules.maxSunCurrency) || 9900);
@@ -4843,7 +5058,11 @@ export function installBoard() {
         this.maxSunCurrency || 19900
       );
       this._sunDisp = this.sun;
+      this._sunSeen = this.sun;
+      this._sunRollLeft = 0;
+      this._sunTarget = this.sun; // left at the old battle's total, the bank rolled back to it after a restart
       this._coinDisp = this.coins || 0;
+      this.m_coinRoll = null;
       this.restartConfirmOpen = false;
       this.exitConfirmOpen = false;
       this.objectivesDismissed = false;
@@ -4872,7 +5091,7 @@ export function installBoard() {
       this.whackConfig = this.state.whackModule || null;
       this.swappingEscapeRoot = null;
 
-      this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
+      this.stageInfo = this._resolveStageInfo();
       this._promoteStageModuleToLevelStage();
       if (this.m_stageModule) {
         if (typeof this.m_stageModule.initObject === "function") this.m_stageModule.initObject(this);
@@ -4913,7 +5132,7 @@ export function installBoard() {
           unlimitedMowers: Boolean(mwOd.UnlimitedMowers),
           explodeAtGridX: typeof mwOd.MowerExplodeAtGridX === "number" ? mwOd.MowerExplodeAtGridX : defaultExplodeX,
           idleAnimWeights: Array.isArray(mwOd.IdleAnimWeights) ? mwOd.IdleAnimWeights : null,
-          activatedAudioEvent: mwOd.ActivatedAudioEvent || "Play_Lawn_Lawnmower",
+          activatedAudioEvent: mwOd.MowerActivatedAudioEvent || "Play_Lawn_Lawnmower",
         };
       }
       const runtimeMowerSpec = mowersDisabledByMutator
@@ -5002,6 +5221,7 @@ export function installBoard() {
       this.tierUpgradeModal = null;
       this.flyingChooserCards = [];
       this.offLawnSimGrids = (this.state.lawn.offLawnSimGrids || []).map((og) => ({ ...og }));
+      resetOffLawnObjective(this, this.state.offLawnShooters);
       this.decorGridItems = (this.state.lawn.decorGridItems || []).map((d) => {
         if (d.popAnim) this._getPam("popanim", d.popAnim);
         return { ...d };
@@ -5018,8 +5238,9 @@ export function installBoard() {
         }
       }
       for (const iz of this.state.initialZombies || []) {
-        const zx = LAWN_X + (clamp(iz.col, 0, COLS - 1) + 0.5) * CELL_W;
-        const spawnedZ = this.spawnZombie(iz.id, clamp(iz.row, 0, ROWS - 1), zx, false);
+        // InitialZombiePlacer (0x125a018): x = 232 + 64 * GridX, y = 222 + 76 * GridY, off the lawn too
+        const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
+        const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
         if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
           this._applyZombieCondition(spawnedZ, "icecubed", 9999);
         }
@@ -5037,12 +5258,14 @@ export function installBoard() {
 
       this.currentWaveIdx = -1;
       this.hugeWaveAnnounced = false;
+      // a level that leaves these out gets DefaultWaveManagerProperties (18 s, 6 s on a conveyor), see WaveManager
+      const waveDefs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
       if (typeof mut.firstWaveSecsOverride === "number" && mut.firstWaveSecsOverride >= 0) {
         this.waveCountdown = mut.firstWaveSecsOverride;
       } else if (this.seedMode === "conveyor") {
-        this.waveCountdown = Number(this.state.waveConfig.firstWaveConveyorSecs ?? 5);
+        this.waveCountdown = Number(this.state.waveConfig.firstWaveConveyorSecs ?? waveDefs.ZombieCountdownFirstWaveConveyorSecs ?? 6);
       } else {
-        this.waveCountdown = Number(this.state.waveConfig.firstWaveSecs ?? 12);
+        this.waveCountdown = Number(this.state.waveConfig.firstWaveSecs ?? waveDefs.ZombieCountdownFirstWaveSecs ?? 18);
       }
       // level start (0x8d0a5c) sets the wave start time 4 s before the countdown's end, so the 4 s floor ends with it
       this.waveElapsed = 4 - this.waveCountdown;
@@ -5061,19 +5284,28 @@ export function installBoard() {
             panLeftDuration: 1.5,
             skipShowingStreet: false,
           };
-        this.introStreetCamX = introSpec.skipShowingStreet ? 0 : clamp(Number(introSpec.panEndOffset || 468), 364, 480);
+        // Camera stops of StandardLevelIntro (sub_9e6604), see computeIntroCamera. The OBB PanStartOffset /
+        // PanEndOffset are not what sub_9e6298 uses.
+        const introCam = computeIntroCamera();
+        const skipStreet = !!introSpec.skipShowingStreet;
+        this.introStartCamX = skipStreet ? 0 : introCam.startX;
+        this.introStreetCamX = skipStreet ? 0 : introCam.streetX;
+        this.introChooserCamX = skipStreet ? 0 : introCam.chooserX;
         this.introHoldDur = 0;
-        this.introStreetHoldDur = introSpec.skipShowingStreet ? 0 : 0.45;
-        this.introPanDur = introSpec.skipShowingStreet ? 0.01 : Math.max(0.1, Number(introSpec.panRightDuration ?? 1.5) * 0.8);
+        // PanRightDuration to the street; then 1.5 s back to the chooser, or (no chooser) a 0.1 s beat and
+        // PanLeftDuration back to the lawn.
+        this.introPanDur = skipStreet ? 0.01 : Math.max(0.1, Number(introSpec.panRightDuration ?? 1.5));
+        this.introMidDur = skipStreet ? 0.05 : 1.5;
+        this.introStreetHoldDur = (skipStreet || this.seedMode === "chooser") ? 0 : 0.1;
         this.introSummaryDur = 0;
-        this.introReturnDur = Math.max(0.05, Number(introSpec.panLeftDuration ?? 1.5) * 0.8);
+        this.introReturnDur = Math.max(0.05, Number(introSpec.panLeftDuration ?? 1.5));
         if (this._hasSpecialLevelObjectives()) {
           this.battlePhase = "objectives_modal";
-          this.introElapsed = 0;
         } else {
           this.battlePhase = "intro_pan";
-          this.introElapsed = (this.seedMode === "chooser" || introSpec.skipShowingStreet) ? 0 : 0.30;
         }
+        this.introElapsed = 0;
+        this.levelTitleElapsed = this.battlePhase === "intro_pan" ? 0 : null;
         this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_OBJECTIVE_CARD_LEFT.png");
         this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_OBJECTIVE_CARD_MID.png");
         this._getImg("/api/asset/ui/IMAGE_UI_PAUSEMENU_OBJECTIVE_CARD_RIGHT.png");
@@ -5094,8 +5326,8 @@ export function installBoard() {
         this.chooserScroll = 0;
         this.chooserScrollVel = 0;
         this.tierUpgradeModal = null;
-        this.cameraX = 0;
-        this.cameraTargetX = 0;
+        this.cameraX = this.introStartCamX;
+        this.cameraTargetX = this.introStartCamX;
         if (this.seedMode === "chooser") {
           this._buildChooserPool(this.state);
         }
@@ -5154,7 +5386,7 @@ export function installBoard() {
       const meta = st.meta || {};
       const ch = st.challenges || {};
       this.stageId = meta.stage || this._defaultStageId || "";
-      if (this.stageId) this._getImg(`/api/asset/stage/${this.stageId}.jpg?native=1&v=${ASSET_VER}`);
+      if (this.stageId) this._getImg(`/api/asset/stage/${this._stageArtId()}.jpg?native=1&v=${ASSET_VER}`);
 
       const mut = st.mutators || {};
       const isLastStand = Boolean(ch.lastStand);
@@ -5172,7 +5404,7 @@ export function installBoard() {
       const pfCapBase = this._profilePlantFoodSlots();
       this.maxPlantFood = this._plantFoodUnlocked() ? clamp(Math.max(pfCapBase, baseStartPf), 3, 5) : 0;
 
-      this.stageInfo = this.stageMap.get(this.stageId) || { prefix: "", isTideStage: false };
+      this.stageInfo = this._resolveStageInfo();
       this._promoteStageModuleToLevelStage();
       if (this.m_stageModule) {
         if (typeof this.m_stageModule.initObject === "function") this.m_stageModule.initObject(this);
@@ -5216,6 +5448,8 @@ export function installBoard() {
       for (const g of st.lawn.gridItems || []) {
         this.spawnGridItem(g.id, g.col, g.row);
       }
+      this.offLawnSimGrids = (st.lawn.offLawnSimGrids || []).map((og) => ({ ...og }));
+      resetOffLawnObjective(this, st.offLawnShooters);
 
       const prevOffsets = new Map(this.plants.map((p) => [`${p.col}:${p.row}:${p.id}`, p.animOffset]));
       this.plants = [];
@@ -5230,8 +5464,9 @@ export function installBoard() {
 
       this.zombies = [];
       for (const iz of st.initialZombies || []) {
-        const zx = LAWN_X + (clamp(iz.col, 0, COLS - 1) + 0.5) * CELL_W;
-        const spawnedZ = this.spawnZombie(iz.id, clamp(iz.row, 0, ROWS - 1), zx, false);
+        // InitialZombiePlacer (0x125a018): x = 232 + 64 * GridX, y = 222 + 76 * GridY, off the lawn too
+        const zx = LAWN_X + (iz.col + 0.5) * CELL_W;
+        const spawnedZ = this.spawnZombie(iz.id, iz.row, zx, false, { allowOffLawnRow: iz.row < 0 || iz.row >= ROWS });
         if (spawnedZ && String(iz.condition || "").toLowerCase() === "icecubed" && this._applyZombieCondition) {
           this._applyZombieCondition(spawnedZ, "icecubed", 9999);
         }
@@ -5274,7 +5509,8 @@ export function installBoard() {
           for (let zi = 0; zi < zArr.length; zi++) {
             const ze = zArr[zi];
             if (!ze || !ze.id) continue;
-            const cnt = Math.min(4, Math.max(1, Number(ze.count || 1)));
+            // the editor's wave queue shows every zombie it can edit; the pre-battle street preview keeps 4 per entry
+            const cnt = Math.min(this.mode === "setup" ? 20 : 4, Math.max(1, Number(ze.count || 1)));
             const r1 = parseEditorRow1Based(ze.row, prevRef);
             const simR = (!r1 && Array.isArray(act.simRows) && act.simRows.length)
               ? (Number(act.simRows[zi % act.simRows.length]) + 1)
@@ -5282,7 +5518,7 @@ export function installBoard() {
             for (let k = 0; k < cnt; k++) {
               const givePf = Boolean(ze.plantfood) || pfRem > 0;
               if (pfRem > 0 && !ze.plantfood) pfRem--;
-              list.push({ id: ze.id, row: simR, pf: givePf, delay: zi * 0.2, spec: ze });
+              list.push({ id: ze.id, row: simR, pf: givePf, delay: Number(ze.delay || 0), spec: ze, ref: { ai, zi } });
             }
           }
           if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
@@ -5291,7 +5527,7 @@ export function installBoard() {
             const sRows = Array.isArray(act.simRows) ? act.simRows : [];
             for (let k = 0; k < cnt; k++) {
               const r1 = sRows.length ? (Number(sRows[k % sRows.length]) + 1) : 0;
-              list.push({ id: zid, row: r1, pf: false, delay: k * 0.25, spec: null });
+              list.push({ id: zid, row: r1, pf: false, delay: 0, spec: null });
             }
           } else if (cls === "RaidingPartyZombieSpawnerProps") {
             const swId = this._swashbucklerDefaultId || (typeof this._h3_pickZombieByCppClass === "function" && this._h3_pickZombieByCppClass("ZombieSwashbuckler")) || "swashbuckler";
@@ -5299,7 +5535,7 @@ export function installBoard() {
             const sRows = Array.isArray(act.simRows) ? act.simRows : [];
             for (let k = 0; k < cnt; k++) {
               const r1 = sRows.length ? (Number(sRows[k % sRows.length]) + 1) : 0;
-              list.push({ id: swId, row: r1, pf: false, delay: k * 0.25, spec: null });
+              list.push({ id: swId, row: r1, pf: false, delay: 0, spec: null });
             }
           } else if (cls === "BeachStageEventZombieSpawnerProps") {
             const zid = String(f.ZombieName || "beach");
@@ -5307,7 +5543,7 @@ export function installBoard() {
             const sRows = Array.isArray(act.simRows) ? act.simRows : [];
             for (let k = 0; k < cnt; k++) {
               const r1 = sRows.length ? (Number(sRows[k % sRows.length]) + 1) : 0;
-              list.push({ id: zid, row: r1, pf: false, delay: k * 0.25, spec: null });
+              list.push({ id: zid, row: r1, pf: false, delay: 0, spec: null });
             }
           }
         }
@@ -5320,14 +5556,15 @@ export function installBoard() {
       };
 
       pushWaveEntries(w, rtW);
-      if (list.length === 0 && Array.isArray(st.waves)) {
+      // editing an empty wave must show an empty lawn, not another wave's zombies
+      if (list.length === 0 && Array.isArray(st.waves) && this.mode !== "setup") {
         for (let wi = 0; wi < st.waves.length; wi++) {
           pushWaveEntries(st.waves[wi], this.runtimeWaves && this.runtimeWaves[wi]);
           if (list.length >= 12) break;
         }
       }
       const escSetup = (st.waveConfig && st.waveConfig.escalation) || {};
-      if (list.length === 0 && Array.isArray(escSetup.zombiePool)) {
+      if (list.length === 0 && Array.isArray(escSetup.zombiePool) && !(this.mode === "setup" && (st.waves || []).length)) {
         for (let pi = 0; pi < escSetup.zombiePool.length && pi < 12; pi++) {
           list.push({ id: escSetup.zombiePool[pi], row: 0, pf: false, delay: 0, spec: null });
         }
@@ -5336,44 +5573,7 @@ export function installBoard() {
       if (this.mode === "battle" && typeof this._buildBattleStreetPreview === "function") {
         this._buildBattleStreetPreview();
       } else {
-        const setupCandidates = [];
-        for (let idx = 0; idx < list.length && setupCandidates.length < 14; idx++) {
-          const pz = list[idx];
-          if (!pz || !pz.id) continue;
-          const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || {
-            id: pz.id,
-            hp: 190,
-            armorHp: 0,
-            armorType: "",
-          };
-          this._getPam("zombie", zcat.id);
-          this._getImg(`/api/asset/zombie/${zcat.id}.png`);
-          const forcedRow = (pz.row >= 1 && pz.row <= ROWS) ? (pz.row - 1) : null;
-          setupCandidates.push({ zcat, spec: pz.spec, pf: pz.pf, delay: pz.delay, forcedRow });
-        }
-        const placedSetup = typeof this._assignStreetGridCells === "function"
-          ? this._assignStreetGridCells(setupCandidates)
-          : setupCandidates.map((it, idx) => ({
-              ...it,
-              wx: LAWN_X + COLS * CELL_W + 68 + Math.floor(idx / ROWS) * 44 + ((idx * 21) % 24),
-              visRow: it.forcedRow != null ? it.forcedRow : [1, 3, 2, 0, 3.5][idx % ROWS],
-            }));
-        for (let idx = 0; idx < placedSetup.length; idx++) {
-          const it = placedSetup[idx];
-          const spz = this._makeStreetPreviewZombie(
-            it.zcat,
-            Math.round(it.visRow),
-            it.wx,
-            it.pf,
-            it.delay,
-            (idx * 0.37) % 3.0,
-            it.spec
-          );
-          spz.visualRow = it.visRow;
-          spz.m_isStreetZombie = true;
-          this.streetPreviewZombies.push(spz);
-        }
-        this.streetPreviewZombies.sort((a, b) => (a.visualRow ?? a.row) - (b.visualRow ?? b.row) || a.x - b.x);
+        this.streetPreviewZombies = this._buildSetupWaveQueue(list);
       }
       if (this.mode === "battle") {
         if (this.seedMode === "chooser") {
@@ -5517,12 +5717,14 @@ export function installBoard() {
         if (this.flowerFadeTimer && this.flowerFadeTimer > 0) {
           this.flowerFadeTimer = Math.max(0, this.flowerFadeTimer - rawDt);
         }
-        if (this._sunDisp !== this.sun) {
-          const sd = this.sun - (this._sunDisp ?? this.sun);
-          const sRate = Math.max(40, Math.abs(sd) / 0.22);
-          this._sunDisp = Math.abs(sd) <= sRate * rawDt ? this.sun : ((this._sunDisp ?? this.sun) + Math.sign(sd) * sRate * rawDt);
-        }
+        this._stepSunBank(rawDt);
         stepCoinCounter(this, rawDt);
+        // Level title clock: the intro queues the Description as a message when it starts, and the message keeps its
+        // own 5 s whatever the phase does (StandardLevelIntro 0x9e63b4; BoardRender draws it).
+        if (this.levelTitleElapsed != null && !this.paused) this.levelTitleElapsed += rawDt;
+        // stepBoard counts banners down only while the battle runs, so one raised before it (a wave called from the
+        // editor, "not enough sun" during the Last Stand setup) stayed on screen
+        if (!this.paused && this.bannerTimer > 0 && this.battlePhase !== "playing") this.bannerTimer -= rawDt;
 
         if (this.battlePhase !== "intro_pan" && this.battlePhase !== "chooser_outro" && this.battlePhase !== "objectives_modal") {
           const diffCam = (this.cameraTargetX || 0) - (this.cameraX || 0);
@@ -5538,8 +5740,8 @@ export function installBoard() {
           if (this.groundCoins && this.groundCoins.length) this.groundCoins.length = 0;
           if (this.plantFoodDrops && this.plantFoodDrops.length) this.plantFoodDrops.length = 0;
         } else if (this.battlePhase === "objectives_modal") {
-          this.cameraX = 0;
-          this.cameraTargetX = 0;
+          this.cameraX = this.introStartCamX || 0;
+          this.cameraTargetX = this.cameraX;
           if (!this.paused) {
             if (!this._playedObjectivesPopupSfx) {
               this._playedObjectivesPopupSfx = true;
@@ -5553,6 +5755,7 @@ export function installBoard() {
               if (this.objectivesFadeElapsed >= 1.40) {
                 this.battlePhase = "intro_pan";
                 this.introElapsed = 0;
+                this.levelTitleElapsed = 0;
                 if (this.hooks.onHudUpdate) this.hooks.onHudUpdate();
               }
             }
@@ -5569,22 +5772,23 @@ export function installBoard() {
             advanceIdlePlantClocks(rawDt);
             stepPreStartZombies(this, rawDt);
             this.introElapsed = (this.introElapsed || 0) + rawDt;
-            const tPan = this.introPanDur || 1.20;
-            const tStreetHold = this.introStreetHoldDur ?? 0.45;
+            const tPan = this.introPanDur || 1.5;
+            const tStreetHold = this.introStreetHoldDur || 0;
             const tRetStart = tPan + tStreetHold;
-            const tRet = this.introReturnDur || 1.20;
+            const tRet = this.introReturnDur || 1.5;
+            const startX = this.introStartCamX || 0;
             const streetX = this.introStreetCamX ?? 468;
             if (this.introElapsed < tPan) {
               const u = clamp(this.introElapsed / tPan, 0, 1);
               const ease = u * u * (3 - 2 * u);
-              this.cameraX = streetX * ease;
+              this.cameraX = startX + (streetX - startX) * ease;
               this.cameraTargetX = this.cameraX;
             } else if (this.introElapsed < tRetStart) {
               this.cameraX = streetX;
               this.cameraTargetX = streetX;
             } else if (this.seedMode === "chooser") {
-              const chooserX = Math.min(364, streetX);
-              const uC = clamp((this.introElapsed - tRetStart) / tRet, 0, 1);
+              const chooserX = this.introChooserCamX ?? 364;
+              const uC = clamp((this.introElapsed - tRetStart) / (this.introMidDur || 1.5), 0, 1);
               const easeC = uC * uC * (3 - 2 * uC);
               this.cameraX = streetX + (chooserX - streetX) * easeC;
               this.cameraTargetX = this.cameraX;
@@ -5606,13 +5810,13 @@ export function installBoard() {
             } else {
               const uR = clamp((this.introElapsed - tRetStart) / tRet, 0, 1);
               const easeR = uR * uR * (3 - 2 * uR);
-              this.cameraX = streetX * (1 - easeR);
+              this.cameraX = streetX + (this.battleCamX - streetX) * easeR;
               this.cameraTargetX = this.cameraX;
               this.seedBankSlide = 0;
               this.hudSlide = 0;
               if (uR >= 1) {
-                this.cameraX = 0;
-                this.cameraTargetX = 0;
+                this.cameraX = this.battleCamX;
+                this.cameraTargetX = this.battleCamX;
                 const isLastStand = !!(this.state && this.state.challenges && this.state.challenges.lastStand) && this.seedMode !== "conveyor";
                 if (isLastStand) {
                   this.seedBankSlide = 1;
@@ -5624,8 +5828,8 @@ export function installBoard() {
                 } else {
                   this.streetPreviewDinos = [];
                   this.battlePhase = "ready";
-                  this.readyDuration = 1.85;
-                  this.readyTimer = 1.85;
+                  this.readyDuration = 1.82;
+                  this.readyTimer = 1.82;
                   this._readySfxStep = 1;
                   this._playSfx("Play_UI_Game_Wave_Ready_x1");
                   this._startLawnMowerEntry();
@@ -5651,17 +5855,17 @@ export function installBoard() {
             } else {
               if (!this._playedOutroPanSfx) {
                 this._playedOutroPanSfx = true;
-                if (Math.abs(this.chooserOutStartCamX || 0) > 20) {
+                if (Math.abs((this.chooserOutStartCamX || 0) - this.battleCamX) > 20) {
                   this._playSfx("Play_UI_Game_Intro_Cam_Pan");
                 }
               }
               const u = clamp((this.chooserOutElapsed - holdD) / panD, 0, 1);
               const ease = u * u * (3 - 2 * u);
-              this.cameraX = (this.chooserOutStartCamX || 0) * (1 - ease);
-              this.cameraTargetX = 0;
+              this.cameraX = (this.chooserOutStartCamX || 0) * (1 - ease) + this.battleCamX * ease;
+              this.cameraTargetX = this.battleCamX;
               if (u >= 1) {
-                this.cameraX = 0;
-                this.cameraTargetX = 0;
+                this.cameraX = this.battleCamX;
+                this.cameraTargetX = this.battleCamX;
                 this.chooserSlide = 0;
                 const isLastStand = !!(this.state && this.state.challenges && this.state.challenges.lastStand);
                 if (isLastStand) {
@@ -5675,8 +5879,8 @@ export function installBoard() {
                 } else {
                   this.streetPreviewDinos = [];
                   this.battlePhase = "ready";
-                  this.readyDuration = 1.85;
-                  this.readyTimer = 1.85;
+                  this.readyDuration = 1.82;
+                  this.readyTimer = 1.82;
                   this._readySfxStep = 1;
                   this._playSfx("Play_UI_Game_Wave_Ready_x1");
                   this._startLawnMowerEntry();
@@ -5699,13 +5903,17 @@ export function installBoard() {
             this.seedBankSlide = Math.min(1, (this.seedBankSlide ?? 0) + rawDt / 0.28);
             if (this.tierUpgradeModal) {
               this.tierUpgradeModal.elapsed += rawDt;
-              if (!this.tierUpgradeModal._playedMeterSfx && this.tierUpgradeModal.elapsed >= TIER_T_COUNT0) {
-                this.tierUpgradeModal._playedMeterSfx = true;
+              // one meter sound as each stat row starts counting
+              const meterRow = this.tierUpgradeModal._meterRows || 0;
+              const meterRows = (this.tierUpgradeModal.statRows || []).length;
+              if (meterRow < meterRows && this.tierUpgradeModal.elapsed >= TIER_T_COUNT0 + meterRow * TIER_T_COUNT_DUR) {
+                this.tierUpgradeModal._meterRows = meterRow + 1;
                 this._playSfx("Play_UI_PlantLevel_LevelMeter_Increase");
               }
-              if (!this.tierUpgradeModal._playedDoneSfx && this.tierUpgradeModal.elapsed >= TIER_T_CONT) {
-                this.tierUpgradeModal._playedDoneSfx = true;
-                this._playSfx("Play_UI_Reward_PlantLevel_LeveledUp");
+              // the window has slid in (StartInitialEffects): the electricity effect starts, with its PlaySample
+              if (!this.tierUpgradeModal._playedFxSfx && this.tierUpgradeModal.elapsed >= TIER_T_SLIDE) {
+                this.tierUpgradeModal._playedFxSfx = true;
+                this._playSfx("Play_UI_Game_PlantLeveling_Electricity");
               }
             }
             if (this.seedPackets && this.seedPackets.length) {
@@ -5770,22 +5978,23 @@ export function installBoard() {
             advanceIdlePlantClocks(rawDt);
             this._updateLawnMowersEntry(rawDt);
             this.readyTimer -= rawDt;
-            const rDur = Math.max(0.1, this.readyDuration || 1.85);
+            const rDur = Math.max(0.1, this.readyDuration || 1.82);
             const rElapsed = rDur - this.readyTimer;
+            // IntroModule 0xdc8d14: Ready at 0, Set at 0.5, Plant at 1.0, the level starts at 1.82
             if ((this._readySfxStep || 0) < 1) {
               this._readySfxStep = 1;
               this._playSfx("Play_UI_Game_Wave_Ready_x1");
-            } else if ((this._readySfxStep || 0) < 2 && rElapsed >= 0.55) {
+            } else if ((this._readySfxStep || 0) < 2 && rElapsed >= 0.5) {
               this._readySfxStep = 2;
               this._playSfx("Play_UI_Game_Wave_Set");
-            } else if ((this._readySfxStep || 0) < 3 && rElapsed >= 1.10) {
+            } else if ((this._readySfxStep || 0) < 3 && rElapsed >= 1.0) {
               this._readySfxStep = 3;
-              this._playSfx("Play_UI_Game_Wave_Fire");
+              this._playSfx("Play_UI_Game_Wave_Plant");
             }
             if (this.readyTimer <= 0) {
               this.battlePhase = "playing";
-              this.cameraX = 0;
-              this.cameraTargetX = 0;
+              this.cameraX = this.battleCamX;
+              this.cameraTargetX = this.battleCamX;
               this.seedBankSlide = 1;
               this.hudSlide = 1;
               this.streetPreviewZombies = [];
@@ -5811,6 +6020,10 @@ export function installBoard() {
             } else {
               this.animTime += rawDt;
               this.loseElapsed = (this.loseElapsed || 0) + rawDt;
+              if (this._beltShown) { // the level is over, the belt stops (0x930c0c)
+                this._beltShown = false;
+                this._playSfx("Stop_ConveyorBelt_LP");
+              }
               if (this.outcome === "win") {
                 this.winElapsed = (this.winElapsed || 0) + rawDt;
                 advanceIdlePlantClocks(rawDt);
@@ -5846,9 +6059,18 @@ export function installBoard() {
       if (this._rafId) cancelAnimationFrame(this._rafId);
     }
 
-    _playSfx(eventName, panCol, switchHint) {
+    // throttle: AudioMgr sub_a38a14 (0xa38a14), seconds before the same event may play again anywhere on the board
+    _playSfx(eventName, panCol, switchHint, throttle = 0) {
       if (!eventName || !window.PvZ2Audio) return;
-      window.PvZ2Audio.playSfx(eventName, this, panCol, switchHint);
+      window.PvZ2Audio.playSfx(eventName, this, panCol, switchHint, throttle);
+    }
+
+    // The one Wwise switch "Plant_Level" (0xa38ea8) picks the variant of the plant sounds. libPVZ2 sets it to the level of
+    // the plant being set up (0x126f438), of the plant whose projectile is created (0xc9d028) and, after the impact sound,
+    // of the projectile that hit (0xca0760).
+    _setPlantLevelSwitch(tier) {
+      const sfx = window.PvZ2Audio && window.PvZ2Audio.sfx;
+      if (sfx) sfx.setSwitch("Plant_Level", `Plant_Level_0${clamp(Math.round(Number(tier) || 1), 1, 3)}`);
     }
   }
 
@@ -5863,6 +6085,10 @@ export function installBoard() {
         .catch(() => null);
     }
     return musicGraph;
+  }
+
+  function loadSfxGraph() {
+    return fetch("/api/audio/sfx_graph").then((r) => (r.ok ? r.json() : null));
   }
 
   let musicCueIndex = null;
@@ -5968,6 +6194,17 @@ export function installBoard() {
     };
   }
 
+  // Wwise ducking (INIT.BNK CAkBus AkDuckInfo, every entry -96 dB, i.e. silent). While a voice of one of these events
+  // plays, the ducked bus sinks over 1 s along the entry's AkCurveInterpolation (4, 5 or 6 below) and comes back over
+  // 0.5 s once `recovery` has passed. The boombox and the disco mech silence the piano too
+  const BUS_DUCKS = {
+    play_zomb_piano_music_loop_start: { recovery: 0.2, music: 6 }, // the piano (bus 3794333989)
+    play_zomb_eighties_boombox_powerup: { recovery: 0.0, music: 5, piano: 5 }, // the boombox (bus 1608302094)
+    play_zomb_future_disco_intro: { recovery: 1.0, music: 4, piano: 4 }, // the disco mech (bus 4202027188)
+  };
+  // written in full so that wwise_sfx.posted_events sees the loop too
+  const PIANO_LOOP_EVENT = "Play_Zomb_Piano_Music_Loop_Start".toLowerCase();
+
   class PvZ2AudioManager {
     constructor() {
       this.ctx = null;
@@ -6007,6 +6244,14 @@ export function installBoard() {
       this.bgmTargetUrl = "";
       this.worldMusic = new WwiseMusicPlayer(loadMusicGraph);
       this.worldMusicSession = -1;
+      this.roomMusic = null; // the music room's own player
+      this.musicRoomOn = false; // the music room is playing: the level's music waits and board sounds are silent
+      this.sfx = new WwiseSfxPlayer(loadSfxGraph);
+      this.sfx.duckable = new Set([PIANO_LOOP_EVENT]);
+      // sound 833031666 loops for ever (loop 0); PIANO.PAM posts it and Play_Zomb_Piano_Music_Destroy stops it
+      this.sfx.alsoLoops = new Set([PIANO_LOOP_EVENT]);
+      this.sfxReadyAt = new Map(); // throttled event -> board time from which it may play again
+      this.sfxEpoch = 0; // counts the "stop everything" calls, so ambient sounds know they were cut
       this.bnkParsed = false;
       this._loadSavedPrefs();
       this._bindGestureUnlock();
@@ -6070,7 +6315,7 @@ export function installBoard() {
     }
 
     _updateGainNodes() {
-      const effSfx = this.muted ? 0 : this.sfxVol;
+      const effSfx = this.muted || this.musicRoomOn ? 0 : this.sfxVol;
       const effMus = this.muted ? 0 : this.musicVol;
       if (this.sfxGain && this.ctx) {
         this.sfxGain.gain.value = effSfx;
@@ -6098,9 +6343,12 @@ export function installBoard() {
           this.sfxGain = this.ctx.createGain();
           this.sfxGain.gain.value = this.muted ? 0 : this.sfxVol;
           this.sfxGain.connect(this.ctx.destination);
+          this.sfx.connect(this.ctx, this.sfxGain);
           this.bgmGain = this.ctx.createGain();
           this.bgmGain.gain.value = this.muted ? 0 : clamp(this.musicVol * 0.85, 0, 1);
-          this.bgmGain.connect(this.ctx.destination);
+          this.duckGain = this.ctx.createGain(); // every music source goes through bgmGain, then this
+          this.bgmGain.connect(this.duckGain);
+          this.duckGain.connect(this.ctx.destination);
         } catch (_e) {
           return null;
         }
@@ -6238,6 +6486,7 @@ export function installBoard() {
       }
 
       this._probeBackendRoutes();
+      this.sfx.ensureGraph();
     }
 
     async _probeBackendRoutes() {
@@ -6314,6 +6563,9 @@ export function installBoard() {
     }
 
     stopAllSfx(fadeSec = 0.02, keepStingers = false) {
+      this.sfxEpoch++;
+      this.sfxReadyAt.clear();
+      this.sfx.stopEvents((ev) => !(keepStingers && (ev === "play_ui_game_objective_fail" || ev === "play_ui_menu_replay_release")), fadeSec);
       return this.stopVoicesMatching((rec) => {
         if (
           keepStingers &&
@@ -6342,6 +6594,9 @@ export function installBoard() {
       if (!raw) return 0;
       const low = raw.toLowerCase();
       let stopped = 0;
+      const bankActions = this.sfx.actionsOf(low);
+      const stopsItself = Boolean(bankActions && bankActions.some((a) => a.act === "stop" || a.act === "break"));
+      if (stopsItself) this.sfx.post(low, { stopsOnly: true });
       const explicitStops = this._resolveStopUrls(low);
       if (explicitStops && explicitStops.length) {
         if (explicitStops.indexOf("*") >= 0) {
@@ -6376,11 +6631,20 @@ export function installBoard() {
       } else if (baseStem === "play_ui_game_plantfood") {
         matchNames.add("play_foodarm");
       }
-      stopped += this.stopVoicesMatching(
-        (rec) => matchNames.has(rec.eventLow) || (baseStem.startsWith("play_") && rec.eventLow.startsWith(baseStem + "_")),
-        fadeSec
-      );
+      const named = (ev) => matchNames.has(ev) || (baseStem.startsWith("play_") && ev.startsWith(baseStem + "_"));
+      stopped += this.stopVoicesMatching((rec) => named(rec.eventLow), fadeSec);
+      // the banks say what a stop event ends; the names decide only for a sound stopped by its play name
+      if (!stopsItself) stopped += this.sfx.stopEvents(named, fadeSec);
       return stopped;
+    }
+
+    _switchNames(hint) {
+      const names = [hint, `Vox_${hint}`, `Groan_${hint}`, `Zomb_${hint}`, `Zombie_${hint}`, `World_${hint}`];
+      const low = hint.toLowerCase();
+      if (low === "cowboy" || low === "west") names.push("WildWest", "Cowboy", "West");
+      else if (low === "dark") names.push("DarkAges");
+      else if (low === "eighties" || low === "80s") names.push("Eighties", "80s");
+      return names;
     }
 
     _resolveEventUrls(eventName, switchHint = "") {
@@ -6398,21 +6662,7 @@ export function installBoard() {
       else if (low.includes("zombie_")) cands.push(low.replace("zombie_", "zomb_"));
 
       if (swClean) {
-        const swCands = [
-          swClean,
-          `Vox_${swClean}`,
-          `Groan_${swClean}`,
-          `Zomb_${swClean}`,
-          `Zombie_${swClean}`,
-          `World_${swClean}`,
-        ];
-        if (swClean.toLowerCase() === "cowboy" || swClean.toLowerCase() === "west") {
-          swCands.push("WildWest", "Cowboy", "West");
-        } else if (swClean.toLowerCase() === "dark") {
-          swCands.push("DarkAges");
-        } else if (swClean.toLowerCase() === "eighties" || swClean.toLowerCase() === "80s") {
-          swCands.push("Eighties", "80s");
-        }
+        const swCands = this._switchNames(swClean);
         for (let i = 0; i < cands.length; i++) {
           const eh = this.fnv1Hash32(cands[i]);
           const branchTbl = this.fnvHashToSwitchUrls.get(eh);
@@ -6447,13 +6697,46 @@ export function installBoard() {
       return [];
     }
 
-    playSfx(eventName, board, panCol, switchHint = "") {
+    // Play_PrizePickup: the world music stops, the prize sound plays, and the world's own victory jingle (the
+    // event's music target, a switch on LevelStarted) runs until the event's delayed stop.
+    _playPrizeJingle(board) {
+      const acts = this.sfx.graph && this.sfx.graph.events && this.sfx.graph.events[wwiseHash("Play_PrizePickup")];
+      const jingle = acts && acts.find((a) => a.act === "play" && a.music);
+      const ctx = this._ensureContext();
+      if (!jingle || !ctx || !this.bgmGain) return false;
+      const stop = acts.find((a) => a.act === "stop" && a.target === jingle.target);
+      const sounds = acts.filter((a) => !a.music && a.target !== jingle.target && a.target !== 840318675);
+      if (!this.muted && this.sfxVol > 0.001 && this.sfx.ctx) this.sfx._run(sounds, { event: "play_prizepickup" }, 0);
+      const stageId = String(board.stageId || (board.state && board.state.meta && board.state.meta.stage) || "TutorialStage").trim();
+      const world = resolveWorldMusicSuffix(stageId, false); // the LevelStarted switch, StageModule 0x8227c0
+      this.worldMusic.connect(ctx, this.bgmGain);
+      this.bgmGain.gain.value = this.muted ? 0 : clamp(this.musicVol * 0.85, 0, 1);
+      const session = board._musicSession || 0;
+      board._prizeJingleSession = session;
+      this.worldMusicSession = session;
+      this.worldMusic.ensureGraph().then(() => {
+        const nodes = this.worldMusic.nodes;
+        if (!nodes || (board._musicSession || 0) !== session) return;
+        const node = walkSwitchTree(nodes, jingle.target, { [GROUP_WORLD]: wwiseHash(world) });
+        this.worldMusic.jingle(node, ((stop && stop.delay) || 7800) / 1000);
+      });
+      return true;
+    }
+
+    playSfx(eventName, board, panCol, switchHint = "", throttle = 0) {
       if (board && board.catalog && (!this.catalog || (!this.fnvHashToUrls.size && board.catalog.audioEventMap))) {
         this.attachCatalog(board.catalog);
       }
       const key = String(eventName || "").trim();
       if (!key) return;
       const low = key.toLowerCase();
+      if (throttle > 0 && board) {
+        const clock = board.time || 0;
+        if (clock <= (this.sfxReadyAt.get(low) ?? -1)) return;
+        this.sfxReadyAt.set(low, clock + throttle);
+      }
+      if (low === "play_prizepickup" && board && this._playPrizeJingle(board)) return;
+      if (this._playFromBanks(low, board, panCol, switchHint)) return;
 
       // 1. Honor Wwise CAkActionStop / Stop_* / *_End / *_Stop / *_Disarm BEFORE any mute/play return so active loops NEVER pile up!
       if (low.startsWith("stop_")) {
@@ -6571,10 +6854,61 @@ export function installBoard() {
         });
     }
 
+    /** Play an event the way the Wwise banks describe it; false when that is not possible (yet) and the tables must do. */
+    _playFromBanks(low, board, panCol, switchHint) {
+      if (!this.sfx.actionsOf(low)) return false;
+      const endless = this.sfx.loops(low);
+      const quiet = (this.muted || this.sfxVol <= 0.001 || !this.unlocked) && !endless;
+      const ctx = this._ensureContext();
+      if (!ctx || !this.sfxGain) return true;
+      if (!quiet) {
+        // the same event at the same place within one frame is one sound
+        const spot = `${low}@${Number.isFinite(panCol) ? Math.round(panCol) : ""}`;
+        const now = performance.now();
+        if (now - (this.lastEventPlayMs.get(spot) ?? -1000) < 8) return true;
+        this.lastEventPlayMs.set(spot, now);
+      }
+      const stageId = String((board && (board.stageId || (board.state && board.state.meta && board.state.meta.stage))) || "").trim();
+      if (stageId) this.sfx.setSwitch("LevelStarted", resolveWorldMusicSuffix(stageId, false)); // StageModule 0x8227c0
+      const hint = String(switchHint || "").trim();
+      this.sfx.post(low, {
+        pan: Number.isFinite(panCol) ? clamp(((panCol - 4.0) / 4.5) * 0.55, -0.6, 0.6) : 0,
+        object: Number.isFinite(panCol) ? Math.round(panCol) : undefined,
+        hints: hint ? this._switchNames(hint) : [],
+        stopsOnly: quiet,
+      });
+      return true;
+    }
+
+    /** True when the banks keep this event going by themselves until its stop event. */
+    sfxLoops(eventName) {
+      return this.sfx.loops(eventName);
+    }
+
     setJukeboxOverride(ov, board = null) {
       this.jukeboxOverride = ov && ov.active ? { ...ov } : null;
       if (board) this.syncBoardState(board);
       return this.jukeboxOverride;
+    }
+
+    musicGraph() {
+      return loadMusicGraph();
+    }
+
+    /** The music room's player, on the music volume bus (null without WebAudio). Call it from a click. */
+    musicRoomPlayer() {
+      this.unlocked = true;
+      const ctx = this._ensureContext();
+      if (!ctx || !this.bgmGain) return null;
+      if (!this.roomMusic) this.roomMusic = new WwiseMusicPlayer(loadMusicGraph);
+      this.roomMusic.connect(ctx, this.bgmGain);
+      return this.roomMusic;
+    }
+
+    setMusicRoom(on) {
+      this.musicRoomOn = Boolean(on);
+      if (!on && this.roomMusic) this.roomMusic.stop(0.25);
+      this._updateGainNodes();
     }
 
     _resolveStageAmbientEvent(stageId, board = null) {
@@ -6690,6 +7024,8 @@ export function installBoard() {
         phase === "intro_pan" ||
         phase === "chooser" ||
         phase === "chooser_outro" ||
+        // the game switches to Music_GameStart when Ready Set Plant has finished (onFinishReadySetPlant -> Board state 5)
+        phase === "ready" ||
         (delayForLastStand && phase === "last_stand_setup")
       );
       let musicPhase;
@@ -6764,7 +7100,9 @@ export function installBoard() {
         this._resolveAutoMinigameMusicType(board, stageId) || "").trim().toLowerCase();
       const type = mt.includes("minigame_b") || mt === "b" ? "MiniGame_B"
         : (mt.includes("minigame") || mt === "a" ? "MiniGame_A" : "MainPath");
-      const phase = board.outcome === "win" ? "wingame" : (board.outcome === "lose" ? "losegame" : (plan.musicPhase || "gamestart"));
+      // the level is won when the reward is thrown: the game switches to Music_WinGame then, before the pickup
+      const phase = board.outcome === "lose" ? "losegame"
+        : (board.outcome === "win" || board.endLevelBag ? "wingame" : (plan.musicPhase || "gamestart"));
       return { world: resolveWorldMusicSuffix(stageId, type !== "MainPath"), type, phase };
     }
 
@@ -6772,7 +7110,8 @@ export function installBoard() {
       // StageModule keeps the music going through the win/lose screen: only the other sounds stop
       if (board.outcome && board._playedOutcomeStinger !== board.outcome) {
         board._playedOutcomeStinger = board.outcome;
-        this.stopAllSfx(0.02, true);
+        if (board.outcome === "win") this.sfx.stopEvents((ev) => this.sfx.loops(ev), 0.05); // the prize sounds carry on
+        else this.stopAllSfx(0.02, true);
       }
       this.bgmReqToken++; // drop any table track still loading
       this.bgmCurrentKey = `wwise:${req.world}:${req.type}:${req.phase}`;
@@ -6798,6 +7137,7 @@ export function installBoard() {
         this.worldMusic.stop(0.05);
         this.worldMusicSession = session;
       }
+      if (board._prizeJingleSession === session) return; // the prize jingle replaced the world music
       this.worldMusic.play(this.worldMusic.resolve(req.world, req.type, req.phase));
     }
 
@@ -6807,8 +7147,50 @@ export function installBoard() {
       return { key: plan.url ? plan.trackKey : "", url: plan.url, plan };
     }
 
+    _updateMusicDuck() {
+      if (!this.ctx || !this.duckGain) return;
+      const rules = { music: null, piano: null };
+      for (const inst of this.sfx.instances) {
+        const duck = BUS_DUCKS[inst.event];
+        if (!duck || inst.branch.stopped) continue;
+        for (const bus of ["music", "piano"]) {
+          if (duck[bus] === undefined || (bus === "music" && this.musicRoomOn)) continue; // the music room plays its own tracks
+          if (!rules[bus] || duck.recovery > rules[bus].recovery) rules[bus] = { curve: duck[bus], recovery: duck.recovery };
+        }
+      }
+      const now = this.ctx.currentTime;
+      const dt = Math.max(0, now - (this._duckAt ?? now));
+      this._duckAt = now;
+      const music = this._stepDuck("music", rules.music, dt);
+      if (music !== null) this.duckGain.gain.setTargetAtTime(music, now, 0.015);
+      const piano = this._stepDuck("piano", rules.piano, dt);
+      if (piano === null) return;
+      for (const inst of this.sfx.instances) if (inst.duck && inst.event === PIANO_LOOP_EVENT) inst.duck.gain.setTargetAtTime(piano, now, 0.015);
+    }
+
+    // the ducked bus's gain this frame, or null while nothing has ducked it
+    _stepDuck(bus, rule, dt) {
+      const all = this._ducks || (this._ducks = {});
+      const d = all[bus] || (all[bus] = { level: 0, quiet: 0, rule: null });
+      if (rule) {
+        d.rule = rule;
+        d.quiet = 0;
+        d.level = Math.min(1, d.level + dt);
+      } else if (d.level > 0) {
+        d.quiet += dt;
+        if (d.quiet >= d.rule.recovery) d.level = Math.max(0, d.level - dt / 0.5);
+      } else return null;
+      return Math.max(0, FADE_OUT_SHAPES[d.rule.curve](d.level));
+    }
+
     syncBoardState(board) {
       if (!board) return;
+      this._updateMusicDuck();
+      // ZombiePiano::vfunc_12 (0xaed2dc): the loop ends with its pianist, however that zombie leaves the board
+      if ([...this.sfx.instances].some((inst) => inst.event === PIANO_LOOP_EVENT)
+        && !(board.zombies || []).some((z) => z && z.isPiano && z.hp > 0)) {
+        this.sfx.stopEvents((ev) => ev === PIANO_LOOP_EVENT, 0.5);
+      }
       if (board && board.catalog && (!this.catalog || (!this.fnvHashToUrls.size && board.catalog.audioEventMap))) {
         this.attachCatalog(board.catalog);
       }
@@ -6858,19 +7240,36 @@ export function installBoard() {
         }
       };
 
+      if (this.musicRoomOn) { // the level's music keeps its place and carries on when the room is closed
+        if (this.worldMusic.active) this.worldMusic.pause();
+        if (this.bgmSourceNode && !this.bgmPaused) {
+          if (typeof this.bgmSourceNode.pause === "function") this.bgmSourceNode.pause();
+          else stopBgmNode();
+          this.bgmPaused = true;
+        }
+        if (this.bgmAudio && !this.bgmAudio.paused) this.bgmAudio.pause();
+        return;
+      }
+
       if (board.paused && !this._wasBoardPaused) {
         this._wasBoardPaused = true;
-        this.stopVoicesMatching((rec) => rec.eventLow !== "play_pause" && !rec.eventLow.startsWith("play_ui_menu_"), 0.02);
+        const inGame = (ev) => ev !== "play_pause" && !ev.startsWith("play_ui_menu_");
+        this.stopVoicesMatching((rec) => inGame(rec.eventLow), 0.02);
+        this.sfx.stopEvents((ev) => inGame(ev) && !this.sfx.loops(ev), 0.02);
       } else if (!board.paused && this._wasBoardPaused) {
         this._wasBoardPaused = false;
       }
+      this.sfx.hold(Boolean(board.paused));
+      if (board.mode !== "battle") this.sfx.stopEvents((ev) => this.sfx.loops(ev), 0.05);
       const prevBgmKey = this.bgmCurrentKey || "";
       const wantCheck = this._desiredBgmTrack(board);
       if (prevBgmKey === "zengarden" && wantCheck.key !== "zengarden") {
         this.stopSfx("Stop_Zen_Garden_Music", 0.02);
       }
 
-      const worldReq = this._worldMusicRequest(board, wantCheck.plan);
+      // after the prize pickup only its jingle plays: Play_PrizePickup has stopped the whole world music tree
+      const prize = board.mode === "battle" && board._prizeJingleSession === (board._musicSession || 0);
+      const worldReq = prize ? { world: "", type: "", phase: "wingame" } : this._worldMusicRequest(board, wantCheck.plan);
       if (worldReq) {
         if (this.bgmSourceNode || (this.bgmAudio && !this.bgmAudio.paused)) stopBgmNode(0.18);
         this._syncWorldMusic(board, worldReq);
@@ -6909,7 +7308,7 @@ export function installBoard() {
                 .then((r) => (r && r.ok ? r.arrayBuffer() : Promise.reject()))
                 .then((ab) => ctxSt.decodeAudioData(ab))
                 .then((buf) => {
-                  if (board.outcome !== board._playedOutcomeStinger || this.muted) return;
+                  if (board.outcome !== board._playedOutcomeStinger || this.muted || this.musicRoomOn) return;
                   const sNode = ctxSt.createBufferSource();
                   sNode.buffer = buf;
                   sNode.loop = false;
@@ -6971,7 +7370,7 @@ export function installBoard() {
           };
           const startBufferLoop = (bgmEntry) => {
             if (!bgmEntry || !bgmEntry.items || reqId !== this.bgmReqToken) return;
-            if (this.muted || this.musicVol <= 0.001 || board.paused) {
+            if (this.muted || this.musicVol <= 0.001 || board.paused || this.musicRoomOn) {
               this.bgmCurrentKey = ""; // not started: ask for it again once it can be heard
               return;
             }
@@ -7131,7 +7530,7 @@ export function installBoard() {
     onViewportChange: onViewportSpaceChange,
     COLS, ROWS, PLANT_CELL_Y,
     ZOMBIE_CELL_Y, ASSET_VER, PAM_SCALE, HUD_SUN_HIT, HUD_ZG_RECT, HUD_ALMANAC_RECT, SEED_COL_X, SEED_COL_Y, SEED_PKT_W,
-    SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_COIN_RECT, HUD_FAST_RECT,
+    SEED_PKT_H, SEED_PKT_GAP, CONV_RECT, HUD_PF_RECT, HUD_SHOVEL_RECT, HUD_METER_RECT, HUD_COIN_RECT, HUD_FAST_RECT, HUD_L, HUD_R,
     HUD_PAUSE_RECT, HUD_VIEW_ZOMBIES_RECT, PAUSE_BOX, PAUSE_EXIT_RECT, PAUSE_RESTART_RECT, PAUSE_RESUME_RECT,
     PAUSE_MUSIC_TRACK, PAUSE_SFX_TRACK, OBJ_CONT_RECT, OBJ_WIN_LOG_RECT,
     OBJ_WIN_CONT_RECT, LOSE_EXIT_RECT, LOSE_RESTART_RECT, CHOOSER_PANEL, CHOOSER_PANEL_RIM_SCALE, CHOOSER_CARD_RECT, CHOOSER_FAV_RECT,

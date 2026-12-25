@@ -16,17 +16,21 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const r2 = (v) => Math.round(Number(v || 0) * 100) / 100;
+  // icons are the game's own art (the same pictures as game_icons.mjs)
+  const gico = (id) => `<img class="gico" alt="" draggable="false" src="/api/asset/ui/${id}.png">`;
+  const LEVEL_TYPE = "IMAGE_UI_PENNY_PURSUITS_LEVEL_ICONS_TYPE_ICON_";
+  const FLAG = gico("IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_DEFAULT");
 
   const SECTIONS = [
-    { id: "level", title: "Màn chơi", icon: "◆" },
-    { id: "stage", title: "Sân và stage", icon: "▦", elm: "initial" },
-    { id: "seeds", title: "Bộ bài", icon: "▤" },
-    { id: "waves", title: "Đợt quái", icon: "≋", elm: "waves" },
-    { id: "events", title: "Sự kiện (18)", icon: "⚡", elm: "events" },
-    { id: "goals", title: "Mục tiêu", icon: "◎" },
-    { id: "summary", title: "Tổng kết", icon: "Σ" },
-    { id: "costs", title: "Từ điển giá", icon: "¤", elm: "codenames" },
-    { id: "modules", title: "Module khác", icon: "▣" },
+    { id: "level", title: "Màn chơi", icon: `${LEVEL_TYPE}NORMAL` },
+    { id: "stage", title: "Sân và stage", icon: "IMAGE_UI_DANGERROOM_MOWER", elm: "initial" },
+    { id: "seeds", title: "Bộ bài", icon: "IMAGE_UI_PENNY_PURSUITS_DIFFICULTY_MODIFIER_ICONS_DIFFICULTY_MODIFIER_SEED_PACKET" },
+    { id: "waves", title: "Đợt quái", icon: "IMAGE_UI_HUD_INGAME_PROGRESS_METER_ZOMBIEHEAD", elm: "waves" },
+    { id: "events", title: "Sự kiện (18)", icon: "IMAGE_UI_PERKS_RIFT_ICON_SHOCKWAVE", elm: "events" },
+    { id: "goals", title: "Mục tiêu", icon: "IMAGE_UI_GENERIC_STAR_ICON" },
+    { id: "summary", title: "Tổng kết", icon: `${LEVEL_TYPE}ARENA` },
+    { id: "costs", title: "Từ điển giá", icon: "IMAGE_UI_QUESTS_COIN_ICON", elm: "codenames" },
+    { id: "modules", title: "Module khác", icon: "IMAGE_UI_HUD_SETTINGSBUTTON_BUTTONS_HUD_SETTINGS_NORMAL" },
   ];
 
   // control id -> [section, JSON key written (sandbox/level_codec.py), description]
@@ -141,7 +145,7 @@
     const nav = $("lvsNav");
     const main = $("lvsMain");
     for (const s of SECTIONS) {
-      const b = el("button", "lvs-nav-item", `<span class="lvs-nav-ico">${s.icon}</span><span>${esc(s.title)}</span>`);
+      const b = el("button", "lvs-nav-item", `<span class="lvs-nav-ico">${gico(s.icon)}</span><span>${esc(s.title)}</span>`);
       b.type = "button";
       b.dataset.sec = s.id;
       b.onclick = () => showSection(s.id);
@@ -489,7 +493,7 @@
         + (w.randomPoints > 0 ? `<i class="lvs-lane lr" style="height:${(w.randomPoints / maxW) * 100}%" title="Ngẫu nhiên: ${r2(w.randomPoints)}"></i>` : "");
       return `<div class="lvs-bar-col" title="Đợt ${w.wave}: ${r2(w.usedPoints)} / ${w.targetPoints}">
         <div class="lvs-bar-target" style="bottom:${(w.targetPoints / maxW) * 100}%"></div>
-        <div class="lvs-bar-stack">${parts}</div><span>${w.wave}${w.isFlag ? "⚑" : ""}</span></div>`;
+        <div class="lvs-bar-stack">${parts}</div><span>${w.wave}${w.isFlag ? FLAG : ""}</span></div>`;
     };
     box.innerHTML = `
       <div class="lvs-sum-head">
@@ -516,7 +520,7 @@
       <div class="lvs-tbl-wrap"><table class="lvs-tbl">
         <thead><tr><th>Đợt</th><th>Ghi chú đợt</th><th>H1</th><th>H2</th><th>H3</th><th>H4</th><th>H5</th><th>Ngẫu nhiên</th><th>Sự kiện</th><th>Cờ</th><th>Đã dùng</th><th>Ngân sách</th><th>Còn dư</th><th>PF</th></tr></thead>
         <tbody>${s.waves.map((w) => `<tr class="${w.usedPoints > w.targetPoints ? "lvs-over" : ""}">
-          <td>W${String(w.wave).padStart(2, "0")}${w.isFlag ? " ⚑" : ""}</td><td class="lvs-tbl-note">${esc(w.comment)}</td>
+          <td>W${String(w.wave).padStart(2, "0")}${w.isFlag ? ` ${FLAG}` : ""}</td><td class="lvs-tbl-note">${esc(w.comment)}</td>
           ${w.lanePoints.map((v) => `<td>${v ? r2(v) : ""}</td>`).join("")}<td>${w.randomPoints ? r2(w.randomPoints) : ""}</td>
           <td>${w.eventPoints ? r2(w.eventPoints) : ""}</td><td>${w.autoFlagPoints ? r2(w.autoFlagPoints) : ""}</td>
           <td><b>${r2(w.usedPoints)}</b></td><td>${w.targetPoints}</td><td>${w.remainingPoints >= 0 ? "+" + r2(w.remainingPoints) : r2(w.remainingPoints)}</td><td>${w.plantFood || ""}</td></tr>`).join("")}

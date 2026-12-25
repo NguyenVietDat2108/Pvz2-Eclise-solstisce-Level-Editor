@@ -298,6 +298,7 @@ export class ZombieZombossMech_Eighties extends ZombieZombossMech {
         this.m_blowChunksCount += 1;
         // 0xb5fad4: sub_c44d48(this, 0.25f) hit flash during each blowChunks step
         this.hitFlashTimer = 0.25;
+        this.cppPlaySfx("Play_Zomb_Global_Zomboss_Damage_Debris");
       }
       if (this.m_zombossStateElapsed >= 4.0) {
         // 0xb5fad4: checks allowZombossLaneSwitch() (0xc05350 == false), then calls selectZombossPhaseAction(21) (0xb3a774)

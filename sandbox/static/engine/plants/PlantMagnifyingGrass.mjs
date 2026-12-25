@@ -7,6 +7,7 @@
  */
 import { PlantFramework } from "./PlantFramework.mjs";
 import { installCppCores } from "../core/CppCores.mjs";
+import { spendSun } from "../levelModules/ChallengeSystem.mjs";
 
 const LAWN_ORIGIN_X_600 = 200.0;
 const LAWN_ORIGIN_Y_600 = 160.0;
@@ -62,13 +63,17 @@ function cppSetPrismBeamState(self, board, nextState, props) {
   const startOff = (props && props.PlantFoodBeamStartOffset) || { mX: 15, mY: -30 };
   const originX600 = LAWN_ORIGIN_X_600 + (p.col + 0.5) * CELL_W_600 + Number(startOff.mX ?? 15);
   const originY600 = LAWN_ORIGIN_Y_600 + (p.row + 0.5) * CELL_H_600 + Number(startOff.mY ?? -30);
+  if (nextState === MG_BEAM_OFF) p._mgBeam = null;
   if (nextState === MG_BEAM_ACTIVE) {
-    self.m_beamX = originX600;
+    // sub_e51710: the tip starts 5 board units in front of the beam's start
+    self.m_beamX = originX600 + 5.0;
     self.m_beamY = originY600;
     self.m_beamTargetX = originX600;
     self.m_beamTargetY = originY600;
     self.m_pulseStepIdx = -1;
-    self.m_splatAccum = 0;
+    self.m_beamSince = Number((board && board.time) || 0);
+    self.m_hitShown = false;
+    p._mgTrail = null;
     if (board && typeof board._playSfx === "function") {
       board._playSfx("Play_Plant_MagGrass_Nitro_Start", p.col);
     }
@@ -170,7 +175,6 @@ export class PlantMagnifyingGrass extends PlantFramework {
     this.m_beamTargetY = 0;
     this.m_pfOffDur = 11.0 / 30.0;
     this.m_pulseStepIdx = -1;
-    this.m_splatAccum = 0;
     this.m_renderLayerBase = 412000;
     this.m_touchBound = false;
     this.m_attackToggle = 0;
@@ -186,7 +190,6 @@ export class PlantMagnifyingGrass extends PlantFramework {
     this.m_sunSuckRem = 0;
     this.m_pfBeamState = MG_BEAM_OFF;
     this.m_pulseStepIdx = -1;
-    this.m_splatAccum = 0;
 
     if (board && typeof board._getPam === "function") {
       board._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_BEAM");
@@ -323,43 +326,22 @@ export class PlantMagnifyingGrass extends PlantFramework {
         this.m_beamY += dy * ratio;
       }
 
+      // PlantMagnifyingGrass::vfunc_34 @ 0xe54264: the hit effect is hidden while the tip travels and shown once it has
+      // reached a target (measured before this step's move)
+      if (dist >= 5.0) this.m_hitShown = false;
+      else if (targetHit && this.m_pfBeamState === MG_BEAM_ACTIVE) this.m_hitShown = true;
+
       const remDist = Math.hypot(this.m_beamTargetX - this.m_beamX, this.m_beamTargetY - this.m_beamY);
       if (remDist < 5.0) {
         if (this.m_pfBeamState === MG_BEAM_RETRACTING) {
           cppSetPrismBeamState(this, board, MG_BEAM_OFF, props);
         } else if (targetHit && targetHit.z && targetHit.z.hp > 0) {
-          // sub_e55030 @ 0xe55030: continuous PlantFoodBeamDPS (200 DPS) with 0x1800 (ash_death | plantfood_effect)
+          // sub_e55030 @ 0xe55030: PlantFoodBeamDPS each second (PLANTLEVELS MagnifyingGrass_PlantFoodBeamDPS, 1200 at tier 1)
+          // with 0x1800 (ash_death | plantfood_effect)
           const beamDps = Math.max(0, Number(props.PlantFoodBeamDPS ?? 200.0));
           if (beamDps > 0 && stepDt > 0 && typeof board._damageZombie === "function") {
             board._damageZombie(targetHit.z, beamDps * stepDt, true, [], false, {
               damageFlags: ["ash_death", "bypass_shield", "plantfood_effect"],
-            });
-          }
-          this.m_splatAccum += stepDt;
-          if (this.m_splatAccum >= 0.12 && Array.isArray(board.splats)) {
-            this.m_splatAccum = 0;
-            const sx = m.lawnX + ((originX600 - LAWN_ORIGIN_X_600) / CELL_W_600) * m.cellW;
-            const sy = m.lawnY + (p.row + m.plantCellY) * m.cellH - 52.0;
-            const zy = m.lawnY + (targetHit.z.row + m.zombieCellY) * m.cellH - 42.0;
-            const ang = Math.atan2(zy - sy, targetHit.z.x - (sx + 15.0 * boardToPx));
-            board.splats.push({
-              pam: "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_BEAM",
-              clip: "animation",
-              x: sx,
-              y: sy,
-              rot: ang,
-              scale: 1.0,
-              elapsed: 0,
-              dur: 0.16,
-            });
-            board.splats.push({
-              pam: "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_HIT",
-              clip: "animation",
-              x: targetHit.z.x,
-              y: zy,
-              scale: 1.0,
-              elapsed: 0,
-              dur: 0.22,
             });
           }
         }
@@ -368,6 +350,14 @@ export class PlantMagnifyingGrass extends PlantFramework {
         p._magBeamEndX600 = this.m_beamX;
         p._magBeamEndY600 = this.m_beamY;
       }
+      // Drawn by BoardRender._h5_drawPrismBeam (sub_e5258c); offsets: PLANTPROPERTIES.json MagnifyingGrassDefault
+      p._mgBeam = this.m_pfBeamState === MG_BEAM_OFF ? null : {
+        ox: originX600, oy: originY600, x: this.m_beamX, y: this.m_beamY,
+        since: this.m_beamSince || 0, now: Number(board.time || 0), hit: Boolean(this.m_hitShown),
+        startArt: props.PlantFoodBeamStartArtOffset || { mX: -3, mY: 98 },
+        endArt: props.PlantFoodBeamEndArtOffset || { mX: 211, mY: 98 },
+        hitPivot: props.PlantFoodHitEffectPivotOffset || { mX: 94, mY: 94 },
+      };
     }
     return 0;
   }
@@ -417,10 +407,9 @@ export class PlantMagnifyingGrass extends PlantFramework {
     const props = cppResolveMagProps(useBoard, p, tierProps);
     if (!freeShot) {
       const sunCost = Math.max(0, Number(props.SunMoneyPerShot ?? 50));
-      if (!useBoard.infSun && (useBoard.sun || 0) < sunCost) return false;
+      if (!useBoard.infSun && useBoard._spendableSun() < sunCost) return false;
       if (!useBoard.infSun && sunCost > 0) {
-        useBoard.sun -= sunCost;
-        useBoard.sunUsedTotal = (useBoard.sunUsedTotal || 0) + sunCost;
+        spendSun(useBoard, sunCost);
       }
     }
 

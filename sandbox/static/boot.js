@@ -1,7 +1,8 @@
 // Loading screens of the sandbox, drawn with the mod's own art (exported to /img/boot):
 //  - start-up: the main-menu title art while the server loads the OBB and the editor fetches its images, with the
 //    game's sod-roll bar (POPANIM_UI_PROGRESSBAR_LOADER_SODROLL) and the PLAY button;
-//  - opening another level: the scrolling zombie faces (POPANIM_EFFECTS_LOAD_ICON_FRONT) while its art loads.
+//  - opening another level: the game's busy screen (BusyAnimationManager) while its art loads, a circle with
+//    scrolling zombie faces (POPANIM_EFFECTS_LOAD_ICON_FRONT) that pops in from the middle and out again.
 (function () {
   "use strict";
   const DIR = "/img/boot/";
@@ -242,12 +243,55 @@
   }
 
   /* ------------------------------------------------------------------ level-switch screen */
+  // libPVZ2 BusyAnimationManager (update 0x12c6d54, draw 0x12c6934): POPANIM_EFFECTS_LOAD_ICON_FRONT, a circle (image
+  // load_icon_front_109x109 x31.33) with the scrolling zombie faces on it, scaled as one about the screen centre.
+  // POPANIM_EFFECTS_LOAD_ICON_BACK is drawn under it, but its only image is fully transparent in this mod.
   let faces = null;
   const facesReady = loadAnim("faces.json", (f) => f).then((a) => { faces = a; }).catch(() => {});
   let overlay = null;
   let overlayDepth = 0;
 
-  function drawFaces(cv, start) {
+  // Two curves per showing, for the width and the height (sub_12c6544): 0 -> 1.14..1.26 at 0.618 D -> 0.855..0.945
+  // at 0.854 D -> 1 at D, D 0.6..0.84 s, each step eased with smoothstep (curve 5 of sub_7ca638)
+  function bounceCurve() {
+    const d = 0.6 + Math.random() * 0.24; // sub_12c6544: 0.6 + rand * 0.24
+    const t1 = d * 0.618034;
+    const peak = 1.14 + Math.random() * 0.12; // sub_12c6544: 1.2 - 0.06 + rand * 0.12
+    const dip = 0.855 + Math.random() * 0.09; // sub_12c6544: 0.9 - 0.045 + rand * 0.09
+    return [[0, 0], [t1, peak], [t1 + (d - t1) * 0.618034, dip], [d, 1]];
+  }
+  // sub_a11104: 0 before the first key, the last value after the last one
+  function curveAt(keys, t) {
+    let i = keys.length - 1;
+    while (i >= 0 && keys[i][0] > t) i -= 1;
+    if (i < 0) return 0;
+    if (i === keys.length - 1) return keys[i][1];
+    const [t0, v0] = keys[i];
+    const [t1, v1] = keys[i + 1];
+    const u = (t - t0) / (t1 - t0);
+    return v0 + (v1 - v0) * u * u * (3 - 2 * u);
+  }
+  // Width and height of the screen's art now. Shown: the curves at the time since it appeared; hidden: the same curves
+  // run backwards from where they were, at most from 0.6 s (0x12c6d54).
+  function screenScale(o) {
+    const now = performance.now();
+    const t = o.hiddenAt ? o.hideFrom - (now - o.hiddenAt) / 1000 : (now - o.shownAt) / 1000;
+    return [curveAt(o.b, t), curveAt(o.a, t)];
+  }
+
+  // GameStateTransitionController puts it on a white overlay: table 0x256bb48 entry 1 (white, 0.5 s), eased by
+  // TransitionOverlayWidget 0x1327a34 with curve 4, a double smoothstep. The old screen fades to white while the art
+  // pops in, the new one comes out of white while it goes. Which caller passes index 1 for a level load was not
+  // traced; the entry is chosen because the recording of 2026-12-23 matches it (white alpha 0.04, 0.11, 0.28, 0.40
+  // on four frames of the opening).
+  function screenVeil(o) {
+    const u = Math.min(1, (performance.now() - (o.hiddenAt || o.shownAt)) / 500);
+    const smooth = (v) => v * v * (3 - 2 * v);
+    const e = smooth(smooth(u));
+    return o.hiddenAt ? 1 - e : e;
+  }
+
+  function drawScreen(cv) {
     if (!overlay || overlay.canvas !== cv) return;
     const dpr = window.devicePixelRatio || 1;
     const W = Math.round(window.innerWidth * dpr);
@@ -257,29 +301,32 @@
       cv.height = H;
     }
     const ctx = cv.getContext("2d");
-    const d = faces && faces.data;
-    const bg = d ? d.bg : [20, 44, 61];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "rgb(" + bg.join(",") + ")";
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = screenVeil(overlay);
+    ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, W, H);
-    if (d) {
-      // as measured on the game's screen: 1458 PopAnim units high (2985 wide on a 2576 x 1159 phone), centred on
-      // (400, 200); one scale for both axes so the faces keep their shape in any window
-      const sx = Math.max(H / 1458, W / 2985);
-      const sy = sx;
-      const pos = d.pos[Math.floor((performance.now() - start) / 1000 * d.fps) % d.pos.length];
-      d.entries.forEach((e, i) => {
-        const img = faces.files[e[0]];
+    ctx.globalAlpha = 1;
+    const d = faces && faces.data;
+    const [x, y] = screenScale(overlay);
+    if (d && x > 0 && y > 0) {
+      // the game's scale is the screen height / 1200 PopAnim units, with the centre of the PopAnim (550 x 400) in the
+      // middle of the screen; a window wider than any phone scales by its width so the circle still covers it
+      const k = Math.max(H, W / 2.4) / 1200;
+      const put = (file, a, b, c, e, px, py) => {
+        const img = faces.files[file];
         if (!img) return;
-        ctx.setTransform(e[1] * sx, e[2] * sy, e[3] * sx, e[4] * sy,
-          (pos[2 * i] - 400) * sx + W / 2, (pos[2 * i + 1] - 200) * sy + H / 2);
+        ctx.setTransform(a * k * x, b * k * y, c * k * x, e * k * y, (px - 275) * k * x + W / 2, (py - 200) * k * y + H / 2);
         ctx.drawImage(img, 0, 0);
-      });
+      };
+      put(...d.disc); // the circle first: the faces lie on it and run past its edge while it is small
+      const pos = d.pos[Math.floor((performance.now() - overlay.shownAt) / 1000 * d.fps) % d.pos.length];
+      d.entries.forEach((e, i) => put(e[0], e[1], e[2], e[3], e[4], pos[2 * i], pos[2 * i + 1]));
     }
-    requestAnimationFrame(() => drawFaces(cv, start));
+    requestAnimationFrame(() => drawScreen(cv));
   }
 
-  // Run job() behind the faces screen, then after() (loading the level's art).
+  // Run job() behind the screen, then after() (loading the level's art).
   async function transition(job, after) {
     overlayDepth += 1;
     if (overlayDepth > 1) {
@@ -290,20 +337,21 @@
     const canvas = document.createElement("canvas");
     el.appendChild(canvas);
     document.body.appendChild(el);
-    overlay = { el, canvas };
-    const start = performance.now();
     await Promise.race([facesReady, sleep(500)]);
-    drawFaces(canvas, start);
-    await nextFrame();
-    el.classList.add("sb-in");
-    await sleep(160);
+    const shown = { el, canvas, a: bounceCurve(), b: bounceCurve(), shownAt: performance.now(), hiddenAt: 0, hideFrom: 0 };
+    overlay = shown;
+    drawScreen(canvas);
+    // the circle covers the whole window at its first peak
+    await sleep(Math.max(shown.a[1][0], shown.b[1][0]) * 1000);
     try {
       return await job();
     } finally {
       try { if (after) await after(); } catch (_) {}
-      await sleep(Math.max(0, 900 - (performance.now() - start)));
-      el.classList.remove("sb-in");
-      await sleep(220);
+      // the sandbox's own: a level loaded in a few ms would otherwise only flash
+      await sleep(Math.max(0, 900 - (performance.now() - shown.shownAt)));
+      shown.hideFrom = Math.min((performance.now() - shown.shownAt) / 1000, 0.6);
+      shown.hiddenAt = performance.now();
+      await sleep(shown.hideFrom * 1000);
       el.remove();
       overlay = null;
       overlayDepth -= 1;

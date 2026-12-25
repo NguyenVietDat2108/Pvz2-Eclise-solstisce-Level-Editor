@@ -7,12 +7,12 @@
  *        Plant::GetDrawPosition (0xe442dc): plantPivotBoardY(row) = 212.0 + row * 76.0 (52.0 / 76.0)
  *        LawnMower parkedX (0xc68cc8): 168.0 BU (col -0.5); Lose line: 125.0 BU; House doorway: 0.0 BU
  *   2. 768p Art Pixel Space (SexyAppBase::Scale @ 0x6d0dc0 / 0x6d0dd4 = 768 / 600 = 1.28):
- *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with painted 9x5 lawn top-left at (535.886, 202.307) px
+ *        3-piece StageModule::vfunc_26 (0x823e78) composite = 1975 x 768 (278 + 1024 + 673) with painted 9x5 lawn top-left at (534, 204.8) px
  *   3. 1200p PopAnim Space (solstice-pam/2 matrices: 2.0 PAM units per 600p Board Unit)
  *   4. 1366x768 Widescreen Viewport Screen Space (obb_assets._build_lawn_rect & StageModule::vfunc_26 @ 0x823e78,
  *      and libSnowie UseLawnZoom hooks sub_80548 @ 0x80548, sub_807e8 @ 0x807e8, sub_af864 @ 0xaf864):
  *        - Default (UseLawnZoom = false, zoom = 1.20361328125):
- *            LAWN_X = 457.0, LAWN_Y = 101.0, CELL_W = 98.6, CELL_H = 115.8, STAGE_DRAW_X = -188.0, STAGE_DRAW_Y = -142.5
+ *            LAWN_X = 457.0, LAWN_Y = 101.0, CELL_W = 98.6, CELL_H = 117.088, STAGE_DRAW_X = -185.73, STAGE_DRAW_Y = -145.499
  *        - Solstice Zoom-Out (UseLawnZoom = true, zoom = 1.15, mX = +317 in 768p, 1.472 px/BU):
  *            LAWN_X = 510.0, LAWN_Y = 131.72, CELL_W = 94.208, CELL_H = 111.872, STAGE_DRAW_X = -104.10, STAGE_DRAW_Y = -103.80
  */
@@ -34,12 +34,27 @@ export const BOARD_SPACE = Object.freeze({
   PAM_UNITS_PER_BOARD_UNIT: 2.0,
   SEXY_ART_SCALE: 1.28,
   STAGE_MID_OFFSET_X_768: 278.5,
-  STAGE_COMPOSITE_LAWN_X_768: 535.886,
-  STAGE_COMPOSITE_LAWN_Y_768: 202.307,
+  STAGE_COMPOSITE_LAWN_X_768: 534.0,
+  STAGE_COMPOSITE_LAWN_Y_768: 204.8,
   CAMERA_PIVOT_X_768: 993.0,
   CAMERA_PIVOT_Y_768: 692.0,
   SNOWIE_ZOOM_OUT_MX_768: 317.0,
 });
+
+// The canvas is the 20:9 phone's battle view (1636 design px wide) less 60 px on the left, past the stage art, where
+// the phone shows nothing of the stage (2026-12-25, user: narrow that side). HUD and dialogs keep their 1366x768 design
+// coordinates and are drawn ORIGIN_X to the right, centred on the canvas. In zoom-out the composite starts later, so
+// the margin stops at its left edge.
+export const DESIGN_WIDTH = 1366;
+export const WIDE_VIEW_MARGIN_X = 105;
+// Where the board stands in battle, from the user's recordings (S-14 and 7-10, 2026-12-24): the screen's right edge is
+// at board x about 807. Camera -75 puts it there and leaves 6 px of stage art past the left edge for the screen shake
+// (4.5 px at most). The editor's setup view stays at camera 0.
+export const BATTLE_CAM_X = -75;
+// The left cluster (sun, seed bank, chooser) stands in the corner, where the committed 16:9 layout had it (user,
+// 2026-12-25); the coin / pause side keeps the phone's distance from the screen's edge
+export const HUD_SHIFT_LEFT = -102;
+export const HUD_SHIFT_RIGHT = 42;
 
 export function computeViewportGeometry(useLawnZoom = false) {
   const isZoomOut = Boolean(useLawnZoom);
@@ -54,14 +69,17 @@ export function computeViewportGeometry(useLawnZoom = false) {
 
   if (!isZoomOut) {
     // Exact calibrated 1366x768 widescreen baseline (obb_assets._build_lawn_rect & StageModule::vfunc_26 @ 0x823e78):
-    // 1975x768 composite has midPiece at x=+278.5 and 9x5 painted lawn top-left at (535.886, 202.307) -> (457.0, 101.0) at (-188.0, -142.5)
+    // StageModule::vfunc_26 (0x823e78) draws the middle piece at art (0, 0), the space board objects are drawn in
+    // (GridItemRailcart::vfunc_27 @ 0xd3d184: board units * 1.28), so the painted lawn's corner is board (200, 160) *
+    // 1.28 on that piece; the composite pastes the middle piece at x = 278. Both axes have one scale (2026-12-25, matched
+    // against the user's NWW-4 screenshot: the art sat 2 px right / 3 px high of the cells, rows were 1.3 px short)
     lawnX = 457.0;
     lawnY = 101.0;
     cellW = 98.6;
-    cellH = 115.8;
     zoom = (cellW / BOARD_SPACE.CELL_W) / BOARD_SPACE.SEXY_ART_SCALE;
-    stageDrawX = -188.0;
-    stageDrawY = -142.5;
+    cellH = Math.round(BOARD_SPACE.CELL_H * BOARD_SPACE.SEXY_ART_SCALE * zoom * 1000) / 1000;
+    stageDrawX = Math.round((lawnX - BOARD_SPACE.STAGE_COMPOSITE_LAWN_X_768 * zoom) * 1000) / 1000;
+    stageDrawY = Math.round((lawnY - BOARD_SPACE.STAGE_COMPOSITE_LAWN_Y_768 * zoom) * 1000) / 1000;
   } else {
     zoom = 1.15;
     const bpxZoom = BOARD_SPACE.SEXY_ART_SCALE * zoom;
@@ -83,7 +101,8 @@ export function computeViewportGeometry(useLawnZoom = false) {
   return Object.freeze({
     USE_LAWN_ZOOM: isZoomOut,
     STAGE_ZOOM: zoom,
-    VIEWPORT_WIDTH: 1388,
+    ORIGIN_X: Math.min(WIDE_VIEW_MARGIN_X, Math.floor(-stageDrawX)),
+    VIEWPORT_WIDTH: DESIGN_WIDTH + 2 * WIDE_VIEW_MARGIN_X,
     VIEWPORT_HEIGHT: 768,
     LAWN_X: lawnX,
     LAWN_Y: lawnY,
@@ -162,6 +181,7 @@ export const VIEWPORT_SPACE = Object.freeze({
   get USE_LAWN_ZOOM() { return _activeViewport.USE_LAWN_ZOOM; },
   get STAGE_ZOOM() { return _activeViewport.STAGE_ZOOM; },
   get VIEWPORT_WIDTH() { return _activeViewport.VIEWPORT_WIDTH; },
+  get ORIGIN_X() { return _activeViewport.ORIGIN_X; },
   get VIEWPORT_HEIGHT() { return _activeViewport.VIEWPORT_HEIGHT; },
   get LAWN_X() { return _activeViewport.LAWN_X; },
   get LAWN_Y() { return _activeViewport.LAWN_Y; },
@@ -182,6 +202,33 @@ export const VIEWPORT_SPACE = Object.freeze({
   get PAM_BASE_SCALE_Y() { return _activeViewport.PAM_BASE_SCALE_Y; },
   get PAM_ANISOTROPIC_X() { return _activeViewport.PAM_ANISOTROPIC_X; },
 });
+
+/**
+ * Pre-battle camera positions, as screen px to the right of the battle view (libPVZ2).
+ * The board rests at screenW - k * screenH (sub_940ce0; k = 1.33, or 1.48 past a 2.0 aspect, sub_93ead0).
+ * sub_aa09e0 anchors the pans: [0x46c] = -zoom * stageLeftW, [0x474] = S(235) + stageMidW - screenW,
+ * [0x478] = stageMidW + stageRightW - screenW. StandardLevelIntro (sub_9e6604, states of sub_9e6298) goes
+ * from -[0x46c] to -[0x478] (stage right edge), then to -[0x474] (seed chooser) and back to the battle view.
+ * The sandbox battle view (STAGE_DRAW_X) is the engine's at 1366x768. libSnowie's UseLawnZoom anchors are
+ * not ported, so zoom-out keeps the values the sandbox already used.
+ */
+export function computeIntroCamera(stageArtWidth = 1975) {
+  const vp = _activeViewport;
+  const z = vp.STAGE_ZOOM;
+  const screenH = 768;
+  // k is 1.48 past a 2.0 aspect (sub_93ead0): the seed-chooser pan stops 138 px earlier on this wide view
+  const k = vp.VIEWPORT_WIDTH / screenH > 2.0 ? 1.48 : 1.33;
+  const rest = Math.trunc(1366 - 1.33 * screenH);
+  // startX and chooserX are measured from the battle view (the board's rest), so they move with it: the chooser
+  // recording of 2026-12-24 has the tide marker where camera BATTLE_CAM_X + chooser offset puts it. The street anchor
+  // below is the stage's right edge and stays
+  const battle = vp.USE_LAWN_ZOOM ? 0 : BATTLE_CAM_X;
+  const startX = vp.USE_LAWN_ZOOM ? 0 : battle + Math.round(z * (rest - Math.trunc(z * 278)));
+  const chooserX = battle + Math.round(z * (Math.trunc(235 * 1.28) + 1024 - k * screenH));
+  // the stage's right edge at the screen's right edge
+  const streetX = Math.round(vp.STAGE_DRAW_X + stageArtWidth * z - (vp.VIEWPORT_WIDTH - vp.ORIGIN_X));
+  return { startX, streetX, chooserX };
+}
 
 export function gridToBoardX(column) {
   return BOARD_SPACE.LAWN_X + column * BOARD_SPACE.CELL_W + BOARD_SPACE.CELL_ORIGIN_OFFSET_X;

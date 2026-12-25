@@ -3,6 +3,9 @@ import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { applyTidalChange } from "./TideRuntime.mjs";
 import { getPortalTypeForWorld, openPortalFromWave } from "../gridItems/PortalSystem.mjs";
 
+// The jam names JamStageMechanic accepts from wave events (static list at 0x258b080 in libPVZ2.so)
+const ENGINE_JAM_NAMES = Object.freeze(["jam_ballad", "jam_metal", "jam_pop", "jam_punk", "jam_rap", "jam_8bit"]);
+
 let _installWaveManagerModule_done = false;
 export function installWaveManagerModule() {
   if (_installWaveManagerModule_done) return;
@@ -258,13 +261,14 @@ export function installWaveManagerModule() {
     },
 
     // WaveManager sub_8d5820 (0x8d5820): the next wave comes early once the current wave's remaining health is at most
-    // int(random(MinNextWaveHealthPercentage, MaxNextWaveHealthPercentage) * the wave's health); the property
-    // constructor (0x8ce764) defaults them to 0.7 and 0.85
+    // int(random(MinNextWaveHealthPercentage, MaxNextWaveHealthPercentage) * the wave's health). A level that leaves
+    // them out gets the mod's DefaultWaveManagerProperties (0.24 / 0.32), which the property constructor (0x8ce71c)
+    // copies over its own 0.7 / 0.85
     _rollNextWaveHpThreshold() {
       const wc = (this.state && this.state.waveConfig) || {};
       const defs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
-      const lo = Number(wc.minNextWaveHp ?? defs.MinNextWaveHealthPercentage ?? 0.7);
-      const hi = Number(wc.maxNextWaveHp ?? defs.MaxNextWaveHealthPercentage ?? 0.85);
+      const lo = Number(wc.minNextWaveHp ?? defs.MinNextWaveHealthPercentage ?? 0.24);
+      const hi = Number(wc.maxNextWaveHp ?? defs.MaxNextWaveHealthPercentage ?? 0.32);
       return lo + Math.random() * (hi - lo);
     },
 
@@ -295,7 +299,93 @@ export function installWaveManagerModule() {
       return hp;
     },
 
+    // LevelEscalationModuleProperties with a non-empty ZombiePool (sub_a35d3c); null when the module does nothing
+    _h3_escalationConfig() {
+      const esc = (this.state && this.state.waveConfig && this.state.waveConfig.escalation) || {};
+      if (!esc.enabled || !Array.isArray(esc.zombiePool) || !esc.zombiePool.length) return null;
+      const num = (v, d) => (v === undefined || v === null || v === "" || !Number.isFinite(Number(v))) ? d : Math.trunc(Number(v));
+      // constructor defaults (0xa34c88): 1 flag of 1 wave, 1 plant food, 600 points, +10 per wave, at most 9000
+      return {
+        flagCount: Math.max(0, num(esc.flagCount, 1)),
+        wavesPerFlag: Math.max(0, num(esc.wavesPerFlag, 1)),
+        plantfood: Math.max(0, num(esc.plantfoodCount, 1)),
+        start: num(esc.startingPoints, 600),
+        inc: num(esc.pointIncrement, 10),
+        max: num(esc.maxPoints, 9000),
+        pool: esc.zombiePool,
+      };
+    },
+
+    // sub_8d6588: while points are left, one of the pool types that still fits them is picked by its Weight
+    _h3_spendEscalationPoints(budget, types, picks) {
+      let cands = types.filter((t) => t.weight > 0);
+      for (let guard = 0; budget >= 1 && guard < 200; guard++) {
+        cands = cands.filter((t) => t.cost <= budget);
+        if (!cands.length) break;
+        let r = Math.random() * cands.reduce((sum, t) => sum + t.weight, 0);
+        const pick = cands.find((t) => (r -= t.weight) < 0) || cands[cands.length - 1];
+        picks.push(pick);
+        budget -= pick.cost;
+      }
+    },
+
+    // sub_8d2900: the zombies and plant food the module adds to each of its WavesPerFlag x FlagCount waves. size is the
+    // length of the whole wave list, its last wave counts as a flag wave
+    _h3_buildEscalation(cfg, size, extraFlags) {
+      const total = cfg.flagCount * cfg.wavesPerFlag;
+      const types = [];
+      for (const id of cfg.pool) {
+        const spec = this._h3_resolveZombieSpec(id);
+        if (!spec || types.some((t) => t.id === spec.id)) continue;
+        const prop = (key, d) => {
+          const v = spec.getProp(key);
+          return v === undefined || v === null || v === "" ? d : Number(v);
+        };
+        // ZombiePropertySheet (+0xbc WavePointCost, +0xc0 Weight), constructor defaults 100 and 4000
+        types.push({ id: spec.id, cost: prop("WavePointCost", 100), weight: prop("Weight", 4000) });
+      }
+      const waves = [];
+      const unseen = new Set(types);
+      let points = cfg.start;
+      for (let i = 0; i < total; i++) {
+        const last = i === size - 1;
+        const flag = last || (cfg.wavesPerFlag > 0 && i % cfg.wavesPerFlag === cfg.wavesPerFlag - 1) || extraFlags.includes(i);
+        let budget = flag ? Math.trunc(points * 2.5) : points;
+        const picks = [];
+        // the last wave first brings in every type of the pool that has not come yet
+        if (last) {
+          for (const t of unseen) {
+            if (t.cost < budget) {
+              picks.push(t);
+              budget -= t.cost;
+            }
+          }
+        }
+        this._h3_spendEscalationPoints(budget, types, picks);
+        for (const t of picks) unseen.delete(t);
+        waves.push({ zombies: picks.map((t) => t.id), plantfood: 0 });
+        points = Math.min(cfg.max, points + cfg.inc);
+      }
+      // plant food: one on the wave before each flag, what is left on random waves
+      let left = total > 0 ? cfg.plantfood : 0;
+      const give = (w) => {
+        if (waves[w]) waves[w].plantfood++;
+        left--;
+      };
+      if (cfg.wavesPerFlag <= total) {
+        for (let off = 0; left > 0; off += cfg.wavesPerFlag) {
+          give(cfg.wavesPerFlag - 2 + off);
+          if (2 * cfg.wavesPerFlag - 1 + off >= total) break;
+        }
+      }
+      while (left > 0) give(Math.floor(Math.random() * total));
+      return waves;
+    },
+
     _h3_flagWaveInterval() {
+      // the escalation module overwrites FlagWaveInterval with its WavesPerFlag (0xa35a58)
+      const esc = this._h3_escalationConfig();
+      if (esc) return esc.wavesPerFlag;
       const wc = (this.state && this.state.waveConfig) || {};
       const defs = (this.catalog && this.catalog.classDefaults && this.catalog.classDefaults.WaveManagerProperties) || {};
       const raw = wc.flagWaveInterval ?? wc.flagInterval ?? (wc.fields && wc.fields.FlagWaveInterval);
@@ -325,19 +415,19 @@ export function installWaveManagerModule() {
       const manual = Array.isArray(this.state.waves) ? this.state.waves : [];
       const waveCountCfg = Number(wc.waveCount || 0);
 
-      const firstHasContent = manual.length > 0 && (
-        (Array.isArray(manual[0].actions) && manual[0].actions.length > 0) ||
-        (Array.isArray(manual[0].zombies) && manual[0].zombies.length > 0) ||
-        (Array.isArray(manual[0].ambushes) && manual[0].ambushes.length > 0)
-      );
       const explicitZeroWaves = !esc.enabled && manual.length === 0 && wc.waveCount === 0;
-      // The engine runs min(WaveCount, listed waves), or the whole list when WaveCount is 0 (0x8d1720-0x8d17f0)
+      // The engine runs min(WaveCount, listed waves), or the whole list when WaveCount is 0 (0x8d1720-0x8d17f0); a list
+      // shorter than the escalation is grown to its wave count (sub_8d2900)
       const listed = manual.length && waveCountCfg > 0 ? Math.min(waveCountCfg, manual.length) : manual.length;
+      const escCfg = this._h3_escalationConfig();
+      const escTotal = escCfg ? escCfg.flagCount * escCfg.wavesPerFlag : 0;
       const total = explicitZeroWaves
         ? 0
-        : (esc.enabled && (!manual.length || (manual.length === 1 && !firstHasContent))
-          ? Math.max(1, Number(esc.flagCount || 2) * Number(esc.wavesPerFlag || 8))
-          : Math.max(1, listed || waveCountCfg || 1));
+        : (manual.length < escTotal ? escTotal : Math.max(1, listed || waveCountCfg || 1));
+      const extraFlags = ((wc.fields && wc.fields.AdditionalFlagWaves) || wc.additionalFlagWaves || []);
+      const escWaves = escCfg
+        ? this._h3_buildEscalation(escCfg, Math.max(manual.length, escTotal), Array.isArray(extraFlags) ? extraFlags.map(Number) : [])
+        : [];
 
       this.runtimeWaves = [];
       for (let i = 0; i < total; i++) {
@@ -369,33 +459,17 @@ export function installWaveManagerModule() {
           }
         }
 
-        const startPts = esc.startingPoints != null ? Number(esc.startingPoints) : 0;
-        const incPts = esc.pointIncrement != null ? Number(esc.pointIncrement) : 0;
-        if (esc.enabled && (Number.isFinite(startPts) || Number.isFinite(incPts)) && Array.isArray(esc.zombiePool) && esc.zombiePool.length > 0) {
-          let budget = (Number.isFinite(startPts) ? startPts : 150) + i * (Number.isFinite(incPts) ? incPts : 100);
-          const cands = esc.zombiePool
-            .map((id) => this._h3_resolveZombieSpec(id))
-            .filter(Boolean);
-          const escalationEntries = [];
-          let guard = 0;
-          while (budget > 0 && cands.length > 0 && guard++ < 80) {
-            const fit = cands.filter((z) => Math.max(50, Number(z.getProp("WavePointCost") || 100)) <= budget);
-            if (!fit.length) break;
-            const pick = fit[Math.floor(Math.random() * fit.length)];
-            escalationEntries.push({ id: pick.id, row: null, count: 1 });
-            mw.zombies.push({ id: pick.id, row: 0, count: 1, plantfood: 0, delay: 0 });
-            budget -= Math.max(50, Number(pick.getProp("WavePointCost") || 100));
-          }
-          if (escalationEntries.length > 0) {
-            if (!Array.isArray(mw.actions)) mw.actions = [];
+        const add = escWaves[i];
+        if (add && add.zombies.length) {
+          // a wave with actions runs only those (its zombie list is for the preview), a hand-made wave runs its list
+          if (Array.isArray(mw.actions) && mw.actions.length > 0) {
             mw.actions.push({
               objclass: "SpawnZombiesJitteredWaveActionProps",
-              fields: {
-                AdditionalPlantfood: Number(esc.plantfoodCount || 0) > 0 && (i % 3 === 1) ? 1 : 0,
-              },
-              zombies: escalationEntries,
+              fields: { AdditionalPlantfood: add.plantfood },
+              zombies: add.zombies.map((id) => ({ id, row: null, count: 1 })),
             });
           }
+          add.zombies.forEach((id, k) => mw.zombies.push({ id, row: 0, count: 1, plantfood: k < add.plantfood ? 1 : 0, delay: 0 }));
         }
         this.runtimeWaves.push(mw);
       }
@@ -481,13 +555,12 @@ export function installWaveManagerModule() {
       const getField = (k) => (fields[k] !== undefined ? fields[k] : cDefs[k]);
       const nimbleMult = this._r4_getNimbleSpeedMultiplier();
 
+      // JamStageMechanic 0x10f2358 -> 0x10f2ec8: the first event that is one of the six jam names becomes the current
+      // jam; other events and any later jam names in the same list are ignored.
       const notifEvents = getField("NotificationEvents");
-      if (Array.isArray(notifEvents) && notifEvents.length > 0) {
-        for (const ev of notifEvents) {
-          if (typeof ev === "string" && ev) {
-            this._r4_applyMusicalJam(ev);
-          }
-        }
+      if (Array.isArray(notifEvents)) {
+        const jam = notifEvents.find((ev) => ENGINE_JAM_NAMES.includes(ev));
+        if (jam) this._r4_applyMusicalJam(jam);
       }
 
       const chain = new Set(this._h3_waveActionChain(objclass, action.alias, action.domain));
@@ -539,6 +612,8 @@ export function installWaveManagerModule() {
           if (isWhackSpawner && gCat.classChain.includes("GridItemWhackPuddle")) return true;
           return gCat.classChain.includes("GridItemGravestone");
         });
+        // a planted Lily Pad is a "lilypad" grid item in the game (0xdecfa0)
+        if (wantedSet.has("lilypad")) matchingOnLawn.push(...this.plants.filter((p) => p && p.isPad && p.hp > 0));
         const matchingOffLawn = (this.offLawnSimGrids || [])
           .filter((og) => {
             const gl = String(og.TypeName || og.id || "").toLowerCase();
@@ -1013,11 +1088,10 @@ export function installWaveManagerModule() {
 
       if (chain.has("TidalChangeWaveActionProps")) {
         // TidalChangeWaveAction::vfunc_13 (0x7c0388): absolute = ChangeAmount, relative (ctor default) = current level +
-        // ChangeAmount, then the sea moves there over 4.0 s (TideRuntime, sub_80ca5c / sub_80cbb8)
-        const tideTarget = applyTidalChange(this, getField("TidalChange") || {});
-        this._getPam("popanim", "POPANIM_BACKGROUNDS_WAVE_BIG");
+        // ChangeAmount, then the sea moves there over 4.0 s (TideRuntime, sub_80ca5c / sub_80cbb8). The only effect is the
+        // tide sound: the big foam wave belongs to the Low Tide ambush alone
+        applyTidalChange(this, getField("TidalChange") || {});
         this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_TIDE_LINE");
-        this.activeTideWave = { elapsed: 0, dur: 1.80, targetCol: COLS - tideTarget, mode: "tidal_change" };
         return;
       }
 
@@ -1051,38 +1125,47 @@ export function installWaveManagerModule() {
 
       if (chain.has("ModifyConveyorWaveActionProps")) {
         if (this.conveyorPool) {
+          const aliasOf = (raw) => {
+            const parsed = this._h3_parseRtid(raw);
+            return String(parsed ? parsed.alias : raw || "");
+          };
+          // ModifyConveyorWaveAction::vfunc_13 (0x9329e8) posts the adds, then the removes. The add message (0x92ccb0)
+          // carries no Level or ForceBoosted; a type already in the pool is overwritten except MaxDelivered and the
+          // cooldown (0x92d874)
+          for (const ad of getField("Add") || []) {
+            if (!ad) continue;
+            const pid = aliasOf(ad.Type || ad.PlantType || ad.id || "");
+            if (!pid) continue;
+            const carried = {
+              weight: Number(ad.Weight ?? ad.weight ?? 1000),
+              minCount: Number(ad.MinCount ?? 0),
+              minWeightFactor: Number(ad.MinWeightFactor ?? 10),
+              maxCount: Number(ad.MaxCount ?? ad.maxCount ?? 0),
+              maxWeightFactor: Number(ad.MaxWeightFactor ?? 0.1),
+              forceBoosted: false,
+              level: -1,
+              tier: this._h1_levelToTier(pid, -1, this.state && this.state.fixedPlantLevel).tier,
+            };
+            const ex = this.conveyorPool.find((cp) => String(cp.id || "").toLowerCase() === pid.toLowerCase());
+            if (ex) {
+              Object.assign(ex, carried);
+            } else {
+              this.conveyorPool.push({
+                id: pid,
+                ...carried,
+                maxDelivered: Number(ad.MaxDelivered ?? -1),
+                maxCountCooldownSeconds: Number(ad.MaxCountCooldownSeconds ?? 0),
+              });
+            }
+          }
+          // 0x92cef8 -> 0x930544: the type leaves the pool, packets already on the belt stay
           const remSet = new Set();
           for (const rm of getField("Remove") || []) {
-            const rawT = typeof rm === "string" ? rm : (rm && (rm.Type || rm.id));
-            const parsed = this._h3_parseRtid(rawT);
-            const pid = parsed ? parsed.alias : String(rawT || "");
+            const pid = aliasOf(typeof rm === "string" ? rm : rm && (rm.Type || rm.id));
             if (pid) remSet.add(pid.toLowerCase());
           }
           if (remSet.size > 0) {
             this.conveyorPool = this.conveyorPool.filter((cp) => !remSet.has(String(cp.id || "").toLowerCase()));
-          }
-          for (const ad of getField("Add") || []) {
-            if (!ad) continue;
-            const rawT = ad.Type || ad.PlantType || ad.id || "";
-            const parsed = this._h3_parseRtid(rawT);
-            const pid = parsed ? parsed.alias : String(rawT || "");
-            if (!pid) continue;
-            const weight = Number(ad.Weight ?? ad.weight ?? 100);
-            const maxCount = ad.MaxCount ?? ad.maxCount;
-            const levelVal = ad.Level ?? ad.level ?? ad.tier ?? 1;
-            const ex = this.conveyorPool.find((cp) => String(cp.id || "").toLowerCase() === pid.toLowerCase());
-            if (ex) {
-              if (Number.isFinite(weight) && weight > 0) ex.weight = weight;
-              if (maxCount != null) ex.maxCount = Number(maxCount);
-              if (levelVal != null) ex.tier = Math.max(1, Number(levelVal));
-            } else {
-              this.conveyorPool.push({
-                id: pid,
-                weight: Number.isFinite(weight) && weight > 0 ? weight : 100,
-                tier: Math.max(1, Number(levelVal || 1)),
-                ...(maxCount != null ? { maxCount: Number(maxCount) } : {}),
-              });
-            }
           }
         }
         return;
@@ -1230,21 +1313,6 @@ export function installWaveManagerModule() {
       let flagNumber = 0;
       for (let i = 0; i <= this.currentWaveIdx; i++) if (this._h3_isFlagWave(i)) flagNumber++;
 
-      if (isLastWave) {
-        const ch = (this.state && this.state.challenges) || {};
-        if (ch.destroyGridType && ch.destroyGridCount > 0) {
-          const parsedTarget = this._h3_parseRtid(ch.destroyGridType);
-          const targetKey = (parsedTarget ? parsedTarget.alias : String(ch.destroyGridType)).toLowerCase();
-          if (this.plantMap.has(targetKey)) {
-            const aliveCnt = this.plants.filter((p) => String(p.id || "").toLowerCase() === targetKey).length;
-            if (aliveCnt < ch.destroyGridCount) {
-              this._triggerObjectiveFail("OBJECTIVE\nFAILED!", ch.destroyGridDesc || "Objective failed!");
-              return;
-            }
-          }
-        }
-      }
-
       // Start-wave event (WaveManager sub_8d5820 -> handler sub_a9e25c @ 0xa9e25c): the first wave plays "Play_Awooga",
       // a flag wave (WaveType 2) "Play_Siren"; an announced flag wave (skipHugeBanner) already played it with the banner
       if (wNum === 1) {
@@ -1270,18 +1338,21 @@ export function installWaveManagerModule() {
       this.currentWaveSpawnedHp = 0;
       let flagZombieHp = 0;
       if (isFlag && !wc.suppressFlagZombie) {
-        const vetOverrides = wc.fields && Array.isArray(wc.fields.FlagWaveVeteranOverrideTypes)
+        // WaveManagerProps +0x68 FlagWaveVeteranOverrideTypes: one int per flag, 0 past the end (0x8d4118). The stage
+        // (sub_823220) gives FlagZombieTypeName for 0, FlagVeteranZombieTypeNames[n - 1] for n, else the plain one
+        const flagTypes = wc.fields && Array.isArray(wc.fields.FlagWaveVeteranOverrideTypes)
           ? wc.fields.FlagWaveVeteranOverrideTypes
           : [];
-        let flagId = "";
-        if (flagNumber >= 1 && vetOverrides[flagNumber - 1]) {
-          const parsedVet = this._h3_parseRtid(vetOverrides[flagNumber - 1]);
-          flagId = parsedVet ? parsedVet.alias : String(vetOverrides[flagNumber - 1]);
-        }
-        if (!flagId || !this.zombieMap.has(flagId.toLowerCase())) {
-          flagId = this._h3_pickStageEntityId(flagNumber >= 2 ? "veteran_flag" : "flag");
-        }
-        const flagZombie = flagId ? this.spawnZombie(flagId, -1) : null;
+        const vetNo = Number(flagTypes[flagNumber - 1] || 0);
+        const vetNames = vetNo >= 1 ? this._h3_getStageModuleObjdata().FlagVeteranZombieTypeNames : null;
+        let flagId = String((Array.isArray(vetNames) && vetNames[vetNo - 1]) || "");
+        if (!flagId || !this.zombieMap.has(flagId.toLowerCase())) flagId = this._h3_pickStageEntityId("flag");
+        // The wave builder (0x8d14d4) gives the flag zombie a jittered spawn action of its own (row unspecified), so
+        // it comes in at the stage's spawn x with the rest of the wave
+        const flagLane = flagId ? this._h3_resolveStatefulRow(null, null, flagId) : -1;
+        const flagZombie = flagId
+          ? this.spawnZombie(flagId, flagLane, this._h3_waveEntryX(flagId, flagLane, new Array(ROWS).fill(0)))
+          : null;
         if (flagZombie) {
           flagZombie.waveIdx = this.currentWaveIdx;
           flagZombieHp = this._h3_zombieWaveHp(flagZombie);
@@ -1419,25 +1490,13 @@ export function installWaveManagerModule() {
         }
         // Every spawn that comes out of the ground or the water goes through Zombie::vfunc_57 (0xc4cad4) into state 9:
         // vfunc_156 (0xc5471c) puts the zombie at z = -120, plays Play_Gravestone_rumble and starts the ground effect,
-        // vfunc_157 (0xc54928) lifts it to the ground over 1 s of state time, eased 2t - t^2
+        // vfunc_157 (0xc54928) lifts it to the ground over 1 s of state time, eased 2t - t^2. In the sea the ground
+        // effect is the tide ripple (Effect_GroundEffectTide, which the wading draw shows), in soil the dirt burst
         z.riseDur = 1.0;
         z.riseTimer = 1.0;
         z.riseDepthBu = 120;
         this._playSfx("Play_Gravestone_rumble");
-        if (isLowTideWater) {
-          this._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
-          this.splats.push({
-            pam: "POPANIM_EFFECTS_WATER_SPLASH",
-            clip: "water_splash_01",
-            pamAnchor: [195.0, 195.0],
-            pamAnchorInPamUnits: true,
-            x: z.x,
-            y: LAWN_Y + (z.row + ZOMBIE_CELL_Y) * CELL_H,
-            scale: (CELL_H / 152.0) / 0.78,
-            elapsed: 0,
-            dur: 39.0 / 30.0,
-          });
-        } else {
+        if (!isLowTideWater) {
           const stgLowDirt = String(this.stageId || "").toLowerCase();
           const stgObbDirt = (this.stageInfo && this.stageInfo.moduleObb && this.stageInfo.moduleObb.DirtSpawnEffectName) ||
             (this.m_stageModule && this.m_stageModule.m_dirtSpawnEffectName) || "";
@@ -1815,8 +1874,11 @@ export function installWaveManagerModule() {
           }
         }
         this.spawnDino(chosenType, pickRow);
-      } else if (kind === "tidal_change" || kind === "low_tide") {
-        this._executeAmbush({ kind: "tidal_change", amount: 5 });
+      } else if (kind === "tidal_change") {
+        // TidalChangeWaveAction::vfunc_13 (0x7c0388): the level is the number of water columns from the right edge
+        this._executeAmbush({ kind: "tidal_change", changeType: "absolute", amount: 5 });
+      } else if (kind === "low_tide") {
+        // BeachStageEventZombieSpawnerProps only raises zombies out of the surf; it never moves the sea
         this._executeAmbush({ kind: "low_tide", zombieId: basicZ, count: 3, colStart: 4, colEnd: 8, message: "Low Tide!" });
       } else if (kind === "modern_portal") {
         this._executeAmbush({ kind: "modern_portal", portalType: getPortalTypeForWorld(this, (this.stageInfo && this.stageInfo.prefix) || ""), col: 6, row: 2 });

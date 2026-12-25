@@ -1382,6 +1382,17 @@ def build_full_catalog():
             else:
                 class_unknown.setdefault(cls, []).append(n)
         class_defaults[cls] = d
+    # The WaveManagerProperties constructor (0x8ce71c) looks up the PROPERTYSHEETS object DefaultWaveManagerProperties
+    # (name stored as UTF-32 at 0x1bb4fcc) and copies it over itself (sub_8d1038) before the level's own objdata is
+    # read, so the mod's sheet holds the real defaults, not the values the constructor assigns first
+    wave_defaults = class_defaults.get("WaveManagerProperties")
+    if wave_defaults is not None and ps is not None:
+        for i in ps_idx:
+            if "DefaultWaveManagerProperties" in core.Package._aliases(ps.objects[i]):
+                for n, v in (ps.objects[i].get("objdata") or {}).items():
+                    wave_defaults[n] = v
+                    wave_defaults["_src"][n] = ps.src(i, "objdata", n)
+                break
     catalog["classDefaults"] = class_defaults
 
     pkg_reports = {}

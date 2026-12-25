@@ -273,7 +273,7 @@ export class ZombieCamelTouch extends ZombieCamel {
           const segRole = segEnum === 3 ? "tail" : "hump";
           const segTypeName = this.getCamelSegmentTypeName(segEnum);
           const segX = Number(this.x || 0) + (i + 1) * stepPx;
-          const seg = b.spawnZombie(segTypeName, this.row, segX, {
+          const seg = b.spawnZombie(segTypeName, this.row, segX, false, {
             _camelFollower: true,
             _camelSegmentRole: segRole,
             _camelTypeEnum: segEnum,

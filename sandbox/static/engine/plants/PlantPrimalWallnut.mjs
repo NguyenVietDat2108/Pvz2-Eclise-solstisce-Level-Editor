@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantWallnut } from "./PlantWallnut.mjs";
+import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -79,8 +80,7 @@ export class PlantPrimalWallnut extends PlantWallnut {
       p._armorBreakOffTimer = 8.0 / 30.0;
       p._armorBreakOffElapsed = 0;
       p.regenTimer = 0;
-      p.biteFlashTimer = 0.11;
-      p.eatFlashTimer = 0.11;
+      flashDamagedPlant(p);
       if (typeof this.cppUpdateShieldArmorStage === "function") {
         this.cppUpdateShieldArmorStage();
       }
@@ -92,8 +92,7 @@ export class PlantPrimalWallnut extends PlantWallnut {
     if (Number(p.hp || 0) > smashDamage) {
       p.hp = Number(p.hp || 0) - smashDamage;
       p.regenTimer = 0;
-      p.biteFlashTimer = 0.11;
-      p.eatFlashTimer = 0.11;
+      flashDamagedPlant(p);
       return 1;
     }
 

@@ -539,6 +539,7 @@ export class PlantHollyKnight extends PlantFramework {
           if (typeof window !== "undefined" && window.PvZ2Audio && typeof window.PvZ2Audio.stopSfx === "function") {
             window.PvZ2Audio.stopSfx("Play_Plant_Holly_Ready_Start");
           }
+          if (b && typeof b._playSfx === "function") b._playSfx("Play_Plant_Holly_Ready_Stop"); // sub_f52dc4 (0xf52dc4)
           cppSetHollyState(this, b, 11);
         }
         return true;

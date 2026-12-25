@@ -8,6 +8,8 @@ button:focus, button:focus-visible { outline: none; }
 @font-face { font-family: "PvZPico"; src: url("/api/font/pico12.ttf?v=45") format("truetype"); font-display: block; }
 
 :root {
+  /* the browser's own parts (drop-down lists and their scrollbars, spinners) draw dark like the editor */
+  color-scheme: dark;
   --bg-well: #24242c;
   --bg-base: #32323b;
   --bg-panel: #3a3a44;
@@ -129,6 +131,11 @@ body {
   gap: 4px;
   white-space: nowrap;
 }
+/* editor icons are the game's own art (game_icons.mjs): they keep their shape inside any box */
+.gico { width: 1.45em; height: 1.45em; object-fit: contain; vertical-align: -0.35em; flex: none; pointer-events: none; -webkit-user-drag: none; }
+.gico[title]:not([title=""]) { pointer-events: auto; }
+.gico-stack { position: relative; display: inline-flex; flex: none; }
+.gico-stack > .gico + .gico { position: absolute; right: -3px; bottom: -2px; width: 0.95em; height: 0.95em; }
 .mbtn:hover, .tbtn:hover {
   background: var(--bg-btn-hover);
   border-color: #737389;
@@ -289,6 +296,45 @@ body {
   white-space: nowrap;
   margin-left: auto;
 }
+/* Wave bar (design mode): one button per wave; the lawn shows the picked wave's zombies */
+.wave-bar {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 3px;
+  border-top: 1px solid var(--border);
+}
+.wb-title { color: var(--text-dim); white-space: nowrap; }
+.wb-pills { display: flex; gap: 2px; min-width: 0; max-width: 44%; overflow-x: auto; }
+/* thinner than the other bars, same colours (scrollbar-width would bring back the browser's white bar) */
+.wb-pills::-webkit-scrollbar { height: 7px; }
+.wb-pill {
+  flex: none;
+  min-width: 40px;
+  height: 24px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--bg-btn);
+  border: 1px solid #5a5a6b;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.wb-pill:hover { background: var(--bg-btn-hover); }
+.wb-pill b { font-size: 12px; }
+.wb-pill span { font-size: 10px; color: var(--text-dim); }
+.wb-pill img { width: 15px; height: 15px; object-fit: contain; pointer-events: none; }
+.wb-pill.flag { border-color: var(--danger-border); }
+.wb-pill.active { background: var(--sel-bg); border-color: #7fd0d6; color: #fff; }
+.wb-pill.active span { color: #fff; }
+.wb-flag { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--text-dim); }
+.wb-flag input { width: 44px; height: 20px; padding: 0 4px; background: var(--bg-inp); color: var(--text); border: 1px solid #545464; }
+.wb-hint { flex: 1; min-width: 0; margin-left: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-dim); font-size: 11px; }
 .mchk {
   display: inline-flex;
   align-items: center;
@@ -384,8 +430,13 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: crosshair;
+  cursor: default;
 }
+
+/* the system cursor: hand, move and blocked where the lawn asks for them */
+.sim-canvas.sol-canvas-pointer { cursor: pointer; }
+.sim-canvas.sol-canvas-move { cursor: move; }
+.sim-canvas.sol-canvas-not-allowed { cursor: not-allowed; }
 
 .tile-inspector {
   position: absolute;
@@ -605,7 +656,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 119 / 76;
-  overflow: hidden;
+  margin-top: 3px; /* room for heads that rise over the rim */
   flex-shrink: 0;
 }
 .pkt-cell.plant-pkt img.pkt-bg {
@@ -617,12 +668,15 @@ body {
   pointer-events: none;
   z-index: 0;
 }
+/* the packet art is trimmed from the same canvas as the frame (RESOURCES.json 1536 offsets: frame y 5, art x 14), so
+   the 103x71 art sits unscaled at (7, -2.5) of the 119x76 frame, as the canvas draws it (checked against a phone
+   screenshot 2026-12-25) */
 .pkt-cell.plant-pkt img.plant-sp {
   position: absolute;
-  left: 7.14%;
-  top: 3.29%;
-  width: 84.87%;
-  height: 84.87%;
+  left: 5.88%;
+  top: -3.29%;
+  width: 86.55%;
+  height: 93.42%;
   object-fit: contain;
   object-position: left bottom;
   pointer-events: none;
@@ -2400,7 +2454,61 @@ button.sol-cur-test-pill:disabled { color: #8f8d9c; cursor: not-allowed; }
 }
 
 /* ================= JUKEBOX DIALOG ================= */
-.jb-window { width: min(660px, 94vw); height: auto; max-height: 92vh; }
+.jb-window { width: min(780px, 94vw); height: auto; max-height: 92vh; }
+.jb-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+.mr-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 10px 16px 16px; }
+.mr-now { background: var(--bg-well); border: 1px solid var(--border); border-left: 3px solid var(--sel-border); padding: 8px 11px; }
+.mr-title { font-size: 13px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.mr-sub { min-height: 15px; font: 12px Consolas, monospace; color: var(--text-dim); }
+/* time text and the seek bar on one row; the bar takes the rest */
+.mr-time { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 4px; }
+.mr-time .pvz-slider.mr-seek { flex: 1 1 200px; width: auto; }
+.mr-seek input:disabled { cursor: default; }
+.mr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.mr-controls .mbtn { min-width: 40px; justify-content: center; }
+.mr-controls .gico { width: 17px; height: 17px; }
+/* pause and stop have no picture in the game: white shapes to match its white play arrow */
+.mr-glyph-pause, .mr-glyph-stop { display: inline-block; width: 13px; height: 14px; box-sizing: border-box; }
+.mr-glyph-pause { border-left: 5px solid #fff; border-right: 5px solid #fff; }
+.mr-glyph-stop { width: 12px; height: 12px; background: #fff; }
+/* the pause menu's slider of the game (GENERIC_AUDIO_BAR / _FILL and the SLIDER_BOLT knob), 3/4 of its length */
+.mr-vol { display: flex; align-items: center; gap: 16px; margin-left: auto; font-size: 14px; font-weight: 700; color: #fff;
+  text-shadow: -1px 0 #0b1300, 1px 0 #0b1300, 0 -1px #0b1300, 0 1px #0b1300, 1.5px 2px 0 rgba(0, 0, 0, 0.5); }
+html[lang="en"] .mr-vol { font-family: "PvZCafeteria", sans-serif; font-weight: 400; font-size: 18px; }
+/* --s scales the thickness (bar, caps and knob) without changing the length */
+.pvz-slider { --s: 0.6; --knob: calc(33px * var(--s)); position: relative; display: inline-block; width: 180px;
+  height: var(--knob); margin-right: calc(var(--knob) / 2 + 0.5px); --v: 0.5; }
+.pvz-slider > span { position: absolute; box-sizing: border-box; pointer-events: none; }
+.pvz-slider-bar { left: 0; top: calc(4.5px * var(--s)); width: 100%; height: calc(24px * var(--s)); border-style: solid;
+  border-width: 0 calc(8px * var(--s));
+  border-image: url("/api/asset/ui/IMAGE_UI_GENERIC_AUDIO_BAR.png") 0 11 fill / 0 calc(8px * var(--s)) stretch; }
+.pvz-slider-fill { left: calc(1.5px * var(--s)); top: calc(6px * var(--s)); width: calc(100% - 3px * var(--s));
+  height: calc(21px * var(--s)); border-style: solid; border-width: 0 calc(7.5px * var(--s));
+  border-image: url("/api/asset/ui/IMAGE_UI_GENERIC_AUDIO_FILL.png") 0 10 fill / 0 calc(7.5px * var(--s)) stretch;
+  clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0); }
+.pvz-slider-knob { left: calc(var(--v) * 100% - var(--knob) / 2); top: 0; width: var(--knob); height: var(--knob);
+  background: url("/api/asset/ui/IMAGE_UI_PAUSEMENU_SLIDER_BOLT.png") center / 100% 100% no-repeat;
+  /* the bolt rolls with the value, as the game's does (PauseDialog sub_163beec(slider, -8.0f): 8 rad per track) */
+  transform: rotate(calc(var(--v) * 8rad)); }
+/* the real input lies on top, invisible; half a knob wider so that its thumb centre runs over the whole bar */
+.pvz-slider input { -webkit-appearance: none; appearance: none; position: absolute; left: calc(var(--knob) / -2); top: 0;
+  width: calc(100% + var(--knob)); height: var(--knob); margin: 0; opacity: 0; cursor: pointer; }
+.pvz-slider input::-webkit-slider-runnable-track { height: var(--knob); }
+.pvz-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--knob); height: var(--knob); }
+.pvz-slider input::-moz-range-thumb { width: var(--knob); height: var(--knob); border: 0; }
+.mr-cols { display: grid; grid-template-columns: 186px minmax(0, 1fr); gap: 10px; height: min(420px, 50vh); flex-shrink: 0; }
+.mr-shelf { display: flex; flex-direction: column; gap: 4px; overflow: auto; padding-right: 2px; }
+.mr-shelf .mbtn { flex-shrink: 0; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-tracks { overflow: auto; border-left: 1px solid var(--border); padding-left: 12px; }
+.mr-section { margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: var(--sel-border); }
+.mr-section:first-child { margin-top: 0; }
+.mr-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-row .mbtn { height: auto; min-height: 26px; }
+.mr-note { margin-top: 12px; font-size: 11.5px; color: var(--text-dim); }
+@media (max-width: 620px) {
+  .mr-cols { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .mr-shelf { flex-direction: row; flex-wrap: wrap; }
+}
 .jb-titlebar { height: 34px; font-size: 13px; padding: 0 5px 0 11px; }
 .jb-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; overflow: auto; }
 .jb-now {
@@ -2425,3 +2533,182 @@ button.sol-cur-test-pill:disabled { color: #8f8d9c; cursor: not-allowed; }
   border-top: 1px solid var(--border);
 }
 .jb-spacer { flex: 1; }
+
+/* Battle key mapping (keymap.mjs), drawn like the on-screen controls of an Android emulator.
+   !important radius: the editor squares every corner globally */
+.km-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+.km-layer.hidden { display: none; }
+.km-layer.editing { pointer-events: auto; background: rgba(8, 10, 18, 0.5); cursor: crosshair; }
+.km-key {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: var(--km-size);
+  height: var(--km-size);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--km-size) / 2) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(16, 20, 32, 0.72);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: calc(var(--km-size) * 0.56)/1 "PvZCafeteria", "Segoe UI", sans-serif;
+  white-space: nowrap;
+  opacity: var(--km-alpha);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.km-key.empty { border-style: dashed; color: #aeb6c8; }
+.km-layer:not(.editing) .km-key.tap, .km-layer.held:not(.editing) .km-key, .km-layer.locked .km-key { pointer-events: none; }
+.km-layer.editing .km-key { opacity: 1; }
+.km-layer.editing .km-key.tap { cursor: move; }
+.km-key:hover, .km-key.waiting { opacity: 1; border-color: #4d9bff; }
+.km-key.waiting { background: #2f80ed; box-shadow: 0 0 0 4px rgba(47, 128, 237, 0.45); z-index: 2; }
+.km-x {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 15px;
+  height: 15px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  background: #e5484d;
+  color: #fff;
+  font: 700 12px/1 "Segoe UI", sans-serif;
+}
+.km-layer.editing .km-key:not(.empty):hover .km-x, .km-layer.editing .km-key.tap:hover .km-x,
+.km-layer.editing .km-key:not(.empty).waiting .km-x { display: flex; }
+.km-tip {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  padding: 4px 8px;
+  border-radius: 4px !important;
+  background: #171b26;
+  color: #e7ecf5;
+  font: 500 12px/1.2 "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+.km-key.flip .km-tip { left: auto; right: calc(100% + 8px); }
+.km-key.waiting .km-tip { display: block; }
+
+.km-panel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  /* the game's dialog: its dark texture under its 9-slice border */
+  background: url(/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGTEXTURE.png) #33343d;
+  border: 20px solid transparent;
+  border-image: url(/api/asset/ui/IMAGE_UI_DIALOG_ASSET_DIALOGBORDER.png) 46 / 26px / 6px stretch;
+  border-radius: 24px !important;
+  color: #fff;
+  /* the game's fonts have no Vietnamese letters; Bahnschrift has them and a similar narrow build */
+  font: 600 14px Bahnschrift, "Segoe UI", sans-serif;
+  font-stretch: semi-condensed;
+}
+html[lang="en"] .km-panel { font-family: "PvZCafeteria", Bahnschrift, sans-serif; font-weight: 400; font-size: 16px; }
+.km-panel.hidden { display: none; }
+.km-head { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; margin-top: -4px; cursor: move; }
+.km-topper { width: 100%; max-width: 380px; pointer-events: none; }
+.km-sun { position: absolute; top: -10px; left: 50%; width: 70px; transform: translateX(-50%); pointer-events: none; }
+.km-title {
+  margin-top: 4px;
+  font-size: 1.6em;
+  letter-spacing: 0.02em;
+  text-shadow: -1.5px -1.5px 0 #0b1300, 1.5px -1.5px 0 #0b1300, -1.5px 1.5px 0 #0b1300, 1.5px 1.5px 0 #0b1300, 2px 3px 0 rgba(0, 0, 0, 0.5);
+}
+.km-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: url(/api/asset/ui/IMAGE_UI_DRAPER_CLOSE_BUTTON.png) center / contain no-repeat;
+  cursor: pointer;
+}
+.km-close:active { background-image: url(/api/asset/ui/IMAGE_UI_DRAPER_CLOSE_BUTTON_DOWN.png); }
+.km-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 2px; }
+/* the pause menu's cream card */
+.km-card {
+  margin: 8px 0;
+  padding: 2px 6px 6px;
+  border: 12px solid transparent;
+  border-image: url(/api/asset/ui/IMAGE_UI_PAUSEMENU_BLANK_CARD.png) 16 fill / 12px stretch;
+  color: #4a4512;
+}
+.km-sec { margin-bottom: 8px; font-size: 1.2em; }
+.km-tile {
+  width: 118px;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0 solid transparent;
+  border-width: 0 18px;
+  border-image: url(/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON.png) 0 30 fill stretch;
+  color: #fff;
+  text-shadow: 0.85px 1.8px 0.8px rgba(8, 28, 16, 0.78);
+  white-space: nowrap;
+  cursor: grab;
+}
+.km-tile i, .km-ghost {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, #fff 0 4px, rgba(16, 20, 32, 0.72) 5px);
+}
+.km-ghost { position: fixed; z-index: 70; transform: translate(-50%, -50%); pointer-events: none; }
+.km-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; cursor: pointer; }
+.km-row input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  background: url(/api/asset/ui/IMAGE_UI_ALMANAC_CHECKBOX_DISABLED.png) center / contain no-repeat;
+  cursor: pointer;
+}
+.km-row input[type="checkbox"]:checked { background-image: url(/api/asset/ui/IMAGE_UI_ALMANAC_CHECKBOX_ENABLED.png); }
+.km-slider.pvz-slider { flex: 1; width: auto; }
+.km-note { margin-top: 6px; font: 500 12px/1.45 "Segoe UI", sans-serif; }
+.km-help { color: #d9d6c5; padding: 0 6px; }
+.km-foot { display: flex; flex: none; gap: 6px; padding-top: 8px; }
+.km-btn {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0 solid transparent;
+  border-width: 0 10px;
+  border-image: url(/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON.png) 0 30 fill / 0 14px stretch;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 1.15em;
+  text-shadow: 0.85px 1.8px 0.8px rgba(8, 28, 16, 0.78);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.km-btn:hover { filter: brightness(1.1); }
+.km-btn:active { border-image-source: url(/api/asset/ui/IMAGE_UI_GENERIC_GREENBUTTON_DOWN.png); }
+.km-btn.km-undo { flex-grow: 1.5; }
+.km-btn.primary { border-image-source: url(/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON.png); }
+.km-btn.primary:active { border-image-source: url(/api/asset/ui/IMAGE_UI_GENERIC_PURPLEBUTTON_DOWN.png); }
+
+/* record button (recorder.mjs): a red dot, a blinking square while it records */
+.btn-rec .rec-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50% !important; background: #e32b1e; box-shadow: 0 0 0 1.5px #fff; vertical-align: -1px; margin-right: 1px; }
+.btn-rec.recording .rec-dot { border-radius: 1px !important; animation: rec-blink 1s steps(2, start) infinite; }
+.btn-rec .rec-time { font-variant-numeric: tabular-nums; margin-left: 3px; }
+.btn-rec .rec-time:empty { display: none; }
+@keyframes rec-blink { to { visibility: hidden; } }

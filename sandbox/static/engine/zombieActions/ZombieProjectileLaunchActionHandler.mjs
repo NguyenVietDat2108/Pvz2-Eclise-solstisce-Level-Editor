@@ -123,7 +123,6 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
     const spawnOffset = this.cppGetActionField("SpawnOffset", { x: 0.0, y: 0.0, z: 50.0 }) || { x: 0, y: 0, z: 50 };
     const apexHeight = Number(this.cppGetActionField("ApexHeight", 250));
     const timeUntilHit = Number(this.cppGetActionField("TimeUntilHit", 1.5));
-    const projSound = String(this.cppGetActionField("ProjectileSound", "") || "");
     const dir = z.walkingRight || z.hypnotized ? 1.0 : -1.0;
 
     // Cache computed 3D spawn position (0x14889b4 lines 104-115: z.m_position + SpawnOffset * facingSign)
@@ -145,9 +144,7 @@ export class ZombieProjectileLaunchActionHandler extends ZombieProjectileActionH
       return Boolean(b._h3_fireCompiledZombieProjectile(z, state, this.m_target));
     }
 
-    if (projSound && typeof b._playSfx === "function") {
-      b._playSfx(projSound);
-    }
+    // nothing was launched here, so no launch sound: the compiled path posts it with its projectile
     return false;
   }
 }

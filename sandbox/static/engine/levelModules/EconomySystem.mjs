@@ -10,84 +10,12 @@ import { stepLawnItems } from "../collectables/LawnCoins.mjs";
 import { stepZombieLoot } from "./LootTable.mjs";
 
 export function stepSeedBankOrConveyor(sim, dt) {
-  const { CONV_RECT, SEED_PKT_H } = syncSharedViewport();
-  if (sim.seedMode === "conveyor") {
-    sim.conveyorTimer -= dt;
-    if (sim.conveyorTimer <= 0 && sim.seedPackets.length < 9 && sim.conveyorPool.length) {
-      const curPkts = sim.seedPackets.length;
-      let nextDelay = 4.5;
-      if (Array.isArray(sim.conveyorDropDelays) && sim.conveyorDropDelays.length) {
-        nextDelay = Number(sim.conveyorDropDelays[sim.conveyorDropDelays.length - 1].Delay || 5.0);
-        for (const cond of sim.conveyorDropDelays) {
-          if (curPkts <= Number(cond.MaxPackets ?? 99)) {
-            nextDelay = Math.max(0.8, Number(cond.Delay || 3.0));
-            break;
-          }
-        }
-      }
-      sim.conveyorTimer = nextDelay;
-
-      const eligible = sim.conveyorPool.filter((item) => {
-        const maxC = Number(item.maxCount || 0);
-        if (maxC <= 0) return true;
-        const lowP = String(item.id || "").toLowerCase();
-        const onLawn = sim.plants.filter((pl) => String(pl.id || "").toLowerCase() === lowP).length;
-        const onBelt = sim.seedPackets.filter((sp) => String(sp.id || "").toLowerCase() === lowP).length;
-        return (onLawn + onBelt) < maxC;
-      });
-      if (eligible.length > 0) {
-        const totW = eligible.reduce((s, p) => s + (Number(p.weight) || 10), 0);
-        let roll = Math.random() * totW;
-        let pick = eligible[0];
-        for (const item of eligible) {
-          roll -= Number(item.weight) || 10;
-          if (roll <= 0) {
-            pick = item;
-            break;
-          }
-        }
-        const pcat = sim.plantMap.get(String(pick.id || "").toLowerCase());
-        sim._getImg(`/api/asset/plant/${pick.id}.png`);
-        sim._getPam("plant", pick.id);
-        const rawLvl = pick.level != null ? Number(pick.level) : null;
-        const useTier = pick.tier != null ? Number(pick.tier) : (rawLvl != null && rawLvl >= 0 ? rawLvl + 1 : 1);
-        if (typeof sim._makePacketEntry === "function") {
-          const built = sim._makePacketEntry(pick.id, useTier, false, null);
-          built.cost = 0;
-          built.cooldownRem = 0;
-          built.convY = CONV_RECT.y + CONV_RECT.h - SEED_PKT_H - 8;
-          sim.seedPackets.push(built);
-          sim._playSfx("Play_UI_Game_Conveyor_Arrive");
-        } else {
-          const pktFrame = (pcat && (pcat.packetFrame || pcat.homeWorld || pcat.almanacBackdrop)) ||
-            (sim.stageInfo && sim.stageInfo.prefix) || "";
-          sim.seedPackets.push({
-            id: pick.id,
-            name: pcat ? pcat.name : pick.id,
-            packetFrame: pktFrame,
-            tier: useTier,
-            cost: 0,
-            cooldownMax: 1,
-            cooldownRem: 0,
-            convY: CONV_RECT.y + CONV_RECT.h - SEED_PKT_H - 8,
-          });
-          sim._playSfx("Play_UI_Game_Conveyor_Arrive");
-        }
-      }
-    }
-    for (let i = 0; i < sim.seedPackets.length; i++) {
-      const pkt = sim.seedPackets[i];
-      const minTop = i === 0 ? 12 : sim.seedPackets[i - 1].convY + SEED_PKT_H + 4;
-      if (typeof pkt.convY !== "number") pkt.convY = CONV_RECT.y + CONV_RECT.h - 80;
-      if (pkt.convY > minTop) pkt.convY = Math.max(minTop, pkt.convY - 135 * dt);
-    }
-  } else {
-    for (const pkt of sim.seedPackets) {
-      if (pkt.cooldownRem > 0) {
-        pkt.cooldownRem = Math.max(0, pkt.cooldownRem - dt);
-      }
+  for (const pkt of sim.seedPackets) {
+    if (pkt.cooldownRem > 0) {
+      pkt.cooldownRem = Math.max(0, pkt.cooldownRem - dt);
     }
   }
+  if (sim.conveyorPool) sim._stepConveyorBelt(dt);
 }
 
 export function stepSunAndCollectables(sim, dt, ch, caches) {
@@ -158,24 +86,26 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
         s.collectStartX = s.x;
         s.collectStartY = s.y;
       }
-      const u = clamp(s.collectElapsed / 0.78, 0, 1);
+      // the board's tap handler sends the sun to the UISunBank in 1.0 s with ease 3, quad out (sub_a9c5cc ->
+      // sub_650be8, curve sub_7ca638)
+      const u = clamp(s.collectElapsed / 1.0, 0, 1);
       const e = 1 - Math.pow(1 - u, 2);
       s.collectProgress = e;
 
-      const visScale = Number(s.visualScale ?? 1.0);
-      const pamBaseY = (sim.CELL_H / 152.0) / globalThis.PvZ2ApkShared.PAM_SCALE;   // ≈ 0.9763 ở CELL_H=115.8
-      const pxPerPam = pamBaseY * visScale;
-      const offX = -0.4501 * pxPerPam;
-      const offY = -62.1001 * pxPerPam;
-      const tgtX = 48.0 + (sim.cameraX || 0) - offX;   // ≈ 48.44 + cameraX
-      const tgtY = 34.5 - offY;                         // ≈ 95.13
+      // The sun's picture sits (-0.45, -62.1) PAM units from (x, y): POPANIM_EFFECTS_SUN's visual centre minus its
+      // anchor. It is drawn at CELL_H / 152 px per unit, times 0.84 when it arrives (Collectable::vfunc_54 shrinks it
+      // to the 70px HUD icon), so (x, y) has to stop that far below the icon's centre
+      const pxPerPam = (sim.CELL_H / 152.0) * 0.84;
+      // the sun bank's icon, in the left cluster
+      const tgtX = 48.0 + globalThis.PvZ2ApkShared.HUD_L + (sim.cameraX || 0) + 0.4501 * pxPerPam;
+      const tgtY = 34.5 + 62.1001 * pxPerPam;
 
       s.x = s.collectStartX + (tgtX - s.collectStartX) * e;
       s.y = s.collectStartY + (tgtY - s.collectStartY) * e;
 
       if (u >= 1) {
-        const nextSun = sim.sun + s.val;
-        sim.sun = clamp(nextSun, 0, sunCap);
+        // the arrival adds it (collectable-finished event 0x64c3a4 -> AddSunMoney 0xaa4070, which only caps the top)
+        sim.sun = Math.min(sunCap, sim.sun + s.val);
         sim.suns.splice(i, 1);
       }
       continue;
@@ -188,6 +118,8 @@ export function stepSunAndCollectables(sim, dt, ch, caches) {
         const sunVal = Math.max(5, Number(s.val || 50));
         nearSkull.specialTimer = Math.max(0, Number(nearSkull.specialTimer ?? 5.0) - (sunVal / 5.0) * decPer5);
         nearSkull.stolenSun = (nearSkull.stolenSun || 0) + sunVal;
+        // ZombieCrystalSkull::vfunc_112 (0xb9d634): every stolen sun posts the power-suck sound
+        sim._playSfx("Play_Zomb_LostCity_CrystalSkull_PowerSuck", (nearSkull.x - LAWN_X) / CELL_W);
         sim.suns.splice(i, 1);
         continue;
       }

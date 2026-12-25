@@ -48,6 +48,13 @@ function cppSampleRangeBu(rangeObj, fallback = 0) {
   return fallback;
 }
 
+// sub_1276144 (0x1276144) posts the action's ProjectileLaunchSound right before it creates the projectile.
+// _makeProjectileFromPlant leaves shots with their own spec silent, so they post it here.
+function cppPlayLaunchSound(board, p, action) {
+  const sfx = action && action.ProjectileLaunchSound;
+  if (sfx && typeof board._playSfx === "function") board._playSfx(String(sfx), p.col);
+}
+
 function cppFinalizeSpawnedProjectile(board, pr, isPlantFood) {
   if (!pr) return null;
   if (isPlantFood) {
@@ -150,6 +157,7 @@ export class PlantPrimalPeashooter extends PlantFramework {
       const vyBoard = (ctx && typeof ctx.vyBoardPp === "number") ? ctx.vyBoardPp : 0;
       const vyPx = (ctx && typeof ctx.vyPxPp === "number") ? ctx.vyPxPp : (vyBoard * bpxY);
 
+      cppPlayLaunchSound(b, p, pfAct);
       const prPf = b._makeProjectileFromPlant(
         p,
         cx + pfSo[0] * boardToPx,
@@ -186,6 +194,7 @@ export class PlantPrimalPeashooter extends PlantFramework {
     const act0 = (prof && prof.primaryAction) || (Array.isArray(p.actions) && p.actions[0]) || null;
     const spec = (ctx && (ctx.customShotSpec || ctx.spec)) || (act0 && act0.projSpec) || p.projectileSpec;
     if (!spec) return null;
+    cppPlayLaunchSound(b, p, act0);
 
     const so = (ctx && Array.isArray(ctx.so))
       ? ctx.so

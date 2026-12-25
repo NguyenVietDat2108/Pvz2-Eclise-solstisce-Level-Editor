@@ -96,7 +96,8 @@
 }
 .lvs-nav-item:hover { color: #fff; background: var(--bg-btn); }
 .lvs-nav-item.active { color: #fff; background: var(--bg-btn-hover); border-left-color: var(--sel-border); }
-.lvs-nav-ico { width: 14px; text-align: center; opacity: 0.8; }
+.lvs-nav-ico { width: 20px; display: inline-flex; justify-content: center; }
+.lvs-nav-ico .gico { width: 19px; height: 19px; }
 .lvs-panel.lvs-view-json .lvs-nav,
 .lvs-panel.lvs-view-json .lvs-main { display: none; }
 
@@ -176,6 +177,7 @@
 }
 .lvs-bar-col { flex: 1; min-width: 8px; height: 100%; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
 .lvs-bar-col > span { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--text-dim); }
+.lvs-bar-col > span .gico { width: 10px; height: 10px; vertical-align: -1px; }
 .lvs-bar-stack { display: flex; flex-direction: column-reverse; height: 100%; justify-content: flex-start; }
 .lvs-lane { display: block; width: 100%; }
 .lvs-bar-target { position: absolute; left: -1px; right: -1px; border-top: 2px dashed #f4c55c; opacity: 0.7; }

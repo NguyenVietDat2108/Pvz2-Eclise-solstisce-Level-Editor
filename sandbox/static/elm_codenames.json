@@ -5412,8 +5412,10 @@
     "vaseZombie": "vase_zombie",
     "vasePlant": "vase_plant",
     "musicMap": {
-      "Ultimate Battle": "MiniGame_B",
-      "Demonstration Mini-Game": "MiniGame_A",
+      "Ultimate Battle": "MiniGame_A",
+      "Demonstration Mini-Game": "MiniGame_B",
+      "Demonstration Minigame": "MiniGame_B",
+      "Minigame": "MiniGame_B",
       "MiniGame_B": "MiniGame_B",
       "MiniGame_A": "MiniGame_A",
       "Normal": ""

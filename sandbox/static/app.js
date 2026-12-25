@@ -18,7 +18,6 @@
     "/api/asset/ui/IMAGE_UI_PACKETS_HOMELESS.png",
     "/api/asset/ui/IMAGE_UI_PACKETS_ICEAGE.png",
     "/api/asset/ui/IMAGE_UI_PACKETS_LOCKED.png",
-    "/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png",
     "/api/asset/ui/IMAGE_UI_PACKETS_LOSTCITY.png",
     "/api/asset/ui/IMAGE_UI_PACKETS_MODERN.png",
     "/api/asset/ui/IMAGE_UI_PACKETS_PIRATE.png",
@@ -59,6 +58,8 @@
   let LEVELS_INDEX = { workspace: [], obb: [] };
   let STATE = null;
   let SIM = null;
+  let keymap = null; // keymap.mjs: the battle key mapping
+  let recorder = null; // recorder.mjs: the battle to a video file
   let SCHEMA_MOUNT = null;
   let ELM_MOUNT = null;
   let LEVEL_SETTINGS = null;
@@ -178,7 +179,35 @@
     return null;
   }
 
+  // Zombies and grid items the level declares itself (custom_defs.mjs): shown and looked up like the game's own
+  function levelCustom() {
+    const api = window.SolsticeCustomDefs;
+    return api && STATE && CATALOG ? api.records(STATE.source && STATE.source.objects, CATALOG) : { zombies: [], grids: [], byId: new Map() };
+  }
+  const customZombie = (id) => levelCustom().byId.get(`z:${String(id || "").toLowerCase()}`) || null;
+  const customGrid = (id) => levelCustom().byId.get(`g:${String(id || "").toLowerCase()}`) || null;
+  let customSig = "";
+  /** after the level changes: forget old pictures and rebuild the sim's type tables, so new or edited types show */
+  function refreshCustomDefs() {
+    const c = levelCustom();
+    const sig = c.zombies.length + c.grids.length ? JSON.stringify([...c.zombies, ...c.grids].map((r) => [r.id, r.obb.props && r.obb.props.objdata, r.obb.type && r.obb.type.objdata])) : "";
+    if (sig === customSig) return false;
+    customSig = sig;
+    for (const r of [...c.zombies, ...c.grids]) {
+      zombieThumbCache.delete(r.id);
+      zombieThumbFailed.delete(r.id);
+      gridThumbDrawn.delete(r.id);
+    }
+    if (SIM) {
+      if (SIM._zombiePortraitDataUrls) SIM._zombiePortraitDataUrls.clear();
+      if (SIM.mode !== "battle" && SIM.zombieMap) SIM.setMode("setup", STATE);
+    }
+    return true;
+  }
+
   function lookupGridCatalog(gridId) {
+    const own = customGrid(gridId);
+    if (own) return own;
     if (!CATALOG || !Array.isArray(CATALOG.gridItems) || !gridId) return null;
     const low = String(gridId).toLowerCase();
     for (let i = 0; i < CATALOG.gridItems.length; i++) {
@@ -251,8 +280,8 @@
       return { id: "", name: "", hp: 0, hpKnown: false, armorHp: 0, armorLabel: "", speed: null, eatDps: 0, wavePointCost: 0, extraSummary: "" };
     }
     const low = String(zombieId).toLowerCase();
-    let zcat = null;
-    if (CATALOG && Array.isArray(CATALOG.zombies)) {
+    let zcat = customZombie(zombieId);
+    if (!zcat && CATALOG && Array.isArray(CATALOG.zombies)) {
       for (let i = 0; i < CATALOG.zombies.length; i++) {
         const z = CATALOG.zombies[i];
         if (z.id.toLowerCase() === low || (z.typeName && z.typeName.toLowerCase() === low)) {
@@ -448,13 +477,20 @@
     };
   }
 
-  function formatPlantLevelTag(rawLevel, plantItem) {
+  // PresetPlantList "Level" counts from 1 in a Seed Chooser bank (libPVZ2 0x984d30 gives the packet Level - 1) and
+  // from 0 in a preset (lock and loaded) bank
+  function presetLevelBase() {
+    const mode = String((STATE && STATE.seedBank && STATE.seedBank.mode) || "");
+    return /^(|normal|default|chooser)$/i.test(mode) ? 1 : 0;
+  }
+
+  function formatPlantLevelTag(rawLevel, plantItem, base = 0) {
     if (rawLevel === null || rawLevel === undefined || rawLevel === "") return "Trống";
     const num = toFiniteNumber(rawLevel, null);
     if (num === null) return String(rawLevel);
-    if (num === -1) return "Auto(-1)";
-    const tr = resolvePlantTierRow(plantItem, num);
-    if (tr && tr.tier !== null && tr.levelIndex === num) {
+    if (num === -1 || (base && num === 0)) return `Auto(${num})`;
+    const tr = resolvePlantTierRow(plantItem, num - base);
+    if (tr && tr.tier !== null && tr.levelIndex === num - base) {
       return `T${tr.tier}(${rawLevel})`;
     }
     return `Lv${rawLevel}`;
@@ -617,6 +653,8 @@
       await prerenderCardArt(gridImgs, (f) => boot.setProgress(0.85 + 0.12 * f), 30000);
       boot.setStage("Loading the level…");
       await boot.loadLevelArt(SIM, STATE, CATALOG, 8000);
+      boot.setStage("Preparing seed packets and the Almanac…");
+      if (SIM && typeof SIM.warmUpMenus === "function") await SIM.warmUpMenus((f) => boot.setProgress(0.97 + 0.03 * f));
     } catch (_) {
       // a missing image must not keep the screen up
     }
@@ -832,7 +870,13 @@
         $("lblHoverCoord").textContent = txt;
       },
       onSetupCellDown: (col, row) => applyToEditorCell(activeBrush, col, row),
-      onSetupCellPaint: (col, row) => applyToEditorCell(activeBrush, col, row),
+      onSetupCellPaint: (col, row) => {
+        // one click = one zombie; dragging along a row must not spray copies
+        if (activeBrush && (activeBrush.kind === "zombie" || activeBrush.kind === "dino")) return;
+        applyToEditorCell(activeBrush, col, row);
+      },
+      onSetupQueueRemove: (ref) => editWaveQueueEntry(ref, null),
+      onSetupQueueMove: (ref, row) => editWaveQueueEntry(ref, row),
       onSetupGravestonePick: (col, row) => {
         const act = findActiveGravestoneAction();
         if (!act) return;
@@ -916,8 +960,12 @@
           setStatus(`Đã thêm khủng long ${activeBrush.name} -> Hàng ${rowZero + 1} (Đợt ${selectedWaveIdx + 1})`);
         }
       },
-      onSetupDropCell: (item, col, row) => applyToEditorCell(item, col, row),
+      onSetupDropCell: (item, col, row) => {
+        applyToEditorCell(item, col, row);
+        captureEditorHistorySnapshot(); // an HTML5 drag ends without the pointerup that records undo steps
+      },
       onSetupDropStreet: (item, streetRow) => {
+        setTimeout(captureEditorHistorySnapshot, 0);
         if (item && item.kind === "dino") {
           const rowZero = Math.max(0, Math.min(4, Number(streetRow || 1) - 1));
           addDinoToWave(selectedWaveIdx, item.dinoType || item.id, rowZero);
@@ -929,8 +977,13 @@
         setStatus(`Đã thả ${item.name} -> Hàng ${rStr} (Đợt ${selectedWaveIdx + 1})`);
       },
       onSetupRightClick: (c) => {
+        const queued = gravPickTarget === null && SIM ? SIM.hitSetupQueue(c.wx, c.wy) : null;
+        if (queued) {
+          editWaveQueueEntry(queued._queueRef, null);
+          return;
+        }
         if (activeBrush || gravPickTarget !== null) {
-          setBrush(null);
+          if (!c.sweep) setBrush(null);
           return;
         }
         if (c.valid) eraseEditorCell(c.col, c.row);
@@ -945,6 +998,29 @@
         $("chkShowStreetZombies").checked = !!val;
       },
     });
+    // Objective workshop (objective_workshop/): goals by picture, ready-made recipes and a checker, all written to STATE
+    if (window.SolsticeObjectiveWorkshop) {
+      window.SolsticeObjectiveWorkshop.mount({
+        getState: () => STATE,
+        getCatalog: () => CATALOG,
+        getSim: () => SIM,
+        getModZombieEntry,
+        getModGridEntry,
+        zombiePortraitId: zombieArtId,
+        zombieThumb: (id) => zombieThumbCache.get(zombiePortraitId(id)) || (customZombie(id) && SIM && SIM.getZombiePortraitDataUrl ? SIM.getZombiePortraitDataUrl(id, 88, 112) : ""),
+        setMode,
+        openSettings: (id) => LEVEL_SETTINGS && LEVEL_SETTINGS.open(id),
+        beforeChange: () => captureEditorHistorySnapshot(),
+        afterChange: (msg) => {
+          rawJsonEditedByUser = false;
+          rawJsonDirtyFromEditor = true;
+          syncUIFromState();
+          if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+          captureEditorHistorySnapshot();
+          if (msg) setStatus(msg);
+        },
+      });
+    }
     applyAccountUpgrades(loadAccountUpgrades(), false);
     restoreTierPrefs();
     setInterval(saveTierPrefs, 500);
@@ -956,7 +1032,9 @@
     const dr = data.decompileReport || {};
     const apkCnt = (dr.apk && dr.apk.unpackedFiles) || 0;
     const obbCnt = (dr.obb && dr.obb.unpackedSubfiles) || 0;
-    setStatus(`APK ${apkCnt}/${apkCnt} + OBB ${obbCnt}/${obbCnt} | ${CATALOG.plants.length} cây | ${CATALOG.zombies.length} quái | ${LEVELS_INDEX.obb.length} màn`);
+    // no unpacking report (an installed copy): leave that part out instead of showing 0/0
+    const unpacked = apkCnt || obbCnt ? `APK ${apkCnt}/${apkCnt} + OBB ${obbCnt}/${obbCnt} | ` : "";
+    setStatus(`${unpacked}${CATALOG.plants.length} cây | ${CATALOG.zombies.length} quái | ${LEVELS_INDEX.obb.length} màn`);
     if (boot) warmUpEditor(boot);
   }
 
@@ -968,7 +1046,8 @@
     const padY = 24;
     const availW = Math.max(240, vp.clientWidth - padX);
     const availH = Math.max(140, vp.clientHeight - padY);
-    const aspect = 1388 / 768;
+    const canvas = $("simCanvas");
+    const aspect = (canvas ? canvas.width : 1576) / 768;
     let w = availW;
     let h = w / aspect;
     if (h > availH) {
@@ -1035,6 +1114,18 @@
     }
   }
 
+  // "Tự nạp PF": the engine tops the bank up every tick (BoardStep); the button shows whether it is on
+  function setAutoFillPf(on) {
+    const btn = $("btnSimAutoPF");
+    if (btn) {
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    }
+    if (!SIM) return;
+    SIM.autoFillPf = on;
+    if (on && SIM._plantFoodUnlocked()) SIM.plantFood = SIM.maxPlantFood;
+  }
+
   function applyAccountUpgrades(map, forceRestart) {
     const n = ACCOUNT_UPGRADES.filter((u) => map[u.key]).length;
     if ($("lblUpgradeCount")) $("lblUpgradeCount").textContent = `${n}/${ACCOUNT_UPGRADES.length}`;
@@ -1043,6 +1134,12 @@
       addPf.disabled = !map.world_trophy_modern;
       if (addPf.disabled) addPf.title = "Cần cúp Plant Food (10-10)";
       else addPf.removeAttribute("title");
+    }
+    const autoPf = $("btnSimAutoPF");
+    if (autoPf) {
+      autoPf.disabled = !map.world_trophy_modern;
+      autoPf.title = autoPf.disabled ? "Cần cúp Plant Food (10-10)" : "Luôn đầy Plant Food: dùng lá nào nạp lại lá đó";
+      if (autoPf.disabled) setAutoFillPf(false);
     }
     if (!SIM) return;
     SIM.accountUpgrades = { ...map };
@@ -1420,6 +1517,8 @@
   }
 
   function setMode(mode) {
+    if (keymap) keymap.close(); // the key editor holds the loop still
+    if (recorder && mode !== "battle") recorder.stop(); // leaving the battle saves its video
     const isPlay = mode === "play";
     $("btnModeEdit").classList.toggle("active", !isPlay);
     $("btnModePlay").classList.toggle("active", isPlay);
@@ -1482,8 +1581,7 @@
         SIM._buildChooserPool(SIM.state);
       }
     }
-    const streetX = SIM.introStreetCamX || 808;
-    const chooserCamX = streetX < 364 ? streetX : 364;
+    const chooserCamX = SIM.introChooserCamX ?? 364;
     SIM.objectivesDismissed = true;
     SIM.battlePhase = "chooser";
     SIM.chooserViewingLawn = false;
@@ -1510,8 +1608,7 @@
     if (phase === "playing") return;
 
     if ((phase === "objectives_modal" || phase === "intro_pan") && SIM.seedMode === "chooser") {
-      const streetX = SIM.introStreetCamX || 808;
-      const chooserCamX = streetX < 364 ? streetX : 364;
+      const chooserCamX = SIM.introChooserCamX ?? 364;
       SIM.objectivesDismissed = true;
       SIM.battlePhase = "chooser";
       SIM.chooserViewingLawn = false;
@@ -1546,8 +1643,8 @@
     SIM.seedBankSlideTarget = 1;
     SIM.hudSlide = 1;
     SIM.hudSlideTarget = 1;
-    SIM.cameraX = 0;
-    SIM.cameraTargetX = 0;
+    SIM.cameraX = SIM.battleCamX;
+    SIM.cameraTargetX = SIM.battleCamX;
     SIM.readyTimer = 0;
     SIM.streetPreviewZombies = [];
     finalizeSimMowersParked();
@@ -1589,6 +1686,7 @@
     });
 
     updateBrushReadout();
+    renderWaveBar();
     if (levelPaneVisible("waves")) renderWaves();
     if (levelPaneVisible("elm") && ELM_MOUNT) ELM_MOUNT.refresh();
     document.querySelectorAll("#paletteList .pkt-cell").forEach((c) => {
@@ -1714,6 +1812,28 @@
       };
     }
 
+    // Installed copies only (the installer writes install.json): show and switch the update from GitHub.
+    const updateBtn = $("btnUpdate");
+    if (updateBtn) {
+      let info = null;
+      const paint = () => {
+        updateBtn.innerHTML = `<span>${info.autoUpdate ? "Tự cập nhật: Bật" : "Tự cập nhật: Tắt"}</span>` +
+          (info.available ? ` <span class="dd-badge">Có bản mới</span>` : "");
+        updateBtn.title = !info.available ? "Bật/tắt tự cập nhật từ GitHub mỗi lần mở editor"
+          : info.autoUpdate ? "Có bản mới trên GitHub. Mở lại editor để cập nhật."
+            : "Có bản mới trên GitHub. Bật tự cập nhật rồi mở lại editor.";
+        updateBtn.classList.remove("hidden");
+      };
+      const ask = (url, options) => fetch(url, options).then((r) => r.json()).then((data) => {
+        if (!data || !data.installed) return;
+        info = { available: info && info.available, ...data };
+        paint();
+      }).catch(() => {});
+      updateBtn.onclick = () => ask("/api/update", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ autoUpdate: !info.autoUpdate }) });
+      ask("/api/update").then(() => info && ask("/api/update?check=1"));
+    }
+
     $("btnToggleDock").onclick = () => {
       const collapsed = $("mainSplit").classList.toggle("dock-collapsed");
       $("btnToggleDock").textContent = collapsed ? "Hiện khay" : "Ẩn khay";
@@ -1777,6 +1897,23 @@
         window.localStorage.setItem(VIEW_PREFS_STORE_KEY, JSON.stringify(payload));
       } catch (_e) {}
     };
+    // Solstice_<level file>_<date>_<time>
+    const recordingName = () => {
+      const level = String($("saveFilename").value || "level").replace(/\.json$/i, "").replace(/[\\/:*?"<>|]+/g, "_");
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `Solstice_${level}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    };
+    import(`/recorder.mjs${assetVerQuery}`).then((mod) => {
+      if (!$("btnRecord")) return;
+      recorder = mod.initRecorder({ getCanvas: () => $("simCanvas"), getName: recordingName, button: $("btnRecord"), setStatus });
+      $("btnRecord").onclick = () => recorder.toggle();
+    }).catch((err) => console.warn("recording unavailable:", err));
+    import(`/keymap.mjs${assetVerQuery}`).then((mod) => {
+      keymap = mod.initKeymap({ getSim: () => SIM, setStatus, showButton: $("btnKeyShow") });
+      if (keymap && $("btnKeymap")) $("btnKeymap").onclick = () => keymap.toggle();
+      if (keymap && $("btnKeyShow")) $("btnKeyShow").onclick = () => keymap.toggleShow();
+    }).catch((err) => console.warn("key mapping unavailable:", err));
     import(`/custom_cursor.mjs${assetVerQuery}`).then((mod) => {
       if (mod && typeof mod.initCustomCursorSystem === "function") {
         window.SolsticeCustomCursor = mod.initCustomCursorSystem({
@@ -1849,7 +1986,7 @@
       rawJsonDirtyFromEditor = true;
       undoStack.length = 0;
       redoStack.length = 0;
-      lastSnapshotJson = "";
+      lastSnapshot = null;
       syncUIFromState();
       captureEditorHistorySnapshot();
       syncQuickFlagFromState();
@@ -1927,7 +2064,14 @@
       syncSimToolbarControls();
       renderSimTelemetry();
     };
-    $("btnSimNextWave").onclick = () => SIM.triggerNextWave();
+    $("btnSimNextWave").onclick = () => {
+      // There is no wave to call before the battle starts (objectives, seed chooser, Last Stand setup)
+      if (SIM.mode !== "battle" || SIM.battlePhase !== "playing" || SIM.outcome) {
+        setStatus("Chưa vào trận nên chưa gọi được đợt zombie", true);
+        return;
+      }
+      SIM.triggerNextWave();
+    };
     if ($("selSimTestAmbush")) {
       $("selSimTestAmbush").onchange = (e) => {
         const val = e.target.value;
@@ -2022,6 +2166,7 @@
     $("btnSimAddSun").onclick = () => {
       SIM.sun += 1000;
     };
+    if ($("btnSimAutoPF")) $("btnSimAutoPF").onclick = () => setAutoFillPf(!(SIM && SIM.autoFillPf));
     $("btnSimAddPF").onclick = () => {
       if (typeof SIM._plantFoodUnlocked === "function" && !SIM._plantFoodUnlocked()) return;
       const nextPf = SIM.plantFood + 1;
@@ -2181,7 +2326,8 @@
         <option value="parachute_rain">Parachute Rain (Nhảy dù) [LostPilot R? C4..C8 x4]</option>
         <option value="raiding_party">Raiding Party (Đu dây) [Swashbuckler R? C5..C6 x4]</option>
         <option value="spider_rain">Bug Bot Rain (Thả máy) [FutureImp R? C4..C8 x5]</option>
-        <option value="tidal_change">Low Tide (Thủy triều) [Tide->C5 + Basic R? C5..C8 x3]</option>
+        <option value="low_tide">Low Tide! (phục kích) [R? C5..C8 x3]</option>
+        <option value="tidal_change">Đổi thủy triều [mực nước 5 cột]</option>
         <option value="modern_portal">World Portal (Cổng rạn) [R3C7]</option>
         <option value="jam_punk">80s Jam: Punk</option>
         <option value="jam_pop">80s Jam: Pop</option>
@@ -2197,7 +2343,7 @@
     const ddEvWrap = $("ddSimEvents");
     if (!levelEvents.length && ddEvWrap) ddEvWrap.classList.remove("open");
     if (panel) {
-      const hdrHtml = `<div class="sim-ev-hdr"><strong>Event của màn (${levelEvents.length})</strong><button type="button" class="tbtn" style="width:auto;margin:0;padding:1px 7px" data-dd-close>Đóng ✕</button></div>`;
+      const hdrHtml = `<div class="sim-ev-hdr"><strong>Event của màn (${levelEvents.length})</strong><button type="button" class="tbtn" style="width:auto;margin:0;padding:1px 7px" data-dd-close>Đóng <img class="gico" alt="" src="/api/asset/ui/IMAGE_UI_DANGERROOM_RED_X.png"></button></div>`;
       if (!levelEvents.length) {
         panel.innerHTML = hdrHtml + `<div class="elm-muted" data-dd-close style="cursor:pointer">Màn hiện tại không có Event phụ ngoài đợt quái chính. Nhấn vào đây hoặc nút Event màn để đóng.</div>`;
       } else {
@@ -2465,6 +2611,7 @@
 
   function resolvePaletteCategoryLabel(kind, item) {
     if (!item) return "(khác)";
+    if (item.custom) return "Tự chế trong màn";
     const low = String(item.id || "").toLowerCase();
     if (kind === "zombie" || kind === "zombies") {
       const mz = getModZombieEntry(low);
@@ -2534,9 +2681,15 @@
       });
   }
 
+  // the file picture of a level type is its base zombie's
+  function zombieArtId(id) {
+    const own = customZombie(id);
+    return own ? zombiePortraitId(own.baseId === own.id ? own.id.replace(/_template\d*$/i, "") : own.baseId) : zombiePortraitId(id);
+  }
+
   function zombiePortraitId(id) {
     const low = String(id || "").toLowerCase();
-    if (/_template$/.test(low)) {
+    if (/_template$/.test(low) && !customZombie(id)) {
       const baseId = low.replace(/_template$/, "");
       if (CATALOG && (CATALOG.zombies || []).some((x) => String(x.id).toLowerCase() === baseId)) return baseId;
     }
@@ -2549,6 +2702,7 @@
 
   function deriveZombieVariantBadge(item, dupCount) {
     const id = String((item && item.id) || "").toLowerCase();
+    if (item && item.custom) return "Tự chế";
     const pOd = (item && item.obb && item.obb.props && item.obb.props.objdata) || {};
     const segs = Array.isArray(pOd.ZombieSegmentTypes) ? pOd.ZombieSegmentTypes : null;
     if (segs && segs.length > 0 && String(item.zombieClass || "") !== "ZombieLNYDragonWall") {
@@ -2834,12 +2988,16 @@
         .sort((a, b) => rankMap[a.id.toLowerCase()] - rankMap[b.id.toLowerCase()]);
     }
     if (tabName === "zombies") {
-      return sortZombiesBySolsticeCodename(CATALOG.zombies || [], standardOnly);
+      const own = levelCustom().zombies;
+      const ids = new Set(own.map((z) => z.id.toLowerCase()));
+      return own.concat(sortZombiesBySolsticeCodename(CATALOG.zombies || [], standardOnly).filter((z) => !ids.has(z.id.toLowerCase())));
     }
     if (tabName === "dinos") {
       return getCatalogDinoItems();
     }
-    return sortGridItemsBySolsticeCodename(CATALOG.gridItems || [], standardOnly).concat(getLevelObjectPlants());
+    const ownG = levelCustom().grids;
+    const ownIds = new Set(ownG.map((g) => g.id.toLowerCase()));
+    return ownG.concat(sortGridItemsBySolsticeCodename(CATALOG.gridItems || [], standardOnly).filter((g) => !ownIds.has(g.id.toLowerCase())), getLevelObjectPlants());
   }
 
   // The mod's level objects that are plants (levels place them with InitialPlantProperties): its codename sheet files them
@@ -2921,7 +3079,7 @@
       const arm = zs.armorHp > 0 ? ` + ${zs.armorHp} (${zs.armorLabel || "Giáp"})` : "";
       const spdDisp = zs.speed !== null ? String(zs.speed) : "?";
       const extraPart = zs.extraSummary ? ` | Extra: ${zs.extraSummary}` : "";
-      const mz = getModZombieEntry(item.id);
+      const mz = getModZombieEntry(item.custom ? item.baseId : item.id);
       const dispTitle = (mz && mz.label) || item.name || item.id;
       const grpPart = mz ? ` (${mz.group})` : "";
       return {
@@ -2944,7 +3102,7 @@
     const hDisp = item.height ? String(item.height) : "-";
     const clsDisp = item.gridClass || item.objclass || "-";
     const ptPart = item.tileClass ? ` | PowerTile: ${item.tileClass}` : "";
-    const mg = getModGridEntry(item.id);
+    const mg = getModGridEntry(item.custom ? item.baseId : item.id);
     const gDispTitle = (mg && mg.label) || item.name || item.id;
     const gGrp = (mg && mg.group) || item.category || "";
     return {
@@ -3020,7 +3178,7 @@
       const kind = item.paletteKind || tabKind;
       const itemCat = resolvePaletteCategoryLabel(currentCatTab, item);
       if (cat && itemCat !== cat) return false;
-      const modEntry = kind === "zombie" ? getModZombieEntry(item.id) : (kind === "grid" ? getModGridEntry(item.id) : null);
+      const modEntry = kind === "zombie" ? getModZombieEntry(item.custom ? item.baseId : item.id) : (kind === "grid" ? getModGridEntry(item.custom ? item.baseId : item.id) : null);
       const modLbl = String(item.paletteLabel || (modEntry && modEntry.label) || "").toLowerCase();
       if (
         q &&
@@ -3121,7 +3279,7 @@
       } else if (kind === "zombie") {
         const zs = lookupZombieStats(item.id);
         const lowZid = String(item.id || "").toLowerCase();
-        const mzEntry = getModZombieEntry(lowZid);
+        const mzEntry = getModZombieEntry(item.custom ? item.baseId : lowZid);
         const pOdZ = (item.obb && item.obb.props && item.obb.props.objdata) || {};
         const segTypesZ = Array.isArray(pOdZ.ZombieSegmentTypes) ? pOdZ.ZombieSegmentTypes : null;
         const camelMult = (segTypesZ && segTypesZ.length > 0 && String(item.zombieClass || "") !== "ZombieLNYDragonWall")
@@ -3144,7 +3302,7 @@
         }
         // One picture per card: the rig render when there is one, else the server's PNG (showing the PNG first and
         // swapping it made the cards visibly change size).
-        spImg.dataset.fallbackSrc = `/api/asset/zombie/${zPortraitKey}.png${assetVerQuery}`;
+        spImg.dataset.fallbackSrc = `/api/asset/zombie/${zombieArtId(item.id)}.png${assetVerQuery}`;
         const drawn = zombieThumbCache.get(zPortraitKey);
         if (drawn) {
           showZombieThumb(spImg, drawn);
@@ -3203,7 +3361,7 @@
           }
         });
         attachPortraitImgGuard(spImg);
-        const wantsLive = gridThumbDrawn.has(item.id) || GRID_FORCE_LIVE_PORTRAIT_RE.test(String(item.id));
+        const wantsLive = item.custom || gridThumbDrawn.has(item.id) || GRID_FORCE_LIVE_PORTRAIT_RE.test(String(item.id));
         const liveGridArt = wantsLive && SIM && SIM.getGridItemPortraitDataUrl
           ? SIM.getGridItemPortraitDataUrl(item.id, 84, 84)
           : "";
@@ -3212,7 +3370,7 @@
         const pOdG = (item.obb && item.obb.props && item.obb.props.objdata) || {};
         const pWorld = item.portalWorld || pOdG.World || "";
         const boostLim = pOdG.BoostLimit;
-        const gridBadge = pWorld ? (/dangerroom/i.test(item.id) ? `${pWorld} (DR)` : String(pWorld)) : (boostLim ? `PF x${boostLim}` : (pOdG.ScoreMultiplier ? `${pOdG.ScoreMultiplier}x` : ""));
+        const gridBadge = item.custom ? "Tự chế" : pWorld ? (/dangerroom/i.test(item.id) ? `${pWorld} (DR)` : String(pWorld)) : (boostLim ? `PF x${boostLim}` : (pOdG.ScoreMultiplier ? `${pOdG.ScoreMultiplier}x` : ""));
         if (gridBadge) {
           const tagEl = document.createElement("span");
           tagEl.className = "pkt-variant-tag";
@@ -3221,7 +3379,7 @@
         }
         void tOdG;
         cell.appendChild(spImg);
-        upgradeGridCardPortraitAsync(spImg, item.id, false);
+        upgradeGridCardPortraitAsync(spImg, item.id, Boolean(item.custom));
 
         const footVal =
           item.tileClass
@@ -3231,7 +3389,7 @@
               : item.height
                 ? String(item.height)
                 : "";
-        const mgEntry = getModGridEntry(item.id);
+        const mgEntry = getModGridEntry(item.custom ? item.baseId : item.id);
         const foot = document.createElement("div");
         foot.className = "pkt-foot";
         foot.innerHTML = `<span class="nm"></span><span class="val"></span>`;
@@ -3817,6 +3975,22 @@
   }
 
   function bindWaveSequencer() {
+    $("wbAdd").onclick = () => {
+      $("btnAddWave").onclick();
+      if (!activeBrush && currentDockTab !== "zombies") switchToDockTab("zombies");
+    };
+    $("waveBarPills").addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      $("waveBarPills").scrollLeft += ev.deltaY + ev.deltaX;
+    }, { passive: false });
+    $("wbDup").onclick = () => $("btnDupWave").onclick();
+    $("wbDel").onclick = () => $("btnDelWave").onclick();
+    $("wbFlagEvery").oninput = () => {
+      const quick = $("inpWaveFlagIntQuick");
+      quick.value = $("wbFlagEvery").value;
+      quick.dispatchEvent(new Event("input"));
+      renderWaveBar();
+    };
     $("btnAddWave").onclick = () => {
       const prevLength = STATE.waves.length;
       STATE.waves.push({
@@ -3898,6 +4072,7 @@
       STATE.waves.push({ actions: [] });
       selectedWaveIdx = 0;
       wIdx = 0;
+      syncWaveCount(0);
     }
     const w = STATE.waves[wIdx];
     if (!w) return;
@@ -3905,8 +4080,9 @@
 
     let act = targetActionIdx >= 0 ? w.actions[targetActionIdx] : null;
     if (!act) {
+      // a dropped zombie walks in from the right: the wave's normal spawner, never an ambush / storm list
       for (let i = w.actions.length - 1; i >= 0; i--) {
-        if (actionSupportsZombieList(w.actions[i])) {
+        if (w.actions[i] && w.actions[i].objclass === "SpawnZombiesJitteredWaveActionProps") {
           act = w.actions[i];
           break;
         }
@@ -4003,7 +4179,106 @@
     if (STATE) renderWaves();
   });
 
+  // Wave bar over the lawn (design mode): pick, add and remove waves without opening the level settings panel.
+  // The lawn shows the picked wave's zombies (Board._buildSetupWaveQueue).
+  function renderWaveBar() {
+    const pills = $("waveBarPills");
+    if (!pills || !STATE) return;
+    const waves = STATE.waves || [];
+    if (selectedWaveIdx >= waves.length) selectedWaveIdx = Math.max(0, waves.length - 1);
+    // same flag waves as the battle (WaveManagerModule _h3_isFlagWave): the last, every Nth, AdditionalFlagWaves
+    const wc = STATE.waveConfig || {};
+    const wmDefaults = (CATALOG && CATALOG.classDefaults && CATALOG.classDefaults.WaveManagerProperties) || {};
+    const flagIv = Number(wc.flagInterval ?? (wc.fields && wc.fields.FlagWaveInterval) ?? wmDefaults.FlagWaveInterval ?? 10);
+    const extraFlags = (wc.fields && wc.fields.AdditionalFlagWaves) || wc.additionalFlagWaves || [];
+    pills.innerHTML = "";
+    waves.forEach((w, idx) => {
+      const isFlag = idx + 1 === waves.length || (flagIv >= 1 && (idx + 1) % flagIv === 0)
+        || (Array.isArray(extraFlags) && extraFlags.some((v) => Number(v) === idx));
+      const count = calcWaveStats(w).count;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `wb-pill${idx === selectedWaveIdx ? " active" : ""}${isFlag ? " flag" : ""}`;
+      const flagPic = isFlag
+        ? '<img src="/api/asset/ui/IMAGE_UI_HUD_INGAME_PROGRESS_METER_FLAG_DEFAULT.png" alt="" draggable="false">'
+        : "";
+      b.innerHTML = `${flagPic}<b>${idx + 1}</b><span>${count}</span>`;
+      b.title = `Đợt ${idx + 1}: ${count} zombie`;
+      b.onclick = () => selectWave(idx);
+      b.ondragover = (ev) => ev.preventDefault();
+      b.ondrop = (ev) => {
+        ev.preventDefault();
+        let d = null;
+        try { d = JSON.parse(ev.dataTransfer.getData("application/json")); } catch (_) {}
+        if (!d || d.kind !== "zombie") return;
+        selectWave(idx);
+        addZombieToWave(idx, d.id, d.row !== undefined ? d.row : getDefaultBrushRow());
+        captureEditorHistorySnapshot();
+      };
+      pills.appendChild(b);
+    });
+    $("wbDup").disabled = $("wbDel").disabled = !waves.length;
+    const flagInput = $("wbFlagEvery");
+    if (flagInput && document.activeElement !== flagInput) {
+      flagInput.value = (STATE.waveConfig && STATE.waveConfig.flagInterval) ?? "";
+    }
+    $("wbHint").textContent = activeBrush && activeBrush.kind === "zombie"
+      ? `Bấm hàng để thêm ${activeBrush.name} · Chuột phải để bớt`
+      : "Chọn zombie bên khay Quái rồi bấm hàng, hoặc kéo thả · Kéo để đổi hàng";
+    $("wbHint").title = $("wbHint").textContent;
+    const active = pills.querySelector(".wb-pill.active");
+    if (active) pills.scrollLeft = Math.max(0, active.offsetLeft - pills.clientWidth / 2);
+  }
+
+  function selectWave(idx) {
+    selectedWaveIdx = idx;
+    gravPickTarget = null;
+    updateBrushReadout();
+    renderWaves();
+    if (SIM) SIM.syncEditorState(STATE);
+    if (!activeBrush && currentDockTab !== "zombies") switchToDockTab("zombies");
+  }
+
+  // One zombie of the picked wave, edited on the lawn: row === null takes it out, a number moves it to that row
+  function editWaveQueueEntry(ref, row) {
+    const w = STATE.waves && STATE.waves[selectedWaveIdx];
+    const act = w && ref && Array.isArray(w.actions) ? w.actions[ref.ai] : null;
+    const list = act && Array.isArray(act.zombies) ? act.zombies : null;
+    const ze = list && list[ref.zi];
+    const rowStr = row === null ? null : String(row + 1);
+    if (!ze || (rowStr !== null && String(ze.row) === rowStr)) {
+      syncCanvasPreview(); // puts a dragged zombie back
+      return;
+    }
+    // a following entry with Row "prev" follows this one: pin it to the lane it has now
+    const next = list[ref.zi + 1];
+    if (next && next.row === "prev") {
+      let k = ref.zi;
+      while (k >= 0 && list[k].row === "prev") k--;
+      next.row = k >= 0 ? list[k].row : null;
+    }
+    const count = Math.max(1, toFiniteNumber(ze.count, 1));
+    const name = lookupZombieStats(ze.id).name || ze.id;
+    if (rowStr === null) {
+      if (count > 1) ze.count = count - 1;
+      else list.splice(ref.zi, 1);
+      setStatus(`Đã bớt ${name} (Đợt ${selectedWaveIdx + 1})`);
+    } else {
+      if (count > 1) {
+        ze.count = count - 1;
+        list.splice(ref.zi + 1, 0, { ...deepClone(ze), count: 1, row: rowStr });
+      } else {
+        ze.row = rowStr;
+      }
+      setStatus(`Đã chuyển ${name} -> Hàng ${rowStr} (Đợt ${selectedWaveIdx + 1})`);
+    }
+    renderWaves();
+    syncCanvasPreview();
+    captureEditorHistorySnapshot();
+  }
+
   function renderWaves() {
+    renderWaveBar();
     const wavesArr = STATE.waves || [];
     if (selectedWaveIdx >= wavesArr.length) {
       selectedWaveIdx = Math.max(0, wavesArr.length - 1);
@@ -4039,7 +4314,7 @@
 
     const strip = $("waveTimelinePills");
     strip.innerHTML = "";
-    const flagIv = toFiniteNumber(STATE.waveConfig && STATE.waveConfig.flagInterval, (elmSum && elmSum.flagInterval) || 7);
+    const flagIv = toFiniteNumber(STATE.waveConfig && STATE.waveConfig.flagInterval, (elmSum && elmSum.flagInterval) || 10);
     const isViMode = Boolean(window.SolsticeI18n && window.SolsticeI18n.getLang() === "vi");
 
     wavesArr.forEach((w, idx) => {
@@ -4056,13 +4331,7 @@
           ? `Đợt #${idx + 1}${isFlag ? " [Cờ ×2.5]" : ""} — ELM: ${ew.usedPoints}/${ew.targetPoints} đ (${ew.remainingPoints >= 0 ? "+" : ""}${ew.remainingPoints} dư) · ${st.count} quái`
           : `Wave #${idx + 1}${isFlag ? " [Flag ×2.5]" : ""} — ELM: ${ew.usedPoints}/${ew.targetPoints} pts (${ew.remainingPoints >= 0 ? "+" : ""}${ew.remainingPoints} rem) · ${st.count} zombies`)
         : `Wave ${idx + 1} (${st.count})`;
-      b.onclick = () => {
-        selectedWaveIdx = idx;
-        gravPickTarget = null;
-        updateBrushReadout();
-        renderWaves();
-        if (SIM) SIM.syncEditorState(STATE);
-      };
+      b.onclick = () => selectWave(idx);
       b.ondragover = (ev) => ev.preventDefault();
       b.ondrop = (ev) => {
         ev.preventDefault();
@@ -4266,7 +4535,7 @@
       chip.type = "button";
       chip.className = "act-zchip";
       chip.title = "Click khi đang cầm cọ Quái (hoặc kéo-thả Quái vào thẻ này) để đổi loại Quái";
-      chip.innerHTML = `<img src="/api/asset/zombie/${zombiePortraitId(curZid)}.png${assetVerQuery}" alt="" /><span>${curZid}</span>`;
+      chip.innerHTML = `<img src="/api/asset/zombie/${zombieArtId(curZid)}.png${assetVerQuery}" alt="" /><span>${curZid}</span>`;
       chip.onclick = () => {
         if (activeBrush && activeBrush.kind === "zombie" && activeBrush.id) {
           f[fieldKey] = activeBrush.id;
@@ -5163,7 +5432,7 @@
           tr.innerHTML = `
             <td>
               <div class="wgrp-zcell" title="${ze.id}">
-                <img src="/api/asset/zombie/${zombiePortraitId(ze.id)}.png${assetVerQuery}" alt="" />
+                <img src="/api/asset/zombie/${zombieArtId(ze.id)}.png${assetVerQuery}" alt="" />
                 <span>${ze.id}</span>
               </div>
             </td>
@@ -5427,7 +5696,7 @@
     setupSlotBox("boxPresetSeeds", "plant", (d) => {
       if (!Array.isArray(STATE.seedBank.presetPlants)) STATE.seedBank.presetPlants = [];
       const lvl = d.level !== undefined ? d.level : selectedPlantLevel;
-      STATE.seedBank.presetPlants.push({ id: d.id, level: lvl });
+      STATE.seedBank.presetPlants.push({ id: d.id, level: lvl !== null && Number(lvl) >= 0 ? Number(lvl) + presetLevelBase() : lvl });
       renderSeedBuckets();
       syncCanvasPreview();
     });
@@ -5569,20 +5838,18 @@
           return;
         }
         if (SIM.mode === "battle" && SIM.battlePhase === "chooser") {
-          const streetX = SIM.introStreetCamX !== undefined ? SIM.introStreetCamX : 808;
-          const chooserCamX = streetX < 364 ? streetX : 364;
+          const chooserCamX = SIM.introChooserCamX ?? 364;
           SIM.chooserViewingLawn = !lookRight;
-          SIM.cameraTargetX = SIM.chooserViewingLawn ? 0 : chooserCamX;
+          SIM.cameraTargetX = SIM.chooserViewingLawn ? SIM.battleCamX : chooserCamX;
           SIM.chooserSlideTarget = SIM.chooserViewingLawn ? 0 : 1;
           ev.preventDefault();
           return;
         }
       }
       if ((ev.key === "z" || ev.key === "Z") && SIM && SIM.mode === "battle" && SIM.battlePhase === "chooser") {
-        const streetX = SIM.introStreetCamX !== undefined ? SIM.introStreetCamX : 808;
-        const chooserCamX = streetX < 364 ? streetX : 364;
+        const chooserCamX = SIM.introChooserCamX ?? 364;
         SIM.chooserViewingLawn = !SIM.chooserViewingLawn;
-        SIM.cameraTargetX = SIM.chooserViewingLawn ? 0 : chooserCamX;
+        SIM.cameraTargetX = SIM.chooserViewingLawn ? SIM.battleCamX : chooserCamX;
         SIM.chooserSlideTarget = SIM.chooserViewingLawn ? 0 : 1;
       }
     });
@@ -5890,15 +6157,15 @@
     };
   }
 
-  function cycleSeedEntryLevel(entry) {
+  function cycleSeedEntryLevel(entry, base = 0) {
     const cur = entry.level;
     const wasStr = typeof cur === "string";
     const num = toFiniteNumber(cur, null);
     let nextNum = null;
     if (num === null) nextNum = -1;
-    else if (num === -1) nextNum = 0;
-    else if (num === 0) nextNum = 1;
-    else if (num === 1) nextNum = 2;
+    else if (num === -1) nextNum = base;
+    else if (num === base) nextNum = base + 1;
+    else if (num === base + 1) nextNum = base + 2;
     else nextNum = null;
     entry.level = nextNum === null ? null : wasStr ? String(nextNum) : nextNum;
   }
@@ -5923,7 +6190,7 @@
     $("listPresetSeeds").innerHTML = presetArr
       .map((p, i) => {
         const pcat = lookupPlantCatalog(p.id);
-        const tag = formatPlantLevelTag(p.level, pcat);
+        const tag = formatPlantLevelTag(p.level, pcat, presetLevelBase());
         return `<span class="mini-tag"><img src="/api/asset/plant/${p.id}.png${assetVerQuery}" alt=""/>${p.id}:${tag}<button data-tp="${i}" title="Đổi Level (Trống / -1 / 0 / 1 / 2)">Lv</button><button data-rp="${i}">x</button></span>`;
       })
       .join("");
@@ -5931,7 +6198,7 @@
       b.onclick = (e) => {
         e.stopPropagation();
         const p = STATE.seedBank.presetPlants[Number(b.dataset.tp)];
-        cycleSeedEntryLevel(p);
+        cycleSeedEntryLevel(p, presetLevelBase());
         renderSeedBuckets();
         syncCanvasPreview();
       };
@@ -6044,7 +6311,7 @@
     $("listEscPool").innerHTML = pool
       .map(
         (id, i) =>
-          `<span class="mini-tag"><img src="/api/asset/zombie/${zombiePortraitId(id)}.png${assetVerQuery}" alt=""/>${id}<button data-re="${i}">x</button></span>`
+          `<span class="mini-tag"><img src="/api/asset/zombie/${zombieArtId(id)}.png${assetVerQuery}" alt=""/>${id}<button data-re="${i}">x</button></span>`
       )
       .join("");
     $("listEscPool").querySelectorAll("[data-re]").forEach((b) => {
@@ -6122,6 +6389,7 @@
   }
 
   function syncUIFromState() {
+    if (refreshCustomDefs()) rebuildCategoryFilter();
     const m = STATE.meta || {};
     $("inpLevelName").value = m.name ?? "";
     $("inpLevelDesc").value = m.description ?? "";
@@ -6740,7 +7008,9 @@
   const UNDO_LIMIT = 40;
   const undoStack = [];
   const redoStack = [];
-  let lastSnapshotJson = "";
+  // {json: the edited parts, source / floats: the level file they belong to}.  Loads and whole-level changes put a
+  // new STATE.source in place (they never edit the old one), so the object itself is kept instead of a copy.
+  let lastSnapshot = null;
   let suppressHistoryCapture = false;
 
   function captureEditorHistorySnapshot() {
@@ -6758,26 +7028,31 @@
     } catch (_e) {
       return;
     }
-    if (!lastSnapshotJson) {
-      lastSnapshotJson = snap;
+    const entry = { json: snap, source: STATE.source, floats: STATE.sourceFloatPaths };
+    if (!lastSnapshot) {
+      lastSnapshot = entry;
       updateUndoRedoButtons();
       return;
     }
-    if (snap === lastSnapshotJson) return;
-    undoStack.push(lastSnapshotJson);
+    if (snap === lastSnapshot.json && entry.source === lastSnapshot.source) return;
+    undoStack.push(lastSnapshot);
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
     redoStack.length = 0;
-    lastSnapshotJson = snap;
+    lastSnapshot = entry;
     updateUndoRedoButtons();
   }
 
-  function restoreEditorSnapshot(snapStr) {
-    if (!snapStr || !STATE) return;
+  function restoreEditorSnapshot(entry) {
+    if (!entry || !STATE) return;
     try {
-      const parsed = JSON.parse(snapStr);
+      const parsed = JSON.parse(entry.json);
       suppressHistoryCapture = true;
       Object.assign(STATE, parsed);
-      lastSnapshotJson = snapStr;
+      for (const [key, val] of [["source", entry.source], ["sourceFloatPaths", entry.floats]]) {
+        if (val === undefined) delete STATE[key];
+        else STATE[key] = val;
+      }
+      lastSnapshot = entry;
       rawJsonDirtyFromEditor = true;
       if (selectedWaveIdx >= (STATE.waves || []).length) {
         selectedWaveIdx = Math.max(0, (STATE.waves || []).length - 1);
@@ -6797,7 +7072,7 @@
 
   function performEditorUndo() {
     if (!undoStack.length) return;
-    if (lastSnapshotJson) redoStack.push(lastSnapshotJson);
+    if (lastSnapshot) redoStack.push(lastSnapshot);
     const prev = undoStack.pop();
     restoreEditorSnapshot(prev);
     setStatus("Đã hoàn tác (Undo).");
@@ -6805,7 +7080,7 @@
 
   function performEditorRedo() {
     if (!redoStack.length) return;
-    if (lastSnapshotJson) undoStack.push(lastSnapshotJson);
+    if (lastSnapshot) undoStack.push(lastSnapshot);
     const nxt = redoStack.pop();
     restoreEditorSnapshot(nxt);
     setStatus("Đã làm lại (Redo).");
@@ -6814,6 +7089,13 @@
   function updateUndoRedoButtons() {
     if ($("btnUndo")) $("btnUndo").disabled = undoStack.length === 0;
     if ($("btnRedo")) $("btnRedo").disabled = redoStack.length === 0;
+  }
+
+  // at this level because "New level" calls it too, outside setupV142Enhancements
+  function syncQuickFlagFromState() {
+    const qFlag = $("inpWaveFlagIntQuick");
+    if (!qFlag || !STATE || !STATE.waveConfig) return;
+    qFlag.value = STATE.waveConfig.flagInterval ?? "";
   }
 
   function setupV142Enhancements() {
@@ -6831,7 +7113,12 @@
       const isMuted = window.PvZ2Audio.muted;
       audioBtn.classList.toggle("muted", isMuted);
       audioBtn.classList.toggle("active-sfx", !isMuted && Boolean(window.PvZ2Audio.wavBaseRoute || window.PvZ2Audio.hasBackendEventApi));
-      audioBtn.textContent = isMuted ? "🔇 Tắt tiếng" : "🔊 Âm thanh";
+      // the game's speaker, struck out with its red X while muted (game_icons.mjs has the same pictures)
+      const pic = (id) => `<img class="gico" alt="" draggable="false" src="/api/asset/ui/${id}.png">`;
+      const speaker = pic("IMAGE_EFFECTS_80S_SPEAKER_80S_SPEAKER_43X64");
+      audioBtn.innerHTML = isMuted
+        ? `<span class="gico-stack">${speaker}${pic("IMAGE_UI_DANGERROOM_RED_X")}</span>Tắt tiếng`
+        : `${speaker}Âm thanh`;
     };
     if (audioBtn && window.PvZ2Audio) {
       refreshAudioBtn();
@@ -6852,10 +7139,6 @@
     // 3. Quick FlagInterval sync in WaveManager trigger bar
     const qFlag = $("inpWaveFlagIntQuick");
     const mainFlag = $("inpFlagInterval");
-    const syncQuickFlagFromState = () => {
-      if (!qFlag || !STATE || !STATE.waveConfig) return;
-      qFlag.value = STATE.waveConfig.flagInterval ?? "";
-    };
     syncQuickFlagFromState();
     if (qFlag) {
       qFlag.addEventListener("input", () => {
@@ -6874,7 +7157,7 @@
 
     // 4. Instant New Level (1-click creation without confirmation gate)
 
-    // 5. Global Desktop Keyboard Shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Escape, Space)
+    // 5. Global Desktop Keyboard Shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Escape); battle keys, Space included, are keymap.mjs
     window.addEventListener("keydown", (ev) => {
       const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : "";
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(ev.target && ev.target.isContentEditable);
@@ -6903,9 +7186,6 @@
         } else if (activeBrush) {
           setBrush(null);
         }
-      } else if (ev.code === "Space" && SIM && SIM.mode === "battle" && $("btnSimPause")) {
-        ev.preventDefault();
-        $("btnSimPause").click();
       }
     });
 

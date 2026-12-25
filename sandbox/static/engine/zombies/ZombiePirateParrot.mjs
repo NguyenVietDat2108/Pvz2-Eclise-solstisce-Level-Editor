@@ -306,6 +306,8 @@ export class ZombiePirateParrot extends Zombie {
 
   // ZombiePirateParrot::vfunc_49 @ 0xbcd500
   onSpawned(board = null) {
+    this._parrotStepStarted = true; // the spawn path and the first step both call this: set up once
+    this._cppInited = true;
     const b = board || this.m_board;
     if (b && !this.m_board) {
       Object.defineProperty(this, "m_board", { value: b, writable: true, enumerable: false, configurable: true });
@@ -652,6 +654,7 @@ export class ZombiePirateParrot extends Zombie {
       plant.parrotBy = null;
       plant._parrotGrabbingBy = null;
       plant._parrotLiftOffsetY = 0;
+      plant._diesForGood = true; // 0xbce288 dies with flag 0x80
       if (b && Array.isArray(b.plants)) {
         const idx = b.plants.indexOf(plant);
         if (idx !== -1) {

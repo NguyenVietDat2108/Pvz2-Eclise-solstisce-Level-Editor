@@ -3412,13 +3412,14 @@ export function installBoard() {
       if (oc === "BeachStageEventZombieSpawnerProps" || oc === "SpawnZombiesFromGroundSpawnerProps") {
         const zName = String(f.ZombieName || zIds[0] || "");
         const cnt = Number(f.ZombieCount ?? (zIds.length || 1));
+        const ground = oc === "SpawnZombiesFromGroundSpawnerProps"; // its ctor defaults are 2 and 9
         return {
           kind: oc === "BeachStageEventZombieSpawnerProps" ? "low_tide" : "ground_spawn",
           objclass: oc,
           zombieId: zName,
           count: cnt,
-          colStart: Number(f.ColumnStart ?? 4),
-          colEnd: Number(f.ColumnEnd ?? 8),
+          colStart: Number(f.ColumnStart ?? (ground ? 2 : 4)),
+          colEnd: Number(f.ColumnEnd ?? (ground ? 9 : 8)),
           message: f.WaveStartMessage || "",
           zombies: zIds.length ? zIds : (zName ? Array.from({ length: Math.max(0, cnt) }, () => zName) : []),
           zombieSpecs: zSpecs,
@@ -4698,19 +4699,20 @@ export function installBoard() {
       if (this.hooks && this.hooks.onHudUpdate) this.hooks.onHudUpdate();
     }
 
-    // Editor (design mode): the selected wave stands at the right end of the row each zombie walks in on - on the lawn,
-    // or out on the sidewalk while the camera looks there. Left click / drop adds, right click removes, dragging moves to
-    // another row (BoardInput, app.js).
+    // Editor (design mode): the selected wave's zombies. Walk-ins wait out on the sidewalk right of the lawn, at the
+    // same place whether the camera looks there or not; ground ambushes stand on their own cells (user 2026-12-25).
+    // Left click / drop adds, right click removes, dragging moves them (BoardInput, app.js).
     _buildSetupWaveQueue(list) {
       this._setupQueueList = list;
-      // lawn: stack leftwards, clear of the view-zombies button; sidewalk: stack rightwards
-      const firstCol = this.showStreetPreview ? COLS + 0.6 : COLS - 0.7;
-      const step = this.showStreetPreview ? 0.5 : -0.5;
+      const firstCol = COLS + 0.45;
+      const step = 0.45;
       const perRow = Array.from({ length: ROWS }, () => []);
       const anyRow = [];
+      const ambush = [];
       for (const pz of list) {
         if (!pz || !pz.id) continue;
-        if (pz.row >= 1 && pz.row <= ROWS) perRow[pz.row - 1].push(pz);
+        if (pz.ambush) ambush.push(pz);
+        else if (pz.row >= 1 && pz.row <= ROWS) perRow[pz.row - 1].push(pz);
         else anyRow.push(pz);
       }
       // entries without a Row (the game picks a lane) stand in the emptiest rows
@@ -4720,26 +4722,45 @@ export function installBoard() {
         perRow[best].push({ ...pz, anyRow: true });
       }
       const SHOWN = 8;
-      this.setupQueueMore = [];
+      this.setupQueueRows = []; // the "+n" badges (BoardRender)
+      this.setupAmbushCells = [];
       const out = [];
+      const stand = (pz, row, wx) => {
+        const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || { id: pz.id, hp: 190, armorHp: 0, armorType: "" };
+        this._getPam("zombie", zcat.id);
+        this._getImg(`/api/asset/zombie/${zcat.id}.png`);
+        const spz = this._makeStreetPreviewZombie(zcat, row, wx, pz.pf, pz.delay, (out.length * 0.37) % 3.0, pz.spec);
+        spz.visualRow = row;
+        spz.m_isStreetZombie = true;
+        spz._queueRef = pz.ref || null;
+        spz._queueAnyRow = Boolean(pz.anyRow);
+        out.push(spz);
+      };
+      this.setupViewRight = VIEWPORT_SPACE.VIEWPORT_WIDTH - VIEWPORT_SPACE.ORIGIN_X; // the screen's edge at camera 0
       perRow.forEach((items, row) => {
-        for (let k = 0; k < Math.min(SHOWN, items.length); k++) {
-          const pz = items[k];
-          const zcat = this.zombieMap.get(String(pz.id).toLowerCase()) || { id: pz.id, hp: 190, armorHp: 0, armorType: "" };
-          this._getPam("zombie", zcat.id);
-          this._getImg(`/api/asset/zombie/${zcat.id}.png`);
-          const wx = LAWN_X + (firstCol + k * step) * CELL_W;
-          const spz = this._makeStreetPreviewZombie(zcat, row, wx, pz.pf, pz.delay, (out.length * 0.37) % 3.0, pz.spec);
-          spz.visualRow = row;
-          spz.m_isStreetZombie = true;
-          spz._queueRef = pz.ref || null;
-          spz._queueAnyRow = Boolean(pz.anyRow);
-          out.push(spz);
-        }
-        if (items.length > SHOWN) {
-          this.setupQueueMore.push({ row, count: items.length - SHOWN, x: LAWN_X + (firstCol + (SHOWN - 0.2) * step) * CELL_W });
+        const xs = items.map((_, k) => LAWN_X + (firstCol + k * step) * CELL_W);
+        for (let k = 0; k < Math.min(SHOWN, items.length); k++) stand(items[k], row, xs[k]);
+        if (items.length) {
+          this.setupQueueRows.push({ row, xs, shown: SHOWN, badgeX: LAWN_X + (firstCol + (SHOWN - 0.2) * step) * CELL_W });
         }
       });
+      // ambushes stand on their cell, up to 4 of them side by side; one without a Row takes its column's emptiest row
+      const cells = new Map();
+      const taken = (col, row) => (cells.get(`${col},${row}`) || { count: 0 }).count;
+      for (const pz of ambush) {
+        const col = pz.ambush.col;
+        let row = pz.row >= 1 && pz.row <= ROWS ? pz.row - 1 : -1;
+        const free = row < 0;
+        if (free) {
+          row = 0;
+          for (let r = 1; r < ROWS; r++) if (taken(col, r) < taken(col, row)) row = r;
+        }
+        let cell = cells.get(`${col},${row}`);
+        if (!cell) cells.set(`${col},${row}`, cell = { col, row, count: 0 });
+        const n = cell.count++;
+        if (n < 4) stand(free ? { ...pz, anyRow: true } : pz, row, LAWN_X + (col + 0.5 + [0, 0.24, -0.24, 0.12][n]) * CELL_W);
+      }
+      this.setupAmbushCells = [...cells.values()];
       out.sort((a, b) => a.row - b.row || a.x - b.x);
       return out;
     }
@@ -5506,6 +5527,12 @@ export function installBoard() {
           const zArr = Array.isArray(act.zombies) ? act.zombies : [];
           const pfAllowance = Math.max(0, Number(f.AdditionalPlantfood || 0));
           let pfRem = pfAllowance;
+          // a ground ambush's zombies stand on its columns (SpawnZombiesFromGroundWaveAction::vfunc_27 0x5e13a0: from 0,
+          // ColumnEnd left out), a range's ones spread over it
+          const ground = cls === "SpawnZombiesFromGroundSpawnerProps";
+          const gLo = clamp(Math.round(Number(f.ColumnStart ?? 2)), 0, COLS - 1);
+          const gHi = clamp(Math.round(Number(f.ColumnEnd ?? 9)) - 1, gLo, COLS - 1);
+          let gN = 0;
           for (let zi = 0; zi < zArr.length; zi++) {
             const ze = zArr[zi];
             if (!ze || !ze.id) continue;
@@ -5518,7 +5545,8 @@ export function installBoard() {
             for (let k = 0; k < cnt; k++) {
               const givePf = Boolean(ze.plantfood) || pfRem > 0;
               if (pfRem > 0 && !ze.plantfood) pfRem--;
-              list.push({ id: ze.id, row: simR, pf: givePf, delay: Number(ze.delay || 0), spec: ze, ref: { ai, zi } });
+              list.push({ id: ze.id, row: simR, pf: givePf, delay: Number(ze.delay || 0), spec: ze, ref: { ai, zi },
+                ambush: ground ? { col: gLo + (gN++ % (gHi - gLo + 1)) } : null });
             }
           }
           if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
@@ -5649,6 +5677,23 @@ export function installBoard() {
             fill: "rgba(251, 146, 60, 0.11)",
             label: `W${wNum} · Raiding x${f.SwashbucklerCount ?? 4} (C${cLo + 1}-C${cHi + 1})`,
           });
+        } else if (cls === "SpawnZombiesFromGroundSpawnerProps") {
+          // one column is marked by its zombies' cells; a range also shows its columns
+          const cLo = clamp(Math.round(Number(f.ColumnStart ?? 2)), 0, COLS - 1);
+          const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 9)) - 1, cLo, COLS - 1);
+          if (cHi > cLo) {
+            const zRows = (act.zombies || []).map((z) => Number(z && z.row));
+            const explicit = zRows.length && zRows.every((n) => n >= 1 && n <= ROWS);
+            this.setupPreviewZones.push({
+              colStart: cLo,
+              colEnd: cHi,
+              rows: explicit ? [...new Set(zRows.map((n) => n - 1))].sort((a, b) => a - b) : null,
+              color: "rgba(214, 160, 96, 0.90)",
+              fill: "rgba(150, 100, 50, 0.14)",
+              label: `W${wNum} · Ambush (C${cLo + 1}-C${cHi + 1})`,
+              always: true,
+            });
+          }
         } else if (cls === "StormZombieSpawnerProps") {
           const cLo = clamp(Math.round(Number(f.ColumnStart ?? 5)), 0, COLS - 1);
           const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 8)), cLo, COLS - 1);

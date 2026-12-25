@@ -82,8 +82,8 @@
     "Đợt zombie": "Zombie waves",
     "Cờ mỗi": "Flag every",
     "đợt": "waves",
-    "Chọn zombie bên khay Quái rồi bấm hàng, hoặc kéo thả · Kéo để đổi hàng":
-      "Pick a zombie and click a row, or drag it on · Drag to change row",
+    "Chọn zombie ở khay Quái: thả vào sân = phục kích, thả ngoài sân (bên phải) = đi bộ vào":
+      "Pick a zombie: drop it on the lawn to ambush, right of the lawn to walk in",
     "WAVE ACTIONS TRONG ĐỢT": "WAVE ACTIONS IN WAVE",
     "Bảo toàn thứ tự Waves[].actions, hỗ trợ Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern và mọi trường C++ Reflection.":
       "Preserves Waves[].actions order; supports Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern, and all C++ Reflection fields.",
@@ -1020,6 +1020,10 @@
     [/^(\d+) cây \| (\d+) quái \| (\d+) màn$/, (_, p, z, l) => `${p} plants | ${z} zombies | ${l} levels`],
     [/^Đã kích hoạt: (.+)$/, (_, s) => `Triggered: ${s}`],
     [/^Đã kích hoạt Event: (.+)$/, (_, s) => `Triggered event: ${s}`],
+    // lawn ambushes (before the generic "-> Hàng" rules below, which would match them too)
+    [/^Đã thêm (.+) phục kích -> Hàng (\d+), Cột (\d+) \(Đợt (\d+)\)$/, (_, n, r, c, w) => `Added ${n} ambushing -> Row ${r}, Column ${c} (Wave ${w})`],
+    [/^Đã chuyển (.+) phục kích -> Hàng (\d+), Cột (\d+) \(Đợt (\d+)\)$/, (_, n, r, c, w) => `Moved ${n} to ambush -> Row ${r}, Column ${c} (Wave ${w})`],
+    [/^(.+) đi bộ vào từ ngoài sân -> Hàng (\d+) \(Đợt (\d+)\)$/, (_, n, r, w) => `${n} now walks in -> Row ${r} (Wave ${w})`],
     [/^Đã thêm khủng long (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Added dinosaur ${n} -> Row ${r} (Wave ${w})`],
     [/^Đã thả khủng long (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Dropped dinosaur ${n} -> Row ${r} (Wave ${w})`],
     [/^Đã thêm (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Added ${n} -> Row ${r} (Wave ${w})`],
@@ -1102,7 +1106,7 @@
     [/^(\d+) ô$/, (_, n) => `${n} slots`],
 
     [/^Đã thêm (.+) -> Hàng (.+) \(Đợt (\d+)\)$/, "Added $1 -> row $2 (wave $3)"],
-    [/^Bấm hàng để thêm (.+) · Chuột phải để bớt$/, "Click a row to add $1 · Right-click removes one"],
+    [/^Bấm ô sân: (.+) phục kích · Bấm ngoài sân: đi bộ vào · Chuột phải để bớt$/, "Click a lawn tile: $1 ambushes · Outside the lawn: walks in · Right-click removes"],
     [/^Đợt (\d+): (\d+) zombie$/, "Wave $1: $2 zombies"],
     [/^Đã bớt (.+) \(Đợt (\d+)\)$/, "Removed $1 (wave $2)"],
     [/^Đã chuyển (.+) -> Hàng (\d+) \(Đợt (\d+)\)$/, "Moved $1 -> row $2 (wave $3)"],

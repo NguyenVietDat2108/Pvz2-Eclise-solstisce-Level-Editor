@@ -679,8 +679,10 @@ export function installWaveManagerModule() {
       }
 
       if (chain.has("SpawnZombiesFromGroundSpawnerProps")) {
-        const cLo = clamp(Number(getField("ColumnStart") ?? 2) - 1, 0, COLS - 1);
-        const cHi = clamp(Number(getField("ColumnEnd") ?? 9) - 1, cLo, COLS - 1);
+        // SpawnZombiesFromGroundWaveAction::vfunc_27 (0x5e13a0): column = ColumnStart + rand % (ColumnEnd - ColumnStart),
+        // columns counted from 0 (x = 232 + 64 * column), so ColumnEnd is left out; defaults 2 and 9
+        const cLo = clamp(Math.round(Number(getField("ColumnStart") ?? 2)), 0, COLS - 1);
+        const cHi = clamp(Math.round(Number(getField("ColumnEnd") ?? 9)) - 1, cLo, COLS - 1);
         const zEntries = this._h3_expandActionZombieList(actionRef, fields);
         const pfCount = this._h3_resolveActionPlantfoodCount(fields);
         const pfSet = this._rollPfIndices(zEntries.length, pfCount);
@@ -1577,7 +1579,8 @@ export function installWaveManagerModule() {
         defaultColLabel = "C10";
       } else if (cls === "SpawnZombiesFromGroundSpawnerProps") {
         typeLabel = "Ground Ambush";
-        const cLo = clamp(Math.round(Number(f.ColumnStart ?? 2)), 1, COLS);
+        const cLo = clamp(Math.round(Number(f.ColumnStart ?? 2)) + 1, 1, COLS);
+        // ColumnEnd is left out of the pick, so as a 1-based column it names the last one used
         const cHi = clamp(Math.round(Number(f.ColumnEnd ?? 9)), cLo, COLS);
         defaultColLabel = fmtColSpan(cLo, cHi);
         regionLabel = defaultColLabel;
@@ -2016,8 +2019,8 @@ export function installWaveManagerModule() {
         this._h3_executeRawWaveAction({
           objclass: "SpawnZombiesFromGroundSpawnerProps",
           fields: {
-            ColumnStart: amb.colStart ?? 5,
-            ColumnEnd: amb.colEnd ?? 8,
+            ColumnStart: amb.colStart ?? 2,
+            ColumnEnd: amb.colEnd ?? 9,
           },
           zombies: amb.zombieSpecs && amb.zombieSpecs.length
             ? amb.zombieSpecs

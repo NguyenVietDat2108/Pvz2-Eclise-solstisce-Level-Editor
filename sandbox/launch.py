@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the ECLISE: Solstice editor like a desktop app, on Windows and Linux, without a console window.
+"""Start the ECLISE: Solstice editor like a desktop app, on Windows, Linux and macOS, without a console window.
 
     python sandbox/launch.py            start the server hidden (or reuse it) and open the editor window
     python sandbox/launch.py install    put an ECLISE: Solstice icon on the desktop and in the Start / app menu
@@ -30,6 +30,7 @@ ICON_PNG = os.path.join(SANDBOX, "static", "img", "boot", "icon.png")
 ICON_ICO = os.path.join(SANDBOX, "solstice.ico")
 NAME = "ECLISE Solstice"
 WINDOWS = os.name == "nt"
+MAC = sys.platform == "darwin"
 NO_WINDOW = 0x08000000 if WINDOWS else 0  # CREATE_NO_WINDOW
 sys.path.insert(0, SANDBOX)  # the downloaded Python does not add the script's folder by itself
 import updater  # noqa: E402
@@ -40,6 +41,11 @@ def message(text):
     print(text)
     if WINDOWS:
         ctypes.windll.user32.MessageBoxW(None, text, NAME, 0x30)
+    elif MAC:
+        quoted = '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+        subprocess.run(["osascript", "-e", "display dialog %s buttons {\"OK\"} default button \"OK\"" % quoted], check=False)
+    elif shutil.which("kdialog") and not shutil.which("zenity"):
+        subprocess.run(["kdialog", "--title", NAME, "--sorry", text], check=False)
     elif shutil.which("zenity"):
         subprocess.run(["zenity", "--warning", "--title=" + NAME, "--text=" + text], check=False)
     elif shutil.which("notify-send"):
@@ -163,6 +169,10 @@ def find_browser():
         except ImportError:
             pass
         names = ["brave.exe", "chrome.exe"]
+    elif MAC:  # applications are not on the PATH there
+        for rel in ("Brave Browser.app/Contents/MacOS/Brave Browser", "Google Chrome.app/Contents/MacOS/Google Chrome",
+                    "Chromium.app/Contents/MacOS/Chromium"):
+            paths += ["/Applications/" + rel, os.path.expanduser("~/Applications/" + rel)]
     else:
         names = ["brave-browser", "brave", "google-chrome-stable", "google-chrome", "chromium", "chromium-browser"]
     for p in paths:
@@ -183,6 +193,8 @@ def open_window():
         opts = {"creationflags": 0x00000200} if WINDOWS else {"start_new_session": True}
         subprocess.Popen([browser, "--app=" + URL, "--window-size=1600,960"], stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **opts)
+    elif MAC:  # no Brave or Chrome: the default browser, in a normal tab
+        subprocess.Popen(["open", URL], start_new_session=True)
     elif not WINDOWS and shutil.which("xdg-open"):
         subprocess.Popen(["xdg-open", URL], start_new_session=True)
     else:

@@ -93,6 +93,7 @@ internal static class Launcher
             else if (a.StartsWith("--check=")) check = a.Substring(8).Trim('"');
             else if (a != "--silent") command = a.ToLowerInvariant();
         }
+        Lang.FromInstall(root);
         if (command == "uninstall")
         {
             var silent = Array.IndexOf(args, "--silent") >= 0;
@@ -101,7 +102,7 @@ internal static class Launcher
         if (command != "" && command != "install" && command != "stop") command = "";
         var launch = Path.Combine(root, @"sandbox\launch.py");
         if (!File.Exists(launch))
-            throw new Exception("Không thấy sandbox\\launch.py trong thư mục:\n" + root);
+            throw new Exception(Lang.T("Không thấy sandbox\\launch.py trong thư mục:\n", "sandbox\\launch.py was not found in:\n") + root);
 
         var python = FindPython();
         if (check != null)
@@ -115,7 +116,8 @@ internal static class Launcher
         {
             if (Install.IsInstalled(root))
             {
-                Warn("Thiếu dữ liệu game. Hãy chạy lại bộ cài và chọn file OBB và APK.");
+                Warn(Lang.T("Thiếu dữ liệu game. Hãy chạy lại bộ cài và chọn file OBB và APK.",
+                            "The game data is missing. Run the setup program again and choose the OBB and APK files."));
                 return 1;
             }
             if (!LinkGame(root)) return 1;
@@ -132,7 +134,8 @@ internal static class Launcher
             process.WaitForExit();
             // launch.py explains its own failures (exit code 1); anything else means it did not even start
             if (process.ExitCode != 0 && process.ExitCode != 1)
-                Warn("Không mở được editor (mã " + process.ExitCode + ").\nXem sandbox\\cache\\server.log");
+                Warn(Lang.T("Không mở được editor (mã ", "The editor did not start (code ") + process.ExitCode + ").\n" +
+                     Lang.T("Xem ", "See ") + "sandbox\\cache\\server.log");
             return process.ExitCode;
         }
     }
@@ -241,10 +244,10 @@ internal static class Launcher
             list += string.Format("\n  • {0}: {1:0.0} MB", item[0], size / 1048576.0);
         }
         var answer = MessageBox.Show(
-            "Máy này chưa có Python kèm numpy và Pillow.\n" +
-            "Tải một lần khoảng " + Math.Round(total / 1048576.0) + " MB:" + list + "\n\n" +
-            "Lưu tại: " + RuntimeDir + "\n\nTải ngay?\n\n" +
-            "(No Python with numpy and Pillow was found. Download it now?)",
+            Lang.T("Máy này chưa có Python kèm numpy và Pillow.\nTải một lần khoảng ",
+                   "No Python with numpy and Pillow was found on this computer.\nOne download of about ") +
+            Math.Round(total / 1048576.0) + " MB:" + list + "\n\n" +
+            Lang.T("Lưu tại: ", "Kept in: ") + RuntimeDir + "\n\n" + Lang.T("Tải ngay?", "Download it now?"),
             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (answer != DialogResult.Yes) return null;
 
@@ -256,9 +259,10 @@ internal static class Launcher
         foreach (var item in Downloads)
         {
             var file = Path.Combine(staging, Path.GetFileName(new Uri(item[1]).LocalPath));
-            Download(item[1], file, "Đang tải " + item[0]);
+            Download(item[1], file, Lang.T("Đang tải ", "Downloading ") + item[0]);
             if (Sha256(file) != item[2])
-                throw new Exception("File tải về không đúng mã kiểm tra:\n" + item[1] + "\nHãy thử lại.");
+                throw new Exception(Lang.T("File tải về không đúng mã kiểm tra:\n", "A downloaded file does not match its checksum:\n") +
+                                    item[1] + Lang.T("\nHãy thử lại.", "\nPlease try again."));
             var target = Path.Combine(staging, item[4]);
             Directory.CreateDirectory(target);
             ZipFile.ExtractToDirectory(file, target);
@@ -272,7 +276,8 @@ internal static class Launcher
 
         var python = Path.Combine(RuntimeDir, @"python\pythonw.exe");
         if (!HasPackages(python))
-            throw new Exception("Python vừa tải không nạp được numpy hoặc Pillow:\n" + RuntimeDir);
+            throw new Exception(Lang.T("Python vừa tải không nạp được numpy hoặc Pillow:\n",
+                                       "The downloaded Python cannot load numpy or Pillow:\n") + RuntimeDir);
         return python;
     }
 
@@ -316,7 +321,7 @@ internal static class Launcher
                 throw new OperationCanceledException();
             }
         }
-        if (error != null) throw new Exception("Không tải được:\n" + url + "\n" + error.Message);
+        if (error != null) throw new Exception(Lang.T("Không tải được:\n", "Download failed:\n") + url + "\n" + error.Message);
     }
 
     private static string Sha256(string file)
@@ -347,13 +352,15 @@ internal static class Launcher
         if (HasGame(root)) return true;
         using (var dialog = new FolderBrowserDialog())
         {
-            dialog.Description = "Chọn thư mục dự án có sẵn dữ liệu game (bên trong có obb và decompiled_apk_obb)";
+            dialog.Description = Lang.T("Chọn thư mục dự án có sẵn dữ liệu game (bên trong có obb và decompiled_apk_obb)",
+                                        "Choose a project folder that has the game data (with obb and decompiled_apk_obb inside)");
             dialog.ShowNewFolderButton = false;
             if (dialog.ShowDialog() != DialogResult.OK) return false;
             RunHidden("cmd.exe", "/c \"\"" + bat + "\" \"" + dialog.SelectedPath + "\"\"", root);
         }
         if (HasGame(root)) return true;
-        Warn("Vẫn chưa thấy dữ liệu game (obb và decompiled_apk_obb).\nHãy chọn đúng thư mục.");
+        Warn(Lang.T("Vẫn chưa thấy dữ liệu game (obb và decompiled_apk_obb).\nHãy chọn đúng thư mục.",
+                    "The game data (obb and decompiled_apk_obb) is still not there.\nPlease choose the right folder."));
         return false;
     }
 

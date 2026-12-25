@@ -1973,7 +1973,8 @@
           alias: makeAlias("Ground"),
           objclass: "SpawnZombiesFromGroundSpawnerProps",
           fields: {
-            ColumnStart: cStart1,
+            // columns from 0, ColumnEnd one past the last (SpawnZombiesFromGroundWaveAction::vfunc_27 0x5e13a0)
+            ColumnStart: cStart1 - 1,
             ColumnEnd: cEnd1,
             AdditionalPlantfood: pf,
             ...(msgOrGrid ? { WaveStartMessage: msgOrGrid } : {}),
@@ -2024,7 +2025,7 @@
             ...(firstZ ? { SpiderZombieName: firstZ } : {}),
             SpiderCount: totCnt,
             ColumnStart: cStart1 - 1,
-            ColumnEnd: cEnd1 - 1,
+            ColumnEnd: cEnd1, // exclusive (sub_5e2444)
             ZombieFallTime: 1.4,
             ...(msgOrGrid ? { WaveStartMessage: msgOrGrid } : {}),
           },
@@ -2048,7 +2049,7 @@
             ...(firstZ ? { ZombieName: firstZ } : {}),
             ZombieCount: totCnt,
             ColumnStart: cStart1 - 1,
-            ColumnEnd: cEnd1 - 1,
+            ColumnEnd: cEnd1, // exclusive (sub_12b4708)
             AdditionalPlantfood: pf,
             ...(msgOrGrid ? { WaveStartMessage: msgOrGrid } : {}),
           },

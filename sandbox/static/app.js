@@ -563,10 +563,15 @@
     return el.value;
   }
 
-  // Rain (sub_5e2444) and low tide (sub_12b4708) pick ColumnStart + rand % (ColumnEnd - ColumnStart), so their
-  // ColumnEnd is one past the last column; storms and the other actions include it
+  // Rain (sub_5e2444), low tide (sub_12b4708) and ground ambushes (SpawnZombiesFromGroundWaveAction::vfunc_27,
+  // 0x5e13a0) pick ColumnStart + rand % (ColumnEnd - ColumnStart), columns counted from 0, so their ColumnEnd is one
+  // past the last column; storms and the other actions include it
   function columnEndExcluded(cls) {
-    return /RainZombieSpawnerProps|ZombieRainSpawnerProps|BeachStageEventZombieSpawnerProps/.test(String(cls || ""));
+    return /RainZombieSpawnerProps|ZombieRainSpawnerProps|BeachStageEventZombieSpawnerProps|SpawnZombiesFromGroundSpawnerProps/.test(String(cls || ""));
+  }
+
+  function isGroundAmbush(act) {
+    return Boolean(act) && act.objclass === "SpawnZombiesFromGroundSpawnerProps";
   }
 
   function findActiveGravestoneAction() {
@@ -838,11 +843,11 @@
           for (let cc = 3; cc <= 8; cc++) cells.push({ col: cc, row: dr });
           return cells;
         }
-        if (mode === "ambush_1based" || mode === "ambush_0based" || mode === "raiding") {
+        if (mode === "ambush_columns" || mode === "ambush_0based" || mode === "raiding") {
           let cLo = 5;
           let cHi = 8;
-          if (mode === "ambush_1based") {
-            cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 2) - 1));
+          if (mode === "ambush_columns") {
+            cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 2)));
             cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 9) - 1));
           } else if (mode === "raiding") {
             cLo = Math.max(0, Math.min(8, Number(act.simColStart ?? 4)));
@@ -876,7 +881,7 @@
         applyToEditorCell(activeBrush, col, row);
       },
       onSetupQueueRemove: (ref) => editWaveQueueEntry(ref, null),
-      onSetupQueueMove: (ref, row) => editWaveQueueEntry(ref, row),
+      onSetupQueueMove: (ref, row, col) => editWaveQueueEntry(ref, { row, col }),
       onSetupGravestonePick: (col, row) => {
         const act = findActiveGravestoneAction();
         if (!act) return;
@@ -897,13 +902,10 @@
           syncCanvasPreview();
           return;
         }
-        if (mode === "ambush_1based" || mode === "ambush_0based" || mode === "raiding") {
+        if (mode === "ambush_columns" || mode === "ambush_0based" || mode === "raiding") {
           if (gravPickTarget._anchorCol === undefined || gravPickTarget._anchorCol === null) {
             gravPickTarget._anchorCol = col;
-            if (mode === "ambush_1based") {
-              act.fields.ColumnStart = col + 1;
-              act.fields.ColumnEnd = col + 1;
-            } else if (mode === "raiding") {
+            if (mode === "raiding") {
               act.simColStart = col;
               act.simColEnd = col;
             } else {
@@ -914,10 +916,7 @@
             const c0 = Math.min(gravPickTarget._anchorCol, col);
             const c1 = Math.max(gravPickTarget._anchorCol, col);
             gravPickTarget._anchorCol = null;
-            if (mode === "ambush_1based") {
-              act.fields.ColumnStart = c0 + 1;
-              act.fields.ColumnEnd = c1 + 1;
-            } else if (mode === "raiding") {
+            if (mode === "raiding") {
               act.simColStart = c0;
               act.simColEnd = c1;
             } else {
@@ -925,7 +924,7 @@
               act.fields.ColumnEnd = c1 + (columnEndExcluded(act.objclass) ? 1 : 0);
             }
           }
-          if (mode !== "ambush_1based") {
+          if (mode !== "ambush_columns") {
             if (!Array.isArray(act.simRows)) act.simRows = [];
             const rIdx = act.simRows.indexOf(row);
             if (rIdx >= 0) act.simRows.splice(rIdx, 1);
@@ -3588,9 +3587,8 @@
       return;
     }
     if (item.kind === "zombie") {
-      const rowStr = String(row + 1);
-      addZombieToWave(selectedWaveIdx, item.id, rowStr);
-      setStatus(`Đã thêm ${item.name} -> Hàng ${rowStr} (Đợt ${selectedWaveIdx + 1})`);
+      addAmbushZombie(selectedWaveIdx, item.id, col, row);
+      setStatus(`Đã thêm ${item.name} phục kích -> Hàng ${row + 1}, Cột ${col + 1} (Đợt ${selectedWaveIdx + 1})`);
       return;
     }
     if (item.kind === "dino") {
@@ -4078,20 +4076,8 @@
     if (!w) return;
     if (!Array.isArray(w.actions)) w.actions = [];
 
-    let act = targetActionIdx >= 0 ? w.actions[targetActionIdx] : null;
-    if (!act) {
-      // a dropped zombie walks in from the right: the wave's normal spawner, never an ambush / storm list
-      for (let i = w.actions.length - 1; i >= 0; i--) {
-        if (w.actions[i] && w.actions[i].objclass === "SpawnZombiesJitteredWaveActionProps") {
-          act = w.actions[i];
-          break;
-        }
-      }
-    }
-    if (!act) {
-      act = { objclass: "SpawnZombiesJitteredWaveActionProps", fields: {}, zombies: [] };
-      w.actions.push(act);
-    }
+    // a zombie put outside the lawn walks in from the right: the wave's normal spawner, never an ambush / storm list
+    const act = targetActionIdx >= 0 && w.actions[targetActionIdx] ? w.actions[targetActionIdx] : walkInAction(w);
     if (!Array.isArray(act.zombies)) act.zombies = [];
 
     const rowVal = explicitRow !== undefined ? explicitRow : getDefaultBrushRow();
@@ -4100,6 +4086,48 @@
       row: rowVal === "" ? null : rowVal,
       count: 1,
     });
+    renderWaves();
+    syncCanvasPreview();
+  }
+
+  function walkInAction(w) {
+    if (!Array.isArray(w.actions)) w.actions = [];
+    for (let i = w.actions.length - 1; i >= 0; i--) {
+      if (w.actions[i] && w.actions[i].objclass === "SpawnZombiesJitteredWaveActionProps") return w.actions[i];
+    }
+    const act = { objclass: "SpawnZombiesJitteredWaveActionProps", fields: {}, zombies: [] };
+    w.actions.push(act);
+    return act;
+  }
+
+  // The wave's ground ambush on one column: ColumnStart = col, ColumnEnd = col + 1, as
+  // SpawnZombiesFromGroundWaveAction::vfunc_27 (0x5e13a0) takes ColumnStart + rand % (ColumnEnd - ColumnStart).
+  // An action another wave also uses is left alone, so that wave does not get the zombie too.
+  function ambushAction(w, col) {
+    if (!Array.isArray(w.actions)) w.actions = [];
+    const shared = (a) => Boolean(a._info && a._info.sharedBy > 1)
+      || Boolean(a.alias && (STATE.waves || []).some((o) => o !== w && (o.actions || []).some((b) => b && b.alias === a.alias)));
+    let act = w.actions.find((a) => isGroundAmbush(a) && a.fields && Number(a.fields.ColumnStart) === col
+      && Number(a.fields.ColumnEnd) === col + 1 && !shared(a));
+    if (!act) {
+      act = { objclass: "SpawnZombiesFromGroundSpawnerProps", fields: { ColumnStart: col, ColumnEnd: col + 1 }, zombies: [] };
+      w.actions.push(act);
+    }
+    if (!Array.isArray(act.zombies)) act.zombies = [];
+    return act;
+  }
+
+  // A zombie put on the lawn comes up out of the ground on that cell (user 2026-12-25)
+  function addAmbushZombie(wIdx, zid, col, row) {
+    if (!STATE.waves.length) {
+      STATE.waves.push({ actions: [] });
+      selectedWaveIdx = 0;
+      wIdx = 0;
+      syncWaveCount(0);
+    }
+    const w = STATE.waves[wIdx];
+    if (!w) return;
+    ambushAction(w, col).zombies.push({ id: zid, row: String(row + 1), count: 1 });
     renderWaves();
     syncCanvasPreview();
   }
@@ -4223,8 +4251,8 @@
       flagInput.value = (STATE.waveConfig && STATE.waveConfig.flagInterval) ?? "";
     }
     $("wbHint").textContent = activeBrush && activeBrush.kind === "zombie"
-      ? `Bấm hàng để thêm ${activeBrush.name} · Chuột phải để bớt`
-      : "Chọn zombie bên khay Quái rồi bấm hàng, hoặc kéo thả · Kéo để đổi hàng";
+      ? `Bấm ô sân: ${activeBrush.name} phục kích · Bấm ngoài sân: đi bộ vào · Chuột phải để bớt`
+      : "Chọn zombie ở khay Quái: thả vào sân = phục kích, thả ngoài sân (bên phải) = đi bộ vào";
     $("wbHint").title = $("wbHint").textContent;
     const active = pills.querySelector(".wb-pill.active");
     if (active) pills.scrollLeft = Math.max(0, active.offsetLeft - pills.clientWidth / 2);
@@ -4239,14 +4267,22 @@
     if (!activeBrush && currentDockTab !== "zombies") switchToDockTab("zombies");
   }
 
-  // One zombie of the picked wave, edited on the lawn: row === null takes it out, a number moves it to that row
-  function editWaveQueueEntry(ref, row) {
+  // One zombie of the picked wave, edited on the lawn: dest === null takes it out, {row, col} puts it on that cell (a
+  // ground ambush there), {row} outside the lawn leaves it walking in on that row. Storm, low tide and other spawners
+  // place their zombies themselves, so for them only the row changes.
+  function editWaveQueueEntry(ref, dest) {
     const w = STATE.waves && STATE.waves[selectedWaveIdx];
     const act = w && ref && Array.isArray(w.actions) ? w.actions[ref.ai] : null;
     const list = act && Array.isArray(act.zombies) ? act.zombies : null;
     const ze = list && list[ref.zi];
-    const rowStr = row === null ? null : String(row + 1);
-    if (!ze || (rowStr !== null && String(ze.row) === rowStr)) {
+    const rowStr = dest ? String(dest.row + 1) : null;
+    const col = dest && Number.isInteger(dest.col) ? dest.col : null;
+    const ambush = isGroundAmbush(act);
+    const toLawn = col !== null && (ambush || (act && act.objclass === "SpawnZombiesJitteredWaveActionProps"));
+    const toStreet = Boolean(dest) && col === null && ambush;
+    const oneColumn = ambush && act.fields && Number(act.fields.ColumnStart) === col && Number(act.fields.ColumnEnd) === col + 1;
+    const leaves = toStreet || (toLawn && !oneColumn);
+    if (!ze || (rowStr !== null && !leaves && String(ze.row) === rowStr)) {
       syncCanvasPreview(); // puts a dragged zombie back
       return;
     }
@@ -4259,10 +4295,28 @@
     }
     const count = Math.max(1, toFiniteNumber(ze.count, 1));
     const name = lookupZombieStats(ze.id).name || ze.id;
-    if (rowStr === null) {
+    const takeOne = () => {
       if (count > 1) ze.count = count - 1;
       else list.splice(ref.zi, 1);
+      // an ambush the editor made (nothing but its columns) goes once it is empty
+      if (ambush && !list.length && !act.alias && !act.rtid
+        && Object.keys(act.fields || {}).every((k) => k === "ColumnStart" || k === "ColumnEnd")) {
+        w.actions.splice(ref.ai, 1);
+      }
+    };
+    if (rowStr === null) {
+      takeOne();
       setStatus(`Đã bớt ${name} (Đợt ${selectedWaveIdx + 1})`);
+    } else if (leaves) {
+      const moved = { ...deepClone(ze), count: 1, row: rowStr };
+      takeOne();
+      if (toStreet) {
+        walkInAction(w).zombies.push(moved);
+        setStatus(`${name} đi bộ vào từ ngoài sân -> Hàng ${rowStr} (Đợt ${selectedWaveIdx + 1})`);
+      } else {
+        ambushAction(w, col).zombies.push(moved);
+        setStatus(`Đã chuyển ${name} phục kích -> Hàng ${rowStr}, Cột ${col + 1} (Đợt ${selectedWaveIdx + 1})`);
+      }
     } else {
       if (count > 1) {
         ze.count = count - 1;
@@ -4835,18 +4889,18 @@
       return;
     }
 
-    // 5. SpawnZombiesFromGroundSpawnerProps (1-based ColumnStart/ColumnEnd 1..9)
+    // 5. SpawnZombiesFromGroundSpawnerProps: columns from 0, ColumnEnd one past the last (columnEndExcluded)
     if (cls === "SpawnZombiesFromGroundSpawnerProps") {
       const bar = document.createElement("div");
       bar.className = "act-rc-bar";
-      const cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 2) - 1));
+      const cLo = Math.max(0, Math.min(8, Number(f.ColumnStart ?? 2)));
       const cHi = Math.max(cLo, Math.min(8, Number(f.ColumnEnd ?? 9) - 1));
       const gCol = document.createElement("div");
       gCol.className = "act-rc-group";
       gCol.innerHTML = `<span class="lbl">Cột trồi lên:</span>`;
       gCol.appendChild(makeColSelect(cLo, (v) => {
-        f.ColumnStart = v + 1;
-        if (Number(f.ColumnEnd ?? 9) < v + 1) f.ColumnEnd = v + 1;
+        f.ColumnStart = v;
+        if (Number(f.ColumnEnd ?? 9) <= v) f.ColumnEnd = v + 1;
         commit(false);
       }));
       const dash = document.createElement("span");
@@ -4854,11 +4908,11 @@
       gCol.appendChild(dash);
       gCol.appendChild(makeColSelect(cHi, (v) => {
         f.ColumnEnd = v + 1;
-        if (Number(f.ColumnStart ?? 2) > v + 1) f.ColumnStart = v + 1;
+        if (Number(f.ColumnStart ?? 2) > v) f.ColumnStart = v;
         commit(false);
       }));
       bar.appendChild(gCol);
-      bar.appendChild(makeLawnPickButton("ambush_1based", "Chọn cột"));
+      bar.appendChild(makeLawnPickButton("ambush_columns", "Chọn cột"));
       card.appendChild(bar);
       return;
     }

@@ -12,7 +12,8 @@ export const EVENTS = [
   { id: "snowstorm", icon: "snowstorm", cls: "StormZombieSpawnerProps", name: ["Bão tuyết", "Snowstorm"], hint: ["Như bão cát, nhưng là tuyết.", "Like the sandstorm, with snow."],
     make: (c) => ({ objclass: "StormZombieSpawnerProps", fields: { Type: "snowstorm", ColumnStart: 4, ColumnEnd: 7, GroupSize: 2, TimeBetweenGroups: 1 }, zombies: pack(c.zombie, c.n) }) },
   { id: "ground", icon: "ground", cls: "SpawnZombiesFromGroundSpawnerProps", name: ["Chui lên từ đất", "Up from the ground"], hint: ["Zombie trồi lên ngay trên sân, từ cột 5 tới cột 9.", "Zombies rise on the lawn, columns 5 to 9."],
-    make: (c) => ({ objclass: "SpawnZombiesFromGroundSpawnerProps", fields: { ColumnStart: 5, ColumnEnd: 9 }, zombies: pack(c.zombie, c.n) }) },
+    // columns 5-9: counted from 0, ColumnEnd left out (SpawnZombiesFromGroundWaveAction::vfunc_27 0x5e13a0)
+    make: (c) => ({ objclass: "SpawnZombiesFromGroundSpawnerProps", fields: { ColumnStart: 4, ColumnEnd: 9 }, zombies: pack(c.zombie, c.n) }) },
   { id: "imprain", icon: "imprain", cls: "SpiderRainZombieSpawnerProps", name: ["Mưa Imp", "Imp rain"], hint: ["Imp rơi từ trời xuống nửa sân bên phải.", "Imps fall on the right half of the lawn."],
     make: (c) => ({ objclass: "SpiderRainZombieSpawnerProps", fields: { SpiderZombieName: c.imp || "future_imp", SpiderCount: Math.max(3, c.n + 1), ColumnStart: 5, ColumnEnd: 8, GroupSize: 2, TimeBetweenGroups: 1, ZombieFallTime: 1.5, TimeBeforeFullSpawn: 1, WaveStartMessage: "[WARNING_SPIDERRAIN]" } }) },
   { id: "parachute", icon: "parachute", cls: "ParachuteRainZombieSpawnerProps", name: ["Nhảy dù", "Parachutes"], hint: ["Zombie phi công nhảy dù vào giữa sân.", "Lost pilots parachute into the middle."],

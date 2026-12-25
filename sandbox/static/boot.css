@@ -70,3 +70,50 @@
   z-index: 100001;
 }
 .sb-faces canvas { display: block; width: 100%; height: 100%; }
+
+/* Loading: the "working in background" cursor until PLAY is offered (custom_cursor.mjs animates it on
+   [data-cur-role="progress"] too) */
+#solsticeBoot[data-cur-role="progress"],
+.sb-faces { cursor: progress; }
+
+/* The first-run intro film (boot.js), over the start-up screen */
+#solsticeIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  transition: opacity 0.35s;
+  user-select: none;
+}
+#solsticeIntro.si-out { opacity: 0; pointer-events: none; }
+/* INTRO1's card and white-out over the film (boot.js). The text is BRIANNE_CONVERSATION_36 (font global 0x2575ae0,
+   drawn by 0x7836bc), white and centred; 41.5 px on the game's 768 px tall screen, measured on footage */
+#solsticeIntro .si-frame { container-type: size; }
+#solsticeIntro .si-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+#solsticeIntro .si-card span { color: #fff; font: calc(41.5 / 768 * 100cqh) "PvZBrianne", sans-serif; opacity: 0; }
+#solsticeIntro .si-white { position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; }
+/* 1869 x 864: the 1920 x 864 recording without the black bar the phone's camera cut-out leaves (51 px on the left) */
+#solsticeIntro .si-frame {
+  position: relative;
+  width: min(100vw, calc(100vh * 1869 / 864));
+  aspect-ratio: 1869 / 864;
+  overflow: hidden;
+}
+#solsticeIntro video {
+  position: absolute;
+  top: 0;
+  left: calc(-51 / 1869 * 100%);
+  width: calc(1920 / 1869 * 100%);
+  height: 100%;
+}

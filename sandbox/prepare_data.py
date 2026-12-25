@@ -380,22 +380,26 @@ def keep_obb(obb_path, root):
 
 
 def write_install(root, payload_path, auto_update):
-    """install.json: marks an installed copy, the only kind updater.py updates."""
+    """install.json: marks an installed copy, the only kind updater.py updates. "intro": a new install (no install.json
+    yet, so also after an uninstall) still has to play the intro film once; installing over a copy keeps what it had."""
     import updater
     with open(payload_path, encoding="utf-8-sig") as fh:
         payload = json.load(fh)
     files = sorted(payload.get("files") or [])
     try:
         with open(os.path.join(root, updater.SETTINGS), encoding="utf-8-sig") as fh:
-            before = json.load(fh).get("files") or []
-    except (OSError, ValueError, AttributeError):
-        before = []
-    for rel in before:  # installing over an older copy: drop what this version no longer has
+            before = json.load(fh)
+    except (OSError, ValueError):
+        before = None
+    if not isinstance(before, dict):
+        before = None
+    for rel in (before or {}).get("files") or []:  # installing over an older copy: drop what this version no longer has
         if rel not in files and updater.wanted(rel) and os.path.isfile(os.path.join(root, *rel.split("/"))):
             os.remove(os.path.join(root, *rel.split("/")))
     updater.save_settings(root, {"repo": updater.REPO, "branch": updater.BRANCH, "autoUpdate": auto_update, "lang": LANGUAGE,
                                  "commit": payload.get("commit") or "", "builtAt": payload.get("builtAt") or "",
-                                 "dataVersion": DATA_VERSION, "files": files})
+                                 "dataVersion": DATA_VERSION, "files": files,
+                                 "intro": True if before is None else bool(before.get("intro"))})
 
 
 def main(argv=None):

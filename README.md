@@ -40,11 +40,19 @@ please report what does not work.
 
 Options for both: `--obb FILE --apk FILE --dir FOLDER --lang en|vi --no-update --no-desktop --yes`.
 
+### First start
+
+The first start after installing plays a 16-second intro once, as the game plays its INTRO1 level on a fresh install:
+a black card with "Welcome Back.", then the last flag of a level, fading to white into the loading screen. There is no
+skip button. If the browser allows no sound before a click, the film plays silent until you click or press a key.
+Installing over a copy or updating it does not bring the intro back; add `?intro=1` to the editor's address to watch it
+again (`http://127.0.0.1:8776/?intro=1` for an installed copy).
+
 ### What the setup downloads
 
-Nothing of the game. The editor's files are inside the setup, and the data it needs is built on your machine from your
-OBB and APK (about 0.45 GB plus a copy of the OBB). Only if the machine has no usable Python does it ask to download
-one, checked against its checksum:
+No game files. The editor's files are inside the setup (with the intro film, an 18 MB recording of a level being
+played), and the data it needs is built on your machine from your OBB and APK (about 0.45 GB plus a copy of the OBB).
+Only if the machine has no usable Python does it ask to download one, checked against its checksum:
 
 - Windows: about 31 MB from python.org and pypi.org.
 - Linux, macOS: a Python of 25 to 33 MB from
@@ -89,6 +97,7 @@ working tree; commit and push them so that installed copies can update to later 
 |---|---|
 | `sandbox/server.py` | local server: images and animations read from the OBB, audio, levels |
 | `sandbox/static/` | editor UI, and the ES6 engine in `static/engine/` (map: [`docs/ENGINE_MASTER_MAP_EN.md`](docs/ENGINE_MASTER_MAP_EN.md), [Vietnamese](docs/ENGINE_MASTER_MAP_VIE.md)) |
+| `sandbox/static/intro/` | the intro film of the first start |
 | `sandbox/prepare_data.py` | builds the game data from an OBB and an APK |
 | `sandbox/updater.py` | updates installed copies from GitHub |
 | `sandbox/data/` | tables worked out from the native libraries, used when preparing data |

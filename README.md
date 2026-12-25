@@ -43,8 +43,9 @@ Options for both: `--obb FILE --apk FILE --dir FOLDER --lang en|vi --no-update -
 ### First start
 
 The first start after installing plays a 16-second intro once, as the game plays its INTRO1 level on a fresh install:
-a black card with "Welcome Back.", then the last flag of a level, fading to white into the loading screen. There is no
-skip button. If the browser allows no sound before a click, the film plays silent until you click or press a key.
+a black card with "Welcome Back.", then the last flag of a level with INTRO1's slow camera move to the right and its
+sounds (made from your own OBB), fading to white into the loading screen. There is no skip button. If the browser allows
+no sound before a click, the intro plays silent until you click or press a key.
 Installing over a copy or updating it does not bring the intro back; add `?intro=1` to the editor's address to watch it
 again (`http://127.0.0.1:8776/?intro=1` for an installed copy).
 

@@ -3285,6 +3285,12 @@ def _find_adb():
     return None
 
 
+def _intro_due() -> bool:
+    """A copy just installed by the setup plays the intro film once (install.json "intro"); a working copy never does."""
+    settings = updater.load_settings(ROOT_DIR)
+    return bool(settings and settings.get("intro"))
+
+
 def _boot_runtime():
     """Load everything behind the loading screen: the OBB runtime, then the packed catalog."""
     try:
@@ -3398,6 +3404,41 @@ class SandboxHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         body = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(body.decode("utf-8"))
+
+    def _send_video_file(self, fpath: str, content_type: str):
+        """A video with byte ranges (the intro film): Safari plays none without them."""
+        total = os.path.getsize(fpath)
+        start, end, status = 0, total - 1, 200
+        m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                if m.group(2):
+                    end = min(end, int(m.group(2)))
+            else:  # "bytes=-N": the last N bytes
+                start = max(0, total - int(m.group(2)))
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            status = 206
+        with open(fpath, "rb") as fh:
+            fh.seek(start)
+            body = fh.read(end - start + 1)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Accept-Ranges", "bytes")
+            if status == 206:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
 
     def _send_audio_wav_bytes(self, wav_bytes: bytes, head_only: bool = False, extra_headers: dict = None):
         if not wav_bytes or len(wav_bytes) <= 44:
@@ -3619,6 +3660,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
                     "buildId": SERVER_BUILD_ID,
                     "cacheVersion": _get_cache_version(),
                     "boot": dict(_boot_state),
+                    "intro": _intro_due(),
                 },
                 status=200,
                 cache_control="no-store, no-cache, must-revalidate",
@@ -3875,6 +3917,9 @@ class SandboxHandler(BaseHTTPRequestHandler):
             return
 
         ctype, _ = mimetypes.guess_type(fpath)
+        if ctype and ctype.startswith("video/"):
+            self._send_video_file(fpath, ctype)
+            return
         full_ctype = (ctype or "application/octet-stream") + (
             "; charset=utf-8" if fpath.endswith((".html", ".js", ".mjs", ".css", ".json")) else ""
         )
@@ -3897,6 +3942,17 @@ class SandboxHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True}, status=200)
             return
         _bye_at = None
+
+        if path == "/api/intro-seen":  # the first-run film has played to its end: do not play it again
+            try:
+                settings = updater.load_settings(ROOT_DIR)
+                if settings and settings.get("intro"):
+                    settings["intro"] = False
+                    updater.save_settings(ROOT_DIR, settings)
+                self._send_json({"ok": True}, status=200)
+            except OSError as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=500)
+            return
 
         if path == "/api/update":
             try:

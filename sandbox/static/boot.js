@@ -1,4 +1,6 @@
 // Loading screens of the sandbox, drawn with the mod's own art (exported to /img/boot):
+//  - first start after the setup: INTRO1's "Welcome Back." card, then a film of the last flag of a level
+//    (/intro/intro.mp4), over the start-up screen, as the game plays its intro once on a fresh install;
 //  - start-up: the main-menu title art while the server loads the OBB and the editor fetches its images, with the
 //    game's sod-roll bar (POPANIM_UI_PROGRESSBAR_LOADER_SODROLL) and the PLAY button;
 //  - opening another level: the game's busy screen (BusyAnimationManager) while its art loads, a circle with
@@ -43,6 +45,72 @@
   let running = Boolean(root);
   let replay = false;     // a reload in the same tab (PLAY was already pressed)
   try { replay = Boolean(sessionStorage.getItem("solsticePlayed")) || navigator.webdriver; } catch (_) {}
+
+  /* ------------------------------------------------------------------ first-run intro film */
+  // The game opens a fresh install with its INTRO1 level (IntroCinema: 16 s, no skip, then marked completed, so it is
+  // seen once). Here the first start of a copy just installed by the setup plays 16 s: INTRO1's black card with its
+  // "Welcome Back." and then the last flag of a level, ending in INTRO1's white-out. The film runs under the card from
+  // the start, so the final wave's siren sounds over the black and the card lifts on the horde. The server knows such a
+  // copy (install.json "intro", in /api/health) and is told when the film ends. ?intro=1 plays it anywhere. The loading
+  // goes on underneath; the sod roll only starts filling when the film is gone, so the loading screen follows it.
+  let introStarted = false; // once per page
+  let introOpen = false;
+  let introPress = null;    // what a press does while the film is up
+
+  // Registered now, ahead of the editor's own window listeners (hotkeys; its sound unlocks on any press, which would
+  // start the music over the film): while the film is up every press stops here
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "touchstart", "touchend", "keydown", "keyup"]
+    .forEach((t) => window.addEventListener(t, (ev) => { if (introOpen) introPress(ev); }, true));
+
+  function playIntro() {
+    if (introOpen) return;
+    introStarted = introOpen = true;
+    const el = document.createElement("div");
+    el.id = "solsticeIntro";
+    // "Welcome Back.": the mod's text for [POPCAP_GAMES_PRESENTS] (LAWNSTRINGS), the string INTRO1 shows
+    el.innerHTML = '<div class="si-frame"><video playsinline preload="auto"></video>' +
+      '<div class="si-card"><span>Welcome Back.</span></div></div><div class="si-white"></div>';
+    document.body.appendChild(el);
+    const video = el.querySelector("video");
+    const card = el.querySelector(".si-card");
+    const white = el.querySelector(".si-white");
+    // INTRO1's times (IntroCinema update 0x780120, draw 0x7836bc; fades are linear, ease 1), on the film's clock
+    function paint() {
+      if (!introOpen) return;
+      const ramp = (a, b) => Math.min(1, Math.max(0, (video.currentTime - a) / (b - a)));
+      card.firstChild.style.opacity = ramp(2, 3);      // the text fades in
+      card.style.opacity = 1 - ramp(3.25, 4.25);       // black and text fade out
+      white.style.opacity = ramp(14.25, 15.75);        // white-out, held to the end at 16 s
+      video.volume = 1 - ramp(14.25, 15.75);           // the sound stops with it (INTRO1 ends its music here)
+      requestAnimationFrame(paint);
+    }
+    // a browser that allows no sound before a press plays the film silent, and the first press turns its sound on
+    introPress = (ev) => {
+      ev.stopImmediatePropagation();
+      if (ev.type === "click" || ev.type === "touchend" || ev.type === "keydown") video.muted = false;
+    };
+    function close(seen) {
+      if (!introOpen) return;
+      introOpen = false;
+      introPress = null;
+      if (seen) fetch("/api/intro-seen", { method: "POST" }).catch(() => {});
+      video.pause();
+      el.classList.add("si-out");
+      setTimeout(() => { video.removeAttribute("src"); video.load(); el.remove(); }, 350);
+    }
+    function start() {
+      video.play().catch((err) => {
+        if (!err || err.name !== "NotAllowedError" || video.muted) return close(false); // it cannot play: just load
+        video.muted = true;
+        start();
+      });
+    }
+    video.addEventListener("ended", () => close(true));
+    video.addEventListener("error", () => close(false)); // no film in this copy: straight to loading
+    video.src = "/intro/intro.mp4" + V;
+    start();
+    paint();
+  }
 
   // The boxes of the PopAnim's "grass" and "dirt" layers: x, y, width, height in PopAnim units.
   const GRASS_BOX = [60.65, 131.75, 767, 72];
@@ -104,11 +172,12 @@
     const dt = lastTick ? Math.min(0.1, (now - lastTick) / 1000) : 0;
     lastTick = now;
     // the game's bar fills towards its target at 0.3 per second at most; a reload does not wait for that
-    shown = Math.min(target, shown + dt * (replay ? 3 : 0.3));
+    if (!introOpen) shown = Math.min(target, shown + dt * (replay ? 3 : 0.3));
     drawBar();
     requestAnimationFrame(tick);
   }
   if (running) {
+    if (/[?&]intro=1\b/.test(window.location.search)) playIntro();
     requestAnimationFrame(tick);
     Promise.all([loadAnim("sodroll.json", (f) => f[0]), loadImg(DIR + "sod_grass.png" + V), loadImg(DIR + "sod_dirt.png" + V)])
       .then(([a, grass, dirt]) => { sod = Object.assign(a, { grass, dirt }); }).catch(() => {});
@@ -129,6 +198,7 @@
         clearTimeout(timer);
         const body = await res.json();
         boot = body.boot || { ready: true };
+        if (body.intro && !introStarted) playIntro();
         misses = 0;
       } catch (_) {
         misses += 1;
@@ -137,6 +207,7 @@
       if (boot) {
         if (boot.error) {
           setStage("The server could not load: " + boot.error);
+          if (root) root.removeAttribute("data-cur-role");
           if (stageEl) stageEl.classList.add("sb-error");
         } else if (boot.ready) {
           setProgress(0.6);
@@ -229,6 +300,7 @@
     while (shown < 1) await sleep(50);
     endStart = performance.now();
     await sleep(650);
+    if (root) root.removeAttribute("data-cur-role"); // loaded: the normal cursor again
     if (!replay && playEl) {
       setStage("");
       playEl.hidden = false;
@@ -334,6 +406,7 @@
     }
     const el = document.createElement("div");
     el.className = "sb-faces";
+    el.setAttribute("data-cur-role", "progress");
     const canvas = document.createElement("canvas");
     el.appendChild(canvas);
     document.body.appendChild(el);
@@ -358,7 +431,7 @@
     }
   }
 
-  window.SolsticeBoot = { serverReady, preload, loadLevelArt, finish, transition, setStage, setProgress };
+  window.SolsticeBoot = { serverReady, preload, loadLevelArt, finish, transition, setStage, setProgress, playIntro };
 
   // A server started by launch.py stops after the last window is closed: say so when this one goes away, and keep
   // saying "alive" while it is open, also in a hidden window.

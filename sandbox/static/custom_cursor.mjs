@@ -1021,15 +1021,18 @@ export function buildHardwareCursorCss(meta, slots, animClockMs = 0) {
   if (!meta || !meta.enabled || !hasAnyPopulatedSlot(slots)) return "";
 
   const onCanvas = meta.applyOnCanvas !== false;
-  const normalSlot = slots.normal || null;
-  const pointerSlot = slots.pointer || normalSlot;
-  const crosshairSlot = slots.crosshair || null;
-  const textSlot = slots.text || null;
-  const moveSlot = slots.move || null;
-  const notAllowedSlot = slots.notAllowed || null;
-  const helpSlot = slots.help || null;
-  const progressSlot = slots.progress || null;
-  const waitSlot = slots.wait || null;
+  // Only an animated cursor replaces the mouse. A state without one (empty, or a still image)
+  // keeps the system cursor.
+  const animated = (slot) => (slot && Array.isArray(slot.frames) && slot.frames.length > 1 ? slot : null);
+  const normalSlot = animated(slots.normal);
+  const pointerSlot = animated(slots.pointer);
+  const crosshairSlot = animated(slots.crosshair);
+  const textSlot = animated(slots.text);
+  const moveSlot = animated(slots.move);
+  const notAllowedSlot = animated(slots.notAllowed);
+  const helpSlot = animated(slots.help);
+  const progressSlot = animated(slots.progress);
+  const waitSlot = animated(slots.wait);
 
   const lines = [];
 
@@ -1079,6 +1082,8 @@ export function buildHardwareCursorCss(meta, slots, animClockMs = 0) {
       ? `${POINTER_SELECTORS},\nhtml.sol-custom-cursor-on #simCanvas.sol-canvas-pointer`
       : POINTER_SELECTORS;
     emitSlotRule(pointerSlot, ptrSels, "pointer", true);
+  } else if (onCanvas) {
+    lines.push(`html.sol-custom-cursor-on #simCanvas.sol-canvas-pointer {\n  cursor: pointer !important;\n}`);
   }
 
   // 4. Text (IBeam)
@@ -1104,6 +1109,8 @@ export function buildHardwareCursorCss(meta, slots, animClockMs = 0) {
       ? [...MOVE_SELECTORS, "html.sol-custom-cursor-on #simCanvas.sol-canvas-move"].join(",\n")
       : MOVE_SELECTORS.join(",\n");
     emitSlotRule(moveSlot, mvSels, "move", true);
+  } else if (onCanvas) {
+    lines.push(`html.sol-custom-cursor-on #simCanvas.sol-canvas-move {\n  cursor: move !important;\n}`);
   }
 
   // 7. Help (?)
@@ -1574,7 +1581,7 @@ export function initCustomCursorSystem(hooks = {}) {
           el.textContent = trText("Mặc định hệ thống");
         } else {
           const fCnt = Array.isArray(s.frames) ? s.frames.length : 1;
-          const animTag = fCnt > 1 ? ` · ${fCnt}f` : ` · ${String(s.format || "PNG").toUpperCase()}`;
+          const animTag = fCnt > 1 ? ` · ${fCnt}f` : ` · ${String(s.format || "PNG").toUpperCase()} · ${trText("Mặc định hệ thống")}`;
           el.textContent = `${s.width}×${s.height}${animTag} (${s.hotX},${s.hotY})`;
           el.title = s.fileName || def.key;
         }
@@ -1941,6 +1948,8 @@ export function initCustomCursorSystem(hooks = {}) {
   syncToolbarCheckboxes();
 
   idbLoadSlots().then((loaded) => {
+    // the start-up animation (preloadSavedCursor) hands the cursor over to this controller
+    if (window.__solCursorPreload) window.__solCursorPreload.stop();
     if (loaded && typeof loaded === "object") {
       slots = createEmptySlots();
       for (const k of ALL_SLOT_KEYS) {
@@ -1966,3 +1975,48 @@ export function initCustomCursorSystem(hooks = {}) {
     },
   };
 }
+
+/* ======================== START-UP ======================== */
+
+// index.html loads this module first (async), so the saved animated cursor already runs on the loading screen, long
+// before app.js has loaded and started the controller above
+function preloadSavedCursor() {
+  if (typeof window === "undefined" || typeof document === "undefined" || window.__solCursorPreload) return;
+  const meta = loadMeta();
+  if (!meta.enabled) return;
+  let timer = 0;
+  let stopped = false;
+  window.__solCursorPreload = {
+    stop() {
+      stopped = true;
+      clearInterval(timer);
+    },
+  };
+  idbLoadSlots().then((slots) => {
+    if (stopped || !hasAnyPopulatedSlot(slots)) return;
+    // decode every frame now, so no frame change falls back to the system arrow while its picture decodes
+    for (const k of ALL_SLOT_KEYS) {
+      for (const fr of (slots[k] && slots[k].frames) || []) {
+        if (fr && fr.dataUrl) new Image().src = fr.dataUrl;
+      }
+    }
+    let styleEl = document.getElementById("solsticeCustomCursorStyle");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "solsticeCustomCursorStyle";
+      document.head.appendChild(styleEl);
+    }
+    document.documentElement.classList.add("sol-custom-cursor-on");
+    let lastKey = "";
+    const paint = () => {
+      const now = performance.now();
+      const key = ALL_SLOT_KEYS.map((k) => pickAnimatedFrameIndex(slots[k], now)).join(",");
+      if (key === lastKey) return;
+      lastKey = key;
+      styleEl.textContent = buildHardwareCursorCss(meta, slots, now);
+    };
+    paint();
+    timer = setInterval(paint, 25);
+  });
+}
+preloadSavedCursor();

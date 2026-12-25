@@ -12,6 +12,7 @@
  *   getEntityTypeMask -> 32
  */
 import { BoardEntityBase as BoardEntity } from "./BoardEntityBase.mjs";
+import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 
 const ENTITY_TYPE_MASK_PLANT_GROUP = 32;
 
@@ -103,7 +104,7 @@ export class PlantGroup extends BoardEntity {
   spawnHitEffect(info) {
     for (const p of this.livePlants()) {
       if (typeof p.spawnHitEffect === "function") p.spawnHitEffect(info);
-      else { p.biteFlashTimer = 0.11; p.eatFlashTimer = 0.11; }
+      else flashDamagedPlant(p);
     }
   }
 

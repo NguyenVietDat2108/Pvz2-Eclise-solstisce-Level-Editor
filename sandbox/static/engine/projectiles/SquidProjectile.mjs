@@ -36,7 +36,16 @@ export function wrapPlantWithSquid(board, plant, gridId) {
   return item;
 }
 
-// the plant a squid can take on a tile: not a lily pad (a grid item in the engine), and none already wrapped there
+// sub_1338ae8 (0x1338ae8): a squid takes a cell's plant group only when every plant in it passes Plant::sub_1274910
+// (targetable: not a mint or other refusing type, not hidden, damageable - a tangle kelp dragging a zombie under is not).
+// A lily pad is a grid item in the engine, not part of the group.
+function canSquidTake(board, plant) {
+  return board.plants.every((q) => !q || !(q.hp > 0) || q.col !== plant.col || q.row !== plant.row || isLilyPadPlant(board, q) ||
+    (!(q.m_framework && typeof q.m_framework.isPlantUntargetableLow === "function" && q.m_framework.isPlantUntargetableLow(board)) &&
+      (typeof board._isPlantTargetable !== "function" || board._isPlantTargetable(q, true))));
+}
+
+// the plant a squid can take on a tile: not a lily pad, and none already wrapped there
 export function findSquidPlant(board, col, row) {
   const gridById = board._h2_ensureGridIndex().byId;
   const wrapped = board.gridItems.some((g) => {
@@ -45,7 +54,7 @@ export function findSquidPlant(board, col, row) {
     return Boolean(gm && (gm.isOctoTarget || gm.isSauceTarget));
   });
   if (wrapped) return null;
-  return board.plants.find((p) => p && p.col === col && p.row === row && p.hp > 0 && !(p.instantFuse > 0) && !isLilyPadPlant(board, p)) || null;
+  return board.plants.find((p) => p && p.col === col && p.row === row && p.hp > 0 && !isLilyPadPlant(board, p) && canSquidTake(board, p)) || null;
 }
 
 // Returns true when the projectile is gone.
@@ -72,11 +81,11 @@ export function stepSquidCollision(board, pr, caches) {
   });
   const hits = [];
   for (const p of board.plants) {
-    if (!p || !(p.hp > 0) || p.instantFuse > 0 || p.row < row0 || p.row > row1) continue;
+    if (!p || !(p.hp > 0) || p.row < row0 || p.row > row1) continue;
     // a lily pad is a grid item in the engine, never part of the plant group the squid wraps
     if (isLilyPadPlant(board, p)) continue;
     const r = board._getPlantCollisionRectBoard(p);
-    if (r.mX < x1 && r.mX + r.mWidth > x0 && r.mY < y1 && r.mY + r.mHeight > y0 && !isWrapped(p)) hits.push({ p, mX: r.mX });
+    if (r.mX < x1 && r.mX + r.mWidth > x0 && r.mY < y1 && r.mY + r.mHeight > y0 && !isWrapped(p) && canSquidTake(board, p)) hits.push({ p, mX: r.mX });
   }
   if (hits.length) {
     hits.sort((a, b) => b.mX - a.mX);

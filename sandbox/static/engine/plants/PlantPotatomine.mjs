@@ -305,7 +305,7 @@ export class PlantPotatomine extends PlantFramework {
       this.m_state = 12;
       p.invulnerable = !this.canBeTargetedByZombieEat();
       p._mineSwellState.elapsed += dt;
-      if (p._mineSwellState.elapsed >= (p._mineSwellState.dur || (17.0 / 30.0))) {
+      if (p._mineSwellState.elapsed >= (p._mineSwellState.dur || (20.0 / 30.0))) {
         p._mineSwellState = null;
         cppExecuteMineDetonation(this, b, plantIdx);
       }

@@ -301,14 +301,31 @@ export function installProjectileRuntime() {
   })();
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.Projectile, "apk_classes/projectiles/Projectile.js", {
+    // a projectile the level defines itself (a trap's EnemyGunShot, ...)
+    _levelProjectile(name) {
+      const objs = this.state && this.state.source && this.state.source.objects;
+      if (!Array.isArray(objs)) return null;
+      const low = String(name).toLowerCase();
+      return objs.find((o) => o && o.objdata && /Projectile/.test(String(o.objclass || ""))
+        && Array.isArray(o.aliases) && o.aliases.some((a) => String(a).toLowerCase() === low)) || null;
+    },
+
     _h2_buildProjectileSpec(projAlias) {
       if (!projAlias) return null;
       const idx = this._h2_ensurePlantEngineIndex();
-      const lowKey = String(projAlias).toLowerCase();
-      if (idx.projSpecCache.has(lowKey)) {
-        return idx.projSpecCache.get(lowKey);
+      // "RTID(Name@CurrentLevel)" (or "@."): the level's own definition, else the game's
+      const rtid = /^RTID\(([^@)]+)@([^)]*)\)$/.exec(String(projAlias));
+      const name = rtid ? rtid[1] : String(projAlias);
+      const lowKey = name.toLowerCase();
+      const inLevel = Boolean(rtid && (rtid[2] === "CurrentLevel" || rtid[2] === "."));
+      const local = inLevel || !idx.projByLowAlias.has(lowKey) ? this._levelProjectile(name) : null;
+      // level definitions are cached by object, so another level with the same name is built anew
+      const cache = local ? (idx.levelSpecCache || (idx.levelSpecCache = new WeakMap())) : idx.projSpecCache;
+      const cacheKey = local || lowKey;
+      if (cache.has(cacheKey)) {
+        return cache.get(cacheKey);
       }
-      const found = idx.projByLowAlias.get(lowKey);
+      const found = local ? { alias: name, rec: { objclass: local.objclass, obb: local } } : idx.projByLowAlias.get(lowKey);
       if (!found) return null;
 
       const rec = found.rec;
@@ -316,7 +333,7 @@ export function installProjectileRuntime() {
       const classDefs = cat.classDefaults || {};
       const base = classDefs[rec.objclass] || classDefs.ProjectilePropertySheet || {};
       const od = (rec.obb && rec.obb.objdata) || {};
-      const compiled = idx.compiledProjByAlias.get(lowKey);
+      const compiled = local ? null : idx.compiledProjByAlias.get(lowKey);
       const cFields = (compiled && compiled.fields) || {};
       const readCompiled = (fieldKey) => (cFields[fieldKey] && cFields[fieldKey].value !== undefined ? cFields[fieldKey].value : undefined);
 
@@ -503,6 +520,8 @@ export function installProjectileRuntime() {
         impactOffsetSpec,
         impactAtFeet,
         impactSound: String(rec.impactSoundEvent || getField("ImpactSoundEvent") || ""),
+        impactSoundThrottle: Number(getField("ImpactSoundThrottleTimer") || 0),
+        impactSoundForce: Boolean(getField("ImpactSoundForce")),
         baseDamage: Number(rec.baseDamage ?? getField("BaseDamage") ?? 0),
         splashDamage: Number(rec.splashDamage ?? getField("SplashDamage") ?? 0),
         splashRadius: Number(rec.splashRadius ?? getField("SplashRadius") ?? 0),
@@ -571,7 +590,7 @@ export function installProjectileRuntime() {
         entitiesToSpawn: Array.isArray(getField("EntitiesToSpawn")) ? getField("EntitiesToSpawn") : null,
         ignoreList: Array.isArray(getField("IgnoreList")) ? getField("IgnoreList") : null,
       };
-      idx.projSpecCache.set(lowKey, spec);
+      cache.set(cacheKey, spec);
       return spec;
     },
 
@@ -702,6 +721,9 @@ export function installProjectileRuntime() {
       }
       if (pr.pamId) this._getPam("popanim", pr.pamId);
       if (pr.renderImg) this._getImg(`/api/asset/sprite/${pr.renderImg}.png`);
+      pr.impactSound = outSpec.impactSound;
+      pr.impactSoundThrottle = outSpec.impactSoundThrottle;
+      pr.impactSoundForce = outSpec.impactSoundForce;
       if (outSpec.impactPam) {
         pr.impactPam = outSpec.impactPam;
         pr.impactOffset = outSpec.impactOffset || null;
@@ -1110,13 +1132,17 @@ export function installProjectileRuntime() {
       }
 
       if (p && !customSpec && typeof this._playSfx === "function" && p._lastProjLaunchSfxTime !== this.time) {
-        const act0 = p.actions && p.actions[0];
-        const launchSfx = (act0 && act0.ProjectileLaunchSound) || p.projectileLaunchSound || "";
+        // PlantFramework::vfunc_79 (0x7c92f8): the sound of the action being used, the one that throws this projectile
+        const acts = p.actions || [];
+        const act = (projAlias && acts.find((a) => a && (a._projAlias === projAlias || String(a.Projectile || "").includes(`(${projAlias}@`)))) || acts[0];
+        const launchSfx = (act && act.ProjectileLaunchSound) || p.projectileLaunchSound || "";
         if (launchSfx) {
           p._lastProjLaunchSfxTime = this.time;
           this._playSfx(String(launchSfx), p.col);
         }
       }
+      // 0xc9d028: the new projectile's plant level becomes the Plant_Level switch (after the launch sound)
+      if (p && typeof this._setPlantLevelSwitch === "function") this._setPlantLevelSwitch(plantTier);
 
       const pr = {
         ownerPlant: p,
@@ -1259,6 +1285,8 @@ export function installProjectileRuntime() {
         impactOffset: (spec && spec.impactOffset) || null,
         impactOffsetSpec: (spec && spec.impactOffsetSpec) || null,
         impactSound: (spec && spec.impactSound) || "",
+        impactSoundThrottle: (spec && spec.impactSoundThrottle) || 0,
+        impactSoundForce: Boolean(spec && spec.impactSoundForce),
         impactAtFeet: Boolean(spec && spec.impactAtFeet),
         _sporeshroomSpawnId: (p && (clsName === "SporeshroomProjectile" || this._h2_hasItemCI(dmgFlags, "death_spawn_sporeshroom"))) ? p.id : "",
         _sporeshroomSpawnTier: (p && p.tier) ? p.tier : 1,

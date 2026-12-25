@@ -7,6 +7,46 @@
 
   const DICT = {
 
+    // update from GitHub (installed copies)
+    "Tự cập nhật: Bật": "Auto-update: On",
+    "Tự cập nhật: Tắt": "Auto-update: Off",
+    "Có bản mới": "New version",
+    "Bật/tắt tự cập nhật từ GitHub mỗi lần mở editor": "Turn updating from GitHub at every start on or off",
+    "Có bản mới trên GitHub. Mở lại editor để cập nhật.": "A newer version is on GitHub. Reopen the editor to update.",
+    "Có bản mới trên GitHub. Bật tự cập nhật rồi mở lại editor.": "A newer version is on GitHub. Turn auto-update on, then reopen the editor.",
+
+    // key mapping (keymap.mjs)
+    "Phím tắt": "Keys",
+    "Gán phím tắt cho các nút trong trận, như trên giả lập": "Bind keys to the battle buttons, like an emulator",
+    "Hiện phím khi chơi": "Show keys while playing",
+    "Xẻng": "Shovel",
+    "Thức ăn cây": "Plant Food",
+    "Tua nhanh": "Fast forward",
+    "LET'S ROCK / Tiếp tục": "LET'S ROCK / Continue",
+    "Điểm chạm": "Tap spot",
+    "Bỏ thay đổi": "Discard changes",
+    "Lưu": "Save",
+    "Ẩn phím": "Hide keys",
+    "Quay video": "Record",
+    "Dừng quay": "Stop",
+    "Quay lại trận đấu (hình và tiếng) thành video": "Record the battle (picture and sound) to a video",
+    "Trình duyệt này không quay được video.": "This browser cannot record video.",
+    "Đang quay video trận đấu (cả tiếng). Bấm Dừng quay để lưu.": "Recording the battle (with sound). Press Stop to save it.",
+    "Hiện phím": "Show keys",
+    "Ẩn / hiện phím trên nút (phím `)": "Hide / show the keys on the buttons (` key)",
+    "Điều khiển trò chơi": "Game controls",
+    "Thêm điều khiển": "Add controls",
+    "Kéo thả ra màn hình, hoặc bấm vào chỗ trống trên sân.": "Drag onto the screen, or click an empty spot on the lawn.",
+    "Hiển thị": "Display",
+    "Độ đậm": "Opacity",
+    "Bấm vòng tròn rồi gõ phím mới. × hoặc Delete để xoá, kéo điểm chạm để dời. Trước khi bấm LET'S ROCK còn bấm thẳng vào phím trên nút để đổi được; vào trận rồi chỉ đổi ở bảng này.": "Click a circle and press the new key. × or Delete removes it, drag a tap spot to move it. Before LET'S ROCK you can also click a key on its button to change it; in battle only this panel changes keys.",
+    "Gõ phím mới · Esc huỷ · Del xoá": "Press a key · Esc cancels · Del removes",
+    "Xoá phím": "Remove key",
+    "Đã hiện phím trên nút": "Keys shown on the buttons",
+    "Đã ẩn phím trên nút (bấm ` để hiện lại)": "Keys hidden (press ` to show them)",
+    "Xong": "Done",
+    "Vào trận rồi mới chỉnh phím tắt được": "Start a battle before editing keys",
+
     // === v284 Complete Bilingual UI & 9-State Animated Cursor Config ===
     "Lưu tệp (Ctrl+S)": "Save file (Ctrl+S)",
     "Hoàn tác (Ctrl+Z)": "Undo (Ctrl+Z)",
@@ -14,8 +54,8 @@
     "Cúp nâng cấp hồ sơ (Sun khởi đầu, ô hạt, Plant Food, xẻng hoàn Sun, First Aid, máy cắt cỏ) — dùng cho cả Thiết kế & Vào trận":
       "Profile upgrades (starting sun, seed slots, Plant Food, shovel refund, First Aid, mowers) — active in both Design & Battle",
     "Bật / Tắt âm thanh PvZ2 (chỉnh chi tiết trong Menu Tạm dừng)": "Toggle PvZ2 audio (fine-tune in the Pause Menu)",
-    "🔊 Âm thanh": "🔊 Audio",
-    "🔇 Tắt tiếng": "🔇 Muted",
+    "Âm thanh": "Audio",
+    "Tắt tiếng": "Muted",
     "Xóa đối tượng (hỗ trợ Nhấn giữ & Quét liên tục hoặc giữ Chuột phải)":
       "Delete objects (supports Press-and-Hold continuous sweep or holding Right-Click)",
     "Kích hoạt Event thật của màn (kèm tên Zom + Hàng/Cột) hoặc Event thử nhanh ngay trên sân 60FPS":
@@ -37,6 +77,13 @@
     "Đợt đang chọn:": "Selected wave:",
     "Hàng mặc định:": "Default row:",
     "DANH SÁCH ĐỢT": "WAVE LIST",
+
+    // === wave bar over the lawn (drop zombies to design waves) ===
+    "Đợt zombie": "Zombie waves",
+    "Cờ mỗi": "Flag every",
+    "đợt": "waves",
+    "Chọn zombie bên khay Quái rồi bấm hàng, hoặc kéo thả · Kéo để đổi hàng":
+      "Pick a zombie and click a row, or drag it on · Drag to change row",
     "WAVE ACTIONS TRONG ĐỢT": "WAVE ACTIONS IN WAVE",
     "Bảo toàn thứ tự Waves[].actions, hỗ trợ Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern và mọi trường C++ Reflection.":
       "Preserves Waves[].actions order; supports Row: \"prev\", AdditionalPlantfood, DynamicPlantfood, ZombieSpawnerPattern, and all C++ Reflection fields.",
@@ -166,9 +213,9 @@
     "Parachute Rain (Nhảy dù) [LostPilot R? C4..C8 x4]": "Parachute Rain [LostPilot R? C4..C8 x4]",
     "Raiding Party (Đu dây) [Swashbuckler R? C5..C6 x4]": "Raiding Party [Swashbuckler R? C5..C6 x4]",
     "Bug Bot Rain (Thả máy) [FutureImp R? C4..C8 x5]": "Bug Bot Rain [FutureImp R? C4..C8 x5]",
-    "Low Tide (Thủy triều) [Tide->C5 + Basic R? C5..C8 x3]": "Low Tide [Tide->C5 + Basic R? C5..C8 x3]",
+    "Low Tide! (phục kích) [R? C5..C8 x3]": "Low Tide! (ambush) [R? C5..C8 x3]",
+    "Đổi thủy triều [mực nước 5 cột]": "Tide change [sea covers 5 columns]",
     "World Portal (Cổng rạn) [R3C7]": "World Portal [R3C7]",
-    "Đóng ✕": "Close ✕",
     "Màn hiện tại không có Event phụ ngoài đợt quái chính. Nhấn vào đây hoặc nút Event màn để đóng.":
       "This level has no secondary wave events besides main zombie spawns. Click here or Level Events to close.",
     "Kích hoạt ngay": "Trigger now",
@@ -376,7 +423,7 @@
     "Xuất ELM (.xlsx)": "Export ELM (.xlsx)",
     "Nhập bảng tính ELM Ver-9.2 (.xlsx) trực tiếp vào Editor & 60FPS Sandbox": "Import an ELM Ver-9.2 (.xlsx) workbook directly into the Editor & 60FPS Sandbox",
     "Xuất màn chơi hiện tại ra bảng tính ELM Ver-9.2 (.xlsx)": "Export the current level to an ELM Ver-9.2 (.xlsx) workbook",
-    "Bộ công cụ ELM Ver-9.2: Autopoints Point Guide, Ma trận 5 hàng + 🎲, 18 Event ELM, Sân mở rộng & Bảng Tổng Kết": "ELM Ver-9.2 Suite: Autopoints Point Guide, 5-Row + 🎲 Matrix, 18 ELM Events, Extended Grid & Summary",
+    "Bộ công cụ ELM Ver-9.2: Autopoints Point Guide, Ma trận 5 hàng + ngẫu nhiên, 18 Event ELM, Sân mở rộng & Bảng Tổng Kết": "ELM Ver-9.2 Suite: Autopoints Point Guide, 5-Row + Random Matrix, 18 ELM Events, Extended Grid & Summary",
     "Đang xuất bảng tính ELM Ver-9.2 (.xlsx)...": "Exporting ELM Ver-9.2 (.xlsx) workbook...",
     "Không nhập được tệp ELM .xlsx!": "Failed to import ELM .xlsx workbook!",
     "Không xuất được tệp ELM .xlsx!": "Failed to export ELM .xlsx workbook!",
@@ -437,6 +484,7 @@
     "Tiếp tục": "Resume",
     "Chơi lại": "Restart",
     "Gọi đợt kế": "Next wave",
+    "Chưa vào trận nên chưa gọi được đợt zombie": "No wave to call before the battle starts",
     "Gọi thử trực tiếp các sự kiện thời tiết / đột kích ngay trên sân": "Trigger weather / ambush events right on the lawn",
     "Gọi sự kiện...": "Trigger event...",
     "Sandstorm (Bão cát)": "Sandstorm",
@@ -469,6 +517,8 @@
     "Mở khoá Plant Food; bỏ tick thì không có PF (không ô PF, không lá PF, không dùng được)":
       "Unlocks Plant Food; unticked there is no Plant Food (no bank, no leaves, no use)",
     "Cần cúp Plant Food (10-10)": "Needs the Plant Food cup (10-10)",
+    "Tự nạp PF": "Auto-fill PF",
+    "Luôn đầy Plant Food: dùng lá nào nạp lại lá đó": "Plant Food stays full: each leaf you use is put back",
     "Máy cắt cỏ còn lại rơi 2 xu thay vì 1": "Leftover mowers drop 2 coins instead of 1",
     "+1 ô Plant Food": "+1 Plant Food slot",
     "Thả PF lên gói hạt đang hồi để hồi ngay": "Drop Plant Food on a recharging seed packet to refresh it",
@@ -552,11 +602,20 @@
     "Máu kích Max": "Trigger HP max",
     "Trễ Cờ(s)": "Flag delay (s)",
     "Chu kỳ Cờ": "Flag interval",
-    "🎵 Hộp nhạc": "🎵 Jukebox",
+    "Hộp nhạc": "Jukebox",
     "Mở Wwise Jukebox: nghe thử & khóa nhạc Sân, 5 pha đợt quái, MiniGame_A/B, Ambient và 80s Jam":
       "Open Wwise Jukebox: audition & lock Stage music, 5 wave phases, MiniGame_A/B, Ambient, and 80s Jams",
-    "🎵 Hộp nhạc Wwise & Điều phối 5 Pha Nhạc Động": "🎵 Wwise Jukebox & 5-Phase Dynamic Music Router",
+    "Hộp nhạc Wwise & Điều phối 5 Pha Nhạc Động": "Wwise Jukebox & 5-Phase Dynamic Music Router",
     "Đóng cửa sổ Hộp nhạc": "Close Jukebox modal",
+    "Phòng nhạc": "Music room",
+    "Nhạc của màn": "Level music",
+    "Chọn một bài để nghe": "Pick a piece to listen to",
+    "Bài trước": "Previous",
+    "Phát / Tạm dừng": "Play / Pause",
+    "Dừng": "Stop",
+    "Bài tiếp": "Next",
+    "Âm lượng": "Volume",
+    "Tua tới đoạn bất kỳ": "Seek to any point",
     "Trạng thái phát trực tiếp:": "Live Playback Telemetry:",
     "(Đang chờ vào trận / Audition)": "(Idle — enter 60FPS battle or click Audition)",
     "Sân thế giới (StageModule):": "World Stage (StageModule):",
@@ -568,8 +627,6 @@
     "Dừng nghe thử": "Stop Audition",
     "Ghi vào JSON màn": "Apply to Level JSON",
     "▶ Nghe thử ngay": "▶ Audition Live",
-    "🔊 Âm thanh": "🔊 Audio",
-    "🔇 Tắt tiếng": "🔇 Muted",
     "Áp dụng & Chơi lại": "Apply & Restart",
     "WAVE ACTIONS TRONG ĐỢT": "WAVE ACTIONS IN WAVE",
     "Thêm bất kỳ lớp WaveActionProperties nào từ libPVZ2.so hoặc libSnowie.so":
@@ -955,8 +1012,12 @@
   // Dynamic strings composed by app.js / schema_inspector.js / server.py / apk_classes
   const RULES = [
 
+    [/^Ô cây (\d+)$/, (_, n) => `Seed slot ${n}`],
+    [/^Đã gán phím (.+)$/, (_, k) => `Bound ${k}`],
+    [/^Đã lưu video (.+) vào thư mục Tải xuống\.$/, (_, f) => `Saved video ${f} to your Downloads folder.`],
     // === v284 Dynamic Status, Wave, ELM, Cursor & Level Settings Patterns ===
     [/^APK (\d+\/\d+) \+ OBB (\d+\/\d+) \| (\d+) cây \| (\d+) quái \| (\d+) màn$/, (_, a, o, p, z, l) => `APK ${a} + OBB ${o} | ${p} plants | ${z} zombies | ${l} levels`],
+    [/^(\d+) cây \| (\d+) quái \| (\d+) màn$/, (_, p, z, l) => `${p} plants | ${z} zombies | ${l} levels`],
     [/^Đã kích hoạt: (.+)$/, (_, s) => `Triggered: ${s}`],
     [/^Đã kích hoạt Event: (.+)$/, (_, s) => `Triggered event: ${s}`],
     [/^Đã thêm khủng long (.+) -> Hàng (\S+) \(Đợt (\d+)\)$/, (_, n, r, w) => `Added dinosaur ${n} -> Row ${r} (Wave ${w})`],
@@ -1041,6 +1102,10 @@
     [/^(\d+) ô$/, (_, n) => `${n} slots`],
 
     [/^Đã thêm (.+) -> Hàng (.+) \(Đợt (\d+)\)$/, "Added $1 -> row $2 (wave $3)"],
+    [/^Bấm hàng để thêm (.+) · Chuột phải để bớt$/, "Click a row to add $1 · Right-click removes one"],
+    [/^Đợt (\d+): (\d+) zombie$/, "Wave $1: $2 zombies"],
+    [/^Đã bớt (.+) \(Đợt (\d+)\)$/, "Removed $1 (wave $2)"],
+    [/^Đã chuyển (.+) -> Hàng (\d+) \(Đợt (\d+)\)$/, "Moved $1 -> row $2 (wave $3)"],
     [/^Đã thả (.+) -> Hàng (.+) \(Đợt (\d+)\)$/, "Dropped $1 -> row $2 (wave $3)"],
     [/^Đã thêm (.+) -> Hàng (\d+), Trễ ([\d.]+)s \(Đợt (\d+)\)$/, "Added $1 -> row $2, delay $3s (wave $4)"],
     [/^Đã thả (.+) -> Hàng (\d+), Trễ ([\d.]+)s \(Đợt (\d+)\)$/, "Dropped $1 -> row $2, delay $3s (wave $4)"],

@@ -6,6 +6,8 @@ import { dropLoot, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { rememberLastZombie } from "../collectables/RewardBag.mjs";
 import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs";
 import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
+import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
+import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 let _installZombieRuntime_done = false;
 export function installZombieRuntime() {
   if (_installZombieRuntime_done) return;
@@ -1407,6 +1409,7 @@ export function installZombieRuntime() {
         popAnim: typeData.PopAnim || (zcat && zcat.popAnim) || "",
         homeWorld: typeData.HomeWorld || (zcat && zcat.homeWorld) || "",
         flagType: typeData.FlagType || (zcat && zcat.flagType) || "noflag",
+        hastyOnStart: typeData.HastyOnStart !== false,
         hasExplicitIsBasic: typeof typeData.IsBasicZombie === "boolean" || typeof (zcat && zcat.isBasicZombie) === "boolean",
         isBasicZombie: typeof typeData.IsBasicZombie === "boolean"
           ? typeData.IsBasicZombie
@@ -1880,7 +1883,7 @@ export function installZombieRuntime() {
         this._getPam("zombie", zSpec.assetId);
       }
 
-      const r = allowOffLawn && row >= ROWS
+      const r = allowOffLawn && (row >= ROWS || row < 0)
         ? row
         : (row >= 0 && row < ROWS ? row : pickLaneForZombie(this, zid));
       const startX = customX !== null ? customX : (LAWN_X + COLS * CELL_W + 40 + Math.random() * 80);
@@ -2201,9 +2204,13 @@ export function installZombieRuntime() {
       const speedMultOverride = (specOverrides && typeof specOverrides.speedMultiplier === "number" && specOverrides.speedMultiplier > 0)
         ? specOverrides.speedMultiplier
         : 1.0;
+      // Zombie init (sub_c3cde0 -> sub_c3e8f0 0xc3e8f0) draws every zombie's walk speed once from
+      // [Speed * (1 - SpeedVariance), Speed * (1 + SpeedVariance)]; the ZombiePropertySheet ctor (0xc136a4) sets 0.16 / 0.1.
+      // This is why zombies of one row drift together instead of staying one tile apart.
+      const speedRoll = 1 + Number(getProp("SpeedVariance") ?? 0.1) * (Math.random() * 2 - 1);
       const useSpd = (specOverrides && typeof specOverrides.speed === "number")
         ? Math.max(0, specOverrides.speed)
-        : Math.max(0, baseSpd * speedMultOverride);
+        : Math.max(0, baseSpd * speedRoll * speedMultOverride);
       const useEatDps = (specOverrides && typeof specOverrides.eatDps === "number")
         ? specOverrides.eatDps
         : baseEatDps;
@@ -2261,6 +2268,7 @@ export function installZombieRuntime() {
         obb: zSpec.obb,
         homeWorld: zSpec.homeWorld,
         flagType: zSpec.flagType,
+        entryHaste: zSpec.hastyOnStart,
         name: (specOverrides && specOverrides.name) || zSpec.name,
         animRigClass: zSpec.animRigClass,
         armorLayers: unionArmorLayers,
@@ -2714,6 +2722,7 @@ export function installZombieRuntime() {
         if (isSwashbuckler && !isRelicHunter) {
           // ZombieSwashbuckler::vfunc_204 (0xbd26e0): play Play_Swashbucklers_Swing on entering ZS_SB_Intro
           if (typeof this._playSfx === "function") this._playSfx("Play_Swashbucklers_Swing");
+          z._playedSwashSwingCue = true; // the class onSpawned below must not post it a second time
           // ZombieSwashbuckler::vfunc_49 (0xbd2300): FallIntoDrinkChance applies on PirateStage plankless water rows (sub_11db640, sub_11ddc8c)
           const onPiratePlanklessRow = Boolean(this.isPirateStage && (!Array.isArray(this.piratePlankRows) || !this.piratePlankRows.includes(z.row)));
           if (onPiratePlanklessRow && fallChance > 0 && Math.random() < fallChance) {
@@ -2895,7 +2904,10 @@ export function installZombieRuntime() {
           : "";
         const isRomanTriad = hasClass("ZombieRomanShield") && extraSegs >= 2;
         const train = [z];
-        for (let k = 1; k <= extraSegs; k++) {
+        // ZombieCamelTouch's own onSpawned has already made its segments: link those instead of a second set
+        const ownSegs = Array.isArray(z._camelFollowers) ? z._camelFollowers : [];
+        train.push(...ownSegs);
+        for (let k = 1; !ownSegs.length && k <= extraSegs; k++) {
           const segRole = k < extraSegs ? "hump" : "tail";
           let segSpawnId = explicitSegType || dragonSegId || baseSpawnId;
           if (!explicitSegType && !dragonSegId && hasClass("ZombieRomanShield")) {
@@ -3212,8 +3224,17 @@ export function installZombieRuntime() {
       this._h3_snapshotCondSync(z);
     },
 
+    // sub_88f500 (0x88f6ac): the entry speed-up (condition 6) doubles the condition factor. sub_aae9f0 puts it on every
+    // zombie it creates whose ZombieType.HastyOnStart is set (the ctor default, +0xe9 written 0x101 at 0x1068114), and
+    // Zombie::vfunc_29 (0xc3d7a0) takes it off once the zombie stands at board x <= 792
     _getZombieConditionSpeedFactor(z, ignoreGum = false) {
       if (!z) return 1.0;
+      if (z.entryHaste && this._screenToBoardX(z.x) <= 792) z.entryHaste = false;
+      const factor = this._h3_zombieConditionFactor(z, ignoreGum);
+      return z.entryHaste ? factor * 2 : factor;
+    },
+
+    _h3_zombieConditionFactor(z, ignoreGum) {
       this._h3_syncZombieConditions(z);
       if (z._thymeWarp || z.warpInTimer > 0 || (z.freezeTimer || 0) > 0 || (z.butterTimer || 0) > 0 || (z.stunTimer || 0) > 0 || (!ignoreGum && (z.gumHp || 0) > 0)) {
         return 0;
@@ -3571,9 +3592,7 @@ export function installZombieRuntime() {
           }
         }
       }
-      if (dmg > 0 && dmg < 500) {
-        targetPlant.eatFlashTimer = 0.11;
-      }
+      if (dmg > 0) flashDamagedPlant(targetPlant);
       if ((pFw === "PlantExplodeOVine" || pFwChain.includes("PlantExplodeOVine")) && targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
         const eovHit = targetPlant.m_framework.getWeaponSpawnOffset(this, z, dmg, pObbProps);
         if (eovHit && eovHit.handledFatal) {
@@ -4482,7 +4501,9 @@ export function installZombieRuntime() {
                 z._newspaperBurnedByFire = true;
               }
               if (!flagSet.has("no_sound") && ar.impactSoundEvent && typeof this._playSfx === "function") {
-                this._playSfx(ar.impactSoundEvent, (z.x - LAWN_X) / CELL_W);
+                // Armor::vfunc_13 (0x11519a0): 0.1 s throttle, and the projectile that hit it stays silent (zombie+0x68 bit 1)
+                this._playSfx(ar.impactSoundEvent, (z.x - LAWN_X) / CELL_W, "", 0.1);
+                z._armorSoundTime = this.time;
               }
               const arPct = ar.maxHp > 0 ? (ar.hp / ar.maxHp) : 0;
               this._w5c_execEntityArmorActions(z, ar, "HealthPercentage", arPct);
@@ -4491,7 +4512,8 @@ export function installZombieRuntime() {
             hitArmor = true;
             // ArmorTypes ImpactSoundEvent only: an invincible armor without one is hit silently
             if (!flagSet.has("no_sound") && ar.impactSoundEvent && typeof this._playSfx === "function") {
-              this._playSfx(ar.impactSoundEvent, (z.x - LAWN_X) / CELL_W);
+              this._playSfx(ar.impactSoundEvent, (z.x - LAWN_X) / CELL_W, "", 0.1);
+              z._armorSoundTime = this.time;
             }
           }
           if (!ar.passdamage) {
@@ -4509,7 +4531,7 @@ export function installZombieRuntime() {
           if (!ar.invincible && ar.hp <= 0 && !ar.broken) {
             ar.broken = true;
             if (!flagSet.has("no_sound") && ar.dropSoundEvent && typeof this._playSfx === "function") {
-              this._playSfx(ar.dropSoundEvent, (z.x - LAWN_X) / CELL_W);
+              this._playSfx(ar.dropSoundEvent, (z.x - LAWN_X) / CELL_W, "", 0.1); // sub_1152350
             }
             this._h3_syncArmorDamageLayer(ar);
             this._w5c_execEntityArmorActions(z, ar, "Destroy", 0);
@@ -4711,6 +4733,8 @@ export function installZombieRuntime() {
         z.zombossChargeState = null;
         if (z.zombossHomeX) z.x = z.zombossHomeX;
         this._h3_initZombossStage(z, nextStage);
+        if (!Array.isArray(this.bossDebris)) this.bossDebris = [];
+        this.bossDebris.push({ z, posted: 0, elapsed: 0 }); // BoardStep posts the stage change debris
         z.stunTimer = Math.max(z.stunTimer || 0, 1.5);
         z.hitFlashTimer = 0.25;
         return;
@@ -5476,27 +5500,14 @@ export function installZombieRuntime() {
 
       const countsToKilled = !(z.extraProps && (z.extraProps.CountsToZombiesKilled === false || z.extraProps.countsToZombiesKilled === false));
       if (countsToKilled) {
-        let scoreMult = 1;
-        const gridIdx = typeof this._h2_ensureGridIndex === "function" ? this._h2_ensureGridIndex() : null;
-        if (gridIdx && Array.isArray(this.gridItems)) {
-          for (let gi = 0; gi < this.gridItems.length; gi++) {
-            const g = this.gridItems[gi];
-            if (g && g.col === zColSafe && g.row === zRowSafe) {
-              const gm = gridIdx.byId.get(String(g.id || "").toLowerCase());
-              if (gm && gm.isScoreTile) {
-                scoreMult = Math.max(scoreMult, Number((gm.props && gm.props.ScoreMultiplier) || 2));
-              }
-            }
-          }
-        }
-        // Score and "defeat these zombies" ignore kills by a mower (damage flag 0x2000), friendly fire (0x100000) and
-        // hypnotized zombies (team 1); "defeat N zombies in T seconds" counts every kill.
-        const byPlayer = !z.hypnotized && !z._killedByMower && !z.mowedDown && !(z._lastDamageFlags || []).includes("friendly_fire");
+        scoreZombieKill(this, z);
+        // "Defeat these zombies" (0x12b6df0) ignores kills by a mower (damage flag 0x2000), friendly fire (0x100000), a
+        // zombie's own suicide (0x800000000) and hypnotized zombies (team 1); "defeat N zombies in T seconds" counts every kill.
+        const flags = z._lastDamageFlags || [];
+        const byPlayer = !z.hypnotized && !z._killedByMower && !z.mowedDown && !flags.includes("friendly_fire") && !flags.includes("suicide");
         if (byPlayer) {
-          // kill points: ScoreOverride (x1.3, x1.6, ... for zombie levels 2+) on a score tile multiplier
-          const baseScore = z.scoreOverride != null ? Math.max(0, Math.trunc(Number(z.scoreOverride) || 0)) : (z.wavePointCost || 100);
-          const lvl = Math.max(1, Number(z.zombieLevel || 1));
-          this.scoreTotal += Math.trunc(baseScore * (1 + (lvl - 1) * 0.3)) * scoreMult;
+          const typeName = String(z.typeName || z.id).toLowerCase();
+          this.defeatedTypeNames[typeName] = (this.defeatedTypeNames[typeName] || 0) + 1;
           this.defeatedByType[z.id.toLowerCase()] = (this.defeatedByType[z.id.toLowerCase()] || 0) + 1;
           if (z.typeName && z.typeName.toLowerCase() !== z.id.toLowerCase()) {
             this.defeatedByType[z.typeName.toLowerCase()] = (this.defeatedByType[z.typeName.toLowerCase()] || 0) + 1;

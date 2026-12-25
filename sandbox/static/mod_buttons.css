@@ -112,6 +112,9 @@ html[lang="vi"] :is(.mbtn, .tbtn, .sw-btn, .tier-btn, .lvs-seg-btn, .dtab, .src-
   cursor: pointer;
 }
 .lvs-close:hover, .dlg-close:hover { border: none; filter: brightness(1.15); }
+/* the close box is a tab, open at the bottom: it stands on the title bar's lower edge instead of floating in it */
+.dlg-titlebar > .dlg-close { align-self: flex-end; margin-bottom: -1px; }
+.lvs-top > .lvs-close { align-self: flex-end; margin-bottom: -9px; }
 
 /* Tick boxes use the game's own art: HotUI toggle tick boxes show MAINMENU_CHECKBOX_DISABLED when off and
    MAINMENU_CHECKBOX_ENABLED when on (HOTUI/ACCOUNTLINKENTRY.json "AccountLinkedCheckbox") */
@@ -135,3 +138,58 @@ input[type="checkbox"]:checked { background-image: url("/api/asset/ui/IMAGE_UI_M
 input[type="checkbox"]:hover:not(:disabled) { filter: brightness(1.12); }
 input[type="checkbox"]:active:not(:disabled) { filter: brightness(0.88); }
 input[type="checkbox"]:disabled { filter: grayscale(0.7) brightness(0.75); cursor: not-allowed; }
+
+/* objective workshop (objective_workshop/): the same buttons, tabs and close boxes as the rest of the editor */
+.obw-btn, .obw-chip, .obw-pickb, .obw-mode, .obw-fam, .obw-cond, .obw-sug {
+  height: 26px;
+  min-width: 28px;
+  padding: 0 9px 2px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image: var(--mod-slate) 13 13 15 13 fill / 5px 5px 6px 5px stretch;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
+  cursor: pointer;
+}
+.obw-btn:hover:not(:disabled), .obw-chip:hover, .obw-pickb:hover, .obw-mode:hover, .obw-fam:hover, .obw-cond:hover,
+.obw-sug:hover { filter: brightness(1.12); }
+.obw-btn:active:not(:disabled), .obw-chip:active, .obw-pickb:active, .obw-mode:active, .obw-fam:active, .obw-cond:active,
+.obw-sug:active { border-image-source: var(--mod-slate-down); }
+.obw-btn.go, .obw-btn.on, .obw-chip, .obw-mode.on, .obw-fam.on, .obw-cond.on { border-image-source: var(--mod-green); }
+.obw-btn.go:active:not(:disabled), .obw-chip:active { border-image-source: var(--mod-green-down); }
+.obw-btn:disabled { color: #c9c9c9; filter: grayscale(0.8) brightness(0.72); cursor: not-allowed; }
+.obw-btn.danger { color: #ffc2c2; }
+.obw-tab, .obw-step {
+  height: 26px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: transparent;
+  border-image: url("/api/asset/ui/IMAGE_UI_GENERIC_BLUETAB_DOWN.png") 14 14 6 14 fill / 7px 7px 3px 7px stretch;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 2px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.obw-tab:hover, .obw-step:hover:not(:disabled) { filter: brightness(1.12); }
+.obw-tab.on, .obw-step.on { border-image-source: url("/api/asset/ui/IMAGE_UI_GENERIC_GREENTAB_DOWN.png"); }
+.obw-x {
+  flex: none;
+  width: 30px;
+  height: 27px;
+  border: none;
+  background: url("/api/asset/ui/IMAGE_UI_GENERIC_CLOSE_BTN.png") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+.obw-x:hover { filter: brightness(1.15); }
+html[lang="en"] :is(.obw-btn, .obw-tab, .obw-step, .obw-chip, .obw-pickb, .obw-mode b, .obw-fam b, .obw-cond b) {
+  font-family: "PvZCafeteria", "Segoe UI", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+}

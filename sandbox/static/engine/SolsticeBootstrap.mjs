@@ -26,6 +26,7 @@ import { installBoardRender } from "./board/BoardRender.mjs";
 import { installBoardHud } from "./ui/BoardHud.mjs";
 import { installChallengeUI } from "./ui/ChallengeUI.mjs";
 import { installJukeboxWidget } from "./ui/JukeboxWidget.mjs";
+import { installMusicRoom } from "./ui/MusicRoom.mjs";
 
 import * as PlantRegistry from "./plants/PlantRegistry.mjs";
 import * as ZombieRegistry from "./zombies/ZombieRegistry.mjs";
@@ -62,6 +63,7 @@ export function bootSolsticeEngine() {
   installBoardHud();
   installChallengeUI();
   installJukeboxWidget();
+  installMusicRoom();
 
   // C++ class cores (core/CppCores.mjs): copy the vfunc_N / cpp* methods of the class modules onto the live classes
   if (g.PvZ2Apk && g.PvZ2Apk.RtClassRegistry) {

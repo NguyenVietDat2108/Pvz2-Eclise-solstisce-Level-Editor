@@ -1,18 +1,18 @@
 {
  "root": "sandbox/static/engine",
- "fileCount": 916,
+ "fileCount": 925,
  "files": [
   {
    "rel": "SolsticeBootstrap.mjs",
    "dir": "",
-   "lines": 94,
-   "bytes": 4173,
+   "lines": 96,
+   "bytes": 4250,
    "doc": "SolsticeBootstrap.mjs (?v=288) Pure ES6 Module Bootstrap for PvZ2 / ECLISE Solstice 1.0.2 60FPS Sandbox & Level Editor. Deterministic binary load sequence matching libPVZ2.so & libSnowie.so RTTI hierarchy, plus full registration of all per-",
    "exports": [
     {
      "kind": "function",
      "name": "bootSolsticeEngine",
-     "line": 40
+     "line": 41
     }
    ],
    "internalFns": [],
@@ -39,6 +39,7 @@
     "ui/BoardHud.mjs",
     "ui/ChallengeUI.mjs",
     "ui/JukeboxWidget.mjs",
+    "ui/MusicRoom.mjs",
     "plants/PlantRegistry.mjs",
     "zombies/ZombieRegistry.mjs",
     "gridItems/GridItemRegistry.mjs",
@@ -107,19 +108,19 @@
   {
    "rel": "anim/EffectsSystem.mjs",
    "dir": "anim",
-   "lines": 347,
-   "bytes": 14016,
+   "lines": 336,
+   "bytes": 13578,
    "doc": "EffectsSystem.mjs Visual & Weather Effects — Blueberry zap clouds, guaranteed part drops, splat lifetimes, frost winds, and Hurrikale lane gusts. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
      "kind": "function",
      "name": "stepBlueberryClouds",
-     "line": 11
+     "line": 9
     },
     {
      "kind": "function",
      "name": "spawnPartDropGuaranteed",
-     "line": 112
+     "line": 110
     },
     {
      "kind": "function",
@@ -134,22 +135,20 @@
     {
      "kind": "function",
      "name": "stepHurrikaleWaves",
-     "line": 287
+     "line": 276
     }
    ],
    "internalFns": [],
    "methods": [],
    "imports": [
-    "core/ViewportState.mjs",
-    "core/UpdateCaches.mjs",
-    "plants/PlantAbilitiesSystem.mjs"
+    "core/ViewportState.mjs"
    ]
   },
   {
    "rel": "anim/PopAnimRig.mjs",
    "dir": "anim",
-   "lines": 7709,
-   "bytes": 365875,
+   "lines": 7739,
+   "bytes": 368778,
    "doc": "============================================================================ PopAnimRig Runtime Support (solstice-engine-data/1 + solstice-pam/2) Consumes window.APK_COMPILED_RIGS (rigs.classes, slotRoles, commandDispatch) and OBB PAM v6 la",
    "exports": [
     {
@@ -898,8 +897,8 @@
   {
    "rel": "anim/rigs/PlantAnimRig_CeleryStalker.mjs",
    "dir": "anim/rigs",
-   "lines": 50,
-   "bytes": 1935,
+   "lines": 54,
+   "bytes": 2274,
    "doc": "PlantAnimRig_CeleryStalker.mjs libPVZ2.so PlantAnimRig_CeleryStalker (anim rig). Ported all 3 own C++ vtable slots from PlantAnimRig_CeleryStalker.cpp. RTTI Inheritance: PlantAnimRig_CeleryStalker -> PlantAnimRig -> PopAnimRig -> GameObject",
    "exports": [
     {
@@ -6531,8 +6530,8 @@
   {
    "rel": "audio/AudioSystem.mjs",
    "dir": "audio",
-   "lines": 157,
-   "bytes": 7215,
+   "lines": 179,
+   "bytes": 8633,
    "doc": "AudioSystem.mjs Stage Music & Audio Subsystems — Stage MusicSuffix resolution and ambient/event audio stepping. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
@@ -6543,7 +6542,7 @@
     {
      "kind": "function",
      "name": "stepAudioSubsystems",
-     "line": 32
+     "line": 37
     }
    ],
    "internalFns": [],
@@ -6636,19 +6635,223 @@
    "imports": []
   },
   {
+   "rel": "audio/WwiseMusicEngine.mjs",
+   "dir": "audio",
+   "lines": 686,
+   "bytes": 27438,
+   "doc": "The game's interactive world music, played straight from the Wwise music banks (/api/audio/music_graph): music switch decision trees, playlist containers, segments with entry/exit cues, clips with trims and volume automation, and the switch",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "wwiseHash",
+     "line": 8
+    },
+    {
+     "kind": "const",
+     "name": "WORLD_MUSIC_ROOT",
+     "line": 18
+    },
+    {
+     "kind": "const",
+     "name": "GROUP_WORLD",
+     "line": 19
+    },
+    {
+     "kind": "const",
+     "name": "GROUP_TYPE",
+     "line": 20
+    },
+    {
+     "kind": "const",
+     "name": "GROUP_PHASE",
+     "line": 21
+    },
+    {
+     "kind": "const",
+     "name": "GROUP_GENRE",
+     "line": 22
+    },
+    {
+     "kind": "const",
+     "name": "GENRE_NONE",
+     "line": 23
+    },
+    {
+     "kind": "const",
+     "name": "PHASE_STATES",
+     "line": 24
+    },
+    {
+     "kind": "function",
+     "name": "lowPassCutoffHz",
+     "line": 37
+    },
+    {
+     "kind": "const",
+     "name": "FADE_OUT_SHAPES",
+     "line": 46
+    },
+    {
+     "kind": "function",
+     "name": "walkSwitchTree",
+     "line": 56
+    },
+    {
+     "kind": "function",
+     "name": "musicTimeline",
+     "line": 107
+    },
+    {
+     "kind": "class",
+     "name": "WwiseMusicPlayer",
+     "line": 141
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "playlistTree",
+     "line": 83
+    },
+    {
+     "name": "segmentSeconds",
+     "line": 95
+    },
+    {
+     "name": "fadeCurve",
+     "line": 132
+    }
+   ],
+   "methods": [
+    "constructor",
+    "active",
+    "connect",
+    "ensureGraph",
+    "resolve",
+    "play",
+    "pause",
+    "resume",
+    "jingle",
+    "stop",
+    "timeline",
+    "position",
+    "_playing",
+    "seek",
+    "_makePlan",
+    "_planRound",
+    "_createVoice",
+    "_nextPending",
+    "_enter",
+    "_segment",
+    "_schedule",
+    "_scheduleClips",
+    "_automateLowPass",
+    "_automate",
+    "_fadeOut",
+    "_syncTime",
+    "_chain",
+    "_rule",
+    "_meter",
+    "_volume",
+    "_segmentInfo",
+    "_segments",
+    "_playlistTree",
+    "_playItem",
+    "_load",
+    "_startTimer",
+    "_pump",
+    "_stopSources",
+    "_dispose"
+   ],
+   "imports": []
+  },
+  {
+   "rel": "audio/WwiseSfxEngine.mjs",
+   "dir": "audio",
+   "lines": 641,
+   "bytes": 24838,
+   "doc": "The game's sound effects, played the way the Wwise banks describe them (/api/audio/sfx_graph, wwise_sfx.py). An event runs all of its actions (several Play actions are layers of one sound, each with its own delay), a random container picks ",
+   "exports": [
+    {
+     "kind": "class",
+     "name": "WwiseSfxPlayer",
+     "line": 53
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "curveValue",
+     "line": 31
+    }
+   ],
+   "methods": [
+    "constructor",
+    "ready",
+    "connect",
+    "ensureGraph",
+    "actionsOf",
+    "loops",
+    "setSwitch",
+    "setParam",
+    "post",
+    "_run",
+    "_goesOn",
+    "_remember",
+    "_pick",
+    "_switchValue",
+    "_plan",
+    "_mediaOf",
+    "_load",
+    "_pumpLoads",
+    "_fetch",
+    "_stereo",
+    "_treeMedia",
+    "_start",
+    "_finish",
+    "_dead",
+    "_broken",
+    "_play",
+    "_ramp",
+    "_until",
+    "_voice",
+    "_makeRoom",
+    "_under",
+    "_treeHas",
+    "_roll",
+    "_param",
+    "_curves",
+    "_live",
+    "_collectParams",
+    "_voiceGain",
+    "_stopVoice",
+    "_stopInstance",
+    "stopTarget",
+    "_breakTarget",
+    "stopEvents",
+    "hold"
+   ],
+   "imports": [
+    "audio/WwiseMusicEngine.mjs"
+   ]
+  },
+  {
    "rel": "board/Board.mjs",
    "dir": "board",
-   "lines": 7036,
-   "bytes": 325210,
+   "lines": 7545,
+   "bytes": 356167,
    "doc": "============================================================================ APK Board & Core Engine (engine/boardAndCore/Board.mjs) Mirrors libPVZ2.so Board : public Sexy::RtObject (60FPS Gameplay & Editor) ================================",
    "exports": [
     {
      "kind": "function",
      "name": "installBoard",
-     "line": 31
+     "line": 56
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "installViewOrigin",
+     "line": 42
+    }
+   ],
    "methods": [
     "_initApkModulesAndEntityLists",
     "get",
@@ -6661,6 +6864,9 @@
     "_screenToBoardX",
     "_boardToScreenX",
     "setUseLawnZoom",
+    "_levelStageBase",
+    "_resolveStageInfo",
+    "_stageArtId",
     "_promoteStageModuleToLevelStage",
     "getTileElevationBu",
     "_screenToBoardY",
@@ -6715,6 +6921,7 @@
     "getPlantCostumeOptions",
     "getEquippedPlantCostume",
     "cyclePlantCostume",
+    "battleCamX",
     "setStreetPreview",
     "setMode",
     "_w6c_seedRngFromState",
@@ -6742,6 +6949,8 @@
     "_w6c_shuffleBeghouledBoard",
     "_w6c_fillBeghouledCrater",
     "_w6c_triggerLevelVictory",
+    "_buildSetupWaveQueue",
+    "hitSetupQueue",
     "syncEditorState",
     "_spawnStreetPreviewDinos",
     "_canDirectHitGridItem",
@@ -6755,6 +6964,13 @@
     "startLoop",
     "stopLoop",
     "_playSfx",
+    "_setPlantLevelSwitch",
+    "start",
+    "pause",
+    "resume",
+    "position",
+    "stop",
+    "disconnect",
     "constructor",
     "_loadSavedPrefs",
     "savePrefs",
@@ -6774,13 +6990,24 @@
     "stopAllSfx",
     "_resolveStopUrls",
     "stopSfx",
+    "_switchNames",
     "_resolveEventUrls",
+    "_playPrizeJingle",
     "playSfx",
+    "_playFromBanks",
+    "sfxLoops",
     "setJukeboxOverride",
+    "musicGraph",
+    "musicRoomPlayer",
+    "setMusicRoom",
     "_resolveStageAmbientEvent",
     "_resolveAutoMinigameMusicType",
     "resolveEffectiveMusicPlan",
+    "_worldMusicRequest",
+    "_syncWorldMusic",
     "_desiredBgmTrack",
+    "_updateMusicDuck",
+    "_stepDuck",
     "syncBoardState",
     "USE_LAWN_ZOOM",
     "STAGE_ZOOM",
@@ -6797,11 +7024,16 @@
    "imports": [
     "levelModules/TideRuntime.mjs",
     "audio/WwiseBgmTable.mjs",
+    "audio/WwiseMusicEngine.mjs",
+    "audio/WwiseSfxEngine.mjs",
+    "board/OffLawnObjective.mjs",
     "core/BoardCoordinates.mjs",
     "core/UpdateCaches.mjs",
     "levelModules/ChallengeSystem.mjs",
     "levelModules/WaveSystem.mjs",
     "board/SpawnLanes.mjs",
+    "collectables/LawnCoins.mjs",
+    "collectables/RewardBag.mjs",
     "board/BoardStep.mjs",
     "gridItems/PortalSystem.mjs",
     "boardEntities/PirateStageRender.mjs"
@@ -6810,14 +7042,14 @@
   {
    "rel": "board/BoardInput.mjs",
    "dir": "board",
-   "lines": 1813,
-   "bytes": 84850,
+   "lines": 1790,
+   "bytes": 84970,
    "doc": "APK Board Input Controller (engine/boardAndCore/BoardInput.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installBoardInput",
-     "line": 4
+     "line": 8
     }
    ],
    "internalFns": [],
@@ -6835,26 +7067,29 @@
     "_trySwapEscapeRootWith",
     "_isDraggingSeedPacket",
     "_getSeedPlacementDragState",
-    "_sweepLawnCoinsToBank",
     "_bindCanvasEvents",
     "_resolveSandboxDropPlantTier",
     "applySandboxDrop"
    ],
    "imports": [
-    "core/UpdateCaches.mjs"
+    "core/BoardCoordinates.mjs",
+    "core/UpdateCaches.mjs",
+    "collectables/LawnCoins.mjs",
+    "collectables/RewardBag.mjs",
+    "board/OffLawnObjective.mjs"
    ]
   },
   {
    "rel": "board/BoardRender.mjs",
    "dir": "board",
-   "lines": 7585,
-   "bytes": 399462,
+   "lines": 7849,
+   "bytes": 415357,
    "doc": "APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installBoardRender",
-     "line": 21
+     "line": 27
     }
    ],
    "internalFns": [],
@@ -6873,8 +7108,11 @@
     "_h5_resolvePamAnchor",
     "_h5_ensureRenderLookups",
     "_h5_getGridMeta",
+    "_h5_isArtOffScreen",
+    "_h5_drawDisplacedTrapMarkers",
     "_h5_enrichGridEntity",
     "_h5_getRailSprites",
+    "_h5_drawRailcartSprite",
     "_h5_getRailcartCartSprite",
     "_h5_hasStageClass",
     "_h5_hasExactInList",
@@ -6906,10 +7144,13 @@
     "_h5_drawTideWater",
     "_h5_zombieTideSubmersion",
     "_h5_drawZombieTideRipple",
+    "_fillView",
     "render",
     "_h5_syncCanvasCursorRole",
     "_h5_hasZombieCondEnum",
     "_h5_computeZombieConditionVisualState",
+    "_h5_getPamClipBox",
+    "_h5_drawPrismBeam",
     "_h5_drawSplatPam",
     "_h5_drawThymeWarpFx",
     "_h5_getScoreTileTierSpec",
@@ -6917,6 +7158,8 @@
     "_h5_getCowboyGravestonePlankCalls",
     "_h5_drawCowboyGravestoneRig",
     "getGridItemPortraitDataUrl",
+    "_drawGroundShadow",
+    "_plantShadowSpec",
     "_h5_zombieCastsShadow",
     "_drawZombieEntity",
     "_h5_canSwapEscapeRootAtCell",
@@ -6926,10 +7169,16 @@
     "_drawHeldCursorPlant"
    ],
    "imports": [
+    "core/BoardCoordinates.mjs",
     "core/UpdateCaches.mjs",
     "levelModules/ChallengeSystem.mjs",
     "gridItems/PortalRender.mjs",
+    "board/OffLawnObjective.mjs",
+    "plants/LostPlants.mjs",
     "boardEntities/PirateStageRender.mjs",
+    "collectables/CollectableRender.mjs",
+    "collectables/LawnCoins.mjs",
+    "collectables/RewardBag.mjs",
     "zombies/ConditionsSystem.mjs",
     "pam/PamClipEvaluator.mjs",
     "pam/PamClipTimeline.mjs",
@@ -6939,14 +7188,14 @@
   {
    "rel": "board/BoardStep.mjs",
    "dir": "board",
-   "lines": 371,
-   "bytes": 17258,
+   "lines": 428,
+   "bytes": 20134,
    "doc": "stepBoard.mjs Board Frame Orchestrator — Deterministic per-frame board tick orchestrating all 12 subsystems in exact libPVZ2 frame order. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
      "kind": "function",
      "name": "stepBoard",
-     "line": 27
+     "line": 30
     }
    ],
    "internalFns": [],
@@ -6970,25 +7219,28 @@
     "gridItems/PortalSystem.mjs",
     "levelModules/TideRuntime.mjs",
     "gridItems/ProtectorShieldSystem.mjs",
-    "levelModules/WaveSystem.mjs"
+    "levelModules/WaveSystem.mjs",
+    "collectables/RewardBag.mjs",
+    "board/OffLawnObjective.mjs",
+    "levelModules/LevelScoring.mjs"
    ]
   },
   {
    "rel": "board/BoardUpdate.mjs",
    "dir": "board",
-   "lines": 134,
-   "bytes": 6543,
+   "lines": 136,
+   "bytes": 6633,
    "doc": "BoardUpdate.mjs Legacy compatibility bridge for Board prototype update hooks. The actual update logic lives in the ES6 modules under ./update/. Board-facing code imports those modules directly; this bridge only keeps the remaining legacy `b",
    "exports": [
     {
      "kind": "class",
      "name": "BoardUpdateHooks",
-     "line": 62
+     "line": 63
     },
     {
      "kind": "function",
      "name": "installBoardUpdate",
-     "line": 117
+     "line": 119
     }
    ],
    "internalFns": [],
@@ -7027,6 +7279,7 @@
     "_cellHasLilyPad",
     "_h4_isCellBlockedByRelocObstacle",
     "_h4_startPlantRelocation",
+    "_h4_pushPlantStack",
     "_h4_shovelCellPlantsArc",
     "_h4_pushContiguousPlantChain",
     "_h4_releaseStegoTailGrabbed",
@@ -7058,6 +7311,94 @@
     "projectiles/ProjectilePipeline.mjs",
     "zombies/ZombiePipeline.mjs",
     "board/BoardStep.mjs"
+   ]
+  },
+  {
+   "rel": "board/OffLawnObjective.mjs",
+   "dir": "board",
+   "lines": 304,
+   "bytes": 14106,
+   "doc": "OffLawnObjective.mjs What a level keeps off the lawn (columns outside 0..8): the sun meter (Magnifying Grass at columns 27-30, its statue at column -2, brought back on screen by PopAnimRenderOffset, HitRectAdjust and SpawnOffset), the proje",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "isOffLawnShooter",
+     "line": 39
+    },
+    {
+     "kind": "function",
+     "name": "resetOffLawnObjective",
+     "line": 77
+    },
+    {
+     "kind": "function",
+     "name": "addOffLawnGridItem",
+     "line": 101
+    },
+    {
+     "kind": "function",
+     "name": "tapOffLawnObjective",
+     "line": 110
+    },
+    {
+     "kind": "function",
+     "name": "stepOffLawnObjective",
+     "line": 133
+    },
+    {
+     "kind": "function",
+     "name": "drawOffLawnObjective",
+     "line": 265
+    },
+    {
+     "kind": "function",
+     "name": "drawOffLawnTraps",
+     "line": 276
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "screenOf",
+     "line": 29
+    },
+    {
+     "name": "boardOf",
+     "line": 34
+    },
+    {
+     "name": "buildShooter",
+     "line": 46
+    },
+    {
+     "name": "adopt",
+     "line": 85
+    },
+    {
+     "name": "hitByTrapShots",
+     "line": 159
+    },
+    {
+     "name": "launch",
+     "line": 183
+    },
+    {
+     "name": "land",
+     "line": 191
+    },
+    {
+     "name": "hurt",
+     "line": 239
+    },
+    {
+     "name": "drawHiddenItem",
+     "line": 283
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "core/ViewportState.mjs",
+    "levelModules/ChallengeSystem.mjs",
+    "projectiles/ProjectilePipeline.mjs"
    ]
   },
   {
@@ -8220,30 +8561,30 @@
   {
    "rel": "boardEntities/Dinosaur.mjs",
    "dir": "boardEntities",
-   "lines": 395,
-   "bytes": 15069,
+   "lines": 433,
+   "bytes": 16783,
    "doc": "Dinosaur.mjs libPVZ2.so Dinosaur (vtable 0x2497f70, 96 slots) -> Creature -> BoardEntity -> ... -> Sexy::RtObject. Shared engine behaviour of the dinosaurs, on the live objects of board.activeDinos (RtClassRegistry promotes them to their sp",
    "exports": [
     {
      "kind": "const",
      "name": "CREATURE_STATE",
-     "line": 25
+     "line": 24
     },
     {
      "kind": "const",
      "name": "ZCOND",
-     "line": 28
+     "line": 27
     },
     {
      "kind": "class",
      "name": "Dinosaur",
-     "line": 36
+     "line": 37
     }
    ],
    "internalFns": [
     {
      "name": "rigApi",
-     "line": 32
+     "line": 33
     }
    ],
    "methods": [
@@ -8283,8 +8624,11 @@
     "cppIsPlantSide",
     "cppIsDying",
     "cppIsHeld",
+    "cppIsMovable",
     "cppIsUnaffected",
-    "cppZombiesIn",
+    "cppZombieCell",
+    "cppZombiesAt",
+    "cppZombiesInGrid",
     "getBoardEntityTypeMask",
     "enterStateCSDinoRunAway",
     "updateStateCSDinoRunAway",
@@ -8301,9 +8645,9 @@
   {
    "rel": "boardEntities/DinosaurAnkylosaurus.mjs",
    "dir": "boardEntities",
-   "lines": 187,
-   "bytes": 5832,
-   "doc": "DinosaurAnkylosaurus.mjs libPVZ2.so DinosaurAnkylosaurus. Ported all 24 own C++ vtable slots (vfunc_16..vfunc_104). RTTI Inheritance: DinosaurAnkylosaurus -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObje",
+   "lines": 257,
+   "bytes": 9993,
+   "doc": "DinosaurAnkylosaurus.mjs libPVZ2.so DinosaurAnkylosaurus (vtable 0x241e930, 105 slots) -> Dinosaur -> Creature. OBB sheet DinoAnkylo@PropertySheets. Stands at x 744 (column 8) and idles. While a zombie it can hit is in columns ActivationGri",
    "exports": [
     {
      "kind": "class",
@@ -8311,44 +8655,46 @@
      "line": 27
     }
    ],
-   "internalFns": [
-    {
-     "name": "playDinoClip",
-     "line": 11
-    },
-    {
-     "name": "checkAnkyloTargetHook",
-     "line": 20
-    }
-   ],
+   "internalFns": [],
    "methods": [
+    "cppStepDinosaur",
+    "cppSpawn",
     "getGroundBaselineOrVisible",
-    "onSpawned",
     "getRenderLayerBase",
-    "enterStateCrsIdle",
-    "updateStateCrsIdle",
-    "exitStateCrsIdle",
-    "enterStateCrsWalk",
-    "updateStateCrsWalk",
-    "exitStateCrsWalk",
-    "onCreatureStateChanged",
-    "canInteractWithZombies",
-    "applyPerfumeCharm",
-    "hasReachedHomeColumn",
-    "onDinoActionCompleted",
-    "canAffectZombie",
+    "cppPlayIdle",
     "enterStateCSAnkyloEnter",
     "updateStateCSAnkyloEnter",
     "exitStateCSAnkyloEnter",
+    "cppOnEnterComplete",
+    "enterStateCrsIdle",
+    "cppOnIdleContinued",
     "enterStateCSAnkyloWithdraw",
     "updateStateCSAnkyloWithdraw",
     "exitStateCSAnkyloWithdraw",
     "enterStateCSAnkyloTailFlingZombies",
     "updateStateCSAnkyloTailFlingZombies",
-    "exitStateCSAnkyloTailFlingZombies"
+    "exitStateCSAnkyloTailFlingZombies",
+    "onCreatureStateChanged",
+    "cppOnAttackAnimComplete",
+    "cppTailTargets",
+    "cppTailReady",
+    "cppFlingTail",
+    "cppFlickAway",
+    "cppKnockBack",
+    "cppKnockBackCells",
+    "cppCellStopsFling",
+    "cppPlantHeight",
+    "cppOnZombieLanding",
+    "cppPlantInFront",
+    "cppChainCanMove",
+    "canInteractWithZombies",
+    "applyPerfumeCharm",
+    "canAffectZombie"
    ],
    "imports": [
-    "boardEntities/Dinosaur.mjs"
+    "boardEntities/Dinosaur.mjs",
+    "boardEntities/DinosaurRuntime.mjs",
+    "core/Collision2D.mjs"
    ]
   },
   {
@@ -8435,8 +8781,8 @@
   {
    "rel": "boardEntities/DinosaurRaptor.mjs",
    "dir": "boardEntities",
-   "lines": 224,
-   "bytes": 9078,
+   "lines": 219,
+   "bytes": 8654,
    "doc": "DinosaurRaptor.mjs libPVZ2.so DinosaurRaptor (vtable 0x24b2350, 99 slots) -> Dinosaur -> Creature. OBB sheet DinoRaptor@PropertySheets. It walks in from the right, patrols between its activation column and column 8 and kicks one zombie at a",
    "exports": [
     {
@@ -8484,174 +8830,136 @@
   {
    "rel": "boardEntities/DinosaurRuntime.mjs",
    "dir": "boardEntities",
-   "lines": 746,
-   "bytes": 33868,
-   "doc": "DinosaurRuntime.mjs Runtime orchestration for the promoted Dinosaur* boardEntities classes: street-preview dinos, Raptor/Stego/Ptero/T-Rex/Ankylo state machines, tail grabs, and contiguous plant-chain pushes. Lives beside the Dinosaur* clas",
+   "lines": 124,
+   "bytes": 5230,
+   "doc": "DinosaurRuntime.mjs Runtime side of the dinosaurs: street-preview dinos, stepping of the Dinosaur* class modules (which run their own state machines), and the contiguous plant-chain push.",
    "exports": [
     {
      "kind": "function",
      "name": "stepStreetPreviewDinos",
-     "line": 15
+     "line": 10
     },
     {
      "kind": "function",
      "name": "pushContiguousPlantChain",
-     "line": 64
+     "line": 59
     },
     {
      "kind": "function",
      "name": "pushAnkyloPlantChainLeft",
-     "line": 100
+     "line": 96
     },
     {
      "kind": "function",
      "name": "releaseStegoTailGrabbed",
-     "line": 104
+     "line": 101
     },
     {
      "kind": "function",
      "name": "advanceDinoIdleSeq",
-     "line": 116
+     "line": 105
     },
     {
      "kind": "function",
      "name": "stepDinos",
-     "line": 128
+     "line": 118
     }
    ],
    "internalFns": [],
    "methods": [],
    "imports": [
     "core/ViewportState.mjs",
-    "core/UpdateCaches.mjs",
-    "core/Collision2D.mjs",
-    "core/RtidHelpers.mjs",
     "plants/PlantAbilitiesSystem.mjs"
    ]
   },
   {
    "rel": "boardEntities/DinosaurStegosaurus.mjs",
    "dir": "boardEntities",
-   "lines": 347,
-   "bytes": 11608,
-   "doc": "DinosaurStegosaurus.mjs libPVZ2.so DinosaurStegosaurus. Ported from Solstice_64Bit.apk libPVZ2.so + libSnowie.so. RTTI Inheritance: DinosaurStegosaurus -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameObject ",
+   "lines": 371,
+   "bytes": 13985,
+   "doc": "DinosaurStegosaurus.mjs libPVZ2.so DinosaurStegosaurus (vtable 0x24c6bb0, 114 slots) -> Dinosaur -> Creature. OBB sheet DinoStego@PropertySheets. The head pops up in column ActivationGridX and waits; a zombie that walks up to it (two column",
    "exports": [
     {
      "kind": "class",
      "name": "DinosaurStegosaurus",
-     "line": 94
+     "line": 26
     }
    ],
-   "internalFns": [
-    {
-     "name": "getStegoProps",
-     "line": 29
-    },
-    {
-     "name": "setStegoState",
-     "line": 51
-    },
-    {
-     "name": "bindStegoClipCallback",
-     "line": 59
-    },
-    {
-     "name": "applyStegoSnowieTossHook",
-     "line": 67
-    },
-    {
-     "name": "stegoFlingCollectedZombies",
-     "line": 81
-    }
-   ],
+   "internalFns": [],
    "methods": [
-    "getGroundBaselineOrVisible",
-    "updateEntity",
-    "onSpawned",
+    "cppStepDinosaur",
+    "cppSpawn",
     "getRenderLayerBase",
-    "enterStateCrsIdle",
-    "updateStateCrsIdle",
-    "exitStateCrsIdle",
-    "enterStateCrsWalk",
-    "updateStateCrsWalk",
-    "exitStateCrsWalk",
-    "checkPerfumeCharmInCell",
-    "onCreatureStateChanged",
-    "canInteractWithZombies",
-    "applyPerfumeCharm",
-    "hasReachedHomeColumn",
-    "onDinoActionCompleted",
-    "canAffectZombie",
+    "cppPlayIdle",
+    "cppOnIdleContinued",
     "enterStateCSStegoEnter",
     "updateStateCSStegoEnter",
     "exitStateCSStegoEnter",
+    "cppOnEnterComplete",
     "enterStateCSStegoHeadWait",
     "updateStateCSStegoHeadWait",
     "exitStateCSStegoHeadWait",
     "enterStateCSStegoHeadAnnoyed",
     "updateStateCSStegoHeadAnnoyed",
     "exitStateCSStegoHeadAnnoyed",
+    "cppOnAnnoyedComplete",
     "enterStateCSStegoWithdraw",
     "updateStateCSStegoWithdraw",
     "exitStateCSStegoWithdraw",
+    "cppOnExitComplete",
     "enterStateCSStegoTailCollectZombies",
+    "cppReadyToFling",
     "updateStateCSStegoTailCollectZombies",
     "exitStateCSStegoTailCollectZombies",
+    "onDinoActionCompleted",
     "enterStateCSStegoTailFlingZombies",
     "updateStateCSStegoTailFlingZombies",
-    "exitStateCSStegoTailFlingZombies"
+    "exitStateCSStegoTailFlingZombies",
+    "onCreatureStateChanged",
+    "cppOnAttackAnimComplete",
+    "cppTailRect",
+    "cppGrab",
+    "cppHopAside",
+    "cppRelease",
+    "cppReleaseTail",
+    "cppFlingTail",
+    "cppSmashTail",
+    "cppCanCrush",
+    "canInteractWithZombies",
+    "applyPerfumeCharm",
+    "cppCharmRoutine",
+    "cppOnStartCharmedComplete",
+    "canAffectZombie"
    ],
    "imports": [
+    "core/Collision2D.mjs",
+    "core/ViewportState.mjs",
     "boardEntities/Dinosaur.mjs"
    ]
   },
   {
    "rel": "boardEntities/DinosaurTyrannosaurus.mjs",
    "dir": "boardEntities",
-   "lines": 293,
-   "bytes": 9510,
-   "doc": "DinosaurTyrannosaurus.mjs libPVZ2.so DinosaurTyrannosaurus. Ported from Solstice_64Bit.apk libPVZ2.so + libSnowie.so. RTTI Inheritance: DinosaurTyrannosaurus -> Dinosaur -> Creature -> BoardEntity -> ModularRealObject -> RealObject -> GameO",
+   "lines": 252,
+   "bytes": 8822,
+   "doc": "DinosaurTyrannosaurus.mjs libPVZ2.so DinosaurTyrannosaurus (vtable 0x2493e80, 114 slots) -> Dinosaur -> Creature. OBB sheet DinoTyrannosaurus@PropertySheets. Stomps in to column ActivationGridX and waits. A zombie anywhere in its lane makes",
    "exports": [
     {
      "kind": "class",
      "name": "DinosaurTyrannosaurus",
-     "line": 50
+     "line": 22
     }
    ],
-   "internalFns": [
-    {
-     "name": "setTyrannoState",
-     "line": 11
-    },
-    {
-     "name": "bindTyrannoClipCallback",
-     "line": 19
-    },
-    {
-     "name": "applyTyrannoSnowieRoarHook",
-     "line": 27
-    },
-    {
-     "name": "applyTyrannoSnowieEatHook",
-     "line": 39
-    }
-   ],
+   "internalFns": [],
    "methods": [
+    "cppStepDinosaur",
+    "cppSpawn",
     "getGroundBaselineOrVisible",
-    "getActionTriggerRect",
-    "enterStateCrsIdle",
-    "updateStateCrsIdle",
-    "exitStateCrsIdle",
-    "enterStateCrsWalk",
-    "updateStateCrsWalk",
-    "exitStateCrsWalk",
-    "onCreatureStateChanged",
-    "applyPerfumeCharm",
-    "collectTargetableZombiesInRect",
-    "canAffectZombie",
+    "cppPlayIdle",
     "enterStateCSTyrannoEnter",
     "updateStateCSTyrannoEnter",
     "exitStateCSTyrannoEnter",
+    "cppOnEnterComplete",
     "enterStateCSTyrannoWait",
     "updateStateCSTyrannoWait",
     "exitStateCSTyrannoWait",
@@ -8661,12 +8969,25 @@
     "enterStateCSTyrannoEat",
     "updateStateCSTyrannoEat",
     "exitStateCSTyrannoEat",
+    "cppOnAttackComplete",
+    "onCreatureStateChanged",
     "enterStateCSTyrannoCooldown",
     "updateStateCSTyrannoCooldown",
     "exitStateCSTyrannoCooldown",
     "enterStateCSTyrannoWithdraw",
     "updateStateCSTyrannoWithdraw",
-    "exitStateCSTyrannoWithdraw"
+    "exitStateCSTyrannoWithdraw",
+    "cppRoar",
+    "cppEat",
+    "canInteractWithZombies",
+    "applyPerfumeCharm",
+    "cppCharmRoutine",
+    "cppOnStartCharmedComplete",
+    "getActionTriggerRect",
+    "cppEatRect",
+    "cppLaneRect",
+    "collectTargetableZombiesInRect",
+    "canAffectZombie"
    ],
    "imports": [
     "boardEntities/Dinosaur.mjs"
@@ -9462,8 +9783,8 @@
   {
    "rel": "boardEntities/MowerSystem.mjs",
    "dir": "boardEntities",
-   "lines": 238,
-   "bytes": 11166,
+   "lines": 231,
+   "bytes": 10837,
    "doc": "MowerSystem.mjs Lawn Mowers — LawnMower trigger detection, lane traversal, zombie crushing, and SaveMowers tracking. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
@@ -9603,25 +9924,44 @@
   {
    "rel": "boardEntities/PlantGroup.mjs",
    "dir": "boardEntities",
-   "lines": 128,
-   "bytes": 4845,
+   "lines": 184,
+   "bytes": 7524,
    "doc": "PlantGroup.mjs libPVZ2.so PlantGroup: every live plant standing on one lawn cell, treated as one BoardEntity. RTTI Inheritance: PlantGroup -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Reference: sandbox/",
    "exports": [
     {
      "kind": "function",
      "name": "plantGroupLayerPriority",
-     "line": 23
+     "line": 24
     },
     {
      "kind": "class",
      "name": "PlantGroup",
-     "line": 31
+     "line": 32
+    },
+    {
+     "kind": "function",
+     "name": "isLilyPadPlant",
+     "line": 138
+    },
+    {
+     "kind": "function",
+     "name": "removeLilyPadsAt",
+     "line": 144
+    },
+    {
+     "kind": "function",
+     "name": "smashPlantStack",
+     "line": 166
     }
    ],
    "internalFns": [
     {
      "name": "_plantMeta",
-     "line": 18
+     "line": 19
+    },
+    {
+     "name": "_hasFramework",
+     "line": 130
     }
    ],
    "methods": [
@@ -9641,7 +9981,8 @@
     "getEntityTypeMask"
    ],
    "imports": [
-    "boardEntities/BoardEntityBase.mjs"
+    "boardEntities/BoardEntityBase.mjs",
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
@@ -9735,14 +10076,14 @@
   {
    "rel": "boardEntities/StageModule.mjs",
    "dir": "boardEntities",
-   "lines": 604,
-   "bytes": 25782,
+   "lines": 608,
+   "bytes": 26139,
    "doc": "StageModule.mjs libPVZ2.so StageModule + libSnowie.so UseLawnZoom overrides — complete C++ virtual slot port. RTTI Inheritance: StageModule -> LevelModule -> GameObject -> Sexy::RtObject Binary VTable: 0x23a25e0 (28 virtual slots) Live obje",
    "exports": [
     {
      "kind": "class",
      "name": "StageModule",
-     "line": 247
+     "line": 250
     }
    ],
    "internalFns": [
@@ -9764,19 +10105,19 @@
     },
     {
      "name": "applyStageMusicSwitchState",
-     "line": 90
+     "line": 92
     },
     {
      "name": "resolveStageMusicSwitches",
-     "line": 117
+     "line": 119
     },
     {
      "name": "ensureStageTexturesLoaded",
-     "line": 167
+     "line": 169
     },
     {
      "name": "computeSnowieStageCameraTransform",
-     "line": 222
+     "line": 225
     }
    ],
    "methods": [
@@ -9921,8 +10262,8 @@
   {
    "rel": "collectables/Collectable.mjs",
    "dir": "collectables",
-   "lines": 478,
-   "bytes": 19169,
+   "lines": 519,
+   "bytes": 21286,
    "doc": "APK Collectable, SunDropper & Currency Subsystem (engine/collectables/Collectable.mjs)",
    "exports": [
     {
@@ -9947,6 +10288,8 @@
     "_collectPfDrop",
     "_spawnSunOrb",
     "_collectSun",
+    "_spendableSun",
+    "_stepSunBank",
     "_collectEndLevelBag"
    ],
    "imports": [
@@ -10037,46 +10380,47 @@
   {
    "rel": "collectables/CollectableRender.mjs",
    "dir": "collectables",
-   "lines": 101,
-   "bytes": 4012,
+   "lines": 102,
+   "bytes": 4069,
    "doc": "CollectableRender.mjs Draws coins, gems, sprouts, money bags and the reward of a won level (libPVZ2 Collectable draw 0x652144). The PopAnims are centred on half their size and loop from the moment the collectable was made; collectables have",
    "exports": [
     {
      "kind": "function",
      "name": "drawLawnItems",
-     "line": 74
+     "line": 75
     },
     {
      "kind": "function",
      "name": "drawFlyingItems",
-     "line": 81
+     "line": 82
     },
     {
      "kind": "function",
      "name": "drawRewardBag",
-     "line": 85
+     "line": 86
     }
    ],
    "internalFns": [
     {
      "name": "silhouetteOf",
-     "line": 22
+     "line": 23
     },
     {
      "name": "drawCentredPam",
-     "line": 38
+     "line": 39
     },
     {
      "name": "drawBagImage",
-     "line": 49
+     "line": 50
     },
     {
      "name": "drawItem",
-     "line": 64
+     "line": 65
     }
    ],
    "methods": [],
    "imports": [
+    "core/BoardCoordinates.mjs",
     "core/EasingCurves.mjs",
     "core/ViewportState.mjs",
     "collectables/RewardBag.mjs"
@@ -10085,112 +10429,118 @@
   {
    "rel": "collectables/LawnCoins.mjs",
    "dir": "collectables",
-   "lines": 292,
-   "bytes": 10872,
+   "lines": 301,
+   "bytes": 11465,
    "doc": "LawnCoins.mjs Coins, gems, sprouts and money bags (libPVZ2 Collectable family). board.groundCoins falling or lying on the lawn, can be tapped, expire board.flyingCoins thrown out of a money bag or a mower, then on the way to the coin bank; ",
    "exports": [
     {
      "kind": "function",
      "name": "spawnLawnCollectable",
-     "line": 110
+     "line": 113
     },
     {
      "kind": "function",
      "name": "dropLoot",
-     "line": 136
+     "line": 139
     },
     {
      "kind": "function",
      "name": "dropCollectableFan",
-     "line": 144
+     "line": 147
     },
     {
      "kind": "function",
      "name": "zombieGroundPoint",
-     "line": 152
+     "line": 155
+    },
+    {
+     "kind": "function",
+     "name": "projectileBoardPoint",
+     "line": 161
     },
     {
      "kind": "function",
      "name": "throwCoin",
-     "line": 171
+     "line": 180
     },
     {
      "kind": "function",
      "name": "burstMoneyBag",
-     "line": 183
+     "line": 192
     },
     {
      "kind": "function",
      "name": "collectLawnItem",
-     "line": 194
+     "line": 203
     },
     {
      "kind": "function",
      "name": "collectAllLawnItems",
-     "line": 209
+     "line": 218
     },
     {
      "kind": "function",
      "name": "lawnItemAt",
-     "line": 216
+     "line": 225
     },
     {
      "kind": "function",
      "name": "stepLawnItems",
-     "line": 228
+     "line": 237
     },
     {
      "kind": "function",
      "name": "stepFlyingItems",
-     "line": 253
+     "line": 262
     },
     {
      "kind": "function",
      "name": "stepCoinCounter",
-     "line": 275
+     "line": 284
     }
    ],
    "internalFns": [
     {
      "name": "findSpec",
-     "line": 45
+     "line": 47
     },
     {
      "name": "kindOf",
-     "line": 50
+     "line": 52
     },
     {
      "name": "syncWorldPosition",
-     "line": 57
+     "line": 59
     },
     {
      "name": "moveItem",
-     "line": 64
+     "line": 66
     },
     {
      "name": "makeItem",
-     "line": 71
+     "line": 73
     },
     {
      "name": "spawnSun",
-     "line": 94
+     "line": 96
     },
     {
      "name": "bankPoint",
-     "line": 157
+     "line": 166
     },
     {
      "name": "sendToBank",
-     "line": 162
+     "line": 171
     },
     {
      "name": "bankItem",
-     "line": 248
+     "line": 257
     }
    ],
    "methods": [],
    "imports": [
     "collectables/CollectableMotion.mjs",
+    "core/BoardCoordinates.mjs",
     "core/EasingCurves.mjs",
     "core/ViewportState.mjs"
    ]
@@ -10198,8 +10548,8 @@
   {
    "rel": "collectables/RewardBag.mjs",
    "dir": "collectables",
-   "lines": 170,
-   "bytes": 6685,
+   "lines": 176,
+   "bytes": 6944,
    "doc": "RewardBag.mjs What happens after the last zombie (libPVZ2 Board sub_ab3960, reward drop sub_5eee78, reward collected sub_5efc90, VictoryOutroModule sub_5f2684). board.endLevelBag is the bag from the drop until the white fade.",
    "exports": [
     {
@@ -10209,28 +10559,33 @@
     },
     {
      "kind": "function",
-     "name": "launchRewardBag",
+     "name": "rememberLastZombie",
      "line": 40
     },
     {
      "kind": "function",
+     "name": "launchRewardBag",
+     "line": 45
+    },
+    {
+     "kind": "function",
      "name": "stepRewardBag",
-     "line": 79
+     "line": 85
     },
     {
      "kind": "function",
      "name": "isOnRewardBag",
-     "line": 94
+     "line": 100
     },
     {
      "kind": "function",
      "name": "tapRewardBag",
-     "line": 147
+     "line": 153
     },
     {
      "kind": "function",
      "name": "stepRewardOutro",
-     "line": 164
+     "line": 170
     }
    ],
    "internalFns": [
@@ -10244,11 +10599,11 @@
     },
     {
      "name": "removeMower",
-     "line": 103
+     "line": 109
     },
     {
      "name": "scheduleMowerShower",
-     "line": 125
+     "line": 131
     }
    ],
    "methods": [],
@@ -10261,8 +10616,8 @@
   {
    "rel": "core/BoardCoordinates.mjs",
    "dir": "core",
-   "lines": 309,
-   "bytes": 11965,
+   "lines": 356,
+   "bytes": 15529,
    "doc": "BoardCoordinates.mjs Exact 4-Space Isotropic Coordinate Pipeline derived from libPVZ2.so & libSnowie.so: 1. 600p Board Space (RealObject::m_position = {x, y, z}, Board::Board @ 0xa99d24, rodata 0x1bcbeb0): BOARD_LAWN_X = 200.0, BOARD_LAWN_Y",
    "exports": [
     {
@@ -10271,116 +10626,147 @@
      "line": 20
     },
     {
+     "kind": "const",
+     "name": "DESIGN_WIDTH",
+     "line": 48
+    },
+    {
+     "kind": "const",
+     "name": "WIDE_VIEW_MARGIN_X",
+     "line": 49
+    },
+    {
+     "kind": "const",
+     "name": "BATTLE_CAM_X",
+     "line": 53
+    },
+    {
+     "kind": "const",
+     "name": "HUD_SHIFT_LEFT",
+     "line": 56
+    },
+    {
+     "kind": "const",
+     "name": "HUD_SHIFT_RIGHT",
+     "line": 57
+    },
+    {
      "kind": "function",
      "name": "computeViewportGeometry",
-     "line": 44
+     "line": 59
     },
     {
      "kind": "function",
      "name": "getViewportUseLawnZoom",
-     "line": 124
+     "line": 143
     },
     {
      "kind": "function",
      "name": "setViewportUseLawnZoom",
-     "line": 128
+     "line": 147
     },
     {
      "kind": "function",
      "name": "onViewportSpaceChange",
-     "line": 154
+     "line": 173
     },
     {
      "kind": "const",
      "name": "VIEWPORT_SPACE",
-     "line": 161
+     "line": 180
+    },
+    {
+     "kind": "function",
+     "name": "computeIntroCamera",
+     "line": 215
     },
     {
      "kind": "function",
      "name": "gridToBoardX",
-     "line": 186
+     "line": 233
     },
     {
      "kind": "function",
      "name": "gridToBoardY",
-     "line": 190
+     "line": 237
     },
     {
      "kind": "function",
      "name": "plantDrawBoardY",
-     "line": 194
+     "line": 241
     },
     {
      "kind": "function",
      "name": "boardToColumn",
-     "line": 198
+     "line": 245
     },
     {
      "kind": "function",
      "name": "boardToRow",
-     "line": 202
+     "line": 249
     },
     {
      "kind": "function",
      "name": "boardToScreenX",
-     "line": 206
+     "line": 253
     },
     {
      "kind": "function",
      "name": "boardToScreenY",
-     "line": 210
+     "line": 257
     },
     {
      "kind": "function",
      "name": "screenToBoardX",
-     "line": 214
+     "line": 261
     },
     {
      "kind": "function",
      "name": "screenToBoardY",
-     "line": 218
+     "line": 265
     },
     {
      "kind": "function",
      "name": "gridToScreenGroundPos",
-     "line": 222
+     "line": 269
     },
     {
      "kind": "function",
      "name": "gridToScreenPlantPos",
-     "line": 229
+     "line": 276
     },
     {
      "kind": "function",
      "name": "screenToGridCell",
-     "line": 236
+     "line": 283
     },
     {
      "kind": "function",
      "name": "boxesOverlap600p",
-     "line": 250
+     "line": 297
     },
     {
      "kind": "function",
      "name": "computePlantHitRect600p",
-     "line": 263
+     "line": 310
     },
     {
      "kind": "function",
      "name": "computeZombieBox600p",
-     "line": 279
+     "line": 326
     }
    ],
    "internalFns": [
     {
      "name": "_readStoredUseLawnZoom",
-     "line": 109
+     "line": 128
     }
    ],
    "methods": [
     "USE_LAWN_ZOOM",
     "STAGE_ZOOM",
     "VIEWPORT_WIDTH",
+    "ORIGIN_X",
     "VIEWPORT_HEIGHT",
     "LAWN_X",
     "LAWN_Y",
@@ -10436,8 +10822,8 @@
   {
    "rel": "core/Collision2D.mjs",
    "dir": "core",
-   "lines": 257,
-   "bytes": 10026,
+   "lines": 260,
+   "bytes": 10186,
    "doc": "Collision2D.mjs 2D Collision & Trajectory Math — Segment-box intersection, collision mask bitfields, ground-plane raycasts, circle-rect tests, and lobbed launch arcs. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 mod",
    "exports": [
     {
@@ -10463,12 +10849,12 @@
     {
      "kind": "function",
      "name": "circleIntersectsRectBoard",
-     "line": 221
+     "line": 224
     },
     {
      "kind": "function",
      "name": "makeTosserLaunchArc",
-     "line": 231
+     "line": 234
     }
    ],
    "internalFns": [],
@@ -10775,8 +11161,8 @@
   {
    "rel": "core/UpdateCaches.mjs",
    "dir": "core",
-   "lines": 718,
-   "bytes": 30207,
+   "lines": 734,
+   "bytes": 31255,
    "doc": "UpdateCaches.mjs Runtime Caches & Entity Metadata — Compiled rig/catalog cache hydration, board-to-screen projections, and plant/zombie/grid metadata lookups. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
@@ -10787,52 +11173,57 @@
     {
      "kind": "function",
      "name": "boardToScreenXFromSim",
-     "line": 597
+     "line": 599
     },
     {
      "kind": "function",
      "name": "getZombieWinConfig",
-     "line": 602
+     "line": 604
     },
     {
      "kind": "function",
      "name": "getZombieWinScreenX",
-     "line": 650
+     "line": 652
     },
     {
      "kind": "function",
      "name": "getPlantMeta",
-     "line": 654
+     "line": 656
     },
     {
      "kind": "function",
      "name": "getPlantTierProps",
-     "line": 661
+     "line": 663
     },
     {
      "kind": "function",
      "name": "getZombieMeta",
-     "line": 672
+     "line": 674
     },
     {
      "kind": "function",
      "name": "getGridMeta",
-     "line": 679
+     "line": 681
+    },
+    {
+     "kind": "function",
+     "name": "laneWideGridSpan",
+     "line": 692
     },
     {
      "kind": "function",
      "name": "zombiePamId",
-     "line": 688
+     "line": 704
     },
     {
      "kind": "function",
      "name": "plantHeightName",
-     "line": 696
+     "line": 712
     },
     {
      "kind": "function",
      "name": "getStageDoorwayWorldX",
-     "line": 708
+     "line": 724
     }
    ],
    "internalFns": [],
@@ -10933,6 +11324,11 @@
     },
     {
      "kind": "export",
+     "name": "boxesOverlap600p",
+     "line": 726
+    },
+    {
+     "kind": "export",
      "name": "DamageFlags",
      "line": 726
     },
@@ -10944,11 +11340,6 @@
     {
      "kind": "export",
      "name": "ZombieCondition",
-     "line": 726
-    },
-    {
-     "kind": "export",
-     "name": "boxesOverlap600p",
      "line": 726
     },
     {
@@ -11691,7 +12082,7 @@
    "rel": "gridItems/GridItemGoldTile.mjs",
    "dir": "gridItems",
    "lines": 155,
-   "bytes": 5990,
+   "bytes": 6094,
    "doc": "GridItemGoldTile.mjs Pure ES6 implementation of libPVZ2.so GridItemGoldTile. RTTI Inheritance: GridItemGoldTile -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Bound Solstic",
    "exports": [
     {
@@ -12805,14 +13196,14 @@
   {
    "rel": "gridItems/GridItemRuntime.mjs",
    "dir": "gridItems",
-   "lines": 2601,
-   "bytes": 134123,
+   "lines": 2672,
+   "bytes": 138501,
    "doc": "APK GridItem, GridItemRailcart & PowerTile Subsystem (engine/gridItems/GridItem.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installGridItemRuntime",
-     "line": 3
+     "line": 4
     }
    ],
    "internalFns": [],
@@ -12899,10 +13290,16 @@
     "_r4_applyGridDestructionSideEffects",
     "_w6c_spawnVaseContents",
     "_w6c_smashVaseAt",
+    "_installPlantTarget",
+    "_beginGridDeathAnim",
     "_destroyGridItemAt",
     "_recordDestroyedGridItem",
     "_r4_fireGridTrapProjectile",
+    "_r4_stepProjectileTrap",
     "_r4_hasTriggeringEntityOnTile",
+    "_spawnTrapFire",
+    "_updateTrapFires",
+    "_burnTrapFireTile",
     "_updateGridItems",
     "_isPushableBlock",
     "_spawnTroglobiteBlockAt",
@@ -12915,7 +13312,9 @@
     "_pushChainFrom",
     "_shatterIceBlockItem"
    ],
-   "imports": []
+   "imports": [
+    "collectables/LawnCoins.mjs"
+   ]
   },
   {
    "rel": "gridItems/GridItemSacrificeTile.mjs",
@@ -13182,8 +13581,8 @@
   {
    "rel": "gridItems/GridItemSystem.mjs",
    "dir": "gridItems",
-   "lines": 357,
-   "bytes": 17098,
+   "lines": 381,
+   "bytes": 18179,
    "doc": "GridItemSystem.mjs Grid Items & Minecarts — Pirate plank gap checks, surfboard shatter, Roman Healer staff drops, minecarts, pushable ice blocks, lava/crater decay, and gravestone spawners. Extracted cleanly from monolithic BoardUpdate.mjs ",
    "exports": [
     {
@@ -13214,12 +13613,12 @@
     {
      "kind": "function",
      "name": "isBiteableObstacleGridItem",
-     "line": 258
+     "line": 281
     },
     {
      "kind": "function",
      "name": "destroyGridItemWithEffects",
-     "line": 281
+     "line": 304
     }
    ],
    "internalFns": [],
@@ -14010,85 +14409,220 @@
   {
    "rel": "levelModules/ChallengeSystem.mjs",
    "dir": "levelModules",
-   "lines": 442,
-   "bytes": 19167,
+   "lines": 592,
+   "bytes": 27941,
    "doc": "ChallengeSystem.mjs Challenges, Mold & Minigames — StarChallenge failure/victory checks, mold visual syncing, Beghouled snapshots, and Zomboss/minigame tick. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
      "kind": "function",
+     "name": "hasLimit",
+     "line": 14
+    },
+    {
+     "kind": "function",
+     "name": "spendSun",
+     "line": 20
+    },
+    {
+     "kind": "function",
      "name": "countDefeatedForFilter",
-     "line": 11
+     "line": 33
     },
     {
      "kind": "function",
      "name": "resolveDestroyGridCount",
-     "line": 41
+     "line": 63
     },
     {
      "kind": "function",
      "name": "triggerObjectiveFail",
-     "line": 68
+     "line": 94
+    },
+    {
+     "kind": "function",
+     "name": "stepPlantLosses",
+     "line": 110
+    },
+    {
+     "kind": "function",
+     "name": "plantsLostText",
+     "line": 133
+    },
+    {
+     "kind": "function",
+     "name": "stepKillInTime",
+     "line": 168
+    },
+    {
+     "kind": "function",
+     "name": "levelTimerMinutes",
+     "line": 175
+    },
+    {
+     "kind": "function",
+     "name": "stepObjectiveSuccess",
+     "line": 183
+    },
+    {
+     "kind": "function",
+     "name": "stepSimultaneousPlants",
+     "line": 207
+    },
+    {
+     "kind": "function",
+     "name": "conditionChallengeProps",
+     "line": 214
+    },
+    {
+     "kind": "function",
+     "name": "zombieHasCondition",
+     "line": 225
+    },
+    {
+     "kind": "function",
+     "name": "stepZombieConditionCount",
+     "line": 232
+    },
+    {
+     "kind": "function",
+     "name": "zombieAtFlowerLine",
+     "line": 248
     },
     {
      "kind": "function",
      "name": "stepObjectiveVisualStates",
-     "line": 80
+     "line": 254
     },
     {
      "kind": "function",
      "name": "syncMoldVisualState",
-     "line": 166
+     "line": 338
     },
     {
      "kind": "function",
      "name": "snapshotBeghouledPlantCells",
-     "line": 221
+     "line": 395
     },
     {
      "kind": "function",
      "name": "countLiveHostileZombies",
-     "line": 234
+     "line": 408
     },
     {
      "kind": "function",
      "name": "stepMinigamesAndZomboss",
-     "line": 247
+     "line": 421
     },
     {
      "kind": "function",
      "name": "evaluateEndOfLevelChallenges",
-     "line": 388
+     "line": 564
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "onPlantLost",
+     "line": 137
+    },
+    {
+     "name": "loseOnePlant",
+     "line": 159
+    }
+   ],
    "methods": [],
    "imports": [
     "core/ViewportState.mjs",
     "core/UpdateCaches.mjs",
-    "core/RtidHelpers.mjs"
+    "core/RtidHelpers.mjs",
+    "plants/LostPlants.mjs"
+   ]
+  },
+  {
+   "rel": "levelModules/CustomObjectives.mjs",
+   "dir": "levelModules",
+   "lines": 246,
+   "bytes": 12173,
+   "doc": "CustomObjectives.mjs Objective workshop, sandbox side. The preview engine keeps one objective per class in flat keys of state.challenges and judges those itself; this module adds only challenges.extraObjectives (a second objective of a clas",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "totalKills",
+     "line": 24
+    },
+    {
+     "kind": "const",
+     "name": "countDefeated",
+     "line": 29
+    },
+    {
+     "kind": "const",
+     "name": "countDestroyed",
+     "line": 30
+    },
+    {
+     "kind": "const",
+     "name": "OBJECTIVE_CLASSES",
+     "line": 39
+    },
+    {
+     "kind": "function",
+     "name": "stepCustomObjectives",
+     "line": 150
+    },
+    {
+     "kind": "function",
+     "name": "judgeCustomObjectives",
+     "line": 173
+    },
+    {
+     "kind": "function",
+     "name": "customHudItems",
+     "line": 187
+    },
+    {
+     "kind": "function",
+     "name": "customCardEntries",
+     "line": 206
+    },
+    {
+     "kind": "function",
+     "name": "installCustomObjectives",
+     "line": 221
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "memoOf",
+     "line": 143
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "levelModules/ChallengeSystem.mjs",
+    "collectables/RewardBag.mjs"
    ]
   },
   {
    "rel": "levelModules/EconomySystem.mjs",
    "dir": "levelModules",
-   "lines": 374,
-   "bytes": 17015,
+   "lines": 307,
+   "bytes": 14458,
    "doc": "EconomySystem.mjs SeedBank, Conveyor & Collectables — Seed packet cooldowns, conveyor belt spawning, sky sun, SunBomb detonation, ground coins, and PlantFood drops. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 modul",
    "exports": [
     {
      "kind": "function",
      "name": "stepSeedBankOrConveyor",
-     "line": 11
+     "line": 12
     },
     {
      "kind": "function",
      "name": "stepSunAndCollectables",
-     "line": 92
+     "line": 21
     },
     {
      "kind": "function",
      "name": "detonateSunBomb",
-     "line": 343
+     "line": 276
     }
    ],
    "internalFns": [],
@@ -14096,14 +14630,15 @@
    "imports": [
     "core/ViewportState.mjs",
     "core/UpdateCaches.mjs",
-    "collectables/LawnCoins.mjs"
+    "collectables/LawnCoins.mjs",
+    "levelModules/LootTable.mjs"
    ]
   },
   {
    "rel": "levelModules/LevelModuleRegistry.mjs",
    "dir": "levelModules",
-   "lines": 634,
-   "bytes": 23612,
+   "lines": 636,
+   "bytes": 23805,
    "doc": "LevelModuleRegistry.mjs Dedicated Pure ES6 LevelModule & WaveAction C++ class hierarchy for PvZ2 / ECLISE Solstice 1.0.2 (libPVZ2.so & libSnowie.so). Registers all level-objective, victory, mower, music, wave-action, and terrain-elevation c",
    "exports": [
     {
@@ -14249,22 +14784,22 @@
     {
      "kind": "class",
      "name": "PlantCooldownModifierProperties",
-     "line": 502
+     "line": 504
     },
     {
      "kind": "class",
      "name": "PlantCooldownModifierModule",
-     "line": 516
+     "line": 518
     },
     {
      "kind": "class",
      "name": "PlantFullRowChallenge",
-     "line": 555
+     "line": 557
     },
     {
      "kind": "const",
      "name": "CLASS_REGISTRY",
-     "line": 601
+     "line": 603
     }
    ],
    "internalFns": [],
@@ -14300,32 +14835,144 @@
    ]
   },
   {
+   "rel": "levelModules/LevelScoring.mjs",
+   "dir": "levelModules",
+   "lines": 114,
+   "bytes": 5775,
+   "doc": "LevelScoring.mjs Points of a StarChallengeTargetScore level (LevelScoringSubsystem): the values come from the LEVELSCORINGRULES record that the level's LevelScoringModuleProperties names in ScoringRulesType.",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "scoringRules",
+     "line": 30
+    },
+    {
+     "kind": "function",
+     "name": "scoreZombieKill",
+     "line": 84
+    },
+    {
+     "kind": "function",
+     "name": "stepLevelScoring",
+     "line": 95
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "sourceObjects",
+     "line": 25
+    },
+    {
+     "name": "basePoints",
+     "line": 46
+    },
+    {
+     "name": "tileMultiplier",
+     "line": 57
+    },
+    {
+     "name": "addPoints",
+     "line": 73
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "core/ViewportState.mjs"
+   ]
+  },
+  {
+   "rel": "levelModules/LootTable.mjs",
+   "dir": "levelModules",
+   "lines": 122,
+   "bytes": 5156,
+   "doc": "LootTable.mjs Which zombies carry coins, gems and sprouts, and when they drop them. libPVZ2 sub_894154 rolls the drops of a level from the LootTable \"DefaultLootTable\", sub_8d417c hands them to the zombies of the wave lists, picked by WaveP",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "rollLevelLoot",
+     "line": 29
+    },
+    {
+     "kind": "function",
+     "name": "assignZombieLoot",
+     "line": 97
+    },
+    {
+     "kind": "function",
+     "name": "dropZombieLoot",
+     "line": 109
+    },
+    {
+     "kind": "function",
+     "name": "stepZombieLoot",
+     "line": 116
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "moduleData",
+     "line": 17
+    },
+    {
+     "name": "wavePointCost",
+     "line": 23
+    },
+    {
+     "name": "planLevelLoot",
+     "line": 56
+    },
+    {
+     "name": "overrideFor",
+     "line": 83
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "collectables/LawnCoins.mjs",
+    "core/UpdateCaches.mjs"
+   ]
+  },
+  {
    "rel": "levelModules/SeedBankModule.mjs",
    "dir": "levelModules",
-   "lines": 4486,
-   "bytes": 212486,
+   "lines": 4805,
+   "bytes": 231186,
    "doc": "APK SeedBankModule & SeedChooser (engine/levelModules/SeedBankModule.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installSeedBankModule",
-     "line": 4
+     "line": 5
     }
    ],
    "internalFns": [],
    "methods": [
     "_h1_getTierStat",
     "_h1_computePacketCost",
-    "_h1_formatStatLabel",
     "_chooserMaxScroll",
     "_getSeedSlotLayout",
     "_getSeedPacketTargetY",
     "_getSeedPacketRect",
     "_makePacketEntry",
+    "_packetTierLocked",
+    "_levelFixedTier",
+    "_isTierSetByLevel",
     "_isChooserPlantTierLocked",
     "_resolveChooserPlantTier",
     "_updatePacketTier",
     "_buildSeedPacketsFromState",
+    "_initConveyorBelt",
+    "_isBeltPacket",
+    "_beltPackets",
+    "_seedColumnIndex",
+    "_beltRect",
+    "_makeBeltPacket",
+    "_beltTypeCount",
+    "_beltEntryWeight",
+    "_dropConveyorPacket",
+    "_updateBeltSpeed",
+    "_beltDropDelay",
+    "_stepConveyorBelt",
     "_buildChooserPool",
     "_resortChooserPool",
     "_saveChooserFavorites",
@@ -14347,10 +14994,14 @@
     "_openTierUpgradeModal",
     "_cycleChooserGlobalTier",
     "_applyChooserGlobalTier",
+    "_isChooserPlantBanned",
     "_selectChooserGridPlantAt",
     "_handleChooserMouseDown",
     "_getGrayPlantPortrait",
     "_resolvePacketLevelTabTier",
+    "_drawUnusablePacketCard",
+    "_drawPacketTierTab",
+    "_drawPacketCost",
     "_drawPacketCard",
     "_drawSingleSeedPacket",
     "_isChooserHiddenLayerToken",
@@ -14359,9 +15010,12 @@
     "_isAlmanacPreviewPending",
     "_drawChooserPlantPreview",
     "_drawCardBackdropCenterCropped",
+    "warmUpMenus",
     "openAlmanac",
     "_getAlmanacLayout",
     "_drawAlmanacCard9Slice",
+    "_drawAlmanacCard3Slice",
+    "_drawAlmanacPictureFrame",
     "_getAlmanacZombiePacketFrameCanvas",
     "_getAlmanacTierCardRect",
     "_getAlmanacPlantPool",
@@ -14394,22 +15048,25 @@
     "_getAlmanacZombieName",
     "_getAlmanacZombieText",
     "_getAlmanacZombieLayerState",
+    "_getAlmanacPamFrameSpan",
     "_getAlmanacZombieCardCanvas",
     "getZombiePortraitDataUrl",
     "_renderChooserAlmanacOverlay",
+    "_tierModalLayout",
     "_drawChooserCardSprite",
     "_drawChooserButtonDarkenedGreen",
     "_renderSeedChooser"
    ],
    "imports": [
-    "levelModules/LevelModuleRegistry.mjs"
+    "levelModules/LevelModuleRegistry.mjs",
+    "core/BoardCoordinates.mjs"
    ]
   },
   {
    "rel": "levelModules/StageModule.mjs",
    "dir": "levelModules",
-   "lines": 251,
-   "bytes": 12115,
+   "lines": 277,
+   "bytes": 13611,
    "doc": "APK StageModule & MusicalJam Subsystem (engine/levelModules/StageModule.mjs)",
    "exports": [
     {
@@ -14426,6 +15083,7 @@
     "_r4_popBoomboxJamOverride",
     "_w5c_hasJamZombiesModule",
     "_h3_getStageModuleObjdata",
+    "_ownStageObject",
     "_h3_pickStageEntityId",
     "_h3_pickZombieByCppClass"
    ],
@@ -14475,8 +15133,8 @@
   {
    "rel": "levelModules/TideRuntime.mjs",
    "dir": "levelModules",
-   "lines": 200,
-   "bytes": 8572,
+   "lines": 211,
+   "bytes": 9425,
    "doc": "TideRuntime.mjs The sea level of tide levels, as libPVZ2.so TideModule keeps it. TideModule (+0x18) holds the level as a float: the number of water columns counted from the lawn's right edge. BoardRegionTideWater covers x >= boardRight - le",
    "exports": [
     {
@@ -14511,13 +15169,18 @@
     },
     {
      "kind": "function",
+     "name": "sinkIntoTideWater",
+     "line": 110
+    },
+    {
+     "kind": "function",
      "name": "floodTideRegion",
-     "line": 112
+     "line": 132
     },
     {
      "kind": "function",
      "name": "stepTide",
-     "line": 178
+     "line": 186
     }
    ],
    "internalFns": [
@@ -14543,14 +15206,14 @@
   {
    "rel": "levelModules/WaveManagerModule.mjs",
    "dir": "levelModules",
-   "lines": 2011,
-   "bytes": 97881,
+   "lines": 2167,
+   "bytes": 109555,
    "doc": "APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installWaveManagerModule",
-     "line": 7
+     "line": 10
     }
    ],
    "internalFns": [],
@@ -14559,17 +15222,28 @@
     "_r4_getNimbleSpeedMultiplier",
     "_h3_resolveBannerMessage",
     "_h3_resolveStatefulRow",
+    "_h3_waveEntryX",
     "_h3_resolveSpawnPattern",
     "_h3_resolveActionPlantfoodCount",
     "_h3_expandActionZombieList",
     "_h3_resolveDinoSpec",
     "_rollNextWaveHpThreshold",
+    "_h3_waveHpCountsArmor",
+    "_h3_zombieWaveHp",
+    "_h3_currentWaveRemainingHp",
+    "_h3_escalationConfig",
+    "_h3_spendEscalationPoints",
+    "_h3_buildEscalation",
+    "_h3_flagWaveInterval",
+    "_h3_isFlagWave",
     "_buildRuntimeWaves",
     "_rollPfIndices",
-    "_h3_estimateZombieTotalHp",
+    "_h3_estimateZombieWaveHp",
     "_executeWaveEvent",
     "_h3_executeRawWaveAction",
+    "_h3_switchWaveMusic",
     "triggerNextWave",
+    "_h3_pickStormCells",
     "_spawnStormZombie",
     "_spawnRisingZombie",
     "_resolveDinoHomeScreenX",
@@ -14589,8 +15263,8 @@
   {
    "rel": "levelModules/WaveSystem.mjs",
    "dir": "levelModules",
-   "lines": 141,
-   "bytes": 6280,
+   "lines": 136,
+   "bytes": 6252,
    "doc": "WaveSystem.mjs Wave Progression & Outro — Pre-start street zombie idle stepping, wave progression triggers, and end-of-level victory bag outro. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
@@ -14606,7 +15280,7 @@
     {
      "kind": "function",
      "name": "stepVictoryOutro",
-     "line": 111
+     "line": 106
     }
    ],
    "internalFns": [],
@@ -14655,8 +15329,8 @@
   {
    "rel": "pam/PamClipEvaluator.mjs",
    "dir": "pam",
-   "lines": 961,
-   "bytes": 42844,
+   "lines": 984,
+   "bytes": 44105,
    "doc": "PamClipEvaluator.mjs Port ES6 của lõi đánh giá clip PAM trong BoardRender.mjs (legacy installBoardRender): hiệu chỉnh động học, ghép lớp 1-1, nội suy ma trận có xoay, vòng lặp kín (_loopClosesOnF0) và các vai trò clip lặp/một lần. Thân hàm ",
    "exports": [
     {
@@ -14766,6 +15440,39 @@
    ]
   },
   {
+   "rel": "plants/LostPlants.mjs",
+   "dir": "plants",
+   "lines": 108,
+   "bytes": 5465,
+   "doc": "LostPlants.mjs IntensiveCarrotRevivalSubsystem (0xe42424): the grid of plants lost on the lawn that Intensive Carrot can bring back, and the grey pictures of them shown while the carrot's packet is held.",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "recordLostPlant",
+     "line": 35
+    },
+    {
+     "kind": "function",
+     "name": "drawRevivablePlants",
+     "line": 69
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "canComeBack",
+     "line": 23
+    },
+    {
+     "name": "heldCarrot",
+     "line": 50
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "core/ViewportState.mjs"
+   ]
+  },
+  {
    "rel": "plants/Plant.mjs",
    "dir": "plants",
    "lines": 287,
@@ -14803,131 +15510,138 @@
   {
    "rel": "plants/PlantAbilitiesSystem.mjs",
    "dir": "plants",
-   "lines": 866,
-   "bytes": 37437,
+   "lines": 897,
+   "bytes": 39803,
    "doc": "PlantAbilitiesSystem.mjs Plant Abilities & Interactions — Warming checks, Thyme Warp, Potato Mine swell, Stallia, Stunion, Gumnut, Spring Bean, multi-directional 2D firing, Torchwood death lane fire, plant squishing, and plant relocation. E",
    "exports": [
     {
      "kind": "function",
      "name": "isWarmPlantEntity",
-     "line": 13
+     "line": 14
     },
     {
      "kind": "function",
      "name": "startThymeWarpFx",
-     "line": 28
+     "line": 29
     },
     {
      "kind": "function",
      "name": "startPotatoMineSwell",
-     "line": 37
+     "line": 38
     },
     {
      "kind": "function",
      "name": "triggerStalliaAttack",
-     "line": 52
+     "line": 53
     },
     {
      "kind": "function",
      "name": "triggerStunionAttack",
-     "line": 60
+     "line": 61
     },
     {
      "kind": "function",
      "name": "computeGumnutBarrierHp",
-     "line": 85
+     "line": 86
     },
     {
      "kind": "function",
      "name": "rankGumnutCandidates",
-     "line": 96
+     "line": 97
     },
     {
      "kind": "function",
      "name": "triggerGumnutAttack",
-     "line": 128
+     "line": 129
     },
     {
      "kind": "function",
      "name": "isValidSpringbeanTarget",
-     "line": 146
+     "line": 147
     },
     {
      "kind": "function",
      "name": "bounceZombieWithSpringbean",
-     "line": 157
+     "line": 158
     },
     {
      "kind": "function",
      "name": "canMultiDirPlantAttack2D",
-     "line": 211
+     "line": 212
     },
     {
      "kind": "function",
      "name": "fireMultiDirPlantAttack2D",
-     "line": 263
+     "line": 264
     },
     {
      "kind": "function",
      "name": "triggerTorchwoodDeathLaneFire",
-     "line": 372
+     "line": 373
     },
     {
      "kind": "function",
      "name": "squishPlant",
-     "line": 381
+     "line": 382
     },
     {
      "kind": "function",
      "name": "cellHasLilyPad",
-     "line": 731
+     "line": 709
     },
     {
      "kind": "function",
      "name": "isCellBlockedByRelocObstacle",
-     "line": 747
+     "line": 725
     },
     {
      "kind": "function",
      "name": "startPlantRelocation",
-     "line": 760
+     "line": 740
+    },
+    {
+     "kind": "function",
+     "name": "pushPlantStack",
+     "line": 809
     },
     {
      "kind": "function",
      "name": "shovelCellPlantsArc",
-     "line": 817
+     "line": 848
     }
    ],
    "internalFns": [],
    "methods": [],
    "imports": [
     "core/ViewportState.mjs",
+    "boardEntities/PlantGroup.mjs",
     "core/UpdateCaches.mjs",
     "core/Collision2D.mjs",
     "core/RtidHelpers.mjs",
-    "levelModules/ChallengeSystem.mjs"
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
    "rel": "plants/PlantAilmint.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 894,
+   "lines": 53,
+   "bytes": 2339,
    "doc": "PlantAilmint.mjs Pure ES6 implementation of libPVZ2.so PlantAilmint. RTTI Inheritance: PlantAilmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2471da8 (127 virtual slots) Bound Solstice Entities: (base / dynami",
    "exports": [
     {
      "kind": "class",
      "name": "PlantAilmint",
-     "line": 11
+     "line": 12
     }
    ],
    "internalFns": [],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "triggerEmpowermintWaveAction"
    ],
    "imports": [
-    "plants/PlantEmpowermint.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantEmpowermint.mjs"
    ]
   },
   {
@@ -15164,14 +15878,14 @@
   {
    "rel": "plants/PlantArmamint.mjs",
    "dir": "plants",
-   "lines": 176,
-   "bytes": 7769,
+   "lines": 173,
+   "bytes": 7581,
    "doc": "PlantArmamint.mjs Pure ES6 implementation of libPVZ2.so PlantArmamint. RTTI Inheritance: PlantArmamint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24730a8 (127 virtual slots) Bound Solstice Entities: bombardmint",
    "exports": [
     {
      "kind": "class",
      "name": "PlantArmamint",
-     "line": 129
+     "line": 126
     }
    ],
    "internalFns": [
@@ -15719,23 +16433,38 @@
   {
    "rel": "plants/PlantBombardmint.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 933,
+   "lines": 148,
+   "bytes": 6939,
    "doc": "PlantBombardmint.mjs Pure ES6 implementation of libPVZ2.so PlantBombardmint. RTTI Inheritance: PlantBombardmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24718e8 (127 virtual slots) Bound Solstice Entities: (b",
    "exports": [
     {
      "kind": "class",
      "name": "PlantBombardmint",
-     "line": 11
+     "line": 52
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppShared",
+     "line": 13
+    },
+    {
+     "name": "cppIsBombardTarget",
+     "line": 18
+    },
+    {
+     "name": "cppPickBombardCell",
+     "line": 24
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "triggerEmpowermintWaveAction",
+    "detonateBombardBlast"
    ],
    "imports": [
-    "plants/PlantEmpowermint.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantEmpowermint.mjs"
    ]
   },
   {
@@ -15800,44 +16529,44 @@
   {
    "rel": "plants/PlantBonkchoy.mjs",
    "dir": "plants",
-   "lines": 601,
-   "bytes": 22835,
+   "lines": 605,
+   "bytes": 23240,
    "doc": "PlantBonkchoy.mjs Pure ES6 implementation of libPVZ2.so PlantBonkchoy. RTTI Inheritance: PlantBonkchoy -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243a120 (121 virtual slots) Bound Solstice Entities: bonkchoy, iz_bonkchoy",
    "exports": [
     {
      "kind": "class",
      "name": "PlantBonkchoy",
-     "line": 162
+     "line": 165
     }
    ],
    "internalFns": [
     {
      "name": "cppResolvePlantEntity",
-     "line": 16
+     "line": 17
     },
     {
      "name": "cppGetLayoutMetrics",
-     "line": 20
+     "line": 21
     },
     {
      "name": "cppScreenToBoardX",
-     "line": 30
+     "line": 31
     },
     {
      "name": "cppIsUppercutExcludedCritter",
-     "line": 38
+     "line": 39
     },
     {
      "name": "cppIsKillingBlowOnZombie",
-     "line": 46
+     "line": 47
     },
     {
      "name": "cppScanSideTargets",
-     "line": 58
+     "line": 59
     },
     {
      "name": "cppSelectBonkAttackPlan",
-     "line": 101
+     "line": 104
     }
    ],
    "methods": [
@@ -15858,7 +16587,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantFramework.mjs",
+    "core/UpdateCaches.mjs"
    ]
   },
   {
@@ -15885,14 +16615,14 @@
   {
    "rel": "plants/PlantBowlingBulb.mjs",
    "dir": "plants",
-   "lines": 739,
-   "bytes": 29466,
+   "lines": 746,
+   "bytes": 30231,
    "doc": "PlantBowlingBulb.mjs Pure ES6 implementation of libPVZ2.so PlantBowlingBulb. RTTI Inheritance: PlantBowlingBulb -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2445f78 (121 virtual slots) Bound Solstice Entities: bowlingbulb",
    "exports": [
     {
      "kind": "class",
      "name": "PlantBowlingBulb",
-     "line": 171
+     "line": 193
     }
    ],
    "internalFns": [
@@ -15943,6 +16673,10 @@
     {
      "name": "cppHasTargetInActionRange",
      "line": 146
+    },
+    {
+     "name": "cppStartReloadClip",
+     "line": 172
     }
    ],
    "methods": [
@@ -16359,8 +17093,8 @@
   {
    "rel": "plants/PlantCeleryStalker.mjs",
    "dir": "plants",
-   "lines": 625,
-   "bytes": 24269,
+   "lines": 621,
+   "bytes": 24414,
    "doc": "PlantCeleryStalker.mjs Pure ES6 implementation of libPVZ2.so PlantCeleryStalker. RTTI Inheritance: PlantCeleryStalker -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243a4f8 (121 virtual slots) Bound Solstice Entities: celerystalker, i",
    "exports": [
     {
@@ -16424,68 +17158,72 @@
   {
    "rel": "plants/PlantChardGuard.mjs",
    "dir": "plants",
-   "lines": 667,
-   "bytes": 29059,
+   "lines": 677,
+   "bytes": 29803,
    "doc": "PlantChardGuard.mjs Pure ES6 implementation of libPVZ2.so PlantChardGuard. RTTI Inheritance: PlantChardGuard -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2456e98 (121 virtual slots) Bound Solstice Entities: chardguard, custom_chardg",
    "exports": [
     {
      "kind": "class",
      "name": "PlantChardGuard",
-     "line": 317
+     "line": 326
     }
    ],
    "internalFns": [
     {
      "name": "cppResolvePlantEntity",
-     "line": 16
+     "line": 17
     },
     {
      "name": "cppEnsureEventSet",
-     "line": 20
+     "line": 21
     },
     {
      "name": "cppGetLayoutMetrics",
-     "line": 27
+     "line": 28
     },
     {
      "name": "cppResolveChardGuardProps",
-     "line": 40
+     "line": 41
     },
     {
      "name": "cppSyncRigLeafCount",
-     "line": 57
+     "line": 58
     },
     {
      "name": "cppGetChardClipDuration",
-     "line": 73
+     "line": 74
     },
     {
      "name": "cppIsClipFinished",
-     "line": 83
+     "line": 84
     },
     {
      "name": "cppGetPlantBoardPos",
-     "line": 89
+     "line": 90
+    },
+    {
+     "name": "cppIsDinoBullyThreat",
+     "line": 104
     },
     {
      "name": "cppHasZombieInProximity",
-     "line": 100
+     "line": 109
     },
     {
      "name": "cppHasZombieTouchingBody",
-     "line": 126
+     "line": 135
     },
     {
      "name": "cppEnterChardState",
-     "line": 153
+     "line": 162
     },
     {
      "name": "cppDispatchChardClipEvents",
-     "line": 251
+     "line": 260
     },
     {
      "name": "cppFlingZombieViaTosser",
-     "line": 281
+     "line": 290
     }
    ],
    "methods": [
@@ -16504,7 +17242,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantFramework.mjs",
+    "core/UpdateCaches.mjs"
    ]
   },
   {
@@ -16845,23 +17584,37 @@
   {
    "rel": "plants/PlantConcealmint.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 931,
+   "lines": 107,
+   "bytes": 4754,
    "doc": "PlantConcealmint.mjs Pure ES6 implementation of libPVZ2.so PlantConcealmint. RTTI Inheritance: PlantConcealmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2473608 (127 virtual slots) Bound Solstice Entities: (b",
    "exports": [
     {
      "kind": "class",
      "name": "PlantConcealmint",
-     "line": 11
+     "line": 38
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppShared",
+     "line": 12
+    },
+    {
+     "name": "cppHasChain",
+     "line": 16
+    },
+    {
+     "name": "cppIsUnswallowable",
+     "line": 23
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "triggerEmpowermintWaveAction"
    ],
    "imports": [
-    "plants/PlantEmpowermint.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantEmpowermint.mjs"
    ]
   },
   {
@@ -16925,6 +17678,23 @@
    "imports": [
     "plants/PlantFramework.mjs"
    ]
+  },
+  {
+   "rel": "plants/PlantDamageFlash.mjs",
+   "dir": "plants",
+   "lines": 9,
+   "bytes": 356,
+   "doc": "Plant::vfunc_35 (0x1278a14, TakeDamage): a damaged plant flashes for 0.25 s (sub_1279020 0x1279020), at most once every 0.5 s (plant +0xd8), so a plant that is being eaten blinks.",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "flashDamagedPlant",
+     "line": 3
+    }
+   ],
+   "internalFns": [],
+   "methods": [],
+   "imports": []
   },
   {
    "rel": "plants/PlantDandelion.mjs",
@@ -17468,10 +18238,20 @@
   {
    "rel": "plants/PlantEmpowermint.mjs",
    "dir": "plants",
-   "lines": 401,
-   "bytes": 16163,
+   "lines": 398,
+   "bytes": 16260,
    "doc": "PlantEmpowermint.mjs Pure ES6 implementation of libPVZ2.so PlantEmpowermint. RTTI Inheritance: PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2440f18 (127 virtual slots) Bound Solstice Entities: (base / dynamic class)",
    "exports": [
+    {
+     "kind": "function",
+     "name": "cppResolveEmpowermintPlant",
+     "line": 12
+    },
+    {
+     "kind": "function",
+     "name": "cppResolveEmpowermintProps",
+     "line": 20
+    },
     {
      "kind": "class",
      "name": "PlantEmpowermint",
@@ -17480,16 +18260,8 @@
    ],
    "internalFns": [
     {
-     "name": "cppResolveEmpowermintPlant",
-     "line": 12
-    },
-    {
      "name": "cppGetEmpowermintBoardTime",
      "line": 16
-    },
-    {
-     "name": "cppResolveEmpowermintProps",
-     "line": 20
     },
     {
      "name": "cppResolveMintClipDurations",
@@ -17574,8 +18346,8 @@
   {
    "rel": "plants/PlantEndurian.mjs",
    "dir": "plants",
-   "lines": 571,
-   "bytes": 22229,
+   "lines": 570,
+   "bytes": 22183,
    "doc": "PlantEndurian.mjs Pure ES6 implementation of libPVZ2.so PlantEndurian. RTTI Inheritance: PlantEndurian -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24584d8 (121 virtual slots) Bound Solstice Entities: endurian",
    "exports": [
     {
@@ -17684,30 +18456,37 @@
   {
    "rel": "plants/PlantEnlightenmint.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 930,
+   "lines": 71,
+   "bytes": 3255,
    "doc": "PlantEnlightenmint.mjs Pure ES6 implementation of libPVZ2.so PlantEnlightenmint. RTTI Inheritance: PlantEnlightenmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2470f68 (127 virtual slots) Bound Solstice Entiti",
    "exports": [
     {
+     "kind": "function",
+     "name": "cppResolveEnlightenmintSunAmount",
+     "line": 15
+    },
+    {
      "kind": "class",
      "name": "PlantEnlightenmint",
-     "line": 11
+     "line": 39
     }
    ],
    "internalFns": [],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "triggerEmpowermintWaveAction"
    ],
    "imports": [
     "plants/PlantEmpowermint.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantSunflower.mjs"
    ]
   },
   {
    "rel": "plants/PlantEscapeRoot.mjs",
    "dir": "plants",
-   "lines": 555,
-   "bytes": 19984,
+   "lines": 558,
+   "bytes": 20246,
    "doc": "PlantEscapeRoot.mjs Pure ES6 implementation of libPVZ2.so PlantEscapeRoot. RTTI Inheritance: PlantEscapeRoot -> PlantFramework -> Sexy::RtObject Binary VTable: 0x246a268 (121 virtual slots) Bound Solstice Entities: escaperoot, escaperoot_so",
    "exports": [
     {
@@ -18023,6 +18802,11 @@
     },
     {
      "kind": "export",
+     "name": "boxesOverlap600p",
+     "line": 385
+    },
+    {
+     "kind": "export",
      "name": "DamageFlags",
      "line": 385
     },
@@ -18034,11 +18818,6 @@
     {
      "kind": "export",
      "name": "ZombieCondition",
-     "line": 385
-    },
-    {
-     "kind": "export",
-     "name": "boxesOverlap600p",
      "line": 385
     },
     {
@@ -18083,14 +18862,14 @@
   {
    "rel": "plants/PlantFrameworkRuntime.mjs",
    "dir": "plants",
-   "lines": 16654,
-   "bytes": 863416,
+   "lines": 16825,
+   "bytes": 876784,
    "doc": "APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installPlantFrameworkRuntime",
-     "line": 3
+     "line": 6
     }
    ],
    "internalFns": [],
@@ -18126,7 +18905,6 @@
     "_h2_resolvePlantTierProfile",
     "_h2_isInstantTriggerFramework",
     "_h2_normalizeExtraProps",
-    "_h2_countsToPlantLoss",
     "_h2_resolveInstantClipKey",
     "_h2_resolveInstantFuseSeconds",
     "tryPlantFromPacket",
@@ -18163,6 +18941,7 @@
     "_h2_initTrue3DLobTrajectory",
     "_activateSinglePlantPF",
     "_h2_restoreCrushCappedPlants",
+    "_isPlantCellCloaked",
     "_isPlantTargetable",
     "_detonatePotatoMine",
     "_isWarmPlant",
@@ -18193,11 +18972,13 @@
     "_spawnBlueberryCloud",
     "_zapZombieWithBlueberry",
     "_castWitchHazelOnZombie",
+    "_moonflowerCountSunFriends",
     "_emitPlantSunAction",
     "_h2_triggerDandelionWindBurst",
     "_h2_resolveMintFramework",
     "_h2_resolveMintFamily",
     "_h2_plantMatchesMintFamily",
+    "_h2_scheduleMintClassWave",
     "_h2_triggerPowerMintEntry",
     "_h2_triggerBoingsettaPulse",
     "_h2_eruptLavaGuava",
@@ -18231,7 +19012,10 @@
     "_w6b_stepElectricCurrant",
     "_w6b_stepZoybeanPod"
    ],
-   "imports": []
+   "imports": [
+    "levelModules/ChallengeSystem.mjs",
+    "plants/PlantDamageFlash.mjs"
+   ]
   },
   {
    "rel": "plants/PlantFumeshroom.mjs",
@@ -18456,45 +19240,82 @@
   {
    "rel": "plants/PlantGoldbloom.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 861,
-   "doc": "PlantGoldbloom.mjs Pure ES6 implementation of libPVZ2.so PlantGoldbloom. RTTI Inheritance: PlantGoldbloom -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243b220 (121 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 166,
+   "bytes": 6685,
+   "doc": "PlantGoldbloom.mjs Pure ES6 implementation of libPVZ2.so PlantGoldbloom. RTTI Inheritance: PlantGoldbloom -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243b220 (121 virtual slots) Bound Solstice Entities: (base / dynamic class) State",
    "exports": [
     {
      "kind": "class",
      "name": "PlantGoldbloom",
-     "line": 11
+     "line": 33
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppGoldbloomPlant",
+     "line": 24
+    },
+    {
+     "name": "cppGoldbloomAction",
+     "line": 28
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "canReceivePlantFood",
+    "initPlantFramework",
+    "startBloom",
+    "resolveBloomClip",
+    "produceSun",
+    "canBeShovelled",
+    "canBeTargetedByZombieEat",
+    "canFireWeaponAction",
+    "isPlantUntargetableLow",
+    "syncPlantAnimRigClips"
    ],
    "imports": [
-    "plants/PlantFramework.mjs"
+    "core/CppCores.mjs",
+    "plants/PlantFramework.mjs",
+    "plants/PlantSunflower.mjs",
+    "plants/PlantEnlightenmint.mjs"
    ]
   },
   {
    "rel": "plants/PlantGoldLeaf.mjs",
    "dir": "plants",
-   "lines": 34,
-   "bytes": 1178,
-   "doc": "PlantGoldLeaf.mjs Pure ES6 implementation of libPVZ2.so PlantGoldLeaf. RTTI Inheritance: PlantGoldLeaf -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2459318 (121 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 154,
+   "bytes": 5867,
+   "doc": "PlantGoldLeaf.mjs Pure ES6 implementation of libPVZ2.so PlantGoldLeaf. RTTI Inheritance: PlantGoldLeaf -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2459318 (121 virtual slots) Bound Solstice Entities: (base / dynamic class) Note: in",
    "exports": [
     {
      "kind": "class",
      "name": "PlantGoldLeaf",
-     "line": 11
+     "line": 35
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppGoldLeafPlant",
+     "line": 19
+    },
+    {
+     "name": "cppPlaceGoldTile",
+     "line": 25
+    }
+   ],
    "methods": [
     "constructor",
     "canReceivePlantFood",
-    "onInit",
-    "onUpdate"
+    "initPlantFramework",
+    "onPlantRemoving",
+    "canBeTargetedByZombieEat",
+    "canFireWeaponAction",
+    "onPlantAnimEvent",
+    "isPlantUntargetableLow",
+    "syncPlantAnimRigClips"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -19053,8 +19874,8 @@
   {
    "rel": "plants/PlantHollyKnight.mjs",
    "dir": "plants",
-   "lines": 567,
-   "bytes": 23381,
+   "lines": 568,
+   "bytes": 23502,
    "doc": "PlantHollyKnight.mjs Pure ES6 implementation of libPVZ2.so PlantHollyKnight. RTTI Inheritance: PlantHollyKnight -> PlantFramework -> Sexy::RtObject Binary VTable: 0x246fa58 (121 virtual slots) Bound Solstice Entities: hollyknight",
    "exports": [
     {
@@ -19265,14 +20086,19 @@
   {
    "rel": "plants/PlantHotPotato.mjs",
    "dir": "plants",
-   "lines": 433,
-   "bytes": 17422,
+   "lines": 445,
+   "bytes": 18188,
    "doc": "PlantHotPotato.mjs Pure ES6 implementation of libPVZ2.so PlantHotPotato. RTTI Inheritance: PlantHotPotato -> PlantFramework -> Sexy::RtObject Bound Solstice Entities: hotpotato",
    "exports": [
     {
+     "kind": "function",
+     "name": "applyHotPotatoMeltScale",
+     "line": 144
+    },
+    {
      "kind": "class",
      "name": "PlantHotPotato",
-     "line": 204
+     "line": 215
     }
    ],
    "internalFns": [
@@ -19294,15 +20120,15 @@
     },
     {
      "name": "cppSpawnIceBlockPuddle",
-     "line": 79
+     "line": 78
     },
     {
      "name": "cppApplyProximityMeltDps",
-     "line": 112
+     "line": 110
     },
     {
      "name": "cppFinishMeltingTarget",
-     "line": 144
+     "line": 156
     }
    ],
    "methods": [
@@ -19480,8 +20306,8 @@
   {
    "rel": "plants/PlantIceburg.mjs",
    "dir": "plants",
-   "lines": 503,
-   "bytes": 19642,
+   "lines": 501,
+   "bytes": 19543,
    "doc": "PlantIceburg.mjs Pure ES6 implementation of libPVZ2.so PlantIceburg. RTTI Inheritance: PlantIceburg -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244d0e8 (121 virtual slots) Bound Solstice Entities: iceburg, custom_iceburg",
    "exports": [
     {
@@ -19555,8 +20381,8 @@
   {
    "rel": "plants/PlantImitater.mjs",
    "dir": "plants",
-   "lines": 248,
-   "bytes": 9080,
+   "lines": 249,
+   "bytes": 9132,
    "doc": "PlantImitater.mjs Pure ES6 implementation of libPVZ2.so PlantImitater. RTTI Inheritance: PlantImitater -> PlantFramework -> Sexy::RtObject Binary VTable: 0x245fc18 (121 virtual slots) Bound Solstice Entities: imitater",
    "exports": [
     {
@@ -19722,14 +20548,14 @@
   {
    "rel": "plants/PlantIntensiveCarrot.mjs",
    "dir": "plants",
-   "lines": 284,
-   "bytes": 11328,
+   "lines": 283,
+   "bytes": 11326,
    "doc": "PlantIntensiveCarrot.mjs Pure ES6 implementation of libPVZ2.so PlantIntensiveCarrot. RTTI Inheritance: PlantIntensiveCarrot -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244ffc8 (121 virtual slots) Bound Solstice Entities: intensivec",
    "exports": [
     {
      "kind": "class",
      "name": "PlantIntensiveCarrot",
-     "line": 141
+     "line": 140
     }
    ],
    "internalFns": [
@@ -20275,40 +21101,40 @@
   {
    "rel": "plants/PlantMagnifyingGrass.mjs",
    "dir": "plants",
-   "lines": 476,
-   "bytes": 20180,
+   "lines": 465,
+   "bytes": 20248,
    "doc": "PlantMagnifyingGrass.mjs Pure ES6 implementation of libPVZ2.so PlantMagnifyingGrass. RTTI Inheritance: PlantMagnifyingGrass -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243ae48 (121 virtual slots) Bound Solstice Entities: magnifying",
    "exports": [
     {
      "kind": "class",
      "name": "PlantMagnifyingGrass",
-     "line": 150
+     "line": 155
     }
    ],
    "internalFns": [
     {
      "name": "cppGetSharedMetrics",
-     "line": 21
+     "line": 22
     },
     {
      "name": "cppResolveMagProps",
-     "line": 34
+     "line": 35
     },
     {
      "name": "cppGetClipDuration",
-     "line": 47
+     "line": 48
     },
     {
      "name": "cppSetPrismBeamState",
-     "line": 57
+     "line": 58
     },
     {
      "name": "cppFindPrismBeamTarget",
-     "line": 83
+     "line": 88
     },
     {
      "name": "cppSpawnMagnifyingAction1Projectile",
-     "line": 106
+     "line": 111
     }
    ],
    "methods": [
@@ -20328,58 +21154,59 @@
    ],
    "imports": [
     "plants/PlantFramework.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "levelModules/ChallengeSystem.mjs"
    ]
   },
   {
    "rel": "plants/PlantMarigold.mjs",
    "dir": "plants",
-   "lines": 379,
-   "bytes": 16247,
+   "lines": 372,
+   "bytes": 16031,
    "doc": "PlantMarigold.mjs Pure ES6 implementation of libPVZ2.so PlantMarigold. RTTI Inheritance: PlantMarigold -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24549e8 (121 virtual slots) Bound Solstice Entities: marigold, sunpod, sungun, enlig",
    "exports": [
     {
      "kind": "class",
      "name": "PlantMarigold",
-     "line": 163
+     "line": 156
     }
    ],
    "internalFns": [
     {
      "name": "cppResolveMarigoldPlant",
-     "line": 16
+     "line": 17
     },
     {
      "name": "cppGetMarigoldLayoutMetrics",
-     "line": 20
+     "line": 21
     },
     {
      "name": "cppEnsureMarigoldGameSystem",
-     "line": 31
+     "line": 32
     },
     {
      "name": "cppIsBoardNonCombatPhase",
-     "line": 51
+     "line": 52
     },
     {
      "name": "cppResolveMarigoldProps",
-     "line": 59
+     "line": 60
     },
     {
      "name": "cppSampleMarigoldCooldown",
-     "line": 105
+     "line": 106
     },
     {
      "name": "cppResolveSilverCoinValue",
-     "line": 113
+     "line": 114
     },
     {
      "name": "cppSpawnMarigoldSilverCoin",
-     "line": 124
+     "line": 125
     },
     {
      "name": "cppResolveMarigoldSpecialClipAndTiming",
-     "line": 143
+     "line": 136
     }
    ],
    "methods": [
@@ -20393,7 +21220,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantFramework.mjs",
+    "collectables/LawnCoins.mjs"
    ]
   },
   {
@@ -20492,14 +21320,14 @@
   {
    "rel": "plants/PlantMissileToe.mjs",
    "dir": "plants",
-   "lines": 429,
-   "bytes": 15905,
+   "lines": 428,
+   "bytes": 16193,
    "doc": "PlantMissileToe.mjs Pure ES6 implementation of libPVZ2.so PlantMissileToe. RTTI Inheritance: PlantMissileToe -> PlantFramework -> Sexy::RtObject Binary VTable: 0x243fd70 (121 virtual slots) Bound Solstice Entities: missiletoe, pumpkin",
    "exports": [
     {
      "kind": "class",
      "name": "PlantMissileToe",
-     "line": 134
+     "line": 131
     }
    ],
    "internalFns": [
@@ -20574,21 +21402,38 @@
   {
    "rel": "plants/PlantMurkadamia.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 910,
-   "doc": "PlantMurkadamia.mjs Pure ES6 implementation of libPVZ2.so PlantMurkadamia. RTTI Inheritance: PlantMurkadamia -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247e1c8 (121 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 179,
+   "bytes": 7334,
+   "doc": "PlantMurkadamia.mjs Pure ES6 implementation of libPVZ2.so PlantMurkadamia. RTTI Inheritance: PlantMurkadamia -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247e1c8 (121 virtual slots) Bound Solstice Entities: (base / dynamic class) vf",
    "exports": [
     {
      "kind": "class",
      "name": "PlantMurkadamia",
-     "line": 11
+     "line": 34
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppMurkPlant",
+     "line": 25
+    },
+    {
+     "name": "cppNum",
+     "line": 29
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "getEatSoundName",
+    "vfunc_36_UpdateAbility",
+    "absorbDamage",
+    "isInstantOrSingleUsePlant",
+    "activatePlantFood",
+    "getShieldHealth"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -21240,21 +22085,53 @@
   {
    "rel": "plants/PlantPerfumeShroom.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 930,
+   "lines": 265,
+   "bytes": 11593,
    "doc": "PlantPerfumeShroom.mjs Pure ES6 implementation of libPVZ2.so PlantPerfumeShroom. RTTI Inheritance: PlantPerfumeShroom -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244b908 (121 virtual slots) Bound Solstice Entities: (base / dynamic ",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPerfumeShroom",
-     "line": 11
+     "line": 68
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppPerfumePlant",
+     "line": 28
+    },
+    {
+     "name": "cppPerfumeLayout",
+     "line": 32
+    },
+    {
+     "name": "cppBool",
+     "line": 43
+    },
+    {
+     "name": "cppResolveCharmBurstProps",
+     "line": 49
+    },
+    {
+     "name": "cppDinoCol",
+     "line": 63
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "canReceivePlantFood",
+    "initPlantFramework",
+    "getPlantCategoryId",
+    "canBeTargetedByZombieEat",
+    "isPlantUntargetableLow",
+    "onPlantAnimEvent",
+    "startCharmBurst",
+    "updateCharmBurst",
+    "syncPlantAnimRigClips",
+    "removePerfumePlant"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -21336,17 +22213,22 @@
   {
    "rel": "plants/PlantPipeline.mjs",
    "dir": "plants",
-   "lines": 4070,
-   "bytes": 207920,
+   "lines": 4251,
+   "bytes": 219784,
    "doc": "PlantPipeline.mjs Plant Frame Update Pipeline — Per-frame plant frameworkChain, powers, actions, and PAM frame-event fire synchronization. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
      "kind": "function",
      "name": "stepPlants",
-     "line": 16
+     "line": 35
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "aimAtRowWideBlocks",
+     "line": 22
+    }
+   ],
    "methods": [],
    "imports": [
     "core/ViewportState.mjs",
@@ -21355,6 +22237,8 @@
     "core/RtidHelpers.mjs",
     "projectiles/ProjectilePipeline.mjs",
     "anim/EffectsSystem.mjs",
+    "plants/PlantHotPotato.mjs",
+    "levelModules/TideRuntime.mjs",
     "gridItems/GridItemSystem.mjs",
     "plants/PlantAbilitiesSystem.mjs"
    ]
@@ -21498,14 +22382,14 @@
   {
    "rel": "plants/PlantPokra.mjs",
    "dir": "plants",
-   "lines": 630,
-   "bytes": 25757,
+   "lines": 634,
+   "bytes": 26022,
    "doc": "PlantPokra.mjs Pure ES6 implementation of libPVZ2.so PlantPokra. RTTI Inheritance: PlantPokra -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2479348 (121 virtual slots) Bound Solstice Entities: pokra",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPokra",
-     "line": 374
+     "line": 378
     }
    ],
    "internalFns": [
@@ -21856,14 +22740,14 @@
   {
    "rel": "plants/PlantPrimalPeashooter.mjs",
    "dir": "plants",
-   "lines": 288,
-   "bytes": 12919,
+   "lines": 297,
+   "bytes": 13385,
    "doc": "PlantPrimalPeashooter.mjs Pure ES6 implementation of libPVZ2.so PlantPrimalPeashooter. RTTI Inheritance: PlantPrimalPeashooter -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244afe8 (121 virtual slots) Bound Solstice Entities: primalp",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPrimalPeashooter",
-     "line": 94
+     "line": 101
     }
    ],
    "internalFns": [
@@ -21884,12 +22768,16 @@
      "line": 36
     },
     {
+     "name": "cppPlayLaunchSound",
+     "line": 53
+    },
+    {
      "name": "cppFinalizeSpawnedProjectile",
-     "line": 51
+     "line": 58
     },
     {
      "name": "cppResolvePvineDamageMultiplier",
-     "line": 77
+     "line": 84
     }
    ],
    "methods": [
@@ -21906,24 +22794,24 @@
   {
    "rel": "plants/PlantPrimalWallnut.mjs",
    "dir": "plants",
-   "lines": 116,
-   "bytes": 4297,
+   "lines": 115,
+   "bytes": 4291,
    "doc": "PlantPrimalWallnut.mjs Pure ES6 implementation of libPVZ2.so PlantPrimalWallnut. RTTI Inheritance: PlantPrimalWallnut -> PlantWallnut -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244b478 (121 virtual slots) Bound Solstice Entities: ",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPrimalWallnut",
-     "line": 44
+     "line": 45
     }
    ],
    "internalFns": [
     {
      "name": "cppResolvePlantEntity",
-     "line": 11
+     "line": 12
     },
     {
      "name": "cppResolvePrimalWallnutSmashDamage",
-     "line": 15
+     "line": 16
     }
    ],
    "methods": [
@@ -21932,7 +22820,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantWallnut.mjs"
+    "plants/PlantWallnut.mjs",
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
@@ -21962,21 +22851,54 @@
   {
    "rel": "plants/PlantPuffball.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 855,
-   "doc": "PlantPuffball.mjs Pure ES6 implementation of libPVZ2.so PlantPuffball. RTTI Inheritance: PlantPuffball -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247cd78 (121 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 227,
+   "bytes": 10828,
+   "doc": "PlantPuffball.mjs Pure ES6 implementation of libPVZ2.so PlantPuffball. RTTI Inheritance: PlantPuffball -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247cd78 (121 virtual slots) Bound Solstice Entities: (base / dynamic class) vfunc_7 ",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPuffball",
-     "line": 11
+     "line": 84
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppPuffballPlant",
+     "line": 27
+    },
+    {
+     "name": "cppPuffballLayout",
+     "line": 31
+    },
+    {
+     "name": "cppPuffballTarget",
+     "line": 43
+    },
+    {
+     "name": "cppPuffballCondName",
+     "line": 47
+    },
+    {
+     "name": "cppPlacePuffballConfettiRow",
+     "line": 56
+    },
+    {
+     "name": "cppSchedulePuffballBurst",
+     "line": 68
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "canReceivePlantFood",
+    "initPlantFramework",
+    "canBeTargetedByZombieEat",
+    "isPlantUntargetableLow",
+    "getPlantCategoryId",
+    "detonatePuffball",
+    "executePuffballActions"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -22056,21 +22978,32 @@
   {
    "rel": "plants/PlantPumpkin.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 897,
-   "doc": "PlantPumpkin.mjs Pure ES6 implementation of libPVZ2.so PlantPumpkin. RTTI Inheritance: PlantPumpkin -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247a788 (121 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 84,
+   "bytes": 3118,
+   "doc": "PlantPumpkin.mjs Pure ES6 implementation of libPVZ2.so PlantPumpkin. RTTI Inheritance: PlantPumpkin -> PlantFramework -> Sexy::RtObject Binary VTable: 0x247a788 (121 virtual slots) Bound Solstice Entities: (base / dynamic class) vfunc_7 (0x",
    "exports": [
     {
      "kind": "class",
      "name": "PlantPumpkin",
-     "line": 11
+     "line": 21
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppPumpkinPlant",
+     "line": 17
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "getEatSoundName",
+    "activatePlantFood",
+    "getShieldHealth",
+    "canFireWeaponAction"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -23226,46 +24159,47 @@
   {
    "rel": "plants/PlantSpearmint.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 906,
-   "doc": "PlantSpearmint.mjs Pure ES6 implementation of libPVZ2.so PlantSpearmint. RTTI Inheritance: PlantSpearmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2473ac8 (127 virtual slots) Bound Solstice Entities: (base / ",
+   "lines": 60,
+   "bytes": 2786,
+   "doc": "PlantSpearmint.mjs Pure ES6 implementation of libPVZ2.so PlantSpearmint. RTTI Inheritance: PlantSpearmint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Binary VTable: see binaryMetadata Bound Solstice Entities: (base / dynamic cla",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSpearmint",
-     "line": 11
+     "line": 12
     }
    ],
    "internalFns": [],
    "methods": [
-    "constructor"
+    "constructor",
+    "initPlantFramework",
+    "triggerEmpowermintWaveAction"
    ],
    "imports": [
-    "plants/PlantEmpowermint.mjs",
-    "plants/PlantFramework.mjs"
+    "plants/PlantEmpowermint.mjs"
    ]
   },
   {
    "rel": "plants/PlantSpikerock.mjs",
    "dir": "plants",
    "lines": 220,
-   "bytes": 8324,
+   "bytes": 8351,
    "doc": "PlantSpikerock.mjs Pure ES6 implementation of libPVZ2.so PlantSpikerock. RTTI Inheritance: PlantSpikerock -> PlantSpikeweed -> PlantFramework -> Sexy::RtObject Binary VTable: 0x245de68 (125 virtual slots) Bound Solstice Entities: spikerock",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSpikerock",
-     "line": 54
+     "line": 55
     }
    ],
    "internalFns": [
     {
      "name": "cppResolveSpikerockPlant",
-     "line": 23
+     "line": 24
     },
     {
      "name": "cppSyncSpikerockHornVisibility",
-     "line": 27
+     "line": 28
     }
    ],
    "methods": [
@@ -23279,7 +24213,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantSpikeweed.mjs"
+    "plants/PlantSpikeweed.mjs",
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
@@ -23511,14 +24446,14 @@
   {
    "rel": "plants/PlantSpringbean.mjs",
    "dir": "plants",
-   "lines": 601,
-   "bytes": 24384,
+   "lines": 602,
+   "bytes": 24529,
    "doc": "PlantSpringbean.mjs Pure ES6 implementation of libPVZ2.so PlantSpringbean. RTTI Inheritance: PlantSpringbean -> PlantFramework -> Sexy::RtObject Binary VTable: 0x245c808 (121 virtual slots) Bound Solstice Entities: springbean",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSpringbean",
-     "line": 291
+     "line": 292
     }
    ],
    "internalFns": [
@@ -23548,19 +24483,19 @@
     },
     {
      "name": "cppFindContactTargets",
-     "line": 103
+     "line": 104
     },
     {
      "name": "cppBounceSpringbeanZombie",
-     "line": 141
+     "line": 142
     },
     {
      "name": "cppSyncSpringbeanPlantFields",
-     "line": 207
+     "line": 208
     },
     {
      "name": "cppTransitionSpringbeanState",
-     "line": 217
+     "line": 218
     }
    ],
    "methods": [
@@ -23589,14 +24524,14 @@
   {
    "rel": "plants/PlantSprout.mjs",
    "dir": "plants",
-   "lines": 257,
-   "bytes": 9660,
+   "lines": 258,
+   "bytes": 9696,
    "doc": "PlantSprout.mjs Pure ES6 implementation of libPVZ2.so PlantSprout. RTTI Inheritance: PlantSprout -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2454ed8 (121 virtual slots) Bound Solstice Entities: powerlily, sprout, sprout_grabbag, iz",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSprout",
-     "line": 124
+     "line": 125
     }
    ],
    "internalFns": [
@@ -23642,152 +24577,152 @@
   {
    "rel": "plants/PlantSquash.mjs",
    "dir": "plants",
-   "lines": 1196,
-   "bytes": 45401,
+   "lines": 1182,
+   "bytes": 45226,
    "doc": "PlantSquash.mjs Pure ES6 implementation of libPVZ2.so PlantSquash. RTTI Inheritance: PlantSquash -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2461998 (121 virtual slots) Bound Solstice Entities: squash, custom_squash",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSquash",
-     "line": 716
+     "line": 702
     }
    ],
    "internalFns": [
     {
      "name": "cppResolvePlantEntity",
-     "line": 14
+     "line": 15
     },
     {
      "name": "cppResolveTierProfile",
-     "line": 32
+     "line": 33
     },
     {
      "name": "cppResolveSquashProps",
-     "line": 40
+     "line": 41
     },
     {
      "name": "cppResolveNormalTargetCount",
-     "line": 57
+     "line": 58
     },
     {
      "name": "cppResolvePfTargetCount",
-     "line": 68
+     "line": 69
     },
     {
      "name": "cppResolveSquashRadiusBoard",
-     "line": 79
+     "line": 80
     },
     {
      "name": "cppResolveSquashDamage",
-     "line": 85
+     "line": 86
     },
     {
      "name": "cppBoardMetrics",
-     "line": 92
+     "line": 93
     },
     {
      "name": "cppGridColToBoardX",
-     "line": 104
+     "line": 105
     },
     {
      "name": "cppGridRowToBoardY",
-     "line": 108
+     "line": 109
     },
     {
      "name": "cppPlantScreenXToBoardX",
-     "line": 113
+     "line": 114
     },
     {
      "name": "cppBoardXToScreenX",
-     "line": 118
+     "line": 119
     },
     {
      "name": "cppZombieBoardX",
-     "line": 123
+     "line": 124
     },
     {
      "name": "cppZombieBoardY",
-     "line": 130
+     "line": 131
     },
     {
      "name": "cppBoardYToRow",
-     "line": 135
+     "line": 136
     },
     {
      "name": "cppEvalEaseCurve",
-     "line": 142
+     "line": 143
     },
     {
      "name": "cppIsPfActive",
-     "line": 151
+     "line": 152
     },
     {
      "name": "cppSetHomeCellReserved",
-     "line": 157
+     "line": 158
     },
     {
      "name": "cppApplyBoardPositionToPlant",
-     "line": 173
+     "line": 174
     },
     {
      "name": "cppSnapPlantToGridCell",
-     "line": 186
+     "line": 187
     },
     {
      "name": "cppGetClipDurationSec",
-     "line": 200
+     "line": 201
     },
     {
      "name": "cppSyncSquashRuntimeFlags",
-     "line": 209
+     "line": 210
     },
     {
      "name": "cppBindSquashHooks",
-     "line": 222
+     "line": 223
     },
     {
      "name": "cppFindLaneTriggerTarget",
-     "line": 271
+     "line": 272
     },
     {
      "name": "cppZombieEffectiveTotalHp",
-     "line": 313
+     "line": 314
     },
     {
-     "name": "cppIsPositionOverDeepWaterOrPit",
-     "line": 321
+     "name": "cppLandsInWater",
+     "line": 325
     },
     {
      "name": "cppExecuteImpactSmash",
-     "line": 338
+     "line": 334
     },
     {
      "name": "cppRemoveSquashFromBoard",
-     "line": 399
+     "line": 384
     },
     {
      "name": "cppTransitionSquashState",
-     "line": 419
+     "line": 404
     },
     {
      "name": "cppPickNextPfTarget",
-     "line": 540
+     "line": 526
     },
     {
      "name": "cppUpdateFlightTrajectory",
-     "line": 585
+     "line": 571
     },
     {
      "name": "cppUpdateSlamDive",
-     "line": 640
+     "line": 626
     },
     {
      "name": "cppValidateOrReacquireWindupTarget",
-     "line": 661
+     "line": 647
     },
     {
      "name": "cppHandleJumpDownStopped",
-     "line": 682
+     "line": 668
     }
    ],
    "methods": [
@@ -23819,7 +24754,8 @@
    "imports": [
     "core/CppCores.mjs",
     "plants/PlantFramework.mjs",
-    "boardEntities/DeepWater.mjs"
+    "boardEntities/DeepWater.mjs",
+    "levelModules/TideRuntime.mjs"
    ]
   },
   {
@@ -24165,14 +25101,14 @@
   {
    "rel": "plants/PlantSunBean.mjs",
    "dir": "plants",
-   "lines": 372,
-   "bytes": 14480,
+   "lines": 371,
+   "bytes": 14421,
    "doc": "PlantSunBean.mjs Pure ES6 implementation of libPVZ2.so PlantSunBean. RTTI Inheritance: PlantSunBean -> PlantFramework -> Sexy::RtObject Binary VTable: 0x244a358 (121 virtual slots) Bound Solstice Entities: sunbean, iz_sunbean, iz_sunbean2",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSunBean",
-     "line": 223
+     "line": 222
     }
    ],
    "internalFns": [
@@ -24222,8 +25158,8 @@
   {
    "rel": "plants/PlantSunFamilyRuntime.mjs",
    "dir": "plants",
-   "lines": 962,
-   "bytes": 44479,
+   "lines": 961,
+   "bytes": 44399,
    "doc": "============================================================================ APK Native Class Unit: Sun-Producing Plant Family Classes: PlantSunflower, PlantTwinSunflower, PlantSunshroom, PlantShineVine, PlantAnimRig_ShineVine, PlantSunBean",
    "exports": [
     {
@@ -24271,9 +25207,14 @@
    "rel": "plants/PlantSunflower.mjs",
    "dir": "plants",
    "lines": 343,
-   "bytes": 15018,
+   "bytes": 15025,
    "doc": "PlantSunflower.mjs Pure ES6 implementation of libPVZ2.so PlantSunflower. RTTI Inheritance: PlantSunflower -> PlantFramework -> Sexy::RtObject Bound Solstice Entities: sunflower, primalsunflower, moonflower, blastberry, unused_43, family_pla",
    "exports": [
+    {
+     "kind": "function",
+     "name": "cppEmitSplitSunOrbs",
+     "line": 45
+    },
     {
      "kind": "class",
      "name": "PlantSunflower",
@@ -24296,10 +25237,6 @@
     {
      "name": "cppResolveSunProducerAmount",
      "line": 32
-    },
-    {
-     "name": "cppEmitSplitSunOrbs",
-     "line": 45
     }
    ],
    "methods": [
@@ -24321,21 +25258,42 @@
   {
    "rel": "plants/PlantSunGun.mjs",
    "dir": "plants",
-   "lines": 25,
-   "bytes": 947,
-   "doc": "PlantSunGun.mjs Pure ES6 implementation of libPVZ2.so PlantSunGun. RTTI Inheritance: PlantSunGun -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24552c8 (122 virtual slots) Bound Solstice Entities: (base / dynamic class)",
+   "lines": 168,
+   "bytes": 7349,
+   "doc": "PlantSunGun.mjs Pure ES6 implementation of libPVZ2.so PlantSunGun. RTTI Inheritance: PlantSunGun -> PlantFramework -> Sexy::RtObject Binary VTable: 0x24552c8 (122 virtual slots) Bound Solstice Entities: (base / dynamic class) vfunc_7 (0xe69",
    "exports": [
     {
      "kind": "class",
      "name": "PlantSunGun",
-     "line": 11
+     "line": 50
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "cppSunGunPlant",
+     "line": 21
+    },
+    {
+     "name": "cppSunGunLayout",
+     "line": 25
+    },
+    {
+     "name": "cppTakeRaHeldSun",
+     "line": 37
+    }
+   ],
    "methods": [
-    "constructor"
+    "constructor",
+    "canReceivePlantFood",
+    "initPlantFramework",
+    "onPlantAnimEvent",
+    "canBeShovelled",
+    "canBeTargetedByZombieEat",
+    "isPlantUntargetableLow",
+    "syncPlantAnimRigClips"
    ],
    "imports": [
+    "core/CppCores.mjs",
     "plants/PlantFramework.mjs"
    ]
   },
@@ -24496,24 +25454,24 @@
   {
    "rel": "plants/PlantTallnut.mjs",
    "dir": "plants",
-   "lines": 153,
-   "bytes": 5905,
+   "lines": 152,
+   "bytes": 5899,
    "doc": "PlantTallnut.mjs Pure ES6 implementation of libPVZ2.so PlantTallnut. RTTI Inheritance: PlantTallnut -> PlantWallnut -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2448bb8 (121 virtual slots; 0 own gameplay virtual slot overrides) Boun",
    "exports": [
     {
      "kind": "class",
      "name": "PlantTallnut",
-     "line": 33
+     "line": 34
     }
    ],
    "internalFns": [
     {
      "name": "cppResolvePlantEntity",
-     "line": 11
+     "line": 12
     },
     {
      "name": "cppResolveShieldArmorHitpoints",
-     "line": 15
+     "line": 16
     }
    ],
    "methods": [
@@ -24524,7 +25482,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "plants/PlantWallnut.mjs"
+    "plants/PlantWallnut.mjs",
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
@@ -25021,14 +25980,14 @@
   {
    "rel": "plants/PlantTorchwood.mjs",
    "dir": "plants",
-   "lines": 920,
-   "bytes": 35279,
+   "lines": 919,
+   "bytes": 35217,
    "doc": "PlantTorchwood.mjs Pure ES6 implementation of libPVZ2.so PlantTorchwood. RTTI Inheritance: PlantTorchwood -> PlantFramework -> Sexy::RtObject Binary VTable: 0x2461e28 (121 virtual slots) Bound Solstice Entities: torchwood, custom_torchwood",
    "exports": [
     {
      "kind": "class",
      "name": "PlantTorchwood",
-     "line": 614
+     "line": 613
     }
    ],
    "internalFns": [
@@ -25090,15 +26049,15 @@
     },
     {
      "name": "cppUpdateDeathExplosionWave",
-     "line": 476
+     "line": 475
     },
     {
      "name": "cppStartTorchwoodExplosionRig",
-     "line": 503
+     "line": 502
     },
     {
      "name": "cppSpawnDeathJalapenoFireRow",
-     "line": 524
+     "line": 523
     }
    ],
    "methods": [
@@ -25553,8 +26512,8 @@
   {
    "rel": "plants/PlantWintermint.mjs",
    "dir": "plants",
-   "lines": 134,
-   "bytes": 6315,
+   "lines": 135,
+   "bytes": 6448,
    "doc": "PlantWintermint.mjs Pure ES6 implementation of libPVZ2.so + libSnowie.so PlantWintermint. RTTI Inheritance: PlantWintermint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject Bound Solstice Entities: wintermint",
    "exports": [
     {
@@ -26149,84 +27108,88 @@
   {
    "rel": "projectiles/BoulderProjectile.mjs",
    "dir": "projectiles",
-   "lines": 487,
-   "bytes": 23905,
+   "lines": 437,
+   "bytes": 21686,
    "doc": "BoulderProjectile.mjs Pure ES6 implementation of libPVZ2.so BoulderProjectile + libSnowie.so hooks. RTTI Inheritance: BoulderProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x24b348",
    "exports": [
     {
      "kind": "class",
      "name": "BoulderProjectile",
-     "line": 322
+     "line": 273
     }
    ],
    "internalFns": [
     {
      "name": "cppResolveBoulderBoard",
-     "line": 33
+     "line": 35
     },
     {
      "name": "cppResolveBoulderProps",
-     "line": 41
+     "line": 43
     },
     {
      "name": "cppGetViewportMetrics",
-     "line": 48
+     "line": 50
     },
     {
      "name": "cppScreenToBoardX",
-     "line": 70
+     "line": 72
     },
     {
      "name": "cppScreenToBoardY",
-     "line": 77
+     "line": 79
     },
     {
      "name": "cppIsZombieEntity",
-     "line": 86
+     "line": 88
     },
     {
      "name": "cppIsZombossMechEntity",
-     "line": 94
+     "line": 96
     },
     {
      "name": "cppIsPlantOrGroupEntity",
-     "line": 102
+     "line": 104
     },
     {
      "name": "cppCanBoulderCollideTarget",
-     "line": 110
+     "line": 112
     },
     {
      "name": "cppGetBoulderCollisionBox600p",
-     "line": 122
+     "line": 125
     },
     {
      "name": "cppGetTargetCollisionBox600p",
-     "line": 135
+     "line": 138
     },
     {
      "name": "cppOnZombieConditionClearedSnowie87458",
-     "line": 158
+     "line": 159
     },
     {
      "name": "cppFlingZombieByBoulder",
-     "line": 177
+     "line": 178
+    },
+    {
+     "name": "cppZombieCanBeFlickedOff",
+     "line": 215
     },
     {
      "name": "cppCanPlantBeDamagedSnowie827d0",
-     "line": 232
+     "line": 225
     },
     {
      "name": "cppCanBoulderFlingPlantGroup",
-     "line": 247
+     "line": 240
     },
     {
      "name": "cppFlingPlantByBoulder",
-     "line": 256
+     "line": 249
     },
     {
      "name": "cppPlayBoulderImpactSound",
-     "line": 309
+     "line": 260
     }
    ],
    "methods": [
@@ -26237,6 +27200,7 @@
    ],
    "imports": [
     "core/CppCores.mjs",
+    "core/UpdateCaches.mjs",
     "projectiles/Projectile.mjs"
    ]
   },
@@ -26264,28 +27228,28 @@
   {
    "rel": "projectiles/BowlingBulbProjectile.mjs",
    "dir": "projectiles",
-   "lines": 131,
-   "bytes": 5434,
+   "lines": 133,
+   "bytes": 5463,
    "doc": "BowlingBulbProjectile.mjs Pure ES6 implementation of libPVZ2.so BowlingBulbProjectile. RTTI Inheritance: BowlingBulbProjectile -> BouncingAndRollingProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject ",
    "exports": [
     {
      "kind": "class",
      "name": "BowlingBulbProjectile",
-     "line": 30
+     "line": 31
     }
    ],
    "internalFns": [
     {
      "name": "cppIsZombieTarget",
-     "line": 10
+     "line": 11
     },
     {
      "name": "cppIsZombieDeadOrDying",
-     "line": 16
+     "line": 17
     },
     {
      "name": "cppRecordBulbKillStreak",
-     "line": 21
+     "line": 22
     }
    ],
    "methods": [
@@ -26296,7 +27260,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "projectiles/BouncingAndRollingProjectile.mjs"
+    "projectiles/BouncingAndRollingProjectile.mjs",
+    "collectables/LawnCoins.mjs"
    ]
   },
   {
@@ -27529,6 +28494,11 @@
     },
     {
      "kind": "export",
+     "name": "boxesOverlap600p",
+     "line": 461
+    },
+    {
+     "kind": "export",
      "name": "DamageFlags",
      "line": 461
     },
@@ -27540,11 +28510,6 @@
     {
      "kind": "export",
      "name": "ZombieCondition",
-     "line": 461
-    },
-    {
-     "kind": "export",
-     "name": "boxesOverlap600p",
      "line": 461
     },
     {
@@ -27587,47 +28552,65 @@
   {
    "rel": "projectiles/ProjectilePipeline.mjs",
    "dir": "projectiles",
-   "lines": 3139,
-   "bytes": 172900,
+   "lines": 3268,
+   "bytes": 181699,
    "doc": "ProjectilePipeline.mjs Projectile Kinematics & Impact Pipeline — A.K.E.E. bounces, projectile runtime hydration, Verlet stepping, splash damage, impact splats, and Snowie projectile actions. Extracted cleanly from monolithic BoardUpdate.mjs",
    "exports": [
     {
      "kind": "function",
      "name": "bounceAkeeProjectile",
-     "line": 23
+     "line": 51
     },
     {
      "kind": "function",
      "name": "hydrateProjectileRuntime",
-     "line": 124
+     "line": 177
     },
     {
      "kind": "function",
      "name": "applySplashDamage",
-     "line": 261
+     "line": 314
+    },
+    {
+     "kind": "function",
+     "name": "playProjectileImpactSound",
+     "line": 410
     },
     {
      "kind": "function",
      "name": "spawnProjectileImpactSplat",
-     "line": 354
+     "line": 419
     },
     {
      "kind": "function",
      "name": "shouldSnowieIgnoreEntity",
-     "line": 424
+     "line": 492
     },
     {
      "kind": "function",
      "name": "execSnowieProjectileActions",
-     "line": 438
+     "line": 519
     },
     {
      "kind": "function",
      "name": "stepProjectiles",
-     "line": 518
+     "line": 627
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "bounceBowlingBulb",
+     "line": 26
+    },
+    {
+     "name": "stepParasolBounce",
+     "line": 155
+    },
+    {
+     "name": "spawnActionGridItem",
+     "line": 508
+    }
+   ],
    "methods": [],
    "imports": [
     "projectiles/SquidProjectile.mjs",
@@ -27640,7 +28623,9 @@
     "gridItems/ProtectorShieldSystem.mjs",
     "plants/PlantAbilitiesSystem.mjs",
     "zombies/ZombieSpecialsSystem.mjs",
-    "boardEntities/DeepWater.mjs"
+    "boardEntities/DeepWater.mjs",
+    "collectables/LawnCoins.mjs",
+    "board/OffLawnObjective.mjs"
    ]
   },
   {
@@ -27754,14 +28739,14 @@
   {
    "rel": "projectiles/ProjectileRuntime.mjs",
    "dir": "projectiles",
-   "lines": 1432,
-   "bytes": 70543,
+   "lines": 1464,
+   "bytes": 73263,
    "doc": "APK Projectile & Ballistics Subsystem (engine/projectiles/Projectile.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installProjectileRuntime",
-     "line": 3
+     "line": 4
     }
    ],
    "internalFns": [],
@@ -27777,6 +28762,7 @@
     "vfunc_35_OnZombieImpact",
     "vfunc_35_OnPreDamageZombie",
     "vfunc_35_OnPreDamageZombie",
+    "_levelProjectile",
     "_h2_buildProjectileSpec",
     "_h2_upgradeProjectileViaTorchwood",
     "_h2_isLobberFramework",
@@ -27787,7 +28773,9 @@
     "_h2_rayHitsBoardTarget",
     "_getPultBasketReleaseOffsetPx"
    ],
-   "imports": []
+   "imports": [
+    "projectiles/SquidProjectile.mjs"
+   ]
   },
   {
    "rel": "projectiles/RangedPlantProjectile.mjs",
@@ -28156,27 +29144,43 @@
   {
    "rel": "projectiles/SquidProjectile.mjs",
    "dir": "projectiles",
-   "lines": 71,
-   "bytes": 3283,
+   "lines": 103,
+   "bytes": 4975,
    "doc": "SquidProjectile.mjs Pure ES6 implementation of libPVZ2.so SquidProjectile. RTTI Inheritance: SquidProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23da268 (53 virtual slots) Bound ",
    "exports": [
     {
      "kind": "class",
      "name": "SquidProjectile",
-     "line": 11
+     "line": 12
+    },
+    {
+     "kind": "function",
+     "name": "wrapPlantWithSquid",
+     "line": 30
+    },
+    {
+     "kind": "function",
+     "name": "findSquidPlant",
+     "line": 49
     },
     {
      "kind": "function",
      "name": "stepSquidCollision",
-     "line": 30
+     "line": 61
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "canSquidTake",
+     "line": 42
+    }
+   ],
    "methods": [
     "constructor"
    ],
    "imports": [
-    "projectiles/Projectile.mjs"
+    "projectiles/Projectile.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -28502,14 +29506,14 @@
   {
    "rel": "ui/BoardHud.mjs",
    "dir": "ui",
-   "lines": 2319,
-   "bytes": 100286,
+   "lines": 2337,
+   "bytes": 107643,
    "doc": "APK BoardHud, StarChallengeHud & Pause/Outcome Dialogs (engine/uiAndTransitions/BoardHud.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installBoardHud",
-     "line": 3
+     "line": 12
     }
    ],
    "internalFns": [],
@@ -28525,6 +29529,8 @@
     "_getObjectiveItems",
     "_hasMoldColonies",
     "_hasSpecialLevelObjectives",
+    "_challengeText",
+    "_challengeListPos",
     "_getObjectiveCardEntries",
     "_wrapObjectiveEntries",
     "_drawPvz2ObjectiveCard",
@@ -28532,8 +29538,10 @@
     "_drawPrePostObjectiveCard9Slice",
     "_renderLevelSummaryIntro",
     "_renderWinTravelLogModal",
+    "_zenGardenBackRect",
     "_renderLoseZenGardenOverlay",
     "_renderPvz2Hud",
+    "_arrangeTopHud",
     "_renderObjectiveHud",
     "_pvzTextBitmap",
     "_drawPvzText",
@@ -28547,43 +29555,36 @@
     "_renderPvz2WaveBanner",
     "_isDangerRoomEndlessLevel",
     "_getPauseLayout",
+    "_getConfirmDialogRect",
     "_layoutConfirmDialogButtons",
     "_getPauseConfirmSpec",
     "_wrapConfirmBodyLines",
     "_renderPauseModal"
    ],
-   "imports": []
+   "imports": [
+    "levelModules/ChallengeSystem.mjs"
+   ]
   },
   {
    "rel": "ui/ChallengeUI.mjs",
    "dir": "ui",
-   "lines": 372,
-   "bytes": 14017,
-   "doc": "ChallengeUI.mjs Live In-Game ChallengeUI Progress HUD, SunObjective Meter (POPANIM_SUNOBJECTIVE_METER / DRAIN), RewardDoFancyCollect Center Showcase, and Universal PVZ2UILevelSummary Post-Victory Screen (with REPLAY, EDITOR, CONTINUE, and T",
+   "lines": 61,
+   "bytes": 1979,
+   "doc": "ChallengeUI.mjs The end-level reward showcase. The in-game challenge counters are the HUD's own (BoardHud, UI_LAYOUT UIChallenge*Counter).",
    "exports": [
     {
      "kind": "function",
      "name": "installChallengeUI",
-     "line": 34
+     "line": 10
     }
    ],
    "internalFns": [
     {
      "name": "clampVal",
-     "line": 8
-    },
-    {
-     "name": "fmtMMSS",
-     "line": 12
-    },
-    {
-     "name": "pickSunMeterIdleClip",
-     "line": 19
+     "line": 6
     }
    ],
    "methods": [
-    "_buildLiveChallengeTrackers",
-    "_renderLiveChallengeHud",
     "_renderFancyRewardShowcase"
    ],
    "imports": []
@@ -28591,8 +29592,8 @@
   {
    "rel": "ui/IngameHudRenderer.mjs",
    "dir": "ui",
-   "lines": 602,
-   "bytes": 22208,
+   "lines": 601,
+   "bytes": 22143,
    "doc": "IngameHudRenderer.mjs 100% Authentic PvZ2 / ECLISE Solstice 1.0.2 In-Game HUD & Level Objective Overlays. Grounded directly in PACKAGES/UI_LAYOUT.json (1.28x 600p -> 768p scale) and libPVZ2.so: - UISunBank: 3-slice IMAGE_UI_HUD_INGAME_BACKG",
    "exports": [
     {
@@ -28623,7 +29624,7 @@
    "rel": "ui/JukeboxWidget.mjs",
    "dir": "ui",
    "lines": 232,
-   "bytes": 11107,
+   "bytes": 11236,
    "doc": "JukeboxWidget.mjs Interactive Wwise Music, Minigame, Ambient & 80s Jam Jukebox Controller for PvZ2 / ECLISE Solstice 1.0.2. Connects #jukeboxModal & #btnJukeboxModal with window.PvZ2Audio and the active Board instance.",
    "exports": [
     {
@@ -28659,10 +29660,43 @@
    ]
   },
   {
+   "rel": "ui/MusicRoom.mjs",
+   "dir": "ui",
+   "lines": 443,
+   "bytes": 18477,
+   "doc": "MusicRoom.mjs - the \"Phòng nhạc\" tab of the jukebox: every piece in the game's Wwise music bank. The list is read from the bank's own switch trees (/api/audio/music_graph); only the display names are written here. Tracks play on the music e",
+   "exports": [
+    {
+     "kind": "function",
+     "name": "buildShelves",
+     "line": 115
+    },
+    {
+     "kind": "function",
+     "name": "installMusicRoom",
+     "line": 163
+    }
+   ],
+   "internalFns": [
+    {
+     "name": "phaseLabel",
+     "line": 73
+    },
+    {
+     "name": "worldSections",
+     "line": 79
+    }
+   ],
+   "methods": [],
+   "imports": [
+    "audio/WwiseMusicEngine.mjs"
+   ]
+  },
+  {
    "rel": "ui/SeedChooser.mjs",
    "dir": "ui",
    "lines": 670,
-   "bytes": 24208,
+   "bytes": 24216,
    "doc": "SeedChooser.mjs 100% Authentic PvZ2 / ECLISE Solstice 1.0.2 SeedChooser, PVZ2UISeedChooserPreviewDisplay, and PVZ2UISeedChooserUpgradeDisplayer. Directly grounded in libPVZ2.so SeedChooser::Draw (0x972f70), PVZ2UISeedChooserPreviewDisplay (",
    "exports": [
     {
@@ -28695,8 +29729,8 @@
   {
    "rel": "ui/SeedPacket.mjs",
    "dir": "ui",
-   "lines": 697,
-   "bytes": 26696,
+   "lines": 688,
+   "bytes": 26304,
    "doc": "SeedPacket.mjs 100% Authentic PvZ2 / ECLISE Solstice 1.0.2 SeedPacket & Shared OBB 9-Slice/3-Slice UI Primitives. Directly grounded in libPVZ2.so SeedPacket::vfunc_13 (0x1227300), sub_12252fc, SeedChooser (0x972f70), AlmanacWidget (0x833318",
    "exports": [
     {
@@ -28777,8 +29811,8 @@
   {
    "rel": "zombieActions/ZombieActionHandler.mjs",
    "dir": "zombieActions",
-   "lines": 152,
-   "bytes": 4940,
+   "lines": 150,
+   "bytes": 4923,
    "doc": "ZombieActionHandler.mjs Pure ES6 base class for all 43 libPVZ2.so ZombieActionHandler & Zomboss*ActionHandler classes (ZombieActionHandler -> GameObject -> Sexy::RtObject).",
    "exports": [
     {
@@ -28789,12 +29823,12 @@
     {
      "kind": "export",
      "name": "createProjectileInstance",
-     "line": 151
+     "line": 149
     },
     {
      "kind": "export",
      "name": "resolveProjectileSpecFromRtid",
-     "line": 151
+     "line": 149
     }
    ],
    "internalFns": [],
@@ -28905,14 +29939,14 @@
   {
    "rel": "zombieActions/ZombieActionRuntime.mjs",
    "dir": "zombieActions",
-   "lines": 3522,
-   "bytes": 188795,
+   "lines": 3475,
+   "bytes": 187295,
    "doc": "APK ZombieAction & Hero/Boss Action State Machine (engine/zombieActions/ZombieAction.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installZombieActionRuntime",
-     "line": 3
+     "line": 4
     }
    ],
    "internalFns": [],
@@ -28940,11 +29974,11 @@
     "_w5c_runZombieAnimEvents",
     "_w5c_execEntityArmorActions",
     "_updateZombieSpecialActions",
-    "_h3_tryGargImpThrow",
-    "_fireOctoProjectileNow",
-    "_octoLaunchAtPlant"
+    "_h3_tryGargImpThrow"
    ],
-   "imports": []
+   "imports": [
+    "collectables/LawnCoins.mjs"
+   ]
   },
   {
    "rel": "zombieActions/ZombieDarkWizardZapActionDefinition.mjs",
@@ -28978,8 +30012,8 @@
   {
    "rel": "zombieActions/ZombieDarkWizardZapActionHandler.mjs",
    "dir": "zombieActions",
-   "lines": 122,
-   "bytes": 4599,
+   "lines": 124,
+   "bytes": 4832,
    "doc": "ZombieDarkWizardZapActionHandler.mjs Pure ES6 implementation of libPVZ2.so ZombieDarkWizardZapActionHandler. RTTI Inheritance: ZombieDarkWizardZapActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject Binary VTable: 0x23e25d8 ",
    "exports": [
     {
@@ -28990,7 +30024,7 @@
     {
      "kind": "function",
      "name": "registerDarkWizardZapActionHandler",
-     "line": 93
+     "line": 95
     }
    ],
    "internalFns": [],
@@ -29446,19 +30480,19 @@
   {
    "rel": "zombieActions/ZombieProjectileLaunchActionDefinition.mjs",
    "dir": "zombieActions",
-   "lines": 236,
-   "bytes": 10033,
+   "lines": 244,
+   "bytes": 10956,
    "doc": "ZombieProjectileLaunchActionDefinition.mjs Pure ES6 implementation of libPVZ2.so ZombieProjectileLaunchActionDefinition. RTTI Inheritance: ZombieProjectileLaunchActionDefinition -> ZombieProjectileActionDefinition -> ZombieActionDefinition ",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieProjectileLaunchActionDefinition",
-     "line": 10
+     "line": 11
     },
     {
      "kind": "function",
      "name": "cppInstallProjectileLaunchActionDefinition",
-     "line": 224
+     "line": 232
     }
    ],
    "internalFns": [],
@@ -29472,14 +30506,15 @@
    ],
    "imports": [
     "core/RtReflection.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
    "rel": "zombieActions/ZombieProjectileLaunchActionHandler.mjs",
    "dir": "zombieActions",
-   "lines": 168,
-   "bytes": 6490,
+   "lines": 165,
+   "bytes": 6418,
    "doc": "ZombieProjectileLaunchActionHandler.mjs Pure ES6 implementation of libPVZ2.so ZombieProjectileLaunchActionHandler. RTTI Inheritance: ZombieProjectileLaunchActionHandler -> ZombieProjectileActionHandler -> ZombieActionHandler -> GameObject -",
    "exports": [
     {
@@ -29490,7 +30525,7 @@
     {
      "kind": "function",
      "name": "cppInstallProjectileLaunchActionHandler",
-     "line": 155
+     "line": 152
     }
    ],
    "internalFns": [],
@@ -31402,8 +32437,8 @@
   {
    "rel": "zombies/ConditionsSystem.mjs",
    "dir": "zombies",
-   "lines": 885,
-   "bytes": 39505,
+   "lines": 891,
+   "bytes": 39920,
    "doc": "ConditionsSystem.mjs Zombie Conditions & Status Effects — Condition enum resolution, freeze/chill/butter/stun ticks, Chili Bean flatulence, Medusa petrification, Spore-shroom conversion, and Stickybomb arming. Extracted cleanly from monolit",
    "exports": [
     {
@@ -31439,22 +32474,22 @@
     {
      "kind": "function",
      "name": "petrifyZombiesInArea",
-     "line": 549
+     "line": 555
     },
     {
      "kind": "function",
      "name": "completeSporeshroomZombieConversion",
-     "line": 598
+     "line": 604
     },
     {
      "kind": "function",
      "name": "trySpawnSporeshroomFromKill",
-     "line": 677
+     "line": 683
     },
     {
      "kind": "function",
      "name": "armStickybombEffect",
-     "line": 726
+     "line": 732
     }
    ],
    "internalFns": [],
@@ -31533,8 +32568,8 @@
   {
    "rel": "zombies/Zombie.mjs",
    "dir": "zombies",
-   "lines": 864,
-   "bytes": 33499,
+   "lines": 873,
+   "bytes": 34111,
    "doc": "Zombie.mjs Pure ES6 base class of libPVZ2.so Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject. Binary-verified pipelines: - Damage routing (Zombie::vfunc_35 @ 0xc43b90): Protector/Shield -> Armor list",
    "exports": [
     {
@@ -31545,37 +32580,37 @@
     {
      "kind": "export",
      "name": "BOARD_SPACE",
-     "line": 863
-    },
-    {
-     "kind": "export",
-     "name": "DamageFlags",
-     "line": 863
-    },
-    {
-     "kind": "export",
-     "name": "DamageInfo",
-     "line": 863
-    },
-    {
-     "kind": "export",
-     "name": "ZombieCondition",
-     "line": 863
+     "line": 872
     },
     {
      "kind": "export",
      "name": "boxesOverlap600p",
-     "line": 863
+     "line": 872
+    },
+    {
+     "kind": "export",
+     "name": "DamageFlags",
+     "line": 872
+    },
+    {
+     "kind": "export",
+     "name": "DamageInfo",
+     "line": 872
+    },
+    {
+     "kind": "export",
+     "name": "ZombieCondition",
+     "line": 872
     },
     {
      "kind": "export",
      "name": "gridToBoardX",
-     "line": 863
+     "line": 872
     },
     {
      "kind": "export",
      "name": "gridToBoardY",
-     "line": 863
+     "line": 872
     }
    ],
    "internalFns": [],
@@ -31607,6 +32642,7 @@
     "cppProps",
     "cppZombieMeta",
     "cppHasCondition",
+    "cppIsSuspended",
     "cppState",
     "cppSetState",
     "cppPlayAnim",
@@ -31733,8 +32769,8 @@
   {
    "rel": "zombies/ZombieBeachFisherman.mjs",
    "dir": "zombies",
-   "lines": 1199,
-   "bytes": 44644,
+   "lines": 1205,
+   "bytes": 45038,
    "doc": "ZombieBeachFisherman.mjs Pure ES6 implementation of libPVZ2.so ZombieBeachFisherman. RTTI Inheritance: ZombieBeachFisherman -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23d8e78",
    "exports": [
     {
@@ -31812,14 +32848,14 @@
   {
    "rel": "zombies/ZombieBeachOctopus.mjs",
    "dir": "zombies",
-   "lines": 463,
-   "bytes": 18124,
+   "lines": 448,
+   "bytes": 17787,
    "doc": "ZombieBeachOctopus.mjs Pure ES6 implementation of libPVZ2.so ZombieBeachOctopus. RTTI Inheritance: ZombieBeachOctopus -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VT",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieBeachOctopus",
-     "line": 14
+     "line": 15
     }
    ],
    "internalFns": [],
@@ -31830,7 +32866,6 @@
     "cppSampleRange",
     "cppGetProjectileActionDef",
     "cppIsPlantTarget",
-    "cppIsTargetAwaitingInFlightSquid",
     "cppFindAttackRectTarget",
     "cppOnEatTarget",
     "cppCreateActionHandler",
@@ -31848,7 +32883,8 @@
    "imports": [
     "zombies/ZombieWithActions.mjs",
     "core/CppCores.mjs",
-    "zombieActions/ZombieProjectileLaunchActionDefinition.mjs"
+    "zombieActions/ZombieProjectileLaunchActionDefinition.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -31932,7 +32968,7 @@
    "rel": "zombies/ZombieBeachSurfer.mjs",
    "dir": "zombies",
    "lines": 559,
-   "bytes": 22310,
+   "bytes": 22430,
    "doc": "ZombieBeachSurfer.mjs Pure ES6 implementation of libPVZ2.so ZombieBeachSurfer. RTTI Inheritance: ZombieBeachSurfer -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Bound Solstice Entities: beach_su",
    "exports": [
     {
@@ -32174,8 +33210,8 @@
   {
    "rel": "zombies/ZombieBull.mjs",
    "dir": "zombies",
-   "lines": 570,
-   "bytes": 22781,
+   "lines": 584,
+   "bytes": 23692,
    "doc": "ZombieBull.mjs Pure ES6 implementation of libPVZ2.so ZombieBull. RTTI Inheritance: ZombieBull -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23db6c8 (220 virtual slots) Bound Sol",
    "exports": [
     {
@@ -32215,6 +33251,7 @@
     "updateStatePreRun",
     "exitStatePreRun",
     "enterStateRunning",
+    "cppFindBuckZombie",
     "updateStateRunning",
     "exitStateRunning",
     "enterStateRearing",
@@ -32228,8 +33265,8 @@
   {
    "rel": "zombies/ZombieBullVeteran.mjs",
    "dir": "zombies",
-   "lines": 241,
-   "bytes": 11317,
+   "lines": 251,
+   "bytes": 11966,
    "doc": "ZombieBullVeteran.mjs Pure ES6 implementation of libPVZ2.so ZombieBullVeteran. RTTI Inheritance: ZombieBullVeteran -> ZombieBull -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23",
    "exports": [
     {
@@ -32240,27 +33277,27 @@
     {
      "kind": "export",
      "name": "DamageFlags",
-     "line": 240
+     "line": 250
     },
     {
      "kind": "export",
      "name": "DamageInfo",
-     "line": 240
+     "line": 250
     },
     {
      "kind": "export",
      "name": "ZombieCondition",
-     "line": 240
+     "line": 250
     },
     {
      "kind": "export",
      "name": "gridToBoardX",
-     "line": 240
+     "line": 250
     },
     {
      "kind": "export",
      "name": "gridToBoardY",
-     "line": 240
+     "line": 250
     }
    ],
    "internalFns": [],
@@ -32299,14 +33336,14 @@
   {
    "rel": "zombies/ZombieCakeTank.mjs",
    "dir": "zombies",
-   "lines": 870,
-   "bytes": 35867,
+   "lines": 904,
+   "bytes": 38166,
    "doc": "ZombieCakeTank.mjs Pure ES6 implementation of libPVZ2.so ZombieCakeTank. RTTI Inheritance: ZombieCakeTank -> ZombieGeneralBase -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject ",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieCakeTank",
-     "line": 32
+     "line": 34
     }
    ],
    "internalFns": [],
@@ -32338,6 +33375,8 @@
     "cppInterruptAndQueueCakeAction",
     "cppQueueCakeActionDef",
     "cppBindStandaloneCakeHandler",
+    "cppActionCanRun",
+    "cppRollActionRepeat",
     "cppStepCakePhasePicker",
     "cppEnterDefaultCakeDying",
     "cppDrainCakeInstantActions",
@@ -32346,7 +33385,9 @@
     "cppStepCakeTankRuntime"
    ],
    "imports": [
-    "zombies/ZombieGeneralBase.mjs"
+    "zombies/ZombieGeneralBase.mjs",
+    "zombieActions/ZombieProjectileLaunchActionDefinition.mjs",
+    "zombieActions/ZombieTeleportActionDefinition.mjs"
    ]
   },
   {
@@ -32444,7 +33485,7 @@
    "rel": "zombies/ZombieCamelTouch.mjs",
    "dir": "zombies",
    "lines": 479,
-   "bytes": 20676,
+   "bytes": 20683,
    "doc": "ZombieCamelTouch.mjs Pure ES6 implementation of libPVZ2.so ZombieCamelTouch. RTTI Inheritance: ZombieCamelTouch -> ZombieCamel -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23e7",
    "exports": [
     {
@@ -32663,20 +33704,20 @@
   {
    "rel": "zombies/ZombieCarnieMonkey.mjs",
    "dir": "zombies",
-   "lines": 153,
-   "bytes": 7297,
+   "lines": 142,
+   "bytes": 6405,
    "doc": "ZombieCarnieMonkey.mjs Pure ES6 implementation of libPVZ2.so ZombieCarnieMonkey. RTTI Inheritance: ZombieCarnieMonkey -> ZombieChicken -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieCarnieMonkey",
-     "line": 18
+     "line": 19
     }
    ],
    "internalFns": [
     {
      "name": "resolveMonkeyProps",
-     "line": 10
+     "line": 11
     }
    ],
    "methods": [
@@ -32691,7 +33732,8 @@
     "onDeathCleanup"
    ],
    "imports": [
-    "zombies/ZombieChicken.mjs"
+    "zombies/ZombieChicken.mjs",
+    "collectables/LawnCoins.mjs"
    ]
   },
   {
@@ -32758,8 +33800,8 @@
   {
    "rel": "zombies/ZombieCowboyBasic.mjs",
    "dir": "zombies",
-   "lines": 25,
-   "bytes": 1081,
+   "lines": 50,
+   "bytes": 2655,
    "doc": "ZombieCowboyBasic.mjs Pure ES6 implementation of libPVZ2.so ZombieCowboyBasic. RTTI Inheritance: ZombieCowboyBasic -> ZombieBasic -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x2",
    "exports": [
     {
@@ -32770,7 +33812,9 @@
    ],
    "internalFns": [],
    "methods": [
-    "constructor"
+    "constructor",
+    "getArmorImpactSound",
+    "spawnDroppedArmorParticle"
    ],
    "imports": [
     "zombies/ZombieBasic.mjs",
@@ -32892,8 +33936,8 @@
   {
    "rel": "zombies/ZombieDarkKing.mjs",
    "dir": "zombies",
-   "lines": 415,
-   "bytes": 17805,
+   "lines": 419,
+   "bytes": 18074,
    "doc": "ZombieDarkKing.mjs Pure ES6 implementation of libPVZ2.so ZombieDarkKing (vtable 0x23e1b98, 215 virtual slots). RTTI Inheritance: ZombieDarkKing -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Boun",
    "exports": [
     {
@@ -33114,52 +34158,52 @@
   {
    "rel": "zombies/ZombieDinoBullyVeteran.mjs",
    "dir": "zombies",
-   "lines": 383,
-   "bytes": 17138,
+   "lines": 387,
+   "bytes": 17425,
    "doc": "ZombieDinoBullyVeteran.mjs Pure ES6 implementation of libPVZ2.so ZombieDinoBullyVeteran. RTTI Inheritance: ZombieDinoBullyVeteran -> ZombieDinoBully -> ZombieDinoBasic -> ZombieBasic -> Zombie -> BoardEntity -> ModularRealObject -> RealObje",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieDinoBullyVeteran",
-     "line": 198
+     "line": 201
     }
    ],
    "internalFns": [
     {
      "name": "isCppEngineActive",
-     "line": 15
+     "line": 16
     },
     {
      "name": "resolveBoard",
-     "line": 19
+     "line": 20
     },
     {
      "name": "resolveVeteranProps",
-     "line": 30
+     "line": 31
     },
     {
      "name": "getPlantLayerPriority",
-     "line": 39
+     "line": 40
     },
     {
      "name": "isPlantEligibleForVeteranTarget",
-     "line": 47
+     "line": 48
     },
     {
      "name": "findAttackRectPlantGroup",
-     "line": 83
+     "line": 86
     },
     {
      "name": "hasScorchedCraterAt",
-     "line": 130
+     "line": 133
     },
     {
      "name": "spawnScorchedCraterIfAbsent",
-     "line": 140
+     "line": 143
     },
     {
      "name": "installDefaultSmashDriver",
-     "line": 160
+     "line": 163
     }
    ],
    "methods": [
@@ -33177,7 +34221,8 @@
    ],
    "imports": [
     "core/CppCores.mjs",
-    "zombies/ZombieDinoBully.mjs"
+    "zombies/ZombieDinoBully.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -33379,14 +34424,14 @@
   {
    "rel": "zombies/ZombieEightiesGargantuar.mjs",
    "dir": "zombies",
-   "lines": 313,
-   "bytes": 13247,
+   "lines": 316,
+   "bytes": 13546,
    "doc": "ZombieEightiesGargantuar.mjs Pure ES6 implementation of libPVZ2.so ZombieEightiesGargantuar. RTTI Inheritance: ZombieEightiesGargantuar -> ZombieGargantuar -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::R",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieEightiesGargantuar",
-     "line": 15
+     "line": 16
     }
    ],
    "internalFns": [],
@@ -33407,7 +34452,8 @@
    ],
    "imports": [
     "zombies/ZombieGargantuar.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -33562,14 +34608,14 @@
   {
    "rel": "zombies/ZombieEightiesPunk.mjs",
    "dir": "zombies",
-   "lines": 591,
-   "bytes": 21053,
+   "lines": 528,
+   "bytes": 18206,
    "doc": "ZombieEightiesPunk.mjs Pure ES6 implementation of libPVZ2.so ZombieEightiesPunk. RTTI Inheritance: ZombieEightiesPunk -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23ed678 (210 ",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieEightiesPunk",
-     "line": 296
+     "line": 233
     }
    ],
    "internalFns": [
@@ -33610,20 +34656,12 @@
      "line": 166
     },
     {
-     "name": "isPunkKickableStackPlant",
-     "line": 210
-    },
-    {
-     "name": "findPunkLandingCol",
-     "line": 216
-    },
-    {
      "name": "executePunkPlantPush",
-     "line": 228
+     "line": 199
     },
     {
      "name": "executePunkZombiePushDamage",
-     "line": 280
+     "line": 217
     }
    ],
    "methods": [
@@ -33660,7 +34698,7 @@
    "rel": "zombies/ZombieExcavator.mjs",
    "dir": "zombies",
    "lines": 554,
-   "bytes": 23641,
+   "bytes": 23670,
    "doc": "ZombieExcavator.mjs Pure ES6 implementation of libPVZ2.so ZombieExcavator. RTTI Inheritance: ZombieExcavator -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x24057c8 (212 virtual s",
    "exports": [
     {
@@ -33919,72 +34957,76 @@
   {
    "rel": "zombies/ZombieGargantuar.mjs",
    "dir": "zombies",
-   "lines": 1014,
-   "bytes": 42154,
+   "lines": 1034,
+   "bytes": 43466,
    "doc": "ZombieGargantuar.mjs Pure ES6 implementation of libPVZ2.so ZombieGargantuar. RTTI Inheritance: ZombieGargantuar -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23e5478 (212 virtua",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieGargantuar",
-     "line": 564
+     "line": 584
     }
    ],
    "internalFns": [
     {
      "name": "resolveBoard",
-     "line": 28
+     "line": 29
     },
     {
      "name": "resolveGargantuarProps",
-     "line": 36
+     "line": 37
     },
     {
      "name": "resolveBaseZombieProps",
-     "line": 62
+     "line": 63
     },
     {
      "name": "hasEntityCondition",
-     "line": 71
+     "line": 72
     },
     {
      "name": "setRigLayersVisible",
-     "line": 93
+     "line": 94
     },
     {
      "name": "isAnimHandleFinished",
-     "line": 121
+     "line": 122
     },
     {
      "name": "playObjectSoundIfNonEmpty",
-     "line": 132
+     "line": 133
     },
     {
      "name": "readClipFrameZeroSample",
-     "line": 142
+     "line": 143
     },
     {
      "name": "resolvePlantHeightEnum",
-     "line": 161
+     "line": 162
     },
     {
      "name": "findGargantuarMeleeTarget",
-     "line": 176
+     "line": 177
     },
     {
      "name": "applyGargantuarSmashToPlantGroup",
-     "line": 307
+     "line": 322
+    },
+    {
+     "name": "smashPlantByGargantuar",
+     "line": 329
     },
     {
      "name": "launchImpProjectileFromGargantuar",
-     "line": 386
+     "line": 406
     },
     {
      "name": "stepTwoStageGargantuarAnim",
-     "line": 477
+     "line": 497
     },
     {
      "name": "returnGargantuarToWalkState",
-     "line": 542
+     "line": 562
     }
    ],
    "methods": [
@@ -34011,20 +35053,21 @@
    ],
    "imports": [
     "zombies/Zombie.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieGargantuarMech.mjs",
    "dir": "zombies",
-   "lines": 612,
-   "bytes": 24847,
+   "lines": 677,
+   "bytes": 28941,
    "doc": "ZombieGargantuarMech.mjs Pure ES6 implementation of libPVZ2.so ZombieGargantuarMech. RTTI Inheritance: ZombieGargantuarMech -> ZombieGargantuar -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Bina",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieGargantuarMech",
-     "line": 15
+     "line": 17
     }
    ],
    "internalFns": [],
@@ -34043,6 +35086,7 @@
     "serializeEntityState",
     "syncLinkedRiderTransform",
     "updateObject",
+    "cppAbortEyeLaserTracker",
     "onHitByEmp",
     "onEMPStun",
     "canDropHead",
@@ -34894,8 +35938,8 @@
   {
    "rel": "zombies/ZombieLostCityJane.mjs",
    "dir": "zombies",
-   "lines": 171,
-   "bytes": 7667,
+   "lines": 141,
+   "bytes": 6743,
    "doc": "ZombieLostCityJane.mjs Pure ES6 implementation of libPVZ2.so ZombieLostCityJane. RTTI Inheritance: ZombieLostCityJane -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Bound Solstice Entities: lostc",
    "exports": [
     {
@@ -35143,52 +36187,52 @@
   {
    "rel": "zombies/ZombieModernAllStar.mjs",
    "dir": "zombies",
-   "lines": 452,
-   "bytes": 18460,
+   "lines": 457,
+   "bytes": 18792,
    "doc": "ZombieModernAllStar.mjs Pure ES6 implementation of libPVZ2.so ZombieModernAllStar. RTTI Inheritance: ZombieModernAllStar -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23f2bb8 (2",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieModernAllStar",
-     "line": 218
+     "line": 223
     }
    ],
    "internalFns": [
     {
      "name": "isCppEngineActive",
-     "line": 19
+     "line": 20
     },
     {
      "name": "resolveAllStarProps",
-     "line": 24
+     "line": 25
     },
     {
      "name": "zombieScreenToBoardX",
-     "line": 30
+     "line": 31
     },
     {
      "name": "getAttackRectBoard",
-     "line": 37
+     "line": 38
     },
     {
      "name": "rectsOverlap1D",
-     "line": 62
+     "line": 63
     },
     {
      "name": "findImpToPunt",
-     "line": 67
+     "line": 68
     },
     {
      "name": "puntSuperfanImp",
-     "line": 93
+     "line": 94
     },
     {
      "name": "findAttackTargetInRect",
-     "line": 125
+     "line": 126
     },
     {
      "name": "executeTackleImpact",
-     "line": 178
+     "line": 181
     }
    ],
    "methods": [
@@ -35212,7 +36256,8 @@
    ],
    "imports": [
     "zombies/Zombie.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -35536,17 +36581,50 @@
   {
    "rel": "zombies/ZombiePipeline.mjs",
    "dir": "zombies",
-   "lines": 6013,
-   "bytes": 324196,
+   "lines": 6222,
+   "bytes": 338033,
    "doc": "ZombiePipeline.mjs Zombie Frame Update Pipeline — Per-frame zombie state machines, eating, death transitions, armor/limb drops, and C++ core dispatch. Extracted cleanly from monolithic BoardUpdate.mjs into standalone ES6 module.",
    "exports": [
     {
      "kind": "function",
      "name": "stepZombies",
-     "line": 20
+     "line": 279
     }
    ],
-   "internalFns": [],
+   "internalFns": [
+    {
+     "name": "pickKnightTarget",
+     "line": 24
+    },
+    {
+     "name": "pickWizardZapTarget",
+     "line": 50
+    },
+    {
+     "name": "advanceZombieAnimClocks",
+     "line": 69
+    },
+    {
+     "name": "startGargSmashClips",
+     "line": 81
+    },
+    {
+     "name": "startHypnoSmash",
+     "line": 143
+    },
+    {
+     "name": "stepHypnoSmash",
+     "line": 160
+    },
+    {
+     "name": "playSwallowSfx",
+     "line": 203
+    },
+    {
+     "name": "stepZombieParachute",
+     "line": 210
+    }
+   ],
    "methods": [],
    "imports": [
     "core/ViewportState.mjs",
@@ -35556,9 +36634,9 @@
     "core/RtidHelpers.mjs",
     "levelModules/ChallengeSystem.mjs",
     "zombies/ConditionsSystem.mjs",
-    "boardEntities/DinosaurRuntime.mjs",
     "anim/EffectsSystem.mjs",
     "gridItems/GridItemSystem.mjs",
+    "boardEntities/PlantGroup.mjs",
     "plants/PlantAbilitiesSystem.mjs",
     "zombies/ZombieSpecialsSystem.mjs"
    ]
@@ -35663,8 +36741,8 @@
   {
    "rel": "zombies/ZombiePirateCannon.mjs",
    "dir": "zombies",
-   "lines": 508,
-   "bytes": 21144,
+   "lines": 511,
+   "bytes": 21323,
    "doc": "ZombiePirateCannon.mjs Pure ES6 implementation of libPVZ2.so ZombiePirateCannon. RTTI Inheritance: ZombiePirateCannon -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x240c0a8 (216 ",
    "exports": [
     {
@@ -35753,8 +36831,8 @@
   {
    "rel": "zombies/ZombiePirateParrot.mjs",
    "dir": "zombies",
-   "lines": 842,
-   "bytes": 34911,
+   "lines": 835,
+   "bytes": 34332,
    "doc": "ZombiePirateParrot.mjs Pure ES6 implementation of libPVZ2.so ZombiePirateParrot. RTTI Inheritance: ZombiePirateParrot -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x240d128 (223 ",
    "exports": [
     {
@@ -35903,8 +36981,8 @@
   {
    "rel": "zombies/ZombieProspector.mjs",
    "dir": "zombies",
-   "lines": 565,
-   "bytes": 24855,
+   "lines": 562,
+   "bytes": 24805,
    "doc": "ZombieProspector.mjs Pure ES6 implementation of libPVZ2.so ZombieProspector. RTTI Inheritance: ZombieProspector -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x23e06f8 (216 virtua",
    "exports": [
     {
@@ -36175,14 +37253,14 @@
   {
    "rel": "zombies/ZombieRomanBallista.mjs",
    "dir": "zombies",
-   "lines": 596,
-   "bytes": 24393,
+   "lines": 602,
+   "bytes": 24783,
    "doc": "ZombieRomanBallista.mjs Pure ES6 implementation of libPVZ2.so ZombieRomanBallista. RTTI Inheritance: ZombieRomanBallista -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTable: 0x2411ec8 (2",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieRomanBallista",
-     "line": 18
+     "line": 19
     }
    ],
    "internalFns": [],
@@ -36227,7 +37305,8 @@
    ],
    "imports": [
     "zombies/Zombie.mjs",
-    "core/CppCores.mjs"
+    "core/CppCores.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -36308,8 +37387,8 @@
   {
    "rel": "zombies/ZombieRomanMedusa.mjs",
    "dir": "zombies",
-   "lines": 210,
-   "bytes": 9182,
+   "lines": 217,
+   "bytes": 9500,
    "doc": "ZombieRomanMedusa.mjs Pure ES6 implementation of libPVZ2.so ZombieRomanMedusa. RTTI Inheritance: ZombieRomanMedusa -> ZombieIceAgeTroglobite -> ZombieWithPushingAction -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> Re",
    "exports": [
     {
@@ -36325,6 +37404,7 @@
     "onConditionApplied",
     "drawDebugRects",
     "updateStateWalk",
+    "cppTryPetrify",
     "setupFromProps"
    ],
    "imports": [
@@ -36367,8 +37447,8 @@
   {
    "rel": "zombies/ZombieRomanTopShield.mjs",
    "dir": "zombies",
-   "lines": 25,
-   "bytes": 1176,
+   "lines": 52,
+   "bytes": 2441,
    "doc": "ZombieRomanTopShield.mjs Pure ES6 implementation of libPVZ2.so ZombieRomanTopShield. RTTI Inheritance: ZombieRomanTopShield -> ZombieRomanShield -> ZombieCamel -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sex",
    "exports": [
     {
@@ -36379,7 +37459,10 @@
    ],
    "internalFns": [],
    "methods": [
-    "constructor"
+    "constructor",
+    "onArmorDropped",
+    "shouldDropSignOnArmorBreak",
+    "canLeaveCamelTrainOnArmorBreak"
    ],
    "imports": [
     "zombies/ZombieRomanShield.mjs",
@@ -36389,14 +37472,14 @@
   {
    "rel": "zombies/ZombieRuntime.mjs",
    "dir": "zombies",
-   "lines": 5944,
-   "bytes": 313853,
+   "lines": 5987,
+   "bytes": 317826,
    "doc": "APK Zombie, ZombieWithActions & Armor Hierarchy (engine/zombies/Zombie.mjs)",
    "exports": [
     {
      "kind": "function",
      "name": "installZombieRuntime",
-     "line": 6
+     "line": 12
     }
    ],
    "internalFns": [],
@@ -36515,7 +37598,9 @@
     "_h3_snapshotCondSync",
     "_h3_syncZombieConditions",
     "_getZombieConditionSpeedFactor",
+    "_h3_zombieConditionFactor",
     "_computeZombieSpeedMultiplier",
+    "_zombieInOwnState",
     "_estimateZombieLeadSpeedPx",
     "_applyZombieSmashToPlant",
     "_playZombieEatSfx",
@@ -36532,6 +37617,7 @@
     "_stripZombieMetalArmor",
     "_popPirateBarrelImps",
     "_releaseZombieCritters",
+    "clearAllZombies",
     "_dropZombieLootAndScoreOnce",
     "_isSheepSourceActive",
     "_revertWizardSheepPlant",
@@ -36542,14 +37628,20 @@
    "imports": [
     "zombies/PirateBarrelImps.mjs",
     "board/SpawnLanes.mjs",
-    "boardEntities/DeepWater.mjs"
+    "boardEntities/DeepWater.mjs",
+    "collectables/LawnCoins.mjs",
+    "collectables/RewardBag.mjs",
+    "levelModules/LootTable.mjs",
+    "levelModules/ChallengeSystem.mjs",
+    "levelModules/LevelScoring.mjs",
+    "plants/PlantDamageFlash.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieSolarSageEnlightened.mjs",
    "dir": "zombies",
-   "lines": 138,
-   "bytes": 6125,
+   "lines": 140,
+   "bytes": 6260,
    "doc": "ZombieSolarSageEnlightened.mjs Pure ES6 implementation of libPVZ2.so ZombieSolarSageEnlightened. RTTI Inheritance: ZombieSolarSageEnlightened -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary",
    "exports": [
     {
@@ -36869,8 +37961,8 @@
   {
    "rel": "zombies/ZombieTombRaiser.mjs",
    "dir": "zombies",
-   "lines": 383,
-   "bytes": 17964,
+   "lines": 386,
+   "bytes": 18223,
    "doc": "ZombieTombRaiser.mjs Pure ES6 implementation of libPVZ2.so ZombieTombRaiser. RTTI Inheritance: ZombieTombRaiser -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Bound Solstice Entities: tomb_raiser",
    "exports": [
     {
@@ -37327,8 +38419,8 @@
   {
    "rel": "zombies/ZombieZcorpRacerZombie.mjs",
    "dir": "zombies",
-   "lines": 116,
-   "bytes": 4985,
+   "lines": 117,
+   "bytes": 5082,
    "doc": "ZombieZcorpRacerZombie.mjs Pure ES6 implementation of libPVZ2.so ZombieZcorpRacerZombie. RTTI Inheritance: ZombieZcorpRacerZombie -> ZombieImp -> ZombieBasic -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy:",
    "exports": [
     {
@@ -37353,8 +38445,8 @@
   {
    "rel": "zombies/ZombieZombossMech.mjs",
    "dir": "zombies",
-   "lines": 1301,
-   "bytes": 46168,
+   "lines": 1302,
+   "bytes": 46233,
    "doc": "ZombieZombossMech.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech. RTTI Inheritance: ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject Binary VTabl",
    "exports": [
     {
@@ -37516,14 +38608,14 @@
   {
    "rel": "zombies/ZombieZombossMech_Cowboy.mjs",
    "dir": "zombies",
-   "lines": 133,
-   "bytes": 6561,
+   "lines": 135,
+   "bytes": 6672,
    "doc": "ZombieZombossMech_Cowboy.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Cowboy. RTTI Inheritance: ZombieZombossMech_Cowboy -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject ->",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_Cowboy",
-     "line": 10
+     "line": 11
     }
    ],
    "internalFns": [],
@@ -37533,7 +38625,8 @@
     "cppStep"
    ],
    "imports": [
-    "zombies/ZombieZombossMech.mjs"
+    "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
@@ -37574,14 +38667,14 @@
   {
    "rel": "zombies/ZombieZombossMech_Dino.mjs",
    "dir": "zombies",
-   "lines": 466,
-   "bytes": 21413,
+   "lines": 468,
+   "bytes": 21524,
    "doc": "ZombieZombossMech_Dino.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Dino. RTTI Inheritance: ZombieZombossMech_Dino -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameO",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_Dino",
-     "line": 11
+     "line": 12
     }
    ],
    "internalFns": [],
@@ -37602,20 +38695,21 @@
    ],
    "imports": [
     "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs",
     "core/CppCores.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieZombossMech_Egypt.mjs",
    "dir": "zombies",
-   "lines": 294,
-   "bytes": 12852,
+   "lines": 296,
+   "bytes": 12975,
    "doc": "ZombieZombossMech_Egypt.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Egypt. RTTI Inheritance: ZombieZombossMech_Egypt -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> Ga",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_Egypt",
-     "line": 11
+     "line": 12
     }
    ],
    "internalFns": [],
@@ -37627,14 +38721,15 @@
    ],
    "imports": [
     "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs",
     "core/CppCores.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieZombossMech_Eighties.mjs",
    "dir": "zombies",
-   "lines": 631,
-   "bytes": 27106,
+   "lines": 632,
+   "bytes": 27173,
    "doc": "ZombieZombossMech_Eighties.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Eighties. RTTI Inheritance: ZombieZombossMech_Eighties -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObj",
    "exports": [
     {
@@ -37672,14 +38767,14 @@
   {
    "rel": "zombies/ZombieZombossMech_Future.mjs",
    "dir": "zombies",
-   "lines": 207,
-   "bytes": 9864,
+   "lines": 209,
+   "bytes": 9975,
    "doc": "ZombieZombossMech_Future.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Future. RTTI Inheritance: ZombieZombossMech_Future -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject ->",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_Future",
-     "line": 8
+     "line": 9
     }
    ],
    "internalFns": [],
@@ -37691,20 +38786,21 @@
     "cppStep"
    ],
    "imports": [
-    "zombies/ZombieZombossMech.mjs"
+    "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieZombossMech_IceAge.mjs",
    "dir": "zombies",
-   "lines": 683,
-   "bytes": 31143,
+   "lines": 685,
+   "bytes": 31254,
    "doc": "ZombieZombossMech_IceAge.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_IceAge. RTTI Inheritance: ZombieZombossMech_IceAge -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject ->",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_IceAge",
-     "line": 17
+     "line": 18
     }
    ],
    "internalFns": [],
@@ -37732,20 +38828,21 @@
     "cppStep"
    ],
    "imports": [
-    "zombies/ZombieZombossMech.mjs"
+    "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieZombossMech_LostCity.mjs",
    "dir": "zombies",
-   "lines": 471,
-   "bytes": 21747,
+   "lines": 474,
+   "bytes": 21939,
    "doc": "ZombieZombossMech_LostCity.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_LostCity. RTTI Inheritance: ZombieZombossMech_LostCity -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObj",
    "exports": [
     {
      "kind": "class",
      "name": "ZombieZombossMech_LostCity",
-     "line": 8
+     "line": 9
     }
    ],
    "internalFns": [],
@@ -37764,14 +38861,15 @@
     "cppStep"
    ],
    "imports": [
-    "zombies/ZombieZombossMech.mjs"
+    "zombies/ZombieZombossMech.mjs",
+    "boardEntities/PlantGroup.mjs"
    ]
   },
   {
    "rel": "zombies/ZombieZombossMech_Pirate.mjs",
    "dir": "zombies",
-   "lines": 632,
-   "bytes": 29766,
+   "lines": 633,
+   "bytes": 29847,
    "doc": "ZombieZombossMech_Pirate.mjs Pure ES6 implementation of libPVZ2.so ZombieZombossMech_Pirate. RTTI Inheritance: ZombieZombossMech_Pirate -> ZombieZombossMech -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject ->",
    "exports": [
     {
@@ -37895,7 +38993,7 @@
     "core/BoardCoordinates.mjs:20",
     "gridItems/GridItem.mjs:726",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
+    "zombies/Zombie.mjs:872",
     "zombies/ZombieSwashbuckler.mjs:604"
    ]
   ],
@@ -37905,7 +39003,7 @@
     "anim/rigs/AnimRigRegistry.mjs:230",
     "boardEntities/BoardEntityRegistry.mjs:72",
     "gridItems/GridItemRegistry.mjs:67",
-    "levelModules/LevelModuleRegistry.mjs:601",
+    "levelModules/LevelModuleRegistry.mjs:603",
     "plants/PlantRegistry.mjs:194",
     "projectiles/ProjectileRegistry.mjs:82",
     "zombieActions/ZombieActionRegistry.mjs:134",
@@ -37922,8 +39020,8 @@
     "gridItems/GridItemVase.mjs:365",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
-    "zombies/ZombieBullVeteran.mjs:240",
+    "zombies/Zombie.mjs:872",
+    "zombies/ZombieBullVeteran.mjs:250",
     "zombies/ZombieDinoBasic.mjs:191",
     "zombies/ZombieDinoBully.mjs:63",
     "zombies/ZombieLNYDragonWall.mjs:66",
@@ -37942,8 +39040,8 @@
     "gridItems/GridItemVase.mjs:365",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
-    "zombies/ZombieBullVeteran.mjs:240",
+    "zombies/Zombie.mjs:872",
+    "zombies/ZombieBullVeteran.mjs:250",
     "zombies/ZombieDinoBasic.mjs:191",
     "zombies/ZombieDinoBully.mjs:63",
     "zombies/ZombieLNYDragonWall.mjs:66",
@@ -37976,8 +39074,8 @@
     "gridItems/GridItemVase.mjs:365",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
-    "zombies/ZombieBullVeteran.mjs:240",
+    "zombies/Zombie.mjs:872",
+    "zombies/ZombieBullVeteran.mjs:250",
     "zombies/ZombieDinoBasic.mjs:191",
     "zombies/ZombieDinoBully.mjs:63",
     "zombies/ZombieLNYDragonWall.mjs:66",
@@ -37989,32 +39087,32 @@
   [
    "boxesOverlap600p",
    [
-    "core/BoardCoordinates.mjs:250",
+    "core/BoardCoordinates.mjs:297",
     "gridItems/GridItem.mjs:726",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863"
+    "zombies/Zombie.mjs:872"
    ]
   ],
   [
    "createProjectileInstance",
    [
     "projectiles/ProjectileRegistry.mjs:175",
-    "zombieActions/ZombieActionHandler.mjs:151"
+    "zombieActions/ZombieActionHandler.mjs:149"
    ]
   ],
   [
    "gridToBoardX",
    [
-    "core/BoardCoordinates.mjs:186",
+    "core/BoardCoordinates.mjs:233",
     "gridItems/GridItem.mjs:726",
     "gridItems/GridItemPlank.mjs:147",
     "gridItems/GridItemRailcart.mjs:207",
     "gridItems/GridItemVase.mjs:365",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
-    "zombies/ZombieBullVeteran.mjs:240",
+    "zombies/Zombie.mjs:872",
+    "zombies/ZombieBullVeteran.mjs:250",
     "zombies/ZombieDinoBasic.mjs:191",
     "zombies/ZombieDinoBully.mjs:63",
     "zombies/ZombieLNYDragonWall.mjs:66",
@@ -38026,15 +39124,15 @@
   [
    "gridToBoardY",
    [
-    "core/BoardCoordinates.mjs:190",
+    "core/BoardCoordinates.mjs:237",
     "gridItems/GridItem.mjs:726",
     "gridItems/GridItemPlank.mjs:147",
     "gridItems/GridItemRailcart.mjs:207",
     "gridItems/GridItemVase.mjs:365",
     "plants/PlantFramework.mjs:385",
     "projectiles/Projectile.mjs:461",
-    "zombies/Zombie.mjs:863",
-    "zombies/ZombieBullVeteran.mjs:240",
+    "zombies/Zombie.mjs:872",
+    "zombies/ZombieBullVeteran.mjs:250",
     "zombies/ZombieDinoBasic.mjs:191",
     "zombies/ZombieDinoBully.mjs:63",
     "zombies/ZombieLNYDragonWall.mjs:66",
@@ -38048,7 +39146,7 @@
    [
     "projectiles/Projectile.mjs:451",
     "projectiles/ProjectileRegistry.mjs:181",
-    "zombieActions/ZombieActionHandler.mjs:151"
+    "zombieActions/ZombieActionHandler.mjs:149"
    ]
   ]
  ]

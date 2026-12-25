@@ -5,8 +5,6 @@
  */
 
 import { syncSharedViewport, clamp } from "../core/ViewportState.mjs";
-import { getGridMeta } from "../core/UpdateCaches.mjs";
-import { isWarmPlantEntity } from "../plants/PlantAbilitiesSystem.mjs";
 
 export function stepBlueberryClouds(sim, dt) {
   const { CELL_H, CELL_W, LAWN_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
@@ -258,26 +256,15 @@ export function stepFrostWinds(sim, dt) {
     fw.elapsed += dt;
     if (!fw.applied && fw.elapsed >= 0.52) {
       fw.applied = true;
-      const fromLeft = fw.dir === "left";
-      const startC = fromLeft ? 0 : COLS - 1;
-      const stepC = fromLeft ? 1 : -1;
-      for (let count = 0; count < COLS; count++) {
-        const colIdx = startC + count * stepC;
-        const hasFreezeBlock = sim.gridItems.some((g) => {
-          if (g.col !== colIdx || g.row !== fw.row) return false;
-          const gm = getGridMeta(sim, g);
-          return Boolean(gm && gm.isFreezeEncase);
-        });
-        if (hasFreezeBlock) break;
-        const cellPlants = sim.plants.filter((p) => p.col === colIdx && p.row === fw.row && p.instantFuse <= 0);
-        if (!cellPlants.length) continue;
-        if (cellPlants.some((p) => isWarmPlantEntity(sim, p))) break;
+      // sub_67aae0 (0x67aae0): every PlantGroup of the wind's row is collected and hit twice with the frost damage flag
+      // (two frost stages each); nothing stops the wind part way along the row. Warm and frost-proof plants refuse the
+      // stages themselves (_advancePlantFrostStage)
+      for (let col = 0; col < COLS; col++) {
+        const cellPlants = sim.plants.filter((p) => p.col === col && p.row === fw.row && p.instantFuse <= 0);
         const vulnerable = cellPlants.find((p) => !(typeof sim._isFrostImmunePlant === "function" && sim._isFrostImmunePlant(p.id)));
-        // EffectObject_FrostWind::vfunc_24 (0x67a9e0) -> sub_67aae0 (0x67aae0): advance plant frost stage by +2
         if (vulnerable && typeof sim._advancePlantFrostStage === "function") {
           sim._advancePlantFrostStage(vulnerable, 2);
         }
-        break;
       }
     }
     if (fw.elapsed >= fw.dur) {

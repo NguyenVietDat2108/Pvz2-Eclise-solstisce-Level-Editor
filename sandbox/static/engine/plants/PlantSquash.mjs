@@ -7,6 +7,7 @@
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { isInDeepWater, splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
+import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 
 const SQUASH_APEX_LIFT_ATTACK_BU = 120.0; // sub_ece450 (0xece450) attack flight apex offset
 const SQUASH_APEX_LIFT_RETURN_BU = 40.0; // sub_ece450 (0xece450) return-home flight apex offset
@@ -318,21 +319,16 @@ function cppZombieEffectiveTotalHp(z) {
   return bodyHp + armorHp;
 }
 
-function cppIsPositionOverDeepWaterOrPit(board, p, boardX, boardY) {
-  // sub_aada00 (0xaada00) / sub_aade34 (0xaade34): checks deep water without Lily Pad or Pit of Doom at landing point
-  if (!board || !p) return false;
+// sub_ece9f8 (0xece9f8) landing test: the point is in a deep water region (sub_aada00) or in the tide water region
+// (sub_aade34). Both only test the region rectangle (FindRegionWithFlags 0xaad2c0), so a Lily Pad there is no ground:
+// a Squash that lands on a pad in the sea still goes under.
+function cppLandsInWater(board, boardX, boardY) {
+  if (!board) return false;
   if (isInDeepWater(board, boardX, boardY)) return true;
   const m = cppBoardMetrics(board);
   const screenX = cppBoardXToScreenX(board, boardX);
   const landCol = Math.max(0, Math.min(m.cols - 1, Math.floor((screenX - m.lawnX) / m.cellW)));
-  const landRow = cppBoardYToRow(board, boardY);
-  if (typeof board.tideCol === "number" && landCol >= board.tideCol) {
-    const hasPad = Array.isArray(board.plants) && board.plants.some(
-      (lp) => lp && lp !== p && lp.col === landCol && lp.row === landRow && lp.isPad
-    );
-    if (!hasPad) return true;
-  }
-  return false;
+  return typeof board.tideCol === "number" && landCol >= board.tideCol;
 }
 
 function cppExecuteImpactSmash(self, board, p, props) {
@@ -373,25 +369,14 @@ function cppExecuteImpactSmash(self, board, p, props) {
     }
   }
 
-  const landsInWater = !isPf && cppIsPositionOverDeepWaterOrPit(board, p, impactBoardX, impactBoardY);
+  const landsInWater = !isPf && cppLandsInWater(board, impactBoardX, impactBoardY);
   if (typeof board._playSfx === "function" && !landsInWater) {
     board._playSfx(isPf ? "Play_Plant_Squash_Impact_Nitro" : "Play_Plant_Squash_Impact");
   }
 
   if (landsInWater) {
-    if (!splashIntoDeepWater(board, impactBoardX, impactBoardY) && typeof board._getPam === "function" && Array.isArray(board.splats)) {
-      board._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
-      const landY = m.lawnY + (targetRow + m.plantCellY) * m.cellH;
-      board.splats.push({
-        pam: "POPANIM_EFFECTS_WATER_SPLASH",
-        clip: "water_splash_01",
-        x: worldX,
-        y: landY + 8,
-        scale: 0.96,
-        elapsed: 0,
-        dur: 0.65,
-      });
-    }
+    // Board::DoPitOfDoomEffects (0xaadbb0): each water region at the landing point plays its own vfunc_14
+    if (!splashIntoDeepWater(board, impactBoardX, impactBoardY)) sinkIntoTideWater(board, impactBoardX, impactBoardY);
     cppRemoveSquashFromBoard(self, board, p);
   }
 }
@@ -480,8 +465,9 @@ function cppTransitionSquashState(self, board, nextState, props) {
     self.m_activeClip = `jump_up_${dir}`;
     self.m_phaseDuration = 0.50;
     self.m_stateEndTime = self.m_clock + 0.50;
-    if (!isPf && board && typeof board._playSfx === "function") {
-      board._playSfx("Play_Plant_Squash_Attack");
+    if (board && typeof board._playSfx === "function") {
+      // sub_ecd0e4 (0xecd0e4): a Plant Food jump has its own event
+      board._playSfx(isPf ? "Play_Plant_Squash_Jump_Nitro" : "Play_Plant_Squash_Attack");
     }
   } else if (nextState === 14 || nextState === 15) {
     // Unpause jump_up_left/right (sub_9e08d0) for airborne flight (0.25s PF attack, 0.50s normal / return home)
@@ -559,7 +545,7 @@ function cppPickNextPfTarget(self, board, props) {
       const zbx = cppZombieBoardX(board, z);
       const zby = cppZombieBoardY(z);
       if (zbx > maxBoardX) continue;
-      if (cppIsPositionOverDeepWaterOrPit(board, p, zbx, zby)) continue;
+      if (isInDeepWater(board, zbx, zby)) continue; // sub_ece0d8 filters deep water only; tide water stays a PF target
       candidates.push(z);
     }
   }

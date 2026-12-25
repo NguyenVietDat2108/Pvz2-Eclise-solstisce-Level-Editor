@@ -40,9 +40,11 @@ DECOMP_SCHEMA_PATH = os.path.join(DECOMP_ROOT_DIR, "compiled_editor_schema.json"
 
 sys.path.insert(0, SANDBOX_DIR)
 import elm_codec
+import updater
 import obb_assets
 import wwise_vorbis
 import wwise_music
+import wwise_sfx
 from level_codec import (
     PROTECTED_WORKSPACE_FILES,
     compile_level_json,
@@ -71,6 +73,7 @@ def _compute_server_build_id() -> str:
         "level_codec_core.py",
         "obb_assets.py",
         "wwise_vorbis.py",
+        "updater.py",
     )
     cache_ver = _get_cache_version()
     hasher = hashlib.sha1()
@@ -1531,6 +1534,21 @@ def _music_graph() -> dict:
                 return {}
             _MUSIC_GRAPH.update(wwise_music.build_music_graph(bank_dir))
         return _MUSIC_GRAPH
+
+
+_SFX_GRAPH: dict = {}
+_SFX_GRAPH_LOCK = threading.Lock()
+
+
+def _sfx_graph() -> dict:
+    """Wwise sound-effect graph of the raw soundbanks (wwise_sfx.py), built once."""
+    with _SFX_GRAPH_LOCK:
+        if not _SFX_GRAPH:
+            bank_dir = os.path.join(DECOMP_ROOT_DIR, "obb", "raw", "SOUNDBANKS")
+            if not os.path.isdir(bank_dir):
+                return {}
+            _SFX_GRAPH.update(wwise_sfx.build_sfx_graph(bank_dir, os.path.join(STATIC_DIR, "engine")))
+        return _SFX_GRAPH
 
 
 def _build_wwise_audio_indices():
@@ -3474,6 +3492,10 @@ class SandboxHandler(BaseHTTPRequestHandler):
             self._send_json(_music_graph())
             return
 
+        if sub == "sfx_graph":
+            self._send_json(_sfx_graph())
+            return
+
         if sub == "wav" and len(segs) >= 4:
             rel = unquote("/".join(segs[3:])).replace("\\", "/").lstrip("/")
             if rel.startswith("__wem__/"):
@@ -3583,6 +3605,11 @@ class SandboxHandler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
         segs = [s for s in path.split("/") if s]
+
+        if path == "/api/update":
+            # installed copies only: what is installed, whether updating is on, and with check=1 whether GitHub is ahead
+            self._send_json(updater.status(ROOT_DIR, check=qs.get("check") == ["1"]), status=200)
+            return
 
         if path == "/api/health":
             self._send_json(
@@ -3870,6 +3897,14 @@ class SandboxHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True}, status=200)
             return
         _bye_at = None
+
+        if path == "/api/update":
+            try:
+                ok = updater.set_auto_update(ROOT_DIR, bool(self._read_body_json().get("autoUpdate")))
+                self._send_json(dict(updater.status(ROOT_DIR), ok=ok), status=200)
+            except (OSError, ValueError, AttributeError) as exc:
+                self._send_json({"ok": False, "error": str(exc)}, status=400)
+            return
 
         if path == "/api/shutdown":
             client_ip = self.client_address[0] if self.client_address else ""

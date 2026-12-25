@@ -73,13 +73,23 @@ export function stepWaveProgression(sim, dt) {
     sim.pendingWaveSpawns.length === 0 &&
     sim.pendingAmbushActions.length === 0
   ) {
-    const realZombiesLeft = sim.zombies.some((z) => {
-      if (!z || z.canSurrender || z.isUnderDancerPiano) return false;
+    // ZombieSurrenderSubsystem (0x67ec60): with every wave sent, once no zombie left is a blocker (it cannot surrender
+    // and is neither hypnotized nor icecubed / present_boxed / stoneblocked), all of them die (0x67f24c), the hidden
+    // under-dancer pianos included
+    const blocked = sim.zombies.some((z) => {
+      if (!z || z.hp <= 0 || z.canSurrender || z.isUnderDancerPiano || z.hypnotized) return false;
+      const conds = z.activeConditions || {};
+      if (conds.icecubed > 0 || conds.present_boxed > 0 || conds.stoneblocked > 0) return false;
+      if (z.iceBlockTimer > 0 && z.iceBlockCondId === 31) return false;
       const zm = getZombieMeta(sim, z);
       return !(zm && zm.props && zm.props.CanSurrender);
     });
-    if (!realZombiesLeft && sim.zombies.length > 0) {
-      sim.zombies = [];
+    if (!blocked) {
+      for (const z of sim.zombies) {
+        if (!z || z.hp <= 0) continue;
+        z.invincible = false;
+        sim._damageZombie(z, 1e9, true, null); // a plain lethal hit, so each plays its own death
+      }
     }
     if (sim.zombies.length === 0 && sim.dyingZombies.length === 0 && (!sim.mowedZombies || sim.mowedZombies.length === 0) && !hasActiveZombieSpawner(sim)) {
       evaluateEndOfLevelChallenges(sim);

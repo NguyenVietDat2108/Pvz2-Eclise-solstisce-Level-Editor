@@ -1,5 +1,6 @@
 /* APK SeedBankModule & SeedChooser (engine/levelModules/SeedBankModule.mjs) */
 import { PlantCooldownModifierModule } from "./LevelModuleRegistry.mjs";
+import { DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 let _installSeedBankModule_done = false;
 export function installSeedBankModule() {
   if (_installSeedBankModule_done) return;
@@ -11,6 +12,15 @@ export function installSeedBankModule() {
 
   // Fallback for LawnStrings COLOR_STAT ("^ff0000^") when the catalog carries no strings
   const ALMANAC_STAT_COLOR = "#ff0000";
+
+  // ConveyorSeedBank: packet i stops at i * packet height (IMAGE_UI_PACKETS_READY, 119x76) + 8 px
+  const BELT_PKT_H = 76;
+  const BELT_TOP = 8;
+  // the DropDelayConditions / SpeedConditions entry with the largest MaxPackets <= count (0x93001c, 0x930420)
+  const pickBeltCondition = (list, count) => list.reduce((best, c) => {
+    const m = Number(c && c.MaxPackets) || 0;
+    return m <= count && (!best || m >= (Number(best.MaxPackets) || 0)) ? c : best;
+  }, null);
 
   window.PvZ2ApkShared.registerClassSubsystem(window.PvZ2Apk.SeedBankModule, "apk_classes/levelModules/SeedBankModule.js", {
     _h1_getTierStat(pcat, tier) {
@@ -42,13 +52,6 @@ export function installSeedBankModule() {
       return baseCost;
     },
 
-    _h1_formatStatLabel(rawStatName) {
-      const raw = String(rawStatName || "");
-      const sep = raw.indexOf("_");
-      const tail = sep >= 0 ? raw.substring(sep + 1) : raw;
-      return tail.replace(/([a-z])([A-Z])/g, "$1 $2").trim() || raw;
-    },
-
     _chooserMaxScroll() {
       const rows = Math.ceil((this.chooserPool.length || 1) / 5);
       const contentBottom = CHOOSER_PKT_Y0 + (rows - 1) * CHOOSER_CELL_H + SEED_PKT_H + (CHOOSER_PKT_Y0 - CHOOSER_GRID_RECT.y);
@@ -68,13 +71,14 @@ export function installSeedBankModule() {
     },
 
     _getSeedPacketRect(i, pkt) {
-      if (this.seedMode === "conveyor") {
-        const py = pkt && typeof pkt.convY === "number" ? pkt.convY : (CONV_RECT.y + 18 + i * (SEED_PKT_H + 4));
-        const px = CONV_RECT.x + Math.round((CONV_RECT.w - SEED_PKT_W) * 0.5);
+      if (this._isBeltPacket(pkt)) {
+        const belt = this._beltRect();
+        const py = typeof pkt.convY === "number" ? pkt.convY : (BELT_TOP + i * BELT_PKT_H);
+        const px = belt.x + Math.round((belt.w - SEED_PKT_W) * 0.5);
         return { x: px, y: py, w: SEED_PKT_W, h: SEED_PKT_H };
       }
       const lay = this._getSeedSlotLayout();
-      const targetY = SEED_COL_Y + i * (lay.h + lay.gap);
+      const targetY = SEED_COL_Y + this._seedColumnIndex(i) * (lay.h + lay.gap);
       const useY = (pkt && this.mode === "battle" && this.battlePhase === "chooser" && typeof pkt._visY === "number")
         ? pkt._visY
         : targetY;
@@ -155,17 +159,40 @@ export function installSeedBankModule() {
       };
     },
 
-    _isChooserPlantTierLocked(plantId = "") {
+    // A packet whose tier the level sets (a preset entry with a Level of its own) cannot be switched. This lock is
+    // from the mod's next update, not in this APK (user-confirmed 2026-12-25)
+    _packetTierLocked(pkt) {
+      return Boolean(pkt && (pkt.locked || pkt.levelTier) && !pkt.isAccountLevel);
+    },
+
+    // The tier the level fixes for this plant (a preset packet or a belt), or null when it gives none or also gives a
+    // free packet of it (EGYPT29: two Winter Melons, "Level" 0 and no "Level")
+    _levelFixedTier(low) {
+      const same = (e) => Boolean(e) && !e.imitaterOf && String(e.id || "").toLowerCase() === low;
+      const packets = (this.seedPackets || []).filter(same);
+      if (packets.some((p) => !this._packetTierLocked(p))) return null;
+      // a conveyor plant with no packet on the belt yet
+      const hit = packets[0] || (this.seedMode === "conveyor" ? (this.conveyorPool || []).find((e) => same(e)
+        && (this.mode !== "setup" || (e.level != null && Number(e.level) >= 0))) : null);
+      return hit ? clamp(Number(hit.tier || 1), 1, 3) : null;
+    },
+
+    // True when the level sets this tier (FixedPlantLevel or _levelFixedTier): the button reads "Tier Locked"
+    _isTierSetByLevel(plantId = "") {
       const st = this.state;
       if (!this.godSandbox && st && st.fixedPlantLevel !== null && st.fixedPlantLevel !== undefined && Number(st.fixedPlantLevel) > 0) {
         return true;
       }
       const low = String(plantId || "").toLowerCase();
+      // Also with free placement on (chkGodSandbox): it frees dropping from the tray, the level still sets its own
+      // packets' tiers
+      return Boolean(low) && this._levelFixedTier(low) !== null;
+    },
+
+    _isChooserPlantTierLocked(plantId = "") {
+      if (this._isTierSetByLevel(plantId)) return true;
+      const low = String(plantId || "").toLowerCase();
       if (!low) return false;
-      const lockedPkt = (this.seedPackets || []).find(
-        (s) => s && s.locked && !s.isAccountLevel && !s.imitaterOf && s.id.toLowerCase() === low
-      );
-      if (!this.godSandbox && lockedPkt) return true;
       const pcat = this.plantMap ? this.plantMap.get(low) : null;
       if (pcat && !pcat.isImitater && pcat.hasSwitchableTiers === false) return true;
       return false;
@@ -173,11 +200,9 @@ export function installSeedBankModule() {
 
     _resolveChooserPlantTier(plantId) {
       const low = String(plantId || "").toLowerCase();
+      const fixedTier = this._levelFixedTier(low);
+      if (fixedTier !== null) return fixedTier;
       if (!this.godSandbox) {
-        const lockedPkt = (this.seedPackets || []).find(
-          (s) => s && s.locked && !s.isAccountLevel && !s.imitaterOf && s.id.toLowerCase() === low
-        );
-        if (lockedPkt) return clamp(Number(lockedPkt.tier || 1), 1, 3);
         const st = this.state;
         if (st && st.fixedPlantLevel !== null && st.fixedPlantLevel !== undefined && Number(st.fixedPlantLevel) > 0) {
           const lvInfo = this._h1_levelToTier(low, null, st.fixedPlantLevel);
@@ -221,6 +246,13 @@ export function installSeedBankModule() {
       pkt.startingCooldown = nextStartCd;
       pkt.cooldownMax = Number(tstat.cooldown || 0) <= 0 ? 0 : Math.max(0.05, Number(tstat.cooldown || 0) * cdMult);
       pkt.cooldownRem = this.mode === "setup" || isLastStand ? 0 : nextStartCd;
+      // a belt packet keeps the belt's rules (_makeBeltPacket): no recharge, and free unless the belt costs sun
+      if (pkt.onBelt) {
+        if (!this.beltCostsSun) pkt.cost = 0;
+        pkt.startingCooldown = 0;
+        pkt.cooldownMax = 0;
+        pkt.cooldownRem = 0;
+      }
       const idx = this.seedPackets.indexOf(pkt);
       if (idx >= 0 && idx + 1 < this.seedPackets.length && this.seedPackets[idx + 1].imitaterOf === pkt.id) {
         this._updatePacketTier(this.seedPackets[idx + 1], pkt.tier);
@@ -232,68 +264,69 @@ export function installSeedBankModule() {
       const mut = (st && st.mutators) || {};
       const rawSbMode = String(sb.mode || "").toLowerCase();
       this.seedMode = (rawSbMode === "" || rawSbMode === "normal" || rawSbMode === "default") ? "chooser" : rawSbMode;
+      // The game brings up a seed chooser and a seed bank only when a SeedBankModule is among the level's modules
+      // (sub_aab07c, asked by StandardLevelIntro). A level loaded from a file without one gets neither. A new level made
+      // here has no source file and keeps the chooser so that it can be tested; so do the scripted tutorial levels,
+      // whose modules give the plants themselves (not ported).
+      const srcObjects = (st && st.source && Array.isArray(st.source.objects)) ? st.source.objects : null;
+      if (srcObjects && this.mode !== "setup" && rawSbMode === "" && !(sb._refs && sb._refs.seedBank)
+        && !(sb.presetPlants && sb.presetPlants.length) && !(sb.conveyorPlants && sb.conveyorPlants.length)
+        && !srcObjects.some((o) => /^TutorialLevel\d+Properties$/.test(String(o && o.objclass)))) {
+        this.seedMode = "none";
+      }
       const rawSlots = (typeof mut.seedSlotCountOverride === "number" && mut.seedSlotCountOverride > 0)
         ? mut.seedSlotCountOverride
         : Number(sb.seedSlots || 0);
       this.maxSeedSlots = rawSlots > 0 ? clamp(rawSlots, 1, 9) : this._profileSeedSlots();
       this.seedPackets = [];
+      this.conveyorPool = null;
       this.conveyorManualSpawning = false;
+      this.conveyorDropDelays = [];
       this.conveyorSpeedConditions = [];
-      this.conveyorTimer = 1.0;
+      this.conveyorTimer = Infinity;
+      this.conveyorSpeed = 0;
+      this.conveyorScroll = 0;
+      this.conveyorHistory = [];
+      this.beltCostsSun = false;
+      this.beltBesideBank = false;
+      this._beltShown = false;
 
       const orderList = (this.catalog && this.catalog.solsticeRules && Array.isArray(this.catalog.solsticeRules.plantTypeOrder))
         ? this.catalog.solsticeRules.plantTypeOrder
         : [];
 
       if (this.seedMode === "conveyor") {
-        if (sb.conveyorPlants && sb.conveyorPlants.length) {
-          this.conveyorPool = sb.conveyorPlants.map((cp) => ({ ...cp }));
-        } else {
-          this.conveyorPool = [];
-          for (let i = 0; i < orderList.length && this.conveyorPool.length < 2; i++) {
+        let pool = sb.conveyorPlants || [];
+        if (!pool.length) {
+          pool = [];
+          for (let i = 0; i < orderList.length && pool.length < 2; i++) {
             const candCat = this.plantMap.get(String(orderList[i]).toLowerCase());
             if (candCat && !candCat.isImitater && !candCat.hasSunPower) {
-              this.conveyorPool.push({ id: candCat.id, tier: 1, weight: this.conveyorPool.length === 0 ? 50 : 25 });
+              pool.push({ id: candCat.id, tier: 1, weight: pool.length === 0 ? 50 : 25 });
             }
           }
         }
-        this.conveyorDropDelays = Array.isArray(sb.dropDelayConditions) && sb.dropDelayConditions.length
-          ? sb.dropDelayConditions
-          : [{ Delay: 3, MaxPackets: 0 }, { Delay: 5, MaxPackets: 4 }, { Delay: 8, MaxPackets: 8 }];
-        this.conveyorSpeedConditions = Array.isArray(sb.speedConditions) ? sb.speedConditions : [];
-        this.conveyorManualSpawning = Boolean(sb.manualPacketSpawning);
-        this.conveyorTimer = this.conveyorManualSpawning
-          ? 1e9
-          : (typeof sb.initialDelay === "number" ? Math.max(0, sb.initialDelay) : 1.0);
-        if (this.mode === "setup") {
-          for (let idx = 0; idx < this.conveyorPool.length && idx < 6; idx++) {
-            const item = this.conveyorPool[idx];
-            const pcat = this.plantMap.get(String(item.id || "").toLowerCase()) || null;
-            this._getImg(`/api/asset/plant/${item.id}.png`);
-            this._getPam("plant", item.id);
-            this.seedPackets.push({
-              id: item.id,
-              name: pcat ? pcat.name : item.id,
-              packetFrame: pcat ? (pcat.homeWorld || "") : "",
-              packetFrameUrl: this._resolvePacketFrameUrl(pcat || item.id),
-              premium: Boolean(pcat && pcat.premium),
-              tier: item.tier || 1,
-              cost: 0,
-              cooldownMax: 1,
-              cooldownRem: 0,
-              convY: 16 + idx * (SEED_PKT_H + 5),
-            });
-          }
+        // a preset bank listed after the belt: PlantCursor reads the FIRST bank (0x10c5fdc), so every plant is free
+        const beside = Array.isArray(sb.sidePresetPlants) ? sb.sidePresetPlants : [];
+        for (let i = 0; i < beside.length; i++) {
+          const p = beside[i];
+          if (!p || !p.id) continue;
+          const entry = this._makePacketEntry(p.id, p.tier || 1, false, null, Boolean(p.isAccountLevel));
+          entry.presetBank = true;
+          entry.levelTier = !p.isAccountLevel;
+          this.seedPackets.push(entry);
         }
+        this.beltBesideBank = this.seedPackets.length > 0;
+        this._initConveyorBelt(sb, pool);
       } else {
         const isChooserMode = this.seedMode === "chooser";
         const presetArr = Array.isArray(sb.presetPlants) ? sb.presetPlants : [];
         for (let i = 0; i < presetArr.length && this.seedPackets.length < this.maxSeedSlots; i++) {
           const p = presetArr[i];
           if (!p || !p.id) continue;
-          this.seedPackets.push(
-            this._makePacketEntry(p.id, p.tier || 1, isChooserMode, null, Boolean(p.isAccountLevel))
-          );
+          const entry = this._makePacketEntry(p.id, p.tier || 1, isChooserMode, null, Boolean(p.isAccountLevel));
+          entry.levelTier = !p.isAccountLevel;
+          this.seedPackets.push(entry);
         }
         if (this.mode === "setup" && isChooserMode) {
           const fallbackCatalogIds = Array.isArray(this.catalog && this.catalog.plants)
@@ -348,6 +381,166 @@ export function installSeedBankModule() {
             }
           }
         }
+        // a belt listed after the seed bank: its plants cost sun like the bank's (PlantCursor 0x10c671c)
+        if (sb.sideBelt) {
+          this.beltCostsSun = true;
+          this.beltBesideBank = true;
+          this._initConveyorBelt(sb.sideBelt, sb.sideBelt.plants || []);
+        }
+      }
+    },
+
+    // ---- ConveyorSeedBank (0x92c4cc) ----------------------------------------------------------------------------
+
+    _initConveyorBelt(cfg, plants) {
+      this.conveyorPool = plants.map((cp) => ({ ...cp }));
+      this.conveyorDropDelays = Array.isArray(cfg.dropDelayConditions) ? cfg.dropDelayConditions : [];
+      this.conveyorSpeedConditions = Array.isArray(cfg.speedConditions) ? cfg.speedConditions : [];
+      this.conveyorManualSpawning = Boolean(cfg.manualPacketSpawning);
+      // vfunc_34 (0x930d24): the first packet drops at 1.0 s, none by itself with ManualPacketSpawning
+      this.conveyorTimer = this.conveyorManualSpawning ? Infinity : 1.0;
+      this.conveyorSpeed = 25.0; // ctor value, kept when the level has no SpeedConditions
+      this._updateBeltSpeed(0);
+      if (this.mode === "setup") {
+        for (let idx = 0; idx < this.conveyorPool.length && idx < 6; idx++) {
+          const item = this.conveyorPool[idx];
+          const entry = this._makeBeltPacket(item);
+          entry.convY = BELT_TOP + idx * BELT_PKT_H;
+          this.seedPackets.push(entry);
+        }
+      }
+    },
+
+    _isBeltPacket(pkt) {
+      return Boolean(pkt && !pkt.presetBank && (pkt.onBelt || this.seedMode === "conveyor"));
+    },
+
+    _beltPackets() {
+      return this.seedPackets.filter((p) => this._isBeltPacket(p));
+    },
+
+    // Position of packet i among the seed bank's own packets (belt packets share the list)
+    _seedColumnIndex(i) {
+      let n = 0;
+      for (let k = 0; k < i; k++) if (!this._isBeltPacket(this.seedPackets[k])) n++;
+      return n;
+    },
+
+    // Both banks anchor to the left edge in UI_LAYOUT and the separation is not found in the engine; the belt is drawn in a
+    // second column beside the bank
+    _beltRect() {
+      return this.beltBesideBank ? { x: SEED_COL_X + SEED_PKT_W + 8, y: CONV_RECT.y, w: CONV_RECT.w, h: CONV_RECT.h } : CONV_RECT;
+    },
+
+    _makeBeltPacket(item) {
+      const tier = item.tier != null
+        ? Number(item.tier)
+        : (item.level != null && Number(item.level) >= 0 ? Number(item.level) + 1 : 1);
+      const built = this._makePacketEntry(item.id, tier, false, null);
+      built.onBelt = true;
+      // a belt's tiers are set before the level starts and cannot be switched (user-confirmed 2026-12-25): the
+      // entry's Level, or the player's own tier when it has none (0x1228688). While editing only a Level locks it.
+      built.levelTier = this.mode !== "setup" || (item.level != null && Number(item.level) >= 0);
+      if (!this.beltCostsSun) built.cost = 0;
+      built.cooldownMax = 0;
+      built.cooldownRem = 0;
+      built.startingCooldown = 0;
+      if (item.forceBoosted) built.forceBoosted = true; // 0x92e75c
+      return built;
+    },
+
+    _beltTypeCount(id) {
+      const low = String(id || "").toLowerCase();
+      return this._beltPackets().filter((p) => String(p.id || "").toLowerCase() === low).length;
+    },
+
+    // 0x92fa78 (entry defaults: Weight 1000, MinWeightFactor 10, MaxWeightFactor 0.1, MaxDelivered -1)
+    _beltEntryWeight(item) {
+      let w = Math.trunc(Number(item.weight ?? 1000));
+      const maxC = Number(item.maxCount ?? 0);
+      const minC = Number(item.minCount ?? 0);
+      const low = String(item.id || "").toLowerCase();
+      if (maxC > 0 || minC >= 1) {
+        const onLawn = this.plants.filter((pl) => String(pl.id || "").toLowerCase() === low).length;
+        const n = this._beltTypeCount(low) + onLawn;
+        if (maxC >= 1 && n >= maxC) w = Math.trunc(Number(item.maxWeightFactor ?? 0.1) * w);
+        if (n < minC) w = Math.trunc(Number(item.minWeightFactor ?? 10) * w);
+      }
+      const maxD = Number(item.maxDelivered ?? -1);
+      if (maxD >= 0 && (item.spawned || 0) >= maxD) return 0;
+      if ((item.cooldownEnd || 0) > this.time) return 0;
+      if (w > 0) {
+        const recent = this.conveyorHistory.filter((h) => h === low).length;
+        w = Math.trunc((w / (1 + 2 * recent)) * 100);
+      }
+      return Math.max(0, w);
+    },
+
+    // 0x92f75c: a weighted pick from the pool enters at the bottom of the belt
+    _dropConveyorPacket() {
+      const weights = (this.conveyorPool || []).map((item) => this._beltEntryWeight(item));
+      const total = weights.reduce((s, w) => s + w, 0);
+      if (total <= 0) return;
+      let roll = Math.floor(Math.random() * total);
+      let k = 0;
+      while (k < weights.length - 1 && roll >= weights[k]) {
+        roll -= weights[k];
+        k++;
+      }
+      const item = this.conveyorPool[k];
+      const pkt = this._makeBeltPacket(item);
+      pkt.convY = CONV_RECT.y + CONV_RECT.h; // just below the screen, riding up
+      this.seedPackets.push(pkt);
+      const low = String(item.id || "").toLowerCase();
+      item.spawned = (item.spawned || 0) + 1;
+      this.conveyorHistory.push(low);
+      if (this.conveyorHistory.length > 5) this.conveyorHistory.shift();
+      const maxC = Number(item.maxCount ?? 0);
+      const secs = Number(item.maxCountCooldownSeconds ?? 0);
+      if (maxC >= 1 && secs !== 0 && this._beltTypeCount(low) >= maxC && (item.cooldownEnd || 0) < this.time) {
+        item.cooldownEnd = this.time + secs;
+      }
+    },
+
+    // 0x930420: the condition with the largest MaxPackets <= count, scaled by screen height / 600
+    _updateBeltSpeed(count) {
+      if (!this.conveyorSpeedConditions.length) return;
+      const cond = pickBeltCondition(this.conveyorSpeedConditions, count);
+      this.conveyorSpeed = Number(cond ? cond.Speed ?? 25 : 25) * 1.28;
+    },
+
+    // 0x93001c: the delay for the belt's count after the drop; null (no conditions) leaves the next drop due
+    _beltDropDelay(count) {
+      if (!this.conveyorDropDelays.length) return null;
+      const cond = pickBeltCondition(this.conveyorDropDelays, count);
+      return Number(cond ? cond.Delay ?? 10 : 10);
+    },
+
+    // ConveyorSeedBank::vfunc_35 (0x930e08)
+    _stepConveyorBelt(dt) {
+      if (!this._beltShown) {
+        // the belt slides in (0x92d280) and runs (0x930c0c)
+        this._beltShown = true;
+        this._playSfx("Play_UI_Game_Conveyor_Arrive");
+        this._playSfx("Play_ConveyorBelt_LP");
+      }
+      this.conveyorTimer -= dt;
+      if (this.conveyorTimer <= 0) {
+        if (this._beltPackets().length < 9) this._dropConveyorPacket();
+        const count = this._beltPackets().length;
+        this._updateBeltSpeed(count);
+        const delay = this._beltDropDelay(count);
+        if (delay !== null) this.conveyorTimer = delay;
+      }
+      const speed = this.conveyorSpeed;
+      this.conveyorScroll += speed * dt;
+      let idx = 0;
+      for (const pkt of this.seedPackets) {
+        if (!this._isBeltPacket(pkt)) continue;
+        const target = BELT_TOP + idx * BELT_PKT_H;
+        idx++;
+        if (typeof pkt.convY !== "number") pkt.convY = CONV_RECT.y + CONV_RECT.h;
+        pkt.convY = Math.max(target, pkt.convY - speed * dt);
       }
     },
 
@@ -360,7 +553,18 @@ export function installSeedBankModule() {
       const stageObj = this.stageMap.get(String((st && st.meta && st.meta.stage) || this.stageId || "")) || null;
       const stagePrefix = String((stageObj && stageObj.prefix) || "").toLowerCase();
 
+      // The level lock, sub_97fdc4: a plant of PresetPlantList is never locked; ExcludeListSunProducers locks what
+      // sub_c6e6c4 calls a sun maker (these names, or a "sun" action - marigold excepted)
+      const preset = new Set((sb.presetPlants || []).map((x) => String((x && x.id) || x || "").toLowerCase()));
+      const sunMakers = ["sunbean", "powerlily", "toadstool", "solarsage", "solartomato", "enlightenmint"];
+      const isSunMaker = (p) => {
+        const low = String(p.id).toLowerCase();
+        if (sunMakers.includes(low)) return true;
+        return low !== "marigold" && Array.isArray(p.actions) && p.actions.some((a) => a && a.Type === "sun");
+      };
+      const banSunMakers = String(sb.excludeSunProducers).toLowerCase() === "true"; // the levels write "true"
       const stageBans = (p) => {
+        if (banSunMakers && isSunMaker(p)) return true;
         if (isLastStand && this.lastStandExcludeSet && this.lastStandExcludeSet.has(p.id.toLowerCase())) {
           return true;
         }
@@ -378,7 +582,7 @@ export function installSeedBankModule() {
           const id = inc[i];
           const p = this.plantMap.get(id);
           if (p && p.enabled !== false && !p.hideInViewers && !rawList.some((x) => x.id === p.id)) {
-            rawList.push({ ...p, isBanned: banned.has(id) || stageBans(p) });
+            rawList.push({ ...p, isBanned: !preset.has(id) && (banned.has(id) || stageBans(p)) });
           }
         }
       } else {
@@ -391,7 +595,7 @@ export function installSeedBankModule() {
             const p = this.plantMap.get(low);
             if (!p || p.enabled === false || p.hideInViewers) continue;
             if (rawList.some((x) => x.id === p.id)) continue;
-            rawList.push({ ...p, isBanned: banned.has(low) || stageBans(p) });
+            rawList.push({ ...p, isBanned: !preset.has(low) && (banned.has(low) || stageBans(p)) });
           }
         } else {
           const allPlants = (this.catalog && this.catalog.plants) || [];
@@ -399,7 +603,7 @@ export function installSeedBankModule() {
             const p = allPlants[i];
             if (!p || p.enabled === false || p.hideInViewers) continue;
             const low = p.id.toLowerCase();
-            rawList.push({ ...p, isBanned: banned.has(low) || stageBans(p) });
+            rawList.push({ ...p, isBanned: !preset.has(low) && (banned.has(low) || stageBans(p)) });
           }
         }
       }
@@ -414,8 +618,11 @@ export function installSeedBankModule() {
       if (this.chooserInspectedId) {
         this._getPam("plant", this.chooserInspectedId);
       }
-      for (let i = 0; i < this.chooserPool.length && i < 35; i++) {
+      // every card of the pool, not only the first rows: scrolling must not show blank cards
+      for (let i = 0; i < this.chooserPool.length; i++) {
         this._getImg(`/api/asset/plant/${this.chooserPool[i].id}.png`);
+        const frame = this._resolvePacketFrameUrl(this.chooserPool[i]);
+        if (frame) this._getImg(frame);
       }
       for (let i = 0; i < this.chooserPool.length && i < 22; i++) {
         this._getPam("plant", this.chooserPool[i].id);
@@ -695,8 +902,13 @@ export function installSeedBankModule() {
 
     _buildBattleStreetPreview() {
       this.streetPreviewZombies = [];
-      const seen = new Map();
+      // sub_6f1474 (PlaceStreetZombies): the list has one entry per zombie the waves bring. Each spawner action adds its
+      // own (vfunc_18: SpawnZombiesJitteredWaveAction 0x5e0ca4 one per Zombies entry, BeachStageEventZombieSpawner
+      // 0x12b4f08 ZombieCount of ZombieName); the escalation module's picks are already in the waves
+      // UNVERIFIED: GeneralZombieModule and the Zomboss module add entries too (sub_d37128, sub_114eb4c); not ported
+      const seen = new Map();   // type -> its zombies, flag zombies left out
       const specByKey = new Map();
+      let total = 0;
       const cleanAlias = (rawVal) => {
         if (!rawVal) return "";
         const s = String(rawVal).trim();
@@ -709,17 +921,20 @@ export function installSeedBankModule() {
       };
       const addSeen = (rawId, cnt = 1, spec = null) => {
         const cleanId = cleanAlias(rawId);
-        if (!cleanId) return;
-        if (spec && (spec.isUnderDancerPiano || (typeof spec.row === "number" && spec.row > ROWS))) return;
-        const low = cleanId.toLowerCase();
-        const zcat = this.zombieMap ? this.zombieMap.get(low) : null;
+        if (!cleanId || (spec && spec.isUnderDancerPiano)) return;
+        const zcat = this.zombieMap ? this.zombieMap.get(cleanId.toLowerCase()) : null;
         if (!zcat) return;
+        const n = Math.max(1, Number(cnt) || 1);
+        total += n;
         const armorSig = (spec && Array.isArray(spec.customArmors) && spec.customArmors.length)
           ? ":" + spec.customArmors.map((a) => a.ref || a.id || "").join("+")
           : "";
         const key = zcat.id.toLowerCase() + armorSig;
-        seen.set(key, (seen.get(key) || 0) + Math.max(1, cnt));
-        if (!specByKey.has(key)) specByKey.set(key, { low: zcat.id.toLowerCase(), zcat, spec });
+        if (!specByKey.has(key)) specByKey.set(key, { zcat, spec, resolved: this._h3_resolveZombieSpec(zcat.id) });
+        // ZombieType FlagType (+0xf0): a flag zombie counts towards the total only
+        const flagType = String((specByKey.get(key).resolved || {}).flagType || "").toLowerCase();
+        if (flagType && flagType !== "noflag") return;
+        seen.set(key, (seen.get(key) || 0) + n);
       };
 
       const stateWaves = (this.state && Array.isArray(this.state.waves)) ? this.state.waves : [];
@@ -729,22 +944,13 @@ export function installSeedBankModule() {
       for (let wi = 0; wi < waveLen; wi++) {
         const sw = stateWaves[wi] || null;
         const rw = rtWaves[wi] || null;
-        const wz = (rw && Array.isArray(rw.zombies) && rw.zombies.length) ? rw.zombies : ((sw && sw.zombies) || []);
-        for (let zi = 0; zi < wz.length; zi++) {
-          const ze = wz[zi];
-          if (ze) addSeen(ze.id || ze.Type, ze.count || 1, ze);
-        }
-        const acts = (sw && Array.isArray(sw.actions) && sw.actions.length) ? sw.actions : ((rw && rw.actions) || []);
+        const acts = (rw && Array.isArray(rw.actions) && rw.actions.length) ? rw.actions : ((sw && sw.actions) || []);
         for (let ai = 0; ai < acts.length; ai++) {
           const act = acts[ai];
           if (!act) continue;
           const cls = String(act.objclass || "");
           const f = act.fields || act.objdata || {};
-          const azList = Array.isArray(act.zombies) && act.zombies.length ? act.zombies : (Array.isArray(f.Zombies) ? f.Zombies : []);
-          for (let zi = 0; zi < azList.length; zi++) {
-            const ze = azList[zi];
-            if (ze) addSeen(ze.id || ze.Type, ze.count || 1, ze.id ? ze : null);
-          }
+          for (const ze of this._h3_expandActionZombieList(act, f)) addSeen(ze.id, 1);
           if (/RainZombieSpawnerProps|ZombieRainSpawnerProps/.test(cls)) {
             const zid = f.SpiderZombieName || f.ZombieName || (/Parachute/i.test(cls) ? "lostcity_lostpilot" : "future_imp");
             addSeen(zid, Number(f.SpiderCount ?? f.ZombieCount ?? 2), null);
@@ -753,6 +959,14 @@ export function installSeedBankModule() {
             addSeen(swId, Number(f.SwashbucklerCount ?? 3), null);
           } else if (cls === "BeachStageEventZombieSpawnerProps") {
             addSeen(f.ZombieName || "beach", Number(f.ZombieCount ?? 3), null);
+          }
+        }
+        // a hand-made wave has no actions: it brings its own list
+        if (!acts.length) {
+          const wz = (rw && Array.isArray(rw.zombies) && rw.zombies.length) ? rw.zombies : ((sw && sw.zombies) || []);
+          for (let zi = 0; zi < wz.length; zi++) {
+            const ze = wz[zi];
+            if (ze) addSeen(ze.id || ze.Type, ze.count || 1, ze);
           }
         }
         const ambs = (rw && rw.ambushes) || (sw && sw.ambushes) || [];
@@ -781,43 +995,23 @@ export function installSeedBankModule() {
         }
       }
 
-      // Separate non-flag unique zombie types from flag zombies (PlaceStreetZombies prioritizes 1 of every unique non-flag type!)
-      const nonFlagKeys = [];
-      const flagKeys = [];
-      let totalWaveZombies = 0;
-      for (const [key, cnt] of seen.entries()) {
-        totalWaveZombies += cnt;
+      // sub_6f1474: big types (StreetSize over 2 wide or 3 tall, ZombiePropertySheet +0xc8) stand first, once each;
+      // every other type gets 6 x its zombies / all zombies (rounded down) places when that is 2 or more, else one
+      const big = [];
+      const rest = [];
+      for (const [key, count] of seen.entries()) {
         const info = specByKey.get(key);
-        if (!info) continue;
-        if (info.zcat && info.zcat.isFlag) flagKeys.push(key);
-        else nonFlagKeys.push(key);
-      }
-      const orderedKeys = nonFlagKeys.length > 0 ? nonFlagKeys : flagKeys;
-      const targetMax = orderedKeys.length <= 1
-        ? orderedKeys.length
-        : Math.min(10, Math.max(orderedKeys.length, Math.min(8, Math.floor(totalWaveZombies / 8) + 2)));
-
-      const rawCandidates = [];
-      // 1st pass: guarantee 1 representative for EVERY distinct zombie type in the level (up to 10)
-      for (let i = 0; i < orderedKeys.length && rawCandidates.length < 10; i++) {
-        const info = specByKey.get(orderedKeys[i]);
-        if (info) rawCandidates.push({ zcat: info.zcat, spec: info.spec, pf: false, delay: 0, forcedRow: null });
-      }
-      // 2nd pass: fill remaining preview slots weighted by most abundant basic/armored wave types (excluding Garg/Zomboss duplicates)
-      if (rawCandidates.length < targetMax && orderedKeys.length > 0) {
-        const abundant = orderedKeys
-          .slice()
-          .sort((a, b) => (seen.get(b) || 0) - (seen.get(a) || 0))
-          .filter((k) => {
-            const inf = specByKey.get(k);
-            return inf && inf.zcat && !inf.zcat.isGarg && !/^ZombieZombossMech/.test(String(inf.zcat.zombieClass || ""));
-          });
-        let ai = 0;
-        while (rawCandidates.length < targetMax && abundant.length > 0 && ai < 8) {
-          const info = specByKey.get(abundant[ai % abundant.length]);
-          if (info) rawCandidates.push({ zcat: info.zcat, spec: info.spec, pf: false, delay: 0, forcedRow: null });
-          ai++;
+        const size = info.resolved && typeof info.resolved.getProp === "function" ? info.resolved.getProp("StreetSize") : null;
+        if (size && (Math.trunc(Number(size.x)) > 2 || Math.trunc(Number(size.y)) >= 3)) {
+          big.push({ info, copies: 1 });
+        } else {
+          const q = Math.floor((6 * count) / Math.max(1, total));
+          rest.push({ info, copies: q > 1 ? Math.min(q, count) : 1 });
         }
+      }
+      const rawCandidates = [];
+      for (const { info, copies } of big.concat(rest)) {
+        for (let k = 0; k < copies; k++) rawCandidates.push({ zcat: info.zcat, spec: info.spec, pf: false, delay: 0, forcedRow: null });
       }
 
       const assigned = this._assignStreetGridCells(rawCandidates);
@@ -894,9 +1088,11 @@ export function installSeedBankModule() {
       this.hudSlideTarget = 0;
       this.chooserOutStartCamX = this.cameraX || 0;
       this.chooserOutElapsed = 0;
-      this.chooserOutHoldDur = Math.abs(this.chooserOutStartCamX) > 20 ? 0.80 : 0.08;
-      this.chooserOutDur = Math.abs(this.chooserOutStartCamX) > 20 ? 0.90 : 0.25;
-      this.cameraTargetX = 0;
+      const awayFromBattleView = Math.abs(this.chooserOutStartCamX - this.battleCamX) > 20;
+      this.chooserOutHoldDur = awayFromBattleView ? 0.80 : 0.08;
+      // final intro pan back to the lawn takes PanLeftDuration (sub_9e6604)
+      this.chooserOutDur = awayFromBattleView ? (this.introReturnDur || 1.5) : 0.25;
+      this.cameraTargetX = this.battleCamX;
       this.battlePhase = "chooser_outro";
       this._playedOutroPanSfx = false;
       this._playSfx("Play_UI_Menu_Button_LetsRock_Release");
@@ -1018,115 +1214,26 @@ export function installSeedBankModule() {
         this.plantUpgradeLevels[low] = nextTier;
       }
 
+      // The engine's level-up dialog builds the Almanac's stat block (PVZ2UIAlmanacStatBlock, ctor 0x912ae4) with its
+      // "changed only" flag set (0x1360ec0 passes w3 = 1): a row is made only when the value differs between the two
+      // levels (0x913ce0), with the Almanac's label and icon.
       const statRows = [];
       if (!isIm && mCat && Array.isArray(mCat.tiers) && mCat.tiers.length >= 2) {
-        const oldS = this._h1_getTierStat(mCat, prevTier || 1);
-        const newS = this._h1_getTierStat(mCat, nextTier || 1);
-        const maxHpAll = Math.max(1, ...mCat.tiers.map((t) => Number(t.hp) || 0));
-        const maxCostAll = Math.max(1, ...mCat.tiers.map((t) => Number(t.cost) || 0));
-        const maxCdAll = Math.max(0.1, ...mCat.tiers.map((t) => Number(t.cooldown) || 0));
-        const fmt = (v, suf = "") => `${Math.round(Number(v || 0) * 10) / 10}${suf}`;
-
-        statRows.push({
-          label: "Sun Cost",
-          iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_ALMANAC_STAT_ICON_SUNCOST.png",
-          fromVal: Number(oldS.cost || 0),
-          toVal: Number(newS.cost || 0),
-          maxVal: maxCostAll,
-          suffix: "",
-          fmt,
-          changed: Number(oldS.cost) !== Number(newS.cost),
-        });
-        statRows.push({
-          label: "Recharge",
-          iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_PLANTS_RECHARGE_ICON.png",
-          fromVal: Number(oldS.cooldown || 0),
-          toVal: Number(newS.cooldown || 0),
-          maxVal: maxCdAll,
-          suffix: "",
-          fmt,
-          changed: Number(oldS.cooldown) !== Number(newS.cooldown),
-        });
-        statRows.push({
-          label: "Starting Recharge",
-          iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_PLANTS_RECHARGE_ICON.png",
-          fromVal: Number(oldS.startingCooldown || 0),
-          toVal: Number(newS.startingCooldown || 0),
-          maxVal: maxCdAll,
-          suffix: "",
-          fmt,
-          changed: Number(oldS.startingCooldown || 0) !== Number(newS.startingCooldown || 0),
-        });
-        statRows.push({
-          label: "Toughness",
-          iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_PLANTS_TOUGHNESS_ICON.png",
-          fromVal: Number(oldS.hp || 0),
-          toVal: Number(newS.hp || 0),
-          maxVal: maxHpAll,
-          suffix: "",
-          fmt,
-          changed: Number(oldS.hp) !== Number(newS.hp),
-        });
-
-        if (mCat.hasSunPower && (Number(oldS.sunInterval || 0) > 0 || Number(newS.sunInterval || 0) > 0)) {
+        for (const r of this._buildPlantAlmanacStatRows(mCat, prevTier || 1, nextTier || 1)) {
+          if (!r.changed) continue;
+          const fromVal = Number(r.curTxt);
+          const toVal = Number(r.nextTxt);
+          const counts = Number.isFinite(fromVal) && Number.isFinite(toVal);
+          const whole = counts && Number.isInteger(fromVal) && Number.isInteger(toVal);
           statRows.push({
-            label: "Production Time",
-            iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_ALMANAC_STAT_ICON_SUNPRODUCTION.png",
-            fromVal: Number(oldS.sunInterval || 0),
-            toVal: Number(newS.sunInterval || 0),
-            maxVal: Math.max(1, Number(oldS.sunInterval || 0), Number(newS.sunInterval || 0)),
-            suffix: "",
-            fmt,
-            changed: Number(oldS.sunInterval || 0) !== Number(newS.sunInterval || 0),
-          });
-        }
-
-        if (Number(oldS.damage || 0) > 0 || Number(newS.damage || 0) > 0) {
-          const maxDmgAll = Math.max(1, ...mCat.tiers.map((t) => Number(t.damage) || 0));
-          statRows.push({
-            label: "Damage",
-            iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_PLANTS_DAMAGE_ICON.png",
-            fromVal: Number(oldS.damage || 0),
-            toVal: Number(newS.damage || 0),
-            maxVal: maxDmgAll,
-            suffix: "",
-            fmt,
-            changed: Number(oldS.damage || 0) !== Number(newS.damage || 0),
-          });
-        }
-
-        const floatArr = (mCat.levels && Array.isArray(mCat.levels.float)) ? mCat.levels.float : [];
-        const skipCore = new Set([
-          "Cost",
-          "PacketCooldown",
-          "StartingCooldown",
-          "Hitpoints",
-          "PlantTier",
-          "ActionDamageNormal",
-          "ActionDamage",
-          "Almanac_Damage",
-          "Almanac_ActionDamage",
-          "Almanac_ProductionRate",
-        ]);
-        for (let fi = 0; fi < floatArr.length && statRows.length < 8; fi++) {
-          const fs = floatArr[fi];
-          const stInfo = (fs && fs.stat) || {};
-          const nm = String(stInfo.Name || "");
-          if (!nm || skipCore.has(nm)) continue;
-          const bt = fs.byTier || {};
-          const vFrom = bt[String(prevTier || 1)];
-          const vTo = bt[String(nextTier || 1)];
-          if (vFrom === undefined || vTo === undefined) continue;
-          if (Number(vFrom) === Number(vTo)) continue;
-          statRows.push({
-            label: this._h1_formatStatLabel(nm),
-            iconUrl: "/api/asset/ui/IMAGE_UI_ALMANAC_ALMANAC_STAT_ICON_SPECIAL.png",
-            fromVal: Number(vFrom),
-            toVal: Number(vTo),
-            maxVal: Math.max(1, Math.abs(Number(vFrom)), Math.abs(Number(vTo))),
-            suffix: "",
-            fmt,
-            changed: true,
+            label: r.label,
+            iconUrl: r.iconUrl,
+            curTxt: r.curTxt,
+            nextTxt: r.nextTxt,
+            fromVal,
+            toVal,
+            counts,
+            fmt: (v) => String(whole ? Math.round(v) : Math.round(v * 100) / 100),
           });
         }
       }
@@ -1140,10 +1247,13 @@ export function installSeedBankModule() {
         levelNum: isIm ? (this.plantUpgradeLevels[upgKey] || 6) : nextTier,
         statRows,
         elapsed: 0,
-        _playedMeterSfx: false,
-        _playedDoneSfx: false,
+        _meterRows: 0,
+        _playedFxSfx: false,
       };
-      this._playSfx("Play_UI_Reward_PlantLevel_SlideIn");
+      // Sounds of PVZ2UILevelUpgradeDialog (its state table is built at 0x135d2a4): LevelUp_Start on opening
+      // (sub_135edc4; the event has no action in GLOBAL_DATA.BNK, so the game is silent there too), the electricity
+      // effect's own PlaySample (LEVEL_WINDOW_ELECTRICITY, built by vfunc_101), LevelMeter_Increase while the stats
+      // count (0x915570), CONTINUE press / release (0x135dee8 / 0x135dfb4) and LevelUp_End on closing (vfunc_116)
       this._playSfx("Play_UI_PlantLevel_LevelUp_Start");
     },
 
@@ -1160,10 +1270,15 @@ export function installSeedBankModule() {
       this.chooserTier = nextT;
       this.chooserPlantTiers = {};
       for (const pkt of this.seedPackets) {
-        if (!pkt.locked || pkt.isAccountLevel) {
+        if (!this._packetTierLocked(pkt)) {
           this._updatePacketTier(pkt, this._resolveChooserPlantTier(pkt.imitaterOf || pkt.id));
         }
       }
+    },
+
+    // whether the level locks this chooser plant (the pool entry carries it)
+    _isChooserPlantBanned(low) {
+      return (this._chooserRawPool || []).some((p) => p.isBanned && String(p.id).toLowerCase() === low);
     },
 
     _selectChooserGridPlantAt(sx, sy) {
@@ -1261,7 +1376,7 @@ export function installSeedBankModule() {
 
     _handleChooserMouseDown(c) {
       if (this.chooserZenGardenOpen) {
-        if (this._hitRect(c.sx, c.sy, { x: 18, y: 14, w: 156, h: 56 })) {
+        if (this._hitRect(c.sx, c.sy, this._zenGardenBackRect())) {
           this.chooserZenGardenOpen = false;
           this._playSfx("Play_UI_Menu_Leave_Release");
         }
@@ -1274,12 +1389,13 @@ export function installSeedBankModule() {
       if (this.tierUpgradeModal) {
         if (
           this.tierUpgradeModal.elapsed >= 0.08 &&
-          (this._hitRect(c.sx, c.sy, TIER_MODAL_CONT_RECT) || this._hitRect(c.sx, c.sy, CHOOSER_SWITCH_TIER_RECT) || this.tierUpgradeModal.elapsed >= TIER_T_CONT)
+          (this._hitRect(c.sx, c.sy, this._tierModalLayout(this.tierUpgradeModal).cont) || this._hitRect(c.sx, c.sy, CHOOSER_SWITCH_TIER_RECT) || this.tierUpgradeModal.elapsed >= TIER_T_CONT)
         ) {
           const reClickSwitch = this._hitRect(c.sx, c.sy, CHOOSER_SWITCH_TIER_RECT);
           this.tierUpgradeModal = null;
+          this._playSfx("Play_UI_Menu_Button_Continue_Press");
           this._playSfx("Play_UI_PlantLevel_LevelUp_Continue_Button");
-          this._playSfx("Play_UI_Reward_PlantLevel_SlideOut");
+          this._playSfx("Play_UI_PlantLevel_LevelUp_End");
           if (!reClickSwitch) return;
         } else {
           return;
@@ -1306,10 +1422,9 @@ export function installSeedBankModule() {
         return;
       }
       if (this._hitRect(c.sx, c.sy, HUD_VIEW_ZOMBIES_RECT)) {
-        const streetX = this.introStreetCamX !== undefined ? this.introStreetCamX : 808;
-        const chooserCamX = streetX < 364 ? streetX : 364;
+        const chooserCamX = this.introChooserCamX ?? 364;
         this.chooserViewingLawn = !this.chooserViewingLawn;
-        this.cameraTargetX = this.chooserViewingLawn ? 0 : chooserCamX;
+        this.cameraTargetX = this.chooserViewingLawn ? this.battleCamX : chooserCamX;
         this.chooserSlideTarget = this.chooserViewingLawn ? 0 : 1;
         if (this._eyeballState) {
           this._eyeballState.mode = "move";
@@ -1467,7 +1582,7 @@ export function installSeedBankModule() {
           const nextT = (curT % maxT) + 1;
           if (nextT !== curT) {
             this.chooserPlantTiers[insp] = nextT;
-            const chosen = this.seedPackets.find((s) => (!s.locked || s.isAccountLevel) && !s.imitaterOf && s.id.toLowerCase() === insp);
+            const chosen = this.seedPackets.find((s) => !this._packetTierLocked(s) && !s.imitaterOf && s.id.toLowerCase() === insp);
             if (chosen) this._updatePacketTier(chosen, nextT);
             this._openTierUpgradeModal(insp, curT, nextT);
           } else {
@@ -1480,7 +1595,8 @@ export function installSeedBankModule() {
       }
 
       const boostsDisabled = !!(this.state && this.state.meta && this.state.meta.disablePlantBoosts);
-      if (!boostsDisabled && !(inspCat && inspCat.isImitater) && insp && this._hitRect(c.sx, c.sy, CHOOSER_BOOST_RECT)) {
+      if (!boostsDisabled && !(inspCat && inspCat.isImitater) && insp && !this._isChooserPlantBanned(insp)
+        && this._hitRect(c.sx, c.sy, CHOOSER_BOOST_RECT)) {
         if (this.chooserBoostedPlants.has(insp)) this.chooserBoostedPlants.delete(insp);
         else this.chooserBoostedPlants.add(insp);
         this._playSfx("Play_UI_Menu_Buy_Plant_Release");
@@ -1593,9 +1709,10 @@ export function installSeedBankModule() {
     },
 
     _drawPacketCost(ctx, r, pkt, opts = {}) {
-      if (opts.banned || opts.showCost === false || this.seedMode === "conveyor") return;
+      // a belt packet never shows its cost, also when planting it costs sun (flags 0x80A0C, sub_1225dec)
+      if (opts.banned || opts.showCost === false || this._isBeltPacket(pkt)) return;
       const sy = r.h / 76.0;
-      const canAfford = opts.isSetup || opts.alwaysWhiteCost || this.infSun || this.sun >= pkt.cost;
+      const canAfford = opts.isSetup || opts.alwaysWhiteCost || this.infSun || this._spendableSun() >= pkt.cost;
       this._drawPvzText(
         ctx,
         String(pkt.cost),
@@ -1610,7 +1727,7 @@ export function installSeedBankModule() {
     _drawPacketCard(ctx, r, pkt, opts = {}) {
       if (!opts.noCooldown && !opts.isSetup && !opts.banned && !opts.dimmed) {
         const recharging = pkt.cooldownRem > 0 && pkt.cooldownMax > 0;
-        if (recharging || (this.seedMode !== "conveyor" && !this.infSun && this.sun < pkt.cost)) {
+        if (recharging || (!this._isBeltPacket(pkt) && !this.infSun && this._spendableSun() < pkt.cost)) {
           this._drawUnusablePacketCard(ctx, r, pkt, opts, recharging);
           return;
         }
@@ -1697,11 +1814,6 @@ export function installSeedBankModule() {
 
       if (!opts.hideTier) this._drawPacketTierTab(ctx, r, pkt);
 
-      if (pkt.locked && this.mode === "battle" && this.battlePhase === "chooser") {
-        const lkImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_LOCK_SMALL.png");
-        if (lkImg && lkImg.width > 1) ctx.drawImage(lkImg, r.x + 6, r.y + r.h - 28, 19, 25);
-      }
-
       if (opts.banned) {
         const banImg = this._getImg("/api/asset/ui/IMAGE_UI_PACKETS_LOCKED.png");
         if (banImg && banImg.width > 1) ctx.drawImage(banImg, r.x + r.w - 33, r.y + r.h - 32, 29, 29);
@@ -1721,7 +1833,7 @@ export function installSeedBankModule() {
         isSetup,
         dimmed: lsDisabled,
         selected: this.selectedSeedIdx === i,
-        showCost: this.seedMode !== "conveyor",
+        boosted: Boolean(pkt && pkt.forceBoosted),
       });
     },
 
@@ -1962,6 +2074,46 @@ export function installSeedBankModule() {
         ctx.drawImage(bgImg, sx, sy, sw, sh, dstRect.x, dstRect.y, dw, dh);
       }
       return true;
+    },
+
+    // Behind the start-up screen: the packet art of every plant and zombie card is fetched and decoded, and each
+    // Almanac tab is drawn once so its pictures, PopAnims and text are ready; its first open otherwise froze a frame
+    // and filled in over the next ones
+    async warmUpMenus(onProgress, timeoutMs = 20000) {
+      const until = performance.now() + timeoutMs;
+      const report = (f) => { if (typeof onProgress === "function") onProgress(f); };
+      const urls = new Set(this._validPacketFrameUrls || []);
+      for (const p of this._getAlmanacPlantPool()) urls.add(`/api/asset/plant/${p.id}.png`);
+      for (const z of this._getAlmanacZombiePool()) urls.add(`/api/asset/zombie/${z.id}.png`);
+      urls.forEach((u) => this._getImg(u));
+
+      // drawn and put back within one task, so the game loop never shows (or plays the music of) an open Almanac
+      const drawTabs = () => {
+        const keys = ["chooserAlmanacOpen", "almanacTab", "almanacGridScroll", "almanacZombieScroll", "almanacStatScroll",
+          "almanacSelectedPlantId", "almanacSelectedZombieId", "chooserInspectedId"];
+        const kept = keys.map((k) => this[k]);
+        for (const tab of ["plants", "zombies", "upgrades"]) {
+          this.openAlmanac(tab);
+          this.render();
+        }
+        keys.forEach((k, i) => { this[k] = kept[i]; });
+        this.render();
+      };
+      const busy = () => Array.from(this._imgCache.values()).some((e) => e.img && !e.img.complete)
+        || Array.from(this._pamCache.values()).some((e) => e.loading);
+      const settle = async () => {
+        while (busy() && performance.now() < until) await new Promise((r) => setTimeout(r, 50));
+      };
+      drawTabs();
+      report(0.3);
+      await settle();
+      report(0.8);
+      await Promise.all(Array.from(this._imgCache.values())
+        .filter((e) => e.img && e.img.naturalWidth > 1 && typeof e.img.decode === "function")
+        .map((e) => e.img.decode().catch(() => {})));
+      drawTabs();
+      await settle();
+      report(1);
     },
 
     openAlmanac(tabKind = "plants", entityId = "") {
@@ -2789,7 +2941,7 @@ export function installSeedBankModule() {
               this.chooserPlantTiers = {};
               for (let si = 0; si < this.seedPackets.length; si++) {
                 const pkt = this.seedPackets[si];
-                if (!pkt.locked || pkt.isAccountLevel) {
+                if (!this._packetTierLocked(pkt)) {
                   this._updatePacketTier(pkt, this._resolveChooserPlantTier(pkt.imitaterOf || pkt.id));
                 }
               }
@@ -2797,12 +2949,12 @@ export function installSeedBankModule() {
             }
           } else {
             const maxT = (Array.isArray(pCat.tiers) && pCat.tiers.length > 1) ? Math.min(3, pCat.tiers.length) : 1;
-            if (maxT > 1) {
+            if (maxT > 1 && !this._isChooserPlantTierLocked(pLow)) {
               if (!this.chooserPlantTiers) this.chooserPlantTiers = {};
               const curT = this.chooserPlantTiers[pLow] || this._resolveChooserPlantTier(pLow) || 1;
               const nextT = (curT % maxT) + 1;
               this.chooserPlantTiers[pLow] = nextT;
-              const chosen = this.seedPackets.find((s) => (!s.locked || s.isAccountLevel) && !s.imitaterOf && s.id.toLowerCase() === pLow);
+              const chosen = this.seedPackets.find((s) => !this._packetTierLocked(s) && !s.imitaterOf && s.id.toLowerCase() === pLow);
               if (chosen && !this._isChooserPlantTierLocked(pLow)) {
                 this._updatePacketTier(chosen, nextT);
               }
@@ -3229,7 +3381,8 @@ export function installSeedBankModule() {
 
     _getAlmanacZombieCardCanvas(zCat, cardW = 102, cardH = 147, withBackdrop = false) {
       if (!zCat || !zCat.id || typeof document === "undefined") return null;
-      const zpam = this._getPam("zombie", zCat.id);
+      // the rig is the asset's, as in battle (a level type has its own id but its base zombie's rig)
+      const zpam = this._getPam("zombie", zCat.assetId || zCat.id);
       if (!zpam || !this._isPamAtlasReady(zpam)) return null;
       const childRigsPre = typeof this._h5_getZombieAttachedChildRigs === "function"
         ? this._h5_getZombieAttachedChildRigs(zCat, zpam, "idle", 1.0)
@@ -3381,7 +3534,7 @@ export function installSeedBankModule() {
 
       ctx.save();
       ctx.fillStyle = "rgba(5, 10, 14, 0.94)";
-      ctx.fillRect(0, 0, W, H);
+      this._fillView(ctx);
 
       // Top currency counters
       const gemIcon = this._getImg("/api/asset/ui/IMAGE_UI_HUD_INGAME_GEM.png");
@@ -3530,7 +3683,9 @@ export function installSeedBankModule() {
         const inspCat = (this.plantMap && this.plantMap.get(selLow)) || inspCatHint || pPool[0] || { id: selLow, name: selLow };
         const pLow = String((inspCat && inspCat.id) || "").toLowerCase();
         const maxT = (inspCat && Array.isArray(inspCat.tiers) && inspCat.tiers.length > 0) ? Math.min(3, inspCat.tiers.length) : 1;
-        const curTier = clamp(Number((this.chooserPlantTiers && this.chooserPlantTiers[pLow]) || this._resolveChooserPlantTier(pLow) || 1), 1, maxT);
+        // a tier the level sets wins over one picked earlier in the chooser
+        const curTier = clamp(Number((!this._isTierSetByLevel(pLow) && this.chooserPlantTiers && this.chooserPlantTiers[pLow])
+          || this._resolveChooserPlantTier(pLow) || 1), 1, maxT);
         const nextTier = maxT > 1 ? ((curTier % maxT) + 1) : curTier;
         const tstat = this._h1_getTierStat(inspCat, curTier);
         const levelNum = (tstat && typeof tstat.levelIndex === "number") ? (tstat.levelIndex + 1) : curTier;
@@ -3584,8 +3739,11 @@ export function installSeedBankModule() {
         const lvlText = maxT > 1 ? `Tier ${curTier} (Level ${levelNum})` : `Level ${levelNum}`;
         deferredPlantPreview = { pBox, inspCat, almPreviewStage, lvlText };
 
-        const canSwitch = Boolean(inspCat && (inspCat.isImitater ? !this._isChooserPlantTierLocked("") : maxT > 1));
-        this._drawPvz2Button(ctx, lay.switchTierBtn, "green", "Switch Tier", null, { disabled: !canSwitch, fontPx: 33 });
+        const canSwitch = Boolean(inspCat && (inspCat.isImitater ? !this._isChooserPlantTierLocked("")
+          : maxT > 1 && !this._isChooserPlantTierLocked(pLow)));
+        const levelSetTier = Boolean(inspCat && this._isTierSetByLevel(inspCat.isImitater ? "" : pLow));
+        this._drawPvz2Button(ctx, lay.switchTierBtn, "green", levelSetTier ? "Tier Locked" : "Switch Tier", null,
+          { disabled: !canSwitch, grey: levelSetTier, fontPx: 33 });
 
         // Right Stat & Description Panel
         drawCardDropShadow(sp, 12);
@@ -3760,7 +3918,7 @@ export function installSeedBankModule() {
         // Zombie card colour from the PVZ2UIGameObjectCard ctor (0x90ba24): Color(62, 61, 77) at 0x25739b0
         this._drawAlmanacPictureFrame(ctx, zBgImg, this._getImg("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_BORDER.png"), pBox, "rgb(62, 61, 77)");
         const zPending = Boolean(zCat && zCat.id) && this._isAlmanacPreviewPending("zombie", zCat.id);
-        const zpam = zCat && zCat.id && !zPending ? this._getPam("zombie", zCat.id) : null;
+        const zpam = zCat && zCat.id && !zPending ? this._getPam("zombie", zCat.assetId || zCat.id) : null;
         const rigApi = window.SolsticeAnimRig;
         const zLayerState = zpam ? this._getAlmanacZombieLayerState(zCat) : null;
         const zFilter = rigApi && zpam
@@ -4122,6 +4280,29 @@ export function installSeedBankModule() {
       ctx.restore();
     },
 
+    // Layout of the "Tier swap completed!" dialog, as the engine places it (0x1360698): the panel is 361 units tall,
+    // the plant card is centred at W/6 and the stat block at 2W/3, and CONTINUE sits on the panel's bottom edge. The
+    // block holds two stats per 70-unit row (0x914fb8). Three rows fit the real card; when a swap changes seven or
+    // eight stats the card and CONTINUE move down one row instead of the fourth row running under the button.
+    _tierModalLayout(modal) {
+      const dispRows = modal && !modal.isGlobalSwap && modal.statRows ? modal.statRows : [];
+      const nRows = Math.ceil(dispRows.length / 2);
+      const rowPitch = 89.6;
+      const extra = Math.max(0, nRows - 3) * rowPitch;
+      // the panel spans the screen, so on the wide view the card and the stats move out with it (W/6 and 2W/3)
+      const wider = (this.canvas ? this.canvas.width : DESIGN_WIDTH) - DESIGN_WIDTH;
+      const margin = VIEWPORT_SPACE.ORIGIN_X;
+      return {
+        box: { ...TIER_MODAL_BOX, x: TIER_MODAL_BOX.x - margin, w: TIER_MODAL_BOX.w + wider, h: TIER_MODAL_BOX.h + extra },
+        cardDx: Math.round(wider / 6 - margin),
+        statDx: Math.round((wider * 2) / 3 - margin),
+        cont: { ...TIER_MODAL_CONT_RECT, y: TIER_MODAL_CONT_RECT.y + extra },
+        dispRows,
+        nRows,
+        rowPitch,
+      };
+    },
+
     _drawChooserCardSprite(ctx, img, x, y, w, h, hdrFillH) {
       const iw = img.width;
       const ih = img.height;
@@ -4270,16 +4451,22 @@ export function installSeedBankModule() {
       ctx.textAlign = "left";
       ctx.font = "37.3px 'PvZCafeteria', sans-serif";
       ctx.fillStyle = "#473c00";
-      this._drawWrappedText(ctx, inspCat.tooltip || "", 370, 192, 392, 42.7, 2);
+      // A locked plant shows SEEDBANK_PLANT_LOCKED instead of its description and gets no Boost button (sub_97c844:
+      // 0x97cc38 swaps the text, 0x97dde4 skips PURCHASE_BOOST)
+      const inspLocked = this._isChooserPlantBanned(inspLow);
+      const inspText = inspLocked ? `${inspCat.name || inspCat.id} cannot be used on this level.` : (inspCat.tooltip || "");
+      this._drawWrappedText(ctx, inspText, pb.x + 210, 192, 392, 42.7, 2);
 
       const canSwitchInspTier = Boolean(
         inspCat.isImitater
           ? !this._isChooserPlantTierLocked("")
           : (!this._isChooserPlantTierLocked(inspLow) && (!Array.isArray(inspCat.tiers) || inspCat.tiers.length > 1))
       );
-      this._drawPvz2Button(ctx, CHOOSER_SWITCH_TIER_RECT, "green", "Switch Tier", null, { disabled: !canSwitchInspTier });
+      const levelSetInspTier = this._isTierSetByLevel(inspCat.isImitater ? "" : inspLow);
+      this._drawPvz2Button(ctx, CHOOSER_SWITCH_TIER_RECT, "green", levelSetInspTier ? "Tier Locked" : "Switch Tier", null,
+        { disabled: !canSwitchInspTier, grey: levelSetInspTier });
       const boostsDisabled = !!(this.state && this.state.meta && this.state.meta.disablePlantBoosts);
-      if (!boostsDisabled && !inspCat.isImitater) {
+      if (!boostsDisabled && !inspCat.isImitater && !inspLocked) {
         const boostRect = CHOOSER_BOOST_RECT;
         const boostGemCost = Number(inspCat.boostCost ?? 8);
         this._drawPvz2Button(ctx, boostRect, "slate", "");
@@ -4451,13 +4638,14 @@ export function installSeedBankModule() {
 
       if (this.tierUpgradeModal) {
         const modal = this.tierUpgradeModal;
-        const mbox = TIER_MODAL_BOX;
+        const layout = this._tierModalLayout(modal);
+        const mbox = layout.box;
         const cxM = W * 0.5;
         const uSlide = clamp(modal.elapsed / TIER_T_SLIDE, 0, 1);
-        const slideX = uSlide < 1 ? Math.round(Math.pow(1 - uSlide, 3) * W) : 0;
+        const slideX = uSlide < 1 ? Math.round(Math.pow(1 - uSlide, 3) * this.canvas.width) : 0;
 
         ctx.fillStyle = uSlide < 1 ? "rgba(0, 0, 0, 0.75)" : "rgba(0, 0, 0, 0.5)";
-        ctx.fillRect(0, 0, W, H);
+        this._fillView(ctx);
 
         ctx.save();
         ctx.translate(slideX, 0);
@@ -4492,6 +4680,10 @@ export function installSeedBankModule() {
           const warpImg = this._getImg(this._resolveCardBackdropUrl(mCat)) ||
             this._getImg("/api/asset/ui/IMAGE_UI_CARDS_BACKGROUNDS_CARD_PLANT_BG_MODERN.png");
 
+          // the plant card (_renderOffsetX: PopAnim draws take the context's x offset from it)
+          ctx.save();
+          ctx.translate(layout.cardDx, 0);
+          this._renderOffsetX = layout.cardDx;
           ctx.save();
           ctx.beginPath();
           ctx.roundRect(bx, by, bw, bh, 4.5);
@@ -4527,21 +4719,19 @@ export function installSeedBankModule() {
 
           const lvlLabel = modal.isGlobalSwap ? `Level ${modal.levelNum || 1}` : `Level T${modal.newTier || 1}`;
           this._drawPvzText(ctx, lvlLabel, bx + bw * 0.5, 479.8, "19px 'PvZCafeteria', sans-serif", PVZ_TXT.level);
+          ctx.restore();
+          this._renderOffsetX = 0;
 
-          if (!modal.isGlobalSwap && modal.statRows && modal.statRows.length) {
-            const changedRows = modal.statRows.filter((r) => r.changed);
-            const dispRows = [];
-            if (changedRows.length > 0) {
-              for (let ri = 0; ri < changedRows.length; ri++) dispRows.push(changedRows[ri]);
-            } else {
-              for (let ri = 0; ri < modal.statRows.length && ri < 2; ri++) dispRows.push(modal.statRows[ri]);
-            }
-            const nStatRows = Math.ceil(dispRows.length / 2);
+          if (layout.nRows) {
+            ctx.save();
+            ctx.translate(layout.statDx, 0);
+            const dispRows = layout.dispRows;
+            const nStatRows = layout.nRows;
             const rowX = 590;
             const rowW = 641;
-            const rowH = 89.6;
+            const rowPitch = layout.rowPitch;
+            const rowH = rowPitch;
             const rowY0 = 283.4;
-            const rowPitch = 89.7;
             for (let rIdx = 0; rIdx < nStatRows; rIdx++) {
               const ry = rowY0 + rIdx * rowPitch;
               ctx.save();
@@ -4564,7 +4754,6 @@ export function installSeedBankModule() {
             }
             const e = modal.elapsed;
             const vFont = "32px 'PvZCafeteria', sans-serif";
-            let changedIdx = 0;
             for (let si = 0; si < dispRows.length; si++) {
               const sr = dispRows[si];
               const ix = rowX + (si % 2 ? 323.5 : 7.6);
@@ -4579,28 +4768,25 @@ export function installSeedBankModule() {
 
               const vx = ix + 54.5;
               const vy = ry + 56.4;
-              if (!sr.changed) {
-                this._drawPvzText(ctx, sr.fmt(sr.toVal, sr.suffix), vx, vy, vFont, PVZ_TXT.valueYellow, "left");
-                continue;
-              }
-              const tStart = TIER_T_COUNT0 + changedIdx * TIER_T_COUNT_DUR;
-              changedIdx++;
+              // the engine counts one row at a time (0x915570)
+              const tStart = TIER_T_COUNT0 + si * TIER_T_COUNT_DUR;
               if (e < tStart) {
                 let x = vx;
-                x += this._drawPvzText(ctx, sr.fmt(sr.fromVal, sr.suffix), x, vy, vFont, PVZ_TXT.valueYellow, "left");
+                x += this._drawPvzText(ctx, sr.curTxt, x, vy, vFont, PVZ_TXT.valueYellow, "left");
                 x += this._drawPvzText(ctx, " > ", x, vy, vFont, PVZ_TXT.valueGreen, "left");
-                this._drawPvzText(ctx, sr.fmt(sr.toVal, sr.suffix), x, vy, vFont, PVZ_TXT.valueGreen, "left");
-              } else if (e < tStart + TIER_T_COUNT_DUR) {
+                this._drawPvzText(ctx, sr.nextTxt, x, vy, vFont, PVZ_TXT.valueGreen, "left");
+              } else if (sr.counts && e < tStart + TIER_T_COUNT_DUR) {
                 const u = (e - tStart) / TIER_T_COUNT_DUR;
-                this._drawPvzText(ctx, sr.fmt(sr.fromVal + (sr.toVal - sr.fromVal) * u, sr.suffix), vx, vy, vFont, PVZ_TXT.valueGreen, "left");
+                this._drawPvzText(ctx, sr.fmt(sr.fromVal + (sr.toVal - sr.fromVal) * u), vx, vy, vFont, PVZ_TXT.valueGreen, "left");
               } else {
-                this._drawPvzText(ctx, sr.fmt(sr.toVal, sr.suffix), vx, vy, vFont, PVZ_TXT.valueYellow, "left");
+                this._drawPvzText(ctx, sr.nextTxt, vx, vy, vFont, PVZ_TXT.valueYellow, "left");
               }
             }
+            ctx.restore();
           }
 
           if (modal.elapsed >= TIER_T_CONT) {
-            this._drawPvz2Button(ctx, TIER_MODAL_CONT_RECT, "green", "CONTINUE");
+            this._drawPvz2Button(ctx, layout.cont, "green", "CONTINUE");
           }
         }
 

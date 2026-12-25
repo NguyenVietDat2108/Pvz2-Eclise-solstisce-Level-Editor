@@ -291,7 +291,8 @@ export function ensureUpdateCaches(sim) {
       isInfinutShield: hasExact(chain, "GridItemInfinutShieldSegment"),
       isPushable: pushableGridIds.has(String(g.id).toLowerCase()),
     };
-    gridMetaMap.set(String(g.id).toLowerCase(), meta);
+    // Two types can share a name (spend_100..1000: the statue, later the sun meter); the first declaration is used
+    if (!gridMetaMap.has(String(g.id).toLowerCase())) gridMetaMap.set(String(g.id).toLowerCase(), meta);
 
     if (isFreezeEncase && !plantFreezeBlockId) plantFreezeBlockId = g.id;
     if (hasExact(chain, "GridItemZombieConditionTarget") && props.DamagePhases && !zombieIceBlockId) zombieIceBlockId = g.id;

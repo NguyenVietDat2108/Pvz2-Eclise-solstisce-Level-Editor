@@ -16,12 +16,14 @@ import {
   stepMotion,
   worldToBoard,
 } from "./CollectableMotion.mjs";
+import { HUD_SHIFT_RIGHT } from "../core/BoardCoordinates.mjs";
 import { evalEasingCurve } from "../core/EasingCurves.mjs";
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 
 // sub_a9c5cc (0xa9c5cc): coins and gems fly to the centre of the widget UICoinBank, a sprout to UIPauseButton (canvas px)
-const COIN_BANK_CENTER = Object.freeze({ x: 1111.5, y: 32 });
-const PAUSE_BUTTON_CENTER = Object.freeze({ x: 1321, y: 45 });
+// (both in the right cluster, which the wide view moves to the screen's edge)
+const COIN_BANK_CENTER = Object.freeze({ x: 1111.5 + HUD_SHIFT_RIGHT, y: 32 });
+const PAUSE_BUTTON_CENTER = Object.freeze({ x: 1321 + HUD_SHIFT_RIGHT, y: 45 });
 const BANK_FLIGHT_SECONDS = 1.0;
 const BANK_FADE_SECONDS = 0.25;
 

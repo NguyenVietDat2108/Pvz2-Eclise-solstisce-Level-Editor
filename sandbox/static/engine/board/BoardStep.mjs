@@ -11,7 +11,7 @@ import { stepPlants } from "../plants/PlantPipeline.mjs";
 import { stepProjectiles } from "../projectiles/ProjectilePipeline.mjs";
 import { stepZombies } from "../zombies/ZombiePipeline.mjs";
 import { stepAudioSubsystems } from "../audio/AudioSystem.mjs";
-import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveSuccess, stepObjectiveVisualStates, stepPlantLosses, stepSimultaneousPlants, stepZombieConditionCount } from "../levelModules/ChallengeSystem.mjs";
+import { snapshotBeghouledPlantCells, stepMinigamesAndZomboss, stepObjectiveSuccess, stepObjectiveVisualStates, stepKillInTime, stepPlantLosses, stepSimultaneousPlants, stepZombieConditionCount } from "../levelModules/ChallengeSystem.mjs";
 import { completeSporeshroomZombieConversion } from "../zombies/ConditionsSystem.mjs";
 import { stepDinos } from "../boardEntities/DinosaurRuntime.mjs";
 import { stepSeedBankOrConveyor, stepSunAndCollectables } from "../levelModules/EconomySystem.mjs";
@@ -24,11 +24,14 @@ import { stepTide } from "../levelModules/TideRuntime.mjs";
 import { stepProtectorShields } from "../gridItems/ProtectorShieldSystem.mjs";
 import { stepWaveProgression } from "../levelModules/WaveSystem.mjs";
 import { launchRewardBag } from "../collectables/RewardBag.mjs";
+import { stepOffLawnObjective } from "./OffLawnObjective.mjs";
+import { stepLevelScoring } from "../levelModules/LevelScoring.mjs";
 
 export function stepBoard(sim, dt) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PLANT_CELL_Y, ROWS } = syncSharedViewport();
   const caches = ensureUpdateCaches(sim);
   sim.time += dt;
+  if (sim.autoFillPf && sim._plantFoodUnlocked()) sim.plantFood = Math.max(sim.plantFood || 0, sim.maxPlantFood || 0);
   if (Array.isArray(sim.projectiles)) {
     for (let pi = 0; pi < sim.projectiles.length; pi++) {
       const pr0 = sim.projectiles[pi];
@@ -98,6 +101,7 @@ export function stepBoard(sim, dt) {
   stepHurrikaleWaves(sim, dt);
   stepDinos(sim, dt, caches);
   stepPortals(sim);
+  stepOffLawnObjective(sim, dt);
   stepAudioSubsystems(sim, dt);
 
   // TideModule sub_80cbb8 (0x80cbb8): move the sea level toward a TidalChange target every frame
@@ -270,6 +274,11 @@ export function stepBoard(sim, dt) {
         dropRomanHealerStaffAt(sim, dz, dz.healerStaffGid, dz.healerStaffCol, dz.healerStaffRow);
       }
     }
+    // ZombieZombossMech::vfunc_250 (0xb60244): the exit voice once the dying animation is over
+    if (dz.isZombossMech && !dz._exitVoPosted && dz.elapsed >= dz.dur) {
+      dz._exitVoPosted = true;
+      sim._playSfx("Play_Zomboss_Global_Exit_VO");
+    }
     const fadeLen = typeof dz.fadeDur === "number" ? dz.fadeDur : 0.50;
     dz.alpha = fadeLen <= 0
       ? (dz.dur >= 7.5 && dz.elapsed > dz.dur - 0.50 ? clamp((dz.dur - dz.elapsed) / 0.50, 0, 1) : 1.0)
@@ -368,6 +377,37 @@ export function stepBoard(sim, dt) {
     }
   }
 
+  // ZombieZombossMech::vfunc_245 (0xb5fad4): while a stage changes, five debris bursts 0.667 s apart. Mechs whose own
+  // class core really runs the stage change post them there
+  if (Array.isArray(sim.bossDebris) && sim.bossDebris.length) {
+    for (let i = sim.bossDebris.length - 1; i >= 0; i--) {
+      const bd = sim.bossDebris[i];
+      bd.elapsed += dt;
+      const own = bd.z && (Number(bd.z.m_stageChangeElapsed || 0) > 0 || Number(bd.z.m_zombossStateElapsed || 0) > 0);
+      const due = Math.min(5, Math.floor(bd.elapsed / 0.6666667) + 1);
+      while (bd.posted < due) {
+        bd.posted += 1;
+        if (!own) sim._playSfx("Play_Zomb_Global_Zomboss_Damage_Debris");
+      }
+      if (bd.posted >= 5) sim.bossDebris.splice(i, 1);
+    }
+  }
+
+  // Zomboss rockets in the air (ZombieActionRuntime, FireRocketHitTime)
+  if (Array.isArray(sim.bossRockets) && sim.bossRockets.length) {
+    for (let i = sim.bossRockets.length - 1; i >= 0; i--) {
+      const rk = sim.bossRockets[i];
+      rk.t -= dt;
+      if (rk.t > 0) continue;
+      sim.bossRockets.splice(i, 1);
+      sim.explosions.push({ x: LAWN_X + (rk.col + 0.5) * CELL_W, y: LAWN_Y + (rk.row + 0.5) * CELL_H, t: 0.45, scale: 0.85 });
+      for (const p of sim.plants.filter((q) => q.col === rk.col && q.row === rk.row && sim._isPlantTargetable(q))) {
+        sim._damagePlantFromEat(rk.owner, p, 2500);
+      }
+      if (rk.impactSfx) sim._playSfx(rk.impactSfx, rk.col + 0.5);
+    }
+  }
+
   for (let i = sim.explosions.length - 1; i >= 0; i--) {
     sim.explosions[i].t -= dt;
     if (sim.explosions[i].t <= 0) sim.explosions.splice(i, 1);
@@ -381,5 +421,7 @@ export function stepBoard(sim, dt) {
   stepPlantLosses(sim);
   stepSimultaneousPlants(sim, ch);
   stepZombieConditionCount(sim, ch);
+  stepKillInTime(sim, ch);
+  stepLevelScoring(sim, ch);
   stepObjectiveSuccess(sim, ch);
 }

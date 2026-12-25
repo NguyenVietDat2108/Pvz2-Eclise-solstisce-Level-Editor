@@ -17,3 +17,6 @@ __pycache__/
 *.zip
 .mcp.json
 .cograph/
+# built launcher and release zip
+sandbox/app/bin/
+dist/

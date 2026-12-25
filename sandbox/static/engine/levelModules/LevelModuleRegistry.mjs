@@ -487,13 +487,15 @@ export class JamZombiesModule extends LevelModule {
     rttiChain: ["JamZombiesModule", "LevelModule", "GameObject", "Sexy::RtObject"],
   });
 
+  // LEVELMODULES.json "MusicalJams" JamsToZombieConditionApplied; multipliers from PROPERTYSHEETS.json
+  // ZombieSpeedConditionsMapDefault. The condition goes on every zombie on the lawn (libPVZ2 0x13c21b4).
   static JAM_CONDITION_MAP = Object.freeze({
-    jam_punk: { sfx: "Play_Eighties_Genre_Transition_Punk", speedCondition: "speedup1", mult: 1.35 },
-    jam_pop: { sfx: "Play_Eighties_Genre_Transition_SynthPop", speedCondition: "speeddown2", mult: 0.72 },
-    jam_rap: { sfx: "Play_Eighties_Genre_Transition_Rap", speedCondition: "speeddown1", mult: 0.85 },
-    jam_metal: { sfx: "Play_Eighties_Genre_Transition_HairMetal", speedCondition: "speedup2", mult: 1.50 },
-    jam_8bit: { sfx: "Play_Eighties_Genre_Transition_8bit", speedCondition: "speednormal", mult: 1.00 },
-    jam_ballad: { sfx: "Play_Eighties_Genre_Transition_PowerBallad", speedCondition: "speedup1", mult: 1.30 },
+    jam_punk: { sfx: "Play_Eighties_Genre_Transition_Punk", speedCondition: "speedup2", mult: 1.50 },
+    jam_pop: { sfx: "Play_Eighties_Genre_Transition_SynthPop", speedCondition: "speeddown1", mult: 0.80 },
+    jam_rap: { sfx: "Play_Eighties_Genre_Transition_Rap", speedCondition: "none", mult: 1.00 },
+    jam_metal: { sfx: "Play_Eighties_Genre_Transition_HairMetal", speedCondition: "speedup1", mult: 1.25 },
+    jam_8bit: { sfx: "Play_Eighties_Genre_Transition_8bit", speedCondition: "none", mult: 1.00 },
+    jam_ballad: { sfx: "Play_Eighties_Genre_Transition_PowerBallad", speedCondition: "none", mult: 1.00 },
   });
 }
 

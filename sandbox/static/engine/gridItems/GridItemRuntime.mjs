@@ -886,7 +886,8 @@ export function installGridItemRuntime() {
         const g = gList[i];
         const meta = this._r4_buildGridMetaRecord(g, classDefs, fallbackPopByClass, localObjsByAlias, gridByClassProto, ruleStepDelay);
         if (!meta) continue;
-        byId.set(meta.lowId, meta);
+        // first declaration wins: spend_100..1000 name the lawn statue first, then the off-lawn sun meter
+        if (!byId.has(meta.lowId)) byId.set(meta.lowId, meta);
         if (g.obb && g.obb.type && Array.isArray(g.obb.type.aliases)) {
           for (let j = 0; j < g.obb.type.aliases.length; j++) {
             const alLow = String(g.obb.type.aliases[j] || "").toLowerCase();
@@ -1644,9 +1645,13 @@ export function installGridItemRuntime() {
       const projDef = this._h3_resolveProjectileDef(projRaw);
       if (!projDef) return false;
       const off = gProps.ProjectileFireOriginOffset || { x: 0, y: 0, z: 32 };
-      const posFlags = Array.isArray(gProps.PositioningFlags)
+      // GridItemProjectileTrap::vfunc_72 (0x12a3424): a locked axis is the trap tile's own position plus
+      // ProjectileFireOriginOffset, an unlocked axis takes the offset as a board coordinate. The props constructor
+      // (sub_12a25c0 0x12a25c0) locks both axes when the level writes no PositioningFlags.
+      const writtenFlags = Array.isArray(gProps.PositioningFlags);
+      const posFlags = writtenFlags
         ? new Set(gProps.PositioningFlags.map((f) => String(f || "").toLowerCase()))
-        : new Set();
+        : new Set(["lockx", "locky"]);
       const bpxY = CELL_H / 76.0;
       const baseCellX = LAWN_X + (g.col + 0.5) * CELL_W;
       const baseCellY = LAWN_Y + (g.row + PLANT_CELL_Y) * CELL_H;
@@ -1659,12 +1664,19 @@ export function installGridItemRuntime() {
       // (an unlocked axis left at 0 would sit off the lawn, so that case keeps the trap tile's own centre)
       const offX = Number(off.x || 0);
       const offY = Number(off.y || 0);
-      const sx = posFlags.has("lockx")
-        ? tileLeftX + Number(off.x ?? 32) * BOARD_TO_PX
-        : (offX !== 0 ? LAWN_X + (offX - 200.0) * BOARD_TO_PX : baseCellX);
-      const groundSy = posFlags.has("locky")
-        ? (offY !== 0 ? tileTopY + offY * bpxY : baseCellY)
-        : (offY !== 0 ? LAWN_Y + (offY - 160.0) * bpxY : baseCellY);
+      // a grid item stands at (col * 64 + 232, row * 76 + 222), the centre of its tile (GridItemAnimation::Draw 0x76e288)
+      // UNVERIFIED: with PositioningFlags written (the boulder's lockx) the preview keeps measuring from the tile's
+      // left edge, which centres the boulder on its column; the formula above would put it 32 board units right.
+      const sx = !writtenFlags
+        ? baseCellX + offX * BOARD_TO_PX
+        : posFlags.has("lockx")
+          ? tileLeftX + Number(off.x ?? 32) * BOARD_TO_PX
+          : (offX !== 0 ? LAWN_X + (offX - 200.0) * BOARD_TO_PX : baseCellX);
+      const groundSy = !writtenFlags
+        ? LAWN_Y + (g.row * 76.0 + 62.0 + offY) * bpxY
+        : posFlags.has("locky")
+          ? (offY !== 0 ? tileTopY + offY * bpxY : baseCellY)
+          : (offY !== 0 ? LAWN_Y + (offY - 160.0) * bpxY : baseCellY);
       const zPx = Math.max(0, Number(off.z ?? 24) * bpxY);
       const sy = groundSy - zPx;
 
@@ -1693,7 +1705,7 @@ export function installGridItemRuntime() {
       if (impactPam) this._getPam("popanim", impactPam);
       // the trap's projectile looks like any other one of its type: AttachedPAMAnimationToPlay, InitialScale, RenderColor
       const lookSpec = typeof this._h2_buildProjectileSpec === "function"
-        ? this._h2_buildProjectileSpec(projDef.alias || this._h4_parseRtidAlias(String(projRaw)))
+        ? this._h2_buildProjectileSpec(String(projRaw))
         : null;
       const attClips = lookSpec && Array.isArray(lookSpec.clips) ? lookSpec.clips : [];
       const attClip = attClips.length > 0 ? attClips[Math.floor(Math.random() * attClips.length)] : "animation";
@@ -1722,7 +1734,10 @@ export function installGridItemRuntime() {
         (projDef.getField("LootAwardOnHits") || (rawColRect && Number(rawColRect.mWidth || 0) >= 60) || String(projDef.alias || "").toLowerCase().startsWith("iz"))
       );
       const hasVerticalDrop = zPx > 0 && (vzBoard < 0 || azBoard < 0);
-      const effVx = (vxBoard === 0 && vyBoard === 0 && !hasVerticalDrop && !isStationaryZoneProj && !projDef.getField("RollingVelocity"))
+      // a SnowieProjectile with a LifeTime waits where it is and runs its EntitiesToSpawn when the time is up
+      const lifeTime = Number(projDef.getField("LifeTime") ?? projDef.getField("Lifetime") ?? 0);
+      const isBeacon = lifeTime > 0 && Array.isArray(projDef.getField("EntitiesToSpawn"));
+      const effVx = (vxBoard === 0 && vyBoard === 0 && !hasVerticalDrop && !isStationaryZoneProj && !isBeacon && !projDef.getField("RollingVelocity"))
         ? (300 * BOARD_TO_PX)
         : (vxBoard * BOARD_TO_PX);
 
@@ -1763,6 +1778,7 @@ export function installGridItemRuntime() {
         enemyShot: targetsPlants && !targetsZombies,
         dualTeamShot: targetsPlants && targetsZombies,
         trapShot: true,
+        ...(lifeTime > 0 ? { maxLifetime: lifeTime } : {}),
         _hasExplicitCFlags: true,
         collisionRectBoard: rawColRect,
         lootAwardOnHits: String(projDef.getField("LootAwardOnHits") || ""),
@@ -1793,26 +1809,49 @@ export function installGridItemRuntime() {
       return true;
     },
 
+    // GridItemProjectileTrap::vfunc_29/72 (0x12a3268 / 0x12a3424): "*_down" while on cooldown, reset to "*_up" with
+    // the plate click. The cooldown is TimeBetweenTriggersInSeconds with no floor (never below one frame here).
+    _r4_stepProjectileTrap(g, gm, gProps, dt) {
+      const prevCd = g._trapCooldown || 0;
+      g._trapCooldown = Math.max(0, prevCd - dt);
+      if (prevCd > 0 && g._trapCooldown <= 0 && !this._r4_hasTriggeringEntityOnTile(g, gProps)) {
+        this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+      }
+      if (g._trapCooldown <= 0 && this._r4_hasTriggeringEntityOnTile(g, gProps)) {
+        g._trapCooldown = Math.max(1 / 60, Number(gProps.TimeBetweenTriggersInSeconds ?? 7.5));
+        this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
+        this._r4_fireGridTrapProjectile(g, gm, gProps);
+      }
+    },
+
     _r4_hasTriggeringEntityOnTile(g, gProps) {
-      const types = Array.isArray(gProps.TriggeringEntityTypes)
-        ? new Set(gProps.TriggeringEntityTypes.map((t) => String(t || "").toLowerCase()))
-        : new Set(["plant", "zombie"]);
-      const rect = gProps.TriggerRect;
-      const halfW = rect && Number(rect.mWidth) > 0
-        ? Math.max(16, Number(rect.mWidth) * 0.5 * BOARD_TO_PX)
-        : 24;
-      const cx = LAWN_X + (g.col + 0.5) * CELL_W;
+      // The props constructor (sub_a83154 0xa83154) leaves TriggerRect zero and TriggeringEntityTypes a single 0, whose
+      // mask (vfunc_70 0xa83fc0) matches nothing: a tile only senses what its data names.
+      const types = new Set((Array.isArray(gProps.TriggeringEntityTypes) ? gProps.TriggeringEntityTypes : [])
+        .map((t) => String(t || "").toLowerCase()));
+      // GridItemTriggerTile::vfunc_71 (0xa84114): TriggerRect is measured from the tile's position, board units.
+      // vfunc_70 only searches the tile's own row; flying zombies are skipped (vfunc_29 0xa83d78).
+      const rect = gProps.TriggerRect || { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
+      const left = g.col * 64.0 + 232.0 + Number(rect.mX || 0);
+      const right = left + Number(rect.mWidth || 0);
+      const overlaps = (x0, w) => right > x0 && left < x0 + w;
 
       if (types.has("plant") && Array.isArray(this.plants)) {
         for (let i = 0; i < this.plants.length; i++) {
           const p = this.plants[i];
-          if (p && p.col === g.col && p.row === g.row && p.hp > 0 && !p.isPad) return true;
+          // a plant's rect is its own cell
+          if (p && p.row === g.row && p.hp > 0 && !p.isPad && overlaps(200.0 + p.col * 64.0, 64.0)) return true;
         }
       }
       if (types.has("zombie") && Array.isArray(this.zombies)) {
         for (let i = 0; i < this.zombies.length; i++) {
           const z = this.zombies[i];
-          if (z && z.hp > 0 && !z.flying && z.row === g.row && Math.abs(z.x - cx) <= halfW) return true;
+          if (!z || !(z.hp > 0) || z.flying || z.row !== g.row) continue;
+          // Zombie::vfunc_20 (0xc4d9ac): HitRect centred on the zombie, shifted by mX (mirrored when it walks right)
+          const hr = z.hitRect;
+          const w = hr ? Number(hr.mWidth || 0) : 1;
+          const x0 = this._screenToBoardX(z.x) - Math.floor(w / 2) + (z.walkingRight ? -1 : 1) * Number((hr && hr.mX) || 0);
+          if (overlaps(x0, w)) return true;
         }
       }
       if (types.has("griditem") && Array.isArray(this.gridItems)) {
@@ -2065,6 +2104,7 @@ export function installGridItemRuntime() {
                 const sx = clamp(cx + offPx, LAWN_X + 18, LAWN_X + COLS * CELL_W + 24);
                 const sz = this.spawnZombie(zName, g.row, sx, false);
                 if (sz) sz.riseTimer = 0.35;
+                this._playSfx("Play_Zomb_Eighties_8Bit_Spawn"); // sub_9cfaf8 (0x9cfaf8)
                 g._noPushTimer = Math.max(0, Number(gProps.TimeAfterZombieCreationWhereCabinetDoesNotMove ?? 2.0));
                 // GRIDITEMPROPS.json GridItemEightiesArcadeCabinet TimeAfterZombieCreationWhereCabinetDoesNotMove: the cabinet
                 // stays where it is; its pusher waits behind it instead of walking through
@@ -2119,19 +2159,8 @@ export function installGridItemRuntime() {
           }
         }
 
-        // 5. GridItemProjectileTrap::vfunc_29/72 (0x12a3268 / 0x12a3424): "*_down" while on cooldown, reset to "*_up" with plate click
-        if (gm && gm.isProjectileTrap) {
-          const prevCd = g._trapCooldown || 0;
-          g._trapCooldown = Math.max(0, prevCd - dt);
-          if (prevCd > 0 && g._trapCooldown <= 0 && !this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-            this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-          }
-          if (g._trapCooldown <= 0 && this._r4_hasTriggeringEntityOnTile(g, gProps)) {
-            g._trapCooldown = Math.max(0.1, Number(gProps.TimeBetweenTriggersInSeconds ?? 7.5));
-            this._playSfx("Play_LostCity_Trap_TriggerPlate", g.col);
-            this._r4_fireGridTrapProjectile(g, gm, gProps);
-          }
-        }
+        // 5. GridItemProjectileTrap
+        if (gm && gm.isProjectileTrap) this._r4_stepProjectileTrap(g, gm, gProps, dt);
 
         // 6. GridItemGridRegionAreaOfEffectTrap (Lost City fire spreader tile): "*_down" while on cooldown, reset to "*_up"
         if (gm && gm.isAoeTrap) {

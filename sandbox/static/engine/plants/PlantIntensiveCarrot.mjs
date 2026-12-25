@@ -108,8 +108,8 @@ function cppSpawnRevivedPlant(fw, board) {
     null;
 
   if (revived) {
-    revived._carrotFadeInRem = fw.m_fadeInTime;
-    revived._carrotFadeInDur = fw.m_fadeInTime;
+    revived._imitaterFadeInElapsed = 0; // the board's one fade-in, 0x1271a2c
+    revived._imitaterFadeInDur = fw.m_fadeInTime;
     fw.m_plantBeingRevived = revived;
   }
   if (typeof board._playSfx === "function") {
@@ -132,7 +132,6 @@ function cppFinalizeCarrotRevival(fw, board) {
     const targetHp = Math.max(1, Math.round(baseMax * Number(fw.m_healthPct || 0.5)));
     revived.maxHp = Math.max(baseMax, targetHp);
     revived.hp = Math.min(revived.hp > 0 ? revived.hp : targetHp, targetHp);
-    revived._carrotFadeInRem = 0;
   }
   cppRemoveCarrotSilently(board, p);
   return 1;

@@ -1,4 +1,5 @@
 /* APK Board::Draw Stage, Grid & PopAnimRig Renderer (engine/boardAndCore/BoardRender.mjs) */
+import { DESIGN_WIDTH, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 import {
   getGridMeta,
   getPlantTierProps,
@@ -7,6 +8,8 @@ import {
 } from "../core/UpdateCaches.mjs";
 import { syncMoldVisualState } from "../levelModules/ChallengeSystem.mjs";
 import { drawPortalsInRow } from "../gridItems/PortalRender.mjs";
+import { drawOffLawnObjective, drawOffLawnTraps } from "./OffLawnObjective.mjs";
+import { drawRevivablePlants } from "../plants/LostPlants.mjs";
 import { drawPirateStage } from "../boardEntities/PirateStageRender.mjs";
 import { drawFlyingItems, drawLawnItems, drawRewardBag } from "../collectables/CollectableRender.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
@@ -166,7 +169,8 @@ export function installBoardRender() {
         const childId = pName.endsWith("_HOLIDAY") ? "POPANIM_ZOMBIE_PIANO_HOLIDAY" : "POPANIM_ZOMBIE_PIANO";
         const cPam = this._getPam("popanim", childId);
         let cClip = "idle";
-        if (pClipLow.startsWith("die") || pClipLow.startsWith("death")) {
+        // a dead piano is wrecked: its damage / play clips would post Play_Zomb_Piano_Music_Loop_Start again
+        if (pClipLow.startsWith("die") || pClipLow.startsWith("death") || hpRatio <= 0) {
           cClip = "die";
         } else if (hpRatio <= 0.5 && cPam && cPam.clips && cPam.clips.damage) {
           cClip = "damage";
@@ -347,7 +351,8 @@ export function installBoardRender() {
     _h5_ensureRenderLookups() {
       const cat = this.catalog;
       if (!cat) return null;
-      if (this._h5_renderLookupsCat === cat && this._h5_renderLookups) {
+      const source = (this.state && this.state.source) || null;
+      if (this._h5_renderLookupsCat === cat && this._h5_renderLookupsSource === source && this._h5_renderLookups) {
         return this._h5_renderLookups;
       }
 
@@ -375,8 +380,46 @@ export function installBoardRender() {
         }
       }
 
-      for (let i = 0; i < gridList.length; i++) {
-        const g = gridList[i];
+      // a level may declare its own grid types and @CurrentLevel props (the slot types traptile_1.. of WW-14); they
+      // override the catalog's, as in the sim's index (GridItemRuntime _h2_ensureGridIndex). Peers stay the catalog's.
+      const localObjs = new Map();
+      const localTypes = [];
+      for (const o of (source && source.objects) || []) {
+        if (!o) continue;
+        for (const a of o.aliases || []) if (!localObjs.has(a)) localObjs.set(a, o);
+        if (o.objclass === "GridItemType" && o.objdata) localTypes.push(o);
+      }
+      const levelProps = (ref) => {
+        const m = /^RTID\(([^@)]+)@(?:CurrentLevel|\.)\)$/.exec(String(ref || ""));
+        return m ? localObjs.get(m[1]) || null : null;
+      };
+      const withLevelProps = (g, props) => {
+        if (!props || !props.objdata) return g;
+        const lod = props.objdata;
+        return Object.assign({}, g, {
+          popAnim: lod.PopAnim || lod.PopAnimNormal || g.popAnim,
+          popAnimIdleAnim: lod.PopAnimIdleAnim || g.popAnimIdleAnim,
+          popAnimRenderOffset: lod.PopAnimRenderOffset || g.popAnimRenderOffset,
+          propsClass: props.objclass || g.propsClass,
+          obb: Object.assign({}, g.obb, { props }),
+        });
+      };
+      const levelGridList = gridList.map((g) => g && withLevelProps(g,
+        levelProps((g.obb && g.obb.type && g.obb.type.objdata && g.obb.type.objdata.Properties) || g.properties)));
+      for (const t of localTypes) {
+        const td = t.objdata;
+        const id = String(td.TypeName || (t.aliases && t.aliases[0]) || "");
+        if (!id) continue;
+        const base = gridList.find((g) => g && g.id === id) || {};
+        const gridClass = td.GridItemClass || base.gridClass || "";
+        levelGridList.push(withLevelProps(Object.assign({}, base, {
+          id, gridClass, classChain: base.gridClass === gridClass ? base.classChain : null,
+          obb: { type: t, props: base.obb && base.obb.props },
+        }), levelProps(td.Properties)));
+      }
+
+      for (let i = 0; i < levelGridList.length; i++) {
+        const g = levelGridList[i];
         if (!g || !g.id) continue;
         const lowId = String(g.id).toLowerCase();
         const peer = (g.gridClass && gridByClassProto.get(String(g.gridClass))) || null;
@@ -558,6 +601,7 @@ export function installBoardRender() {
       const defaultMowerPopAnim = (Array.isArray(cat.mowers) && cat.mowers.length > 0 && cat.mowers[0].popAnim) || "";
 
       this._h5_renderLookupsCat = cat;
+      this._h5_renderLookupsSource = source;
       this._h5_renderLookups = {
         gridMetaById,
         plantIcePhases,
@@ -611,6 +655,43 @@ export function installBoardRender() {
       };
     },
 
+    // A render offset of 50000 or more (script markers and trap tiles, 99999) puts the art off the screen: the game
+    // never shows the item. The bucket hat stand's sheet has one too and is drawn with its own offset below.
+    _h5_isArtOffScreen(g, meta) {
+      const off = meta && meta.popAnimRenderOffset;
+      return Boolean(off && String(g.id).toLowerCase() !== "hatstand_bucket" &&
+        (Math.abs(Number(off.x)) >= 50000 || Math.abs(Number(off.y)) >= 50000));
+    },
+
+    // A trap tile whose render offset draws its art away from its own cell (off the screen at 9999 / 10000, or ten
+    // columns over for the ELM trap walls) is invisible there in the game; the editor outlines the cell it really is in
+    _h5_drawDisplacedTrapMarkers(ctx) {
+      for (const g of this.gridItems || []) {
+        const meta = this._h5_getGridMeta(g);
+        if (!meta) continue;
+        const off = meta.popAnimRenderOffset;
+        // offsets are board units (64 x 76 a cell); a tile's usual anchor is around (96, 139)
+        const moved = Boolean(meta.isTriggerTile && off && (Math.abs(Number(off.x) - 96) >= 64 || Math.abs(Number(off.y) - 139) >= 76));
+        if (!moved && !this._h5_isArtOffScreen(g, meta)) continue;
+        const x = LAWN_X + g.col * CELL_W;
+        const y = LAWN_Y + g.row * CELL_H;
+        ctx.save();
+        ctx.setLineDash([7, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.strokeRect(x + 5, y + 5, CELL_W - 10, CELL_H - 10);
+        ctx.setLineDash([]);
+        ctx.font = "bold 13px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+        ctx.strokeText(g.id, x + CELL_W / 2, y + CELL_H - 12);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(g.id, x + CELL_W / 2, y + CELL_H - 12);
+        ctx.restore();
+      }
+    },
+
     _h5_enrichGridEntity(g, meta) {
       if (!meta) return g;
       if (g._h5MetaBound === meta) return g;
@@ -642,6 +723,15 @@ export function installBoardRender() {
         (fallbackPref && fallbackPref !== pref ? this._getImg(`/api/asset/ui/${fallbackPref}_BOTTOM.png`) : null);
       const cartImg = this._h5_getRailcartCartSprite(pref, fallbackPref);
       return { rTop, rMid, rBot, cartImg };
+    },
+
+    // GridItemRailcart::vfunc_27 (0xd3d184): the cart image at its own size, its corner at board (col * 64 + 202,
+    // row * 76 + 165); it draws no shadow
+    _h5_drawRailcartSprite(ctx, img, col, row) {
+      if (!img || img.width <= 1) return;
+      const artPx = CELL_W / (64.0 * 1.28);
+      ctx.drawImage(img, LAWN_X + col * CELL_W + (2.0 / 64.0) * CELL_W, LAWN_Y + row * CELL_H + (5.0 / 76.0) * CELL_H,
+        img.width * artPx, img.height * artPx);
     },
 
     _h5_getRailcartCartSprite(pref, fallbackPref = "") {
@@ -1088,7 +1178,8 @@ export function installBoardRender() {
       const rigApi = window.SolsticeAnimRig;
       const actualKey = (rigApi && rigApi._findActualClipKey ? rigApi._findActualClipKey(pam, clipName) : null) || clipName;
       const cMeta = pam.clips[actualKey];
-      if (!cMeta || !Array.isArray(cMeta.events) || !cMeta.events.length) return;
+      const cycleSfx = Boolean(entity.soundOnIdle || entity.soundOnWalk);
+      if (!cMeta || (!cycleSfx && !(Array.isArray(cMeta.events) && cMeta.events.length))) return;
       const fps = Math.max(1, Number(cMeta.fps || pam.fps || 30));
       const fCnt = Math.max(1, Number(cMeta.frameCount || (cMeta.end - cMeta.start + 1) || 1));
       const rawFrame = Math.max(0, Number(elapsedSec || 0) * fps);
@@ -1117,18 +1208,39 @@ export function installBoardRender() {
         st.frame = curFrame <= 2.5 ? -0.001 : (curFrame - 0.25);
       }
 
-      const prevF = st.frame;
-      if (curFrame <= prevF) return;
       const panCol = Number.isFinite(posX) ? ((posX - LAWN_X) / CELL_W) : 4.0;
-      for (let i = 0; i < cMeta.events.length; i++) {
+      // Zombie vfunc_120/202 (sub_c50114, SoundOnIdle) and vfunc_123/201 (sub_c50500, SoundOnWalk): posted when the
+      // zombie starts idling / walking and then once for every full cycle of that animation (onIdleAnimationCycle).
+      if (cycleSfx) {
+        let due = st.sfxClip !== actualKey;
+        if (due) {
+          st.sfxFrames = 0;
+        } else {
+          const step = curFrame - st.sfxAt;
+          st.sfxFrames += step >= 0 ? step : (isLoop ? step + fCnt : 0);
+          due = st.sfxFrames >= fCnt;
+          if (due) st.sfxFrames -= fCnt;
+        }
+        st.sfxClip = actualKey;
+        st.sfxAt = curFrame;
+        const low = String(actualKey).toLowerCase();
+        const snd = low.startsWith("idle") ? entity.soundOnIdle : (low.startsWith("walk") ? entity.soundOnWalk : "");
+        if (due && snd) this._playSfx(snd, panCol);
+      }
+
+      // Remember the window that was scanned (not curFrame), or an event just ahead of curFrame plays again next draw
+      const prevF = st.frame;
+      const upTo = curFrame + 0.05;
+      if (upTo <= prevF) return;
+      for (let i = 0; i < (cMeta.events || []).length; i++) {
         const ev = cMeta.events[i];
         if (!Array.isArray(ev) || String(ev[2] || "").toLowerCase() !== "playsample" || !ev[3]) continue;
         const evF = Number(ev[0] || 0);
-        if (evF > prevF && evF <= curFrame + 0.05) {
+        if (evF > prevF && evF <= upTo) {
           this._playSfx(String(ev[3]), panCol);
         }
       }
-      st.frame = curFrame;
+      st.frame = upTo;
     },
 
     _drawPamRig(ctx, pam, clipName, elapsedSec, posX, posY, scaleMul, alphaMul, tagFilterFn, scaleXMul = 1.0, customAnchor = null, rotRad = 0, overrideTint = null, _blendEntity = null, squashY = 1.0) {
@@ -1894,13 +2006,19 @@ export function installBoardRender() {
       );
     },
 
+    // A screen-wide fill in design coordinates: the view is wider than the design frame on both sides
+    _fillView(ctx) {
+      ctx.fillRect(-VIEWPORT_SPACE.ORIGIN_X, 0, this.canvas.width, this.canvas.height);
+    },
+
     /* ===================== MASTER 60 FPS RENDER ===================== */
     render() {
       if (typeof this._h2_restoreCrushCappedPlants === "function") {
         this._h2_restoreCrushCappedPlants();
       }
       const ctx = this.ctx;
-      const W = this.canvas.width;
+      // HUD, banners and dialogs keep the 1366-wide design frame; the canvas shows more of the stage on both sides
+      const W = DESIGN_WIDTH;
       const H = this.canvas.height;
       const camX = Math.round(this.cameraX || 0);
       const lk = this._h5_ensureRenderLookups();
@@ -1914,13 +2032,14 @@ export function installBoardRender() {
       }
       this._renderOffsetX = -camX + shakeX;
 
+      ctx.setTransform(1, 0, 0, 1, 0, 0); // the design frame's origin (Board installViewOrigin)
       ctx.save();
       ctx.translate(-camX + shakeX, shakeY);
 
       // 1. Panoramic stage background composite scaled by SexyAppBase::Scale stageZoom (2377x924 @ x=-190, y=-140)
       const fallbackStageId = lk ? lk.defaultStageId : "";
       const activeStageId = this.stageId || fallbackStageId;
-      let bgImg = activeStageId ? this._getImg(`/api/asset/stage/${activeStageId}.jpg?native=1`) : null;
+      let bgImg = activeStageId ? this._getImg(`/api/asset/stage/${this._stageArtId(activeStageId)}.jpg?native=1`) : null;
       if ((!bgImg || bgImg.width <= 2) && fallbackStageId && fallbackStageId !== activeStageId) {
         bgImg = this._getImg(`/api/asset/stage/${fallbackStageId}.jpg?native=1`);
       }
@@ -1980,7 +2099,7 @@ export function installBoardRender() {
       // 1b. Pirate Seas water beside the deck and the planks over it
       drawPirateStage(this, ctx);
 
-      // 2. TideModule sea + BeachStage foreground, then the surging tidal-change wave
+      // 2. TideModule sea + BeachStage foreground, then the wave of a Low Tide ambush
       const rigApi = window.SolsticeAnimRig;
       this._tideSeaEdgeX = null;
       if (typeof this.tideCol === "number" && this.tideCol <= COLS) {
@@ -1997,18 +2116,8 @@ export function installBoardRender() {
           const tgtCol = clamp(Number(this.activeTideWave.targetCol ?? this.tideCol ?? 5), 0, COLS);
           const waterLeftScreenX = LAWN_X + tgtCol * CELL_W;
           const waveCenterY = LAWN_Y + ((260.0 / 76.0)) * CELL_H;
-          if (this.activeTideWave.mode === "wave_crash") {
-            const crashX = waterLeftScreenX + (300.0 / 64.0) * CELL_W;
-            this._drawPamRig(ctx, waveBigPam, "wave_crash", this.activeTideWave.elapsed, crashX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, { _isOneShotSplat: true });
-          } else {
-            const progW = clamp(this.activeTideWave.elapsed / Math.max(0.2, this.activeTideWave.dur), 0, 1);
-            const startX = LAWN_X + (COLS + 2.5) * CELL_W;
-            const endX = waterLeftScreenX + (180.0 / 64.0) * CELL_W;
-            const curWaveX = startX + (endX - startX) * Math.min(1, progW / 0.62);
-            const wClip = progW >= 0.62 ? "wave_crash" : "wave";
-            const wTime = progW >= 0.62 ? (this.activeTideWave.elapsed - 0.62 * this.activeTideWave.dur) : this.activeTideWave.elapsed;
-            this._drawPamRig(ctx, waveBigPam, wClip, wTime, curWaveX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, progW >= 0.62 ? { _isOneShotSplat: true } : { _forceLoopClip: true });
-          }
+          const crashX = waterLeftScreenX + (300.0 / 64.0) * CELL_W;
+          this._drawPamRig(ctx, waveBigPam, "wave_crash", this.activeTideWave.elapsed, crashX, waveCenterY, wbScaleMul, 0.96, waveFilter, wbAnisoX, [195.0, 195.0], 0, null, { _isOneShotSplat: true });
         }
       }
 
@@ -2161,6 +2270,13 @@ export function installBoardRender() {
         ctx.strokeStyle = "#fef08a";
         ctx.lineWidth = 2;
         ctx.strokeRect(LAWN_X + this.hoverCell.col * CELL_W + 1, LAWN_Y + this.hoverCell.row * CELL_H + 1, CELL_W - 2, CELL_H - 2);
+        ctx.lineWidth = 1;
+      } else if (this.hoverCell && this.mode === "setup" && ghostInfo && ghostInfo.rowOnly) {
+        ctx.fillStyle = "rgba(255, 255, 210, 0.18)";
+        ctx.fillRect(LAWN_X, LAWN_Y + this.hoverCell.row * CELL_H, COLS * CELL_W, CELL_H);
+        ctx.strokeStyle = "rgba(255, 215, 0, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(LAWN_X + 1, LAWN_Y + this.hoverCell.row * CELL_H + 1, COLS * CELL_W - 2, CELL_H - 2);
         ctx.lineWidth = 1;
       } else if (this.hoverCell && this.mode === "setup" && ghostInfo) {
         ctx.fillStyle = "rgba(255, 255, 210, 0.15)";
@@ -2366,8 +2482,8 @@ export function installBoardRender() {
 
       // 7. Railcart tracks resolved from GridItemRailcartPropertySheet.ImagePrefix
       const { rTop, rMid, rBot, cartImg } = this._h5_getRailSprites();
-      const railW = 92;
-      const railOffsetX = (CELL_W - railW) * 0.5;
+      // screen pixels per pixel of the 768p art
+      const artPx = CELL_W / (64.0 * 1.28);
       if (this.railMask) {
         for (let col = 0; col < COLS; col++) {
           const colMask = this.railMask[col];
@@ -2376,17 +2492,15 @@ export function installBoardRender() {
             if (!colMask[rr]) continue;
             const hasAbove = rr > 0 && colMask[rr - 1];
             const hasBelow = rr < ROWS - 1 && colMask[rr + 1];
-            const rx = LAWN_X + col * CELL_W + railOffsetX;
+            // sub_1086740 (0x1086740): each piece at its own size from the cell's left edge; the upper end (no rail
+            // above, also a lone cell) stands on the cell's bottom, the others start at its top
+            // UNVERIFIED: the FRONTLAWN pieces may shift 1 px sideways (image field +0x84)
+            const rx = LAWN_X + col * CELL_W;
             const ry = LAWN_Y + rr * CELL_H;
-            if (!hasAbove && !hasBelow) {
-              if (rTop) ctx.drawImage(rTop, 0, 0, rTop.width, rTop.height * 0.55, rx, ry + 4, railW, CELL_H * 0.50);
-              if (rBot) ctx.drawImage(rBot, 0, rBot.height * 0.45, rBot.width, rBot.height * 0.55, rx, ry + CELL_H * 0.50, railW, CELL_H * 0.48);
-            } else if (!hasAbove) {
-              if (rTop) ctx.drawImage(rTop, rx, ry + 7, railW, CELL_H - 5);
-            } else if (!hasBelow) {
-              if (rBot) ctx.drawImage(rBot, rx, ry - 2, railW, CELL_H - 3);
-            } else {
-              if (rMid) ctx.drawImage(rMid, rx, ry - 2, railW, CELL_H + 4);
+            const piece = !hasAbove ? rTop : (hasBelow ? rMid : rBot);
+            if (piece && piece.width > 1) {
+              const ph = piece.height * artPx;
+              ctx.drawImage(piece, rx, hasAbove ? ry : ry + CELL_H - ph, piece.width * artPx, ph);
             }
           }
         }
@@ -2423,10 +2537,12 @@ export function installBoardRender() {
         }
       }
 
+      drawOffLawnTraps(this, ctx);
+      if (this.mode === "setup") this._h5_drawDisplacedTrapMarkers(ctx);
       for (const g of (this.gridItems || [])) {
         if (this.mode === "battle" && g.invisibleOnLawn) continue;
         const meta = this._h5_getGridMeta(g);
-        if (!meta || !meta.isGroundPass) continue;
+        if (!meta || !meta.isGroundPass || this._h5_isArtOffScreen(g, meta)) continue;
         this._h5_enrichGridEntity(g, meta);
 
         const x = LAWN_X + g.col * CELL_W;
@@ -2672,6 +2788,9 @@ export function installBoardRender() {
           }
         };
         const mowerSpawnPam = this._getPam("popanim", "POPANIM_EFFECTS_MOWER_SPAWN");
+        // LawnMower::vfunc_44 (0xc696d4): layer 413000 + row*16000, above this row's plants (402000..411000) and zombies
+        // (407000/409000) and below the next row. Only a mower that is sinking (+0xc8) goes behind everything.
+        const rowMowerDraws = [];
         for (const m of (this.mowers || [])) {
           if (m.row !== row || m.used || m.hiddenPreStart) continue;
           const bpxX = (this.CELL_W || 76) / 64.0;
@@ -2721,41 +2840,45 @@ export function installBoardRender() {
               }
             }
           }
-          if (showMowerBody) {
-            if (m.active && m._waterMode) {
-              const ripplePam = this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE");
-              const ripFilter = rigApi && ripplePam ? rigApi.buildEffectRigLayerFilter(null, ripplePam) : null;
-              this._drawPamRig(ctx, ripplePam, "ripple", this.animTime || 0, mPivotX, mPivotY - 6, (CELL_H / 152.0) / PAM_SCALE, 0.90, ripFilter, (CELL_W / 64.0) / (CELL_H / 76.0), [200.0, 156.0]);
-            }
-            const mFilter = rigApi && mowerPam ? rigApi.buildEffectRigLayerFilter(m, mowerPam) : null;
-            if (!this._drawPamRig(ctx, mowerPam, mClip, mElapsed, mPivotX, mPivotY, mowerScale, 1.0, mFilter, 1.0, mowerAnchor, 0, null, mBlend)) {
-              if (mowerImg) ctx.drawImage(mowerImg, mPivotX - 52, mPivotY - 82, 104, 76);
-            }
-            if (hpct > 0.01) {
-              const gx = m.x - 5.0 * bpxX;
-              const gy = mPivotY - 30.0 * bpxY;
-              const gradR = 22.0 * bpxX;
-              ctx.save();
-              ctx.globalCompositeOperation = "lighter";
-              ctx.beginPath();
-              ctx.arc(gx, gy, gradR, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(64, 0, 0, 0.392)";
-              ctx.fill();
-              ctx.beginPath();
-              ctx.moveTo(gx, gy);
-              ctx.arc(gx, gy, gradR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * hpct, false);
-              ctx.closePath();
-              ctx.fillStyle = "rgba(255, 180, 180, 0.392)";
-              ctx.fill();
-              ctx.restore();
-            }
+          if (showMowerBody && m.active && m._waterMode) {
+            const ripplePam = this._getPam("popanim", "POPANIM_BACKGROUNDS_WATER_ZOMBIE_RIPPLE");
+            const ripFilter = rigApi && ripplePam ? rigApi.buildEffectRigLayerFilter(null, ripplePam) : null;
+            this._drawPamRig(ctx, ripplePam, "ripple", this.animTime || 0, mPivotX, mPivotY - 6, (CELL_H / 152.0) / PAM_SCALE, 0.90, ripFilter, (CELL_W / 64.0) / (CELL_H / 76.0), [200.0, 156.0]);
           }
-          if (m.entering && (m.entryDelay || 0) <= 0) {
-            const spFilter = rigApi && mowerSpawnPam ? rigApi.buildEffectRigLayerFilter(null, mowerSpawnPam) : null;
-            const spawnX = m.x - 98.0 * bpxX;
-            const spawnY = mPivotY - 130.0 * bpxY;
-            this._drawPamRig(ctx, mowerSpawnPam, "animation", m.entryElapsed || 0, spawnX, spawnY, 1.0, 1.0, spFilter, 1.0, [0.0, 0.0], 0, null, { _isOneShotSplat: true });
-          }
+          const drawMowerBody = () => {
+            if (showMowerBody) {
+              const mFilter = rigApi && mowerPam ? rigApi.buildEffectRigLayerFilter(m, mowerPam) : null;
+              if (!this._drawPamRig(ctx, mowerPam, mClip, mElapsed, mPivotX, mPivotY, mowerScale, 1.0, mFilter, 1.0, mowerAnchor, 0, null, mBlend)) {
+                if (mowerImg) ctx.drawImage(mowerImg, mPivotX - 52, mPivotY - 82, 104, 76);
+              }
+              if (hpct > 0.01) {
+                const gx = m.x - 5.0 * bpxX;
+                const gy = mPivotY - 30.0 * bpxY;
+                const gradR = 22.0 * bpxX;
+                ctx.save();
+                ctx.globalCompositeOperation = "lighter";
+                ctx.beginPath();
+                ctx.arc(gx, gy, gradR, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(64, 0, 0, 0.392)";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(gx, gy);
+                ctx.arc(gx, gy, gradR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * hpct, false);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(255, 180, 180, 0.392)";
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+            if (m.entering && (m.entryDelay || 0) <= 0) {
+              const spFilter = rigApi && mowerSpawnPam ? rigApi.buildEffectRigLayerFilter(null, mowerSpawnPam) : null;
+              const spawnX = m.x - 98.0 * bpxX;
+              const spawnY = mPivotY - 130.0 * bpxY;
+              this._drawPamRig(ctx, mowerSpawnPam, "animation", m.entryElapsed || 0, spawnX, spawnY, 1.0, 1.0, spFilter, 1.0, [0.0, 0.0], 0, null, { _isOneShotSplat: true });
+            }
+          };
+          if (m._seaPlunge) drawMowerBody();
+          else rowMowerDraws.push(drawMowerBody);
         }
 
         // Mowed-down zombies pinned horizontally at (mz.x, footY - 10) in front of the mower nose
@@ -2801,12 +2924,15 @@ export function installBoardRender() {
           }
         }
 
+        drawOffLawnObjective(this, ctx, row);
+
         // Standing grid items on this row
         for (const g of (this.gridItems || [])) {
           if (this.mode === "battle" && g.invisibleOnLawn) continue;
           if (g.row !== row) continue;
           const meta = this._h5_getGridMeta(g);
           if (meta && (meta.isGroundPass || meta.isPortal || meta.isPlank)) continue;
+          if (this._h5_isArtOffScreen(g, meta)) continue;
           this._h5_enrichGridEntity(g, meta);
 
           const gxCenter = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
@@ -3172,7 +3298,7 @@ export function installBoardRender() {
               const railPref = meta && meta.isRailcart ? (meta.imagePrefix || "IMAGE_RAILCART_COWBOY") : null;
               const cartSprite = railPref ? this._h5_getRailcartCartSprite(railPref) : null;
               if (cartSprite) {
-                ctx.drawImage(cartSprite, x + 8, y + 8, CELL_W - 16, CELL_H - 12);
+                this._h5_drawRailcartSprite(ctx, cartSprite, g.col, g.row);
               } else if (meta && meta.isProtectorShield) {
                 if (this.mode === "setup") drawPlacedProtectorShield(this, ctx, g.id, g.col, g.row);
               } else if (meta && meta.isScoreTile) {
@@ -3241,14 +3367,7 @@ export function installBoardRender() {
           for (const ct of (this.carts || [])) {
             const cRowPos = ct.rowPos ?? ct.row;
             if (clamp(Math.round(cRowPos), 0, ROWS - 1) !== row) continue;
-            const cartW = 86;
-            const cartH = 110;
-            const cx = LAWN_X + ct.col * CELL_W + (CELL_W - cartW) * 0.5;
-            const cy = LAWN_Y + cRowPos * CELL_H - 6;
-            if (shadowImg) {
-              ctx.save(); ctx.globalAlpha = 0.30; ctx.drawImage(shadowImg, cx + 4, cy + cartH - 16, cartW - 8, 20); ctx.restore();
-            }
-            ctx.drawImage(cartImg, cx, cy, cartW, cartH);
+            this._h5_drawRailcartSprite(ctx, cartImg, ct.col, cRowPos);
           }
         }
 
@@ -3322,9 +3441,13 @@ export function installBoardRender() {
           return 1;
         };
 
+        // PlantFramework::vfunc_12 (0x7c94b4): render order = layer base (402000..405000 by plant->+0x144) + row * 16000
+        // + (800 - x), so inside one layer a plant is drawn over its right neighbour (a biting Chomper's head goes over
+        // the cell it reaches into)
+        const plantDrawX = (pl) => (typeof pl.worldX === "number" ? pl.worldX : LAWN_X + (pl.col + 0.5) * CELL_W);
         rowPlants.sort((a, b) => {
-          if (a.col !== b.col) return a.col - b.col;
-          return getPlantLayerRank(a) - getPlantLayerRank(b);
+          const layerDiff = getPlantLayerRank(a) - getPlantLayerRank(b);
+          return layerDiff || (plantDrawX(b) - plantDrawX(a));
         });
 
         // PlantHurrikale::sub_eeb36c (@ 0xeeb36c..0xeeb734): ONE-SHOT (loop = 0) 39-frame wind wave!
@@ -3376,9 +3499,30 @@ export function installBoardRender() {
             renderQueue.push({ p: rp, vinePass: null });
           }
         }
+        // GridItemBoardEntityConditionTarget::vfunc_44 (0x133e894): an octopus / sauce wrap takes its plant's render order + 1,
+        // so it is drawn straight after that plant and under whatever comes later (a Chomper on its left)
+        for (const item of deferredRowPlantCondTargets) {
+          let hostAt = -1;
+          let hostRank = 99;
+          for (let qi = 0; qi < renderQueue.length; qi++) {
+            const qp = renderQueue[qi].p;
+            if (!qp || qp.col !== item.g.col || qp.row !== item.g.row) continue;
+            // the main plant of the cell, else the next layer up, else the lily pad under an empty cell
+            const rank = getPlantLayerRank(qp) || 50;
+            if (rank < hostRank) {
+              hostRank = rank;
+              hostAt = qi;
+            }
+          }
+          if (hostAt >= 0) renderQueue.splice(hostAt + 1, 0, { wrap: item });
+        }
 
         for (let rqi = 0; rqi < renderQueue.length; rqi++) {
-          const { p, vinePass } = renderQueue[rqi];
+          const { p, vinePass, wrap } = renderQueue[rqi];
+          if (wrap) {
+            flushDeferredPlantCondTarget(wrap);
+            continue;
+          }
           const isBackVineOnly = vinePass === "back";
           const pRowPos = typeof p._relocRowPos === "number"
             ? p._relocRowPos
@@ -4298,7 +4442,8 @@ export function installBoardRender() {
         }
 
         // Active, Street-preview (Seed Chooser walk-in), & Setup-preview dinosaurs on their exact single row dn.row
-        const isPrePlayStreetDino = this.mode === "battle" && ["objectives_modal", "intro_pan", "chooser", "chooser_outro"].includes(this.battlePhase);
+        // StandardLevelIntro places the street zombies and dinos (PlaceStreetZombies) after CONTINUE, not behind the objectives card
+        const isPrePlayStreetDino = this.mode === "battle" && ["intro_pan", "chooser", "chooser_outro"].includes(this.battlePhase);
         const dinoRenderList = this.mode === "setup"
           ? (this.setupPreviewDinos || [])
           : (isPrePlayStreetDino ? [...(this.activeDinos || []), ...(this.streetPreviewDinos || [])] : (this.activeDinos || []));
@@ -4310,7 +4455,9 @@ export function installBoardRender() {
           const isMainRow = true;
           const { pam: dPam, rigTarget } = this._h5_resolveDinoSpecAndPam(dn);
           const dFootY = LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H - (!dn.isSetupPreview && !dn.isStreetPreview ? Number(dn._flyLiftY || 0) : 0);
-          if (dPam && shadowImg) {
+          // RealObject::vfunc_14 (0x10b0008) queues the shadow only when vfunc_16 says so: the Tyrannosaurus (0x10e4eb4),
+          // Stegosaurus (0x1356e44) and Ankylosaurus (0xc658c0) return false and cast none; the raptor and pterodactyl do
+          if (dPam && shadowImg && !/Tyrannosaurus|Stegosaurus|Ankylosaurus/.test(dn.creatureClass || "")) {
             // the dinosaurs' shadow draw (0xd46514): same placement as a zombie, on the ground even while the pterodactyl flies
             const sh = zombieShadowPlacement(dn.sheet || {});
             this._drawGroundShadow(ctx, shadowImg, dn.x + sh.x * BOARD_TO_PX, LAWN_Y + (row + ZOMBIE_CELL_Y) * CELL_H + sh.y * (CELL_H / 76.0), sh.sx, sh.sy);
@@ -4370,9 +4517,10 @@ export function installBoardRender() {
         }
 
         const isPrePlay = this.mode === "setup" || (this.mode === "battle" && ["objectives_modal", "intro_pan", "chooser", "chooser_outro", "ready"].includes(this.battlePhase));
+        const streetZombies = this.battlePhase === "objectives_modal" ? [] : (this.streetPreviewZombies || []);
         const zList = this.mode === "setup"
           ? (this.streetPreviewZombies || [])
-          : (isPrePlay ? [...(this.streetPreviewZombies || []), ...(this.zombies || []).filter((zz) => zz.isPreplaced)] : (this.zombies || []));
+          : (isPrePlay ? [...streetZombies, ...(this.zombies || []).filter((zz) => zz.isPreplaced)] : (this.zombies || []));
         const rowZombiesSorted = [];
         for (const z of zList) {
           if (!z || z.isUnderDancerPiano || z.row < 0 || z.row >= ROWS) continue;
@@ -4390,8 +4538,26 @@ export function installBoardRender() {
           const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
         }
+        // editor wave queue: a row holding more zombies than it can show says how many more
+        if (this.mode === "setup") {
+          for (const more of this.setupQueueMore || []) {
+            if (more.row !== row) continue;
+            const by = LAWN_Y + (row + 0.62) * CELL_H;
+            ctx.save();
+            ctx.fillStyle = "rgba(20, 24, 28, 0.86)";
+            ctx.fillRect(more.x - 22, by - 12, 44, 24);
+            ctx.fillStyle = "#fef08a";
+            ctx.font = "bold 16px Consolas, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`+${more.count}`, more.x, by + 1);
+            ctx.restore();
+          }
+        }
         for (let fdi = 0; fdi < rowFrontDraws.length; fdi++) rowFrontDraws[fdi]();
         drawProtectorShields(this, ctx, row, "front");
+        drawRevivablePlants(this, ctx, row);
+        for (let mdi = 0; mdi < rowMowerDraws.length; mdi++) rowMowerDraws[mdi]();
 
         // PlantHurrikale::sub_eeb36c (@ 0xeeb36c..0xeeb734): ONE-SHOT (loop = 0) 39-frame front frost wind wave!
         if (Array.isArray(this.hurrikaleWaves) && this.hurrikaleWaves.length > 0) {
@@ -4823,6 +4989,11 @@ export function installBoardRender() {
         }
       }
 
+      // 10b. PlantMagnifyingGrass Plant Food beam (render layer 412000, over every row)
+      for (const p of (this.plants || [])) {
+        if (p && p._mgBeam) this._h5_drawPrismBeam(ctx, p, p._mgBeam);
+      }
+
       // 10a. ZombieGargantuarMech::vfunc_14 (0xb4ae00) -> sub_b4aea4 (0xb4aea4): during state 19, at each eye ("head_top"
       // + rodata 0x1bcf730 {6,12} / {28,11} board units) the BEAM is drawn to the tracker point while the tracker runs
       // (sub_b4caf0 0xb4caf0), then the BASE effect, both turned by the beam angle (not turned when the tracker is idle)
@@ -5150,7 +5321,7 @@ export function installBoardRender() {
         const left = 1 - clamp(1 - flash.rem / flash.dur, 0, 1);
         ctx.save();
         ctx.fillStyle = `rgba(${fc.mRed || 0}, ${fc.mGreen || 0}, ${fc.mBlue || 0}, ${((Number(fc.mAlpha) / 255) * left * left).toFixed(3)})`;
-        ctx.fillRect(0, 0, W, H);
+        this._fillView(ctx);
         ctx.restore();
       }
 
@@ -5171,33 +5342,43 @@ export function installBoardRender() {
         this._renderOffsetX = 0;
       }
 
-      // 12a. Intro pan level description
-      if (this.mode === "battle" && this.battlePhase === "intro_pan") {
-        const introDesc = (this.state && this.state.meta && this.state.meta.description) || "";
-        if (introDesc) {
-          ctx.save();
-          ctx.font = "44px 'PvZCafeteria', sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.lineJoin = "round";
-          ctx.strokeStyle = "#000000";
-          ctx.lineWidth = 6;
-          ctx.strokeText(introDesc, W * 0.5, 704);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(introDesc, W * 0.5, 704);
-          ctx.restore();
-          ctx.textBaseline = "alphabetic";
-        }
-      }
-
       // 12b. Pre-battle setup start button
       if (this.mode === "battle" && this.battlePhase === "last_stand_setup" && !this.paused && !this.outcome) {
-        this._drawPvz2Button(ctx, { x: 992, y: 692, w: 234, h: 64 }, "green", "LET'S ROCK!");
+        this._drawPvz2Button(ctx, { x: 1064, y: 692, w: 234, h: 64 }, "green", "LET'S ROCK!");
       }
 
       // 12c. Seed chooser overlay
       if (this.mode === "battle" && (this.battlePhase === "chooser" || (this.battlePhase === "chooser_outro" && (this.chooserSlide || 0) > 0.01))) {
         this._renderSeedChooser(ctx, W, H);
+      }
+
+      // Level description ("E  C  L  I  S  E", "{PLAYER}'s Trip to ..."): the intro shows it as a message of style 18
+      // (0x9e63b4 -> 0x74770c -> 0x142ec4c): 5 s from the start of the intro, linear fade over the last 0.5 s
+      // (0x142f91c, ease type 1), on top of the camera pan and the chooser. Font fbUsv8C5eI; size, baseline and outline
+      // measured on a real-game screenshot.
+      const titleT = this.levelTitleElapsed;
+      if (this.mode === "battle" && titleT != null && titleT < 5) {
+        let title = (this.state && this.state.meta && this.state.meta.description) || "";
+        const locKey = /^\[(.+)\]$/.exec(title);
+        if (locKey) title = ((this.catalog && this.catalog.strings) || {})[locKey[1]] || title;
+        title = title.replace("{PLAYER}", "Player"); // the sandbox has no player profile
+        if (title) {
+          ctx.save();
+          ctx.globalAlpha *= titleT > 4.5 ? Math.max(0, (5 - titleT) / 0.5) : 1;
+          ctx.font = "51px 'PvZCafeteria', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; // soft drop, 2px down
+          ctx.strokeText(title, W * 0.5 + 0.5, 723);
+          ctx.fillText(title, W * 0.5 + 0.5, 723);
+          ctx.strokeStyle = "#000000";
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeText(title, W * 0.5, 721);
+          ctx.fillText(title, W * 0.5, 721);
+          ctx.restore();
+        }
       }
 
       // 12d. Pre-intro objectives modal
@@ -5237,7 +5418,7 @@ export function installBoardRender() {
           ctx.save();
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.fillStyle = `rgba(137, 236, 248, ${fa.toFixed(3)})`;
-          ctx.fillRect(0, 0, W, H);
+          this._fillView(ctx);
           ctx.restore();
         }
       }
@@ -5268,7 +5449,7 @@ export function installBoardRender() {
       if (drag && (drag.kind === "cart_slide" || drag.kind === "move_plant" || drag.kind === "pan_swipe" || drag.kind === "escape_swap" || drag.kind === "beghouled_drag")) {
         role = "move";
       } else if (this.chooserZenGardenOpen || this.loseZenGardenOpen) {
-        if (hit({ x: 18, y: 14, w: 156, h: 56 })) role = "pointer";
+        if (hit(this._zenGardenBackRect())) role = "pointer";
       } else if (this.chooserAlmanacOpen && typeof this._getAlmanacLayout === "function") {
         const lay = this._getAlmanacLayout();
         if (hit(lay.closeBtn) || hit(lay.tabPlants) || hit(lay.tabZombies) || hit(lay.tabUpgrades)) {
@@ -5358,7 +5539,7 @@ export function installBoardRender() {
         const reloadR = shConst.CHOOSER_RELOAD_RECT ? { x: shConst.CHOOSER_RELOAD_RECT.x, y: shConst.CHOOSER_RELOAD_RECT.y + btnOffY, w: shConst.CHOOSER_RELOAD_RECT.w, h: shConst.CHOOSER_RELOAD_RECT.h } : null;
 
         if (this.tierUpgradeModal) {
-          if (hit(shConst.TIER_MODAL_CONT_RECT) || hit(shConst.CHOOSER_SWITCH_TIER_RECT)) {
+          if (hit(this._tierModalLayout(this.tierUpgradeModal).cont) || hit(shConst.CHOOSER_SWITCH_TIER_RECT)) {
             role = "pointer";
           }
         } else if (hit(rockR) || hit(shConst.CHOOSER_ROCK_RECT)) {
@@ -5474,7 +5655,7 @@ export function installBoardRender() {
           role = "move";
         } else if (typeof this._hitRect === "function") {
           const overLastStandRock = this.mode === "battle" && this.battlePhase === "last_stand_setup" &&
-            (hit({ x: 992, y: 692, w: 234, h: 64 }) || hit(shConst.CHOOSER_ROCK_RECT));
+            (hit({ x: 1064, y: 692, w: 234, h: 64 }) || hit(shConst.CHOOSER_ROCK_RECT));
           const overUiBtn = Array.isArray(this._uiBtnRects) && this._uiBtnRects.some((r) => hit(r));
           const overTopRightHud = this.mode === "battle" && (hit(shConst.HUD_PAUSE_RECT) || hit(shConst.HUD_FAST_RECT));
           const overShovelHud = Boolean(this.mode === "battle" && !this.isWhackAZombie && !this.isBeghouled && hit(shConst.HUD_SHOVEL_RECT));
@@ -5484,7 +5665,7 @@ export function installBoardRender() {
             for (let i = 0; i < this.seedPackets.length; i++) {
               const pkt = this.seedPackets[i];
               if (pkt && hit(this._getSeedPacketRect(i, pkt))) {
-                if (this.seedMode === "conveyor") {
+                if (this.seedMode === "conveyor" || this._isBeltPacket(pkt)) {
                   seedSlotRole = "pointer";
                 } else {
                   const cdRem = Number(pkt.cooldownRem || 0);
@@ -5788,6 +5969,53 @@ export function installBoardRender() {
       return (pam._clipBoxes[clipName] = { top, bottom });
     },
 
+    // sub_e5258c @ 0xe5258c (PlantMagnifyingGrass's beam): the BEAM animation is turned toward the tip and stretched along
+    // that axis so PlantFoodBeamStartArtOffset lands on the start and PlantFoodBeamEndArtOffset on the tip, with fading
+    // copies toward the two previously drawn tips (alpha 0x4c and 0x19 of 255). On top: the ORIGIN glow (pivot 100,96,
+    // g_data_0x2586608) and, while the tip is on a target, the HIT effect at the tip (sub_e54e18). The art offsets are
+    // board units, i.e. two PopAnim units each.
+    _h5_drawPrismBeam(ctx, p, mg) {
+      const rigApi = window.SolsticeAnimRig;
+      const beamPam = this._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_BEAM");
+      const originPam = this._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_ORIGIN");
+      const hitPam = this._getPam("popanim", "POPANIM_EFFECTS_MAGNIFYING_GRASS_PLANTFOOD_HIT");
+      if (!beamPam) return;
+      const sx = (x) => LAWN_X + (x - 200) * (CELL_W / 64);
+      const sy = (y) => LAWN_Y + (y - 160) * (CELL_H / 76);
+      const ox = sx(mg.ox), oy = sy(mg.oy), tx = sx(mg.x), ty = sy(mg.y);
+      const unit = CELL_H / 152.0; // screen px per PopAnim unit
+      const mul = unit / PAM_SCALE;
+      const t = Math.max(0, mg.now - mg.since);
+      const loop = { _forceLoopClip: true, _noRigBlend: true };
+      const artLen = 2 * Math.hypot(mg.endArt.mX - mg.startArt.mX, mg.endArt.mY - mg.startArt.mY) * unit;
+      const drawBeam = (ex, ey, alpha) => {
+        const len = Math.hypot(ex - ox, ey - oy);
+        if (!(len > 1) || !(artLen > 0)) return;
+        this._drawPamRig(ctx, beamPam, "idle", t, ox, oy, mul, alpha, null, len / artLen,
+          [2 * mg.startArt.mX, 2 * mg.startArt.mY], Math.atan2(ey - oy, ex - ox), null, loop);
+      };
+      const trail = p._mgTrail || [];
+      drawBeam(tx, ty, 1.0);
+      if (trail[0] && (trail[0][0] !== tx || trail[0][1] !== ty)) drawBeam(trail[0][0], trail[0][1], 0x4c / 255);
+      if (trail[1] && (trail[1][0] !== tx || trail[1][1] !== ty)) drawBeam(trail[1][0], trail[1][1], 0x19 / 255);
+      if (p._mgTrailAt !== mg.now) {
+        p._mgTrail = [[tx, ty], trail[0]];
+        p._mgTrailAt = mg.now;
+      }
+      const ang = Math.atan2(ty - oy, tx - ox);
+      if (originPam) {
+        // sub_e51710: "start" once, then "idle" loops
+        const startDur = rigApi ? rigApi.getClipDuration(originPam, "start", 0.6) : 0.6;
+        const starting = t < startDur;
+        this._drawPamRig(ctx, originPam, starting ? "start" : "idle", starting ? t : t - startDur, ox, oy, mul, 1.0, null, 1.0,
+          [200, 192], ang, null, starting ? { _isOneShotSplat: true, _noRigBlend: true } : loop);
+      }
+      if (mg.hit && hitPam) {
+        this._drawPamRig(ctx, hitPam, "idle", t, tx, ty, mul, 1.0, null, 1.0,
+          [2 * mg.hitPivot.mX, 2 * mg.hitPivot.mY], ang, null, loop);
+      }
+    },
+
     _h5_drawSplatPam(ctx, sp, rigApi) {
       if (sp && (sp.delay || 0) > 0) return false;
       const isPlantSplat = Boolean(sp && sp.plantPamId);
@@ -5937,6 +6165,13 @@ export function installBoardRender() {
       ) {
         this._h5_stepPamPlaySampleEvents(sp, spam, spClip, evalTimeSec, drawSpX);
       }
+      const wet = sp.tide; // death remains of a wading zombie: cut at the water surface, with its ripple
+      if (wet) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(drawSpX - 400, wet.waterY - 1200, 800, 1200 + 5.0 * (CELL_H / 76.0));
+        ctx.clip();
+      }
       const drewSplat = this._drawPamRig(
         ctx,
         spam,
@@ -5953,6 +6188,10 @@ export function installBoardRender() {
         sp.tint || null,
         spBlendHint
       );
+      if (wet) {
+        ctx.restore();
+        this._h5_drawZombieTideRipple(ctx, wet, wet.sub, wet.waterY, wet.artScale, wet.flip);
+      }
       if (drewSplat) {
         sp._drewFrameOnce = true;
       }
@@ -6092,7 +6331,16 @@ export function installBoardRender() {
       if (!calls) return false;
       const anc = Array.isArray(customAnchor) && customAnchor.length >= 2 ? customAnchor : [196.0, 254.0];
       const ancX = Number(anc[0]);
-      const ancY = Number(anc[1]);
+      let ancY = Number(anc[1]);
+      // UNVERIFIED: the mod ships no POPANIM_GRAVESTONES_COWBOY_GRAVESTONE, only the break effect; its planks are
+      // authored around their middle, so they are stood on the anchor like every other grave (egypt's art ends there)
+      let foot = -Infinity;
+      for (const dc of this._h5_getCowboyGravestonePlankCalls(cwPam, 1.0) || []) {
+        const im = cwPam.images[dc[0]];
+        if (!im) continue;
+        for (const [u, v] of [[0, 0], [im.aw, 0], [0, im.ah], [im.aw, im.ah]]) foot = Math.max(foot, dc[2] * u + dc[4] * v + dc[6]);
+      }
+      if (Number.isFinite(foot)) ancY = foot;
       const sy = PAM_SCALE * (scaleMul || 1.0);
       const sx = sy * (scaleXMul || 1.0);
       const pivotX = posX + (this._renderOffsetX || 0);
@@ -6343,6 +6591,10 @@ export function installBoardRender() {
       if (!isPreviewZombies && z && ((z._thymeWarp && z._thymeWarp.phase === "gone") || z._pamInvisible || z._parrotHiddenInSky || (z._warpState && z._warpState.phase === "gone"))) {
         return;
       }
+      // an ArtCenter far off the screen (10000 on S-11's under-dancer piano, 99999 on the mod's wave-lock and
+      // music-trigger zombies) means the zombie is never seen
+      const artCenter = z && ((z.rawProps && z.rawProps.ArtCenter) || (z.obb && z.obb.props && z.obb.props.objdata && z.obb.props.objdata.ArtCenter));
+      if (artCenter && (Math.abs(Number(artCenter.x)) >= 5000 || Math.abs(Number(artCenter.y)) >= 5000)) return;
       const rigApi = window.SolsticeAnimRig;
       const lk = this._h5_ensureRenderLookups();
       const shadowImg = (assets && assets.shadowImg) || this._getImg("/api/asset/ui/IMAGE_PLANTSHADOW.png");
@@ -6424,7 +6676,7 @@ export function installBoardRender() {
           z
         );
         if (!drewMowed) {
-          const zImg = this._getImg(`/api/asset/zombie/${z.id}.png`);
+          const zImg = this._getImg(`/api/asset/zombie/${z.assetId || z.id}.png`);
           if (zImg) {
             ctx.save();
             ctx.globalAlpha = zAlpha;
@@ -6755,7 +7007,7 @@ export function installBoardRender() {
 
       const zPamPending = !drewZ && typeof this._isAlmanacPreviewPending === "function" && this._isAlmanacPreviewPending("zombie", z.assetId || z.id);
       if (!drewZ && !zPamPending) {
-        const zImg = this._getImg(`/api/asset/zombie/${z.id}.png`);
+        const zImg = this._getImg(`/api/asset/zombie/${z.assetId || z.id}.png`);
         if (zImg && zImg.width > 1 && zImg.height > 1) {
           ctx.save();
           ctx.globalAlpha = zAlpha;
@@ -7333,7 +7585,8 @@ export function installBoardRender() {
         if (!br) return null;
         if (br.kind === "plant") return { plantId: br.id, isErase: false };
         if (br.kind === "eraser") return { plantId: null, isErase: true };
-        return { plantId: null, isErase: false };
+        // a zombie joins its row's lane of the wave, so only the row matters
+        return { plantId: null, isErase: false, rowOnly: br.kind === "zombie" };
       }
 
       if (this.battlePhase !== "playing" && this.battlePhase !== "last_stand_setup") return null;

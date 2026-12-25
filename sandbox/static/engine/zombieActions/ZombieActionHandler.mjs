@@ -87,10 +87,8 @@ export class ZombieActionHandler extends RtObject {
           directionSign: -1,
           ownerEntity: zombie,
         });
+        // ProjectileSound is in the data but the engine's projectile handlers never read it
         board.projectiles.push(pr);
-        if (this.rawData.ProjectileSound) {
-          board._playSfx(this.rawData.ProjectileSound);
-        }
       }
       return true;
     }

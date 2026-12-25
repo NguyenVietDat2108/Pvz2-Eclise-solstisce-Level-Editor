@@ -1,7 +1,9 @@
 /* APK Board Input Controller (engine/boardAndCore/BoardInput.mjs) */
+import { HUD_SHIFT_LEFT, VIEWPORT_SPACE } from "../core/BoardCoordinates.mjs";
 import { getPlantTierProps } from "../core/UpdateCaches.mjs";
 import { lawnItemAt } from "../collectables/LawnCoins.mjs";
 import { isOnRewardBag } from "../collectables/RewardBag.mjs";
+import { tapOffLawnObjective } from "./OffLawnObjective.mjs";
 let _installBoardInput_done = false;
 export function installBoardInput() {
   if (_installBoardInput_done) return;
@@ -17,13 +19,14 @@ export function installBoardInput() {
     _toCanvasCoords(ev) {
       const pt = (ev && ev.touches && ev.touches[0]) || (ev && ev.changedTouches && ev.changedTouches[0]) || ev;
       const rect = this.canvas.getBoundingClientRect();
-      const sx = (pt.clientX - rect.left) * (this.canvas.width / Math.max(1, rect.width));
+      // design-frame coordinates: the canvas is wider than the frame (Board installViewOrigin)
+      const sx = (pt.clientX - rect.left) * (this.canvas.width / Math.max(1, rect.width)) - VIEWPORT_SPACE.ORIGIN_X;
       const sy = (pt.clientY - rect.top) * (this.canvas.height / Math.max(1, rect.height));
       const wx = sx + (this.cameraX || 0);
       const wy = sy;
       const col = Math.floor((wx - LAWN_X) / CELL_W);
       const row = Math.floor((wy - LAWN_Y) / CELL_H);
-      const valid = col >= 0 && col < COLS && row >= 0 && row < ROWS && sx > 134;
+      const valid = col >= 0 && col < COLS && row >= 0 && row < ROWS && sx > 134 + HUD_SHIFT_LEFT; // right of the seed bank
       const onStreet = wx >= LAWN_X + COLS * CELL_W + 4 && wx <= 1835 && wy >= LAWN_Y - 20 && wy <= LAWN_Y + ROWS * CELL_H + 10;
       const streetRow = clamp(Math.floor((wy - LAWN_Y) / CELL_H) + 1, 1, 5);
       return { sx, sy, wx, wy, col, row, valid, onStreet, streetRow };
@@ -254,6 +257,16 @@ export function installBoardInput() {
             drag.moved = true;
           }
 
+          if (drag.kind === "move_queue") {
+            if (drag.moved) {
+              const row = clamp(Math.floor((c.wy - LAWN_Y) / CELL_H), 0, ROWS - 1);
+              drag.zombie.x = c.wx;
+              drag.zombie.row = row;
+              drag.zombie.visualRow = row;
+            }
+            return;
+          }
+
           if ((drag.kind === "almanac_grid_scroll" || drag.kind === "almanac_stat_scroll") && typeof this._handleAlmanacPointerMove === "function") {
             this._handleAlmanacPointerMove(c);
             return;
@@ -271,7 +284,7 @@ export function installBoardInput() {
             const maxPan = this.mode === "battle" && this.battlePhase === "chooser"
               ? Math.max(364, this.introStreetCamX || 468)
               : (this.introStreetCamX || 468);
-            this.cameraX = clamp(drag.baseCamX - dx, 0, maxPan);
+            this.cameraX = clamp(drag.baseCamX - dx, this.mode === "battle" ? this.battleCamX : 0, maxPan);
             this.cameraTargetX = this.cameraX;
             return;
           }
@@ -309,7 +322,7 @@ export function installBoardInput() {
             this._rightClickSweep.lastRow = c.row;
             if (this._rightClickSweep.mode === "setup" && this.mode === "setup") {
               if (this.hooks.onSetupRightClick) {
-                this.hooks.onSetupRightClick(c);
+                this.hooks.onSetupRightClick({ ...c, sweep: true });
                 this._shovelScoopTimer = 0.18;
               }
             } else if (this._rightClickSweep.mode === "battle" && this.mode === "battle" && !this.paused) {
@@ -400,7 +413,7 @@ export function installBoardInput() {
           ev.preventDefault();
           this.tierUpgradeModal = null;
           this._playSfx("Play_UI_PlantLevel_LevelUp_Continue_Button");
-          this._playSfx("Play_UI_Reward_PlantLevel_SlideOut");
+          this._playSfx("Play_UI_PlantLevel_LevelUp_End");
           return;
         }
         if (ev.key === "Escape") {
@@ -464,13 +477,14 @@ export function installBoardInput() {
         if (this.battlePhase === "chooser" && !this.paused) {
           if (this.tierUpgradeModal) {
             this.tierUpgradeModal = null;
+            this._playSfx("Play_UI_Menu_Button_Continue_Press");
             this._playSfx("Play_UI_PlantLevel_LevelUp_Continue_Button");
-            this._playSfx("Play_UI_Reward_PlantLevel_SlideOut");
+            this._playSfx("Play_UI_PlantLevel_LevelUp_End");
             return;
           }
           for (let i = 0; i < this.seedPackets.length; i++) {
             const pkt = this.seedPackets[i];
-            if (pkt && (!pkt.locked || pkt.isAccountLevel) && this._hitRect(c.sx, c.sy, this._getSeedPacketRect(i, pkt))) {
+            if (pkt && !this._packetTierLocked(pkt) && this._hitRect(c.sx, c.sy, this._getSeedPacketRect(i, pkt))) {
               const lowId = String(pkt.imitaterOf || pkt.id).toLowerCase();
               this.chooserInspectedId = lowId;
               if (typeof this._isChooserPlantTierLocked === "function" && this._isChooserPlantTierLocked(lowId)) {
@@ -500,7 +514,7 @@ export function installBoardInput() {
                 : (this.chooserPlantTiers[low] || this.chooserTier || 1);
               const nextT = (curT % maxT) + 1;
               this.chooserPlantTiers[low] = nextT;
-              const chosen = this.seedPackets.find((s) => (!s.locked || s.isAccountLevel) && !s.imitaterOf && s.id.toLowerCase() === low);
+              const chosen = this.seedPackets.find((s) => !this._packetTierLocked(s) && !s.imitaterOf && s.id.toLowerCase() === low);
               if (chosen) this._updatePacketTier(chosen, nextT);
               this._playSfx("Play_UI_Menu_Button_General_Release");
             } else {
@@ -556,6 +570,17 @@ export function installBoardInput() {
           }
           const activeBr = this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
           const isPickingGrav = this.hooks.isPickingGravestone ? this.hooks.isPickingGravestone() : false;
+
+          const queued = (!activeBr || activeBr.kind === "eraser") && !isPickingGrav ? this.hitSetupQueue(c.wx, c.wy) : null;
+          if (queued) {
+            if (activeBr) {
+              this._shovelScoopTimer = 0.18;
+              if (this.hooks.onSetupQueueRemove) this.hooks.onSetupQueueRemove(queued._queueRef);
+            } else {
+              this.dragInteraction = { kind: "move_queue", zombie: queued, fromRow: queued.row, startX: c.sx, startY: c.sy, moved: false };
+            }
+            return;
+          }
 
           if (!activeBr && !isPickingGrav) {
             const hitCartSetup = this._hitMinecartWorld(c.wx, c.wy);
@@ -747,7 +772,7 @@ export function installBoardInput() {
             return;
           }
           if (this.loseZenGardenOpen) {
-            if (this._hitRect(c.sx, c.sy, { x: 18, y: 14, w: 156, h: 56 })) {
+            if (this._hitRect(c.sx, c.sy, this._zenGardenBackRect())) {
               this.loseZenGardenOpen = false;
               this._playSfx("Play_UI_Menu_Leave_Release");
             }
@@ -808,7 +833,7 @@ export function installBoardInput() {
         }
 
         // Last Stand pre-battle setup phase: click LET'S ROCK! to start waves (SeedPacket::StartInitialCooldown @ 0x96753c)
-        if (this.battlePhase === "last_stand_setup" && (this._hitRect(c.sx, c.sy, { x: 992, y: 692, w: 234, h: 64 }) || this._hitRect(c.sx, c.sy, CHOOSER_ROCK_RECT))) {
+        if (this.battlePhase === "last_stand_setup" && (this._hitRect(c.sx, c.sy, { x: 1064, y: 692, w: 234, h: 64 }) || this._hitRect(c.sx, c.sy, CHOOSER_ROCK_RECT))) {
           this.selectedSeedIdx = -1;
           this.isDraggingSeedPacket = false;
           this.toolMode = null;
@@ -819,8 +844,8 @@ export function installBoardInput() {
             }
           }
           this.battlePhase = "ready";
-          this.readyDuration = 1.85;
-          this.readyTimer = 1.85;
+          this.readyDuration = 1.82;
+          this.readyTimer = 1.82;
           this._readySfxStep = 1;
           this._playSfx("Play_UI_Menu_Button_LetsRock_Release");
           this._playSfx("Play_UI_Game_Wave_Ready_x1");
@@ -966,7 +991,8 @@ export function installBoardInput() {
               this._showBanner((this.adviceStrings && this.adviceStrings.ADVICE_SEED_REFRESH) || "Seeds need time to refresh before planting again.", "advice", 5.0);
               return;
             }
-            if (this.seedMode !== "conveyor" && !this.infSun && this.sun < pkt.cost) {
+            // a belt packet can always be picked up (flags 0x29, vfunc_18 0x12278a4); planting still needs the sun
+            if (this.seedMode !== "conveyor" && !this._isBeltPacket(pkt) && !this.infSun && this._spendableSun() < pkt.cost) {
               this._playSfx("Play_Buzzer");
               this._showBanner((this.adviceStrings && this.adviceStrings.ADVICE_NOT_ENOUGH_SUN) || "Not enough currency!", "advice", 5.0);
               return;
@@ -990,7 +1016,8 @@ export function installBoardInput() {
         const pfHit = { ...HUD_PF_RECT, w: this._getPlantFoodBankWidth() };
         if (!this.isBeghouled && this.battlePhase !== "last_stand_setup" && this._plantFoodUnlocked() && this._hitRect(c.sx, c.sy, pfHit)) {
           if (this.hooks.clearActiveBrush) this.hooks.clearActiveBrush();
-          if (this.plantFood > 0 || this.infSun || this.godSandbox) {
+          // an empty bank buzzes as in the game; the toolbar's auto-fill is the sandbox's free Plant Food
+          if (this.plantFood > 0) {
             this.selectedSeedIdx = -1;
             this.isDraggingSeedPacket = false;
             const nextPf = this.toolMode === "pf" ? null : "pf";
@@ -1027,6 +1054,7 @@ export function installBoardInput() {
         // 6. Minecart Touch/Mouse Drag or Tap-on-Rail Slide
         const activeSandboxBr = this.godSandbox && this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
         if (this.selectedSeedIdx === -1 && this.toolMode === null && !activeSandboxBr) {
+          if (this.battlePhase === "playing" && !this.outcome && tapOffLawnObjective(this, c.wx, c.wy)) return;
           const _isCartLockedBySheep = (ct) => Boolean(
             ct && Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.cartRef === ct && p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && Array.isArray(this.zombies) && this.zombies.includes(p.sheepedBy))))
           );
@@ -1138,7 +1166,7 @@ export function installBoardInput() {
                 const lastP = this.plants[this.plants.length - 1];
                 this._resolvePlantExtraProps(lastP);
               }
-              if (this.seedMode === "conveyor" || pkt.consumableDrop) {
+              if (this._isBeltPacket(pkt) || pkt.consumableDrop) {
                 const rmIdx = this.seedPackets.indexOf(pkt);
                 if (rmIdx >= 0) this.seedPackets.splice(rmIdx, 1);
                 if (pkt.vaseDropRef && Array.isArray(this.seedDrops)) {
@@ -1389,11 +1417,11 @@ export function installBoardInput() {
         if (drag.kind === "pan_swipe") {
           if (this.mode === "battle" && this.battlePhase === "chooser") {
             const wasViewingLawn = Boolean(this.chooserViewingLawn);
-            const viewStreet = (!drag.moved && (this.cameraX || 0) < 120 && c.sx > 200)
+            const viewStreet = (!drag.moved && (this.cameraX || 0) < this.battleCamX + 120 && c.sx > 200)
               ? true
-              : ((this.cameraX || 0) > 180);
+              : ((this.cameraX || 0) > (this.battleCamX + (this.introChooserCamX ?? 364)) * 0.5);
             this.chooserViewingLawn = !viewStreet;
-            this.cameraTargetX = viewStreet ? 364 : 0;
+            this.cameraTargetX = viewStreet ? (this.introChooserCamX ?? 364) : this.battleCamX;
             this.chooserSlideTarget = viewStreet ? 1 : 0;
             if (this.chooserViewingLawn !== wasViewingLawn) {
               this._playSfx(this.chooserViewingLawn ? "Play_UI_Game_SeedChooser_Away" : "Play_UI_Game_SeedChooser_Arrive");
@@ -1420,6 +1448,20 @@ export function installBoardInput() {
                 this.editorRef.lawn.carts[idx].row = ct.targetRow;
               }
             }
+          }
+          return;
+        }
+
+        if (this.mode === "setup" && drag.kind === "move_queue") {
+          if (!drag.moved) return;
+          const pt = (ev.changedTouches && ev.changedTouches[0]) || ev;
+          const box = this.canvas.getBoundingClientRect();
+          const onCanvas = pt.clientX >= box.left && pt.clientX <= box.right && pt.clientY >= box.top && pt.clientY <= box.bottom;
+          const inRows = onCanvas && (c.valid || c.onStreet) && c.wy >= LAWN_Y && c.wy < LAWN_Y + ROWS * CELL_H;
+          if (inRows) {
+            if (this.hooks.onSetupQueueMove) this.hooks.onSetupQueueMove(drag.zombie._queueRef, Math.floor((c.wy - LAWN_Y) / CELL_H));
+          } else if (this.hooks.onSetupQueueRemove) {
+            this.hooks.onSetupQueueRemove(drag.zombie._queueRef);
           }
           return;
         }
@@ -1458,7 +1500,7 @@ export function installBoardInput() {
                   const lastP = this.plants[this.plants.length - 1];
                   this._resolvePlantExtraProps(lastP);
                 }
-                if (this.seedMode === "conveyor" || pkt.consumableDrop) {
+                if (this._isBeltPacket(pkt) || pkt.consumableDrop) {
                   const rmIdx = this.seedPackets.indexOf(pkt);
                   if (rmIdx >= 0) this.seedPackets.splice(rmIdx, 1);
                   if (pkt.vaseDropRef && Array.isArray(this.seedDrops)) {
@@ -1549,7 +1591,7 @@ export function installBoardInput() {
           this.mousePos = { x: cm.sx, y: cm.sy };
           if (this.mode === "setup") {
             const isPickG = this.hooks.isPickingGravestone ? this.hooks.isPickingGravestone() : false;
-            if (cm.valid && !isPickG && this.hooks.onSetupRightClick) {
+            if ((cm.valid || this.hitSetupQueue(cm.wx, cm.wy)) && !isPickG && this.hooks.onSetupRightClick) {
               ev.preventDefault();
               this.hooks.onSetupRightClick(cm);
               this._shovelScoopTimer = 0.18;

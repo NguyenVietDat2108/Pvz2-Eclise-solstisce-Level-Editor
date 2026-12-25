@@ -13,7 +13,7 @@ import { triggerObjectiveFail, zombieAtFlowerLine } from "../levelModules/Challe
 import { clearZombieFatalHeadDropConditions, stepChiliBeanFlatulence, tickZombieConditions } from "./ConditionsSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects, shatterSurfboardAt } from "../gridItems/GridItemSystem.mjs";
-import { smashPlantStack } from "../boardEntities/PlantGroup.mjs";
+import { isLilyPadPlant, smashPlantStack } from "../boardEntities/PlantGroup.mjs";
 import { cellHasLilyPad, isCellBlockedByRelocObstacle, isValidSpringbeanTarget, shovelCellPlantsArc, squishPlant, startPlantRelocation, startPotatoMineSwell, startThymeWarpFx } from "../plants/PlantAbilitiesSystem.mjs";
 import { camelEnterWait, camelLeaveTrain, camelSyncWalkCycle, stepBugFlight, stepCamelSpacingWait, stepTombRaiser, tombOnThrowAnimDone, wizardApplySheep } from "./ZombieSpecialsSystem.mjs";
 
@@ -42,6 +42,26 @@ function pickKnightTarget(sim, king, zProps, S) {
     if (!best || oz.x < best.x) best = oz;
   }
   return best;
+}
+
+// sub_c41478 (0xc41478) as ZombieDarkWizard sub_afe308 calls it with its sheeped list (+0x488): the plant in the attack
+// rect, else a targetable plant ahead of it, rows without one of its sheep first, then the nearest row, then the
+// nearest column. A lily pad is a grid item in the engine, never a target.
+function pickWizardZapTarget(sim, z) {
+  const atk = sim._getZombieAttackRectBoard(z);
+  const lawnX = Number(sim.LAWN_X);
+  const cellW = Number(sim.CELL_W);
+  const plantX = (p) => (typeof p.worldX === "number" ? p.worldX : lawnX + (Number(p.col) + 0.5) * cellW);
+  const overlaps = (p) => Boolean(atk && sim._rectsOverlapStrictBoard(atk, sim._getPlantCollisionRectBoard(p)));
+  const ok = (p) => Boolean(p && p.hp > 0 && !p.sheepedBy && !isLilyPadPlant(sim, p) && sim._isPlantTargetable(p));
+  const contact = sim.plants.filter((p) => ok(p) && p.row === z.row && overlaps(p)).sort((a, b) => b.col - a.col)[0];
+  if (contact) return contact;
+  const sheepRows = new Set(sim.plants.filter((p) => p && p.hp > 0 && p.sheepedBy === z).map((p) => p.row));
+  const zCol = Math.floor((z.x - lawnX) / cellW);
+  const cands = sim.plants.filter((p) => ok(p) && (plantX(p) <= z.x || overlaps(p)));
+  cands.sort((a, c) => (sheepRows.has(a.row) - sheepRows.has(c.row)) ||
+    (Math.abs(a.row - z.row) - Math.abs(c.row - z.row)) || (Math.abs(a.col - zCol) - Math.abs(c.col - zCol)));
+  return cands[0] || null;
 }
 
 // The clocks the zombie clips read (eat uses eatAnimTime, most others animClock). Hypnotized zombies run
@@ -179,6 +199,13 @@ function stepHypnoSmash(sim, z, step) {
   }
 }
 
+// sub_c514d8 (0xc514d8), at the end of the eat tick sub_c508f8 (0xc508f8): the bite that finishes the plant is swallowed
+function playSwallowSfx(sim, z, plant) {
+  if (plant.hp > 0) return;
+  const { CELL_W, LAWN_X } = syncSharedViewport();
+  sim._playSfx("Play_Gulp", (z.x - LAWN_X) / CELL_W);
+}
+
 // Lost City pilot parachute phases (drop, hang, cut); true while the zombie is still on the rope or falling
 function stepZombieParachute(sim, z, dt, spdFactor, zProps) {
   const { CELL_W, COLS, LAWN_X } = syncSharedViewport();
@@ -217,7 +244,7 @@ function stepZombieParachute(sim, z, dt, spdFactor, zProps) {
       const hangBite = Math.max(40, Number(z.eatDps || zProps.EatDPS || 100)) * hangEatMult * dt;
       sim._playZombieEatSfx(z, hangTargetP, true);
       sim._damagePlantFromEat(z, hangTargetP, hangBite);
-      hangTargetP.biteFlashTimer = 0.11;
+      playSwallowSfx(sim, z, hangTargetP);
     } else {
       z.eating = false;
       z.parachuteHangNoEatTimer = (typeof z.parachuteHangNoEatTimer === "number" ? z.parachuteHangNoEatTimer : Number(zProps.HangingNoEatTimeUntilDrop ?? 6.0)) - dt * spdFactor;
@@ -315,6 +342,14 @@ export function stepZombies(sim, dt, ch, caches) {
     const zProps = (zm && zm.props) || {};
     const zWorld = zm && zm.homeWorld ? String(zm.homeWorld).toLowerCase() : "";
     const zExtraProps = z.extraProps || (zm && zm.extraProps) || null;
+    // ZombieCarnieGrinderhead::vfunc_123 (0xbf3540) restarts the monkey chatter timer on every walk entry;
+    // vfunc_124 (0xbf36d4) posts "Play_Zomb_Carnival_Grinder_Walk_Monkey_Up" while the brick helm is intact
+    if (z.isCarnieGrinderhead && z.hp > 0 && typeof z.updateStateWalk === "function") {
+      const walking = !z.eating && !(z.stunTimer > 0) && !(z.freezeTimer > 0) && !(z.butterTimer > 0) && !z.isStationaryActor;
+      if (walking && !z._grinderWalking) z.enterStateWalk(sim);
+      z._grinderWalking = walking;
+      if (walking) z.updateStateWalk(sim);
+    }
     const isHamsterClassPre = hasExact(zChain, "ZombieHamsterBall");
     const isStandaloneBarrelPre = Boolean(z.isStandaloneBarrel || hasExact(zChain, "ZombiePirateBarrel"));
     const zEatDpsVal = Number(z.eatDps ?? zProps.EatDPS ?? 100);
@@ -688,6 +723,17 @@ export function stepZombies(sim, dt, ch, caches) {
         sim.zombies.splice(i, 1);
         continue;
       }
+      // Death leaves the action state: ZombieWithActions ends the running action and Zombie::vfunc_129 (0xc51704)
+      // switches the rig to "walk" (vfunc_33 0x8dc460) for the headless bleed-out. A zombie killed mid-action (an
+      // octopus mid-toss) therefore drops the action pose at once; holding it until the die clip reads as a freeze.
+      if (!z._actionDroppedOnDeath) {
+        z._actionDroppedOnDeath = true;
+        if (z.m_cppHandler) {
+          if (typeof z.m_cppHandler.cppEnd === "function") z.m_cppHandler.cppEnd();
+          z.m_cppHandler = null;
+        }
+        if (z._cppAnim && !/die|death/i.test(String(z._cppAnim.clip)) && typeof z.cppStopAnim === "function") z.cppStopAnim();
+      }
       sim._dropZombieLootAndScoreOnce(z);
       const deathRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
       const deathVisRow = typeof z.visualRow === "number" ? z.visualRow : deathRow;
@@ -765,6 +811,13 @@ export function stepZombies(sim, dt, ch, caches) {
       const ashFlipX = walkRightZ ? -1.0 : 1.0;
       const shockFlipX = walkRightZ ? -1.0 : 1.0;
       const ashScale = (z.shrunk ? 0.5 : 1.0) * Number(z.artScale || 1.0);
+      // A wading zombie's burnt / electrocuted remains stay under the water line, lowered and cut like the zombie was
+      const deathSub = typeof sim._h5_zombieTideSubmersion === "function"
+        ? sim._h5_zombieTideSubmersion(z, Boolean(z.flying || z.isSpawnedFlying))
+        : null;
+      const deathFxPos = deathSub
+        ? { y: deathY + deathSub.lowerPx, tide: { x: z.x, waterY: deathY, sub: deathSub, animOffset: z.animOffset || 0, artScale: z.artScale || 1.0, flip: walkRightZ ? -1.0 : 1.0 } }
+        : { y: deathY };
 
       // Zombie::Die (0xc48678: tbnz w8, #13) -> Zombie::vfunc_150/151 (0xc5369c, 0xc53778):
       // Spore-shroom shrink-to-zero death state precedes ash, electrocute, and headless bleed-out.
@@ -826,7 +879,7 @@ export function stepZombies(sim, dt, ch, caches) {
             pam: shockPam,
             clip: shockClip,
             x: z.x,
-            y: deathY,
+            ...deathFxPos,
             scale: ashScale,
             flipX: shockFlipX,
             pamAnchor: stdAshAnchor,
@@ -837,7 +890,7 @@ export function stepZombies(sim, dt, ch, caches) {
               pam: ashPam,
               clip: ashClip,
               x: z.x,
-              y: deathY,
+              ...deathFxPos,
               scale: ashScale,
               flipX: ashFlipX,
               pamAnchor: ashAnchor,
@@ -870,7 +923,7 @@ export function stepZombies(sim, dt, ch, caches) {
             pam: ashPam,
             clip: ashClip,
             x: z.x,
-            y: deathY,
+            ...deathFxPos,
             scale: ashScale,
             flipX: ashFlipX,
             pamAnchor: ashAnchor,
@@ -925,8 +978,8 @@ export function stepZombies(sim, dt, ch, caches) {
       z.fishermanHookState = null;
       z._jesterSpinState = null;
 
-      // Sec. 1.1 & B27: Normal Death (ZS_BleedingOut 1.15s scaled by 1/condSpeed -> ZS_Die full clip + 0.50s linear alpha fade;
-      // standard "die" 55f already begins with ~0.95s of headless standing/buckling before knees hit the floor at frame 30)
+      // Normal death: ZS_BleedingOut (state 3) until Zombie::vfunc_77 (0xc4ced8) reads 1.5 s of state time, scaled by the
+      // condition speed (its update vfunc_130 0xc51930 then dies) -> ZS_Die full clip + 0.50s linear alpha fade
       const canDropHead = typeof z.vfunc_117_CanDropHead === "function" ? z.vfunc_117_CanDropHead() : !z.skipHeadDropState;
       const skipBleedWalk = Boolean(
         !canDropHead ||
@@ -950,7 +1003,7 @@ export function stepZombies(sim, dt, ch, caches) {
         if (!z.bleedingOut) {
           z.bleedingOut = true;
           z._bleedOutStarted = true;
-          z.bleedTimer = typeof z.bleedTimer === "number" && z.bleedTimer > 0 ? z.bleedTimer : 1.15;
+          z.bleedTimer = typeof z.bleedTimer === "number" && z.bleedTimer > 0 ? z.bleedTimer : 1.5;
           z.eating = false;
           z._wasEating = false;
           z.eatAnimTime = 0;
@@ -1019,7 +1072,7 @@ export function stepZombies(sim, dt, ch, caches) {
               continue;
             }
           }
-          z.bleedTimer = (typeof z.bleedTimer === "number" ? z.bleedTimer : 1.15) - dt * bleedCondSpd;
+          z.bleedTimer = (typeof z.bleedTimer === "number" ? z.bleedTimer : 1.5) - dt * bleedCondSpd;
         }
         if (z.bleedTimer > 0) {
           continue;
@@ -1608,7 +1661,8 @@ export function stepZombies(sim, dt, ch, caches) {
         } else {
           z.x += pxPerSec * dt;
         }
-        if (z.x > LAWN_X + COLS * CELL_W + 80) {
+        // Zombie::vfunc_29 (0xc3d7a0): a zombie facing right is gone past x 1000
+        if (z.x > sim._boardToScreenX(1000)) {
           sim.zombies.splice(i, 1);
         }
       }
@@ -2984,13 +3038,8 @@ export function stepZombies(sim, dt, ch, caches) {
             shovelCellPlantsArc(sim, z, pwa.startCol, z.row, pwa.tossDist);
           }
         } else if (pwa.kind === "wizard_sheep") {
-          let cand = (pwa.cand && pwa.cand.hp > 0 && hasExact(sim.plants, pwa.cand) && sim._isPlantTargetable(pwa.cand))
-            ? pwa.cand
-            : null;
-          if (!cand) {
-            const validPlants = sim.plants.filter((p) => sim._isPlantTargetable(p));
-            if (validPlants.length > 0) cand = validPlants[Math.floor(Math.random() * validPlants.length)];
-          }
+          // ZombieDarkWizardZapActionHandler::vfunc_13 (0xafe40c) picks the target again at use_action (sub_afe308)
+          const cand = pickWizardZapTarget(sim, z);
           if (cand) wizardApplySheep(sim, z, cand, pwa);
         } else if (pwa.kind === "tomb_raiser") {
           // ZombieTombRaiser onThrow (sub_b23de8 -> sub_b23eb4): one bone (Projectile, TombraiserProjectile) flies to
@@ -3540,27 +3589,24 @@ export function stepZombies(sim, dt, ch, caches) {
     const isTombEntity = Boolean(z.isTombRaiser || hasExact(zChain, "ZombieTombRaiser"));
     if (isTombEntity && stepTombRaiser(sim, z, zProps, dt * spdFactor)) continue;
 
-    // ZombieDarkWizard (ZombieDarkWizardZapActionDefinition)
+    // ZombieDarkWizard::vfunc_124 (0xafca50): the first walk update sets the next zap to now + TimeBeforeFirst; when the
+    // board clock passes it, it re-arms to now + TimeBetween and zaps if sub_c41478 finds a target (otherwise that window
+    // is lost). The clock is TimeMgr's (chill does not slow it) and there is no column gate, so a wizard still right of the
+    // lawn zaps too. Contact with a plant zaps through vfunc_127 (ZombieRuntime vfunc_127_UpdateEating).
     const isWizardEntity = Boolean(z.isWizard || hasExact(zChain, "ZombieDarkWizard"));
-    if (isWizardEntity && z.x < LAWN_X + 8.6 * CELL_W && !(cppOn && z.cppIsCoreClass && z.cppIsCoreClass("ZombieDarkWizard"))) {
+    if (isWizardEntity && !z.hypnotized && !z.eating && !(z.smashTimer > 0) && !(cppOn && z.cppIsCoreClass && z.cppIsCoreClass("ZombieDarkWizard"))) {
       const wizAct = zm ? zm.resolvedActions.find((a) => a.objclass === "ZombieDarkWizardZapActionDefinition") : null;
       const wizF = (wizAct && wizAct.fields) || {};
-      if (typeof z.castTimer !== "number" || z.castTimer <= 0) {
-        if (!z._wizInitDone) {
-          z._wizInitDone = true;
-          z.castTimer = sampleRangeVal(wizF.TimeBeforeFirst, 7.5);
-        }
-      }
-      z.castTimer -= dt * spdFactor;
-      if (z.castTimer <= 0) {
-        z.castTimer = sampleRangeVal(wizF.TimeBetween, 12.0);
+      const now = Number(sim.time || 0);
+      if (typeof z._wizNextZap !== "number") z._wizNextZap = now + sampleRangeVal(wizF.TimeBeforeFirst, 7.5);
+      if (now > z._wizNextZap) {
+        z._wizNextZap = now + sampleRangeVal(wizF.TimeBetween, 12.0);
         const pam = sim._getPam("zombie", z.id);
         const rigApi = globalThis.SolsticeAnimRig;
 
         {
-          const validPlants = sim.plants.filter((p) => sim._isPlantTargetable(p));
-          if (validPlants.length > 0) {
-            const cand = validPlants[Math.floor(Math.random() * validPlants.length)];
+          const cand = pickWizardZapTarget(sim, z);
+          if (cand) {
             const smClip = (rigApi && pam && rigApi.firstExistingClip(pam, ["sheep", "cast", "power", "throw", "smash"])) || "sheep";
             const fullDur = (rigApi && pam && rigApi.getClipDuration) ? rigApi.getClipDuration(pam, smClip, 69.0 / 30.0) : (69.0 / 30.0);
             const rawEvt = (rigApi && pam && rigApi.getClipEventTime) ? rigApi.getClipEventTime(pam, smClip, ["use_action"], 37.0 / 30.0) : (37.0 / 30.0);
@@ -4065,8 +4111,10 @@ export function stepZombies(sim, dt, ch, caches) {
     if (z.riseTimer && z.riseTimer > 0) {
       // state 9 counts the zombie's own state time, so chill slows the rise
       z.riseTimer = Math.max(0, z.riseTimer - (z.riseDepthBu ? dt * sim._getZombieConditionSpeedFactor(z) : dt));
-      if (z.riseTimer === 0) z.riseDepthBu = 0;
-      continue;
+      if (z.riseTimer > 0) continue;
+      // the tick that surfaces it also starts the walk (like a storm arriving below), so the first walking frame is
+      // drawn on the walk's own clock instead of one frame of an unrelated pose
+      z.riseDepthBu = 0;
     }
     // Zombie::vfunc_163 (0xc553b8), state 11: progress = state time / 7 s (the state time runs at the zombie's time
     // scale), eased twice by smoothstep (sub_7ca638 type 4); at 1 it goes straight to walking (vfunc_73 -> state 1)
@@ -4075,11 +4123,17 @@ export function stepZombies(sim, dt, ch, caches) {
       z.stormElapsed = (z.stormElapsed || 0) + dt * sim._getZombieConditionSpeedFactor(z);
       const u = Math.min(1, z.stormElapsed / 7.0);
       const s1 = u * u * (3 - 2 * u);
+      if (!z.stormSounded && z.x < LAWN_X + 593 * BOARD_TO_PX) { // sub_62867c: once it is inside the screen (x < 826)
+        z.stormSounded = true; // sub_9c2e40 (0x9c2e40)
+        sim._playSfx(z.stormKind === "snowstorm" ? "Play_Zomb_IceAge_IceStorm_Start" : "Play_Zomb_Egypt_Sandstorm_Start");
+      }
       z.x = z.stormStartX + (z.targetX - z.stormStartX) * (s1 * s1 * (3 - 2 * s1));
       if (u < 1) continue;
       z.x = z.targetX;
       z.targetX = null;
       z.stormOutroTimer = z.stormKind === "snowstorm" ? (20.0 / 30.0) : (20.0 / 60.0);
+      // sub_9c3098 (0x9c3098), from Zombie::vfunc_164
+      sim._playSfx(z.stormKind === "snowstorm" ? "Play_Zomb_IceAge_IceStorm_End" : "Play_Zomb_Egypt_Sandstorm_End");
     } else if (z.stormKind) {
       z.stormOutroTimer -= dt;
       if (z.stormOutroTimer <= 0) z.stormKind = null;
@@ -5738,7 +5792,7 @@ export function stepZombies(sim, dt, ch, caches) {
         continue;
       }
 
-      // Bite interval flash (0.11s every ~0.28s bite tick) & Chill Condition Speed Factor (0.6x slows eating by 40%)
+      // Chill condition speed factor (0.6x slows eating by 40%); the plant flash is in _damagePlantFromEat
       const biteCondFactor = sim._getZombieConditionSpeedFactor(z);
       let eatMult = (z.shrunk ? 0.5 : 1.0) * biteCondFactor;
       if (z.isNewspaper || hasExact(zChain, "ZombieModernNewspaper") || hasExact(zChain, "ZombieBigHeadNewspaper")) {
@@ -5763,20 +5817,6 @@ export function stepZombies(sim, dt, ch, caches) {
       const biteDmg = zEatDpsVal * eatMult * dt;
       if (biteDmg > 0) {
         sim._playZombieEatSfx(z, targetPlant, true);
-        const bitePeriod = 0.28;
-        if (!z._eatingTargetRef || z._eatingTargetRef !== targetPlant) {
-          z._eatingTargetRef = targetPlant;
-          z._biteTickAcc = 0;
-          targetPlant.biteFlashTimer = 0.11;
-          targetPlant.eatFlashTimer = 0.11;
-        } else {
-          z._biteTickAcc = (z._biteTickAcc || 0) + dt * biteCondFactor;
-          if (z._biteTickAcc >= bitePeriod) {
-            z._biteTickAcc %= bitePeriod;
-            targetPlant.biteFlashTimer = 0.11;
-            targetPlant.eatFlashTimer = 0.11;
-          }
-        }
       }
 
       // PlantGarlic::vfunc_62 (0xe3a698) & PlantGarlic::vfunc_77 (0xe3a8d8): FromEating.EatDuration (0.5s) -> StunDuration -> RegretfulDuration (1.5s) -> LaneChangeDuration (0.5s) -> IndifferenceDuration (1.5s)
@@ -5786,12 +5826,14 @@ export function stepZombies(sim, dt, ch, caches) {
           z.eating = false;
         } else {
           sim._damagePlantFromEat(z, targetPlant, biteDmg);
+          playSwallowSfx(sim, z, targetPlant);
           if (hasCppGarlic && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
             targetPlant.m_framework.getWeaponSpawnOffset(sim, z, biteDmg, tpProps, dt, biteCondFactor);
           }
         }
       } else {
         sim._damagePlantFromEat(z, targetPlant, biteDmg);
+        playSwallowSfx(sim, z, targetPlant);
         if (hasExact(tpFw, "PlantButtercup") && targetPlant.hp > 0 && (targetPlant.pfTimer || 0) <= 0 && (targetPlant._buttercupCd || 0) <= 0) {
           const bcFw = targetPlant.m_framework;
           if (bcFw && typeof bcFw.canTriggerAbilityNow === "function") {
@@ -5869,8 +5911,6 @@ export function stepZombies(sim, dt, ch, caches) {
         }
       }
     } else {
-      z._eatingTargetRef = null;
-      z._biteTickAcc = 0;
       if ((z.isAllStar || hasExact(zChain, "ZombieModernAllStar")) && !z.tackled && zCol >= 0 && zCol < COLS) {
         const hitGiIdx = sim.gridItems.findIndex(
           (g) => g.destructible && !g.m_parentShield && g.hasDirectHitRect !== false && g.col === zCol && g.row === z.row && Math.abs(z.x - (g.worldX ?? (LAWN_X + (g.col + 0.5) * CELL_W))) < 36
@@ -6094,7 +6134,8 @@ export function stepZombies(sim, dt, ch, caches) {
         }
         if (z.walkingRight) {
           const isProsWalkRight = Boolean(!z.hypnotized && (z.isProspector || hasExact(zChain, "ZombieProspector")));
-          const prosExitX = typeof sim._boardToScreenX === "function" ? sim._boardToScreenX(826.0) : (LAWN_X + (COLS + 0.78) * CELL_W);
+          // ZombieProspector::vfunc_29 (0xaf0974) runs Zombie::vfunc_29 first: gone past x 1000 when facing right
+          const prosExitX = sim._boardToScreenX(1000);
           if (isProsWalkRight) {
             if (z.x >= prosExitX) {
               sim.zombies.splice(i, 1);
@@ -6108,7 +6149,7 @@ export function stepZombies(sim, dt, ch, caches) {
               continue;
             }
           } else if (z.isAlliedZomboid) {
-            if (z.x > LAWN_X + COLS * CELL_W + 80) {
+            if (z.x > sim._boardToScreenX(1000)) {
               sim.zombies.splice(i, 1);
               continue;
             }

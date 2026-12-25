@@ -104,6 +104,26 @@ function cellHasLilyPadGridItem(board, col, row) {
   });
 }
 
+// BoardRegionTideWater::vfunc_14 (0x80d550), the tide water's answer to Board::DoPitOfDoomEffects (0xaadbb0) and to the
+// rising sea: the sinking effect with its origin at (x - 95, y - 110) board units, plus Play_Plant_Water_Splash.
+// The big WATER_SPLASH foam is the pirate deep water's (DeepWater.mjs), never the tide's.
+export function sinkIntoTideWater(board, boardX, boardY) {
+  if (!board || !Array.isArray(board.splats)) return;
+  const { CELL_H, CELL_W, LAWN_X, LAWN_Y, PAM_SCALE } = syncSharedViewport();
+  if (typeof board._getPam === "function") board._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
+  board.splats.push({
+    pam: "POPANIM_EFFECTS_PLANT_DROWNING",
+    clip: "animation",
+    x: LAWN_X + ((boardX - 200.0) / 64.0) * CELL_W,
+    y: LAWN_Y + ((boardY - 160.0) / 76.0) * CELL_H,
+    pamAnchor: [95.0, 110.0],
+    scale: CELL_H / 152.0 / PAM_SCALE,
+    elapsed: 0,
+    dur: 0.85,
+  });
+  if (typeof board._playSfx === "function") board._playSfx("Play_Plant_Water_Splash", Math.floor((boardX - 200.0) / 64.0));
+}
+
 // BoardRegionTideWater::vfunc_17 (0x80d06c): what the sea does to things it now covers
 // - grid items GridItemSap / Lava / BombegranateSeeds / Oil are washed away;
 // - a plant standing on a GridItemLilyPad stays, except a Tangle Kelp, which is removed;
@@ -128,8 +148,6 @@ export function floodTideRegion(board) {
   }
 
   if (!Array.isArray(board.plants)) return;
-  const { CELL_H, CELL_W, LAWN_X, LAWN_Y, PLANT_CELL_Y } = syncSharedViewport();
-  const plantCellY = Number(board.PLANT_CELL_Y ?? PLANT_CELL_Y ?? 0.68);
   const victims = [];
   for (const p of board.plants) {
     if (!p || !(Number(p.hp) > 0) || p.isDead || !inSea(p.col)) continue;
@@ -153,21 +171,8 @@ export function floodTideRegion(board) {
   for (const v of victims) {
     const p = v.p;
     if (!board.plants.includes(p)) continue;
-    if (v.splash) {
-      if (typeof board._getPam === "function") board._getPam("popanim", "POPANIM_EFFECTS_PLANT_DROWNING");
-      if (Array.isArray(board.splats)) {
-        board.splats.push({
-          pam: "POPANIM_EFFECTS_PLANT_DROWNING",
-          clip: "animation",
-          x: LAWN_X + (p.col + 0.5) * CELL_W,
-          y: LAWN_Y + (p.row + plantCellY) * CELL_H,
-          scale: 0.95,
-          elapsed: 0,
-          dur: 0.85,
-        });
-      }
-      if (typeof board._playSfx === "function") board._playSfx("Play_Plant_Water_Splash", p.col);
-    }
+    if (v.splash) sinkIntoTideWater(board, 232.0 + p.col * 64.0, 222.0 + p.row * 76.0);
+    p._diesForGood = true; // BoardRegionTideWater::vfunc_17 (0x80d06c) dies with flag 0x20
     if (typeof board._damagePlantFromEat === "function") {
       board._damagePlantFromEat(null, p, 999999);
     } else {

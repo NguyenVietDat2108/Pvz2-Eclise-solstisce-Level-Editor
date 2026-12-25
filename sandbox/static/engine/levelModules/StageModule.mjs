@@ -62,9 +62,15 @@ export function installStageModule() {
       return {};
     },
 
-    _r4_applyMusicalJam(jamName) {
+    _r4_applyMusicalJam(jamName, fromOverride = false) {
       const ev = String(jamName || "").trim();
       if (!ev) return;
+      // JamStageMechanic 0x10f2c14: while a Boombox override is on (count +0x40 > 0) a jam change is only remembered;
+      // 0x10f250c applies it when the override ends.
+      if (!fromOverride && (this._boomboxOverrideDepth || 0) > 0) {
+        this._jamBeforeBoombox = ev;
+        return;
+      }
       const jamOd = this._r4_findMusicalJamModuleData();
       const enterMap = jamOd.JamsToMusicEnterEvents || {};
       const condMap = jamOd.JamsToZombieConditionApplied || {};
@@ -123,10 +129,11 @@ export function installStageModule() {
 
     _r4_pushBoomboxJamOverride(overrideJam) {
       this._boomboxOverrideDepth = (this._boomboxOverrideDepth || 0) + 1;
+      // 0x10f24d0: only the first override switches the jam; further ones just raise the count
       if (this._boomboxOverrideDepth === 1) {
         this._jamBeforeBoombox = this.activeJam || "";
+        this._r4_applyMusicalJam(overrideJam || "jam_ballad", true);
       }
-      this._r4_applyMusicalJam(overrideJam || "jam_ballad");
     },
 
     _r4_popBoomboxJamOverride(fallbackPrevJam) {
@@ -134,7 +141,7 @@ export function installStageModule() {
       if (this._boomboxOverrideDepth === 0) {
         const restoreJam = this._jamBeforeBoombox !== undefined ? this._jamBeforeBoombox : (fallbackPrevJam || "");
         this._jamBeforeBoombox = undefined;
-        this._r4_applyMusicalJam(restoreJam || "jam_none");
+        this._r4_applyMusicalJam(restoreJam || "jam_none", true);
       }
     },
 
@@ -161,8 +168,27 @@ export function installStageModule() {
     },
 
     _h3_getStageModuleObjdata() {
+      const own = this._ownStageObject();
+      if (own) return own.objdata;
       const mod = this.catalog && this.catalog.levelModules && this.catalog.levelModules[this.stageId];
       return (mod && mod.obb && mod.obb.objdata) || {};
+    },
+
+    // LevelDefinition.StageModule "RTID(EgyptNightStage@CurrentLevel)": a stage the level defines itself under a shared
+    // stage's name (EGYPT20, EGYPT_NIGHT4 and EGYPT_NIGHT7 make a Gargantuar the stage's basic zombie)
+    _ownStageObject() {
+      if (this._ownStage && this._ownStage.of === this.state && this._ownStage.id === this.stageId) return this._ownStage.obj;
+      const objs = this.state && this.state.source && this.state.source.objects;
+      let obj = null;
+      if (Array.isArray(objs)) {
+        const ld = objs.find((o) => o && o.objclass === "LevelDefinition");
+        const ref = /^RTID\(([^@)]+)@(CurrentLevel|\.)\)$/.exec(String((ld && ld.objdata && ld.objdata.StageModule) || ""));
+        if (ref && ref[1] === this.stageId) {
+          obj = objs.find((o) => o && Array.isArray(o.aliases) && o.aliases.includes(ref[1]) && o.objdata) || null;
+        }
+      }
+      this._ownStage = { of: this.state, id: this.stageId, obj };
+      return obj;
     },
 
     _h3_pickStageEntityId(role) {

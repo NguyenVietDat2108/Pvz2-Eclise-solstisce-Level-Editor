@@ -1235,6 +1235,7 @@ export class ZombieZombossMech extends ZombieWithActions {
     const expectedChunks = Math.min(5, Math.floor(this.m_stateElapsed / 0.6666667) + 1);
     while (this.m_blowChunksCount < expectedChunks && this.m_stateElapsed > 0) {
       this.m_blowChunksCount += 1;
+      this.cppPlaySfx("Play_Zomb_Global_Zomboss_Damage_Debris");
     }
     if (!this.m_stageChangeDone && this.m_stateElapsed >= this.m_stageChangeDuration) {
       this.m_stageChangeDone = true;

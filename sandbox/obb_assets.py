@@ -248,7 +248,7 @@ def _build_lawn_rect():
     # SexyAppBase::Scale (libPVZ2.so @ 0x6d0dc0: [app + 0x980] = ART_RESOLUTION_TIER / 600.0 = 1.28).
     view_w, view_h = 1366, int(ART_RESOLUTION_TIER)
     screen_x, screen_y = 457.0, 101.0
-    screen_cell_w, screen_cell_h = 98.6, 115.8
+    screen_cell_w, screen_cell_h = 98.6, 117.0875  # one scale for both axes (76 x 1.28 x 1.20361328125)
     cell_w = float(rect["cellW"] or 64.0)
     cell_h = float(rect["cellH"] or 76.0)
     n_cols = int(rect["cols"] or 9)
@@ -786,8 +786,10 @@ class _EngineRefs(object):
         except (OSError, ValueError):
             data = None
         if not data or data.get("format") != self.FORMAT or not data.get("classes"):
-            for seed_fn in ("_engine_refs_v46.json", "_engine_refs_v45.json"):
-                seed_p = os.path.join(os.path.dirname(cache_path), seed_fn)
+            for seed_fn in ("_engine_refs_v46.json", "_engine_refs_v45.json", "shipped"):
+                # "shipped": the copy that comes with the editor, for an install with an empty cache
+                seed_p = (os.path.join(SANDBOX_DIR, "data", "engine_refs.json") if seed_fn == "shipped"
+                          else os.path.join(os.path.dirname(cache_path), seed_fn))
                 if os.path.isfile(seed_p) and os.path.abspath(seed_p) != os.path.abspath(cache_path):
                     try:
                         cand = _json_load(seed_p)

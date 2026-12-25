@@ -26,6 +26,11 @@ MUSIC_EVENTS = [
     # LevelSongOverrideProperties "StartEvent"/"StopEvent" (the only one in LEVELMODULES.json)
     "Play_Music_Anniversary", "Stop_Music_Anniversary",
 ]
+# Pieces the board never plays, exported so the editor's music room can list them.
+MUSIC_ROOM_EVENTS = [
+    "Play_Music_Opening_Splash", "Play_UI_Button_Main_Credits_Release", "Play_Prize_Menu", "Play_PrizePickup",
+    "Play_UI_MagicShow_Start", "Play_Joust_Dashboard_Music", "Play_DaveTimeMachine_Underscore",
+]
 # Action property ids (milliseconds)
 PROP_DELAY = 0x0E
 PROP_FADE = 0x0F
@@ -410,7 +415,7 @@ def build_music_graph(bank_dir, events=None):
 
     out_events = {}
     queue = []  # (object id, whether to follow what it plays)
-    for name in events or MUSIC_EVENTS:
+    for name in events or MUSIC_EVENTS + MUSIC_ROOM_EVENTS:
         entry = objects.get(fnv1(name))
         if not entry or entry[0] != 4:
             continue

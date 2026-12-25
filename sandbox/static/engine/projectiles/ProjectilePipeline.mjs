@@ -16,6 +16,7 @@ import { computeGumnutBarrierHp, squishPlant, startPlantRelocation, triggerTorch
 import { tombGraveTileOk } from "../zombies/ZombieSpecialsSystem.mjs";
 import { splashIntoDeepWater } from "../boardEntities/DeepWater.mjs";
 import { dropLoot, projectileBoardPoint, spawnLawnCollectable } from "../collectables/LawnCoins.mjs";
+import { addOffLawnGridItem } from "../board/OffLawnObjective.mjs";
 
 const RUSH_PROJECTILE_CLASSES = ["GuacodileProjectile", "ParsnipProjectile"];
 
@@ -404,11 +405,25 @@ export function applySplashDamage(sim, pr, impactRow, primaryZombie, baseFlags, 
   }
 }
 
+// Projectile::sub_c9f570 (0xc9f570), called by vfunc_35 / vfunc_36 after the damage and before the ImpactPAM: the sound does
+// not need an ImpactPAM. An armor of the target that answered this hit with its own sound keeps the projectile silent.
+export function playProjectileImpactSound(sim, pr, hitX, target = null) {
+  // BloomerangProjectile::vfunc_35 (0xe26d28) names its event in code; its ProjectileTypes entry has none
+  const soundEvent = (pr && pr.impactSound) || (pr && (pr.bloomerang || pr._w6bPfBoomerang) ? "Play_Plant_Bloomerange_Impact" : "");
+  if (!soundEvent || typeof sim._playSfx !== "function") return;
+  if (target && !pr.impactSoundForce && target._armorSoundTime === sim.time) return;
+  const { CELL_W, LAWN_X } = syncSharedViewport();
+  sim._playSfx(soundEvent, (hitX - LAWN_X) / CELL_W, "", pr.impactSoundThrottle || 0);
+}
+
 export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = null) {
   const { BOARD_TO_PX, CELL_H, LAWN_Y, ZOMBIE_CELL_Y } = syncSharedViewport();
   if (!pr) return;
+  playProjectileImpactSound(sim, pr, hitX, targetZombie);
   const impPamName = pr.impactPam || (pr.bloomerang ? "POPANIM_EFFECTS_T_BLOOMERANG_PROJECTILE_HIT" : "");
   if (!impPamName) return;
+  // 0xca0760: the impact effect sets the Plant_Level switch to the level of the projectile that hit
+  if (pr.ownerPlant && typeof sim._setPlantLevelSwitch === "function") sim._setPlantLevelSwitch(pr.tier);
   const impPamObj = sim._getPam("popanim", impPamName);
   const rigApi = globalThis.SolsticeAnimRig;
   // Projectile::SpawnImpactPAM (sub_ca0760 @ 0xca0a50): index ImpactPAMAnimationToPlay by plant tier (0..size-1).
@@ -469,11 +484,11 @@ export function spawnProjectileImpactSplat(sim, pr, hitX, hitY, targetZombie = n
     elapsed: 0,
     dur: Math.max(0.22, dur),
   });
-  if (pr.impactSound && typeof sim._playSfx === "function") {
-    sim._playSfx(pr.impactSound);
-  }
 }
 
+// IgnoreList: libSnowie sub_b0a68 (CanHit, vtable slot 35 of its projectile): an entry matches when its
+// EntityType names the target's class and its TypeName equals the target type's TypeName (type +0x8 through
+// the RtWeakPtr at Zombie+0xA0, Plant/GridItem+0x110), never the level's alias for that type; a match = no hit.
 export function shouldSnowieIgnoreEntity(pr, entityType, candId) {
   if (!pr || !Array.isArray(pr.ignoreList) || !pr.ignoreList.length) return false;
   const lowType = String(entityType || "").toLowerCase();
@@ -486,6 +501,19 @@ export function shouldSnowieIgnoreEntity(pr, entityType, candId) {
     }
   }
   return false;
+}
+
+// "spawn_grid": a cell off the lawn joins the items the level keeps there (OffLawnObjective).
+// UNVERIFIED: libSnowie's placement test without "IgnoreGridLayers" (sub_af558); a grid item or a plant blocks here.
+function spawnActionGridItem(sim, type, col, row, ignoreLayers) {
+  const { COLS, ROWS } = syncSharedViewport();
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) {
+    addOffLawnGridItem(sim, type, col, row);
+    return;
+  }
+  const taken = (list) => (list || []).some((e) => e && e.col === col && e.row === row && !(e.hp <= 0));
+  if (!ignoreLayers && (taken(sim.gridItems) || taken(sim.plants))) return;
+  if (typeof sim.spawnGridItem === "function") sim.spawnGridItem(type, col, row);
 }
 
 export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, targetKind) {
@@ -502,6 +530,7 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
     const rawArgs = String(act.ActionArgs || "");
     let parsedType = "";
     let parsedMx = 0;
+    let parsedMy = 0;
     let includeFilter = null;
     let excludeFilter = null;
     let hpBelowVal = null;
@@ -527,6 +556,7 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
           const valStr = kv[1].trim();
           if (keyName === "Type") parsedType = valStr;
           else if (keyName === "mX") parsedMx = Number(valStr || 0);
+          else if (keyName === "mY") parsedMy = Number(valStr || 0);
           else if (keyName === "HpBelow") hpBelowVal = Number(valStr);
           else if (keyName === "HpAbove") hpAboveVal = Number(valStr);
         }
@@ -540,10 +570,35 @@ export function execSnowieProjectileActions(sim, pr, triggerOn, targetEntity, ta
       if (hpBelowVal !== null && Number.isFinite(hpBelowVal) && thp >= hpBelowVal) continue;
       if (hpAboveVal !== null && Number.isFinite(hpAboveVal) && thp <= hpAboveVal) continue;
     }
-    if (aType === "spawn_collectable") {
+    // libSnowie sub_406b8 (0x406b8): mX / mY are added to the owner's board position and to its grid cell
+    // (sub_10b035c 0x10b035c), "SetPosition" replaces both with mX / mY. The action handler (0x3b878) then places on
+    // the grid cell with "OffsetByGrid", else at the board position; spawn_grid always takes the cell.
+    const flag = (name) => rawArgs.split(",").some((part) => part.trim().toLowerCase() === name);
+    const spot = () => {
+      const at = projectileBoardPoint(sim, pr);
+      const set = flag("setposition");
+      return {
+        x: set ? parsedMx : at.x + parsedMx,
+        y: set ? parsedMy : at.y + parsedMy,
+        z: at.z,
+        col: set ? Math.round(parsedMx) : Math.floor((at.x - 200.0) / 64.0) + Math.round(parsedMx),
+        row: set ? Math.round(parsedMy) : Math.floor((at.y - 160.0) / 76.0) + Math.round(parsedMy),
+      };
+    };
+    if (aType === "spawn_zombie" && parsedType && sim.zombieMap && sim.zombieMap.has(parsedType.toLowerCase())) {
+      const q = spot();
+      const onGrid = flag("offsetbygrid");
+      const row = onGrid ? q.row : Math.floor((q.y - 160.0) / 76.0);
+      const sx = onGrid ? LAWN_X + (q.col + 0.5) * CELL_W : LAWN_X + (q.x - 200.0) * BOARD_TO_PX;
+      sim.spawnZombie(parsedType, row, sx, false, row < 0 || row >= syncSharedViewport().ROWS ? { allowOffLawnRow: true } : null);
+    } else if (aType === "spawn_grid" && parsedType) {
+      const q = spot();
+      spawnActionGridItem(sim, parsedType, q.col, q.row, flag("ignoregridlayers"));
+    } else if (aType === "spawn_collectable") {
       if (parsedType) {
-        const at = projectileBoardPoint(sim, pr);
-        spawnLawnCollectable(sim, parsedType, { x: at.x + parsedMx, y: at.y, z: at.z });
+        const q = spot();
+        const at = flag("offsetbygrid") ? { x: 232.0 + q.col * 64.0, y: 222.0 + q.row * 76.0, z: q.z } : q;
+        spawnLawnCollectable(sim, parsedType, { x: at.x, y: at.y, z: at.z });
       } else {
         sim._spawnSunOrb(pr.x + parsedMx * BOARD_TO_PX, pr.y - 12, 50, null, false);
       }
@@ -1213,6 +1268,7 @@ export function stepProjectiles(sim, dt, caches) {
             elapsed: 0,
             dur: 50.0 / 30.0,
           });
+          sim._playSfx("Play_General_Explo_01"); // sub_eb77c4 (0xeb77c4)
           sim.projectiles.splice(i, 1);
           continue;
         }
@@ -2123,7 +2179,7 @@ export function stepProjectiles(sim, dt, caches) {
         if (z.bleedingOut && !cMask.allowDyingZ) continue;
         if (z.x > maxZombieRightX && !pr.lob) continue;
         if ((typeof z.cppIsZeroHitRectDummy === "function" ? z.cppIsZeroHitRectDummy(sim) : (z.isPetActor && z.invincible)) && !pr.friendlyFireZombies) continue; // Zombie::vfunc_20 (0xc4d9ac), ZOMBIEPROPERTIES.json ZombieDummyDefault HitRect
-        if (shouldSnowieIgnoreEntity(pr, "Zombie", z.id || z.typeName)) continue;
+        if (shouldSnowieIgnoreEntity(pr, "Zombie", z.typeName || z.id)) continue;
 
         const isDartichokeColProj = Boolean(
           pr.projectileClass === "DartichokeLeaf" ||
@@ -2214,6 +2270,17 @@ export function stepProjectiles(sim, dt, caches) {
         const prLeftOffPx = Number(pCr.mX ?? -15) * BOARD_TO_PX;
         const prRightOffPx = (Number(pCr.mX ?? -15) + Math.max(2, Number(pCr.mWidth ?? 30))) * BOARD_TO_PX;
 
+        // A straight or lane-changing shot only hits where its box meets the hit box in height, as in the engine's rect
+        // test: the shot flies above the plant's ground line (Plant::GetDrawPosition 0xe442dc, row * 76 + 212), the box
+        // stands on the zombie's (Zombie::vfunc_27 0xc4e098, row * 76 + 222; Zombie::vfunc_20 0xc4d9ac). A pea (launch
+        // height 32) passes over a chicken (ZombieChickenDefault HitRect mY 4, mHeight 26) and under a balloon zombie
+        // (ZombieModernBalloonDefault mY -65). Shots that steer at their target (homing leaf, Cactus spike) are not tested
+        let missesHeight = false;
+        if (!pr.lob && !pr.isHomingLeaf && !pr.homingTarget && !z.isZombossMech && Number.isFinite(pr.groundY) && !String(pr.projAlias || "").startsWith("Cactus")) {
+          const shotTop = 212.0 + zVisRow * 76.0 - (sim._screenToBoardY(pr.groundY) - sim._screenToBoardY(pr.y)) + Number(pCr.mY ?? -15);
+          missesHeight = shotTop >= zHitBoard.mY + zHitBoard.mHeight || shotTop + Number(pCr.mHeight ?? 30) <= zHitBoard.mY;
+        }
+
         if (pr.isHomingLeaf || isDiag2D) {
           const zRowTop2D = z.isZombossMech ? Math.round(zVisRow) : zVisRow;
           const zRowBot2D = z.isZombossMech ? clamp(Math.round(zVisRow) + Math.max(1, z.zombossRowSpan || 2) - 1, Math.round(zVisRow), ROWS - 1) : zVisRow;
@@ -2221,7 +2288,7 @@ export function stepProjectiles(sim, dt, caches) {
           const topGroundY = LAWN_Y + (zRowTop2D + planeCellY) * CELL_H;
           const botGroundY = LAWN_Y + (zRowBot2D + planeCellY) * CELL_H;
           const hy2D = pr.isHomingLeaf ? 38 : (((z.isGarg ? 28 : 22) * bpxY) + projHalfHGround);
-          if (segHitsBox2D(prevX, prevGroundY, pr.x, pr.groundY, zHitLeftPx - projHalfW, topGroundY - hy2D, zHitRightPx + projHalfW, botGroundY + hy2D)) {
+          if (!missesHeight && segHitsBox2D(prevX, prevGroundY, pr.x, pr.groundY, zHitLeftPx - projHalfW, topGroundY - hy2D, zHitRightPx + projHalfW, botGroundY + hy2D)) {
             hitThisZombie = true;
             hitImpactX = clamp(pr.x, zHitLeftPx, zHitRightPx);
             hitImpactY = pr.lob ? (pr.y - (pr.zHeight || 0)) : pr.y;
@@ -2249,7 +2316,7 @@ export function stepProjectiles(sim, dt, caches) {
             } else {
               const sweptLeftPx = Math.min(prevX, pr.x) + (pr.lob ? -22 : prLeftOffPx);
               const sweptRightPx = Math.max(prevX, pr.x) + (pr.lob ? 22 : prRightOffPx);
-              if (sweptRightPx > zHitLeftPx && sweptLeftPx < zHitRightPx) {
+              if (!missesHeight && sweptRightPx > zHitLeftPx && sweptLeftPx < zHitRightPx) {
                 hitThisZombie = true;
                 if (pr.lob) {
                   hitImpactX = clamp(pr.x, zHitLeftPx, zHitRightPx);

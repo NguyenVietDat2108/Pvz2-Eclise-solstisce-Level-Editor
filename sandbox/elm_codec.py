@@ -627,7 +627,7 @@ def compute_elm_summary(state: dict, elm_meta: dict = None) -> dict:
     wave_event_info = meta.get("waveEventInfo") if isinstance(meta.get("waveEventInfo"), dict) else {}
 
     wcfg = st.get("waveConfig") or {}
-    flag_interval = max(1, int(wcfg.get("flagInterval") or 7))
+    flag_interval = max(1, int(wcfg.get("flagInterval") or 10))  # unset: the game's default (0x8ce780)
     suppress_flag = bool(wcfg.get("suppressFlagZombie", False))
     esc = wcfg.get("escalation") or {}
     esc_start = float(esc.get("startingPoints") or 0.0)
@@ -904,7 +904,7 @@ def _compile_doc_from_elm_sheets(wb: _StdlibWorkbook) -> dict:
     lvl_name = "Custom ELM Level"
     lvl_desc = ""
     music_type = ""
-    flag_interval = 7
+    flag_interval = 10  # WaveManagerProperties default (0x8ce780)
     falling_sun = True
     starting_sun = 50
     starting_pf = 0

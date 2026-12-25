@@ -908,10 +908,8 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      const projSfx = String(def.getField("ProjectileSound") || "");
-      if (projSfx && typeof this._playSfx === "function") {
-        this._playSfx(projSfx, (z.x - LAWN_X) / CELL_W);
-      }
+      // no sound here: neither projectile action handler reads the definition's ProjectileSound (+0x60) in libPVZ2
+      // (ZombieProjectileActionHandler v16/v19, launch handlers 0x1488818/0x14889b4); only the PAM cues play
       const flightTime = Math.max(0.35, this._h3_rollValueRange(def.getField("TimeUntilHit"), 1.35));
       // sub_1488b28 (0x1488b28) -> sub_ca2d50 (0xca2d50): ApexHeight (e.g. 250 BU with TimeUntilHit=1.5s, z0=50 BU)
       // solves az = -s0 / (0.5*T - 0.125*T^2), producing chord-relative peak 0.125*|az|*T^2 (~150 BU) scaled vertically by CELL_H / 76.0
@@ -1111,8 +1109,6 @@ export function installZombieActionRuntime() {
       const def = actState.def;
       const oc = def.objclass;
       const idx = this._h3_ensureZombieEngineIndex();
-      const sfxStart = def.getField("SoundOnStart") || def.getField("SoundOnActivate") || def.getField("ProjectileSound") || def.getField("DropAudioEvent");
-      if (sfxStart) this._playSfx(sfxStart);
 
       const invField = def.getField("Invulnerable");
       const actInvuln = invField === true || invField === "true";
@@ -1743,25 +1739,42 @@ export function installZombieActionRuntime() {
             actState.handler.launchQueuedFireTargets(this, z);
           }
         }
-        const rktSfx = String(def.getField("FireRocketDropSound") || "");
-        if (rktSfx && typeof this._playSfx === "function") {
-          this._playSfx(rktSfx, (z.x - LAWN_X) / CELL_W);
+        // ZombossFireActionHandler::vfunc_16 (0x708960): the reticle sound, then each rocket whistles
+        // (FireRocketDropSound, sub_b5e808) and lands FireRocketHitTime later, where the mech's vfunc_222 posts the
+        // impact (Egypt 0xb25d84, Future 0xb52ed8, Cowboy 0xaf4098, Dino 0xb137f8; Ice Age posts none)
+        if (typeof this._playSfx === "function") {
+          if (oc === "ZombossFireActionDefinition") this._playSfx("Play_Zomb_Global_Zomboss_Attack_Reticle_Start_Appear");
+          const rktSfx = String(def.getField("FireRocketDropSound") || "");
+          if (rktSfx) this._playSfx(rktSfx, (z.x - LAWN_X) / CELL_W);
         }
         const minC = clamp(Number(def.getField("FireMinColumn") ?? 0), 0, COLS - 1);
         const maxC = clamp(Number(def.getField("FireMaxColumn") ?? 6), minC, COLS - 1);
         const cnt = Math.max(1, Math.round(this._h3_rollValueRange(def.getField("FireRocketCount"), 1)));
+        const hitTime = Math.max(0, Number(def.getField("FireRocketHitTime") ?? 0.75) || 0);
+        const chain = String((z.classChain || [])[0] || "");
+        const world = chain.startsWith("ZombieZombossMech_") ? chain.slice("ZombieZombossMech_".length) : "";
+        const impactSfx = {
+          Egypt: "Play_Zomb_Egypt_Zomboss_Attack_Projectile_Impact",
+          Future: "Play_Zomb_Future_Zomboss_Attack_Projectile_Impact",
+          Cowboy: "Play_Zomb_WildWest_Zomboss_Attack_Projectile_Impact",
+          Dino: "Play_Zomb_Egypt_Zomboss_Attack_Projectile_Impact",
+        }[world] || "";
         for (let k = 0; k < cnt; k++) {
           const plantCand = this.plants.filter((p) => p.col >= minC && p.col <= maxC && this._isPlantTargetable(p));
-          const tgt = plantCand.length ? plantCand[Math.floor(Math.random() * plantCand.length)] : null;
-          if (tgt) {
-            this.explosions.push({
-              x: LAWN_X + (tgt.col + 0.5) * CELL_W,
-              y: LAWN_Y + (tgt.row + 0.5) * CELL_H,
-              t: 0.45,
-              scale: 0.85,
-            });
-            this._damagePlantFromEat(z, tgt, 2500);
+          let col = null;
+          let row = null;
+          if (plantCand.length) {
+            const tgt = plantCand[Math.floor(Math.random() * plantCand.length)];
+            col = tgt.col;
+            row = tgt.row;
+          } else if (Number(def.getField("FireTargetEmptyWeight") || 0) > 0) {
+            // no plant to aim at: FireTargetEmptyWeight also lets a rocket fall on an empty tile
+            col = minC + Math.floor(Math.random() * (maxC - minC + 1));
+            row = Math.floor(Math.random() * ROWS);
           }
+          if (col === null) continue;
+          if (!Array.isArray(this.bossRockets)) this.bossRockets = [];
+          this.bossRockets.push({ t: hitTime, col, row, impactSfx, owner: z });
         }
         advancePhase();
         actState.cooldown = 9.0;
@@ -2941,7 +2954,7 @@ export function installZombieActionRuntime() {
             z.walkingRight = false;
             z._parrotFlyRight = true;
             z.x += flyPx * dt * spdFactor;
-            if (z.x > LAWN_X + COLS * CELL_W + 64) {
+            if (z.x > this._boardToScreenX(1000)) { // off the right side (Zombie::vfunc_29 0xc3d7a0)
               const pIdx = this.zombies.indexOf(z);
               if (pIdx !== -1) this.zombies.splice(pIdx, 1);
             }
@@ -3018,6 +3031,7 @@ export function installZombieActionRuntime() {
               tp._parrotGrabbingBy = null;
               tp._parrotLiftOffsetY = 0;
               const tpIdx = this.plants.indexOf(tp);
+              tp._diesForGood = true; // ZombiePirateParrot::vfunc_213 (0xbce288) dies with flag 0x80
               if (tpIdx !== -1) {
                 this.plants.splice(tpIdx, 1);
               }

@@ -6,6 +6,7 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantSpikeweed } from "./PlantSpikeweed.mjs";
+import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
 
 const SPIKEROCK_HORN_LAYERS = Object.freeze([
   "spikerock_horn_right",
@@ -100,8 +101,7 @@ export class PlantSpikerock extends PlantSpikeweed {
     this.m_remainingSmashes = Math.trunc(Number(this.m_remainingSmashes ?? 3)) - 1;
     if (p) {
       p.remainingSmashes = Math.max(0, this.m_remainingSmashes);
-      p.biteFlashTimer = 0.11;
-      p.eatFlashTimer = 0.11;
+      flashDamagedPlant(p);
     }
     cppSyncSpikerockHornVisibility(this);
     if (this.m_remainingSmashes > 0) {

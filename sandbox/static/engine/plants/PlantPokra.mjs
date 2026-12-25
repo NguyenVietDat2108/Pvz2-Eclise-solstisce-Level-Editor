@@ -347,6 +347,10 @@ function cppFirePokraProjectile(self, board) {
       conditionSpecs: condSpecs,
       _isPfShot: isPf,
     });
+    // sub_1276144 (0x1276144) posts the action's ProjectileLaunchSound right before it creates the projectile
+    if (act && act.ProjectileLaunchSound && typeof board._playSfx === "function") {
+      board._playSfx(String(act.ProjectileLaunchSound), p.col);
+    }
     const pr = board._makeProjectileFromPlant(
       p,
       footX + so[0] * boardToPx,

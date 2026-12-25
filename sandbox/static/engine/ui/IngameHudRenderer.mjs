@@ -273,7 +273,6 @@ export class IngameHudRenderer {
         cooldownTotal: pkt.cooldown,
         canAfford,
         isSelected: board.selectedPacketIndex === i,
-        isLocked: pkt.locked && board.battlePhase === "chooser",
         readyFlashTimer: pkt.readyFlashTimer || 0,
       });
     }

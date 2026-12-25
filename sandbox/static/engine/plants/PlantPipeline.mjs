@@ -11,6 +11,7 @@ import { evalRestrictionSet, hasExact, sampleRangeVal } from "../core/RtidHelper
 import { applySplashDamage } from "../projectiles/ProjectilePipeline.mjs";
 import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.mjs";
 import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
+import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
 import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
 
@@ -79,6 +80,7 @@ export function stepPlants(sim, dt, caches) {
     if (rowWide.length) aimAtRowWideBlocks(sim, rowWide, p);
     p.biteFlashTimer = Math.max(0, (p.biteFlashTimer || 0) - dt);
     p.eatFlashTimer = Math.max(0, (p.eatFlashTimer || 0) - dt);
+    p.flashCooldown = Math.max(0, (p.flashCooldown || 0) - dt);
     if ((p._romanNetRem || 0) > 0) {
       p._romanNetRem = Math.max(0, p._romanNetRem - dt);
       p._romanNetElapsed = (p._romanNetElapsed || 0) + dt;
@@ -658,18 +660,7 @@ export function stepPlants(sim, dt, caches) {
         }
         const guColNow = clamp(Math.floor(((p.worldX ?? baseStartXGu) - LAWN_X) / CELL_W), 0, COLS - 1);
         const guOnWater = guColNow >= sim.tideCol && !sim.plants.some((op) => op !== p && op.col === guColNow && op.row === p.row && op.isPad);
-        if (guOnWater) {
-          sim._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
-          sim.splats.push({
-            pam: "POPANIM_EFFECTS_WATER_SPLASH",
-            clip: "water_splash_01",
-            x: p.worldX ?? baseStartXGu,
-            y: LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H + 6,
-            scale: 0.9,
-            elapsed: 0,
-            dur: 0.6,
-          });
-        }
+        if (guOnWater) sinkIntoTideWater(sim, sim._screenToBoardX(p.worldX ?? baseStartXGu), 222.0 + p.row * 76.0);
       }
       const spawnAtGu = typeof stGu.spawnAt === "number" ? stGu.spawnAt : (25.0 / 30.0);
       if (!stGu.firedProj && stGu.elapsed >= spawnAtGu) {
@@ -1243,13 +1234,9 @@ export function stepPlants(sim, dt, caches) {
           if (typeof sim._playSfx === "function") {
             sim._playSfx("Play_Plant_Squash_Impact");
           }
-          const landY = LAWN_Y + (p.row + PLANT_CELL_Y) * CELL_H;
           const landCol = clamp(Math.floor((p.worldX - LAWN_X) / CELL_W), 0, COLS - 1);
           const landOnWater = landCol >= sim.tideCol && !sim.plants.some((lp) => lp !== p && lp.col === landCol && lp.row === p.row && lp.isPad);
-          if (landOnWater) {
-            sim._getPam("popanim", "POPANIM_EFFECTS_WATER_SPLASH");
-            sim.splats.push({ pam: "POPANIM_EFFECTS_WATER_SPLASH", clip: "water_splash_01", x: p.worldX, y: landY + 8, scale: 0.96, elapsed: 0, dur: 0.65 });
-          }
+          if (landOnWater) sinkIntoTideWater(sim, sim._screenToBoardX(p.worldX), 222.0 + p.row * 76.0);
           const sqRadPx = Math.max(46, Number(pProps.SquashRadius || 60) * BOARD_TO_PX);
           const sqDmg = Number(p.dmg || 1800);
           for (const z of sim.zombies.slice()) {
@@ -3321,7 +3308,8 @@ export function stepPlants(sim, dt, caches) {
     const isSunProducer = p.isSunProducer !== undefined
       ? Boolean(p.isSunProducer)
       : (hasExact(fwChain, "PlantSunflower") || hasExact(fwChain, "PlantTwinSunflower") || hasExact(fwChain, "PlantSunshroom"));
-    if (isSunProducer) {
+    // Marigold drops its coins from its own class (0xe670ec: coin cap, sleep and "Play_Plant_Marigold_Attack")
+    if (isSunProducer && !hasExact(fwChain, "PlantMarigold")) {
       if (hasExact(fwChain, "PlantSunflower") && !(pm && pm.hasMoonflowerNeighborProps) && p.m_framework && typeof p.m_framework.updatePlantAbility === "function") {
         if (!p._cppSunflowerInited) {
           p._cppSunflowerInited = true;

@@ -103,17 +103,19 @@
 }
 #solsticeIntro .si-card span { color: #fff; font: calc(41.5 / 768 * 100cqh) "PvZBrianne", sans-serif; opacity: 0; }
 #solsticeIntro .si-white { position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; }
-/* 1869 x 864: the 1920 x 864 recording without the black bar the phone's camera cut-out leaves (51 px on the left) */
+/* A 1655 px window on the 1920 x 864 recording. It starts past the black bar of the phone's camera cut-out (51 px) and
+   boot.js moves it 191.25 px to the right, as INTRO1's camera moves: it ends at the recording's right edge, past the
+   seed bank and the sun counter (which end 261 px from the left) */
 #solsticeIntro .si-frame {
   position: relative;
-  width: min(100vw, calc(100vh * 1869 / 864));
-  aspect-ratio: 1869 / 864;
+  width: min(100vw, calc(100vh * 1655 / 864));
+  aspect-ratio: 1655 / 864;
   overflow: hidden;
 }
 #solsticeIntro video {
   position: absolute;
   top: 0;
-  left: calc(-51 / 1869 * 100%);
-  width: calc(1920 / 1869 * 100%);
+  left: calc(-73.75 / 1655 * 100%);
+  width: calc(1920 / 1655 * 100%);
   height: 100%;
 }

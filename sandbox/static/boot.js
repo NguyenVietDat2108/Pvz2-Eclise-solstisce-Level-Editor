@@ -1,6 +1,6 @@
 // Loading screens of the sandbox, drawn with the mod's own art (exported to /img/boot):
-//  - first start after the setup: INTRO1's "Welcome Back." card, then a film of the last flag of a level
-//    (/intro/intro.mp4), over the start-up screen, as the game plays its intro once on a fresh install;
+//  - first start after the setup: a film of the last flag of a level (/intro/intro.mp4) over the start-up screen,
+//    with INTRO1's "Welcome Back." card, camera move and sounds, as the game plays its intro once on a fresh install;
 //  - start-up: the main-menu title art while the server loads the OBB and the editor fetches its images, with the
 //    game's sod-roll bar (POPANIM_UI_PROGRESSBAR_LOADER_SODROLL) and the PLAY button;
 //  - opening another level: the game's busy screen (BusyAnimationManager) while its art loads, a circle with
@@ -48,11 +48,19 @@
 
   /* ------------------------------------------------------------------ first-run intro film */
   // The game opens a fresh install with its INTRO1 level (IntroCinema: 16 s, no skip, then marked completed, so it is
-  // seen once). Here the first start of a copy just installed by the setup plays 16 s: INTRO1's black card with its
-  // "Welcome Back." and then the last flag of a level, ending in INTRO1's white-out. The film runs under the card from
-  // the start, so the final wave's siren sounds over the black and the card lifts on the horde. The server knows such a
-  // copy (install.json "intro", in /api/health) and is told when the film ends. ?intro=1 plays it anywhere. The loading
-  // goes on underneath; the sod roll only starts filling when the film is gone, so the loading screen follows it.
+  // seen once). Here the first start of a copy just installed by the setup plays 16 s the way INTRO1 goes: its black
+  // card with "Welcome Back.", its camera moving right over the last flag of a level (a recording, with its own sound
+  // off), its sounds and its white-out. The server knows such a copy (install.json "intro", in /api/health) and is
+  // told when the film ends. ?intro=1 plays it anywhere. The loading goes on underneath; the sod roll only starts
+  // filling when the film is gone, so the loading screen follows it.
+  // INTRO1's camera (sub_7822f0, unpaused by the update 0x780120 at 3.25 s) goes 170 px of the game's 768 px tall
+  // screen to the right, evenly, in 12.6 s; the recording is 864 px tall
+  const PAN_PX = 170 * 864 / 768;
+  // INTRO1's sounds (the server makes them from the player's own game data): the music from 0 s
+  // ("Play_UI_MagicShow_Start", 0x7819e0) and the logo sound at 5.75 s plus the 0.64 s delay of its play action
+  // ("Play_UI_MagicShow_Logo", 0x780120); the gains are their volumes in the soundbanks, -5 and -1 dB
+  const MUSIC_GAIN = 0.562;
+  const SOUNDS = [{ name: "music", at: 0, gain: MUSIC_GAIN }, { name: "logo", at: 6.39, gain: 0.891 }];
   let introStarted = false; // once per page
   let introOpen = false;
   let introPress = null;    // what a press does while the film is up
@@ -74,20 +82,62 @@
     const video = el.querySelector("video");
     const card = el.querySelector(".si-card");
     const white = el.querySelector(".si-white");
-    // INTRO1's times (IntroCinema update 0x780120, draw 0x7836bc; fades are linear, ease 1), on the film's clock
+    video.muted = true; // INTRO1's sounds play instead of the recording's
+    const sounds = SOUNDS.map(({ name, at, gain }) => {
+      const audio = new Audio("/api/intro/" + name + ".ogg" + V);
+      audio.preload = "auto";
+      audio.volume = gain;
+      return { audio, at };
+    });
+    const music = sounds[0].audio;
+    let blocked = false; // the browser allows no sound before a press
+    // the server makes the sounds on their first use: the film waits for them (5 s at most), on its black first frame
+    const loaded = sounds.map(({ audio }) => new Promise((done) => {
+      audio.addEventListener("canplay", done, { once: true });
+      audio.addEventListener("error", done, { once: true });
+    }));
+    // starts each sound when the film gets there and keeps it on the film's clock
+    function cue() {
+      const t = video.currentTime;
+      sounds.forEach(({ audio, at }) => {
+        if (!introOpen || blocked || video.paused || t < at || audio.ended || audio.error) return;
+        if (!audio.paused) {
+          if (audio.readyState > 1 && Math.abs(audio.currentTime - (t - at)) > 0.3) audio.currentTime = t - at;
+          return;
+        }
+        if (t - at > 0.1) audio.currentTime = t - at;
+        audio.play().catch((err) => { if (err && err.name === "NotAllowedError") blocked = true; });
+      });
+    }
+    // "Play_UI_MagicShow_End" at 14.25 s stops the music over 4 s (0x780120; the soundbank's stop action), so it goes
+    // on into the loading screen. UNVERIFIED: the exact shape of its curve 3, an inverted S drawn here with sines
+    const fade = setInterval(() => {
+      const k = Math.min(1, Math.max(0, (music.currentTime - 14.25) / 4));
+      music.volume = MUSIC_GAIN * (1 - (k < 0.5 ? Math.sin(Math.PI * k) / 2 : 1 - Math.sin(Math.PI * k) / 2));
+      if (k >= 1) { clearInterval(fade); music.pause(); }
+    }, 50);
+    // INTRO1's times (IntroCinema update 0x780120, draw 0x7836bc; fades and camera are linear, ease 1), on the film's
+    // clock
     function paint() {
       if (!introOpen) return;
       const ramp = (a, b) => Math.min(1, Math.max(0, (video.currentTime - a) / (b - a)));
       card.firstChild.style.opacity = ramp(2, 3);      // the text fades in
       card.style.opacity = 1 - ramp(3.25, 4.25);       // black and text fade out
+      video.style.transform = "translateX(" + (-PAN_PX * ramp(3.25, 15.85) / 1920 * 100) + "%)";
       white.style.opacity = ramp(14.25, 15.75);        // white-out, held to the end at 16 s
-      video.volume = 1 - ramp(14.25, 15.75);           // the sound stops with it (INTRO1 ends its music here)
+      cue();
       requestAnimationFrame(paint);
     }
-    // a browser that allows no sound before a press plays the film silent, and the first press turns its sound on
+    // a browser that allows no sound before a press plays the film silent, and the first press starts its sounds
     introPress = (ev) => {
       ev.stopImmediatePropagation();
-      if (ev.type === "click" || ev.type === "touchend" || ev.type === "keydown") video.muted = false;
+      if (!blocked || (ev.type !== "click" && ev.type !== "touchend" && ev.type !== "keydown")) return;
+      blocked = false;
+      sounds.forEach(({ audio, at }) => { // inside the press, which Safari asks of every player
+        audio.play().catch(() => {});
+        if (video.currentTime < at) audio.pause();
+      });
+      cue();
     };
     function close(seen) {
       if (!introOpen) return;
@@ -95,20 +145,20 @@
       introPress = null;
       if (seen) fetch("/api/intro-seen", { method: "POST" }).catch(() => {});
       video.pause();
+      if (!seen || music.paused) { // a film that ran to its end leaves the music to finish its fade
+        clearInterval(fade);
+        sounds.forEach(({ audio }) => audio.pause());
+      }
       el.classList.add("si-out");
       setTimeout(() => { video.removeAttribute("src"); video.load(); el.remove(); }, 350);
     }
-    function start() {
-      video.play().catch((err) => {
-        if (!err || err.name !== "NotAllowedError" || video.muted) return close(false); // it cannot play: just load
-        video.muted = true;
-        start();
-      });
-    }
+    video.addEventListener("timeupdate", cue); // also while the window is hidden and paint() hardly runs
     video.addEventListener("ended", () => close(true));
     video.addEventListener("error", () => close(false)); // no film in this copy: straight to loading
     video.src = "/intro/intro.mp4" + V;
-    start();
+    Promise.race([Promise.all(loaded), new Promise((done) => setTimeout(done, 5000))]).then(() => {
+      if (introOpen) video.play().catch(() => close(false)); // muted, so it needs no press; if it cannot play: just load
+    });
     paint();
   }
 

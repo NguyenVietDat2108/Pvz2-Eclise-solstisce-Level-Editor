@@ -2,6 +2,7 @@ import base64
 import bisect
 import gzip
 import hashlib
+import io
 import json
 import mimetypes
 import os
@@ -3291,6 +3292,60 @@ def _intro_due() -> bool:
     return bool(settings and settings.get("intro"))
 
 
+# The two sounds of the mod's INTRO1 for the first-run film, made from the player's own game data (none of them is in
+# this repository): the media that its events "Play_UI_MagicShow_Start" (IntroCinema 0x7819e0) and
+# "Play_UI_MagicShow_Logo" (0x780120) play, embedded in these banks. The music is cut where its fade-out ends:
+# "Play_UI_MagicShow_End" stops it at 14.25 s over 4 s.
+_INTRO_SOUNDS = {"music.ogg": ("STREAMINGWAVES.BNK", 87945582, 18500.0),
+                 "logo.ogg": ("AUDIO_ALWAYS_LOADED.BNK", 497098571, None)}
+_intro_sound_cache = {}
+
+
+def _bank_media(bank_path: str, media_id: int) -> bytes:
+    """One file embedded in a soundbank (its DIDX / DATA chunks), without loading the whole bank."""
+    with open(bank_path, "rb") as fh:
+        if fh.read(4) != b"BKHD":  # a zlib-wrapped bank
+            fh.seek(0)
+            fh = io.BytesIO(_maybe_inflate_zlib(fh.read()))
+        fh.seek(0)
+        entry = data_at = None
+        while True:
+            head = fh.read(8)
+            if len(head) < 8:
+                break
+            chunk, size = struct.unpack("<4sI", head)
+            body = fh.tell()
+            if chunk == b"DIDX":
+                index = fh.read(size)
+                for i in range(0, len(index) - 11, 12):
+                    mid, offset, length = struct.unpack_from("<III", index, i)
+                    if mid == media_id:
+                        entry = (offset, length)
+            elif chunk == b"DATA":
+                data_at = body
+            fh.seek(body + size)
+        if entry is None or data_at is None:
+            return b""
+        fh.seek(data_at + entry[0])
+        return fh.read(entry[1])
+
+
+def _intro_sound(name: str) -> bytes:
+    """music.ogg / logo.ogg of the intro film, or b"" without the game data. Needs no loaded runtime."""
+    if name not in _intro_sound_cache:
+        bank, media_id, end_ms = _INTRO_SOUNDS[name]
+        for root in (os.path.join(DECOMP_ROOT_DIR, "obb", "raw"), os.path.join(ROOT_DIR, "unpacked_obb"),
+                     os.path.join(SANDBOX_DIR, "unpacked_obb")):
+            path = os.path.join(root, "SOUNDBANKS", bank)
+            if os.path.isfile(path):
+                raw = _bank_media(path, media_id)
+                sound = _decode_wem_bytes_to_wav(raw, "intro_%d" % media_id, trim_end_ms=end_ms) if raw else b""
+                if sound:
+                    _intro_sound_cache[name] = sound
+                    break
+    return _intro_sound_cache.get(name, b"")
+
+
 def _boot_runtime():
     """Load everything behind the loading screen: the OBB runtime, then the packed catalog."""
     try:
@@ -3406,8 +3461,15 @@ class SandboxHandler(BaseHTTPRequestHandler):
         return json.loads(body.decode("utf-8"))
 
     def _send_video_file(self, fpath: str, content_type: str):
-        """A video with byte ranges (the intro film): Safari plays none without them."""
-        total = os.path.getsize(fpath)
+        def read(start, end):
+            with open(fpath, "rb") as fh:
+                fh.seek(start)
+                return fh.read(end - start + 1)
+        self._send_ranged(os.path.getsize(fpath), read, content_type)
+
+    def _send_ranged(self, total: int, read, content_type: str):
+        """Bytes with ranges (the intro film and its sounds): Safari plays no video without them, and a player can only
+        jump into a file that is served in parts. read(start, end) returns the bytes start..end."""
         start, end, status = 0, total - 1, 200
         m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
         if m and (m.group(1) or m.group(2)):
@@ -3424,9 +3486,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             status = 206
-        with open(fpath, "rb") as fh:
-            fh.seek(start)
-            body = fh.read(end - start + 1)
+        body = read(start, end)
         try:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -3650,6 +3710,14 @@ class SandboxHandler(BaseHTTPRequestHandler):
         if path == "/api/update":
             # installed copies only: what is installed, whether updating is on, and with check=1 whether GitHub is ahead
             self._send_json(updater.status(ROOT_DIR, check=qs.get("check") == ["1"]), status=200)
+            return
+
+        if len(segs) == 3 and segs[:2] == ["api", "intro"] and segs[2] in _INTRO_SOUNDS:
+            sound = _intro_sound(segs[2])
+            if sound:
+                self._send_ranged(len(sound), lambda a, b: sound[a:b + 1], "audio/ogg")
+            else:
+                self.send_error(404)
             return
 
         if path == "/api/health":
@@ -4396,6 +4464,8 @@ def main():
         raise RuntimeError(f"Không thể mở cổng nội bộ {base_port}..{base_port + _port_scan_span - 1} cho Solstice Sandbox.")
 
     threading.Thread(target=_boot_runtime, daemon=True).start()
+    if _intro_due():  # make the film's sounds ahead of the page that plays them
+        threading.Thread(target=lambda: [_intro_sound(n) for n in _INTRO_SOUNDS], daemon=True).start()
     if _auto_exit:
         threading.Thread(target=_exit_when_closed, args=(server,), daemon=True).start()
     url = f"http://{bind_host}:{port}"

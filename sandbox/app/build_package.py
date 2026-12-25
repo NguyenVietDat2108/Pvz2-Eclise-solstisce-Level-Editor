@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Build the Windows launcher, the installer and a zip of the editor, all without any game data.
+"""Build the installers and a zip of the editor, all without any game data.
 
-    python sandbox/app/build_package.py              sandbox/app/bin/ECLISE Solstice.exe, dist/ECLISE-Solstice-Setup.exe
-                                                     and dist/ECLISE-Solstice.zip
+    python sandbox/app/build_package.py              sandbox/app/bin/ECLISE Solstice.exe (Windows launcher)
+                                                     dist/ECLISE-Solstice-Setup.exe      (Windows)
+                                                     dist/ECLISE-Solstice-Setup.sh       (Linux, macOS from a terminal)
+                                                     dist/ECLISE-Solstice-Setup-mac.zip  (macOS, a file to double-click)
+                                                     dist/ECLISE-Solstice.zip            (no installer)
     python sandbox/app/build_package.py --exe-only   just the launcher (Windows)
 
-The programs are compiled with the C# compiler that ships with Windows. On Linux the zip is made without it and
-eclise-solstice.sh is the way in.
+The Windows programs are compiled with the C# compiler that ships with Windows, so they are only made there; the rest
+can be made anywhere.
 """
+import io
 import json
 import os
 import subprocess
 import sys
+import tarfile
 import time
 import zipfile
 
@@ -24,6 +29,9 @@ ZIP = os.path.join(ROOT, "dist", "ECLISE-Solstice.zip")
 FOLDER = "ECLISE Solstice"
 
 SETUP = os.path.join(ROOT, "dist", "ECLISE-Solstice-Setup.exe")
+SETUP_SH = os.path.join(ROOT, "dist", "ECLISE-Solstice-Setup.sh")
+SETUP_MAC = os.path.join(ROOT, "dist", "ECLISE-Solstice-Setup-mac.zip")
+UNIX_SCRIPTS = (".sh", ".command")
 sys.path.insert(0, SANDBOX)
 import updater  # noqa: E402  (which files an install holds)
 
@@ -68,7 +76,7 @@ def package_files():
 def read_packaged(path, rel):
     with open(path, "rb") as fh:
         data = fh.read()
-    return data.replace(b"\r\n", b"\n") if rel.endswith(".sh") else data
+    return data.replace(b"\r\n", b"\n") if rel.endswith(UNIX_SCRIPTS) else data
 
 
 def head_commit():
@@ -79,12 +87,18 @@ def head_commit():
         return ""
 
 
+def payload_info(entries):
+    """payload.json of an installer: which commit it carries, so that an install knows what is newer."""
+    return {"commit": head_commit(), "builtAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "files": [rel for _, rel in entries if rel != EXE_NAME]}
+
+
 def build_setup():
     """The installer: the editor's files packed inside one exe (Windows)."""
     payload = os.path.join(APP, "bin", "payload.zip")
+    os.makedirs(os.path.dirname(payload), exist_ok=True)
     entries = list(package_files())
-    info = {"commit": head_commit(), "builtAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "files": [rel for _, rel in entries if rel != EXE_NAME]}
+    info = payload_info(entries)
     with zipfile.ZipFile(payload, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
         for path, rel in entries:
             out.writestr(rel, read_packaged(path, rel))
@@ -93,18 +107,52 @@ def build_setup():
     os.remove(payload)
 
 
+def unix_setup():
+    """The Linux / macOS installer: setup_unix.sh, then the editor's files as a tar.gz after its last line."""
+    entries = [(path, rel) for path, rel in package_files() if rel != EXE_NAME]
+    blob = io.BytesIO()
+    with tarfile.open(fileobj=blob, mode="w:gz", compresslevel=9) as out:
+        files = [(rel, read_packaged(path, rel)) for path, rel in entries]
+        files.append(("payload.json", json.dumps(payload_info(entries)).encode("utf-8")))
+        for rel, data in files:
+            member = tarfile.TarInfo(rel)
+            member.size, member.mtime = len(data), int(time.time())
+            member.mode = 0o755 if rel.endswith(UNIX_SCRIPTS) else 0o644
+            out.addfile(member, io.BytesIO(data))
+    script = read_packaged(os.path.join(APP, "setup_unix.sh"), "setup_unix.sh")
+    if not script.endswith(b"\n__PAYLOAD__\n"):
+        raise SystemExit("setup_unix.sh must end with the __PAYLOAD__ line.")
+    return script + blob.getvalue()
+
+
+def unix_entry(name, mode=0o644):
+    """A zip entry that keeps its permissions on Linux and macOS, also when the zip is made on Windows."""
+    info = zipfile.ZipInfo(name, time.localtime()[:6])
+    info.create_system = 3  # Unix: the permission bits below count
+    info.external_attr = (0o100000 | mode) << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    return info
+
+
+def build_unix_setups():
+    data = unix_setup()
+    os.makedirs(os.path.dirname(SETUP_SH), exist_ok=True)
+    with open(SETUP_SH, "wb") as fh:
+        fh.write(data)
+    os.chmod(SETUP_SH, 0o755)
+    with zipfile.ZipFile(SETUP_MAC, "w") as out:
+        out.writestr(unix_entry("ECLISE Solstice Setup.command", 0o755), data, compresslevel=9)
+    for path in (SETUP_SH, SETUP_MAC):
+        print("Built %s (%.1f MB)" % (path, os.path.getsize(path) / 1048576.0))
+
+
 def make_zip():
     os.makedirs(os.path.dirname(ZIP), exist_ok=True)
     count = 0
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
         for path, rel in package_files():
-            arcname = FOLDER + "/" + rel
-            data = read_packaged(path, rel)
-            info = zipfile.ZipInfo.from_file(path, arcname)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            if arcname.endswith(".sh"):
-                info.external_attr = (0o100755 << 16)
-            out.writestr(info, data, compresslevel=9)
+            info = unix_entry(FOLDER + "/" + rel, 0o755 if rel.endswith(UNIX_SCRIPTS) else 0o644)
+            out.writestr(info, read_packaged(path, rel), compresslevel=9)
             count += 1
     print("Packed %d files into %s (%.1f MB)" % (count, ZIP, os.path.getsize(ZIP) / 1048576.0))
 
@@ -115,6 +163,7 @@ def main(argv):
     if "--exe-only" not in argv:
         if os.name == "nt":
             build_setup()
+        build_unix_setups()
         make_zip()
     return 0
 

@@ -20,6 +20,11 @@ import zlib
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
 LIBS = ("libPVZ2.so", "libSnowie.so")
 DATA_VERSION = 1  # raise it when what is taken out of the OBB changes: installed copies then redo that part
+LANGUAGE = "en"  # of the messages, which the installer shows: "en" or "vi" (--lang)
+
+
+def tr(vi, en):
+    return vi if LANGUAGE == "vi" else en
 
 
 def u32(data, off):
@@ -37,7 +42,7 @@ def read_groups(f):
     f.seek(0)
     head = f.read(0x40)
     if head[:4] != b"1bsr":
-        raise ValueError("Tệp này không phải OBB của PvZ2 (thiếu dấu 1bsr).")
+        raise ValueError(tr("Tệp này không phải OBB của PvZ2 (thiếu dấu 1bsr).", "This file is not a PvZ2 OBB (no 1bsr mark)."))
     count, table, size = u32(head, 0x28), u32(head, 0x2C), u32(head, 0x30)
     groups = []
     for i in range(count):
@@ -262,7 +267,7 @@ def extract_obb(obb_path, data_root):
         groups = read_groups(f)
         for number, group in enumerate(groups):
             if number % 40 == 0:
-                progress(5 + number * 80 // len(groups), "Giải nén OBB: %s" % group["name"])
+                progress(5 + number * 80 // len(groups), tr("Giải nén OBB: %s", "Reading the OBB: %s") % group["name"])
             header, files = read_group(f, group)
             wanted = []
             for kind, path, offset, size, width, height in files:
@@ -278,7 +283,7 @@ def extract_obb(obb_path, data_root):
                 blob = data[offset:offset + size]
                 parts = path.upper().split("/")
                 if ".." in parts or not parts[0]:
-                    raise ValueError("Tên tệp lạ trong OBB: %r" % path)
+                    raise ValueError(tr("Tên tệp lạ trong OBB: %r", "Unexpected file name in the OBB: %r") % path)
                 if ext == "RTON":
                     target = os.path.join(obb_dir, "compiled", "rton_json", *parts)[:-5] + ".json"
                     try:
@@ -305,7 +310,8 @@ def extract_libs(apk_path, data_root):
         for name in LIBS:
             member = "lib/arm64-v8a/" + name
             if member not in apk.namelist():
-                raise ValueError("APK không có %s (cần APK Solstice 64-bit)." % member)
+                raise ValueError(tr("APK không có %s (cần APK Solstice 64-bit).",
+                                    "The APK has no %s (the 64-bit Solstice APK is needed).") % member)
             data = apk.read(member)
             write_file(os.path.join(data_root, "apk", "raw", "lib", "arm64-v8a", name), data)
             found[name] = hashlib.sha256(data).hexdigest()
@@ -337,7 +343,8 @@ def check_own_folders(root):
     data_root = os.path.join(root, "decompiled_apk_obb")
     for path in (data_root, os.path.join(data_root, "obb"), os.path.join(data_root, "apk"), os.path.join(root, "obb")):
         if is_link(path):
-            raise ValueError("%s là liên kết tới dữ liệu của bản khác, không ghi đè. Chọn thư mục khác." % path)
+            raise ValueError(tr("%s là liên kết tới dữ liệu của bản khác, không ghi đè. Chọn thư mục khác.",
+                                "%s links to another copy's data and is not written over. Choose another folder.") % path)
 
 
 def refresh(root, settings):
@@ -386,7 +393,7 @@ def write_install(root, payload_path, auto_update):
     for rel in before:  # installing over an older copy: drop what this version no longer has
         if rel not in files and updater.wanted(rel) and os.path.isfile(os.path.join(root, *rel.split("/"))):
             os.remove(os.path.join(root, *rel.split("/")))
-    updater.save_settings(root, {"repo": updater.REPO, "branch": updater.BRANCH, "autoUpdate": auto_update,
+    updater.save_settings(root, {"repo": updater.REPO, "branch": updater.BRANCH, "autoUpdate": auto_update, "lang": LANGUAGE,
                                  "commit": payload.get("commit") or "", "builtAt": payload.get("builtAt") or "",
                                  "dataVersion": DATA_VERSION, "files": files})
 
@@ -398,7 +405,10 @@ def main(argv=None):
     ap.add_argument("--root", default=os.path.dirname(SANDBOX))
     ap.add_argument("--install", metavar="payload.json", help="used by the installer: write install.json afterwards")
     ap.add_argument("--auto-update", choices=("yes", "no"), default="yes")
+    ap.add_argument("--lang", choices=("en", "vi"), default="en")
     args = ap.parse_args(argv)
+    global LANGUAGE
+    LANGUAGE = args.lang
     for stream in (sys.stdout, sys.stderr):
         if stream and hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
@@ -406,14 +416,14 @@ def main(argv=None):
     try:
         for path in (args.obb, args.apk):
             if not os.path.isfile(path):
-                raise ValueError("Không thấy tệp: " + path)
+                raise ValueError(tr("Không thấy tệp: ", "File not found: ") + path)
         with open(args.obb, "rb") as f:
             read_groups(f)  # fail early on a wrong file
         check_own_folders(args.root)
-        progress(1, "Lấy thư viện từ APK")
+        progress(1, tr("Lấy thư viện từ APK", "Taking the libraries from the APK"))
         different = install_shipped_tables(data_root, extract_libs(args.apk, data_root))
         count, problems = extract_obb(args.obb, data_root)
-        progress(88, "Giữ lại OBB cho hình ảnh và hoạt ảnh")
+        progress(88, tr("Giữ lại OBB cho hình ảnh và hoạt ảnh", "Keeping the OBB for images and animations"))
         keep_obb(args.obb, args.root)
         if args.install:
             sys.path.insert(0, SANDBOX)
@@ -424,9 +434,11 @@ def main(argv=None):
     for line in problems[:20]:
         print("WARNING %s" % line, flush=True)
     if different:
-        print("WARNING %s khác bản mod mà editor được làm theo; một số chi tiết có thể lệch." % ", ".join(different),
-              flush=True)
-    progress(100, "Xong: %d tệp trong OBB, %d tệp không đọc được" % (count, len(problems)))
+        print("WARNING " + tr("%s khác bản mod mà editor được làm theo; một số chi tiết có thể lệch.",
+                               "%s differs from the mod build the editor was made from; some details may be off.")
+              % ", ".join(different), flush=True)
+    progress(100, tr("Xong: %d tệp trong OBB, %d tệp không đọc được", "Done: %d files in the OBB, %d could not be read")
+             % (count, len(problems)))
     return 0
 
 

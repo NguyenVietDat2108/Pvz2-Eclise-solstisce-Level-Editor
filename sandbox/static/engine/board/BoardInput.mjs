@@ -1459,7 +1459,8 @@ export function installBoardInput() {
           const onCanvas = pt.clientX >= box.left && pt.clientX <= box.right && pt.clientY >= box.top && pt.clientY <= box.bottom;
           const inRows = onCanvas && (c.valid || c.onStreet) && c.wy >= LAWN_Y && c.wy < LAWN_Y + ROWS * CELL_H;
           if (inRows) {
-            if (this.hooks.onSetupQueueMove) this.hooks.onSetupQueueMove(drag.zombie._queueRef, Math.floor((c.wy - LAWN_Y) / CELL_H));
+            // on the lawn it comes up there (ground ambush); outside the lawn it walks in (app.js editWaveQueueEntry)
+            if (this.hooks.onSetupQueueMove) this.hooks.onSetupQueueMove(drag.zombie._queueRef, Math.floor((c.wy - LAWN_Y) / CELL_H), c.valid ? c.col : null);
           } else if (this.hooks.onSetupQueueRemove) {
             this.hooks.onSetupQueueRemove(drag.zombie._queueRef);
           }

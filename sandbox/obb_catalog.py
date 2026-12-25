@@ -1463,6 +1463,8 @@ def list_available_levels():
     ws_levels = []
     for fp in sorted(glob.glob(os.path.join(ROOT_DIR, "*.json"))):
         bn = os.path.basename(fp)
+        if bn.lower() in ("install.json", "payload.json"):  # an installed copy's own records, not levels
+            continue
         rel = os.path.relpath(fp, ROOT_DIR).replace("\\", "/")
         ws_levels.append({"path": rel, "name": bn, "size": os.path.getsize(fp)})
 

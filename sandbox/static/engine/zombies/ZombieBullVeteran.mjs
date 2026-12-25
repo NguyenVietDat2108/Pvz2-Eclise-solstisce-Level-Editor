@@ -44,13 +44,12 @@ export class ZombieBullVeteran extends ZombieBull {
   }
 
   // BuckRect target scan matching parent ZombieBull::vfunc_215 (0xae4818) & death cue sync from ZombieBull::vfunc_197 (0xae3a64)
-  cppFindBuckTarget(board = null, zProps = null, fallbackTarget = null) {
+  cppFindBuckTarget(board = null, zProps = null) {
     if (!this.soundOnDeath) {
       this.soundOnDeath = "Play_Zomb_WildWest_Bull_Death";
     }
     const b = board || this.m_board;
     if (!(this.hp > 0) || this.hypnotized || this.walkingRight) return null;
-    if (fallbackTarget && fallbackTarget.hp > 0) return fallbackTarget;
     if (!b || !Array.isArray(b.plants) || typeof b._screenToBoardX !== "function") return null;
 
     const props = zProps || this.cppProps() || this.rawProps || {};
@@ -63,12 +62,19 @@ export class ZombieBullVeteran extends ZombieBull {
     const zBx = b._screenToBoardX(this.x);
     const minBx = zBx + Number(buckSpec.mX ?? -45) * scale;
     const maxBx = minBx + Math.max(1, Number(buckSpec.mWidth ?? 40)) * scale;
+    const rectH = Math.max(16, Number(buckSpec.mHeight ?? 80)) * scale;
+    const buckRectB = {
+      mX: Math.trunc(minBx),
+      mY: Math.trunc(222.0 + this.row * 76.0 - Number(buckSpec.mY ?? 10) - rectH),
+      mWidth: Math.trunc(maxBx - minBx),
+      mHeight: Math.trunc(rectH),
+    };
     const hasExact = (arr, cls) => Boolean(
       typeof b._h4_hasExact === "function" ? b._h4_hasExact(arr, cls) : Array.isArray(arr) && arr.includes(cls)
     );
 
     for (const p of b.plants) {
-      if (!p || !(p.hp > 0) || p.row !== this.row) continue;
+      if (!p || !(p.hp > 0) || p.row !== this.row || p.invulnerable || p.isMint) continue;
       const pMeta = typeof b._h4_getPlantMeta === "function" ? b._h4_getPlantMeta(p) : null;
       const pChain = (pMeta && pMeta.fwChain)
         || (p.m_framework && p.m_framework.constructor && p.m_framework.constructor.binaryMetadata && p.m_framework.constructor.binaryMetadata.rttiChain)
@@ -76,19 +82,13 @@ export class ZombieBullVeteran extends ZombieBull {
       const isBramble = hasExact(pChain, "PlantBrambleBush") || String(p.id || "").toLowerCase() === "bramblebush";
       const targetable = isBramble || (typeof b._isPlantTargetable === "function" ? b._isPlantTargetable(p) : true);
       if (!targetable) continue;
-      const pBx = p.worldX != null ? b._screenToBoardX(p.worldX) : gridToBoardX(p.col);
-      const pMin = pBx - 20;
-      const pMax = pBx + 20;
-      if (maxBx >= pMin && minBx <= pMax) return p;
+      // ZombieBull::vfunc_215 (0xae4818, inherited): only height >= 2 plants or PlantBrambleBush stop the charge
+      const pHeight = !isBramble && typeof b._h4_plantHeightName === "function" ? b._h4_plantHeightName(p) : "";
+      if (pHeight === "ground" || pHeight === "low") continue;
+      if (b._rectsOverlapStrictBoard(buckRectB, b._getPlantCollisionRectBoard(p))) return p;
     }
     // the same query as the parent's: a zombie of the other side is hit too
-    const rectH = Math.max(16, Number(buckSpec.mHeight ?? 80)) * scale;
-    return this.cppFindBuckZombie(b, {
-      mX: Math.trunc(minBx),
-      mY: Math.trunc(222.0 + this.row * 76.0 - Number(buckSpec.mY ?? 10) - rectH),
-      mWidth: Math.trunc(maxBx - minBx),
-      mHeight: Math.trunc(rectH),
-    });
+    return this.cppFindBuckZombie(b, buckRectB);
   }
 
   // ZombieBullVeteran::vfunc_124 @ 0xae6aa8

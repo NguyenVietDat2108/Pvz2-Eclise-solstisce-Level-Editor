@@ -3958,6 +3958,9 @@ class SandboxHandler(BaseHTTPRequestHandler):
                 fname = os.path.basename((body.get("filename") or "Custom_Sandbox.json").strip())
                 if not fname.lower().endswith(".json"):
                     fname += ".json"
+                if fname.lower() in ("install.json", "payload.json"):  # an installed copy's own records
+                    self._send_json({"error": f"File '{fname}' là tệp của bộ cài. Hãy lưu sang tên khác."}, 400)
+                    return
                 if fname.lower() in PROTECTED_WORKSPACE_FILES and not body.get("allowOverwriteProtected"):
                     self._send_json({
                         "error": f"File '{fname}' nằm trong danh sách bảo vệ. Hãy lưu sang tên mới (ví dụ Custom_Sandbox.json)."

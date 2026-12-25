@@ -3,11 +3,37 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
+
+// English or Vietnamese: the language of Windows, unless the installer was switched (kept in install.json)
+internal static class Lang
+{
+    public static bool Vietnamese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "vi";
+
+    public static string T(string vi, string en)
+    {
+        return Vietnamese ? vi : en;
+    }
+
+    public static string Code
+    {
+        get { return Vietnamese ? "vi" : "en"; }
+    }
+
+    public static void FromInstall(string root)
+    {
+        var path = Path.Combine(root, "install.json");
+        if (!File.Exists(path)) return;
+        var text = File.ReadAllText(path).Replace(" ", "");
+        if (text.Contains("\"lang\":\"vi\"")) Vietnamese = true;
+        else if (text.Contains("\"lang\":\"en\"")) Vietnamese = false;
+    }
+}
 
 internal static class Install
 {
@@ -25,9 +51,17 @@ internal static class Install
         }
     }
 
+    public const string Removed = "uninstalled.txt"; // left beside the user's own files
+
     public static bool IsInstalled(string root)
     {
         return File.Exists(Path.Combine(root, "install.json"));
+    }
+
+    // an earlier install, finished or not, or what uninstalling one left behind
+    public static bool WasInstalledHere(string root)
+    {
+        return IsInstalled(root) || File.Exists(Path.Combine(root, "payload.json")) || File.Exists(Path.Combine(root, Removed));
     }
 
     public static void StopServer()
@@ -86,7 +120,8 @@ internal static class Install
         {
             var path = Path.Combine(folder, Name + ".lnk");
             // a shortcut of the same name that opens something else (a working copy) is left alone
-            if (File.Exists(path) && !Inside(ShortcutTarget(path), root)) path = Path.Combine(folder, Name + " (bản cài).lnk");
+            if (File.Exists(path) && !Inside(ShortcutTarget(path), root))
+                path = Path.Combine(folder, Name + Lang.T(" (bản cài).lnk", " (installed).lnk"));
             var link = OpenShortcut(path);
             Invoke(link, "TargetPath", BindingFlags.SetProperty, exe);
             Invoke(link, "WorkingDirectory", BindingFlags.SetProperty, root);
@@ -100,7 +135,7 @@ internal static class Install
     {
         foreach (var folder in ShortcutFolders(true))
         {
-            foreach (var name in new[] { Name + ".lnk", Name + " (bản cài).lnk" })
+            foreach (var name in new[] { Name + ".lnk", Name + " (bản cài).lnk", Name + " (installed).lnk" })
             {
                 var path = Path.Combine(folder, name);
                 if (File.Exists(path) && Inside(ShortcutTarget(path), root)) File.Delete(path);
@@ -174,11 +209,13 @@ internal static class Install
     {
         if (!IsInstalled(root))
         {
-            MessageBox.Show("Thư mục này không phải bản cài bằng bộ cài:\n" + root, Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(Lang.T("Thư mục này không phải bản cài bằng bộ cài:\n", "This folder was not installed by the setup program:\n") + root,
+                            Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 1;
         }
         if (!silent && MessageBox.Show(
-                "Gỡ ECLISE: Solstice khỏi máy?\n\n" + root + "\n\nCác màn bạn đã lưu trong thư mục này được giữ lại.",
+                Lang.T("Gỡ ECLISE: Solstice khỏi máy?", "Uninstall ECLISE: Solstice?") + "\n\n" + root + "\n\n" +
+                Lang.T("Các màn bạn đã lưu trong thư mục này được giữ lại.", "Levels you saved in this folder are kept."),
                 Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
         StopServer();
         RemoveShortcuts(root);
@@ -194,8 +231,12 @@ internal static class Install
         File.Delete(Path.Combine(root, "install.json"));
         RemoveEmptyFolders(Path.Combine(root, "sandbox"));
         var left = Directory.GetFileSystemEntries(root).Length > 1;
+        if (left)
+            File.WriteAllText(Path.Combine(root, Removed),
+                "ECLISE: Solstice was uninstalled. These are your own files. The setup can install here again.\r\n");
         if (!silent)
-            MessageBox.Show(left ? "Đã gỡ. Các tệp bạn tạo vẫn còn trong:\n" + root : "Đã gỡ.", Name,
+            MessageBox.Show(left ? Lang.T("Đã gỡ. Các tệp bạn tạo vẫn còn trong:\n", "Uninstalled. Files you created are still in:\n") + root
+                                 : Lang.T("Đã gỡ.", "Uninstalled."), Name,
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
         // a running program cannot delete itself: a hidden command does it a moment after this one has ended
         var exe = Path.Combine(root, Exe);

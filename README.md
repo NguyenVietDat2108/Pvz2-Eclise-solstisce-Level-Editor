@@ -5,21 +5,53 @@ class structure of the game's native code.
 
 ---
 
-## Install on Windows
+## Install
 
-1. Get `ECLISE-Solstice-Setup.exe` (build it as described below, or take it from the repository's Releases if one is
-   published there).
-2. Have your own copy of the mod ready: the OBB (`main.675.com.ea.game.pvz2_sol.obb`) and the 64-bit APK.
-3. Run the setup program, choose the two files and press **Cài đặt** (install). It needs no administrator rights.
-4. Start the editor from the desktop or Start menu icon. Remove it from Windows' list of installed apps; levels you
+Get the setup file for your system (build it as described below, or take it from the repository's Releases if one is
+published there), and have your own copy of the mod ready: the OBB (`main.675.com.ea.game.pvz2_sol.obb`) and the
+64-bit APK. The setup runs in English or Vietnamese, following the system language, and needs no administrator rights.
+
+### Windows
+
+1. Run `ECLISE-Solstice-Setup.exe`, choose the two files and press **Install / Cài đặt**. The language can be switched
+   at the top of the window.
+2. Start the editor from the desktop or Start menu icon. Remove it from Windows' list of installed apps; levels you
    saved in the install folder are kept.
 
-What it downloads: nothing of the game. The editor's files are inside the setup program, and the data it needs is
-built on your machine from your OBB and APK (about 0.45 GB plus a copy of the OBB). Only if the machine has no Python
-with numpy and Pillow does it ask to download one (about 31 MB from python.org and pypi.org, checked against their
-checksums).
+### Linux
 
-If the setup program says it cannot write to a folder, copy the `.exe` somewhere else (for example Downloads) and run
+```sh
+sh ECLISE-Solstice-Setup.sh
+```
+
+It asks for the two files (with a file window if `zenity` or `kdialog` is there, else in the terminal; a file can be
+dragged onto the terminal). Then start **ECLISE: Solstice** from the applications menu or the desktop; the menu entry's
+*Uninstall* action removes it. The editor opens in Brave, Chrome or Chromium, else in the default browser.
+
+### macOS
+
+Either unzip `ECLISE-Solstice-Setup-mac.zip` and open `ECLISE Solstice Setup.command`, or run
+`sh ECLISE-Solstice-Setup.sh` in Terminal. The file is not signed, so double-clicking is blocked the first time: allow
+it under *System Settings → Privacy & Security → Open Anyway* (older macOS: right-click → Open). The setup creates
+`~/Applications/ECLISE Solstice.app`. To uninstall, run `sh ECLISE-Solstice-Setup.sh --uninstall`.
+
+The macOS and Linux setups are new and were tested on a Windows machine only (shell script, case-sensitive folder);
+please report what does not work.
+
+Options for both: `--obb FILE --apk FILE --dir FOLDER --lang en|vi --no-update --no-desktop --yes`.
+
+### What the setup downloads
+
+Nothing of the game. The editor's files are inside the setup, and the data it needs is built on your machine from your
+OBB and APK (about 0.45 GB plus a copy of the OBB). Only if the machine has no usable Python does it ask to download
+one, checked against its checksum:
+
+- Windows: about 31 MB from python.org and pypi.org.
+- Linux, macOS: a Python of 25 to 33 MB from
+  [python-build-standalone](https://github.com/astral-sh/python-build-standalone), and `numpy` and `Pillow` from
+  pypi.org into a private environment (also when the system Python only lacks these two).
+
+If the Windows setup says it cannot write to a folder, copy the `.exe` somewhere else (for example Downloads) and run
 it from there: Windows restricts programs started from folders marked "low integrity".
 
 ## Updates
@@ -47,8 +79,9 @@ program, or set `"autoUpdate": false` in `install.json`.
 python sandbox/app/build_package.py
 ```
 
-Makes `dist/ECLISE-Solstice-Setup.exe` and `dist/ECLISE-Solstice.zip` with the C# compiler that ships with Windows.
-The build takes the files of the working tree; commit and push them so that installed copies can update to later work.
+Makes in `dist/`: `ECLISE-Solstice-Setup.exe` (Windows only: it uses the C# compiler that ships with Windows),
+`ECLISE-Solstice-Setup.sh`, `ECLISE-Solstice-Setup-mac.zip` and `ECLISE-Solstice.zip`. The build takes the files of the
+working tree; commit and push them so that installed copies can update to later work.
 
 ## Layout
 
@@ -59,7 +92,7 @@ The build takes the files of the working tree; commit and push them so that inst
 | `sandbox/prepare_data.py` | builds the game data from an OBB and an APK |
 | `sandbox/updater.py` | updates installed copies from GitHub |
 | `sandbox/data/` | tables worked out from the native libraries, used when preparing data |
-| `sandbox/app/` | Windows launcher, installer and packaging |
+| `sandbox/app/` | Windows launcher and installer, Linux/macOS setup, packaging |
 
 ---
 

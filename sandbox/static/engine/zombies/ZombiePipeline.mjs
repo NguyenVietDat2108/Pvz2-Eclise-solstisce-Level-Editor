@@ -4649,6 +4649,13 @@ export function stepZombies(sim, dt, ch, caches) {
       }
     }
 
+    // ZombieBull::vfunc_215 (0xae4818): walking in, pawing, charging and bucking are states 16..20, which replace the walk
+    // state's eating. The only plant contact of a charging bull is that BuckRect query (height >= 2 or PlantBrambleBush),
+    // so it runs over ground plants: an Iceberg Lettuce then triggers by itself
+    const bullNoEat = !z.hypnotized && Boolean(z.isBull || hasExact(zChain, "ZombieBull") || hasExact(zChain, "ZombieBullVeteran")) &&
+      Boolean(z._bullCharging || z._bullPendingChargeAfterSmash || z._bullNeedsEntryLeadIn || (z._bullState >= 16 && z._bullState <= 20));
+    if (bullNoEat) targetPlant = null;
+
     // ZombieLostCityBug: eat a tall plant, fly over the others (stepBugFlight)
     if (z.isBug && !z.hypnotized && !z.bleedingOut && z.hp > 0 && !z.mowedDown) {
       if (cppOn && typeof z.cppIsCoreClass === "function" && z.cppIsCoreClass("ZombieLostCityBug")) {
@@ -5280,7 +5287,7 @@ export function stepZombies(sim, dt, ch, caches) {
     }
     if (isBullVetEntity && !z.hypnotized && !z.walkingRight && !z._bullNeedsEntryLeadIn) {
       if (z._bullPendingChargeAfterSmash) { z._bullPendingChargeAfterSmash = false; z._bullCharging = true; }
-      const vetHit = z._bullCharging && typeof z.cppFindBuckTarget === "function" ? z.cppFindBuckTarget(sim, zProps, targetPlant) : null;
+      const vetHit = z._bullCharging && typeof z.cppFindBuckTarget === "function" ? z.cppFindBuckTarget(sim, zProps) : null;
       if (vetHit && typeof z.canBullStartCharge === "function") { z.canBullStartCharge(vetHit, sim, zProps); continue; }
       if (z._bullCharging || z.eating) z._bullWalkElapsed = 0;
       else if (typeof z.updateStateWalk === "function" && z.updateStateWalk(dt * spdFactor, sim, zProps)) continue;
@@ -5330,7 +5337,9 @@ export function stepZombies(sim, dt, ch, caches) {
       }
       if (!isBullVetEntity && !z.thrownRider && zProps.BuckRect && typeof z.updateStateRunning === "function") {
         if (z.updateStateRunning(sim, zProps, caches, zWorld)) continue;
-      } else if (!z.thrownRider && zProps.BuckRect) {
+      } else if (!isBullVetEntity && !z.thrownRider && zProps.BuckRect) {
+        // ZombieBullVeteran only overrides vfunc_204 (ramming, BullRammingDamage): its hit test is the vfunc_215 query above
+        // (cppFindBuckTarget). A second scan here threw the rider without ramming
         const zPosXBull = zPosXBullEntry;
         const br = zProps.BuckRect;
         const buckRectB = {
@@ -5668,40 +5677,6 @@ export function stepZombies(sim, dt, ch, caches) {
             smashDmg: Number(zProps.SmashDamage || 999999),
           };
         }
-        continue;
-      }
-
-      // ZombieBull / ZombieBullVeteran rider buck & Veteran re-charge ramming smash (BullRammingDamage: 2000)
-      if (isBullEntity && !isBullVetEntity && !z.thrownRider && typeof z.canBullStartCharge === "function") {
-        if (z.canBullStartCharge(sim, targetPlant, zProps, caches, zWorld)) continue;
-      } else if (isBullEntity && !z.thrownRider) {
-        const bPamM = sim._getPam("zombie", z.assetId || z.id);
-        const bRigM = globalThis.SolsticeAnimRig;
-        const buckDurM = (bRigM && bPamM && bRigM.getClipDuration)
-          ? bRigM.getClipDuration(bPamM, "bull jump back", 115.0 / 24.0)
-          : (115.0 / 24.0);
-        const riderId = caches.impByWorld.get(zWorld) || caches.defaultImpId;
-        z.eating = false;
-        z._gsActive = false;
-        z.smashClip = "bull jump back";
-        z.smashClipOffset = 0;
-        z.smashTimer = buckDurM;
-        z.smashElapsed = 0;
-        z._pendingWindupAction = {
-          kind: "bull_buck",
-          fireSec: 65.0 / 24.0,
-          fired: false,
-          riderId,
-        };
-        continue;
-      }
-      if (isBullVetEntity && z._bullCharging && typeof z.canBullStartCharge === "function") {
-        z.canBullStartCharge(targetPlant, sim, zProps);
-        continue;
-        z.smashClip = "bull jump back";
-        z.smashClipOffset = 0;
-        z.smashTimer = 0.48;
-        z.smashElapsed = 0;
         continue;
       }
 

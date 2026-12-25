@@ -102,21 +102,21 @@ def remote_files(tree_sha, timeout=30):
         elif entry["type"] == "tree" and entry["path"] == "sandbox":
             below = json.loads(fetch(API + "git/trees/%s?recursive=1" % entry["sha"], timeout))
             if below.get("truncated"):
-                raise ValueError("GitHub trả về danh sách tệp bị cắt")
+                raise ValueError("GitHub returned a truncated file list")
             for item in below["tree"]:
                 rel = "sandbox/" + item["path"]
                 if item["type"] == "blob" and wanted(rel):
                     files[rel] = item["sha"]
     missing = [rel for rel in REQUIRED if rel not in files]
     if missing:
-        raise ValueError("bản trên GitHub thiếu %s, không áp dụng" % ", ".join(missing))
+        raise ValueError("the GitHub version lacks %s, not applied" % ", ".join(missing))
     return files
 
 
 def download(commit, rel, sha, staging):
     data = fetch(RAW + commit + "/" + urllib.parse.quote(rel), 60)
     if blob_hash(data) != sha:
-        raise ValueError("tệp tải về sai mã kiểm tra: " + rel)
+        raise ValueError("downloaded file does not match its checksum: " + rel)
     target = os.path.join(staging, *rel.split("/"))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "wb") as fh:
@@ -133,7 +133,7 @@ def apply(root, settings, info, say=print):
     staging = os.path.join(root, "update_staging")
     shutil.rmtree(staging, ignore_errors=True)
     if changed:
-        say("Đang tải %d tệp mới..." % len(changed))
+        say("Downloading %d new files..." % len(changed))
         with concurrent.futures.ThreadPoolExecutor(8) as pool:
             list(pool.map(lambda rel: download(info["sha"], rel, files[rel], staging), changed))
     backup = os.path.join(root, "update_backup", (settings.get("commit") or "ban-cai")[:12])
@@ -180,11 +180,11 @@ def update_on_start(root, say=print):
         info = latest_commit(timeout=4)
         if is_newer(info, settings):
             count = apply(root, settings, info, say)
-            settings["lastResult"] = "Đã cập nhật %d tệp: %s" % (count, info["message"])
+            settings["lastResult"] = "Updated %d files: %s" % (count, info["message"])
         else:
-            settings["lastResult"] = "Đang là bản mới nhất"
+            settings["lastResult"] = "Already the latest version"
     except Exception as exc:  # offline, GitHub limit, a broken download: keep the version that works
-        settings["lastResult"] = "Không cập nhật được: %s" % exc
+        settings["lastResult"] = "Could not update: %s" % exc
     say(settings["lastResult"])
     try:
         save_settings(root, settings)

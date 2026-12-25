@@ -2121,6 +2121,68 @@ export function installBoardRender() {
         }
       }
 
+      // ground ambushes: the cells they come up on, and the columns of an ambush spread over several
+      if (this.mode === "setup") {
+        for (const cell of this.setupAmbushCells || []) {
+          const ax = LAWN_X + cell.col * CELL_W;
+          const ay = LAWN_Y + cell.row * CELL_H;
+          ctx.save();
+          ctx.fillStyle = "rgba(150, 100, 50, 0.24)";
+          ctx.strokeStyle = "rgba(235, 190, 120, 0.90)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.fillRect(ax + 3, ay + 3, CELL_W - 6, CELL_H - 6);
+          ctx.strokeRect(ax + 3, ay + 3, CELL_W - 6, CELL_H - 6);
+          if (cell.count > 4) {
+            ctx.fillStyle = "#fef08a";
+            ctx.font = "bold 14px Consolas, monospace";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(`+${cell.count - 4}`, ax + CELL_W - 6, ay + CELL_H - 6);
+          }
+          ctx.restore();
+        }
+      }
+      if (this.mode === "setup" && Array.isArray(this.setupPreviewZones) && this.setupPreviewZones.length) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.textBaseline = "middle";
+        for (let zi = 0; zi < this.setupPreviewZones.length; zi++) {
+          const zn = this.setupPreviewZones[zi];
+          if (!zn || !(zn.always || this.showGrid)) continue;
+          const zx = LAWN_X + zn.colStart * CELL_W + 2;
+          const zw = (zn.colEnd - zn.colStart + 1) * CELL_W - 4;
+          const rowSpans = Array.isArray(zn.rows) && zn.rows.length
+            ? zn.rows.map((r) => [r, r])
+            : [[0, ROWS - 1]];
+          ctx.fillStyle = zn.fill || "rgba(56, 189, 248, 0.10)";
+          ctx.strokeStyle = zn.color || "#38bdf8";
+          for (let si = 0; si < rowSpans.length; si++) {
+            const r0 = rowSpans[si][0];
+            const r1 = rowSpans[si][1];
+            const zy = LAWN_Y + r0 * CELL_H + 2;
+            const zh = (r1 - r0 + 1) * CELL_H - 4;
+            ctx.fillRect(zx, zy, zw, zh);
+            ctx.strokeRect(zx, zy, zw, zh);
+          }
+          const firstR = rowSpans[0][0];
+          const tagY = LAWN_Y + firstR * CELL_H + 12 + (zi % 3) * 18;
+          const tw = Math.ceil(ctx.measureText(zn.label).width) + 10;
+          const tx = clamp(zx + 4, LAWN_X + 4, LAWN_X + COLS * CELL_W - tw - 4);
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(15, 18, 24, 0.86)";
+          ctx.fillRect(tx, tagY - 8, tw, 16);
+          ctx.strokeRect(tx, tagY - 8, tw, 16);
+          ctx.fillStyle = "#f8fafc";
+          ctx.textAlign = "left";
+          ctx.fillText(zn.label, tx + 5, tagY + 0.5);
+          ctx.setLineDash([6, 4]);
+        }
+        ctx.restore();
+      }
+
       // 3. Setup mode 9x5 grid & spawn cell highlights
       if (this.mode === "setup" && this.showGrid) {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.20)";
@@ -2132,45 +2194,6 @@ export function installBoardRender() {
         for (let r = 0; r <= ROWS; r++) {
           const gy = LAWN_Y + r * CELL_H + 0.5;
           ctx.beginPath(); ctx.moveTo(LAWN_X, gy); ctx.lineTo(LAWN_X + COLS * CELL_W, gy); ctx.stroke();
-        }
-        if (Array.isArray(this.setupPreviewZones) && this.setupPreviewZones.length) {
-          ctx.save();
-          ctx.setLineDash([6, 4]);
-          ctx.lineWidth = 1.6;
-          ctx.font = "bold 11px Consolas, monospace";
-          ctx.textBaseline = "middle";
-          for (let zi = 0; zi < this.setupPreviewZones.length; zi++) {
-            const zn = this.setupPreviewZones[zi];
-            if (!zn) continue;
-            const zx = LAWN_X + zn.colStart * CELL_W + 2;
-            const zw = (zn.colEnd - zn.colStart + 1) * CELL_W - 4;
-            const rowSpans = Array.isArray(zn.rows) && zn.rows.length
-              ? zn.rows.map((r) => [r, r])
-              : [[0, ROWS - 1]];
-            ctx.fillStyle = zn.fill || "rgba(56, 189, 248, 0.10)";
-            ctx.strokeStyle = zn.color || "#38bdf8";
-            for (let si = 0; si < rowSpans.length; si++) {
-              const r0 = rowSpans[si][0];
-              const r1 = rowSpans[si][1];
-              const zy = LAWN_Y + r0 * CELL_H + 2;
-              const zh = (r1 - r0 + 1) * CELL_H - 4;
-              ctx.fillRect(zx, zy, zw, zh);
-              ctx.strokeRect(zx, zy, zw, zh);
-            }
-            const firstR = rowSpans[0][0];
-            const tagY = LAWN_Y + firstR * CELL_H + 12 + (zi % 3) * 18;
-            const tw = Math.ceil(ctx.measureText(zn.label).width) + 10;
-            const tx = clamp(zx + 4, LAWN_X + 4, LAWN_X + COLS * CELL_W - tw - 4);
-            ctx.setLineDash([]);
-            ctx.fillStyle = "rgba(15, 18, 24, 0.86)";
-            ctx.fillRect(tx, tagY - 8, tw, 16);
-            ctx.strokeRect(tx, tagY - 8, tw, 16);
-            ctx.fillStyle = "#f8fafc";
-            ctx.textAlign = "left";
-            ctx.fillText(zn.label, tx + 5, tagY + 0.5);
-            ctx.setLineDash([6, 4]);
-          }
-          ctx.restore();
         }
         const gravCells = this.hooks.getGravestonePickCells ? this.hooks.getGravestonePickCells() : null;
         if (gravCells && gravCells.length) {
@@ -4538,19 +4561,23 @@ export function installBoardRender() {
           const z = rowZombiesSorted[rzi];
           this._drawZombieEntity(ctx, z, isPrePlay && !z.isPreplaced, false, { shadowImg, iceZombieFrontPam, iceZombieImg });
         }
-        // editor wave queue: a row holding more zombies than it can show says how many more
+        // editor wave queue: a row with walk-ins past the screen's edge (or past what it stands) says how many
         if (this.mode === "setup") {
-          for (const more of this.setupQueueMore || []) {
-            if (more.row !== row) continue;
+          const right = (this.cameraX || 0) + (this.setupViewRight || 0);
+          for (const q of this.setupQueueRows || []) {
+            if (q.row !== row) continue;
+            const hidden = q.xs.filter((x, k) => k >= q.shown || x > right - 20).length;
+            if (!hidden) continue;
+            const bx = Math.min(right - 24, q.badgeX);
             const by = LAWN_Y + (row + 0.62) * CELL_H;
             ctx.save();
             ctx.fillStyle = "rgba(20, 24, 28, 0.86)";
-            ctx.fillRect(more.x - 22, by - 12, 44, 24);
+            ctx.fillRect(bx - 22, by - 12, 44, 24);
             ctx.fillStyle = "#fef08a";
             ctx.font = "bold 16px Consolas, monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(`+${more.count}`, more.x, by + 1);
+            ctx.fillText(`+${hidden}`, bx, by + 1);
             ctx.restore();
           }
         }

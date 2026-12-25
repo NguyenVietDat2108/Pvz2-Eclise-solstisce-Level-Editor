@@ -34,6 +34,42 @@ function cppZombieHasCondition(zombie, condKind) {
   return false;
 }
 
+// DefaultBoardProps PlantTargetingXThreshold (820): sub_c56a54 (0xc56a54, flag 0x200) keeps zombies further right out of
+// plant target queries
+function cppTargetingXLimit(board) {
+  const sheet = ((board.catalog && board.catalog.propertySheets) || []).find((e) => e && e.id === "DefaultBoardProps");
+  const props = (sheet && sheet.obb && sheet.obb.objdata) || {};
+  return Number(props.PlantTargetingXThreshold ?? 820);
+}
+
+// PlantFramework::vfunc_36 -> vfunc_21 -> vfunc_23 (0x7c8268): zombies of the plant's row whose collision rect (vfunc_20)
+// overlaps Actions[0].RectTriggerRange placed on the plant (vfunc_75 "rect"); the leftmost one wins (vfunc_119)
+function cppFindTriggerZombie(self, board, p) {
+  const act0 = (p.actions && p.actions[0]) || {};
+  const range = act0.RectTriggerRange || { mX: -42, mY: -40, mWidth: 70, mHeight: 50 };
+  const px = p.worldX != null ? board._screenToBoardX(p.worldX) : 232.0 + Number(p.col || 0) * 64.0;
+  const py = 222.0 + Number(p.row || 0) * 76.0;
+  const rect = {
+    mX: Math.trunc(px + Number(range.mX)),
+    mY: Math.trunc(py + Number(range.mY)),
+    mWidth: Number(range.mWidth),
+    mHeight: Number(range.mHeight),
+  };
+  const maxX = cppTargetingXLimit(board);
+  let best = null;
+  let bestX = Infinity;
+  for (const z of board.zombies) {
+    if (!z || z.row !== p.row || !self.canTriggerAbilityNow(z)) continue;
+    const zx = board._screenToBoardX(z.x);
+    if (zx > maxX || zx >= bestX) continue;
+    if (board._rectsOverlapStrictBoard(rect, board._getZombieCollisionRectBoard(z))) {
+      best = z;
+      bestX = zx;
+    }
+  }
+  return best;
+}
+
 function cppBeginAttackDetonation(self, board, p, targetZombie) {
   // 0xe28d50 & 0xe28f00: sets Plant::m_state = 2, stores m_targetZombie, and starts "attack" clip (45f = 1.5s, freeze @ f17 = 0.5667s)
   const pam = (board && typeof board._getPam === "function") ? board._getPam("plant", p.id) : null;
@@ -187,13 +223,8 @@ export class PlantIceburg extends PlantFramework {
     }
 
     if (this.m_state === 4 && this.canFireWeaponAction()) {
-      const { lawnX, cellW, boardToPx } = cppGetLayoutMetrics();
+      const { lawnX, cellW } = cppGetLayoutMetrics();
       const ibX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-      const act0 = (p.actions && p.actions[0]) || {};
-      const trigRect = act0.RectTriggerRange || { mX: -42, mY: -40, mWidth: 70, mHeight: 60 };
-      const minX = ibX + Number(trigRect.mX ?? -42) * boardToPx;
-      const maxX = minX + Number(trigRect.mWidth ?? 70) * boardToPx;
-
       for (let zi = 0; zi < b.zombies.length; zi++) {
         const z = b.zombies[zi];
         if (!z || z.row !== p.row) continue;
@@ -202,10 +233,10 @@ export class PlantIceburg extends PlantFramework {
             return true;
           }
         }
-        if (Number(z.x || 0) >= minX && Number(z.x || 0) <= maxX && this.canTriggerAbilityNow(z)) {
-          this.isPlantIncapacitated(z);
-          return true;
-        }
+      }
+      const trigger = cppFindTriggerZombie(this, b, p);
+      if (trigger) {
+        this.isPlantIncapacitated(trigger);
       }
     }
 
@@ -389,46 +420,39 @@ export class PlantIceburg extends PlantFramework {
 
     if (this.m_state === 2) {
       this.m_hasTriggeredFreeze = true;
-      const { lawnX, lawnY, cellW, cellH, boardToPx } = cppGetLayoutMetrics();
-      const ibX = typeof p.worldX === "number" ? p.worldX : (lawnX + (Number(p.col || 0) + 0.5) * cellW);
-      const ibY = lawnY + (Number(p.row || 0) + 0.5) * cellH;
       const act0 = (p.actions && p.actions[0]) || {};
       const expRad = Number(act0.ExplodeRadius ?? p.explodeRadius ?? 0);
-      const isArea = String(act0.ExplodeType || p.explodeType || "").toLowerCase() === "radius" || expRad > 0;
+      const expType = String(act0.ExplodeType || p.explodeType || "").toLowerCase();
+      const isArea = expType === "radius" || expType === "large_radius" || expRad > 0;
       const dmg = Math.max(0.0, Number(act0.Damage ?? p.dmg ?? 0.0));
       const frzDur = Math.max(0.0, Number(act0.FreezeDuration ?? p.freezeDuration ?? 10.0));
       const chlDur = Math.max(0.0, Number(act0.ChillDuration ?? p.chillDuration ?? 0.0));
 
       const affected = [];
       if (isArea) {
-        const radPx = Math.max(0.8, expRad || 1.0) * cellW * 1.35;
+        // sub_1275e00 (0x1275e70 "radius", 0x1275f4c "large_radius"): circle centred on (plant x, plant y - 30) with radius
+        // sqrt(ExplodeRadius) * 64 (large_radius: r * 64), plant row +- trunc(r) / 2 (large_radius: +- trunc(r)),
+        // tested against each zombie's vfunc_20 rect (sub_86fd90)
+        const large = expType === "large_radius";
+        const px = p.worldX != null ? b._screenToBoardX(p.worldX) : 232.0 + Number(p.col || 0) * 64.0;
+        const cy = 222.0 + Number(p.row || 0) * 76.0 - 30.0;
+        const radius = Math.max(0, expRad);
+        const radBu = large ? radius * 64.0 : Math.sqrt(radius) * 64.0;
+        const rowSpan = large ? Math.trunc(radius) : Math.trunc(Math.trunc(radius) / 2);
         for (let zi = 0; zi < b.zombies.length; zi++) {
           const z = b.zombies[zi];
           if (!z || z.hp <= 0 || z.hypnotized || z.bleedingOut || z.mowedDown || z.isUnderDancerPiano) continue;
-          const zy = lawnY + ((typeof z.visualRow === "number" ? z.visualRow : z.row) + 0.5) * cellH;
-          if (Math.hypot(Number(z.x || 0) - ibX, zy - ibY) <= radPx) {
+          if (Math.abs(z.row - p.row) > rowSpan) continue;
+          const zr = b._getZombieCollisionRectBoard(z);
+          const dx = px - Math.min(Math.max(px, zr.mX), zr.mX + zr.mWidth);
+          const dy = cy - Math.min(Math.max(cy, zr.mY), zr.mY + zr.mHeight);
+          if (dx * dx + dy * dy <= radBu * radBu) {
             affected.push(z);
           }
         }
       } else {
-        const trigRect = act0.RectTriggerRange || { mX: -42, mWidth: 70 };
-        const minX = ibX + Number(trigRect.mX ?? -42) * boardToPx - 12.0;
-        const maxX = ibX + (Number(trigRect.mX ?? -42) + Number(trigRect.mWidth ?? 70)) * boardToPx + 12.0;
-        const primary = (this.m_targetZombie && this.m_targetZombie.hp > 0 && b.zombies.includes(this.m_targetZombie))
-          ? this.m_targetZombie
-          : b.zombies.find(
-              (z) =>
-                z &&
-                z.hp > 0 &&
-                !z.hypnotized &&
-                !z.bleedingOut &&
-                !z.mowedDown &&
-                !z.flying &&
-                !z.isSpawnedFlying &&
-                z.row === p.row &&
-                Number(z.x || 0) >= minX &&
-                Number(z.x || 0) <= maxX
-            );
+        // ExplodeType "enemy" (0x1275fec): runs the trigger query again and takes that one zombie
+        const primary = cppFindTriggerZombie(this, b, p);
         if (primary) {
           affected.push(primary);
         }

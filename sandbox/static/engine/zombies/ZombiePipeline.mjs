@@ -56,7 +56,7 @@ function pickWizardZapTarget(sim, z) {
   const ok = (p) => Boolean(p && p.hp > 0 && !p.sheepedBy && !isLilyPadPlant(sim, p) && sim._isPlantTargetable(p));
   const contact = sim.plants.filter((p) => ok(p) && p.row === z.row && overlaps(p)).sort((a, b) => b.col - a.col)[0];
   if (contact) return contact;
-  const sheepRows = new Set(sim.plants.filter((p) => p && p.hp > 0 && p.sheepedBy === z).map((p) => p.row));
+  const sheepRows = new Set(sim.plants.filter((p) => p && p.hp > 0 && p.sheepedBy === z).map((p) => (p._sheepCast ? p._sheepCast.cell : p.row)));
   const zCol = Math.floor((z.x - lawnX) / cellW);
   const cands = sim.plants.filter((p) => ok(p) && (plantX(p) <= z.x || overlaps(p)));
   cands.sort((a, c) => (sheepRows.has(a.row) - sheepRows.has(c.row)) ||

@@ -352,6 +352,14 @@ export function wizardApplySheep(sim, z, cand, pwa) {
   cand._sheepElapsed = 0; // sheep clock advances with board.update(dt) (sub_afec70 0xafec70 intro timing)
   cand._sheepPam = sheepPam;
   cand._sheepOffset = shOffW;
+  // sub_afec70 places the sheep effect once, where the plant stands now (sub_ac46dc): a minecart does not carry it
+  cand._sheepCast = {
+    x: px,
+    row: cand.cartRef && typeof cand.cartRef.rowPos === "number" ? cand.cartRef.rowPos : cand.row,
+    cell: cand.row,
+    onCart: Boolean(cand.cartRef),
+  };
+  cand._sheepCartedAway = false;
   if (typeof sim._playSfx === "function") {
     sim._playSfx(pwa.soundOnActivate || "Play_RaZombie_WandActivate", (z.x - LAWN_X) / CELL_W);
   }

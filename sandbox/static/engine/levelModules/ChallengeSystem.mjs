@@ -127,6 +127,14 @@ export function stepPlantLosses(sim) {
     }
   }
   sim._lossPrevPads = grids.lilypad || 0;
+  // A sheeped plant its minecart carried away is not restored when the Wizard's sheep is undone: it is a lost plant
+  // from then on (user-confirmed 2026-12-26), and its death later is not counted a second time.
+  for (const p of sim.plants) {
+    if (!p || !p._sheepLost || p._lossCounted) continue;
+    p._lossCounted = true;
+    const ep = p.extraProps || {};
+    if (ep.CountsToPlantLoss !== false && ep.countsToPlantLoss !== false) loseOnePlant(sim, null);
+  }
 }
 
 // STARCHALLENGE_PLANTS_LOST(_SINGLE)
@@ -152,7 +160,7 @@ function onPlantLost(sim, p) {
   }
 
   const ep = p.extraProps || {};
-  if (ep.CountsToPlantLoss === false || ep.countsToPlantLoss === false) return;
+  if (p._lossCounted || ep.CountsToPlantLoss === false || ep.countsToPlantLoss === false) return;
   loseOnePlant(sim, at);
 }
 

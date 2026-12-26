@@ -1105,8 +1105,40 @@ export function installGridItemRuntime() {
       const snapRow = clamp(Math.round(ct.rowPos ?? ct.row), 0, ROWS - 1);
       ct.row = snapRow;
       for (const p of this.plants) {
-        if (p.cartRef === ct) p.row = snapRow;
+        if (p.cartRef !== ct) continue;
+        p.row = snapRow;
+        // leaving the zapped cell takes the plant out of the Wizard's remembered cell group for good, even if the cart
+        // comes back (see _revertWizardSheepPlant)
+        if (p.sheepedBy && p._sheepCast && !p._sheepByGridItem && snapRow !== p._sheepCast.cell) p._sheepCartedAway = true;
       }
+    },
+
+    // GridItemRailcart drag (sub_d3cff8 -> sub_d3d620 -> sub_d3dc68): the cart does not move while a plant of its cell
+    // blocks it: PlantFramework::vfunc_64 (sub_127185c; only Bramble Bush 0x10117e4, Fume-shroom 0xe11450, Squash
+    // 0xecfa20 and Teleportato Mine 0x100003c override it), or the type is in GRIDITEMPROPS.json
+    // RailcartGlobalProperties StationaryPlants, or in StationaryPlantfoodedPlants while plant-fooded (sub_1271f48).
+    // A Wizard's sheep is not a lock. The level editor has no locks.
+    _isCartLockedByPlant(ct) {
+      if (!ct || this.mode === "setup") return false;
+      const row = Math.round(ct.rowPos ?? ct.row);
+      const gridIdx = this._h2_ensureGridIndex();
+      const rail = gridIdx && gridIdx.railGlobalProps;
+      return this.plants.some((p) => {
+        if (!p || !(p.hp > 0) || p.col !== ct.col || p.row !== row) return false;
+        const pid = String(p.id || "").toLowerCase();
+        const chain = p.frameworkChain || [];
+        const fooded = (p.pfTimer || 0) > 0;
+        // Fume-shroom's override is only the Plant Food flag; the others read the framework's state once it is running
+        if (this._h2_hasItem(chain, "PlantFumeshroom")) {
+          if (fooded) return true;
+        } else {
+          const fw = p.m_framework;
+          if (p.squashState || (fw && fw.m_state && typeof fw.isPlantTargetableByZombie === "function" && fw.isPlantTargetableByZombie())) return true;
+        }
+        if (!rail) return false;
+        if (this._h2_evalListSpec(rail.StationaryPlants, [pid], chain)) return true;
+        return fooded && this._h2_evalListSpec(rail.StationaryPlantfoodedPlants, [pid], chain);
+      });
     },
 
     spawnGridItem(gid, col, row, extra = null) {

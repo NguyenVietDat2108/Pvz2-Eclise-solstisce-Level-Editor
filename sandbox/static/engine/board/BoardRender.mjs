@@ -3446,8 +3446,11 @@ export function installBoardRender() {
         const rowPlants = [];
         const mainColsInRow = new Set();
         for (const candP of (this.plants || [])) {
-          if (!candP || candP.isVisible === false) continue;
-          const pRowPos = (candP.cartRef && typeof candP.cartRef.rowPos === "number") ? candP.cartRef.rowPos : candP.row;
+          if (!candP || candP.isVisible === false || candP._sheepLost) continue;
+          // a Wizard's sheep is drawn where the plant was zapped, whatever the minecart does afterwards
+          const pRowPos = candP.sheepedBy && candP._sheepCast
+            ? candP._sheepCast.row
+            : (candP.cartRef && typeof candP.cartRef.rowPos === "number") ? candP.cartRef.rowPos : candP.row;
           if (clamp(Math.round(pRowPos), 0, ROWS - 1) !== row) continue;
           rowPlants.push(candP);
           const slotStr = String(candP.multiPlantLayerSlot || candP.multiPlantLayer || "main").toLowerCase();
@@ -3547,9 +3550,13 @@ export function installBoardRender() {
             continue;
           }
           const isBackVineOnly = vinePass === "back";
-          const pRowPos = typeof p._relocRowPos === "number"
-            ? p._relocRowPos
-            : ((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row);
+          const sheepSpot = p.sheepedBy && p._sheepCast ? p._sheepCast : null;
+          const onCartHere = sheepSpot ? sheepSpot.onCart : Boolean(p.cartRef);
+          const pRowPos = sheepSpot
+            ? sheepSpot.row
+            : typeof p._relocRowPos === "number"
+              ? p._relocRowPos
+              : ((p.cartRef && typeof p.cartRef.rowPos === "number") ? p.cartRef.rowPos : p.row);
           const relocLiftPx = typeof p._relocLiftPx === "number" ? p._relocLiftPx : 0;
           const parrotLiftPx = typeof p._parrotLiftOffsetY === "number" ? -p._parrotLiftOffsetY : 0;
           let bgNudgeX = 0;
@@ -3565,8 +3572,8 @@ export function installBoardRender() {
               bgNudgeY += (ia.r1 - ia.r2) * CELL_H * 0.32 * phase;
             }
           }
-          const footX = (p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W)) + bgNudgeX;
-          const footY = LAWN_Y + (pRowPos + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 10 : 0) + bgNudgeY;
+          const footX = (sheepSpot ? sheepSpot.x : p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W)) + bgNudgeX;
+          const footY = LAWN_Y + (pRowPos + PLANT_CELL_Y) * CELL_H - (onCartHere ? 10 : 0) + bgNudgeY;
           const isHpPlantEarly = this._h5_hasExactInList(p.frameworkChain || [], "PlantHotPotato");
           const fStage = isHpPlantEarly
             ? 0
@@ -3739,7 +3746,7 @@ export function installBoardRender() {
                 // Effect_PopAnim::SetPosition (0xac46dc) & SetCentered (0x12325f8): Plant::m_position (232+col*64, 222+row*76, 0) + (SheepOffset.mX, 0, SheepOffset.mY) with centered [0.5*w, 0.5*h] anchor
                 const shOff = p._sheepOffset || { mX: 0, mY: 20 };
                 const shPivotX = footX + Number(shOff.mX || 0) * BOARD_TO_PX;
-                const shPivotY = LAWN_Y + (pRowPos + (62.0 / 76.0)) * CELL_H - Number(shOff.mY ?? 20) * (CELL_H / 76.0) - (p.cartRef ? 10 : 0) + bgNudgeY;
+                const shPivotY = LAWN_Y + (pRowPos + (62.0 / 76.0)) * CELL_H - Number(shOff.mY ?? 20) * (CELL_H / 76.0) - (onCartHere ? 10 : 0) + bgNudgeY;
                 const shSize = (shPam && Array.isArray(shPam.size) && shPam.size.length >= 2) ? shPam.size : [390.0, 390.0];
                 const shCenterAnc = [Number(shSize[0] || 390.0) * 0.5, Number(shSize[1] || 390.0) * 0.5];
                 const shScaleY = (CELL_H / 152.0) / PAM_SCALE;

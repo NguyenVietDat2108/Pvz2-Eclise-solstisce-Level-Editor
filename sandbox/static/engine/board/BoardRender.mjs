@@ -2715,7 +2715,7 @@ export function installBoardRender() {
             : ((meta.isGoldOrPowerTile || meta.isTriggerTile || isSapTile) ? cy : (y + CELL_H * 0.72));
           const gScale = (gCustomAnc ? ((CELL_H / 152.0) / PAM_SCALE) : (isSapTile ? 1.0 : 0.94)) * gRsY;
           const gScaleXMul = (gCustomAnc ? ((CELL_W / 64.0) / (CELL_H / 76.0)) : 1.0) * (gRsX / Math.max(0.001, gRsY));
-          if (this._drawPamRig(ctx, gPam, gClip, gTime, cx, gPivotY, gScale, 1.0, gFilter, gScaleXMul, gCustomAnc, 0, null, gBlend)) {
+          if (this._drawPamRig(ctx, gPam, gClip, gTime, cx, gPivotY, gScale, 1.0, gFilter, gScaleXMul, gCustomAnc, 0, this._h5_gridFlashTint(g, meta), gBlend)) {
             continue;
           }
         }
@@ -2957,6 +2957,7 @@ export function installBoardRender() {
           if (meta && (meta.isGroundPass || meta.isPortal || meta.isPlank)) continue;
           if (this._h5_isArtOffScreen(g, meta)) continue;
           this._h5_enrichGridEntity(g, meta);
+          const gFlash = this._h5_gridFlashTint(g, meta);
 
           const gxCenter = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
           const x = gxCenter - CELL_W * 0.5;
@@ -2995,7 +2996,7 @@ export function installBoardRender() {
             // at its authored size and opacity (only the plant iceblock art is see-through) with 1:1 Board-Space anisotropic PAM scale
             const zIceScaleY = (CELL_H / 152.0) / PAM_SCALE;
             const zIceAnisoX = (CELL_W / 64.0) / (CELL_H / 76.0);
-            this._drawPamRig(ctx, iceZombieBackPam, "idle", 0, footX, zBlockY, zIceScaleY, 1.0, backFilter, zIceAnisoX, zCustomAnc, 0, null, null, hpMeltScaleY);
+            this._drawPamRig(ctx, iceZombieBackPam, "idle", 0, footX, zBlockY, zIceScaleY, 1.0, backFilter, zIceAnisoX, zCustomAnc, 0, gFlash, null, hpMeltScaleY);
             if (hpMeltScaleY < 0.999) {
               ctx.restore();
             }
@@ -3047,7 +3048,7 @@ export function installBoardRender() {
               ctx.scale(1, hpMeltScaleY);
               ctx.translate(0, -zBlockY);
             }
-            if (!this._drawPamRig(ctx, gPam, frontClip, frontIceTime, footX, zBlockY, zIceScaleY, 1.0, frontFilter, zIceAnisoX, zCustomAnc, 0, null, frontIceBlend, hpMeltScaleY) && iceZombieImg) {
+            if (!this._drawPamRig(ctx, gPam, frontClip, frontIceTime, footX, zBlockY, zIceScaleY, 1.0, frontFilter, zIceAnisoX, zCustomAnc, 0, gFlash, frontIceBlend, hpMeltScaleY) && iceZombieImg) {
               ctx.save(); ctx.globalAlpha = 0.65; ctx.drawImage(iceZombieImg, footX - 42, zBlockY - 122, 84, 130); ctx.restore();
             }
             if (hpMeltScaleY < 0.999) {
@@ -3076,7 +3077,7 @@ export function installBoardRender() {
               ? "POPANIM_BACKGROUNDS_HATSTAND"
               : (g.popAnim || (meta && meta.popAnim) || null);
             let gPam = (resolvedObsPamId ? this._getPam("popanim", resolvedObsPamId) : null) || this._getPam("grid", g.id);
-            let gPamTint = null;
+            let gPamTint = gFlash;
             if (!gPam && meta && meta.isGravestone && lowStandingId !== "gravestone_cowboy") {
               const primaryEntry = this._pamCache && resolvedObsPamId ? this._pamCache.get(`popanim:${String(resolvedObsPamId).toUpperCase()}`) : null;
               if (primaryEntry && !primaryEntry.loading && !primaryEntry.ok) {
@@ -3315,7 +3316,7 @@ export function installBoardRender() {
             let skipSubSegmentHpBar = false;
             const gHpFrac = (Number(g.maxHp) > 0 && Number.isFinite(Number(g.hp))) ? (Number(g.hp) / Number(g.maxHp)) : 1.0;
             let drewGridPam = lowStandingId === "gravestone_cowboy"
-              ? this._h5_drawCowboyGravestoneRig(ctx, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gObsScaleX * (gRsX / gRsY), gHpFrac, gCustomAnc)
+              ? this._h5_drawCowboyGravestoneRig(ctx, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gObsScaleX * (gRsX / gRsY), gHpFrac, gCustomAnc, gFlash)
               : this._drawPamRig(ctx, gPam, gClip, gTime, footX, gFootY + tombRiseOffsetY, gScale * gRsY, 1.0, gFilter, gObsScaleX * (gRsX / gRsY), gCustomAnc, 0, gPamTint, gRowBlend, applyHpGridMelt ? hpMeltScaleY : 1.0);
             if (!drewGridPam) {
               const railPref = meta && meta.isRailcart ? (meta.imagePrefix || "IMAGE_RAILCART_COWBOY") : null;
@@ -3645,6 +3646,7 @@ export function installBoardRender() {
               spawnElapsed: (pIceGrid && typeof pIceGrid.spawnElapsed === "number") ? pIceGrid.spawnElapsed : 99,
               damagePhases: (pIceGrid && pIceGrid.damagePhases) || (lk && lk.plantIcePhases) || null,
             };
+            pIceSpec._flashTint = pIceGrid ? this._h5_gridFlashTint(pIceGrid, this._h5_getGridMeta(pIceGrid)) : null;
             const hpMelterForPlant = (this.mode !== "setup" && Array.isArray(this.plants))
               ? this.plants.find((hpP) => hpP && hpP.col === p.col && hpP.row === p.row && (hpP._hpMeltProgress || 0) > 0 && this._h5_hasExactInList(hpP.frameworkChain || [], "PlantHotPotato"))
               : null;
@@ -3659,7 +3661,7 @@ export function installBoardRender() {
               ctx.scale(1, pIceSpec._hpMeltScaleY);
               ctx.translate(0, -iceEncaseY);
             }
-            this._drawPamRig(ctx, icePlantBackPam, "idle", 0, footX, iceEncaseY, 0.96, 0.85, backIceFilter, 1.0, [210.0, 250.0], 0, null, null, pIceSpec._hpMeltScaleY);
+            this._drawPamRig(ctx, icePlantBackPam, "idle", 0, footX, iceEncaseY, 0.96, 0.85, backIceFilter, 1.0, [210.0, 250.0], 0, pIceSpec._flashTint, null, pIceSpec._hpMeltScaleY);
             if (pIceSpec._hpMeltScaleY < 0.999) {
               ctx.restore();
             }
@@ -4232,7 +4234,7 @@ export function installBoardRender() {
             const pIceClip = playPFreezeStart ? "freeze_start" : "freeze_idle";
             const pIceTime = playPFreezeStart ? pIceEl : this.animTime;
             const pIceBlend = playPFreezeStart ? { _isOneShotSplat: true, _noRigBlend: true } : null;
-            if (!this._drawPamRig(ctx, icePlantFrontPam, pIceClip, pIceTime, footX, frontIceY, 0.96, 0.80, frontIceFilter, 1.0, [210.0, 250.0], 0, null, pIceBlend, pMeltSY) && icePlantImg) {
+            if (!this._drawPamRig(ctx, icePlantFrontPam, pIceClip, pIceTime, footX, frontIceY, 0.96, 0.80, frontIceFilter, 1.0, [210.0, 250.0], 0, pIceSpec && pIceSpec._flashTint, pIceBlend, pMeltSY) && icePlantImg) {
               ctx.save();
               ctx.globalAlpha = 0.72;
               ctx.drawImage(icePlantImg, footX - 48, footY - 88, 96, 98);
@@ -6351,7 +6353,26 @@ export function installBoardRender() {
       return calls.length > 0 ? calls : null;
     },
 
-    _h5_drawCowboyGravestoneRig(ctx, posX, posY, scaleMul = 1.0, alphaMul = 1.0, scaleXMul = 1.0, hpRatio = 1.0, customAnchor = null) {
+    // GridItemGravestone::vfunc_62 (0x1267934), GridItemBreakableTarget and GridItemLilyPad answer a hit with
+    // vfunc_64(0.25f) (unless the DamageInfo is no_flash); the colour is sub_dc463c's multiplicative boost, the one
+    // zombies use. Grid damage is applied at many places, so the hit is read off the HP that went down
+    _h5_gridFlashTint(g, meta) {
+      if (!g || !meta) return null;
+      const flashes = meta.isGravestone || meta.isEntityTargeting || meta.isZombieCondTarget || meta.isPlantCondTarget
+        || meta.isArcade || meta.isProtectorShield || String(g.id || "").toLowerCase() === "lilypad";
+      if (!flashes) return null;
+      const now = Number(this.time || 0);
+      const hp = Number(g.hp);
+      if (hp < g._flashHp) g._flashUntil = now + 0.25;
+      g._flashHp = hp;
+      const rem = Number(g._flashUntil || 0) - now;
+      if (!(rem > 0)) return null;
+      const u = Math.min(1, rem / 0.25);
+      const v = 255 + Math.min(4, Math.max(1, Math.ceil(u * u * 4))) * 60;
+      return `ZCOND_${v}_${v}_${v}`;
+    },
+
+    _h5_drawCowboyGravestoneRig(ctx, posX, posY, scaleMul = 1.0, alphaMul = 1.0, scaleXMul = 1.0, hpRatio = 1.0, customAnchor = null, tint = null) {
       const cwPam = this._getPam("popanim", "POPANIM_EFFECTS_TOMBSTONE_COWBOY_DAMAGE");
       if (!cwPam || !Array.isArray(cwPam.images) || !cwPam.images.length) return false;
       for (let ii = 0; ii < cwPam.images.length; ii++) {
@@ -6397,7 +6418,10 @@ export function installBoardRender() {
           sx * (dc[5] - ancX) + pivotX,
           sy * (dc[6] - ancY) + pivotY
         );
-        ctx.drawImage(atlasImg, im.sx ?? im.ax, im.sy ?? im.ay, im.sw ?? im.aw, im.sh ?? im.ah, 0, 0, im.aw, im.ah);
+        const rect = [im.sx ?? im.ax, im.sy ?? im.ay, im.sw ?? im.aw, im.sh ?? im.ah];
+        const tinted = tint && window.SolsticeAnimRig ? window.SolsticeAnimRig.getTintedSubSprite(atlasImg, ...rect, tint) : null;
+        if (tinted) ctx.drawImage(tinted, 0, 0, im.aw, im.ah);
+        else ctx.drawImage(atlasImg, ...rect, 0, 0, im.aw, im.ah);
         drewAny = true;
       }
       ctx.restore();

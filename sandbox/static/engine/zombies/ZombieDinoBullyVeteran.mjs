@@ -83,12 +83,12 @@ function isPlantEligibleForVeteranTarget(zombie, board, p) {
 }
 
 // Per Zombie::vfunc_108 (0xc41910) + PlantGroup (sub_133566c @ 0x133566c)
-function findAttackRectPlantGroup(zombie, board, prefoundTarget) {
+function findAttackRectPlantGroup(zombie, board, prefoundTarget, searchOnly = false) {
   if (!board || !Array.isArray(board.plants)) return null;
   let anchorPlant = null;
-  if (prefoundTarget && typeof prefoundTarget === "object" && prefoundTarget.hp > 0 && board.plants.includes(prefoundTarget) && isPlantEligibleForVeteranTarget(zombie, board, prefoundTarget)) {
+  if (!searchOnly && prefoundTarget && typeof prefoundTarget === "object" && prefoundTarget.hp > 0 && board.plants.includes(prefoundTarget) && isPlantEligibleForVeteranTarget(zombie, board, prefoundTarget)) {
     anchorPlant = prefoundTarget;
-  } else if (typeof zombie.cppEatTarget === "function") {
+  } else if (!searchOnly && typeof zombie.cppEatTarget === "function") {
     const liveEat = zombie.cppEatTarget();
     if (liveEat && board.plants.includes(liveEat) && isPlantEligibleForVeteranTarget(zombie, board, liveEat)) {
       anchorPlant = liveEat;
@@ -281,7 +281,8 @@ export class ZombieDinoBullyVeteran extends ZombieDinoBully {
     if (!b) return 0;
     const props = resolveVeteranProps(this, b);
     const smashDamage = Number(props.SmashDamage ?? 999999);
-    const grp = findAttackRectPlantGroup(this, b, this._smashAnchorPlant);
+    // vfunc_108 at the hit: a punch the wind moved looks again from where the zombie stands (no anchor, no eat target)
+    const grp = findAttackRectPlantGroup(this, b, this._smashAnchorPlant, this._blownMidAction);
     this._smashAnchorPlant = null;
     if (!grp || !grp.plants.length) return 0;
 

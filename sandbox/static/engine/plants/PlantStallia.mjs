@@ -178,9 +178,8 @@ function cppApplyNormalRadiusStallAndKnockback(_self, board, p) {
       !z.isZombossMech &&
       !z.isGeneralActor
     ) {
-      const minX = lawnX;
-      const maxX = lawnX + (cols + 0.35) * cellW;
-      const dstXSt = Math.max(minX, Math.min(maxX, z.x + kbTiles * 64.0 * boardToPx));
+      // PlantStallia::vfunc_86 (0xe8591c): destination = zombie x + Knockback * 64, never clamped to the lawn
+      const dstXSt = Math.max(lawnX, z.x + kbTiles * 64.0 * boardToPx);
       z.eating = false;
       z.launchArc = {
         startX: z.x,

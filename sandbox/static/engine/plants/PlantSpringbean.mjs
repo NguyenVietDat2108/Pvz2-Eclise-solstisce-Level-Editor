@@ -166,7 +166,9 @@ function cppBounceSpringbeanZombie(self, board, p, z, props, isPlantFood) {
 
   const zRow = Math.max(0, Math.min(rows - 1, Math.round(z.visualRow ?? z.row ?? 0)));
   const zCol = Math.floor((z.x - lawnX) / cellW);
-  let dstX = Math.max(lawnX, Math.min(lawnX + (cols + 0.35) * cellW, z.x + kbOffBoard * bpx));
+  // sub_eb3138: destination = zombie x + KnockbackOffset, never clamped to the lawn, so a bounce from the right
+  // columns lands off screen (a hostile zombie there just walks back in)
+  let dstX = Math.max(lawnX, z.x + kbOffBoard * bpx);
   let dstRow = zRow;
 
   const stageMod = board.catalog && board.catalog.levelModules && board.catalog.levelModules[board.stageId];

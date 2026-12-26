@@ -296,6 +296,18 @@ body {
   white-space: nowrap;
   margin-left: auto;
 }
+/* The battle read-outs change length every frame, so they get a row of their own: sharing the last button row made
+   the bar flip between two and three rows, which moved the lawn up and down (measured at 1366 px: 62 <-> 81 px). */
+.play-subbar .sub-right {
+  flex: 1 1 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+/* "Tạm dừng" / "Tiếp tục": the same width, so pausing cannot re-wrap the bar either */
+#btnSimPause {
+  min-width: 68px;
+}
 /* Wave bar (design mode): one button per wave; the lawn shows the picked wave's zombies */
 .wave-bar {
   flex-basis: 100%;

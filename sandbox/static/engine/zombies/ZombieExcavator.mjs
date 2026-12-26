@@ -249,6 +249,20 @@ export class ZombieExcavator extends Zombie {
     return true;
   }
 
+  // ZombieExcavator::vfunc_71 (0xba0c34): condition 11 (tossed) sends it back to ZS_Walk (state 1), and vfunc_205
+  // (0xba28ec) does the same from the shovel state, so the plant it was about to dig stays where it is. The default
+  // runtime's windup has no state machine of its own, so a toss has to drop it here.
+  cppCancelShovelOnToss() {
+    const pwa = this._pendingWindupAction;
+    if (!pwa || pwa.kind !== "excavator_shovel") return false;
+    this._pendingWindupAction = null;
+    this._excavatorShovelTarget = null;
+    this.smashClip = "";
+    this.smashTimer = 0;
+    this.smashElapsed = 0;
+    return true;
+  }
+
   // ZombieExcavator::vfunc_35 @ 0xba11e0
   applyDamage(damageOrFlagSet, board = null) {
     this.initDamageVisualStage();

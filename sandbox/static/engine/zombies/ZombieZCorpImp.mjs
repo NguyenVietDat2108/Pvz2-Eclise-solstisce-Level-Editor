@@ -70,7 +70,7 @@ export class ZombieZCorpImp extends ZombieImp {
         }
       }
     }
-    if (!tpZ && pwa) {
+    if (!tpZ && pwa && !this._blownMidAction) {
       const cand = (pwa.targetPlant && pwa.targetPlant.hp > 0 && Array.isArray(b.plants) && b.plants.includes(pwa.targetPlant) && pwa.targetPlant.row === this.row)
         ? pwa.targetPlant
         : (Array.isArray(b.plants)

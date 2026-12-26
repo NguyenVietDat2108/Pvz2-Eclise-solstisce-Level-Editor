@@ -245,7 +245,8 @@ export function stepMinecartsAndGridItems(sim, dt, caches) {
             if (!z || z.hp <= 0 || z.hypnotized || sim._isZombieOffGround(z) || z.bleedingOut || z.mowedDown || z.row !== g.row) continue;
             const zHitB = sim._getZombieCollisionRectBoard(z);
             if (sim._rectsOverlapStrictBoard(sBoardRect, zHitB) || Math.abs(z.x - sxSeed) <= 28 * BOARD_TO_PX) {
-              sim._damageZombie(z, sDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
+              // GridItemBombegranateSeeds::vfunc_68 (0xf33fe4): DamageInfo flags 0x800 (ash_death) only
+              sim._damageZombie(z, sDmg, false, [], false, { damageFlags: ["ash_death"], explosion: true });
             }
           }
         }

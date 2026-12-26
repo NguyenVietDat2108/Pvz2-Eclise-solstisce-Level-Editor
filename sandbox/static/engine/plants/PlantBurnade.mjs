@@ -161,8 +161,9 @@ function cppTriggerBurnadeTossAndTag(fw, board, targetZ, props) {
             const ozRow = typeof oz.visualRow === "number" ? oz.visualRow : Number(oz.row ?? 0);
             const ozY = vp.lawnY + (ozRow + 0.5) * vp.cellH;
             if (Math.hypot(oz.x - exX, ozY - exY) <= blastRadiusPx) {
-              board._damageZombie(oz, blastDmg, true, [], false, {
-                damageFlags: ["fire", "explosive", "bypass_shield"],
+              // sub_80fc04: DamageInfo flags 0x800 (ash_death) only
+              board._damageZombie(oz, blastDmg, false, [], false, {
+                damageFlags: ["ash_death"],
                 explosion: true,
               });
             }
@@ -170,7 +171,7 @@ function cppTriggerBurnadeTossAndTag(fw, board, targetZ, props) {
           // sub_80fc04 -> sub_c488fc: ensure carrier zombie itself dies from the internal timed explosion
           if (targetZ.hp > 0 && board.zombies.includes(targetZ)) {
             board._damageZombie(targetZ, Math.max(blastDmg, (targetZ.hp || 0) + (targetZ.armorHp || 0) + 100), true, [], false, {
-              damageFlags: ["fire", "explosive", "bypass_shield"],
+              damageFlags: ["ash_death", "bypass_shield", "bypass_armor"], // forced death of the carrier
               explosion: true,
             });
           }

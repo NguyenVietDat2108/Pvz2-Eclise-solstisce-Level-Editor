@@ -203,8 +203,9 @@ function cppDetonateNoctarineAndSpawnClouds(self, board, tierProps = null) {
       const zc = (z.x - lawnX) / cellW;
       if (Math.abs(z.row - p.row) <= 1 && Math.abs(zc - (p.col + 0.5)) <= 1.75) {
         if (finalDmg > 0 && typeof b._damageZombie === "function") {
-          const flags = act0.Burns ? ["fire", "ash_death", "bypass_shield"] : ["bypass_shield"];
-          b._damageZombie(z, finalDmg, true, [], Boolean(act0.Burns), { damageFlags: flags });
+          // sub_1272260: a Burns action makes 0xA10 (hits_shield_and_body | fire | ash_death), otherwise no flags
+          const flags = act0.Burns ? ["hits_shield_and_body", "fire", "ash_death"] : [];
+          b._damageZombie(z, finalDmg, false, [], Boolean(act0.Burns), { damageFlags: flags });
         }
         z._noctarineGasTimer = Math.max(Number(z._noctarineGasTimer || 0), gasDur);
       }

@@ -298,14 +298,10 @@ function cppDetonateTeleportatoMine(self, board, prof, _props, drSpec) {
       dur: 1.1,
     });
   }
+  // ComponentDamageRadius (sub_cfb434 -> 0xcfb460): exactly the POWERS DamageProps.DamageFlags
   const rawFlags = (drSpec && drSpec.DamageProps && Array.isArray(drSpec.DamageProps.DamageFlags))
     ? [...drSpec.DamageProps.DamageFlags]
     : ["hits_shield_and_body", "no_bleed_on_death"];
-  for (const extraFlag of ["instantly_fatal", "bypass_shield"]) {
-    if (!rawFlags.includes(extraFlag)) {
-      rawFlags.push(extraFlag);
-    }
-  }
   if (Array.isArray(board.zombies) && typeof board._damageZombie === "function") {
     for (let zi = board.zombies.length - 1; zi >= 0; zi--) {
       const z = board.zombies[zi];
@@ -314,7 +310,7 @@ function cppDetonateTeleportatoMine(self, board, prof, _props, drSpec) {
       }
       const distTiles = Math.hypot((Number(z.x || 0) - cx) / cellW, Number(z.row || 0) - Number(p.row || 0));
       if (distTiles <= radiusTiles + 0.25) {
-        board._damageZombie(z, baseDamage, true, [], false, {
+        board._damageZombie(z, baseDamage, false, [], false, {
           damageFlags: rawFlags,
           potatoExplosion: baseDamage >= 1000,
         });

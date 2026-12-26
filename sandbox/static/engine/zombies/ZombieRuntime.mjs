@@ -4332,7 +4332,9 @@ export function installZombieRuntime() {
         || flagSet.has("lobbed")
         || flagSet.has("catapult")
         || zapBypassesShield
-        || isAshFlag
+        // Armor::vfunc_13 (0x11519a0) skips armor only for flag bits 2 / 3, ash_death (bit 11) is not one of them:
+        // an explosion with flags 0x800 is soaked by a screen door. Other ash damage is left as it was
+        || (isAshFlag && !(opts && opts.explosion))
         || isFatalFlag
         || isSuperFatal
         || isMowerFlag
@@ -4362,6 +4364,11 @@ export function installZombieRuntime() {
         rawScaled *= z.fireDamageMult;
       }
       let dmg = rawScaled > 0 ? Math.ceil(rawScaled * 100) / 100 : 0;
+      // Zombie::vfunc_35 (0xc43b90, asm 0xc4449c..0xc444f8): the hit's flags (kept at [sp,#0x10]) are tested for bit 4
+      // (hits_shield_and_body) after every armor has taken its share; when it is set the ORIGINAL damage is restored for
+      // the body, whatever the armor is. This is how Cherry Bomb, Jalapeno... pierce cones, buckets and helmets
+      const fullHit = dmg;
+      const bodyHit = () => (hitsShieldAndBody ? Math.max(dmg, fullHit) : dmg);
 
       const checkInstantDropBird = (cEnumVal) => {
         if (cEnumVal === 3 && (z.isSeagull || z.isParrot || z.isDove)) {
@@ -4520,12 +4527,8 @@ export function installZombieRuntime() {
             if (z.isExcavator && ar.invincible && ar.droppable && ar.maxHp <= 1) {
               dmg = 0;
             } else {
-              // Zombie::vfunc_35 (0xc43b90 @ line 569): bit 4 (hits_shield_and_body) damages shield armors and restores full rawScaled damage for helm/body armors and zombie body HP
-              if (hitsShieldAndBody && ar.shield && !ar.helm) {
-                dmg = rawScaled > 0 ? Math.ceil(rawScaled * 100) / 100 : 0;
-              } else {
-                dmg = ar.absorboverflow ? 0 : Math.max(0, dmg - oldArmorHp);
-              }
+              // Zombie::vfunc_35 chains each armor's left-over into the next one (bit 4 is applied after this loop)
+              dmg = ar.absorboverflow ? 0 : Math.max(0, dmg - oldArmorHp);
             }
           }
           if (!ar.invincible && ar.hp <= 0 && !ar.broken) {
@@ -4536,7 +4539,7 @@ export function installZombieRuntime() {
             this._h3_syncArmorDamageLayer(ar);
             this._w5c_execEntityArmorActions(z, ar, "Destroy", 0);
             if (ar.droppable) {
-              const willKillBody = dmg >= z.hp && !flagSet.has("hits_only_shield");
+              const willKillBody = bodyHit() >= z.hp && !flagSet.has("hits_only_shield");
               // Zombie::vfunc_138 (0xc521ec) & sub_1272260 (0x1272260): ash/lightning kills incinerate without dropping limbs or armor
               const nonAshExplosion = !isAshFlag && !isZapFlag && Boolean(opts && (opts.potatoExplosion || opts.explosion));
               if (willKillBody && (isFatalFlag || nonAshExplosion)) {
@@ -4555,7 +4558,7 @@ export function installZombieRuntime() {
               else this._dropStiltwalkerStilts(z);
               if (typeof z.onFatalDeath === "function") z.onFatalDeath(this);
             }
-            if (z.isSarcophagus && !ar.helm && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
+            if (z.isSarcophagus && !ar.helm && !z.sarcophagusBroken && z.hp > bodyHit() && this.zombies.includes(z)) {
               // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114): enter state 16 break_power + Play_CamelPanel_Break
               if (!z._pharaohCoreInited) {
                 z._pharaohCoreInited = true;
@@ -4592,7 +4595,7 @@ export function installZombieRuntime() {
                 }
               }
             }
-            if (ar.isTopOverheadShield && z.hp > dmg) {
+            if (ar.isTopOverheadShield && z.hp > bodyHit()) {
               const rtsPam = this._getPam("zombie", z.assetId || z.id);
               const rtsRig = window.SolsticeAnimRig;
               if (rtsPam && rtsRig && rtsRig.hasClip && rtsRig.hasClip(rtsPam, "shield_off")) {
@@ -4627,7 +4630,7 @@ export function installZombieRuntime() {
             z.barrelBroken = true;
             if (!fireHit && !z._suppressDeathSpawns) this._popPirateBarrelImps(z);
           }
-          if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
+          if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > bodyHit() && this.zombies.includes(z)) {
             // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114)
             if (!z._pharaohCoreInited) {
               z._pharaohCoreInited = true;
@@ -4661,7 +4664,7 @@ export function installZombieRuntime() {
             z.barrelBroken = true;
             if (!fireHit && !z._suppressDeathSpawns) this._popPirateBarrelImps(z);
           }
-          if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > dmg && this.zombies.includes(z)) {
+          if (z.isSarcophagus && !z.sarcophagusBroken && z.hp > bodyHit() && this.zombies.includes(z)) {
             // ZombiePharaoh::vfunc_187 (0xb1f040), ZombiePharaoh::vfunc_115 (0xb1f108) & ZombiePharaoh::vfunc_204 (0xb1f114)
             if (!z._pharaohCoreInited) {
               z._pharaohCoreInited = true;
@@ -4683,9 +4686,7 @@ export function installZombieRuntime() {
         }
       }
 
-      if (hitsShieldAndBody && !(Array.isArray(z.armors) && z.armors.some((a) => a && (!a.shield || a.helm) && !a.passdamage && !a.invincible))) {
-        dmg = rawScaled > 0 ? Math.ceil(rawScaled * 100) / 100 : 0;
-      }
+      dmg = bodyHit();
       if (flagSet.has("hits_only_shield")) {
         dmg = 0;
       }

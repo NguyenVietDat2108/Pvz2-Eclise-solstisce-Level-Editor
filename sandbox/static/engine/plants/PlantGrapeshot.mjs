@@ -112,12 +112,9 @@ function cppDetonateGrapeshotExplosion(self, board, p, resolvedProf, cx, footY) 
     return (dx * dx + dy * dy) <= (expRadBu * expRadBu);
   };
 
-  const actFlags = Array.isArray(p.actionDamageFlags)
-    ? p.actionDamageFlags.filter((fl) => String(fl || "").toLowerCase() !== "instantly_fatal")
-    : [];
-  if (!actFlags.some((fl) => String(fl || "").toLowerCase() === "bypass_shield")) {
-    actFlags.push("bypass_shield");
-  }
+  // sub_1272260: Grapeshot's explode action does not Burn, its DamageInfo has no flags (p.actionDamageFlags holds
+  // the grape projectile's lobbed / shooter flags, which are not the blast's): armor absorbs first
+  const actFlags = [];
 
   let hitCount = 0;
   if (Array.isArray(board.zombies) && typeof board._damageZombie === "function") {
@@ -135,7 +132,7 @@ function cppDetonateGrapeshotExplosion(self, board, p, resolvedProf, cx, footY) 
             mHeight: 76.0,
           };
       if (zRectB && circleHitsRect(zRectB.mX, zRectB.mY, zRectB.mWidth, zRectB.mHeight)) {
-        board._damageZombie(z, centerDmg, true, [], false, { damageFlags: actFlags, explosion: true });
+        board._damageZombie(z, centerDmg, false, [], false, { damageFlags: actFlags, explosion: true });
         hitCount++;
       }
     }

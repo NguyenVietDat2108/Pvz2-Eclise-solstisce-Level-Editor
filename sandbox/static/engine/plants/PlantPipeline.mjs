@@ -2892,9 +2892,12 @@ export function stepPlants(sim, dt, caches) {
       }
       const isContainerSpawner = Boolean(artCenter && Number(artCenter.x || 0) >= 50000 && rawCycle > 0 && rawCycle < 50000);
       if (isContainerSpawner) {
-        p.fireTimer = (typeof p.fireTimer === "number" ? p.fireTimer : 0) - dt;
-        if (p.fireTimer <= 0) {
-          p.fireTimer = Math.max(0.1, rawCycle);
+        // PlantZoybeanPod::vfunc_14 (0xf82728) binds sub_f827d0 (0xf827d0) to the rig's smoke_open command, which
+        // spawns ZombieTypeToSpawn (sub_f832c8); ZOMBIE_DUMMY_ZOYBEAN.PAM fires it on frame 1 of its 151-frame idle
+        // at 30 fps. CycleTime only times the pod's states (sub_f81bd0), and fireTimer is parked at 999999 by the class
+        p._zoyOpenIn = (p._zoyOpenIn ?? 1 / 30) - dt;
+        if (p._zoyOpenIn <= 0) {
+          p._zoyOpenIn += 151 / 30;
           if (spawnZid && sim.zombieMap && sim.zombieMap.has(spawnZid.toLowerCase())) {
             sim.spawnZombie(spawnZid, p.row, LAWN_X + (p.col + 0.5) * CELL_W, false, {
               hypnotized: false,

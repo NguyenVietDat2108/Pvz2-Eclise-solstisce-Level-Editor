@@ -290,6 +290,7 @@ export function installBoardInput() {
           }
           if (drag.kind === "cart_slide" && drag.cart) {
             const ct = drag.cart;
+            if (this._isCartLockedByPlant(ct)) return;
             const rawRow = (c.wy - LAWN_Y) / CELL_H - 0.5;
             ct.rowPos = clamp(rawRow, drag.segStart, drag.segEnd);
             ct.targetRow = ct.rowPos;
@@ -1055,11 +1056,8 @@ export function installBoardInput() {
         const activeSandboxBr = this.godSandbox && this.hooks.getActiveBrush ? this.hooks.getActiveBrush() : null;
         if (this.selectedSeedIdx === -1 && this.toolMode === null && !activeSandboxBr) {
           if (this.battlePhase === "playing" && !this.outcome && tapOffLawnObjective(this, c.wx, c.wy)) return;
-          const _isCartLockedBySheep = (ct) => Boolean(
-            ct && Array.isArray(this.plants) && this.plants.some((p) => p && p.hp > 0 && p.cartRef === ct && p.sheepedBy && (typeof this._isSheepSourceActive === "function" ? this._isSheepSourceActive(p) : (p.sheepedBy.hp > 0 && Array.isArray(this.zombies) && this.zombies.includes(p.sheepedBy))))
-          );
           const hitCart = this._hitMinecartWorld(c.wx, c.wy);
-          if (hitCart && !_isCartLockedBySheep(hitCart)) {
+          if (hitCart && !this._isCartLockedByPlant(hitCart)) {
             const seg = this._getRailSegmentBounds(hitCart.col, Math.round(hitCart.rowPos ?? hitCart.row), hitCart);
             if (seg && seg.segEnd > seg.segStart) {
               this.dragInteraction = {
@@ -1075,7 +1073,7 @@ export function installBoardInput() {
               return;
             }
           } else if (c.valid && this.railMask[c.col] && this.railMask[c.col][c.row]) {
-            const candCarts = this.carts.filter((ct) => ct.col === c.col && !_isCartLockedBySheep(ct));
+            const candCarts = this.carts.filter((ct) => ct.col === c.col && !this._isCartLockedByPlant(ct));
             for (const ct of candCarts) {
               const seg = this._getRailSegmentBounds(ct.col, Math.round(ct.rowPos ?? ct.row), ct);
               if (seg && c.row >= seg.segStart && c.row <= seg.segEnd) {

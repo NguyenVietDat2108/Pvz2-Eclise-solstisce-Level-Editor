@@ -3972,15 +3972,49 @@
     if (field) field.value = wc.waveCount;
   }
 
+  // The wave list moves sideways with the wheel anywhere over the wave bar, or by holding it and dragging
+  function bindWaveListScroll() {
+    const pills = $("waveBarPills");
+    $("waveBar").addEventListener("wheel", (ev) => {
+      if (ev.target === $("wbFlagEvery")) return; // there the wheel steps the number
+      ev.preventDefault();
+      const unit = ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? pills.clientWidth : 1; // lines, pages, pixels
+      pills.scrollLeft += (ev.deltaY + ev.deltaX) * unit;
+    }, { passive: false });
+
+    let drag = null;
+    let swallowClick = false;
+    pills.addEventListener("pointerdown", (ev) => {
+      // the scrollbar drags itself, and a finger already scrolls the list natively
+      const onScrollbar = ev.clientY >= pills.getBoundingClientRect().top + pills.clientHeight;
+      if (ev.button === 0 && ev.pointerType !== "touch" && !onScrollbar) drag = { x: ev.clientX, left: pills.scrollLeft, moved: false };
+    });
+    window.addEventListener("pointermove", (ev) => {
+      if (!drag) return;
+      if (!(ev.buttons & 1)) { drag = null; return; } // released where no pointerup reached the page
+      const dx = ev.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return; // a shaky click still picks the wave
+      drag.moved = true;
+      pills.scrollLeft = drag.left - dx;
+    });
+    const endDrag = () => {
+      if (drag && drag.moved) {
+        swallowClick = true; // letting go after a drag must not pick the wave under the pointer
+        setTimeout(() => { swallowClick = false; });
+      }
+      drag = null;
+    };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    pills.addEventListener("click", (ev) => { if (swallowClick) ev.stopPropagation(); }, true);
+  }
+
   function bindWaveSequencer() {
     $("wbAdd").onclick = () => {
       $("btnAddWave").onclick();
       if (!activeBrush && currentDockTab !== "zombies") switchToDockTab("zombies");
     };
-    $("waveBarPills").addEventListener("wheel", (ev) => {
-      ev.preventDefault();
-      $("waveBarPills").scrollLeft += ev.deltaY + ev.deltaX;
-    }, { passive: false });
+    bindWaveListScroll();
     $("wbDup").onclick = () => $("btnDupWave").onclick();
     $("wbDel").onclick = () => $("btnDelWave").onclick();
     $("wbFlagEvery").oninput = () => {
@@ -4207,6 +4241,8 @@
     if (STATE) renderWaves();
   });
 
+  let waveBarShown = { waves: null, idx: -1 }; // the pick the wave list was last scrolled to
+
   // Wave bar over the lawn (design mode): pick, add and remove waves without opening the level settings panel.
   // The lawn shows the picked wave's zombies (Board._buildSetupWaveQueue).
   function renderWaveBar() {
@@ -4254,8 +4290,13 @@
       ? `Bấm ô sân: ${activeBrush.name} phục kích · Bấm ngoài sân: đi bộ vào · Chuột phải để bớt`
       : "Chọn zombie ở khay Quái: thả vào sân = phục kích, thả ngoài sân (bên phải) = đi bộ vào";
     $("wbHint").title = $("wbHint").textContent;
+    // bring the picked wave into the middle only when the pick changes: any other redraw (another brush, a zombie
+    // dropped) leaves the list where the user scrolled it
     const active = pills.querySelector(".wb-pill.active");
-    if (active) pills.scrollLeft = Math.max(0, active.offsetLeft - pills.clientWidth / 2);
+    if (active && (waveBarShown.waves !== waves || waveBarShown.idx !== selectedWaveIdx)) {
+      pills.scrollLeft = Math.max(0, active.offsetLeft - pills.clientWidth / 2);
+      waveBarShown = { waves, idx: selectedWaveIdx };
+    }
   }
 
   function selectWave(idx) {

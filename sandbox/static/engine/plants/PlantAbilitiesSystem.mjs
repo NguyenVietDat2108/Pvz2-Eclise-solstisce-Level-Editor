@@ -174,7 +174,8 @@ export function bounceZombieWithSpringbean(sim, p, z, pProps, isStrong = false) 
   const zRow = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);
   const zCol = Math.floor((z.x - LAWN_X) / CELL_W);
 
-  let dstX = clamp(z.x + kbOffBoard * BOARD_TO_PX, LAWN_X, LAWN_X + (COLS + 0.35) * CELL_W);
+  // sub_eb3138: no right-edge clamp, so a bounce from the right columns lands off screen
+  let dstX = Math.max(LAWN_X, z.x + kbOffBoard * BOARD_TO_PX);
   let dstRow = zRow;
 
   if (hasPlankPit) {
@@ -885,10 +886,15 @@ export function shovelCellPlantsArc(sim, z, srcCol, row, preferredDist = 3) {
   // drowns there) and take the one closest to col + PreferredDistanceToThrowPlant, ties going to the nearer cell.
   // The end of the scan counts as column 10 (off the board, sub_9e8cd8: column > 8)
   const targetCol = srcCol + Math.max(1, preferredDist);
+  // sub_ba1c70 (0xba1c70): the cells under the left and right edges of the zombie's current hit rect (vfunc_20;
+  // sub_9b15d0: col = trunc((x - 200) / 64)) are never landing cells. With the right edge off the grid nothing is excluded
+  const zRect = z && typeof sim._getZombieCollisionRectBoard === "function" ? sim._getZombieCollisionRectBoard(z) : null;
+  const zRightCol = zRect ? Math.trunc((zRect.mX + zRect.mWidth - 200) / 64) : -1;
+  const zombieCols = zRightCol >= 0 && zRightCol < COLS ? [Math.trunc((zRect.mX - 200) / 64), zRightCol] : [];
   let nearCol = -1; // last free cell short of targetCol
   let destCol = -1;
   for (let c = srcCol + 1; c < COLS; c++) {
-    if (isCellBlockedByRelocObstacle(sim, c, row)) continue;
+    if (zombieCols.includes(c) || isCellBlockedByRelocObstacle(sim, c, row)) continue;
     // a plant already on its way keeps its new col (startPlantRelocation sets it at once)
     if (sim.plants.some((op) => op && Number(op.hp) > 0 && op.row === row && op.col === c)) continue;
     if (c < targetCol) {
@@ -901,8 +907,15 @@ export function shovelCellPlantsArc(sim, z, srcCol, row, preferredDist = 3) {
   if (destCol < 0 && nearCol >= 0 && targetCol - nearCol <= Math.abs(COLS + 1 - targetCol)) destCol = nearCol;
   for (const p of cellMovable) {
     const pm = getPlantMeta(sim, p);
-    const isMine = hasExact((pm && pm.frameworkChain) || p.frameworkChain || [], "PlantPotatomine");
+    const fw = (pm && pm.frameworkChain) || p.frameworkChain || [];
+    const isMine = hasExact(fw, "PlantPotatomine");
     if (destCol >= 0) {
+      // sub_12797a8 -> PlantGuacodile::vfunc_84 (0xdf8fe8) starts its rush (sub_df8550) and returns true, so
+      // sub_9e92f0 (0x9e9894) does not toss it
+      if (hasExact(fw, "PlantGuacodile") && p.m_framework && typeof p.m_framework.canPlantPerformAttackNow === "function") {
+        p.m_framework.canPlantPerformAttackNow(sim);
+        continue;
+      }
       const moved = startPlantRelocation(sim, p, destCol, row, {
         dir: 1,
         forceArc: true,

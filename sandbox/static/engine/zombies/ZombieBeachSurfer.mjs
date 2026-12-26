@@ -175,7 +175,8 @@ export class ZombieBeachSurfer extends Zombie {
     let targetCol = Math.max(0, curCol - 1);
     let targetRow = Number(this.row || 0);
 
-    const slamTarget = this._surferSlamTarget || this.cppFindTargetInAttackRect(b);
+    // sub_ad0bf8 looks again where the surfer stands: a slam the wind moved forgets the plant it started on
+    const slamTarget = (this._blownMidAction ? null : this._surferSlamTarget) || this.cppFindTargetInAttackRect(b);
     if (slamTarget && typeof slamTarget.col === "number") {
       targetCol = Math.max(0, Math.min(cols - 1, Number(slamTarget.col)));
       if (typeof slamTarget.row === "number") targetRow = Number(slamTarget.row);

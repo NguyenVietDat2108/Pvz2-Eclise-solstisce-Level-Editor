@@ -11,8 +11,10 @@ function cppResolvePlantEntity(self) {
 }
 
 function cppResolveSunActionBounds(p, pProps) {
-  const actions = (pProps && Array.isArray(pProps.Actions) && pProps.Actions)
-    || (p && Array.isArray(p.actions) && p.actions)
+  // p.actions carries the tier's PLANTLEVELS overrides (sunflower ActionCooldownMin/Max 24 / 24 / 34);
+  // the props sheet's Actions are the base values, so they only serve as a fallback
+  const actions = (p && Array.isArray(p.actions) && p.actions.length && p.actions)
+    || (pProps && Array.isArray(pProps.Actions) && pProps.Actions)
     || (p && p.profile && Array.isArray(p.profile.actions) && p.profile.actions)
     || [];
   const sunAction = actions.find((act) => act && String(act.Type || "").toLowerCase() === "sun") || actions[0] || {};

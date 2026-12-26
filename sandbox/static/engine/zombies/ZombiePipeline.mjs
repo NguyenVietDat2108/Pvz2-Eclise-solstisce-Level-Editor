@@ -276,6 +276,18 @@ function stepZombieParachute(sim, z, dt, spdFactor, zProps) {
   return Boolean(z.parachutePhase);
 }
 
+// Zombie::vfunc_108 (0xc41910): a melee hit takes the frontmost plant inside the attack rect at the moment it lands
+// (Gargantuar vfunc_170 0xb30cc0, DinoBully 0xb0c858, Surfer sub_ad0bf8, All-Star 0xbb8a90). Used for an action the wind
+// moved; an unmoved zombie still has the target it started on in reach
+function meleeVictimInReach(sim, z) {
+  const atk = sim._getZombieAttackRectBoard(z);
+  const layer = (p) => (p.isVine || p.isArmorPlant ? 1 : 0);
+  return sim.plants
+    .filter((p) => p && p.hp > 0 && p.row === z.row && !p.isPad && !p.invulnerable && !p.isMint && sim._isPlantTargetable(p) &&
+      sim._rectsOverlapStrictBoard(atk, sim._getPlantCollisionRectBoard(p)))
+    .sort((a, b) => b.col - a.col || layer(b) - layer(a))[0] || null;
+}
+
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   // ZombiePianoSubsystem::vfunc_13 (0xc1bad4) & sub_c1c0ec (0xc1c0ec): live un-disabled ZombiePiano within boardX <= 800.0 BU keeps cowboys continuously dancing
@@ -479,6 +491,7 @@ export function stepZombies(sim, dt, ch, caches) {
         z.zHeightBoard = z.launchLiftY / (CELL_H / 76.0);
       }
       z.eating = false;
+      if (typeof z.cppCancelShovelOnToss === "function") z.cppCancelShovelOnToss();
       if (typeof z.launchThrownImpArc === "function" && !z._impArcActive && !z.launchArc.onLand) {
         const endBx = 200.0 + ((Number(z.launchArc.endX || z.x) - LAWN_X) / CELL_W) * 64.0;
         const apexBu = (Number(z.launchArc.apexPx || 95.0) / CELL_H) * 76.0;
@@ -1755,10 +1768,13 @@ export function stepZombies(sim, dt, ch, caches) {
         }
       }
     }
+    // sub_c56f40 (Hurrikale's push) only slides the zombie (vfunc_13): no state change, so it keeps walking and its action
+    // keeps playing at the chilled rate. A melee hit is looked up where the zombie stands when it lands (see
+    // meleeVictimInReach); the Excavator's dig keeps its plant (user-confirmed 2026-12-26: the push does not cancel it)
+    if (!(z.smashTimer > 0)) z._blownMidAction = false;
     if ((z._hurrikaleBlownTimer || 0) > 0) {
       z._hurrikaleBlownTimer = Math.max(0, z._hurrikaleBlownTimer - dt);
-      z.eating = false;
-      continue;
+      if (z.smashTimer > 0) z._blownMidAction = true;
     }
     // Buttered Swashbuckler swinging over plankless water immediately loses grip and falls into the drink
     if (z.swingState && !z.swingState.released && (z.butterTimer || 0) > 0 && sim._checkZombieWaterDropDrown(z)) {
@@ -2560,7 +2576,12 @@ export function stepZombies(sim, dt, ch, caches) {
           }
           if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Beach_Surfer_Board_Slam_Impact");
 
-          const tCol = clamp(Number(pwa.targetCol ?? Math.floor((z.x - LAWN_X) / CELL_W)), 0, COLS - 1);
+          let tCol = clamp(Number(pwa.targetCol ?? Math.floor((z.x - LAWN_X) / CELL_W)), 0, COLS - 1);
+          if (z._blownMidAction) {
+            // sub_ad0bf8: the board lands one cell ahead of where the surfer is now, or on the target's cell
+            const hit = meleeVictimInReach(sim, z);
+            tCol = hit ? hit.col : clamp(Math.floor((sim._screenToBoardX(z.x) - 200) / 64) - 1, 0, COLS - 1);
+          }
           const tRow = clamp(Number(pwa.targetRow ?? z.row), 0, ROWS - 1);
           const inWaterCell = typeof sim.tideCol === "number" && sim.tideCol < COLS && tCol >= sim.tideCol;
           const hadLilyPad = cellHasLilyPad(sim, tCol, tRow);
@@ -2830,11 +2851,14 @@ export function stepZombies(sim, dt, ch, caches) {
           };
         } else if (pwa.kind === "rockpuncher_smash") {
           if (typeof sim._playSfx === "function") sim._playSfx("Play_Zomb_Egypt_Gargantuar_Mvmt_Attack_Weapon_Impact");
-          const pCol = pwa.targetCol;
+          const blownHit = z._blownMidAction ? meleeVictimInReach(sim, z) : null;
+          const pCol = blownHit ? blownHit.col : pwa.targetCol;
           const pRow = pwa.targetRow;
-          const liveRp = (pwa.targetPlant && pwa.targetPlant.hp > 0 && sim.plants.includes(pwa.targetPlant) && pwa.targetPlant.col === pCol && pwa.targetPlant.row === pRow)
-            ? pwa.targetPlant
-            : sim.plants.find((op) => op && op.hp > 0 && !op.isPad && op.col === pCol && op.row === pRow && !op.invulnerable && !op.isMint);
+          const liveRp = z._blownMidAction
+            ? blownHit
+            : (pwa.targetPlant && pwa.targetPlant.hp > 0 && sim.plants.includes(pwa.targetPlant) && pwa.targetPlant.col === pCol && pwa.targetPlant.row === pRow)
+              ? pwa.targetPlant
+              : sim.plants.find((op) => op && op.hp > 0 && !op.isPad && op.col === pCol && op.row === pRow && !op.invulnerable && !op.isMint);
           if (liveRp) {
             const rpm = getPlantMeta(sim, liveRp);
             const rFw = (rpm && rpm.frameworkChain) || [];
@@ -2848,7 +2872,8 @@ export function stepZombies(sim, dt, ch, caches) {
             ? caches.craterTimedGridId
             : caches.craterGridId;
           const inWaterCrater = typeof sim.tideCol === "number" && sim.tideCol < COLS && pCol >= sim.tideCol;
-          if (craterId && !inWaterCrater && !sim.plants.some((op) => op && op.hp > 0 && op.col === pCol && op.row === pRow) && sim.gridMap.has(craterId.toLowerCase())) {
+          // vfunc_170 does nothing with no target in reach: a blown-away punch leaves no crater
+          if (craterId && !inWaterCrater && !(z._blownMidAction && !blownHit) && !sim.plants.some((op) => op && op.hp > 0 && op.col === pCol && op.row === pRow) && sim.gridMap.has(craterId.toLowerCase())) {
             sim.spawnGridItem(craterId, pCol, pRow);
           }
         } else if (pwa.kind === "zombie_spawn_chain_done") {
@@ -2935,7 +2960,7 @@ export function stepZombies(sim, dt, ch, caches) {
           z.enraged = true;
           z._gsActive = false;
         } else if (pwa.kind === "allstar_tackle") {
-          const tpTackle = pwa.targetPlant;
+          const tpTackle = z._blownMidAction ? meleeVictimInReach(sim, z) : pwa.targetPlant;
           if (tpTackle && tpTackle.hp > 0 && hasExact(sim.plants, tpTackle)) {
             squishPlant(sim, tpTackle, z, pwa.tackleDmg || 1500);
           }
@@ -3482,7 +3507,7 @@ export function stepZombies(sim, dt, ch, caches) {
             .filter((op) => op && op.hp > 0 && !op.isPad && op.row === z.row && !op.invulnerable && !op.isMint && sim._isPlantTargetable(op) && Math.abs((LAWN_X + (op.col + 0.5) * CELL_W) - (z.x - 28)) <= CELL_W * 0.72)
             .sort((a, b) => b.col - a.col)[0] || null;
         };
-        const vic1 = pickGargSmashVictim();
+        const vic1 = z._blownMidAction ? meleeVictimInReach(sim, z) : pickGargSmashVictim();
         if (vic1) {
           const gSmashDmg = Number(z.smashDamage || zProps.SmashDamage || 1500);
           smashPlantStack(sim, vic1.col, vic1.row, (p) => squishPlant(sim, p, z, gSmashDmg)); // sub_1337020: the whole cell
@@ -3515,7 +3540,7 @@ export function stepZombies(sim, dt, ch, caches) {
             .filter((op) => op && op.hp > 0 && !op.isPad && op.row === z.row && !op.invulnerable && !op.isMint && sim._isPlantTargetable(op) && Math.abs((LAWN_X + (op.col + 0.5) * CELL_W) - (z.x - 28)) <= CELL_W * 0.72)
             .sort((a, b) => b.col - a.col)[0] || null;
         };
-        const vic2 = pickGargSmashVictim();
+        const vic2 = z._blownMidAction ? meleeVictimInReach(sim, z) : pickGargSmashVictim();
         if (vic2) {
           const gSmashDmg2 = Number(z.smashDamage || zProps.SmashDamage || 1500);
           smashPlantStack(sim, vic2.col, vic2.row, (p) => squishPlant(sim, p, z, gSmashDmg2));

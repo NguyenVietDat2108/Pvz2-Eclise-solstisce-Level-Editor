@@ -319,7 +319,7 @@ body {
   border-top: 1px solid var(--border);
 }
 .wb-title { color: var(--text-dim); white-space: nowrap; }
-.wb-pills { display: flex; gap: 2px; min-width: 0; max-width: 44%; overflow-x: auto; }
+.wb-pills { display: flex; gap: 2px; min-width: 0; max-width: 44%; overflow-x: auto; user-select: none; }
 /* thinner than the other bars, same colours (scrollbar-width would bring back the browser's white bar) */
 .wb-pills::-webkit-scrollbar { height: 7px; }
 .wb-pill {

@@ -1718,7 +1718,14 @@
 
   function syncSimToolbarControls() {
     if (!SIM) return;
-    $("btnSimPause").textContent = SIM.paused ? "Tiếp tục" : "Tạm dừng";
+    // only on change: this runs with every HUD update, and resetting the label would also undo its translation
+    const pauseState = SIM.paused ? "paused" : "running";
+    if ($("btnSimPause").dataset.state !== pauseState) {
+      $("btnSimPause").dataset.state = pauseState;
+      $("lblSimPause").textContent = SIM.paused ? "Tiếp tục" : "Tạm dừng";
+      // the game's own pause button, and its right arrow while paused (game_icons.mjs "play")
+      $("icoSimPause").src = `/api/asset/ui/${SIM.paused ? "IMAGE_UI_GENERIC_BUTTON_ARROW_RIGHT" : "IMAGE_UI_HUD_INGAME_PAUSE_BUTTON"}.png`;
+    }
     document.querySelectorAll(".spd-btn").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.spd) === SIM.speed);
     });

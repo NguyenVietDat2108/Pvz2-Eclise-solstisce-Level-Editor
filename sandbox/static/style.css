@@ -306,7 +306,11 @@ body {
 }
 /* "Tạm dừng" / "Tiếp tục": the same width, so pausing cannot re-wrap the bar either */
 #btnSimPause {
-  min-width: 68px;
+  min-width: 96px;
+  justify-content: center;
+}
+html[lang="en"] #btnSimPause {
+  min-width: 76px; /* "Pause" / "Resume" */
 }
 /* Wave bar (design mode): one button per wave; the lawn shows the picked wave's zombies */
 .wave-bar {

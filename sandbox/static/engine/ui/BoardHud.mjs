@@ -1667,8 +1667,8 @@ export function installBoardHud() {
       }
     },
 
-    _drawIconButton(ctx, r, upUrl, downUrl, forceDown = false, deferRelease = true) {
-      if (deferRelease !== false) this._registerUiButton(r);
+    _drawIconButton(ctx, r, upUrl, downUrl, forceDown = false, deferRelease = true, pressSfx = "") {
+      if (deferRelease !== false) this._registerUiButton(r, pressSfx);
       const down = forceDown || this._isUiBtnHeld(r);
       const downImg = down && downUrl ? this._getImg(downUrl) : null;
       const upImg = this._getImg(upUrl);

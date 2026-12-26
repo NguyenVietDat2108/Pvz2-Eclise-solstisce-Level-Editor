@@ -37,8 +37,9 @@ export function installBoardInput() {
     },
 
     // Buttons drawn this frame; a press landing on one is deferred and replayed on release (ButtonWidget behaviour).
-    _registerUiButton(r) {
-      if (r && this._uiBtnRectsNext) this._uiBtnRectsNext.push({ x: r.x, y: r.y, w: r.w, h: r.h });
+    // pressSfx: the sound of the press itself, for buttons that have one
+    _registerUiButton(r, pressSfx = "") {
+      if (r && this._uiBtnRectsNext) this._uiBtnRectsNext.push({ x: r.x, y: r.y, w: r.w, h: r.h, pressSfx });
     },
 
     _isUiBtnHeld(r) {
@@ -552,6 +553,7 @@ export function installBoardInput() {
             if (btn) {
               const pt = (ev.touches && ev.touches[0]) || ev;
               this._pendingUiBtn = { rect: btn, clientX: pt.clientX, clientY: pt.clientY };
+              if (btn.pressSfx) this._playSfx(btn.pressSfx);
               return;
             }
           }

@@ -1,7 +1,8 @@
 /* APK WaveManagerModule & WaveAction Dispatcher (engine/levelModules/WaveManagerModule.mjs) */
 import { pickLaneForZombie } from "../board/SpawnLanes.mjs";
 import { applyTidalChange } from "./TideRuntime.mjs";
-import { getPortalTypeForWorld, openPortalFromWave } from "../gridItems/PortalSystem.mjs";
+import { getPortalTypeForWorld, openPortalFromWave, throwPlantsOut } from "../gridItems/PortalSystem.mjs";
+import { gridItemCellOk } from "../gridItems/GridItemSystem.mjs";
 
 // The jam names JamStageMechanic accepts from wave events (static list at 0x258b080 in libPVZ2.so)
 const ENGINE_JAM_NAMES = Object.freeze(["jam_ballad", "jam_metal", "jam_pop", "jam_punk", "jam_rap", "jam_8bit"]);
@@ -1036,33 +1037,58 @@ export function installWaveManagerModule() {
         const sfx = getField("SpawnSoundID") || (chain.has("SpawnGravestonesWaveActionProps") ? "Play_UI_Grave_Spawn" : "");
         if (sfx) this._playSfx(sfx);
 
+        // SpawnGravestonesWaveAction::vfunc_19 (0xd04408): Count copies of every pool entry, none for Count 0
+        const items = [];
         for (const gp of rawPool) {
           if (!gp) continue;
           const parsed = this._h3_parseRtid(gp.Type || gp.id);
           const gid = parsed ? parsed.alias : String(gp.Type || gp.id || "");
           if (!gid) continue;
-          const count = Math.max(1, Number(gp.Count ?? gp.count ?? 1));
-          for (let k = 0; k < count; k++) {
-            if (!candidates.length) break;
-            const pickIdx = useRandom ? Math.floor(Math.random() * candidates.length) : 0;
-            const cell = candidates.splice(pickIdx, 1)[0];
-            if (!displacePlants && this.plants.some((p) => p.col === cell.col && p.row === cell.row)) {
-              continue;
+          const count = Math.max(0, Number(gp.Count ?? gp.count ?? 1));
+          for (let k = 0; k < count; k++) items.push(gid);
+        }
+
+        // SpawnGridItemsWaveAction::vfunc_13 (0xd03278): with RandomPlacement, items and cells are shuffled, and cells
+        // holding plants are only used (DisplacePlants) when the free ones are too few
+        let cells = candidates;
+        if (useRandom) {
+          cells = candidates.filter((c) => gridItemCellOk(this, c.col, c.row, false));
+          if (displacePlants) {
+            for (const c of candidates) {
+              if (cells.length >= items.length) break;
+              if (!cells.includes(c) && gridItemCellOk(this, c.col, c.row, true)) cells.push(c);
             }
-            this.spawnGridItem(gid, cell.col, cell.row);
-            if (fxPam) {
-              this.splats.push({
-                pam: fxPam,
-                clip: fxClip,
-                pamAnchor: fxAnc,
-                pamAnchorInPamUnits: true,
-                x: LAWN_X + (cell.col + 0.5) * CELL_W,
-                y: LAWN_Y + (cell.row + ZOMBIE_CELL_Y) * CELL_H,
-                scale: (CELL_H / 152.0) / 0.78,
-                elapsed: 0,
-                dur: fxDur,
-              });
+          }
+          for (const list of [items, cells]) {
+            for (let i = list.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1)); // std::random_shuffle (sub_d04650, sub_b043cc)
+              [list[i], list[j]] = [list[j], list[i]];
             }
+          }
+        }
+
+        let cellIdx = 0;
+        for (const gid of items) {
+          if (cellIdx >= cells.length) break;
+          const cell = cells[cellIdx];
+          if (useRandom && !gridItemCellOk(this, cell.col, cell.row, displacePlants)) continue;
+          cellIdx++;
+          // the plants in the cell are moved to another one before the item appears (sub_1336828); without
+          // RandomPlacement and DisplacePlants the item appears under them (Lost City gold tiles)
+          if (displacePlants) throwPlantsOut(this, cell.col, cell.row);
+          this.spawnGridItem(gid, cell.col, cell.row);
+          if (fxPam) {
+            this.splats.push({
+              pam: fxPam,
+              clip: fxClip,
+              pamAnchor: fxAnc,
+              pamAnchorInPamUnits: true,
+              x: LAWN_X + (cell.col + 0.5) * CELL_W,
+              y: LAWN_Y + (cell.row + ZOMBIE_CELL_Y) * CELL_H,
+              scale: (CELL_H / 152.0) / 0.78,
+              elapsed: 0,
+              dur: fxDur,
+            });
           }
         }
         return;

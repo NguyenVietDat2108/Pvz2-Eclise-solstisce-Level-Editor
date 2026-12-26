@@ -46,14 +46,16 @@ function canPlantStandAt(sim, plant, col, row) {
   return !(sim.mold && sim.mold[row] && sim.mold[row][col]) && sim.canPlacePlant(plant.id, col, row, plant.tier);
 }
 
-// sub_9bbfc0: nearest cell that takes every plant of the group; the same row (x0.8) and columns to the left (x0.95) are preferred
+// sub_9bbfc0 (0x9bbfc0): nearest cell without plants that takes one of the moved plants; the same row (x0.8) and columns
+// to the left (x0.95) are preferred
 function findPlantLandingCell(sim, plants, col, row) {
   const { COLS, ROWS } = syncSharedViewport();
   let best = null;
   let bestScore = Infinity;
   for (let c = 0; c < COLS; c++) {
     for (let r = 0; r < ROWS; r++) {
-      if ((c === col && r === row) || !plants.every((p) => canPlantStandAt(sim, p, c, r))) continue;
+      if ((c === col && r === row) || sim.plants.some((p) => p && p.hp > 0 && p.col === c && p.row === r)) continue;
+      if (!plants.some((p) => canPlantStandAt(sim, p, c, r))) continue;
       const distance = Math.hypot(c - col, r - row);
       const score = distance * (r === row ? 0.8 : 1.0) * (c <= col ? 0.95 : 1.0);
       if (score < bestScore) {
@@ -66,7 +68,7 @@ function findPlantLandingCell(sim, plants, col, row) {
 }
 
 // sub_1336828: the plants fly to another cell, or die when no cell takes them
-function throwPlantsOut(sim, col, row) {
+export function throwPlantsOut(sim, col, row) {
   const plants = sim.plants.filter((p) => p && p.hp > 0 && p.col === col && p.row === row && !p._relocation);
   if (!plants.length) return;
   const cell = findPlantLandingCell(sim, plants, col, row);

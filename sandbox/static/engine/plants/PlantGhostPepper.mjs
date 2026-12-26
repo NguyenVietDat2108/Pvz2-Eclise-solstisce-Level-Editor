@@ -213,7 +213,7 @@ function cppDetonateGhostPepperDeathExplosion(sim, plant, tierProps) {
     if (z.row < minRow || z.row > maxRow) continue;
     if (Math.abs(z.x - footX) <= halfSpanPx + 18.0) {
       if (typeof sim._damageZombie === "function") {
-        sim._damageZombie(z, expDmg, true, [], false, { damageFlags: ["bypass_shield"] });
+        sim._damageZombie(z, expDmg, false, [], false, {}); // sub_eddb0c (0xeddb0c): DamageInfo flags 0
       }
     }
   }

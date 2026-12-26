@@ -542,7 +542,8 @@ export class PlantUltomato extends PlantFramework {
     const expRadTiles = Number(act1.ExplodeRadius ?? 5.0);
     const halfSpanTiles = Math.max(2.0, expRadTiles * 0.5);
     const pfFlagMask = this.blocksPlantFoodActivation(1);
-    const dmgFlags = pfFlagMask ? ["fire", "ash_death", "bypass_shield", "plantfood_effect"] : ["fire", "ash_death", "bypass_shield"];
+    // sub_1272260 (action 1 has no Burns) | PlantUltomato::vfunc_58(1) = 0x1000 (plantfood_effect)
+    const dmgFlags = pfFlagMask ? ["plantfood_effect"] : [];
 
     const shared = (typeof window !== "undefined" && window.PvZ2ApkShared) || null;
     const lawnX = shared ? Number(shared.LAWN_X || 260) : 260;
@@ -573,7 +574,7 @@ export class PlantUltomato extends PlantFramework {
         const z = board.zombies[i];
         if (!z || z.hp <= 0 || z.hypnotized || z.isUnderDancerPiano) continue;
         if (Math.abs(z.row - p.row) <= maxDr && Math.abs(z.x - cx) <= maxDx) {
-          board._damageZombie(z, pfDmg, true, [], true, { damageFlags: dmgFlags, explosion: true });
+          board._damageZombie(z, pfDmg, false, [], false, { damageFlags: dmgFlags, explosion: true });
         }
       }
     }

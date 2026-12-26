@@ -509,8 +509,9 @@ export class PlantLavaGuava extends PlantFramework {
             continue;
           }
           if (Math.abs(Number(z.row || 0) - Number(p.row || 0)) <= rowSpan && Math.abs(Number(z.x || 0) - footX) <= reachPx) {
-            sim._damageZombie(z, expDmg, true, [], true, {
+            sim._damageZombie(z, expDmg, false, [], true, {
               damageFlags: ["fire", "ash_death"],
+              explosion: true,
             });
           }
         }

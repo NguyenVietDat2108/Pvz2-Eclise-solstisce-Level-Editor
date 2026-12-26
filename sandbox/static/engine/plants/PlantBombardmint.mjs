@@ -127,7 +127,7 @@ export class PlantBombardmint extends PlantEmpowermint {
     const radTiles = Number((dr && dr.RadiusInGridSquareWidths) ?? 1.5);
     const flags = (dr && dr.DamageProps && Array.isArray(dr.DamageProps.DamageFlags) && dr.DamageProps.DamageFlags.length)
       ? [...dr.DamageProps.DamageFlags]
-      : ["fire", "ash_death"];
+      : ["fire"];
     // ComponentDamageRadius: circle of RadiusInGridSquareWidths x 64 BU around the cell's centre (cells are 64 x 76 BU)
     const radBu = radTiles * 64.0;
     if (typeof board._damageZombie === "function") {
@@ -136,7 +136,7 @@ export class PlantBombardmint extends PlantEmpowermint {
         const dxBu = ((Number(z.x) - cx) / cellW) * 64.0;
         const dyBu = (Number(z.row) - row) * 76.0;
         if (dxBu * dxBu + dyBu * dyBu <= radBu * radBu) {
-          board._damageZombie(z, dmg, true, [], true, { damageFlags: flags, explosion: true });
+          board._damageZombie(z, dmg, false, [], true, { damageFlags: flags, explosion: true });
         }
       }
     }

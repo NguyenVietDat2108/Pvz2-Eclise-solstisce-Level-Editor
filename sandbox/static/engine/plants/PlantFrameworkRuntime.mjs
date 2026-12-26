@@ -1122,21 +1122,8 @@ export function installPlantFrameworkRuntime() {
         pushFlagUnique(actionDamageFlags, "fire");
         pushFlagUnique(actionDamageFlags, "ash_death");
       }
-      if (
-        this._h2_hasItem(fwChain, "PlantPotatomine") ||
-        this._h2_hasItem(fwChain, "PlantTeleportatoMine")
-      ) {
-        pushFlagUnique(actionDamageFlags, "instantly_fatal");
-        pushFlagUnique(actionDamageFlags, "bypass_shield");
-      }
-      if (
-        this._h2_hasItem(fwChain, "PlantExplodeONut") ||
-        this._h2_hasItem(fwChain, "PlantExplodeOVine")
-      ) {
-        pushFlagUnique(actionDamageFlags, "fire");
-        pushFlagUnique(actionDamageFlags, "ash_death");
-        pushFlagUnique(actionDamageFlags, "bypass_shield");
-      }
+      // Mines, Explode-O-Nut and Explode-O-Vine detonate a ComponentDamageRadius (sub_cfb434 -> 0xcfb460): the
+      // DamageInfo flags are exactly the POWERS DamageProps.DamageFlags read above, nothing is added
 
       const sunOffsets = [];
       let sunInterval = 24.0;
@@ -4449,17 +4436,15 @@ export function installPlantFrameworkRuntime() {
       // PlantCherryBomb / PlantInstant::Explode (sub_1272260 @ 0x1272260 & sub_1275e00 @ 0x1275e00 -> sub_86fd90 @ 0x86fd90):
       // Burns: true sets DamageFlags 0xA10 (hits_shield_and_body | fire | ash_death) and tests circle (posX, posY - 30, sqrt(ExplodeRadius) * 64) against each zombie's vfunc_20 HitRect
       const expTypeLow = String((prof && prof.primaryAction && prof.primaryAction.ExplodeType) || (prof && prof.explodeType) || "radius").toLowerCase();
-      const actFlags = Array.isArray(p.actionDamageFlags) ? [...p.actionDamageFlags].filter((fl) => String(fl || "").toLowerCase() !== "instantly_fatal") : [];
-      if (doBurn || isCherry) {
-        if (!this._h2_hasItemCI(actFlags, "hits_shield_and_body")) actFlags.push("hits_shield_and_body");
-      } else if (!this._h2_hasItemCI(actFlags, "bypass_shield")) {
-        actFlags.push("bypass_shield");
+      // An action explosion takes no flags from data: only a Burns action sets them (sub_1272260: 0xA10 =
+      // hits_shield_and_body | fire | ash_death, so the body behind any armor is hit too), Grapeshot / Bombegranate
+      // do not burn. Explode-O-Nut / -Vine detonate a ComponentDamageRadius and keep their POWERS DamageFlags
+      const actFlags = isExplodeNut && Array.isArray(p.actionDamageFlags) ? [...p.actionDamageFlags] : [];
+      if (!isExplodeNut && doBurn) {
+        for (const f of ["hits_shield_and_body", "fire", "ash_death"]) {
+          if (!this._h2_hasItemCI(actFlags, f)) actFlags.push(f);
+        }
       }
-      if (doBurn) {
-        if (!this._h2_hasItemCI(actFlags, "fire")) actFlags.push("fire");
-        if (!this._h2_hasItemCI(actFlags, "ash_death")) actFlags.push("ash_death");
-      }
-      const useShieldAndBody = this._h2_hasItemCI(actFlags, "hits_shield_and_body");
       const expBx = 232.0 + Number(p.col || 0) * 64.0;
       const expBy = 222.0 + Number(p.row || 0) * 76.0 - 30.0;
       const expRadBu = (isExplodeNut || expTypeLow === "large_radius" || radVal >= 2.3)
@@ -4482,7 +4467,7 @@ export function installPlantFrameworkRuntime() {
           ? this._getZombieCollisionRectBoard(z)
           : { mX: 200.0 + ((z.x - LAWN_X) / CELL_W) * 64.0 - 21.0, mY: 160.0 + Math.round(zVisRow) * 76.0, mWidth: 42.0, mHeight: 76.0 };
         if (zRectB && circleHitsRect(zRectB.mX, zRectB.mY, zRectB.mWidth, zRectB.mHeight)) {
-          this._damageZombie(z, centerDmg, !useShieldAndBody, [], doBurn, { damageFlags: actFlags, explosion: true });
+          this._damageZombie(z, centerDmg, false, [], doBurn, { damageFlags: actFlags, explosion: true });
         }
       }
 
@@ -10308,13 +10293,12 @@ export function installPlantFrameworkRuntime() {
       const rawDrFlags = (drSpec && drSpec.DamageProps && Array.isArray(drSpec.DamageProps.DamageFlags))
         ? drSpec.DamageProps.DamageFlags
         : [];
-      const mineFlags = ["bypass_shield"];
+      // PlantPotatomine / PlantEscapeRoot detonate a ComponentDamageRadius (sub_cfb434 -> 0xcfb460): exactly the
+      // POWERS DamageProps.DamageFlags, so a screen door soaks the blast and only the left-over reaches the body
+      const mineFlags = [];
       for (let fi = 0; fi < rawDrFlags.length; fi++) {
         const fStr = String(rawDrFlags[fi] || "");
         if (fStr && !this._h2_hasItemCI(mineFlags, fStr)) mineFlags.push(fStr);
-      }
-      if ((expDmg >= 1000 || !drSpec) && !this._h2_hasItemCI(mineFlags, "instantly_fatal")) {
-        mineFlags.push("instantly_fatal");
       }
       const rawDrConds = (drSpec && drSpec.DamageProps && Array.isArray(drSpec.DamageProps.Conditions))
         ? drSpec.DamageProps.Conditions
@@ -10359,7 +10343,7 @@ export function installPlantFrameworkRuntime() {
             Array.isArray(z.armors) && z.armors.some((ar) => !ar.invincible && !ar.broken && ar.hp > 0)
           );
           const partLenBefore = Array.isArray(this.partDrops) ? this.partDrops.length : 0;
-          this._damageZombie(z, expDmg, true, [], isEscapeRoot, {
+          this._damageZombie(z, expDmg, false, [], this._h2_hasItemCI(mineFlags, "fire"), {
             damageFlags: mineFlags,
             condSpecs: mineCondSpecs,
             potatoExplosion: !isEscapeRoot && expDmg >= 1000,
@@ -14511,7 +14495,8 @@ export function installPlantFrameworkRuntime() {
       for (const z of this.zombies) {
         if (!z || z.hypnotized || z.isUnderDancerPiano) continue;
         if (Math.abs(z.row - p.row) <= 1 && Math.abs(z.x - cx) <= CELL_W * 1.65) {
-          this._damageZombie(z, expDmg, true, [], true, { damageFlags: ["fire", "ash_death", "bypass_shield"] });
+          // PlantLavaGuava builds DamageInfo flags 2560 (fire | ash_death): armor absorbs first
+          this._damageZombie(z, expDmg, false, [], true, { damageFlags: ["fire", "ash_death"], explosion: true });
         }
       }
       if (!this._w4bLavaPools) this._w4bLavaPools = [];

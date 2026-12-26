@@ -727,6 +727,8 @@ export function installBoardHud() {
       const sbEase = 1 - Math.pow(1 - sbProg, 3);
       // hidden, the bank is past the screen's left edge
       const sbOffX = isSetup ? -Math.max(0, Math.round(this.cameraX || 0)) : Math.round(-(1 - sbEase) * (this.beltBesideBank ? 340 : 190));
+      // looking at the lawn from the chooser takes the bank off the left edge too
+      const bankOut = isChooser || isChooserOutro ? clamp(this.chooserBankOut || 0, 0, 1) : 0;
 
       const hudProg = isSetup ? 1 : clamp(this.hudSlide ?? 1, 0, 1);
       const hudEase = 1 - Math.pow(1 - hudProg, 3);
@@ -803,9 +805,9 @@ export function installBoardHud() {
       }
 
       // C. UISeedBank / UIConveyorSeedBank
-      if (sbProg > 0.01 && this.seedMode !== "none") {
+      if (sbProg > 0.01 && bankOut < 1 && this.seedMode !== "none") {
         ctx.save();
-        ctx.translate(sbOffX, 0);
+        ctx.translate(sbOffX - Math.round((1 - Math.pow(1 - bankOut, 3)) * 190), 0);
         if (this.seedMode === "conveyor" || this.beltBesideBank) {
           const belt = this._beltRect();
           const cBelt = this._getImg("/api/asset/ui/IMAGE_UI_CONVEYOR_CONVEYOR_BELT.png");

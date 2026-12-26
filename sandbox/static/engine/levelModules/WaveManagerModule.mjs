@@ -119,6 +119,9 @@ export function installWaveManagerModule() {
         boardX += rowOffsets[lane];
         rowOffsets[lane] += 80 + (pattern ? Number(pattern.RowBetweenOffset[lane] ?? 0) : 0);
       }
+      // ZombieBull::vfunc_49 0xae3020 (Bull Veteran inherits it) sets x back to 920 when the bull joins the board,
+      // after the wave has placed it (sub_5e011c), so a bull is not behind the zombies listed before it
+      if (spec && Array.isArray(spec.classChain) && spec.classChain.includes("ZombieBull")) boardX = 920;
       return this._boardToScreenX(boardX);
     },
 

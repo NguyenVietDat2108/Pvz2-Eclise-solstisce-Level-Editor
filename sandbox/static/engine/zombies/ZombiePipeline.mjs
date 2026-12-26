@@ -4626,15 +4626,20 @@ export function stepZombies(sim, dt, ch, caches) {
               mWidth: Math.trunc(Number(cpAct0.mWidth ?? 45)),
               mHeight: Math.trunc(Number(cpAct0.mHeight ?? 50)),
             };
-            if (
-              sim._rectsOverlapStrictBoard(trRectB, sim._getZombieCollisionRectBoard(z)) ||
-              sim._rectsOverlapStrictBoard(zAtkBoard, pRectBoard)
-            ) {
+            // ZombieExcavator::vfunc_124 (0xba177c) tries the shovel first (sub_ba17e8: ShovelRect query, sub_ba1364), so
+            // its shovel reaching an armed mine is not a step on it: the excavator stops and scoops it, and the mine
+            // only reacts to the body inside its own trigger rect
+            const reached = sim._rectsOverlapStrictBoard(zAtkBoard, pRectBoard);
+            const scoops = !z.hypnotized && hasExact(zChain, "ZombieExcavator") && typeof z.cppHasShovel === "function" && z.cppHasShovel();
+            if (sim._rectsOverlapStrictBoard(trRectB, sim._getZombieCollisionRectBoard(z)) || (reached && !scoops)) {
               if (cp.m_framework && typeof cp.m_framework.isPlantIncapacitated === "function") {
                 cp.m_framework.isPlantIncapacitated(sim);
               } else {
                 startPotatoMineSwell(sim, cp);
               }
+            } else if (reached && z.cppCanShovelPlant(cp, sim)) {
+              targetPlant = cp;
+              break;
             }
           }
           continue;

@@ -184,7 +184,8 @@ export class ZombieExcavator extends Zombie {
     return true;
   }
 
-  // sub_ba1c70 @ 0xba1c70: relocates shoveled cell plants by PreferredDistanceToThrowPlant and resets Potato Mines
+  // sub_ba1c70 @ 0xba1c70: relocates shoveled cell plants by PreferredDistanceToThrowPlant; the move itself (including
+  // Potato Mines flying in state 13 or going off when flung) is in shovelCellPlantsArc
   cppExecuteShovelFling(targetPlant, board = null, startColOverride = null, tossDistOverride = null) {
     const b = board || this.m_board;
     if (!b || !this.cppHasShovel()) return false;
@@ -202,16 +203,6 @@ export class ZombieExcavator extends Zombie {
     // sub_ba1c70 (0xba1c70 -> sub_9e83f4 @ 0x9e83f4): PlantRelocator plays "Play_Zomb_Future_Football_Mvmt_Fling"
     if (moved && typeof b._playSfx === "function") {
       b._playSfx("Play_Zomb_Future_Football_Mvmt_Fling");
-    }
-    // sub_ba1c70 (0xba20cc -> sub_e2316c): reset Potato Mine / Primal Potato Mine rig state on relocate
-    if (moved && Array.isArray(b.plants)) {
-      for (const p of b.plants) {
-        if (!p || !(p.hp > 0) || p.row !== this.row || !p._relocation) continue;
-        const pid = String(p.typeName || p.id || "").toLowerCase();
-        if (pid === "potatomine" || pid === "primalpotatomine") {
-          p.armed = false;
-        }
-      }
     }
     return moved;
   }

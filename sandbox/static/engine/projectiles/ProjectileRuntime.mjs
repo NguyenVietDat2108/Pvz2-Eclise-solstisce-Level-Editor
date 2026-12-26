@@ -1409,7 +1409,8 @@ export function installProjectileRuntime() {
     _h2_rayHitsBoardTarget(sx, syGround, vx, vy, collisionFlags = null) {
       const spd = Math.hypot(vx, vy);
       if (spd < 1e-3) return false;
-      const maxRightX = LAWN_X + COLS * CELL_W + 48;
+      // sub_c56a54 0xc56a54 (flag 0x200): DefaultBoardProps PlantTargetingXThreshold (820), as in _canPlantAttack
+      const maxRightX = this._boardToScreenX(820);
       const minLeftX = LAWN_X - 48;
       const bpxY = CELL_H / 76.0;
       const allowFlying = !Array.isArray(collisionFlags) || !collisionFlags.length || this._h2_hasItemCI(collisionFlags, "off_ground_zombies") || this._h2_hasItemCI(collisionFlags, "flying_zombies");

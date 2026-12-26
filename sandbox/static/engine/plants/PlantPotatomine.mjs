@@ -271,8 +271,9 @@ export class PlantPotatomine extends PlantFramework {
     }
 
     if (!p.armed && !p._mineSwellState) {
-      this.m_state = 0;
-      this.m_submerged = true;
+      // state 10 while the rise clip plays (PlantPipeline starts it when the arm time is up, or on landing)
+      this.m_state = p._mineRising && !p._mineTossed ? 10 : 0;
+      this.m_submerged = this.m_state === 0;
       return false;
     }
 

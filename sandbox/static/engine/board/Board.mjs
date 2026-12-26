@@ -3867,7 +3867,7 @@ export function installBoard() {
       }
       if (this._pamBoundsCache) this._pamBoundsCache.clear();
       this._savePlantCostumes();
-      this._playSfx("Play_UI_Menu_Button_General_Release");
+      // no sound: the game's costume button is silent (user-confirmed 2026-12-26)
       return nextVal;
     }
 

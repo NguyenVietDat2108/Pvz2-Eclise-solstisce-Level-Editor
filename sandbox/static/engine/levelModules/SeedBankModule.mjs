@@ -1565,14 +1565,14 @@ export function installSeedBankModule() {
           else this.chooserFavorites.add(insp);
           this._saveChooserFavorites();
           this._resortChooserPool();
-          this._playSfx("Play_UI_Menu_Button_General_Release");
+          this._playSfx("Play_UI_Menu_Buy_Plant_Release"); // SeedChooser::vfunc_17, button 107
         }
         return;
       }
       if (this._hitRect(c.sx, c.sy, CHOOSER_SORT_RECT)) {
         this.chooserSortByFamily = !this.chooserSortByFamily;
         this._resortChooserPool();
-        this._playSfx("Play_UI_Menu_Button_General_Release");
+        this._playSfx("Play_UI_Menu_Buy_Plant_Release"); // SeedChooser::vfunc_17, button 109
         return;
       }
 
@@ -4413,6 +4413,8 @@ export function installSeedBankModule() {
         ctx.fill();
       }
 
+      // SeedChooser button 107 (favourites) and 109 (sort by family) sound like the buy buttons: vfunc_16 (press)
+      // "Play_UI_Menu_Buy_Plant_Press", vfunc_17 (release) "Play_UI_Menu_Buy_Plant_Release"
       this._drawIconButton(
         ctx,
         CHOOSER_FAV_RECT,
@@ -4421,7 +4423,10 @@ export function installSeedBankModule() {
           : "/api/asset/ui/IMAGE_UI_CHOOSER_FAVORITES_BUTTON_ADD.png",
         isFav
           ? "/api/asset/ui/IMAGE_UI_CHOOSER_FAVORITES_BUTTON_REMOVE_PRESS.png"
-          : "/api/asset/ui/IMAGE_UI_CHOOSER_FAVORITES_BUTTON_ADD_PRESS.png"
+          : "/api/asset/ui/IMAGE_UI_CHOOSER_FAVORITES_BUTTON_ADD_PRESS.png",
+        false,
+        true,
+        "Play_UI_Menu_Buy_Plant_Press"
       );
 
       const hdrTitle = inspCat.name || inspCat.id;
@@ -4436,7 +4441,9 @@ export function installSeedBankModule() {
         CHOOSER_SORT_RECT,
         "/api/asset/ui/IMAGE_UI_CHOOSER_BUTTON_SORT_BY_FAMILY.png",
         "/api/asset/ui/IMAGE_UI_CHOOSER_BUTTON_SORT_BY_FAMILY_PRESS.png",
-        !!this.chooserSortByFamily
+        !!this.chooserSortByFamily,
+        true,
+        "Play_UI_Menu_Buy_Plant_Press"
       );
 
       const pb = CHOOSER_PREVIEW_RECT;

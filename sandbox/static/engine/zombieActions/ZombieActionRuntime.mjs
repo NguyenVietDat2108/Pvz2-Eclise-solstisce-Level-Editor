@@ -2125,8 +2125,17 @@ export function installZombieActionRuntime() {
           if (typeof z._b06HandlerDoneAdvance === "function") {
             const finishAdvance = z._b06HandlerDoneAdvance;
             z._b06HandlerDoneAdvance = null;
-            finishAdvance();
-            if (z._destroyedByActionPhase) return true;
+            if (z.isGeneralActor) {
+              // ZombieWithActions::vfunc_209 (0x107c12c) moves the phase as the action ends and the picker (0x107b0e4)
+              // then offers that phase's actions, with no wait in between. Hand the advance to the deferred path below:
+              // the same-phase repeat wait set when the action started (0.6 s) held potionpool_setup back before it
+              // dropped the pool
+              z._deferredPhaseAdvance = finishAdvance;
+              z._generalActionWait = 0;
+            } else {
+              finishAdvance();
+              if (z._destroyedByActionPhase) return true;
+            }
           }
         } else if (z.isGeneralActor) {
           return true;

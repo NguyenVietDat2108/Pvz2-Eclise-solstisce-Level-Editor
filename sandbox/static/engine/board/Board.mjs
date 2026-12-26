@@ -385,6 +385,7 @@ export function installBoard() {
       this.chooserOutHoldDur = 0.80;
       this.chooserOutDur = 0.90;
       this.chooserViewingLawn = false;
+      this.chooserBankOut = 0;
       this.chooserSlide = 1;
       this.chooserSlideTarget = 1;
       this.seedBankSlide = 1;
@@ -5842,6 +5843,7 @@ export function installBoard() {
                 this.cameraTargetX = chooserX;
                 this.battlePhase = "chooser";
                 this.chooserViewingLawn = false;
+                this.chooserBankOut = 0;
                 this.chooserSlide = 0;
                 this.chooserSlideTarget = 1;
                 this.seedBankSlide = 0;
@@ -5893,6 +5895,7 @@ export function installBoard() {
             const panD = Math.max(0.25, this.chooserOutDur || 0.90);
             this.chooserSlide = Math.max(0, (this.chooserSlide || 0) - rawDt / 0.18);
             this.seedBankSlide = 1;
+            this.chooserBankOut = Math.max(0, (this.chooserBankOut || 0) - rawDt / 0.28);
             this.hudSlide = 0;
             if (this.chooserOutElapsed < holdD) {
               this.cameraX = this.chooserOutStartCamX || 0;
@@ -5946,6 +5949,9 @@ export function installBoard() {
               this.chooserSlide = Math.abs(dS) <= stepS ? cTgt : ((this.chooserSlide || 0) + Math.sign(dS) * stepS);
             }
             this.seedBankSlide = Math.min(1, (this.seedBankSlide ?? 0) + rawDt / 0.28);
+            // looking at the lawn from the chooser slides the seed bank and its Recall button away (user-confirmed 2026-12-26)
+            const bankOut = this.chooserBankOut || 0;
+            this.chooserBankOut = this.chooserViewingLawn ? Math.min(1, bankOut + rawDt / 0.28) : Math.max(0, bankOut - rawDt / 0.28);
             if (this.tierUpgradeModal) {
               this.tierUpgradeModal.elapsed += rawDt;
               // one meter sound as each stat row starts counting

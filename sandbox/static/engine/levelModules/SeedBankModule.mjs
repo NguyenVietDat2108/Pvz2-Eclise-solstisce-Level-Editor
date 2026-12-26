@@ -1449,7 +1449,7 @@ export function installSeedBankModule() {
         }
         return;
       }
-      if (this._hitRect(c.sx, c.sy, reloadHitRect) || this._hitRect(c.sx, c.sy, CHOOSER_RELOAD_RECT)) {
+      if (!this.chooserViewingLawn && (this._hitRect(c.sx, c.sy, reloadHitRect) || this._hitRect(c.sx, c.sy, CHOOSER_RELOAD_RECT))) {
         this._playSfx("Play_UI_Menu_Recall_Release");
         this.flyingChooserCards = [];
         this.seedPackets = this.seedPackets.filter((s) => s.locked);
@@ -1497,7 +1497,8 @@ export function installSeedBankModule() {
 
       const imId = this.imitaterId || "";
       const imLow = imId.toLowerCase();
-      for (let i = 0; i < this.seedPackets.length; i++) {
+      // the seed bank is off screen while the lawn is looked at
+      for (let i = 0; !this.chooserViewingLawn && i < this.seedPackets.length; i++) {
         const pkt = this.seedPackets[i];
         const r = this._getSeedPacketRect(i, pkt);
         if (this._hitRect(c.sx, c.sy, r)) {
@@ -4343,11 +4344,14 @@ export function installSeedBankModule() {
       const btnOffY = (this.battlePhase === "chooser" && this.chooserViewingLawn)
         ? 0
         : Math.round((1 - cEase) * 112);
+      // the Recall button leaves with the seed bank while the lawn is looked at, LET'S ROCK! stays
+      const recallOffY = Math.round(clamp(this.chooserBankOut || 0, 0, 1) * 112);
+      const recallRect = { x: CHOOSER_RELOAD_RECT.x, y: CHOOSER_RELOAD_RECT.y + recallOffY, w: CHOOSER_RELOAD_RECT.w, h: CHOOSER_RELOAD_RECT.h };
 
       if (cSlide <= 0.005) {
         if (this.battlePhase === "chooser") {
           ctx.save();
-          this._drawPvz2Button(ctx, CHOOSER_RELOAD_RECT, "green", "", recallIcon, { iconW: 44, iconH: 42 });
+          if (recallOffY < 112) this._drawPvz2Button(ctx, recallRect, "green", "", recallIcon, { iconW: 44, iconH: 42 });
           this._drawChooserButtonDarkenedGreen(ctx, CHOOSER_ROCK_RECT, "LET'S ROCK!", !this._canStartRockChooser());
           ctx.restore();
         }
@@ -4594,7 +4598,7 @@ export function installSeedBankModule() {
 
       ctx.save();
       ctx.translate(0, btnOffY);
-      this._drawPvz2Button(ctx, CHOOSER_RELOAD_RECT, "green", "", recallIcon, { iconW: 44, iconH: 42 });
+      if (recallOffY < 112) this._drawPvz2Button(ctx, recallRect, "green", "", recallIcon, { iconW: 44, iconH: 42 });
       this._drawChooserButtonDarkenedGreen(ctx, CHOOSER_ROCK_RECT, "LET'S ROCK!", !this._canStartRockChooser());
       ctx.restore();
 

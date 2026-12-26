@@ -10331,14 +10331,29 @@ export function installPlantFrameworkRuntime() {
         }
       }
 
+      // PlantPotatomine's ComponentDamageRadius (0x1124bb4): a circle of RadiusInGridSquareWidths * 64 around the cell
+      // centre (sub_9b1544) that has to touch the zombie's hit rect (0x86fd90); "not_in_row" keeps it in the lane
+      const mineCircle = Boolean(drSpec) && !isEscapeRoot && !isTeleportato && this._h2_hasItem(fwChain, "PlantPotatomine");
+      const blastX = 232.0 + p.col * 64.0;
+      const blastY = 198.0 + p.row * 76.0;
+      const blastR = rawRad * 64.0;
+
       for (let zi = this.zombies.length - 1; zi >= 0; zi--) {
         const z = this.zombies[zi];
         if (!z || z.hypnotized || z.bleedingOut) continue;
         if (!isTeleportato && z.flying && this._h2_hasItem(ignoreZ, "flying")) continue;
         const zCol = (z.x - LAWN_X) / CELL_W;
-        const inBlast = isTeleportato
-          ? (Math.hypot((z.x - cx) / CELL_W, z.row - p.row) <= rawRad + 0.25)
-          : (Math.abs(z.row - p.row) <= rowSpan && Math.abs(zCol - (p.col + 0.5)) <= colSpan);
+        let inBlast;
+        if (mineCircle) {
+          const zr = this._getZombieCollisionRectBoard(z);
+          const dx = Math.max(zr.mX - blastX, 0, blastX - (zr.mX + zr.mWidth));
+          const dy = Math.max(zr.mY - blastY, 0, blastY - (zr.mY + zr.mHeight));
+          inBlast = (!rowRestricted || z.row === p.row) && dx * dx + dy * dy <= blastR * blastR;
+        } else {
+          inBlast = isTeleportato
+            ? (Math.hypot((z.x - cx) / CELL_W, z.row - p.row) <= rawRad + 0.25)
+            : (Math.abs(z.row - p.row) <= rowSpan && Math.abs(zCol - (p.col + 0.5)) <= colSpan);
+        }
         if (inBlast) {
           const hadArmorBefore = (z.armorHp || 0) > 0 || Boolean(
             Array.isArray(z.armors) && z.armors.some((ar) => !ar.invincible && !ar.broken && ar.hp > 0)
@@ -10890,7 +10905,8 @@ export function installPlantFrameworkRuntime() {
       const footX = p.worldX ?? (LAWN_X + (p.col + 0.5) * CELL_W);
       const footY = LAWN_Y + (effRowPos + PLANT_CELL_Y) * CELL_H - (p.cartRef ? 8 : 0);
       const fwChain = p.frameworkChain || [];
-      const maxTargetX = LAWN_X + COLS * CELL_W + 48;
+      // sub_c56a54 0xc56a54 (flag 0x200): a zombie whose x is past DefaultBoardProps PlantTargetingXThreshold (820) is not a target
+      const maxTargetX = this._boardToScreenX(820);
       // ZombieBeachSnorkel::vfunc_93 (0xace7b0) & sub_ace620 (0xace620): filter targetableZ through _h2_isZombieAllowedForPlant so Peashooter/pult plants do not shoot submerged Snorkel
       const targetableZ = (z) => !z._thymeWarp && !z._citronTossed && !z.isUnderDancerPiano && !z.hypnotized && !z.bleedingOut && !z.mowedDown && z.row >= 0 && z.row < ROWS && z.hp > 0 && z.x <= maxTargetX && this._h2_isZombieAllowedForPlant(z, p);
 

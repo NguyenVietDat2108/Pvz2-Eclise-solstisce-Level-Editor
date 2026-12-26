@@ -755,15 +755,10 @@ export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
   const dur = isOffBoard ? 1.50 : Number(o.dur ?? 0.50);
   const apexBu = isOffBoard ? 100.0 : (useArc ? Number(o.apexBu ?? 100.0) : 0.0);
   const pm = getPlantMeta(sim, p);
-  const fw = (pm && pm.frameworkChain) || p.frameworkChain || [];
   const canLiveWaves = Boolean(pm && pm.props && pm.props.CanLiveOnWaves);
   const inWaterDest = !isOffBoard && typeof sim.tideCol === "number" && sim.tideCol < COLS && dstCol >= sim.tideCol;
   const hasPadDest = inWaterDest && sim.plants.some((pad) => pad && pad.hp > 0 && pad.col === dstCol && pad.row === endRow && pad.isPad);
   const drownOnLand = Boolean(!isOffBoard && inWaterDest && !hasPadDest && !canLiveWaves);
-  if (o.armMineOnRelocate && hasExact(fw, "PlantPotatomine")) {
-    p.armed = true;
-    p.armTimer = 0;
-  }
   if (!isOffBoard) {
     p.col = dstCol;
     p.row = endRow;
@@ -843,10 +838,40 @@ export function pushPlantStack(sim, target, pushDir, instigator = null) {
   return moved;
 }
 
-// ZombieExcavator::vfunc_170 -> sub_ba1c70 (0xba1c70) & PlantRelocator sub_9e9c28 (0x9e9c28):
-// toss all movable plants on (srcCol, row) rightward closest to srcCol + preferredDist (skipping Excavator body & occupied cells), or fling off-board right if full
+// sub_ba1c70 -> sub_e2316c (0xe2316c): a Potato Mine lifted by the shovel flies in state 13 showing "plantfood3"
+// (PlantAnimRig_PotatoMine::vfunc_70 @ 0xe24e68); only an armed mine (state 11) can go off, so not before it lands
+function startPotatoMineToss(p, flightDur) {
+  p.armed = false;
+  p.armTimer = flightDur;
+  p._mineSwellState = null;
+  p._mineTossed = true;
+  p._potatomineRecoverTimer = 0;
+  p._spawnCustomClip = { clip: "plantfood3", dur: flightDur, timer: flightDur, elapsed: 0 };
+}
+
+// PlantPotatomine::vfunc_93 (0xe23210 -> sub_e23224 @ 0xe23224): once a tossed mine lands it posts
+// "Play_Plant_Potato_Nitro_End", goes to state 10 with "plantfood2" (rig vfunc_69 @ 0xe24c50) and is armed again
+// (state 11) when that clip ends
+export function landTossedPotatoMine(sim, p) {
+  p._mineTossed = false;
+  const pam = typeof sim._getPam === "function" ? sim._getPam("plant", p.id) : null;
+  const rig = globalThis.SolsticeAnimRig;
+  const riseDur = pam && rig && typeof rig.getClipDuration === "function"
+    ? rig.getClipDuration(pam, "plantfood2", 11.0 / 30.0)
+    : 11.0 / 30.0;
+  p.armed = false;
+  p.armTimer = riseDur;
+  p._mineRising = true; // "plantfood2" is its rise: no "recover" after it
+  p._playedDirtRiseSfx = true;
+  p._spawnCustomClip = { clip: "plantfood2", dur: riseDur, timer: riseDur, elapsed: 0 };
+  if (typeof sim._playSfx === "function") sim._playSfx("Play_Plant_Potato_Nitro_End", p.col);
+}
+
+// ZombieExcavator::vfunc_170 -> sub_ba1c70 (0xba1c70) -> sub_9e8f44 -> sub_9e92f0 (0x9e92f0): move the plants of
+// (srcCol, row) rightwards to the cell sub_9e9c28 picks, or fling them off the board. The excavator always asks for
+// the arc (relocator argument +0x11), so even a one-cell move hops
 export function shovelCellPlantsArc(sim, z, srcCol, row, preferredDist = 3) {
-  const { CELL_W, COLS, LAWN_X } = syncSharedViewport();
+  const { COLS } = syncSharedViewport();
   const cellMovable = sim.plants.filter((p) => {
     if (!p || p.hp <= 0 || p.col !== srcCol || p.row !== row || p.isPad || p.isMint || p.invulnerable || p._relocation || p.instantFuse > 0) return false;
     if (typeof sim._isPlantFrozenSolid === "function" && sim._isPlantFrozenSolid(p)) return false;
@@ -856,35 +881,43 @@ export function shovelCellPlantsArc(sim, z, srcCol, row, preferredDist = 3) {
     return true;
   });
   if (!cellMovable.length) return false;
-  const zColNow = z ? Math.floor((z.x - LAWN_X) / CELL_W) : -99;
-  const idealCol = srcCol + Math.max(1, preferredDist);
-  let bestCol = -1;
-  let bestScore = 999;
+  // sub_9e9c28 (0x9e9c28): scan col+1..9 for a cell with no plant and no obstacle (open water counts, the plant then
+  // drowns there) and take the one closest to col + PreferredDistanceToThrowPlant, ties going to the nearer cell.
+  // The end of the scan counts as column 10 (off the board, sub_9e8cd8: column > 8)
+  const targetCol = srcCol + Math.max(1, preferredDist);
+  let nearCol = -1; // last free cell short of targetCol
+  let destCol = -1;
   for (let c = srcCol + 1; c < COLS; c++) {
-    if (c === zColNow) continue;
     if (isCellBlockedByRelocObstacle(sim, c, row)) continue;
-    const conflictPlant = cellMovable.some((mp) =>
-      sim.plants.some((op) => op && op.hp > 0 && !op.isPad && op.col === c && op.row === row && Boolean(op.isVine) === Boolean(mp.isVine))
-    );
-    if (conflictPlant) continue;
-    const score = Math.abs(c - idealCol);
-    if (score < bestScore || (score === bestScore && c > bestCol)) {
-      bestScore = score;
-      bestCol = c;
+    // a plant already on its way keeps its new col (startPlantRelocation sets it at once)
+    if (sim.plants.some((op) => op && Number(op.hp) > 0 && op.row === row && op.col === c)) continue;
+    if (c < targetCol) {
+      nearCol = c;
+      continue;
     }
+    destCol = nearCol >= 0 && targetCol - nearCol <= c - targetCol ? nearCol : c;
+    break;
   }
-  for (let i = 0; i < cellMovable.length; i++) {
-    if (bestCol >= 0) {
-      startPlantRelocation(sim, cellMovable[i], bestCol, row, {
+  if (destCol < 0 && nearCol >= 0 && targetCol - nearCol <= Math.abs(COLS + 1 - targetCol)) destCol = nearCol;
+  for (const p of cellMovable) {
+    const pm = getPlantMeta(sim, p);
+    const isMine = hasExact((pm && pm.frameworkChain) || p.frameworkChain || [], "PlantPotatomine");
+    if (destCol >= 0) {
+      const moved = startPlantRelocation(sim, p, destCol, row, {
         dir: 1,
         forceArc: true,
-        dur: 0.50,
-        apexBu: 100.0,
-        armMineOnRelocate: true,
+        dur: STACK_HOP_DUR,
+        apexBu: STACK_HOP_APEX_BU,
         instigator: z,
       });
+      if (moved && isMine) startPotatoMineToss(p, STACK_HOP_DUR);
     } else {
-      startPlantRelocation(sim, cellMovable[i], COLS + 3, row, {
+      // sub_12797b8 -> PlantPotatomine::vfunc_85 (0xe23b1c): an armed mine flung to the right goes off where it stands
+      if (isMine && p.armed && p.m_framework && typeof p.m_framework.onWeaponProjectileSpawned === "function" &&
+          p.m_framework.onWeaponProjectileSpawned(z, 1, sim)) {
+        continue;
+      }
+      startPlantRelocation(sim, p, COLS + 3, row, {
         dir: 1,
         forceArc: true,
         flingOffBoard: true,

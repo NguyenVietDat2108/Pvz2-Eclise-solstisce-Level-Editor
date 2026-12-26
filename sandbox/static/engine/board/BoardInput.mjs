@@ -482,7 +482,7 @@ export function installBoardInput() {
             this._playSfx("Play_UI_PlantLevel_LevelUp_End");
             return;
           }
-          for (let i = 0; i < this.seedPackets.length; i++) {
+          for (let i = 0; !this.chooserViewingLawn && i < this.seedPackets.length; i++) {
             const pkt = this.seedPackets[i];
             if (pkt && !this._packetTierLocked(pkt) && this._hitRect(c.sx, c.sy, this._getSeedPacketRect(i, pkt))) {
               const lowId = String(pkt.imitaterOf || pkt.id).toLowerCase();

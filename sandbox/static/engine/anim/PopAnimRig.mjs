@@ -5532,7 +5532,10 @@ export function installPopAnimRig() {
     if (p.armed === false) {
       const rec = firstExistingClip(pam, ["recover", "arm", "grow", "rise", "emerge"]);
       const recDur = rec ? Math.max(0.35, getClipDuration(pam, rec, 0.52)) : 0.52;
-      if (rec && (p.armTimer || 0) <= recDur && (p.armTimer || 0) > 0) {
+      // a Potato Mine only starts "recover" once its arm time is up (PlantPotatomine::vfunc_36); the
+      // _potatomineRecoverTimer branch above plays that rise
+      const isMine = Array.isArray(p.frameworkChain) && p.frameworkChain.includes("PlantPotatomine");
+      if (!isMine && rec && (p.armTimer || 0) <= recDur && (p.armTimer || 0) > 0) {
         return { clip: rec, t: Math.max(0, recDur - (p.armTimer || 0)) };
       }
       if (!p.isPreplaced && typeof p._unarmedElapsed === "number" && hasClip(pam, "plant")) {

@@ -5571,12 +5571,12 @@ export function installBoardRender() {
           }
         } else if (hit(rockR) || hit(shConst.CHOOSER_ROCK_RECT)) {
           role = (typeof this._canStartRockChooser === "function" && this._canStartRockChooser()) ? "pointer" : "not-allowed";
-        } else if (hit(reloadR) || hit(shConst.CHOOSER_RELOAD_RECT) || hit(shConst.HUD_ZG_RECT) || hit(shConst.HUD_ALMANAC_RECT) || hit(shConst.HUD_PAUSE_RECT) || hit(shConst.HUD_VIEW_ZOMBIES_RECT)) {
+        } else if ((!this.chooserViewingLawn && (hit(reloadR) || hit(shConst.CHOOSER_RELOAD_RECT))) || hit(shConst.HUD_ZG_RECT) || hit(shConst.HUD_ALMANAC_RECT) || hit(shConst.HUD_PAUSE_RECT) || hit(shConst.HUD_VIEW_ZOMBIES_RECT)) {
           role = "pointer";
         } else {
           // 1) Left-hand chosen Seed Bank tray slots
           let matchedLeftSlot = false;
-          if (Array.isArray(this.seedPackets) && typeof this._getSeedPacketRect === "function") {
+          if (!this.chooserViewingLawn && Array.isArray(this.seedPackets) && typeof this._getSeedPacketRect === "function") {
             for (let i = 0; i < this.seedPackets.length; i++) {
               const pkt = this.seedPackets[i];
               if (pkt && hit(this._getSeedPacketRect(i, pkt))) {

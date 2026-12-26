@@ -13,7 +13,7 @@ import { stepBlueberryClouds, stepHurrikaleWaves } from "../anim/EffectsSystem.m
 import { applyHotPotatoMeltScale } from "./PlantHotPotato.mjs";
 import { sinkIntoTideWater } from "../levelModules/TideRuntime.mjs";
 import { destroyGridItemWithEffects, isBiteableObstacleGridItem } from "../gridItems/GridItemSystem.mjs";
-import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
+import { canMultiDirPlantAttack2D, computeGumnutBarrierHp, fireMultiDirPlantAttack2D, isValidSpringbeanTarget, isWarmPlantEntity, landTossedPotatoMine, rankGumnutCandidates, squishPlant, startPotatoMineSwell, startThymeWarpFx, triggerGumnutAttack, triggerStalliaAttack, triggerStunionAttack } from "./PlantAbilitiesSystem.mjs";
 
 const ICEWEED_IGNORED_TYPES = new Set(["pirate_barrel", "birthday_barrel", "hero_barrel", "bighead_barrel"]);
 
@@ -125,7 +125,10 @@ export function stepPlants(sim, dt, caches) {
             continue;
           }
         }
+        if (p._mineTossed) landTossedPotatoMine(sim, p);
       } else {
+        // a tossed mine keeps playing its flight clip in the air
+        if (p._mineTossed && p._spawnCustomClip) p._spawnCustomClip.elapsed += dt;
         continue;
       }
     }
@@ -3008,7 +3011,21 @@ export function stepPlants(sim, dt, caches) {
       }
       p._unarmedElapsed = (p._unarmedElapsed || 0) + dt * chillRate;
       p.armTimer -= dt * chillRate;
-      if (p.armTimer <= 0) {
+      // PlantPotatomine::vfunc_36 (0xe233e8): when the arm time is up the mine starts its rise (state 10, "recover",
+      // "Play_Dirt_Rise") and is armed (state 11) only when that clip ends, so until then it cannot go off and a
+      // shovel flings it (user-confirmed 2026-12-26)
+      if (p.armTimer <= 0 && hasExact(fwChain, "PlantPotatomine") && !p._mineRising && !p._mineTossed) {
+        const minePam = typeof sim._getPam === "function" ? sim._getPam("plant", p.id) : null;
+        const mineRig = globalThis.SolsticeAnimRig;
+        p._mineRising = true;
+        p._potatomineRecoverTimer = minePam && mineRig && typeof mineRig.getClipDuration === "function"
+          ? mineRig.getClipDuration(minePam, "recover", 14.0 / 30.0)
+          : 14.0 / 30.0;
+        p._playedDirtRiseSfx = true;
+        p._ccSkipBlendOnce = true;
+        if (typeof sim._playSfx === "function") sim._playSfx("Play_Dirt_Rise", p.col);
+      }
+      if (p.armTimer <= 0 && !(p._potatomineRecoverTimer > 0)) {
         p.armed = true;
         p._ccSkipBlendOnce = true;
         p._armedAtAnimTime = sim.animTime || 0;
@@ -3072,6 +3089,8 @@ export function stepPlants(sim, dt, caches) {
       const hitZ = sim.zombies.find((z) => {
         if (!z || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized || z.ignorePlantCollision || z.row !== p.row) return false;
         if (z.flying && ignoresFlyingPm) return false;
+        // a zombie in the air (a thrown imp) does not step on the mine, as in PlantPotatomine's own query
+        if (sim._isZombieOffGround(z)) return false;
         return sim._rectsOverlapStrictBoard(pmRectB, sim._getZombieCollisionRectBoard(z));
       });
       if (hitZ) {

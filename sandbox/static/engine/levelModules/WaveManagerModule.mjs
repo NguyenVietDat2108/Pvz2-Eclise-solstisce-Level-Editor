@@ -1199,6 +1199,8 @@ export function installWaveManagerModule() {
               slotIdx = clamp(rawIdx >= 1 ? rawIdx - 1 : rawIdx, 0, Math.max(0, (this.maxSeedSlots || this.seedPackets.length || 1) - 1));
             }
             const newPkt = this._makePacketEntry(newId, 1, false, null);
+            // libPVZ2 has no SeedBankWaveAction class: a packet swapped in mid-level arrives ready
+            newPkt.cooldownRem = 0;
             newPkt._readyFlash = 0.45;
             if (slotIdx >= 0 && slotIdx < this.seedPackets.length) {
               this.seedPackets[slotIdx] = newPkt;

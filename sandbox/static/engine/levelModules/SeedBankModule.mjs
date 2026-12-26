@@ -126,8 +126,10 @@ export function installSeedBankModule() {
         }
       }
       const pTypeLow = String((pcat && (pcat.typeName || pcat.id)) || "").toLowerCase();
+      // SeedBankNew::vfunc_48 (0x12d246c): every packet starts the level recharging, then "sunflower" is readied
       const clearedAtStart = !imitaterOf && Boolean(clearType && pTypeLow === clearType);
-      const rawStartCd = clearedAtStart ? 0 : Number(tstat.startingCooldown || 0) * cdMult;
+      const cooldownMax = Number(tstat.cooldown || 0) <= 0 ? 0 : Math.max(0.05, Number(tstat.cooldown || 0) * cdMult);
+      const initialCd = this._packetInitialRecharge(tstat, cdMult, cooldownMax);
       const disabledInLastStandSetup = Boolean(
         isLastStand &&
         pcat &&
@@ -153,10 +155,19 @@ export function installSeedBankModule() {
         isAccountLevel: !!isAccountLevel,
         disabledInLastStandSetup,
         cost: dynamicCost,
-        startingCooldown: Math.max(0, rawStartCd),
-        cooldownMax: Number(tstat.cooldown || 0) <= 0 ? 0 : Math.max(0.05, Number(tstat.cooldown || 0) * cdMult),
-        cooldownRem: this.mode === "setup" || isLastStand ? 0 : Math.max(0, rawStartCd),
+        startingCooldown: initialCd,
+        clearedAtStart,
+        cooldownMax,
+        cooldownRem: this.mode === "setup" || isLastStand || clearedAtStart ? 0 : initialCd,
       };
+    },
+
+    // Recharge a packet starts a level with (SeedPacket sub_1227ef4): the full PacketCooldown (vfunc_37 0x1229474),
+    // or StartingCooldown when that is 0.001 or more (default 0, PlantPropertySheet ctor 0x611410); the level's
+    // cooldown modifiers change both (sub_14049f8)
+    _packetInitialRecharge(tstat, cdMult, cooldownMax) {
+      const start = Number((tstat && tstat.startingCooldown) || 0) * cdMult;
+      return start >= 0.001 ? start : cooldownMax;
     },
 
     // A packet whose tier the level sets (a preset entry with a Level of its own) cannot be switched. This lock is
@@ -240,12 +251,15 @@ export function installSeedBankModule() {
       }
       const pTypeLow = String((pcat && (pcat.typeName || pcat.id)) || "").toLowerCase();
       const clearedAtStart = !pkt.imitaterOf && Boolean(clearType && pTypeLow === clearType);
-      const nextStartCd = clearedAtStart ? 0 : Math.max(0, Number(tstat.startingCooldown || 0) * cdMult);
+      const running = this.mode === "battle" && this.battlePhase === "playing";
       pkt.tier = tIdx + 1;
       pkt.cost = this._h1_computePacketCost(pcat, tstat);
-      pkt.startingCooldown = nextStartCd;
       pkt.cooldownMax = Number(tstat.cooldown || 0) <= 0 ? 0 : Math.max(0.05, Number(tstat.cooldown || 0) * cdMult);
-      pkt.cooldownRem = this.mode === "setup" || isLastStand ? 0 : nextStartCd;
+      pkt.startingCooldown = this._packetInitialRecharge(tstat, cdMult, pkt.cooldownMax);
+      pkt.clearedAtStart = clearedAtStart;
+      // a tier switched while the level runs (sandbox) keeps the recharge in progress
+      if (running) pkt.cooldownRem = Math.min(pkt.cooldownRem || 0, pkt.cooldownMax);
+      else pkt.cooldownRem = this.mode === "setup" || isLastStand || clearedAtStart ? 0 : pkt.startingCooldown;
       // a belt packet keeps the belt's rules (_makeBeltPacket): no recharge, and free unless the belt costs sun
       if (pkt.onBelt) {
         if (!this.beltCostsSun) pkt.cost = 0;

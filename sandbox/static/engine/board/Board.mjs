@@ -4065,6 +4065,8 @@ export function installBoard() {
         const vb = st.vaseBreakerConfig;
         this.isVaseBreaker = true;
         this.seedMode = "preset";
+        // VaseBreakerFlowActionStartGame (0x12d27b8) readies every packet of the bank
+        for (const pkt of this.seedPackets || []) pkt.cooldownRem = 0;
         this.mowers = [];
         if (!this._w6c_hasExplicitSunDropper(st)) {
           this.skySunEnabled = false;

@@ -760,6 +760,10 @@ export function startPlantRelocation(sim, p, dstCol, dstRow, opts = null) {
   const inWaterDest = !isOffBoard && typeof sim.tideCol === "number" && sim.tideCol < COLS && dstCol >= sim.tideCol;
   const hasPadDest = inWaterDest && sim.plants.some((pad) => pad && pad.hp > 0 && pad.col === dstCol && pad.row === endRow && pad.isPad);
   const drownOnLand = Boolean(!isOffBoard && inWaterDest && !hasPadDest && !canLiveWaves);
+  // A Wizard zaps a cell's plant group with no time limit (sub_afec70 0xafec70: condition 2 for FLT_MAX) and only
+  // sub_afc3ec ever ends it, for the groups it remembered. A move takes the plant out of its group at once (sub_9ba23c
+  // sends 0x126b954 -> sub_12a679c) without ending the condition, so a sheep that is thrown or dragged stays one.
+  if (p.sheepedBy && p._sheepCast && !p._sheepByGridItem && (isOffBoard || dstCol !== srcCol || endRow !== srcRow)) p._sheepLeftCell = true;
   if (!isOffBoard) {
     p.col = dstCol;
     p.row = endRow;

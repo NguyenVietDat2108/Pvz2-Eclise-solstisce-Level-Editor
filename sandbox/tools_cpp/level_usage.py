@@ -3,8 +3,10 @@
 For every level file below PACKAGES/LEVELS of the OBB, the classes it uses are:
   - the objclass of each object in the level (level modules, wave actions, properties),
   - the C++ class of each zombie, plant, grid item and projectile type it names, by RTID (RTID(x@ZombieTypes)) or by
-    type name under a key that names the kind (PlantType, ZombieTypes, GridItemType, ...), looked up in ZOMBIETYPES
-    (ZombieClass), PLANTTYPES (PlantFramework), GRIDITEMTYPES (GridItemClass) and PROJECTILETYPES (ClassName),
+    type name under a key that names the kind (PlantType, ZombieName, GridTypes, ...), looked up in ZOMBIETYPES
+    (ZombieClass), PLANTTYPES (PlantFramework), GRIDITEMTYPES (GridItemClass) and PROJECTILETYPES (ClassName);
+    lists under a key with "exclude" in its name are skipped, and a type the level defines itself counts by its
+    ZombieClass, PlantFramework, GridItemClass or ClassName field,
   - and every base class of those, from the reflection schema.
 Each class is then joined with core_coverage.py: its own C++ vtable slots (slots 4 and up) and how many of them its
 engine module implements as vfunc_N. The ranking is levels using the class x own slots still missing, so the first rows
@@ -68,8 +70,16 @@ def domain_kind(domain):
     return None
 
 
+# keys whose string value is itself a C++ class name (a level can define its own types inline)
+CLASS_KEYS = {field.lower() for (_fn, field, _dom, _words) in KINDS.values()}
+# keys that list types a level leaves out, not types it uses
+EXCLUDE_WORDS = ("exclude",)
+
+
 def kinds_for_key(key):
     k = str(key).lower()
+    if any(w in k for w in EXCLUDE_WORDS):
+        return None
     return [kind for kind, (_fn, _field, _dom, words) in KINDS.items() if any(w in k for w in words)]
 
 
@@ -86,7 +96,13 @@ def classes_in_level(doc, maps):
             if isinstance(node.get("objclass"), str):
                 add(node["objclass"], "objclass")
             for k, v in node.items():
-                walk(v, kinds_for_key(k) or key_kinds)
+                if isinstance(v, str) and str(k).lower() in CLASS_KEYS:
+                    add(v, "class field")
+                    continue
+                kinds = kinds_for_key(k)
+                if kinds is None:
+                    continue  # an exclude list: these types are not used
+                walk(v, kinds or key_kinds)
         elif isinstance(node, list):
             for v in node:
                 walk(v, key_kinds)

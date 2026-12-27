@@ -288,6 +288,37 @@ export class ZombieBeachFisherman extends Zombie {
     return 1;
   }
 
+  // Plant::vfunc_45 (0x1279878) -> PlantFramework::vfunc_80 (0x7c9f74): the plant type's Height (props +0x108),
+  // BoardEntityHeight ground 0, low 1, normal 2, tall 3
+  cppPlantHeightEnum(plant, board = null) {
+    const b = board || this.m_board;
+    if (b && typeof b._h4_plantHeightName === "function") {
+      const hName = String(b._h4_plantHeightName(plant) || "").toLowerCase();
+      if (hName === "ground") return 0;
+      if (hName === "low") return 1;
+      if (hName === "tall") return 3;
+      if (hName === "normal") return 2;
+    }
+    if (typeof plant.plantHeight === "number") return plant.plantHeight;
+    if (plant.isLowPlant) return 1;
+    // without the board's height lookup (no plant props): the ground/low plants known from the OBB
+    const pid = String(plant.id || "").toLowerCase();
+    return /^(spikeweed|spikerock|iceweed|olivepit|goldleaf|tanglekelp|empeach|potatomine)$/.test(pid) ? 1 : 2;
+  }
+
+  // PlantGroup::vfunc_45 (0x13393d4): the tallest plant of the stack in the plant's cell
+  cppPlantGroupHeight(plant, board = null) {
+    const b = board || this.m_board;
+    let h = this.cppPlantHeightEnum(plant, b);
+    if (b && Array.isArray(b.plants)) {
+      for (const op of b.plants) {
+        if (!op || op === plant || !(op.hp > 0) || op.isPad || op.col !== plant.col || op.row !== plant.row) continue;
+        h = Math.max(h, this.cppPlantHeightEnum(op, b));
+      }
+    }
+    return h;
+  }
+
   // sub_aca150 (0xaca150) + sub_13388a8 (0x13388a8): checks whether plant is hookable/relocatable in mode (0=adjacent, 1=ranged)
   cppIsPlantHookable(plant, mode = 1) {
     const b = this.m_board;
@@ -296,13 +327,12 @@ export class ZombieBeachFisherman extends Zombie {
     if (plant.isPad || plant.isMint || plant.invulnerable || plant.isUnderground) return false;
     if (b && typeof b._isPlantTargetable === "function" && !b._isPlantTargetable(plant)) return false;
     if (mode === 1) {
+      // sub_aca150 (0xaca150), cast only (mode 1): a stack whose PlantGroup::vfunc_45 height is ground (0) or low (1)
+      // can be hooked only when listed in AllowedLowPlants (props +0x268, empty in every OBB fisherman), so the cast
+      // skips Potato Mine (PotatomineProps Height "low"), Spikeweed and the other ground/low plants. The adjacent
+      // toss (mode 0) has no height check.
       const pid = String(plant.id || "").toLowerCase();
-      const isLowOrFlat = Boolean(
-        plant.isLowPlant ||
-        plant.plantHeight === 0 ||
-        plant.plantHeight === 1 ||
-        /^(spikeweed|spikerock|iceweed|olivepit|goldleaf|lilypad|tanglekelp|empeach|solarsage)$/.test(pid)
-      );
+      const isLowOrFlat = this.cppPlantGroupHeight(plant, b) <= 1;
       if (isLowOrFlat) {
         const allowed = Array.isArray(this.allowedLowPlants) ? this.allowedLowPlants : [];
         const okAllowed = allowed.some((name) => String(name || "").toLowerCase() === pid);

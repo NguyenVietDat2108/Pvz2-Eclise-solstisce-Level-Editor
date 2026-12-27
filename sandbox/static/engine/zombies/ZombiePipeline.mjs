@@ -288,6 +288,47 @@ function meleeVictimInReach(sim, z) {
     .sort((a, b) => b.col - a.col || layer(b) - layer(a))[0] || null;
 }
 
+// ZombieChickenSubsystem (0x697684): release the queued critters of every active stream
+function tickCritterStreams(sim, dt, ROWS) {
+  if (!Array.isArray(sim._activeCritterStreams) || sim._activeCritterStreams.length === 0) return;
+  for (let csi = sim._activeCritterStreams.length - 1; csi >= 0; csi--) {
+    const stC = sim._activeCritterStreams[csi];
+    if (!stC || stC.remaining <= 0) {
+      sim._activeCritterStreams.splice(csi, 1);
+      continue;
+    }
+    stC.timer -= dt;
+    while (stC.timer <= 0 && stC.remaining > 0) {
+      stC.timer += stC.interval;
+      stC.remaining--;
+      const drC = ((stC.seq++) % 3) - 1;
+      const rrC = clamp(stC.baseRow + drC, 0, ROWS - 1);
+      const czS = sim.spawnZombie(stC.critterId, rrC, stC.x + ((stC.seq % 3) - 1) * 14, false);
+      if (czS && stC.hypnotized) {
+        czS.hypnotized = true;
+        czS.walkingRight = true;
+        czS.canTriggerWin = false;
+      }
+    }
+    if (stC.remaining <= 0) sim._activeCritterStreams.splice(csi, 1);
+  }
+}
+
+// ZombieGargantuar death cleanup (onDeathCleanup) for tracked Gargantuars that are dead or no longer on the board
+function releaseGoneGargantuars(sim) {
+  const tracked = sim._trackedGargantuars;
+  if (!tracked || tracked.size === 0) return;
+  const onBoard = new Set(sim.zombies);
+  for (const gz of Array.from(tracked)) {
+    if (!gz || !(gz.hp > 0) || !onBoard.has(gz)) {
+      tracked.delete(gz);
+      if (gz && typeof gz.onDeathCleanup === "function") {
+        gz.onDeathCleanup(sim);
+      }
+    }
+  }
+}
+
 export function stepZombies(sim, dt, ch, caches) {
   const { BOARD_TO_PX, CELL_H, CELL_W, COLS, LAWN_X, LAWN_Y, PAM_SCALE, PLANT_CELL_Y, ROWS, ZOMBIE_CELL_Y } = syncSharedViewport();
   // ZombiePianoSubsystem::vfunc_13 (0xc1bad4) & sub_c1c0ec (0xc1c0ec): live un-disabled ZombiePiano within boardX <= 800.0 BU keeps cowboys continuously dancing
@@ -345,6 +386,10 @@ export function stepZombies(sim, dt, ch, caches) {
   // C++ class cores (core/CppCores.mjs): on only with ?engine=cpp
   const cppOn = Boolean(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn);
 
+  // Gargantuars that left the board get their death cleanup once per frame, before and after the zombie loop. This used
+  // to run inside the loop for every zombie, with an Array.includes over all zombies per tracked Gargantuar, which grows
+  // with zombies x Gargantuars x zombies on crowded waves.
+  releaseGoneGargantuars(sim);
   for (let i = sim.zombies.length - 1; i >= 0; i--) {
     const z = sim.zombies[i];
     if (!z) continue;
@@ -365,30 +410,6 @@ export function stepZombies(sim, dt, ch, caches) {
     const isHamsterClassPre = hasExact(zChain, "ZombieHamsterBall");
     const isStandaloneBarrelPre = Boolean(z.isStandaloneBarrel || hasExact(zChain, "ZombiePirateBarrel"));
     const zEatDpsVal = Number(z.eatDps ?? zProps.EatDPS ?? 100);
-  // ZombieChickenSubsystem (0x697684): tick active critter streams once per frame on first zombie iteration
-  if (i === sim.zombies.length - 1 && Array.isArray(sim._activeCritterStreams) && sim._activeCritterStreams.length > 0) {
-    for (let csi = sim._activeCritterStreams.length - 1; csi >= 0; csi--) {
-      const stC = sim._activeCritterStreams[csi];
-      if (!stC || stC.remaining <= 0) {
-        sim._activeCritterStreams.splice(csi, 1);
-        continue;
-      }
-      stC.timer -= dt;
-      while (stC.timer <= 0 && stC.remaining > 0) {
-        stC.timer += stC.interval;
-        stC.remaining--;
-        const drC = ((stC.seq++) % 3) - 1;
-        const rrC = clamp(stC.baseRow + drC, 0, ROWS - 1);
-        const czS = sim.spawnZombie(stC.critterId, rrC, stC.x + ((stC.seq % 3) - 1) * 14, false);
-        if (czS && stC.hypnotized) {
-          czS.hypnotized = true;
-          czS.walkingRight = true;
-          czS.canTriggerWin = false;
-        }
-      }
-      if (stC.remaining <= 0) sim._activeCritterStreams.splice(csi, 1);
-    }
-  }
     const isAirBarrelPre = Boolean(
       z.isBarrelAir ||
       (isHamsterClassPre && Number(zProps.Behavior ?? z.behaviorMode ?? -1) === 1) ||
@@ -1242,16 +1263,6 @@ export function stepZombies(sim, dt, ch, caches) {
       z.updateObject(sim, dt, sim._getZombieConditionSpeedFactor(z), zProps);
     }
 
-    if (sim._trackedGargantuars && sim._trackedGargantuars.size > 0) {
-      for (const gz of Array.from(sim._trackedGargantuars)) {
-        if (!gz || !(gz.hp > 0) || !sim.zombies.includes(gz)) {
-          sim._trackedGargantuars.delete(gz);
-          if (gz && typeof gz.onDeathCleanup === "function") {
-            gz.onDeathCleanup(sim);
-          }
-        }
-      }
-    }
     // ZombieGargantuar::vfunc_9 (0xb53ec8), vfunc_124 (0xb4c934), vfunc_205..211 (0xb543bc..0xb5414c): live C++ state machine for ZombieGargantuar
     const isExactZombieGargantuar = Boolean(zm && zm.zombieClass === "ZombieGargantuar" && typeof z.enterStateGargantuarSmashing === "function");
     if (isExactZombieGargantuar) {
@@ -5743,7 +5754,7 @@ export function stepZombies(sim, dt, ch, caches) {
           if (typeof sim._playSfx === "function") {
             sim._playSfx("Play_Zomb_Egypt_Explorer_Mvmt_Burn", targetPlant.col);
           }
-          sim._damagePlantFromEat(z, targetPlant, 9999);
+          sim._damagePlantFromEat(z, targetPlant, 9999, { burn: true });
           continue;
         }
       }
@@ -6223,4 +6234,9 @@ export function stepZombies(sim, dt, ch, caches) {
       continue;
     }
   }
+  releaseGoneGargantuars(sim);
+  // ZombieChickenSubsystem (0x697684) is a board subsystem: its critter streams tick once per frame, whatever the zombie
+  // loop does. (Ticking them inside the loop on "the last index" skipped a frame when that zombie left early and ticked
+  // twice when it was removed.) Critters it lets out start moving next frame, as before.
+  tickCritterStreams(sim, dt, ROWS);
 }

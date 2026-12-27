@@ -288,13 +288,15 @@ export function installWaveManagerModule() {
     },
 
     // sub_1405e70 (0x1405e70): the health of the current wave's zombies still alive, those that can surrender included (it
-    // only leaves out the dying ones, 0xc3e204). The same function gives the wave's starting health (0x8d5820). The engine
-    // creates all of a wave's zombies at once, so the ones the sandbox still has to bring on count with their full health
+    // only leaves out the dying ones, 0xc3e204, and the ones on the plant side: RealObject +0x24 bit 0, which hypnosis
+    // sets through sub_10b013c(zombie, 1) in sub_c41d3c). The same function gives the wave's starting health (0x8d5820).
+    // The engine creates all of a wave's zombies at once, so the ones the sandbox still has to bring on count with their
+    // full health
     _h3_currentWaveRemainingHp() {
       const idx = this.currentWaveIdx;
       let hp = 0;
       for (const z of this.zombies || []) {
-        if (!z || z.waveIdx !== idx || z.hp <= 0 || z.bleedingOut || z.mowedDown) continue;
+        if (!z || z.waveIdx !== idx || z.hp <= 0 || z.bleedingOut || z.mowedDown || z.hypnotized) continue;
         hp += this._h3_zombieWaveHp(z);
       }
       const pending = (this.pendingWaveSpawns || []).some((p) => p.waveIdx === idx) ||

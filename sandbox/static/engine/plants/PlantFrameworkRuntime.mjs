@@ -10471,6 +10471,37 @@ export function installPlantFrameworkRuntime() {
       return null;
     },
 
+    // PlantFramework::vfunc_24 (0x7c8610): the grid item a plant falls back on when no zombie is a target. sub_1272590
+    // (0x1272590) asks for it after vfunc_21 found no zombie, because PlantFramework::vfunc_113 (0x7c80f8) returns 6
+    // (zombies and grid items) and PlantHomingThistle keeps that slot. The item comes back as a live view (x, row and hp
+    // read the item itself), so a leaf bound to it loses it as soon as the item breaks.
+    _findThistleGridTarget(p) {
+      const maxX = LAWN_X + COLS * CELL_W + 52;
+      const items = Array.isArray(this.gridItems) ? this.gridItems : [];
+      let best = null;
+      let bestX = Infinity;
+      for (let gi = 0; gi < items.length; gi++) {
+        const g = items[gi];
+        if (!g || !g.destructible || g.hasDirectHitRect === false || !(g.hp > 0)) continue;
+        if (typeof this._canDirectHitGridItem === "function" && !this._canDirectHitGridItem(g)) continue;
+        if (!(g.row >= 0 && g.row < ROWS)) continue;
+        const gx = g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W);
+        if (gx > maxX || gx >= bestX) continue;
+        best = g;
+        bestX = gx;
+      }
+      if (!best) return null;
+      const sim = this;
+      const g = best;
+      return {
+        isGridTarget: true,
+        gridItem: g,
+        get x() { return g.worldX != null ? g.worldX : (LAWN_X + (g.col + 0.5) * CELL_W); },
+        get row() { return g.row; },
+        get hp() { return Array.isArray(sim.gridItems) && sim.gridItems.includes(g) ? Number(g.hp || 0) : 0; },
+      };
+    },
+
     _h2_getXShotQuadrantSpecs(p, footX, footY, prof = null) {
       if (p && p.m_framework && typeof p.m_framework.buildQuadrantSpecs === "function") {
         return p.m_framework.buildQuadrantSpecs(this, footX, footY, prof, null);
@@ -11296,6 +11327,9 @@ export function installPlantFrameworkRuntime() {
           );
         }
         // PlantHomingThistle::vfunc_21 (0xee08c4): board-wide or cached locked target lookup
+        if (Array.isArray(fwChain) && fwChain[0] === "PlantHomingThistle" && p.m_framework && typeof p.m_framework.resolveFireTarget === "function") {
+          return Boolean(p.m_framework.resolveFireTarget(this, footX));
+        }
         if (Array.isArray(fwChain) && fwChain[0] === "PlantHomingThistle" && p.m_framework && typeof p.m_framework.findWeaponTargets === "function") {
           return Boolean(p.m_framework.findWeaponTargets(this, footX, 0));
         }

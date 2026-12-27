@@ -6,9 +6,13 @@ the class listing in decompiled_apk_obb/apk/{libPVZ2,libSnowie}_decompiled/cpp_c
 implemented only when the module defines a method named vfunc_N (the method may also have a readable alias). Nothing
 else counts: a class is 100% when every own C++ slot has its vfunc_N in the module.
 
+With --annotated, a slot also counts when a method of the module carries the comment "// <Class>::vfunc_N @ 0x..."
+on the line above it (other comment lines may sit between), which is how most engine modules name the slot they port.
+
 Usage (project root):
     python -I sandbox/tools_cpp/core_coverage.py                 # summary per folder + worst classes
     python -I sandbox/tools_cpp/core_coverage.py --class ZombieDarkWizard
+    python -I sandbox/tools_cpp/core_coverage.py --annotated     # also count "// Class::vfunc_N @" methods
     python -I sandbox/tools_cpp/core_coverage.py --md D:/SolsticeArchive/coverage/report.md
 """
 import argparse
@@ -21,6 +25,19 @@ SLOT_RE = re.compile(r"// vtable\[(\d+)\] @ (0x[0-9a-f]+) \((\d+) bytes")
 JS_METHOD_RE = re.compile(r"^\s+(?:async\s+)?vfunc_(\d+)\s*\(", re.M)
 FOLDERS = ["zombies", "plants", "projectiles", "gridItems", "zombieActions"]
 SKIP_FILES = re.compile(r"(Registry|Runtime|Behaviors)\.mjs$")
+# "// Class::vfunc_N @ 0x..." followed (after any further comment lines) by a method definition
+ANNOTATED_RE = re.compile(
+    r"//\s*([A-Za-z_][A-Za-z0-9_]*)::vfunc_(\d+)\s*@\s*0x[0-9a-f]+[^\n]*\n(?:[ \t]*//[^\n]*\n)*"
+    r"[ \t]+(?:async\s+)?(?:static\s+)?(?:get\s+|set\s+)?[A-Za-z_$][A-Za-z0-9_$]*\s*\(")
+
+
+def implemented_slots(cls, text, annotated=False):
+    """Own-slot numbers the module text implements: vfunc_N methods, and with annotated also methods marked
+    "// <cls>::vfunc_N @ 0x..."."""
+    got = set(int(x) for x in JS_METHOD_RE.findall(text))
+    if annotated:
+        got |= {int(m.group(2)) for m in ANNOTATED_RE.finditer(text) if m.group(1) == cls}
+    return got
 
 
 def cpp_index(project):
@@ -48,6 +65,7 @@ def main():
     ap.add_argument("--root", default=os.getcwd())
     ap.add_argument("--class", dest="cls", default="")
     ap.add_argument("--md", default="")
+    ap.add_argument("--annotated", action="store_true", help='also count methods marked "// Class::vfunc_N @ 0x..."')
     args = ap.parse_args()
     project = os.path.abspath(args.root)
     engine = os.path.join(project, "sandbox", "static", "engine")
@@ -63,7 +81,7 @@ def main():
             cls = fn[:-4]
             cpp = cidx.get(cls)
             slots = own_slots(cpp) if cpp else {}
-            js = set(int(x) for x in JS_METHOD_RE.findall(open(os.path.join(d, fn), encoding="utf-8").read()))
+            js = implemented_slots(cls, open(os.path.join(d, fn), encoding="utf-8").read(), args.annotated)
             done = sorted(s for s in slots if s in js)
             rows.append({"folder": folder, "cls": cls, "cpp": bool(cpp), "slots": slots, "done": done,
                          "extra": sorted(js - set(slots))})

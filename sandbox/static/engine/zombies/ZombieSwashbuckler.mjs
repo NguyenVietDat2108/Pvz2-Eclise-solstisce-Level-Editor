@@ -183,27 +183,33 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_16 @ 0xbd3ee4
   getGroundBaselineOrVisible() {
     // Returns true only when Zombie::vfunc_16 (0xc4f718) is true and m_swinging (u8_449) == 0.
-    const aliveVisible = !this.isDead && !(this.hp <= 0 && !this.m_swinging);
-    return Boolean(aliveVisible && !this.m_swinging);
+    const swinging = this.isSwingingOnRope();
+    const aliveVisible = !this.isDead && !(this.hp <= 0 && !swinging);
+    return Boolean(aliveVisible && !swinging);
   }
 
   // ZombieSwashbuckler::vfunc_20 @ 0xbd3b74
   getCollisionRect() {
-    // Shifts base Zombie::vfunc_20 (0xc4d9ac) collision box by sub_bd3c20 waist offset while m_swinging != 0.
+    // Shifts base Zombie::vfunc_20 (0xc4d9ac) collision box by sub_bd3c20 waist offset while m_swinging != 0;
+    // on the ground it is the base box at the zombie's current position.
     const board = this.m_board;
+    const swinging = this.isSwingingOnRope();
+    if (!swinging && board && typeof board._baseGetZombieCollisionRectBoard === "function") {
+      return board._baseGetZombieCollisionRectBoard(this);
+    }
     const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
     const spec = (props && props.HitRect) || this.hitRectSpec || { mX: 5, mY: 10, mWidth: 20, mHeight: 95 };
     const anchorScreenX =
-      this.m_swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
+      swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
     const posX =
-      board && typeof board._h4_screenToBoardX === "function" && Number.isFinite(anchorScreenX)
-        ? board._h4_screenToBoardX(anchorScreenX)
+      board && typeof board._screenToBoardX === "function" && Number.isFinite(anchorScreenX)
+        ? board._screenToBoardX(anchorScreenX)
         : Number(this.boardX) || gridToBoardX(this.col || 4);
     const posY = gridToBoardY(Number(this.row) || 0);
     const facingRight = Boolean(this.walkingRight || this.hypnotized);
     const shrinkScale = this.shrunk || this.isShrunk ? 0.5 : 1.0;
     const rect = computeZombieBox600p(posX, posY, 0, spec, facingRight, shrinkScale, 0, 0);
-    if (this.m_swinging) {
+    if (swinging) {
       const off = this.cppComputeSwingWaistOffsetBoard();
       rect.mX = Math.trunc(rect.mX + off.dx);
       rect.mY = Math.trunc(rect.mY + off.dy);
@@ -330,7 +336,7 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_71 @ 0xbd3e6c
   onConditionApplied(cond) {
     // Strips freeze (2), butter (3), and stun (56) while swinging; defers shrink (43/44) to m_shrinkOnLanding (u8_44b).
-    if (!this.m_swinging) return this;
+    if (!this.isSwingingOnRope()) return this;
     const c = Number(cond);
     const board = this.m_board;
     if (c === 2 || c === 56 || c === 3) {
@@ -371,7 +377,7 @@ export class ZombieSwashbuckler extends Zombie {
     // (sub_c47944 / sub_c47e24 -> "Play_limbs_pop") and defers death until landing (m_deathOnLanding = true).
     const flags = Number((damageInfo && damageInfo.flags) ?? damageInfo ?? 0);
     const board = this.m_board;
-    if (this.m_swinging) {
+    if (this.isSwingingOnRope()) {
       if ((flags & 2) !== 0) {
         // Instantly fatal bit 1 -> sub_8aeb28 immediate board removal
         this.isDead = true;
@@ -414,21 +420,26 @@ export class ZombieSwashbuckler extends Zombie {
 
   // ZombieSwashbuckler::vfunc_88 @ 0xbd3d60
   getAttackRect() {
-    // Shifts base Zombie::vfunc_88 (0xc4de78) attack rect by sub_bd3c20 waist offset while m_swinging != 0.
+    // Shifts base Zombie::vfunc_88 (0xc4de78) attack rect by sub_bd3c20 waist offset while m_swinging != 0;
+    // on the ground it is the base rect at the zombie's current position.
     const board = this.m_board;
+    const swinging = this.isSwingingOnRope();
+    if (!swinging && board && typeof board._getZombieAttackRectBoard === "function") {
+      return board._getZombieAttackRectBoard(this);
+    }
     const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
     const spec = (props && props.AttackRect) || this.attackRectSpec || { mX: 5, mY: 0, mWidth: 10, mHeight: 60 };
     const anchorScreenX =
-      this.m_swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
+      swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
     const posX =
-      board && typeof board._h4_screenToBoardX === "function" && Number.isFinite(anchorScreenX)
-        ? board._h4_screenToBoardX(anchorScreenX)
+      board && typeof board._screenToBoardX === "function" && Number.isFinite(anchorScreenX)
+        ? board._screenToBoardX(anchorScreenX)
         : Number(this.boardX) || gridToBoardX(this.col || 4);
     const posY = gridToBoardY(Number(this.row) || 0);
     const facingRight = Boolean(this.walkingRight || this.hypnotized);
     const shrinkScale = this.shrunk || this.isShrunk ? 0.5 : 1.0;
     const rect = computeZombieBox600p(posX, posY, 0, spec, facingRight, shrinkScale, 0, 0);
-    if (this.m_swinging) {
+    if (swinging) {
       const off = this.cppComputeSwingWaistOffsetBoard();
       rect.mX = Math.trunc(rect.mX + off.dx);
       rect.mY = Math.trunc(rect.mY + off.dy);
@@ -440,15 +451,16 @@ export class ZombieSwashbuckler extends Zombie {
   crushPlant() {
     // Slot 90 (0xbd3e0c) returns Zombie::vfunc_90 (0xc4d6e0) 3D center shifted by sub_bd3c20 while swinging.
     const board = this.m_board;
+    const swinging = this.isSwingingOnRope();
     const anchorScreenX =
-      this.m_swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
+      swinging && Number.isFinite(this.m_swingLandingX) ? this.m_swingLandingX : this.x;
     let bx =
-      board && typeof board._h4_screenToBoardX === "function" && Number.isFinite(anchorScreenX)
-        ? board._h4_screenToBoardX(anchorScreenX)
+      board && typeof board._screenToBoardX === "function" && Number.isFinite(anchorScreenX)
+        ? board._screenToBoardX(anchorScreenX)
         : Number(this.boardX) || gridToBoardX(this.col || 4);
     const by = gridToBoardY(Number(this.row) || 0);
     let bz = Number(this.zHeightBoard ?? this.boardZ ?? 0);
-    if (this.m_swinging) {
+    if (swinging) {
       const off = this.cppComputeSwingWaistOffsetBoard();
       bx += off.dx;
       bz -= off.dy;
@@ -459,7 +471,7 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_93 @ 0xbd35ac
   isImmuneToPlantEffect(plantOrId) {
     // Returns 0 (false, cannot be targeted) for the 8 excluded ground/homing plants while m_swinging != 0, else 1 (true).
-    if (this.m_swinging) {
+    if (this.isSwingingOnRope()) {
       const rawName =
         typeof plantOrId === "string"
           ? plantOrId
@@ -475,7 +487,7 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_97 @ 0xbd3b44
   canBePlantTossed(tossKind) {
     // Blocks weak plant toss (arg1 == 1) while m_swinging != 0; otherwise delegates to Zombie::vfunc_97 (0xc4d2ec).
-    if (Number(tossKind) === 1 && this.m_swinging) {
+    if (Number(tossKind) === 1 && this.isSwingingOnRope()) {
       return false;
     }
     const props = typeof this.cppProps === "function" ? this.cppProps() : (this.rawProps || {});
@@ -488,7 +500,7 @@ export class ZombieSwashbuckler extends Zombie {
   // ZombieSwashbuckler::vfunc_108 @ 0xbd3b60
   hasEatTargetInFront() {
     // Returns false (0) while swinging on rope so the zombie cannot chew plants beneath the swing arc.
-    if (this.m_swinging) {
+    if (this.isSwingingOnRope()) {
       return false;
     }
     return Boolean(this.eating || this.isEating || (typeof this.cppEatTarget === "function" && this.cppEatTarget()));
@@ -498,7 +510,7 @@ export class ZombieSwashbuckler extends Zombie {
   enterStateBleedingOut() {
     // Drops head via sub_c47e24 ("Play_limbs_pop") and sets m_deathOnLanding = true if bleeding out starts mid-swing.
     const board = this.m_board;
-    if (this.m_swinging) {
+    if (this.isSwingingOnRope()) {
       if (!this.headDropped) {
         this.headDropped = true;
         if (board && typeof board._playSfx === "function") {

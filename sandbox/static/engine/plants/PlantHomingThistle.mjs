@@ -283,8 +283,10 @@ export class PlantHomingThistle extends PlantFramework {
     if (!p || !b) return 0;
 
     const props = cppResolveThistleProps(b, p, tierProps);
+    // PlantFramework::vfunc_20 (0x7c7224) gathers through sub_c56b90 (0xc56b90), which asks zombie slot 93
     const liveTargets = Array.isArray(b.zombies)
-      ? b.zombies.filter((z) => cppIsValidThistleZombieTarget(b, z))
+      ? b.zombies.filter((z) => cppIsValidThistleZombieTarget(b, z)
+        && (typeof b._h2_isZombieAllowedForPlant !== "function" || b._h2_isZombieAllowedForPlant(z, p)))
       : [];
 
     // sub_7c7d94 (0x7c7d94) -> sub_5ff2b8 (0x5ff2b8): Fisher-Yates uniform shuffle using MT19937 sub_14ceebc

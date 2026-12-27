@@ -1525,6 +1525,10 @@ html[lang="en"] #btnSimPause {
   border-color: #7fd0d6;
   color: #fff;
 }
+/* the open dialog's source tabs keep a row of their own; a long folder name is cut, not wrapped */
+.dlg-sources { border-bottom: none; padding-bottom: 0; }
+.dlg-sources .src-tab { white-space: nowrap; }
+#tabPickedFolder { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .dlg-filter input {
   flex: 1;
   height: 23px;

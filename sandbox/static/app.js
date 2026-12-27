@@ -2850,6 +2850,7 @@
       });
     }
     for (const g of CATALOG.gridItems || []) {
+      if (isUnseenGridItem(g.id)) continue;
       const img = gridImgs && gridImgs.get(`/api/asset/grid/${String(g.id).toLowerCase()}.png${assetVerQuery}`);
       const noStaticArt = !img || (img.naturalWidth <= 1 && img.naturalHeight <= 1);
       if (!noStaticArt && !GRID_FORCE_LIVE_PORTRAIT_RE.test(String(g.id))) continue;
@@ -2955,7 +2956,29 @@
     zombieThumbObserver.observe(imgEl);
   }
 
-  const GRID_FORCE_LIVE_PORTRAIT_RE = /^(vase|boosttile|zombieportal|speaker|lava|wisp|whack_puddle|railcart_|score_|plank|protectorshield|hatstand_|sheepforce|iz_sheepforce|markertile|gravestonesunondestruction|gravestone_(cowboy|dino|iceage|eighties|shortcut|battlez))/i;
+  // The game never shows a grid item whose render offset puts its art off the screen (hidden traps, spawners, craters;
+  // BoardRender _h5_isArtOffScreen), whatever stand-in PopAnim its sheet names (the octopus throw on four traps). Its
+  // card shows the dashed cell the lawn shows for it.
+  function isUnseenGridItem(id) {
+    return Boolean(SIM && SIM._h5_getGridMeta && SIM._h5_isArtOffScreen({ id }, SIM._h5_getGridMeta({ id })));
+  }
+  let unseenPictureUrl = "";
+  function unseenGridPicture() {
+    if (!unseenPictureUrl) {
+      const cvs = document.createElement("canvas");
+      cvs.width = 128;
+      cvs.height = 152; // one 64 x 76 cell
+      const g = cvs.getContext("2d");
+      g.setLineDash([22, 14]);
+      g.lineWidth = 7;
+      g.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      g.strokeRect(10, 10, 108, 132);
+      unseenPictureUrl = cvs.toDataURL("image/png");
+    }
+    return unseenPictureUrl;
+  }
+
+  const GRID_FORCE_LIVE_PORTRAIT_RE = /^(vase|boosttile|zombieportal|speaker|lava|wisp|whack_puddle|railcart_|score_|plank|protectorshield|hatstand_|sheepforce|iz_sheepforce|markertile|gravestonesunondestruction|gravestone_(cowboy|dino|iceage|eighties|shortcut|battlez)|dusklobberflower|entity_targeting_)/i;
   function upgradeGridCardPortraitAsync(imgEl, gridId, forceAttempt) {
     if (!imgEl || !gridId || !SIM || typeof SIM.getGridItemPortraitDataUrl !== "function") return;
     if (!forceAttempt && !GRID_FORCE_LIVE_PORTRAIT_RE.test(String(gridId))) return;
@@ -3357,24 +3380,29 @@
         spImg.className = "main-sp";
         spImg.loading = "lazy";
         spImg.alt = "";
-        spImg.addEventListener("error", () => upgradeGridCardPortraitAsync(spImg, item.id, true), { once: true });
-        spImg.addEventListener("load", () => {
-          if (spImg.naturalWidth <= 1 && spImg.naturalHeight <= 1 && !String(spImg.src || "").startsWith("data:")) {
-            spImg.style.visibility = "hidden";
-            upgradeGridCardPortraitAsync(spImg, item.id, true);
-          }
-        });
-        attachPortraitImgGuard(spImg);
-        const wantsLive = item.custom || gridThumbDrawn.has(item.id) || GRID_FORCE_LIVE_PORTRAIT_RE.test(String(item.id));
-        const liveGridArt = wantsLive && SIM && SIM.getGridItemPortraitDataUrl
-          ? SIM.getGridItemPortraitDataUrl(item.id, 84, 84)
-          : "";
-        spImg.src = liveGridArt || `/api/asset/grid/${String(item.id).toLowerCase()}.png${assetVerQuery}`;
+        const unseen = !item.custom && isUnseenGridItem(item.id);
+        if (unseen) {
+          spImg.src = unseenGridPicture();
+        } else {
+          spImg.addEventListener("error", () => upgradeGridCardPortraitAsync(spImg, item.id, true), { once: true });
+          spImg.addEventListener("load", () => {
+            if (spImg.naturalWidth <= 1 && spImg.naturalHeight <= 1 && !String(spImg.src || "").startsWith("data:")) {
+              spImg.style.visibility = "hidden";
+              upgradeGridCardPortraitAsync(spImg, item.id, true);
+            }
+          });
+          attachPortraitImgGuard(spImg);
+          const wantsLive = item.custom || gridThumbDrawn.has(item.id) || GRID_FORCE_LIVE_PORTRAIT_RE.test(String(item.id));
+          const liveGridArt = wantsLive && SIM && SIM.getGridItemPortraitDataUrl
+            ? SIM.getGridItemPortraitDataUrl(item.id, 84, 84)
+            : "";
+          spImg.src = liveGridArt || `/api/asset/grid/${String(item.id).toLowerCase()}.png${assetVerQuery}`;
+        }
         const tOdG = (item.obb && item.obb.type && item.obb.type.objdata) || {};
         const pOdG = (item.obb && item.obb.props && item.obb.props.objdata) || {};
         const pWorld = item.portalWorld || pOdG.World || "";
         const boostLim = pOdG.BoostLimit;
-        const gridBadge = item.custom ? "Tự chế" : pWorld ? (/dangerroom/i.test(item.id) ? `${pWorld} (DR)` : String(pWorld)) : (boostLim ? `PF x${boostLim}` : (pOdG.ScoreMultiplier ? `${pOdG.ScoreMultiplier}x` : ""));
+        const gridBadge = item.custom ? "Tự chế" : unseen ? "Vô hình" : pWorld ? (/dangerroom/i.test(item.id) ? `${pWorld} (DR)` : String(pWorld)) : (boostLim ? `PF x${boostLim}` : (pOdG.ScoreMultiplier ? `${pOdG.ScoreMultiplier}x` : ""));
         if (gridBadge) {
           const tagEl = document.createElement("span");
           tagEl.className = "pkt-variant-tag";
@@ -3383,7 +3411,7 @@
         }
         void tOdG;
         cell.appendChild(spImg);
-        upgradeGridCardPortraitAsync(spImg, item.id, Boolean(item.custom));
+        if (!unseen) upgradeGridCardPortraitAsync(spImg, item.id, Boolean(item.custom));
 
         const footVal =
           item.tileClass

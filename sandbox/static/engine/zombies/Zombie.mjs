@@ -867,6 +867,442 @@ export class Zombie extends BoardEntity {
     });
     return cands[0] || null;
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Zombie base slots that read the zombie's property sheet, condition table and flags. Field map (offsets from
+  // decompiled_apk_obb/compiled_editor_schema.json, classes Zombie and ZombiePropertySheet):
+  //   +0x24 m_teamFlags (TeamFlags: 1 plants, 2 zombies) = cppTeamFlags()
+  //   +0x170 m_zombieFlags = _cppFlags170 (bits are set only by ported code so far)
+  //   +0x238 = the condition tracker's byte table, one byte per condition id = cppHasCondition (sub_c3e44c)
+  //   +0x440 ZombiePropertySheet weak pointer = cppProp(name, default), defaults from the schema
+  //   +0xa0 m_type (ZombieType) = typeName
+  // ---------------------------------------------------------------------------------------------------------------
+
+  // ZombiePropertySheet field <name> (+0x440 weak pointer), or the schema default when the sheet leaves it out
+  cppProp(name, def) {
+    const v = this.cppProps()[name];
+    return v === undefined || v === null ? def : v;
+  }
+
+  // RealObject::m_teamFlags (+0x24): 1 = plant team (hypnotized, condition 23), 2 = zombie team
+  cppTeamFlags() {
+    if (typeof this.m_teamFlags === "number") return this.m_teamFlags | 0;
+    const plantTeam = Boolean(this.hypnotized || this.isAlliedZomboid || this.cppHasCondition(23));
+    return plantTeam ? 1 : 2;
+  }
+
+  // Zombie::m_zombieFlags (+0x170) bit <bit>
+  cppZombieFlag(bit) {
+    return ((Number(this._cppFlags170 || 0) >>> bit) & 1) === 1;
+  }
+
+  // Zombie::vfunc_18 @ 0xc4f624: !props.IgnoreWaterLine (+0x178)
+  vfunc_18() {
+    return !this.cppProp("IgnoreWaterLine", false);
+  }
+
+  // Zombie::vfunc_20 @ 0xc4d9ac (GetCollisionRect): the board's port of this function
+  vfunc_20() {
+    const b = this.m_board;
+    return b && typeof b._baseGetZombieCollisionRectBoard === "function" ? b._baseGetZombieCollisionRectBoard(this) : null;
+  }
+
+  // Zombie::vfunc_21 @ 0xc4d594: can an attack with height <mask> (bit 0 ground, bit 1 air, bit 2 ignore dying states)
+  // reach this zombie. Dying states 3-8 and 14 are skipped unless bit 2 is set, as are states 10 / 11 at 0 hit points;
+  // m_zombieFlags bit 19, conditions 31, 34 and 60, and states 9, 10 and 12 always rule it out. Then a ground attack
+  // reaches a zombie on the ground (flags bit 6 clear and height +0x20 <= 0), an air attack one above it.
+  vfunc_21(mask) {
+    const m = Number(mask) | 0;
+    const st = this.cppState();
+    if (!(m & 4)) {
+      if (st - 3 >= 0 && st - 3 < 12 && ((0x83f >>> (st - 3)) & 1)) return false;
+      if ((st | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return false;
+    }
+    if (this.cppZombieFlag(19)) return false;
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return false;
+    if (st >= 0 && st <= 12 && ((1 << st) & 0x1600)) return false;
+    const air = this.cppZombieFlag(6) || Number(this.posZ) > 0;
+    if ((m & 1) && !air) return true;
+    return Boolean((m & 2) && air);
+  }
+
+  // Zombie::vfunc_24 @ 0xc41374: props.GridExtents (+0x120, a Point)
+  vfunc_24() {
+    const g = this.cppProp("GridExtents", { mX: 1, mY: 1 });
+    return { mX: Number(g.mX) | 0, mY: Number(g.mY) | 0 };
+  }
+
+  // Zombie::vfunc_48 @ 0xbfe414: the ZombieType's TypeName (m_type +0xa0, field +0x8)
+  vfunc_48() {
+    return String(this.typeName || "");
+  }
+
+  // Zombie::vfunc_50 @ 0xc40e28: props.ShadowScaling (+0xf8, a Vector2)
+  vfunc_50() {
+    const v = this.cppProp("ShadowScaling", { x: 1.0, y: 1.0 });
+    return { x: Number(v.x), y: Number(v.y) };
+  }
+
+  // Zombie::vfunc_81 @ 0xc49078: can drop its arm: m_zombieFlags bit 1 clear and vfunc_194() >= 0
+  vfunc_81() {
+    if (this.cppZombieFlag(1)) return false;
+    return Number(this.vfunc_194()) >= 0;
+  }
+
+  // Zombie::vfunc_82 @ 0xc490ac: can drop its head: m_zombieFlags bit 2 clear and !vfunc_195()
+  vfunc_82() {
+    if (this.cppZombieFlag(2)) return false;
+    return !this.vfunc_195();
+  }
+
+  // Zombie::vfunc_88 @ 0xc4de78 (GetAttackRect): the board's port of this function
+  vfunc_88() {
+    const b = this.m_board;
+    return b && typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
+  }
+
+  // Zombie::vfunc_93 @ 0xc5677c: false while m_zombieFlags bit 18 is set or condition 31, 34 or 60 is active;
+  // otherwise whether the zombie is on the zombie team (m_teamFlags bit 1)
+  vfunc_93() {
+    if (this.cppZombieFlag(18)) return false;
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return false;
+    return (this.cppTeamFlags() & 2) !== 0;
+  }
+
+  // Zombie::vfunc_96 @ 0xc56908: on the zombie team (m_teamFlags bit 1) and props.CanBeFlickedOff (+0x229)
+  vfunc_96() {
+    if (!(this.cppTeamFlags() & 2)) return false;
+    return Boolean(this.cppProp("CanBeFlickedOff", true));
+  }
+
+  // Zombie::vfunc_97 @ 0xc4d2ec: can a plant toss this zombie. Never under condition 31, 34, 58 or 60, nor in state
+  // 10 / 11; kind 0 = props.CanBePlantTossedStrong (+0x7c), kind 1 = props.CanBePlantTossedWeak (+0x7d), other = yes
+  vfunc_97(kind) {
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(58) || this.cppHasCondition(60)) return false;
+    if ((this.cppState() | 1) === 11) return false;
+    const k = Number(kind) | 0;
+    if (k === 1) return Boolean(this.cppProp("CanBePlantTossedWeak", true));
+    if (k === 0) return Boolean(this.cppProp("CanBePlantTossedStrong", true));
+    return true;
+  }
+
+  // Zombie::vfunc_98 @ 0xc4d684: no condition 40, vfunc_97(kind), m_zombieFlags bit 10 clear and not in state 10 / 11
+  vfunc_98(kind) {
+    if (this.cppHasCondition(40)) return false;
+    if (!this.vfunc_97(kind)) return false;
+    if (this.cppZombieFlag(10)) return false;
+    return (this.cppState() | 1) !== 11;
+  }
+
+  // Zombie::vfunc_189 @ 0xbbcb88: electrocute effect PopAnim
+  vfunc_189() {
+    return "POPANIM_EFFECTS_ZOMBIE_SHOCK";
+  }
+
+  // Zombie::vfunc_190 @ 0xbbcc78: ash effect PopAnim
+  vfunc_190() {
+    return "POPANIM_EFFECTS_ZOMBIE_ASH";
+  }
+
+  // Zombie::vfunc_194 @ 0xc40f20: props.ArmDropFraction (+0x80)
+  vfunc_194() {
+    return Number(this.cppProp("ArmDropFraction", 0.5));
+  }
+
+  // Zombie::vfunc_195 @ 0xc41014: props.SkipHeadDropState (+0x7e)
+  vfunc_195() {
+    return Boolean(this.cppProp("SkipHeadDropState", false));
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Zombie base slots (libPVZ2.so Zombie vtable, own slots). Each method is the slot's whole body, checked against its
+  // instructions in functions_asm. core/CppCores.mjs installs them by slot number only (no semantic-name aliases), so
+  // they run only through the C++ core paths (cppCall, cppSetState and the guarded z.vfunc_N calls), which run only
+  // with ?engine=cpp. Field map: state = m_cppState (+0xb0), state clock = m_cppStateTime (+0x160), zombie flags
+  // +0x170 = _cppFlags170, conditions = cppHasCondition (sub_c3e44c), sub_c3d428 = cppSetState.
+  // Slots that are a single `ret` do nothing in the base class; subclasses override them.
+  // ---------------------------------------------------------------------------------------------------------------
+
+  // Zombie::vfunc_46 @ 0xbfe40c (BoardEntity getBoardEntityTypeMask): mov w0, #0x2
+  vfunc_46() {
+    return 2;
+  }
+
+  // Zombie::vfunc_51 @ 0xbfe4d0 (selectSpecialTargetZombie): mov x0, xzr
+  vfunc_51() {
+    return null;
+  }
+
+  // Zombie::vfunc_52 @ 0xbfe4d8 (canAffectSpecialTargetZombie): mov w0, wzr
+  vfunc_52() {
+    return false;
+  }
+
+  // Zombie::vfunc_56 @ 0xbfe4e0 (onButterApplied): ret
+  vfunc_56() {}
+
+  // Zombie::vfunc_58 @ 0xbfe4e4 (enableRomanShieldRig): ret
+  vfunc_58() {}
+
+  // Zombie::vfunc_61 @ 0xc41d18 (enterDefaultClassState): sub_c3d428(this, 0, 0), enter ZS_Idle
+  vfunc_61() {
+    return this.cppSetState(0);
+  }
+
+  // Zombie::vfunc_62 @ 0xc41d24 (enterSecondaryClassState): sub_c3d428(this, 1, 0), enter ZS_Walk
+  vfunc_62() {
+    return this.cppSetState(1);
+  }
+
+  // Zombie::vfunc_63 @ 0xc41d30 (enterGrabbedState): sub_c3d428(this, 15, 0), enter ZS_Grabbed
+  vfunc_63() {
+    return this.cppSetState(15);
+  }
+
+  // Zombie::vfunc_64 @ 0xbfe4e8 (isJamActive): ret
+  vfunc_64() {}
+
+  // Zombie::vfunc_65 @ 0xbfe4ec (getJamSpeedMultiplier): ret
+  vfunc_65() {}
+
+  // Zombie::vfunc_67 @ 0xbfe4fc (isPlantTeamZomboid): ret
+  vfunc_67() {}
+
+  // Zombie::vfunc_70 @ 0xb41448 (onEMPStun): sub_c3e44c(this, 2) || sub_c3e44c(this, 56), true while condition 2 or
+  // condition 56 is active
+  vfunc_70() {
+    return this.cppHasCondition(2) || this.cppHasCondition(56);
+  }
+
+  // Zombie::vfunc_71 @ 0xb18758 (onConditionApplied): ret
+  vfunc_71() {}
+
+  // Zombie::vfunc_72 @ 0xb562ec (onConditionRemoved): ret
+  vfunc_72() {}
+
+  // Zombie::vfunc_76 @ 0xc4cec8 (isZombieInBleedOutState): current state (+0xb0) == 3, ZS_BleedingOut
+  vfunc_76() {
+    return this.cppState() === ZOMBIE_STATE.BLEEDING_OUT;
+  }
+
+  // Zombie::vfunc_77 @ 0xc4ced8: the current state has run for at least 1.5 s (state clock +0x160, a double); the
+  // ZS_BleedingOut update (vfunc_130) waits for it before it finishes the zombie
+  vfunc_77() {
+    return Number(this.m_cppStateTime || 0) >= 1.5;
+  }
+
+  // Zombie::vfunc_78 @ 0xbfe510 (isSwingingOnRope): mov w0, wzr
+  vfunc_78() {
+    return false;
+  }
+
+  // Zombie::vfunc_79 @ 0xbfe518 (canBeBlownByWind): ret
+  vfunc_79() {}
+
+  // Zombie::vfunc_80 @ 0xbfe51c (onWindBlown): ret
+  vfunc_80() {}
+
+  // Zombie::vfunc_83 @ 0xbfe520 (ignoresGridItemObstacles): mov w0, #0x1
+  vfunc_83() {
+    return true;
+  }
+
+  // Zombie::vfunc_84 @ 0xbfe528 (getCritterReleaseFlag): mov w0, #0x1
+  vfunc_84() {
+    return true;
+  }
+
+  // Zombie::vfunc_91 @ 0xc41d10 (slot 91): mov x0, xzr
+  vfunc_91() {
+    return null;
+  }
+
+  // Zombie::vfunc_99 @ 0xbfe530 (isImmuneToShrink): mov w0, #0x1
+  vfunc_99() {
+    return true;
+  }
+
+  // Zombie::vfunc_100 @ 0xbfe538 (isImmuneToHypnosis): mov w0, #0x1
+  vfunc_100() {
+    return true;
+  }
+
+  // Zombie::vfunc_101 @ 0xbfe540 (canDropLootOnDeath): mov w0, #0x1
+  vfunc_101() {
+    return true;
+  }
+
+  // Zombie::vfunc_102 @ 0xbfe548 (canCollideWithZombies): mov w0, #0x1
+  vfunc_102() {
+    return true;
+  }
+
+  // Zombie::vfunc_103 @ 0xc4146c (canTargetPlantHeight): true for a height class above 0
+  vfunc_103(heightClass) {
+    return Number(heightClass) > 0;
+  }
+
+  // Zombie::vfunc_104 @ 0xbfe550 (canPushPlantBack): mov w0, #0x1
+  vfunc_104() {
+    return true;
+  }
+
+  // Zombie::vfunc_106 @ 0xbfe64c (isZombossUnit): mov w0, wzr
+  vfunc_106() {
+    return false;
+  }
+
+  // Zombie::vfunc_109 @ 0xbfe654 (canStealResource): mov w0, wzr
+  vfunc_109() {
+    return false;
+  }
+
+  // Zombie::vfunc_110 @ 0xbfe65c (canAbsorbSunBeam): mov w0, wzr
+  vfunc_110() {
+    return false;
+  }
+
+  // Zombie::vfunc_111 @ 0xbfe664 (releaseCapturedSunOrbs): ret
+  vfunc_111() {}
+
+  // Zombie::vfunc_112 @ 0xbfe668 (startResourceSteal): ret
+  vfunc_112() {}
+
+  // Zombie::vfunc_113 @ 0xbfe66c (stopResourceSteal): ret
+  vfunc_113() {}
+
+  // Zombie::vfunc_115 @ 0xbf3e04 (onArmorDropped): ret
+  vfunc_115() {}
+
+  // Zombie::vfunc_116 @ 0xbfe678 (canRollOverPlants): mov w0, #0x1
+  vfunc_116() {
+    return true;
+  }
+
+  // Zombie::vfunc_117 @ 0xbfe680 (canDropHead): mov w0, #0x1
+  vfunc_117() {
+    return true;
+  }
+
+  // Zombie::vfunc_119 @ 0xbfe688 (getSiegeWeaponHitOffset): an empty 16-byte rect; sub_c41478 then searches the whole
+  // board (see cppFindPlantTarget)
+  vfunc_119() {
+    return { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
+  }
+
+  // Zombie::vfunc_122 @ 0xc50320 (exitStateIdle): ret
+  vfunc_122() {}
+
+  // Zombie::vfunc_125 @ 0xc50714 (exitStateWalk): clear ground-track locomotion, zombie flags +0x170 bit 0
+  vfunc_125() {
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
+  }
+
+  // Zombie::vfunc_128 @ 0xc51700 (exitStateEat): ret
+  vfunc_128() {}
+
+  // Zombie::vfunc_131 @ 0xc51970 (exitStateBleedingOut): clear zombie flags +0x170 bit 0, as vfunc_125
+  vfunc_131() {
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
+  }
+
+  // Zombie::vfunc_134 @ 0xc51d10 (exit of state 4): ret
+  vfunc_134() {}
+
+  // Zombie::vfunc_137 @ 0xc52548 (exitStateElectrocute): ret
+  vfunc_137() {}
+
+  // Zombie::vfunc_140 @ 0xc52a30 (exitStateAsh): ret
+  vfunc_140() {}
+
+  // Zombie::vfunc_143 @ 0xc52bf8 (exitStateMowedDown): ret
+  vfunc_143() {}
+
+  // Zombie::vfunc_146 @ 0xc53698 (exitStateFlickedOff): ret
+  vfunc_146() {}
+
+  // Zombie::vfunc_149 @ 0xc56440 (exitStateWinning): ret
+  vfunc_149() {}
+
+  // Zombie::vfunc_152 @ 0xc53c80 (exitStatePlantify): ret
+  vfunc_152() {}
+
+  // Zombie::vfunc_154 @ 0xc53d24 (updateStateGrabbed): ret
+  vfunc_154() {}
+
+  // Zombie::vfunc_155 @ 0xc53d28 (exitStateGrabbed): ret
+  vfunc_155() {}
+
+  // Zombie::vfunc_169 @ 0xac77dc (setupFromProps): ret
+  vfunc_169() {}
+
+  // Zombie::vfunc_170 @ 0xc4fbb0 (onPopAnimEvent): ret
+  vfunc_170() {}
+
+  // Zombie::vfunc_171 @ 0xb47700 (onElementalDamage): ret
+  vfunc_171() {}
+
+  // Zombie::vfunc_174 @ 0xbfe690 (startAmbientLoopAudio): ret
+  vfunc_174() {}
+
+  // Zombie::vfunc_175 @ 0xbfe694 (stopAmbientLoopAudio): ret
+  vfunc_175() {}
+
+  // Zombie::vfunc_176 @ 0xc52b68 (onHypnotized): ret
+  vfunc_176() {}
+
+  // Zombie::vfunc_177 @ 0xbfe698 (initDamageVisualStage): ret
+  vfunc_177() {}
+
+  // Zombie::vfunc_178 @ 0xbfe69c (isSuspendedInParachute): ret
+  vfunc_178() {}
+
+  // Zombie::vfunc_179 @ 0xc484b4 (triggerParachuteCutDrop): sub_c3d428(this, 3, 0), enter ZS_BleedingOut
+  vfunc_179() {
+    return this.cppSetState(3);
+  }
+
+  // Zombie::vfunc_183 @ 0xbfe6a0 (slot 183): ret
+  vfunc_183() {}
+
+  // Zombie::vfunc_184 @ 0xb691c0 (onFatalDeath): ret
+  vfunc_184() {}
+
+  // Zombie::vfunc_185 @ 0xaead0c (onDeathCleanup): ret
+  vfunc_185() {}
+
+  // Zombie::vfunc_186 @ 0xad1440 (getArmorImpactSound): ret
+  vfunc_186() {}
+
+  // Zombie::vfunc_187 @ 0xc40e20 (spawnDroppedArmorParticle): mov x0, xzr
+  vfunc_187() {
+    return null;
+  }
+
+  // Zombie::vfunc_191 @ 0xbfe6a4 (getSpawnedImpType): mov w0, #0x1
+  vfunc_191() {
+    return true;
+  }
+
+  // Zombie::vfunc_192 @ 0xbfe6ac (isGroundedForShadow): mov w0, #0x1
+  vfunc_192() {
+    return true;
+  }
+
+  // Zombie::vfunc_193 @ 0xbfe6b4 (isHoldingJuggleProjectiles): mov w0, #0x10000
+  vfunc_193() {
+    return 0x10000;
+  }
+
+  // Zombie::vfunc_199 @ 0xbfe6bc (isCommandImmune): mov w0, wzr
+  vfunc_199() {
+    return false;
+  }
+
+  // Zombie::vfunc_200 @ 0xbfe6c4 (isImpClass): mov w0, wzr
+  vfunc_200() {
+    return false;
+  }
 }
 
 export { BOARD_SPACE, boxesOverlap600p, DamageFlags, DamageInfo, ZombieCondition, gridToBoardX, gridToBoardY };

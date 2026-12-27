@@ -71,6 +71,7 @@
   let selectedWaveIdx = 0;
   let gravPickTarget = null;
   let modalSource = "workspace";
+  let pickedLevelFiles = []; // the .json / .xlsx files of the folder chosen in the open dialog
   let openWaveActionEditors = {};
 
   let rawJsonDirtyFromEditor = true;
@@ -6981,6 +6982,35 @@
     });
     $("modalSearch").oninput = renderModalLevels;
 
+    // the system's own open dialogs (a file, or a whole folder listed in its own tab)
+    $("btnPickLevelFile").onclick = () => $("inpLevelFile").click();
+    $("btnPickLevelFolder").onclick = () => $("inpLevelFolder").click();
+    $("inpLevelFile").onchange = (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (file) openLevelFile(file);
+    };
+    $("inpLevelFolder").onchange = (ev) => {
+      const files = Array.from(ev.target.files || []);
+      ev.target.value = "";
+      listPickedFolder(files);
+    };
+
+    // A level file dragged in from Explorer opens like a picked one; without this the browser would leave the editor
+    // to show it. The cursor dialog takes its own files.
+    const isLevelDrag = (ev) => Boolean(ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes("Files")
+      && !(ev.target.closest && ev.target.closest("#cursorConfigModal")));
+    window.addEventListener("dragover", (ev) => {
+      if (isLevelDrag(ev)) ev.preventDefault();
+    });
+    window.addEventListener("drop", (ev) => {
+      if (!isLevelDrag(ev)) return;
+      ev.preventDefault();
+      const file = Array.from(ev.dataTransfer.files || []).find((f) => /\.(json|xlsx)$/i.test(f.name));
+      if (file) openLevelFile(file);
+      else setStatus("Chỉ mở được tệp màn chơi .json hoặc ELM .xlsx.", true);
+    });
+
     if ($("btnDecompiledModal")) {
       $("btnDecompiledModal").onclick = () => {
         const curQ = $("decompSearchInput") ? $("decompSearchInput").value : "";
@@ -7094,37 +7124,120 @@
     return ta.length - tb.length;
   }
 
+  // the level the server has just read becomes the one being edited
+  function showOpenedLevel(out) {
+    STATE = out.state;
+    selectedWaveIdx = 0;
+    gravPickTarget = null;
+    openWaveActionEditors = {};
+    rawJsonEditedByUser = false;
+    rawJsonDirtyFromEditor = true;
+    $("openLevelModal").classList.add("hidden");
+    syncUIFromState();
+    if (out.validation) renderValidationStrip(out.validation, STATE.source);
+    if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+  }
+
+  // A level file from anywhere on the machine: picked in the system's dialog, listed from a chosen folder, or dragged
+  // in. It is read here, so "Lưu tệp" keeps writing into the editor's folder and leaves the original alone.
+  async function openLevelFile(file) {
+    if (/\.xlsx$/i.test(file.name)) {
+      $("openLevelModal").classList.add("hidden");
+      await importElmXlsxFile(file);
+      return;
+    }
+    let doc;
+    let text = "";
+    try {
+      text = await file.text();
+      doc = JSON.parse(text);
+    } catch (err) {
+      const loc = describeJsonSyntaxError(text, err);
+      const at = loc.line !== null ? ` (dòng ${loc.line}, cột ${loc.col})` : "";
+      setStatus(`Lỗi cú pháp JSON trong ${file.name}${at}: ${loc.detail}`, true);
+      return;
+    }
+    if (!doc || !Array.isArray(doc.objects)) {
+      setStatus(`${file.name} không phải tệp màn chơi (không có "objects").`, true);
+      return;
+    }
+    await withLevelScreen(async () => {
+      try {
+        const r = await fetch("/api/levels/import_raw", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ levelJson: doc }),
+        });
+        const out = await r.json();
+        if (!r.ok || out.error || !out.state) throw new Error(out.error || `HTTP ${r.status}`);
+        showOpenedLevel(out);
+        $("saveFilename").value = file.name;
+        setStatus(`Đã mở: ${file.name} (${STATE.waves.length} đợt)`);
+      } catch (err) {
+        setStatus(err.message || "Không mở được tệp!", true);
+      }
+    });
+  }
+
+  function listPickedFolder(files) {
+    const levels = files.filter((f) => /\.(json|xlsx)$/i.test(f.name));
+    if (!levels.length) {
+      setStatus("Thư mục không có tệp màn chơi (.json hoặc .xlsx).", true);
+      return;
+    }
+    const folder = String(levels[0].webkitRelativePath || "").split("/")[0];
+    pickedLevelFiles = levels.map((f) => {
+      const rel = String(f.webkitRelativePath || f.name).split("/").slice(1).join("/") || f.name;
+      return { name: rel, path: rel, size: f.size, file: f };
+    });
+    const tab = $("tabPickedFolder");
+    tab.textContent = `Thư mục: ${folder}`;
+    tab.classList.remove("hidden");
+    tab.click();
+  }
+
   function renderModalLevels() {
     const q = $("modalSearch").value.trim().toLowerCase();
-    const list = LEVELS_INDEX[modalSource] || [];
+    const list = (modalSource === "picked" ? pickedLevelFiles : LEVELS_INDEX[modalSource]) || [];
     const filtered = list
       .filter((x) => !q || x.name.toLowerCase().indexOf(q) >= 0 || x.path.toLowerCase().indexOf(q) >= 0)
       .sort((a, b) => compareLevelNames(a.name, b.name));
     const box = $("modalLevelList");
     box.innerHTML = "";
     const frag = document.createDocumentFragment();
+    // this tab only has the .json files lying in the editor's own folder; with none there, say where else to look
+    if (modalSource === "workspace" && !list.length) {
+      const note = document.createElement("div");
+      note.className = "dlg-empty";
+      const text = document.createElement("div");
+      text.textContent = "Thư mục của editor chưa có tệp .json nào. Chọn tệp ở nơi khác trên máy, hoặc kéo thả tệp vào đây.";
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "tbtn";
+      pick.textContent = "Chọn tệp...";
+      pick.onclick = () => $("inpLevelFile").click();
+      note.append(text, pick);
+      frag.appendChild(note);
+    }
     for (let i = 0; i < filtered.length; i++) {
       const item = filtered[i];
       const div = document.createElement("div");
       div.className = "lvl-row";
-      div.innerHTML = `<strong title="${item.path}">${item.name}</strong><span style="color:#858598;flex-shrink:0">${modalSource === "workspace" ? Math.round((item.size || 0) / 1024) + "K" : "OBB"}</span>`;
-      div.onclick = () => withLevelScreen(async () => {
+      const nameEl = document.createElement("strong");
+      nameEl.title = item.path;
+      nameEl.textContent = item.name;
+      const sizeEl = document.createElement("span");
+      sizeEl.style.cssText = "color:#858598;flex-shrink:0";
+      sizeEl.textContent = modalSource === "obb" ? "OBB" : Math.round((item.size || 0) / 1024) + "K";
+      div.append(nameEl, sizeEl);
+      div.onclick = item.file ? () => openLevelFile(item.file) : () => withLevelScreen(async () => {
         const r = await fetch(`/api/levels/load?source=${modalSource}&path=${encodeURIComponent(item.path)}`);
         const out = await r.json();
         if (!r.ok || out.error) {
           setStatus(out.error || "Không mở được tệp!", true);
           return;
         }
-        STATE = out.state;
-        selectedWaveIdx = 0;
-        gravPickTarget = null;
-        openWaveActionEditors = {};
-        rawJsonEditedByUser = false;
-        rawJsonDirtyFromEditor = true;
-        $("openLevelModal").classList.add("hidden");
-        syncUIFromState();
-        if (out.validation) renderValidationStrip(out.validation, STATE.source);
-        if (SIM && SIM.mode === "battle") SIM.resetWithState(STATE);
+        showOpenedLevel(out);
         setStatus(`Đã mở: ${item.path} (${STATE.waves.length} đợt)`);
       });
       frag.appendChild(div);

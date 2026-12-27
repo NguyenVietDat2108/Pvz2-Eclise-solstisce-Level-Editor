@@ -5,6 +5,9 @@
 // instructions not turned into C++ statements are emitted as __asm__("...") lines with UNLIFTED_REG(...) markers
 // (never zero-initialized), so no instruction is dropped and no unlifted value is ever silently zeroed.
 // usage: node sandbox/decompile_native_libs.mjs [--apk-dir DIR] [--honesty-report FILE]
+//        [--helper-depth N|all] [--max-shared-helpers N]
+// --helper-depth: how many calls deep non-virtual helpers are followed from a class's own methods (default: all).
+// --max-shared-helpers: a helper reached from more classes than this is left in functions_cpp only (default 15).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +31,18 @@ const snowieHooksOutPath = argSnowieHooksIdx > 0 ? path.resolve(process.argv[arg
 const schemaJsonPath = path.join(path.dirname(apkDir), "compiled_editor_schema.json");
 
 const wordMarkerRe = /(truncat|\bomitted\b|\d+ more (insns|instructions|lines|items)|\bcapped\b|\bskipped\b)/i;
-const maxSharedHelperClasses = 15;
-const maxHelperSearchDepth = 3;
+function intArg(flag, fallback) {
+  const i = process.argv.indexOf(flag);
+  if (i < 0) return fallback;
+  const raw = String(process.argv[i + 1] || "").toLowerCase();
+  if (raw === "all") return Infinity;
+  const n = Number.parseInt(raw, 10);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`${flag} needs a whole number or "all", got "${process.argv[i + 1]}"`);
+  return n;
+}
+const maxSharedHelperClasses = intArg("--max-shared-helpers", 15);
+// Helpers are followed until no new function is reached; the walk stops at other classes' own methods.
+const maxHelperSearchDepth = intArg("--helper-depth", Infinity);
 
 function subSlice(arrOrStr, startIdx, endIdx) {
   return arrOrStr.slice(startIdx, endIdx);
@@ -5033,7 +5046,7 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       visited.set(s, ownOverrideSet.has(s) ? 0 : 1);
       frontier.push(s);
     }
-    for (let d = 1; d <= maxHelperSearchDepth; d++) {
+    for (let d = 1; d <= maxHelperSearchDepth && frontier.length; d++) {
       const next = [];
       for (const u of frontier) {
         for (const v of directCallees.get(u) || []) {
@@ -5088,7 +5101,41 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
     attachedByClass.set(c.class, attached);
   }
 
-  return { attachedByClass, exclusiveMethodOwner };
+  return { attachedByClass, exclusiveMethodOwner, helperCallerClasses };
+}
+
+// Every function that no class file holds, with why, so what is still missing from cpp_classes can be seen.
+function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass, helperCallerClasses) {
+  const inClass = new Set();
+  for (const c of classes) {
+    for (const o of c.overrides || []) if (o.va) inClass.add(parseInt(o.va, 16));
+    for (const h of attachedByClass.get(c.class) || []) inClass.add(h.va);
+  }
+  const reasons = { sharedByTooManyClasses: 0, notReachedFromAnyClass: 0 };
+  let instructions = 0;
+  const functions = [];
+  for (const f of indexFunctions) {
+    const va = parseInt(f.va, 16);
+    if (inClass.has(va)) continue;
+    const callers = helperCallerClasses.get(va);
+    const reason = callers && callers.size > maxSharedHelperClasses ? "sharedByTooManyClasses" : "notReachedFromAnyClass";
+    reasons[reason]++;
+    instructions += f.insnCount || 0;
+    functions.push({ va: f.va, insnCount: f.insnCount || 0, reason, callerClasses: callers ? callers.size : 0, chunk: f.chunk });
+  }
+  functions.sort((a, b) => b.insnCount - a.insnCount);
+  const total = indexFunctions.length;
+  return {
+    lib: libName,
+    helperDepth: Number.isFinite(maxHelperSearchDepth) ? maxHelperSearchDepth : "all",
+    maxSharedHelperClasses,
+    functionsTotal: total,
+    functionsInClassFiles: total - functions.length,
+    functionsOutsideClassFiles: functions.length,
+    instructionsOutsideClassFiles: instructions,
+    reasons,
+    functions,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -6113,8 +6160,15 @@ for (const L of libConfigs) {
 
   // hook_table_resolved.json is emitted after Snowie C++ files are written so post-render C++ call counts are included.
 
-  // Build class helper attachment plan (RtClass reflection VAs + depth<=3 non-virtual helpers)
-  const { attachedByClass, exclusiveMethodOwner } = buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, L.lib);
+  // Build class helper attachment plan (RtClass reflection VAs + non-virtual helpers, --helper-depth deep)
+  const { attachedByClass, exclusiveMethodOwner, helperCallerClasses } =
+    buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, L.lib);
+  const unattached = buildUnattachedReport(L.lib, index.functions, classes, attachedByClass, helperCallerClasses);
+  fs.writeFileSync(path.join(dir, "unattached_functions.json"), JSON.stringify(unattached, null, 1), "utf8");
+  console.log(
+    `[${L.lib}] class files hold ${unattached.functionsInClassFiles}/${unattached.functionsTotal} functions ` +
+    `(helper depth ${unattached.helperDepth}); outside: ${JSON.stringify(unattached.reasons)}`
+  );
 
   // Lift 100% of functions in functions_index.json!
   const need = new Map();

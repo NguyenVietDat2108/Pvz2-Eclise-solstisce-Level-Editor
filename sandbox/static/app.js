@@ -7192,6 +7192,7 @@
     });
     const tab = $("tabPickedFolder");
     tab.textContent = `Thư mục: ${folder}`;
+    tab.title = folder;
     tab.classList.remove("hidden");
     tab.click();
   }

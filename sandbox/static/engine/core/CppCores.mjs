@@ -95,17 +95,23 @@ function slotNamesForChain(chain) {
   return byName;
 }
 
+// The Zombie base class's vfunc_N methods are installed under their slot number only: every zombie inherits them, and the
+// old runtime calls many slot names (isImmuneToPlantEffect, canDropHead, ...) with its own fallback when a class lacks
+// them, so a base-class alias would change every zombie even with the C++ engine switch off.
+const NUMBER_ONLY_CLASSES = new Set(["Zombie"]);
+
 function copyCoreMethods(Reg, className, parentName, proto, chain) {
   const methods = {};
   const slotOf = slotNamesForChain(chain && chain.length ? chain : [className]);
   const nameOf = new Map(Array.from(slotOf, ([name, n]) => [n, name]));
+  const aliases = !NUMBER_ONLY_CLASSES.has(className);
   for (const key of Object.getOwnPropertyNames(proto)) {
     const d = Object.getOwnPropertyDescriptor(proto, key);
     if (!d || typeof d.value !== "function") continue;
     const vm = /^vfunc_(\d+)$/.exec(key);
     if (vm) {
       methods[key] = d.value;
-      const named = nameOf.get(Number(vm[1]));
+      const named = aliases ? nameOf.get(Number(vm[1])) : null;
       if (named && !Object.prototype.hasOwnProperty.call(proto, named)) methods[named] = d.value;
     } else if (slotOf.has(key)) {
       // a semantic slot method also answers to vfunc_N, which the state machine and handlers dispatch on

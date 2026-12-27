@@ -3451,8 +3451,12 @@ export function installZombieRuntime() {
       this._playSfx(chomp, pan);
     },
 
-    _damagePlantFromEat(z, targetPlant, dmg) {
+    // opts.burn: the plant dies from ZombieExplorer's torch (sub_1336d2c -> Plant::Die 0x1273244 with the fire flag 0x200).
+    // That path runs the framework's death slot (vfunc_31), never its bitten slot (vfunc_77), so the reactions a lethal
+    // bite sets off (Hypno-shroom, Chili Bean, Shadow-shroom, Sun Bean) do not happen.
+    _damagePlantFromEat(z, targetPlant, dmg, opts = null) {
       if (!targetPlant) return;
+      const lethalBite = !(opts && opts.burn);
       const idx = this._h3_ensureZombieEngineIndex();
       const pcat = this.plantMap.get(String(targetPlant.id || "").toLowerCase()) || null;
       const pFw = (pcat && pcat.plantFramework) || targetPlant.plantFramework || "";
@@ -3667,7 +3671,7 @@ export function installZombieRuntime() {
           this._startPlantLaneRush(targetPlant);
           return;
         }
-        if (z && pFw === "PlantChilibean" && !z.hypnotized) {
+        if (z && lethalBite && pFw === "PlantChilibean" && !z.hypnotized) {
           const cbBiteSpec = (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function")
             ? targetPlant.m_framework.getWeaponSpawnOffset(z, dmg, true, this)
             : null;
@@ -3720,7 +3724,7 @@ export function installZombieRuntime() {
           }
           // Zombie.cpp plays Play_Chomp_Soft while biting; PlantChilibeanSubSystem plays Play_ChiliBean_Fart on release
         }
-        if (z && pFw === "PlantShadowShroom" && !z.hypnotized) {
+        if (z && lethalBite && pFw === "PlantShadowShroom" && !z.hypnotized) {
           const profSsEat = (pcat && typeof this._h2_resolvePlantTierProfile === "function")
             ? this._h2_resolvePlantTierProfile(pcat, targetPlant.tier || 1)
             : null;
@@ -3730,7 +3734,7 @@ export function installZombieRuntime() {
             targetPlant.m_framework.getWeaponSpawnOffset(this, z, dmg, Number(targetPlant.hp || 0) + Number(dmg || 0), profSsEat, tpSsEat);
           }
         }
-        if (z && pFw === "PlantHypnoShroom" && !z.hypnotized && !z.isPiano) {
+        if (z && lethalBite && pFw === "PlantHypnoShroom" && !z.hypnotized && !z.isPiano) {
           const stageGargId = (this.m_stageModule && typeof this.m_stageModule.resolveStageGargantuarType === "function")
             ? this.m_stageModule.resolveStageGargantuarType(this)
             : "";
@@ -3771,7 +3775,7 @@ export function installZombieRuntime() {
             }
           }
         }
-        if (z && pFw === "PlantSunBean" && !z.hypnotized) {
+        if (z && lethalBite && pFw === "PlantSunBean" && !z.hypnotized) {
           if (targetPlant.m_framework && typeof targetPlant.m_framework.getWeaponSpawnOffset === "function") {
             targetPlant.m_framework.getWeaponSpawnOffset(this, z, Math.max(1, Number(targetPlant.hp || 0) + 1));
           } else if (window.PvZ2Apk && window.PvZ2Apk.PlantSunBean) {

@@ -36,6 +36,11 @@ function cppIsValidThistleZombieTarget(board, z) {
   return true;
 }
 
+function cppIsLiveGridTarget(t) {
+  // a grid item picked by PlantFramework::vfunc_24 (0x7c8610), seen through the board's live view
+  return Boolean(t && t.isGridTarget && Number(t.hp || 0) > 0);
+}
+
 function cppResolveThistleProps(board, plant, explicitProps = null) {
   if (explicitProps && typeof explicitProps === "object") return explicitProps;
   if (board && plant && typeof board._h4_getPlantTierProps === "function") {
@@ -183,13 +188,14 @@ export class PlantHomingThistle extends PlantFramework {
     const normSpec = (ctx && ctx.spec) || (Array.isArray(p.actions) && p.actions[0] && p.actions[0].projSpec) || p.projectileSpec;
     if (!normSpec) return 0;
     if (!this.u8_10 || !cppIsValidThistleZombieTarget(b, this._lockedTarget)) {
-      const found = cppIsValidThistleZombieTarget(b, targetArg) ? targetArg : this.findWeaponTargets(b, footX, 0);
+      // sub_1272590 (0x1272590): zombies first (vfunc_21), then a grid item (vfunc_24) when no zombie is a target
+      const found = cppIsValidThistleZombieTarget(b, targetArg) ? targetArg : this.resolveFireTarget(b, footX);
       if (found) {
         this._lockedTarget = found;
         this.u8_10 = 1;
       }
     }
-    const t = cppIsValidThistleZombieTarget(b, this._lockedTarget) ? this._lockedTarget : null;
+    const t = (cppIsValidThistleZombieTarget(b, this._lockedTarget) || cppIsLiveGridTarget(this._lockedTarget)) ? this._lockedTarget : null;
     if (!t) return 0;
 
     const leafBoardSpd = Number((normSpec && normSpec.speed) || p.projBoardSpeed || 333);
@@ -239,6 +245,21 @@ export class PlantHomingThistle extends PlantFramework {
       ? b.zombies.filter((z) => cppIsValidThistleZombieTarget(b, z)).sort((z1, z2) => Number(z1.x || 0) - Number(z2.x || 0))
       : [];
     return cands[0] || null;
+  }
+
+  // sub_1272590 (0x1272590), the target a normal shot is fired at: PlantFramework::vfunc_113 (0x7c80f8) returns 6, so
+  // it asks vfunc_21 (zombies, above) and, when that finds none, PlantFramework::vfunc_24 (0x7c8610) for a grid item such
+  // as a troglobite's ice block. A grid item never counts as a locked target in vfunc_21 (it checks the zombie team bit
+  // +0x24 & 2), so the next shot looks for zombies again first.
+  resolveFireTarget(board = null, fromX = 0) {
+    const zt = this.findWeaponTargets(board, fromX, 0);
+    if (zt) return zt;
+    const p = cppResolvePlantEntity(this);
+    const b = board || (p && p.m_board) || null;
+    if (b && typeof b._findThistleGridTarget === "function") {
+      return b._findThistleGridTarget(p);
+    }
+    return null;
   }
 
   // PlantHomingThistle::vfunc_28 @ 0xee0794

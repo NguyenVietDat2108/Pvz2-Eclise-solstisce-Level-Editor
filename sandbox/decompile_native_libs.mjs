@@ -4946,6 +4946,73 @@ function extractDirectCalleeVas(elf, fnRecord) {
   return Array.from(out);
 }
 
+// Pointer slots in the image whose R_AARCH64_RELATIVE relocation points at a function start: slot VA -> function VA.
+function functionPointerSlots(elf, fnByVa) {
+  if (elf._fnPtrSlots) return elf._fnPtrSlots;
+  const slots = new Map();
+  const sec = elf.sections.get(".rela.dyn");
+  if (sec) {
+    const count = Math.floor(sec.size / 24);
+    for (let i = 0; i < count; i++) {
+      const off = sec.offset + i * 24;
+      const rType = Number(elf.dv.getBigUint64(off + 8, true) & 0xffffffffn);
+      if (rType !== 1027) continue; // R_AARCH64_RELATIVE
+      const target = Number(elf.dv.getBigInt64(off + 16, true));
+      if (fnByVa.has(target)) slots.set(Number(elf.dv.getBigUint64(off, true)), target);
+    }
+  }
+  elf._fnPtrSlots = slots;
+  return slots;
+}
+
+// Functions whose address this function takes: ADR, ADRP+ADD giving a function start, or a 64-bit LDR (after ADRP)
+// from a pointer slot that relocates to a function start. Callbacks, delegates and std::function targets are reached
+// this way, never by BL. Registers are tracked only along straight-line code and dropped on any other write.
+function extractAddressRefVas(elf, fnRecord, fnByVa) {
+  const slots = functionPointerSlots(elf, fnByVa);
+  const out = new Set();
+  const va = parseInt(fnRecord.va, 16);
+  const endVa = va + fnRecord.size;
+  const regs = new Map();
+  for (let pc = va; pc < endVa; pc += 4) {
+    const w = elf.readU32(pc);
+    if (w === null) break;
+    const rd = w & 31;
+    if ((w & 0x1f000000) === 0x10000000) { // ADR / ADRP
+      const isAdrp = w >>> 31;
+      const imm21 = ((((w << 8) >> 13) << 2) | ((w >>> 29) & 3));
+      const v = isAdrp ? (Math.floor(pc / 4096) * 4096 + imm21 * 4096) : pc + imm21;
+      regs.set(rd, v);
+      if (!isAdrp && v !== va && fnByVa.has(v)) out.add(v);
+      continue;
+    }
+    if (((w & 0x7f800000) >>> 0) === 0x11000000) { // ADD Xd, Xn, #imm (64-bit)
+      const rn = (w >>> 5) & 31;
+      const imm = ((w >>> 10) & 0xfff) * (((w >>> 22) & 1) ? 4096 : 1);
+      if (regs.has(rn)) {
+        const v = regs.get(rn) + imm;
+        regs.set(rd, v);
+        if (v !== va && fnByVa.has(v)) out.add(v);
+      } else {
+        regs.delete(rd);
+      }
+      continue;
+    }
+    if (((w & 0xffc00000) >>> 0) === 0xf9400000) { // LDR Xt, [Xn, #imm]
+      const rn = (w >>> 5) & 31;
+      if (regs.has(rn)) {
+        const target = slots.get(regs.get(rn) + ((w >>> 10) & 0xfff) * 8);
+        if (target !== undefined && target !== va) out.add(target);
+      }
+      regs.delete(rd);
+      continue;
+    }
+    if ((w >>> 26) === 0b100101) { regs.clear(); continue; } // BL clobbers caller-saved registers
+    regs.delete(rd);
+  }
+  return Array.from(out);
+}
+
 function detectThisForwardingCallees(elf, fnVa, fnSize) {
   // Checks which direct BL/B callees inside [fnVa, fnVa+fnSize) receive unmodified `this` in x0
   const passedThis = new Set();
@@ -5027,12 +5094,21 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
     }
   }
 
+  // The walk follows calls and taken function addresses alike: a callback belongs with the code that hands it out.
+  // A second walk over calls alone keeps each helper in the classes that call it, when taken addresses alone are what
+  // push it past maxSharedHelperClasses.
+  const callEdges = new Map();
   const directCallees = new Map();
   for (const [va, f] of fnByVa.entries()) {
-    directCallees.set(va, extractDirectCalleeVas(elf, f).filter((v) => fnByVa.has(v)));
+    const calls = extractDirectCalleeVas(elf, f).filter((v) => fnByVa.has(v));
+    const refs = new Set(calls);
+    for (const v of extractAddressRefVas(elf, f, fnByVa)) refs.add(v);
+    callEdges.set(va, calls);
+    directCallees.set(va, Array.from(refs));
   }
 
   const helperCallerClasses = new Map();
+  const callOnlyCallerClasses = new Map();
   const rawHelpersByClass = new Map();
   const thisForwardedToHelper = new Map();
 
@@ -5062,26 +5138,35 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       }
     }
 
-    const visited = new Map();
-    let frontier = [];
-    for (const s of seeds) {
-      visited.set(s, ownOverrideSet.has(s) ? 0 : 1);
-      frontier.push(s);
-    }
-    for (let d = 1; d <= maxHelperSearchDepth && frontier.length; d++) {
-      const next = [];
-      for (const u of frontier) {
-        for (const v of directCallees.get(u) || []) {
-          if (visited.has(v)) continue;
-          const vtOwners = vtableMethodOwners.get(v);
-          if (vtOwners && !vtOwners.has(c.class)) continue;
-          const refOwn = reflectionOwner.get(v);
-          if (refOwn && refOwn.cls !== c.class) continue;
-          visited.set(v, d);
-          next.push(v);
-        }
+    const walk = (edges) => {
+      const visited = new Map();
+      let frontier = [];
+      for (const s of seeds) {
+        visited.set(s, ownOverrideSet.has(s) ? 0 : 1);
+        frontier.push(s);
       }
-      frontier = next;
+      for (let d = 1; d <= maxHelperSearchDepth && frontier.length; d++) {
+        const next = [];
+        for (const u of frontier) {
+          for (const v of edges.get(u) || []) {
+            if (visited.has(v)) continue;
+            const vtOwners = vtableMethodOwners.get(v);
+            if (vtOwners && !vtOwners.has(c.class)) continue;
+            const refOwn = reflectionOwner.get(v);
+            if (refOwn && refOwn.cls !== c.class) continue;
+            visited.set(v, d);
+            next.push(v);
+          }
+        }
+        frontier = next;
+      }
+      return visited;
+    };
+    const visited = walk(directCallees);
+    for (const va of walk(callEdges).keys()) {
+      if (ownOverrideSet.has(va)) continue;
+      if (!callOnlyCallerClasses.has(va)) callOnlyCallerClasses.set(va, new Set());
+      callOnlyCallerClasses.get(va).add(c.class);
     }
 
     const candidates = [];
@@ -5104,7 +5189,9 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       const refOwn = reflectionOwner.get(item.va);
       const callerCnt = helperCallerClasses.get(item.va) ? helperCallerClasses.get(item.va).size : 0;
       const isOwnReflection = Boolean(refOwn && refOwn.cls === c.class);
-      if (isOwnReflection || callerCnt <= maxSharedHelperClasses) {
+      const callOnly = callOnlyCallerClasses.get(item.va);
+      const keptByCalls = Boolean(callOnly && callOnly.has(c.class) && callOnly.size <= maxSharedHelperClasses);
+      if (isOwnReflection || callerCnt <= maxSharedHelperClasses || keptByCalls) {
         const role = isOwnReflection ? refOwn.role : `helper_d${item.depth}`;
         attached.push({ va: item.va, role, depth: item.depth, callerClasses: callerCnt });
         if (isOwnReflection && refOwn.role === "construct") {
@@ -5149,9 +5236,11 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
   const sharedBase = new Map();
   for (const [va, callers] of helperCallerClasses) {
     if (callers.size <= maxSharedHelperClasses) continue;
+    const callOnly = callOnlyCallerClasses.get(va);
+    if (callOnly && callOnly.size <= maxSharedHelperClasses) continue; // kept in the classes that call it
     const refOwn = reflectionOwner.get(va);
     if (refOwn && callers.has(refOwn.cls)) continue; // already attached to its own reflection class
-    const base = commonBaseFor(callers);
+    const base = commonBaseFor(callers) || (callOnly && callOnly.size ? commonBaseFor(callOnly) : null);
     if (!base) {
       const hit = nearestCommon(callers);
       sharedBase.set(va, { attachedTo: null, nearestCommonBase: hit ? hit.name : null });
@@ -5174,13 +5263,24 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
 }
 
 // Every function that no class file holds, with why, so what is still missing from cpp_classes can be seen.
-function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass, helperCallerClasses, sharedBase) {
+function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass, helperCallerClasses, sharedBase, elf, fnByVa) {
+  // Why a function no class reaches is left out: what refers to it, if anything.
+  const initArr = elf.sections.get(".init_array");
+  const inInit = (a) => Boolean(initArr && a >= initArr.va && a < initArr.va + initArr.size);
+  const pointedFrom = new Map();
+  for (const [slot, target] of functionPointerSlots(elf, fnByVa)) {
+    const kind = inInit(slot) ? "staticInitializer" : "pointerInDataOnly";
+    if (pointedFrom.get(target) !== "staticInitializer") pointedFrom.set(target, kind);
+  }
+  const hasCaller = new Set();
+  for (const f of indexFunctions) for (const c of (f.calls || []).concat(f.tailCalls || [])) hasCaller.add(parseInt(c, 16));
   const inClass = new Set();
   for (const c of classes) {
     for (const o of c.overrides || []) if (o.va) inClass.add(parseInt(o.va, 16));
     for (const h of attachedByClass.get(c.class) || []) inClass.add(h.va);
   }
   const reasons = { sharedWithoutCommonBaseClass: 0, notReachedFromAnyClass: 0 };
+  const notReachedBy = { calledOnlyFromCodeOutsideClasses: 0, staticInitializer: 0, pointerInDataOnly: 0, noReferenceFound: 0 };
   let instructions = 0;
   const functions = [];
   for (const f of indexFunctions) {
@@ -5192,6 +5292,10 @@ function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass
     instructions += f.insnCount || 0;
     const entry = { va: f.va, insnCount: f.insnCount || 0, reason, callerClasses: callers ? callers.size : 0, chunk: f.chunk };
     if (f.name) entry.name = f.name;
+    if (reason === "notReachedFromAnyClass") {
+      entry.referencedBy = hasCaller.has(va) ? "calledOnlyFromCodeOutsideClasses" : (pointedFrom.get(va) || "noReferenceFound");
+      notReachedBy[entry.referencedBy]++;
+    }
     if (reason === "sharedWithoutCommonBaseClass") {
       const sb = sharedBase.get(va);
       entry.nearestCommonBase = (sb && sb.nearestCommonBase) || null;
@@ -5209,6 +5313,7 @@ function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass
     functionsOutsideClassFiles: functions.length,
     instructionsOutsideClassFiles: instructions,
     reasons,
+    notReachedBy,
     functions,
   };
 }
@@ -6241,11 +6346,12 @@ for (const L of libConfigs) {
   // Build class helper attachment plan (RtClass reflection VAs + non-virtual helpers, --helper-depth deep)
   const { attachedByClass, exclusiveMethodOwner, helperCallerClasses, sharedBase } =
     buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, L.lib);
-  const unattached = buildUnattachedReport(L.lib, index.functions, classes, attachedByClass, helperCallerClasses, sharedBase);
+  const unattached = buildUnattachedReport(L.lib, index.functions, classes, attachedByClass, helperCallerClasses, sharedBase, elf, fnByVa);
   fs.writeFileSync(path.join(dir, "unattached_functions.json"), JSON.stringify(unattached, null, 1), "utf8");
   console.log(
     `[${L.lib}] class files hold ${unattached.functionsInClassFiles}/${unattached.functionsTotal} functions ` +
-    `(helper depth ${unattached.helperDepth}); outside: ${JSON.stringify(unattached.reasons)}`
+    `(helper depth ${unattached.helperDepth}); outside: ${JSON.stringify(unattached.reasons)}; ` +
+    `not reached: ${JSON.stringify(unattached.notReachedBy)}`
   );
 
   // Lift 100% of functions in functions_index.json!

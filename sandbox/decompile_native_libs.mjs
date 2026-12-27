@@ -7,7 +7,8 @@
 // usage: node sandbox/decompile_native_libs.mjs [--apk-dir DIR] [--honesty-report FILE]
 //        [--helper-depth N|all] [--max-shared-helpers N]
 // --helper-depth: how many calls deep non-virtual helpers are followed from a class's own methods (default: all).
-// --max-shared-helpers: a helper reached from more classes than this is left in functions_cpp only (default 15).
+// --max-shared-helpers: a helper reached from more classes than this goes once into their nearest common base class
+//   instead of into each of them (default 15); with no common base below the root it stays in functions_cpp only.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5001,6 +5002,20 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       vtableMethodOwners.get(va).add(c.class);
     }
   }
+  // Slots of secondary vtables (a class's other bases under multiple inheritance) that are nobody's primary-vtable
+  // method: they belong to the classes whose secondary vtables hold them.
+  const secondaryOwners = new Map();
+  for (const c of classes) {
+    for (const sv of c.secondaryVtables || []) {
+      for (const slot of sv.slots || []) {
+        const va = parseInt(slot, 16);
+        if (!Number.isFinite(va) || !fnByVa.has(va) || vtableMethodOwners.has(va)) continue;
+        if (!secondaryOwners.has(va)) secondaryOwners.set(va, new Set());
+        secondaryOwners.get(va).add(c.class);
+      }
+    }
+  }
+  for (const [va, owners] of secondaryOwners) vtableMethodOwners.set(va, new Set(owners));
 
   const reflectionByClass = new Map();
   const reflectionOwner = new Map();
@@ -5038,6 +5053,13 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
     }
     for (const rItem of reflectionByClass.get(c.class) || []) {
       if (!ownOverrideSet.has(rItem.va)) seeds.push(rItem.va);
+    }
+    for (const sv of c.secondaryVtables || []) {
+      for (const slot of sv.slots || []) {
+        const va = parseInt(slot, 16);
+        const owners = secondaryOwners.get(va);
+        if (owners && owners.has(c.class) && !seeds.includes(va)) seeds.push(va);
+      }
     }
 
     const visited = new Map();
@@ -5097,31 +5119,84 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
         }
       }
     }
-    attached.sort((a, b) => a.va - b.va);
     attachedByClass.set(c.class, attached);
   }
 
-  return { attachedByClass, exclusiveMethodOwner, helperCallerClasses };
+  // A helper reached from more than maxSharedHelperClasses classes goes once into the nearest base class that all of
+  // them share, when that base has a class file and is not a root class (one with no base of its own).
+  const classByName = new Map(classes.map((c) => [c.class, c]));
+  const chainOf = (name) => {
+    const c = classByName.get(name);
+    return c ? [c.class].concat(c.inheritance || []) : [name];
+  };
+  // Nearest base shared by every name: { name, base } where base is its class record, or null when it has none.
+  const nearestCommon = (names) => {
+    const list = [...names];
+    const others = list.slice(1).map((n) => new Set(chainOf(n)));
+    for (const cand of chainOf(list[0])) {
+      if (others.every((set) => set.has(cand))) return { name: cand, base: classByName.get(cand) || null };
+    }
+    return null;
+  };
+  const commonBaseFor = (names) => {
+    const hit = nearestCommon(names);
+    return hit && hit.base && (hit.base.inheritance || []).length ? hit.base : null;
+  };
+  const minDepth = new Map();
+  for (const items of rawHelpersByClass.values()) {
+    for (const it of items) minDepth.set(it.va, Math.min(minDepth.get(it.va) ?? Infinity, it.depth));
+  }
+  const sharedBase = new Map();
+  for (const [va, callers] of helperCallerClasses) {
+    if (callers.size <= maxSharedHelperClasses) continue;
+    const refOwn = reflectionOwner.get(va);
+    if (refOwn && callers.has(refOwn.cls)) continue; // already attached to its own reflection class
+    const base = commonBaseFor(callers);
+    if (!base) {
+      const hit = nearestCommon(callers);
+      sharedBase.set(va, { attachedTo: null, nearestCommonBase: hit ? hit.name : null });
+      continue;
+    }
+    sharedBase.set(va, { attachedTo: base.class, nearestCommonBase: base.class });
+    const role = secondaryOwners.has(va) ? "secondary_vtable_shared" : `shared_helper_d${minDepth.get(va)}`;
+    attachedByClass.get(base.class).push({ va, role, depth: minDepth.get(va), callerClasses: callers.size });
+  }
+
+  for (const c of classes) {
+    const own = secondaryOwners;
+    for (const h of attachedByClass.get(c.class) || []) {
+      if (h.role.startsWith("helper_d") && own.has(h.va) && own.get(h.va).has(c.class)) h.role = "secondary_vtable";
+    }
+    attachedByClass.get(c.class).sort((a, b) => a.va - b.va);
+  }
+
+  return { attachedByClass, exclusiveMethodOwner, helperCallerClasses, sharedBase };
 }
 
 // Every function that no class file holds, with why, so what is still missing from cpp_classes can be seen.
-function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass, helperCallerClasses) {
+function buildUnattachedReport(libName, indexFunctions, classes, attachedByClass, helperCallerClasses, sharedBase) {
   const inClass = new Set();
   for (const c of classes) {
     for (const o of c.overrides || []) if (o.va) inClass.add(parseInt(o.va, 16));
     for (const h of attachedByClass.get(c.class) || []) inClass.add(h.va);
   }
-  const reasons = { sharedByTooManyClasses: 0, notReachedFromAnyClass: 0 };
+  const reasons = { sharedWithoutCommonBaseClass: 0, notReachedFromAnyClass: 0 };
   let instructions = 0;
   const functions = [];
   for (const f of indexFunctions) {
     const va = parseInt(f.va, 16);
     if (inClass.has(va)) continue;
     const callers = helperCallerClasses.get(va);
-    const reason = callers && callers.size > maxSharedHelperClasses ? "sharedByTooManyClasses" : "notReachedFromAnyClass";
+    const reason = callers && callers.size > maxSharedHelperClasses ? "sharedWithoutCommonBaseClass" : "notReachedFromAnyClass";
     reasons[reason]++;
     instructions += f.insnCount || 0;
-    functions.push({ va: f.va, insnCount: f.insnCount || 0, reason, callerClasses: callers ? callers.size : 0, chunk: f.chunk });
+    const entry = { va: f.va, insnCount: f.insnCount || 0, reason, callerClasses: callers ? callers.size : 0, chunk: f.chunk };
+    if (f.name) entry.name = f.name;
+    if (reason === "sharedWithoutCommonBaseClass") {
+      const sb = sharedBase.get(va);
+      entry.nearestCommonBase = (sb && sb.nearestCommonBase) || null;
+    }
+    functions.push(entry);
   }
   functions.sort((a, b) => b.insnCount - a.insnCount);
   const total = indexFunctions.length;
@@ -5357,7 +5432,10 @@ function renderClassFile(lib, cls, rendered, fnByVa, fieldBundle, attachedHelper
       if (f.chunk) meta.push(`    // listing: functions_asm/${f.chunk}.asm | functions_cpp/${f.chunk}.cpp`);
       const sretParam = r && r.usesSretX8 ? ", void* sret_x8 = nullptr" : "";
       const body = r ? (r.readableCode || r.code) : "        // (not rendered)";
-      const isInstanceHelper = Boolean(exclusiveMethodOwner && exclusiveMethodOwner.has(h.va));
+      // a function that sits in a vtable is lifted with x0 as `this` (see `want` in the lift plan), so it is an instance method
+      const isInstanceHelper = Boolean(
+        (exclusiveMethodOwner && exclusiveMethodOwner.has(h.va)) || (f.vtableSlots && f.vtableSlots.length)
+      );
       const sigPrefix = isInstanceHelper
         ? `    auto ${fnIdent}(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr${sretParam})`
         : `    static auto ${fnIdent}(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr${sretParam})`;
@@ -6161,9 +6239,9 @@ for (const L of libConfigs) {
   // hook_table_resolved.json is emitted after Snowie C++ files are written so post-render C++ call counts are included.
 
   // Build class helper attachment plan (RtClass reflection VAs + non-virtual helpers, --helper-depth deep)
-  const { attachedByClass, exclusiveMethodOwner, helperCallerClasses } =
+  const { attachedByClass, exclusiveMethodOwner, helperCallerClasses, sharedBase } =
     buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, L.lib);
-  const unattached = buildUnattachedReport(L.lib, index.functions, classes, attachedByClass, helperCallerClasses);
+  const unattached = buildUnattachedReport(L.lib, index.functions, classes, attachedByClass, helperCallerClasses, sharedBase);
   fs.writeFileSync(path.join(dir, "unattached_functions.json"), JSON.stringify(unattached, null, 1), "utf8");
   console.log(
     `[${L.lib}] class files hold ${unattached.functionsInClassFiles}/${unattached.functionsTotal} functions ` +

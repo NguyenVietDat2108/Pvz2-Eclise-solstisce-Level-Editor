@@ -9,7 +9,7 @@ For every level file below PACKAGES/LEVELS of the OBB, the classes it uses are:
     ZombieClass, PlantFramework, GridItemClass or ClassName field,
   - and every base class of those, from the reflection schema.
 Each class is then joined with core_coverage.py: its own C++ vtable slots (slots 4 and up) and how many of them its
-engine module implements as vfunc_N. The ranking is levels using the class x own slots still missing, so the first rows
+engine module implements, as a vfunc_N method or a method marked "// <Class>::vfunc_N @ 0x..." (--strict: vfunc_N only). The ranking is levels using the class x own slots still missing, so the first rows
 are the ports that the most levels would feel.
 
 Usage (project root, with the OBB data in place as for the editor):
@@ -139,6 +139,8 @@ def main():
     ap.add_argument("--top", type=int, default=40, help="rows to print; 0 for all")
     ap.add_argument("--md", default="")
     ap.add_argument("--csv", default="")
+    ap.add_argument("--strict", action="store_true",
+                    help="count a slot only when the module has a method named vfunc_N, as core_coverage.py does by default")
     args = ap.parse_args()
     project = os.path.abspath(args.root)
     if not os.path.isdir(os.path.join(args.pkg_dir, "LEVELS")):
@@ -176,7 +178,7 @@ def main():
         for fn in sorted(os.listdir(d)):
             if fn.endswith(".mjs") and not cov.SKIP_FILES.search(fn):
                 text = open(os.path.join(d, fn), encoding="utf-8").read()
-                modules[fn[:-4]] = (folder, set(int(x) for x in cov.JS_METHOD_RE.findall(text)))
+                modules[fn[:-4]] = (folder, cov.implemented_slots(fn[:-4], text, annotated=not args.strict))
 
     rows = []
     for cls, n in levels_using.items():

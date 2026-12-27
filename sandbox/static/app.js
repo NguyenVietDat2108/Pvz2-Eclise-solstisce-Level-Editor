@@ -2506,6 +2506,7 @@
     if (isCat) {
       currentCatTab = tabId;
       $("plantTierBar").classList.toggle("hidden", currentCatTab !== "plants");
+      $("chkWhitelistOnly").closest("label").classList.toggle("hidden", currentCatTab === "grid");
       $("zombieQuickBar").classList.toggle("hidden", currentCatTab !== "zombies");
       if ($("dinoQuickBar")) $("dinoQuickBar").classList.toggle("hidden", currentCatTab !== "dinos");
       syncQuickWaveLabels();
@@ -2663,14 +2664,9 @@
       });
   }
 
-  function sortGridItemsBySolsticeCodename(allG, standardOnly) {
+  function sortGridItemsBySolsticeCodename(allG) {
     if (!MOD_GRID_INDEX || MOD_GRID_INDEX.size === 0) {
       return allG.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
-    }
-    if (standardOnly) {
-      return allG
-        .filter((g) => g && getModGridEntry(g.id))
-        .sort((a, b) => getModGridEntry(a.id).order - getModGridEntry(b.id).order);
     }
     const rankGrid = (g) => {
       const low = String((g && g.id) || "").toLowerCase();
@@ -3003,7 +2999,9 @@
     }
     const ownG = levelCustom().grids;
     const ownIds = new Set(ownG.map((g) => g.id.toLowerCase()));
-    return ownG.concat(sortGridItemsBySolsticeCodename(CATALOG.gridItems || [], standardOnly).filter((g) => !ownIds.has(g.id.toLowerCase())), getLevelObjectPlants());
+    // every grid item type of the game is listed: the ones on the mod's codename sheet first, in its order, then the
+    // rest ("Chuẩn" does not apply to this tab)
+    return ownG.concat(sortGridItemsBySolsticeCodename(CATALOG.gridItems || []).filter((g) => !ownIds.has(g.id.toLowerCase())), getLevelObjectPlants());
   }
 
   // The mod's level objects that are plants (levels place them with InitialPlantProperties): its codename sheet files them
@@ -4977,7 +4975,7 @@
       const curPt = String(f.PortalType || "egypt");
       const portalChoices = [];
       const seenPt = new Set();
-      for (const gi of sortGridItemsBySolsticeCodename((CATALOG && CATALOG.gridItems) || [], false)) {
+      for (const gi of sortGridItemsBySolsticeCodename((CATALOG && CATALOG.gridItems) || [])) {
         if (!gi || gi.gridClass !== "GridItemZombiePortal") continue;
         // SpawnModernPortalsWaveAction adds the "zombieportal_" prefix itself
         const type = gi.id.replace(/^zombieportal_/i, "");

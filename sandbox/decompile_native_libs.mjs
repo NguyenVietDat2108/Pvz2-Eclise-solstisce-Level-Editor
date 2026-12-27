@@ -4965,13 +4965,39 @@ function functionPointerSlots(elf, fnByVa) {
   return slots;
 }
 
-// Functions whose address this function takes: ADR, ADRP+ADD giving a function start, or a 64-bit LDR (after ADRP)
-// from a pointer slot that relocates to a function start. Callbacks, delegates and std::function targets are reached
-// this way, never by BL. Registers are tracked only along straight-line code and dropped on any other write.
-function extractAddressRefVas(elf, fnRecord, fnByVa) {
+// Runs of consecutive function-pointer slots (dispatch tables, vtables without RTTI, method tables): run start -> the
+// functions in it. Code that takes the address of a run's start (or of the 16-byte vtable header before it) owns them.
+function functionPointerTables(elf, fnByVa) {
+  if (elf._fnPtrTables) return elf._fnPtrTables;
   const slots = functionPointerSlots(elf, fnByVa);
+  const sorted = Array.from(slots.keys()).sort((a, b) => a - b);
+  const tables = new Map();
+  let start = null;
+  let prev = null;
+  let fns = [];
+  const flush = () => { if (start !== null) tables.set(start, Array.from(new Set(fns))); };
+  for (const a of sorted) {
+    if (prev === null || a !== prev + 8) { flush(); start = a; fns = []; }
+    fns.push(slots.get(a));
+    prev = a;
+  }
+  flush();
+  elf._fnPtrTables = tables;
+  return tables;
+}
+
+// Functions whose address this function takes: ADR, ADRP+ADD giving a function start, or a 64-bit LDR (after ADRP)
+// from a pointer slot that relocates to a function start; and every function of a pointer table whose start it takes. Callbacks, delegates and std::function targets are reached
+// this way, never by BL. Registers are tracked only along straight-line code and dropped on any other write.
+function extractAddressRefVas(elf, fnRecord, fnByVa, tableOut = null) {
+  const slots = functionPointerSlots(elf, fnByVa);
+  const tables = functionPointerTables(elf, fnByVa);
   const out = new Set();
   const va = parseInt(fnRecord.va, 16);
+  const takeTable = (addr) => {
+    const fns = tables.get(addr) || tables.get(addr + 8) || tables.get(addr + 16);
+    if (fns) for (const t of fns) if (t !== va) { out.add(t); if (tableOut) tableOut.add(t); }
+  };
   const endVa = va + fnRecord.size;
   const regs = new Map();
   for (let pc = va; pc < endVa; pc += 4) {
@@ -4984,6 +5010,7 @@ function extractAddressRefVas(elf, fnRecord, fnByVa) {
       const v = isAdrp ? (Math.floor(pc / 4096) * 4096 + imm21 * 4096) : pc + imm21;
       regs.set(rd, v);
       if (!isAdrp && v !== va && fnByVa.has(v)) out.add(v);
+      if (!isAdrp) takeTable(v);
       continue;
     }
     if (((w & 0x7f800000) >>> 0) === 0x11000000) { // ADD Xd, Xn, #imm (64-bit)
@@ -4993,6 +5020,7 @@ function extractAddressRefVas(elf, fnRecord, fnByVa) {
         const v = regs.get(rn) + imm;
         regs.set(rd, v);
         if (v !== va && fnByVa.has(v)) out.add(v);
+        takeTable(v);
       } else {
         regs.delete(rd);
       }
@@ -5099,10 +5127,13 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
   // push it past maxSharedHelperClasses.
   const callEdges = new Map();
   const directCallees = new Map();
+  const tableEdges = new Map(); // u -> functions u reaches only as members of a pointer table whose start it takes
   for (const [va, f] of fnByVa.entries()) {
     const calls = extractDirectCalleeVas(elf, f).filter((v) => fnByVa.has(v));
     const refs = new Set(calls);
-    for (const v of extractAddressRefVas(elf, f, fnByVa)) refs.add(v);
+    const viaTable = new Set();
+    for (const v of extractAddressRefVas(elf, f, fnByVa, viaTable)) refs.add(v);
+    if (viaTable.size) tableEdges.set(va, viaTable);
     callEdges.set(va, calls);
     directCallees.set(va, Array.from(refs));
   }
@@ -5138,7 +5169,8 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       }
     }
 
-    const walk = (edges) => {
+    const reachedViaTable = new Set();
+    const walk = (edges, viaTableOut = null) => {
       const visited = new Map();
       let frontier = [];
       for (const s of seeds) {
@@ -5155,6 +5187,7 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
             const refOwn = reflectionOwner.get(v);
             if (refOwn && refOwn.cls !== c.class) continue;
             visited.set(v, d);
+            if (viaTableOut && (viaTableOut.has(u) || (tableEdges.get(u) && tableEdges.get(u).has(v)))) viaTableOut.add(v);
             next.push(v);
           }
         }
@@ -5162,7 +5195,7 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       }
       return visited;
     };
-    const visited = walk(directCallees);
+    const visited = walk(directCallees, reachedViaTable);
     for (const va of walk(callEdges).keys()) {
       if (ownOverrideSet.has(va)) continue;
       if (!callOnlyCallerClasses.has(va)) callOnlyCallerClasses.set(va, new Set());
@@ -5172,7 +5205,7 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
     const candidates = [];
     for (const [va, depth] of visited.entries()) {
       if (ownOverrideSet.has(va)) continue;
-      candidates.push({ va, depth });
+      candidates.push({ va, depth, viaTable: reachedViaTable.has(va) });
       if (!helperCallerClasses.has(va)) helperCallerClasses.set(va, new Set());
       helperCallerClasses.get(va).add(c.class);
     }
@@ -5192,7 +5225,7 @@ function buildClassHelperAttachmentPlan(elf, classes, fnByVa, reflectionReg, lib
       const callOnly = callOnlyCallerClasses.get(item.va);
       const keptByCalls = Boolean(callOnly && callOnly.has(c.class) && callOnly.size <= maxSharedHelperClasses);
       if (isOwnReflection || callerCnt <= maxSharedHelperClasses || keptByCalls) {
-        const role = isOwnReflection ? refOwn.role : `helper_d${item.depth}`;
+        const role = isOwnReflection ? refOwn.role : `${item.viaTable ? "table_helper" : "helper"}_d${item.depth}`;
         attached.push({ va: item.va, role, depth: item.depth, callerClasses: callerCnt });
         if (isOwnReflection && refOwn.role === "construct") {
           exclusiveMethodOwner.set(item.va, c);

@@ -461,6 +461,7 @@
     "Bỏ qua hoạt cảnh mở đầu vào thẳng trận": "Skip intro pan straight to gameplay",
     "Ẩn / Hiện khay Modder bên phải để phóng to sân chơi": "Hide / show the right-hand modder tray to enlarge the lawn",
     "Ẩn khay": "Hide tray",
+    "Vô hình": "Invisible",
     "Hiện khay": "Show tray",
     "Chọn / Kéo di chuyển cây đã đặt trên sân": "Select / drag plants already placed on the lawn",
     "Con trỏ": "Cursor",

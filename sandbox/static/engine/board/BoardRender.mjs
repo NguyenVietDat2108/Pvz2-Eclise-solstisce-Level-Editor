@@ -2704,6 +2704,12 @@ export function installBoardRender() {
             gClip = "bouldertile_up";
             gTime = 0;
           }
+          // The Dusk Lobber flower has one clip for its whole short life, "animation2" or "animation3" (sub_e9b4f8):
+          // landing, smoke, open flower, burst. Looped in design mode it would keep exploding, so it stands open there
+          if (meta.isDusklobberFlower && this.mode === "setup") {
+            gClip = "animation2";
+            gTime = 29 / 30;
+          }
           const groundRs = (isHatStandCone || isHatStandBucket)
             ? { x: 1.15, y: 1.15 }
             : ((meta.props && meta.props.PopAnimRenderScale) || gRawOd.PopAnimRenderScale || null);
@@ -6428,6 +6434,25 @@ export function installBoardRender() {
       return drewAny;
     },
 
+    // the pieces of one clip frame around the PAM's anchor, in the units of _getPamPlantVisualBounds
+    _h5_pamFrameBounds(pam, clipName, frame) {
+      const clip = this._h5_resolvePamClipWithFallback(pam, clipName);
+      const [ancX, ancY] = this._h5_resolvePamAnchor(pam, null);
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const c of (clip && this._h5_resolvePamClipFrameCalls(pam, clip, frame)) || []) {
+        const im = pam.images[c[0]];
+        if (c[7] < 0.5 || this._h5_isDummyPamImage(im)) continue;
+        for (const [u, v] of [[0, 0], [im.aw, 0], [0, im.ah], [im.aw, im.ah]]) {
+          const x = c[1] * u + c[3] * v + c[5] - ancX, y = c[2] * u + c[4] * v + c[6] - ancY;
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+        }
+      }
+      return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
+    },
+
     getGridItemPortraitDataUrl(gridId, w = 88, h = 88) {
       if (!gridId || typeof document === "undefined") return "";
       const low = String(gridId).toLowerCase();
@@ -6489,10 +6514,11 @@ export function installBoardRender() {
         const sc = Math.min(2.35, (cvs.width - pad * 2) / visW, (cvs.height - pad * 2) / visH);
         const prevOff = this._renderOffsetX;
         this._renderOffsetX = 0;
+        // the rig stands the planks' foot on the point given (not their middle), so the foot goes half a height low
         const drewCw = this._h5_drawCowboyGravestoneRig(
           octx,
           cvs.width * 0.5,
-          cvs.height * 0.51,
+          cvs.height * 0.5 + (visH * sc) / 2,
           sc,
           1.0,
           1.0,
@@ -6568,7 +6594,9 @@ export function installBoardRender() {
       const rigApi = window.SolsticeAnimRig;
       const gClip = (isHatStandConePortrait || isHatStandBucketPortrait)
         ? "bouldertile_up"
-        : (rigApi ? rigApi.selectGridItemClip(gEntity, gpam, false) : "idle");
+        : meta.isDusklobberFlower
+          ? "animation2" // its grow-and-burst clip (sub_e9b4f8), sampled below on the open flower
+          : (rigApi ? rigApi.selectGridItemClip(gEntity, gpam, false) : "idle");
       const rawFilter = rigApi ? rigApi.buildGridItemLayerFilter(gEntity, gpam) : null;
       let gFilter = this._h5_wrapPortraitFilterForPam(gpam, rawFilter);
       if (isHatStandConePortrait || isHatStandBucketPortrait) {
@@ -6579,8 +6607,11 @@ export function installBoardRender() {
           return prevFilter ? prevFilter(chIdx, spIdx, imIdx, callArr) : true;
         };
       }
-      const sampleTime = meta.isPortal ? 1.7 : (meta.isBoostTile ? 0.45 : 0.25);
-      const bnd = this._getPamPlantVisualBounds(gpam, `grid_thumb_v283:${low}:${gClip}:${gEntity.portalWorld || ""}`, gFilter, gClip);
+      const sampleTime = meta.isPortal ? 1.7 : (meta.isBoostTile ? 0.45 : (meta.isDusklobberFlower ? 29 / 30 : 0.25));
+      // the flower is framed on the one frame shown: its whole clip's bounds take in the burst ring and shrink it to a speck
+      const bnd = meta.isDusklobberFlower
+        ? this._h5_pamFrameBounds(gpam, gClip, 29)
+        : this._getPamPlantVisualBounds(gpam, `grid_thumb_v283:${low}:${gClip}:${gEntity.portalWorld || ""}`, gFilter, gClip);
       if (!bnd) return "";
       const visW = Math.max(20, bnd.maxX - bnd.minX) * PAM_SCALE;
       const visH = Math.max(20, bnd.maxY - bnd.minY) * PAM_SCALE;

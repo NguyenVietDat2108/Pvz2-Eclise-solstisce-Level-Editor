@@ -326,6 +326,10 @@ export function installPlantFrameworkRuntime() {
           return z.isImmuneToPlantEffect(p, this, zOd);
         }
       }
+      // ZombieSwashbuckler::vfunc_93 (0xbd35ac), asked by the target search sub_c56b90 (0xc56b90): while on the
+      // rope it refuses squash, toadstool, homingthistle, caulipower, electricpeashooter, torchwood, tigergrass
+      // and blockoli (ZombieLostCityRelicHunter inherits the slot)
+      if (typeof z.isSwingingOnRope === "function" && !z.isImmuneToPlantEffect(p, this, zOd)) return false;
       const immuneSpec = zOd && zOd.ImmuneToPlantRestrictionSet;
       if (!immuneSpec) return true;
       return this._h2_evalListSpec(immuneSpec, [pid], fw);
@@ -8832,7 +8836,7 @@ export function installPlantFrameworkRuntime() {
         const pfActT = (p.actions && p.actions[1]) || null;
         const pfSpec = (pfActT && pfActT.projSpec) || p.pfProjectileSpec || p.projectileSpec;
         const pfSpd = ((pfSpec && pfSpec.speed) || 500) * BOARD_TO_PX;
-        const liveTargets = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W);
+        const liveTargets = this.zombies.filter((z) => z && z.hp > 0 && !z._citronTossed && !z.hypnotized && !z.bleedingOut && !z.mowedDown && !z.isUnderDancerPiano && z.row >= 0 && z.row < ROWS && z.x <= LAWN_X + (COLS + 0.5) * CELL_W && this._h2_isZombieAllowedForPlant(z, p));
         for (let si = liveTargets.length - 1; si > 0; si--) {
           const sj = Math.floor(Math.random() * (si + 1));
           const tmp = liveTargets[si];
@@ -10455,6 +10459,8 @@ export function installPlantFrameworkRuntime() {
       const cands = this.zombies.filter((z) => {
         if (!z || z._citronTossed || z.isUnderDancerPiano || z.hypnotized || z.row < 0 || z.row >= ROWS) return false;
         if (z.hp <= 0 || z.x > maxX) return false;
+        // PlantFramework::vfunc_23 (0x7c8268) asks each zombie through sub_c56b90 (0xc56b90, zombie slot 93)
+        if (p && !this._h2_isZombieAllowedForPlant(z, p)) return false;
         if (onlyRowFront) return z.row === pRow && z.x > fromX;
         return true;
       });

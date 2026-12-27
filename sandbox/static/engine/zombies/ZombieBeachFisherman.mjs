@@ -322,7 +322,7 @@ export class ZombieBeachFisherman extends Zombie {
     for (const oz of b.zombies) {
       if (!oz || oz === this || !(oz.hp > 0) || oz.row !== myRow) continue;
       if (oz.hypnotized || oz.walkingRight || (oz.activeConditions && Number(oz.activeConditions.hypnotized || 0) > 0)) continue;
-      const ozBx = typeof b._h4_screenToBoardX === "function" ? b._h4_screenToBoardX(oz.x) : 744.0;
+      const ozBx = typeof b._screenToBoardX === "function" ? b._screenToBoardX(oz.x) : 744.0;
       if (Math.abs(ozBx - myBx) <= 84.0) return oz;
     }
     return null;

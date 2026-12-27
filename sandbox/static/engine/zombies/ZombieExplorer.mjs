@@ -116,7 +116,8 @@ function burnExplorerPlantGroup(z, board, primaryPlant) {
     }
     const lethalBurn = Math.max(999999, Number(tp.hp || 0) + Number(tp.pfArmorHp || 0) + 1000);
     if (typeof b._damagePlantFromEat === "function") {
-      b._damagePlantFromEat(z, tp, lethalBurn);
+      // Plant::Die (0x1273244) with fire, not a bite: no Hypno-shroom / Chili Bean / Shadow-shroom / Sun Bean reaction
+      b._damagePlantFromEat(z, tp, lethalBurn, { burn: true });
     } else if (typeof tp.takeDamage === "function") {
       tp.takeDamage(lethalBurn, b);
     } else {

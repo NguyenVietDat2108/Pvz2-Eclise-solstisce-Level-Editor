@@ -359,7 +359,7 @@ export function wizardApplySheep(sim, z, cand, pwa) {
     cell: cand.row,
     onCart: Boolean(cand.cartRef),
   };
-  cand._sheepCartedAway = false;
+  cand._sheepLeftCell = false;
   if (typeof sim._playSfx === "function") {
     sim._playSfx(pwa.soundOnActivate || "Play_RaZombie_WandActivate", (z.x - LAWN_X) / CELL_W);
   }

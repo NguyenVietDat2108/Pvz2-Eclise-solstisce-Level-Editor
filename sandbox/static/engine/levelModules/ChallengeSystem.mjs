@@ -127,8 +127,9 @@ export function stepPlantLosses(sim) {
     }
   }
   sim._lossPrevPads = grids.lilypad || 0;
-  // A sheeped plant its minecart carried away is not restored when the Wizard's sheep is undone: it is a lost plant
-  // from then on (user-confirmed 2026-12-26), and its death later is not counted a second time.
+  // A sheeped plant moved out of the zapped cell (minecart, rising gravestone, ...) is not restored when the Wizard's
+  // sheep is undone: it is a lost plant from then on (user-confirmed 2026-12-26 for the minecart; the move itself is the
+  // same in sub_12a679c), and its death later is not counted a second time.
   for (const p of sim.plants) {
     if (!p || !p._sheepLost || p._lossCounted) continue;
     p._lossCounted = true;

@@ -1109,7 +1109,7 @@ export function installGridItemRuntime() {
         p.row = snapRow;
         // leaving the zapped cell takes the plant out of the Wizard's remembered cell group for good, even if the cart
         // comes back (see _revertWizardSheepPlant)
-        if (p.sheepedBy && p._sheepCast && !p._sheepByGridItem && snapRow !== p._sheepCast.cell) p._sheepCartedAway = true;
+        if (p.sheepedBy && p._sheepCast && !p._sheepByGridItem && snapRow !== p._sheepCast.cell) p._sheepLeftCell = true;
       }
     },
 

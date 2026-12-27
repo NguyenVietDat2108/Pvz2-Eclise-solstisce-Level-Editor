@@ -5554,7 +5554,7 @@ export function installZombieRuntime() {
     // ZombieDarkWizard::sub_afc3ec (0xafc3ec): play 33-frame "animation2" (Play_Zomb_DarkAges_Sheep_Explosion) when reverting sheeped plants
     // True while whatever sheeped this plant (a Wizard zombie, or a Sheep Amulet grid item) is still active.
     _isSheepSourceActive(sp) {
-      // carried off by a minecart before the Wizard's revert: the sheep condition is never removed
+      // moved out of the zapped cell before the Wizard's revert: the sheep condition is never removed
       if (sp && sp._sheepLost) return true;
       const src = sp && sp.sheepedBy;
       if (!src || !(src.hp > 0)) return false;
@@ -5569,12 +5569,12 @@ export function installZombieRuntime() {
       if (!sp || !sp.sheepedBy || sp._sheepLost) return;
       const sheepPam = sp._sheepPam || "POPANIM_EFFECTS_DARK_WIZARD_SHEEPENING";
       const shOff = sp._sheepOffset || { mX: 0, mY: 20 };
-      // sub_afc3ec reverts only the cell group the Wizard remembered. A minecart that moved the plant took it out of that
-      // group (sub_9ba23c sends 0x126b954 -> sub_12a679c), so the plant stays a sheep for good: hidden and inert.
-      // ChallengeSystem counts it as a lost plant.
+      // sub_afc3ec reverts only the cell group the Wizard remembered. A plant that a minecart, a rising gravestone or
+      // any other move took out of that group (sub_9ba23c sends 0x126b954 -> sub_12a679c) stays a sheep for good:
+      // hidden, inert and still in the way of planting. ChallengeSystem counts it as a lost plant.
       const cast = sp._sheepByGridItem ? null : sp._sheepCast || null;
-      const carried = Boolean(cast && sp._sheepCartedAway);
-      if (carried) {
+      const movedOut = Boolean(cast && sp._sheepLeftCell);
+      if (movedOut) {
         sp._sheepLost = true;
       } else {
         sp.sheepedBy = null;
@@ -5583,18 +5583,18 @@ export function installZombieRuntime() {
         sp._sheepElapsed = undefined;
         sp._sheepOffset = undefined;
         sp._sheepCast = undefined;
-        sp._sheepCartedAway = undefined;
+        sp._sheepLeftCell = undefined;
       }
       if (Array.isArray(this.splats)) {
         const shPamObj = this._getPam("popanim", sheepPam);
         const shSize = (shPamObj && Array.isArray(shPamObj.size) && shPamObj.size.length >= 2) ? shPamObj.size : [390.0, 390.0];
-        const pRowPos = carried
+        const pRowPos = movedOut
           ? cast.row
           : typeof sp._relocRowPos === "number"
             ? sp._relocRowPos
             : ((sp.cartRef && typeof sp.cartRef.rowPos === "number") ? sp.cartRef.rowPos : sp.row);
-        const footX = (carried ? cast.x : sp.worldX ?? (LAWN_X + (sp.col + 0.5) * CELL_W)) + Number(shOff.mX || 0) * BOARD_TO_PX;
-        const footY = LAWN_Y + (pRowPos + (62.0 / 76.0)) * CELL_H - Number(shOff.mY ?? 20) * (CELL_H / 76.0) - ((carried ? cast.onCart : sp.cartRef) ? 10 : 0);
+        const footX = (movedOut ? cast.x : sp.worldX ?? (LAWN_X + (sp.col + 0.5) * CELL_W)) + Number(shOff.mX || 0) * BOARD_TO_PX;
+        const footY = LAWN_Y + (pRowPos + (62.0 / 76.0)) * CELL_H - Number(shOff.mY ?? 20) * (CELL_H / 76.0) - ((movedOut ? cast.onCart : sp.cartRef) ? 10 : 0);
         this.splats.push({
           pam: sheepPam,
           clip: "animation2",

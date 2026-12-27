@@ -869,6 +869,152 @@ export class Zombie extends BoardEntity {
   }
 
   // ---------------------------------------------------------------------------------------------------------------
+  // Zombie base slots that read the zombie's property sheet, condition table and flags. Field map (offsets from
+  // decompiled_apk_obb/compiled_editor_schema.json, classes Zombie and ZombiePropertySheet):
+  //   +0x24 m_teamFlags (TeamFlags: 1 plants, 2 zombies) = cppTeamFlags()
+  //   +0x170 m_zombieFlags = _cppFlags170 (bits are set only by ported code so far)
+  //   +0x238 = the condition tracker's byte table, one byte per condition id = cppHasCondition (sub_c3e44c)
+  //   +0x440 ZombiePropertySheet weak pointer = cppProp(name, default), defaults from the schema
+  //   +0xa0 m_type (ZombieType) = typeName
+  // ---------------------------------------------------------------------------------------------------------------
+
+  // ZombiePropertySheet field <name> (+0x440 weak pointer), or the schema default when the sheet leaves it out
+  cppProp(name, def) {
+    const v = this.cppProps()[name];
+    return v === undefined || v === null ? def : v;
+  }
+
+  // RealObject::m_teamFlags (+0x24): 1 = plant team (hypnotized, condition 23), 2 = zombie team
+  cppTeamFlags() {
+    if (typeof this.m_teamFlags === "number") return this.m_teamFlags | 0;
+    const plantTeam = Boolean(this.hypnotized || this.isAlliedZomboid || this.cppHasCondition(23));
+    return plantTeam ? 1 : 2;
+  }
+
+  // Zombie::m_zombieFlags (+0x170) bit <bit>
+  cppZombieFlag(bit) {
+    return ((Number(this._cppFlags170 || 0) >>> bit) & 1) === 1;
+  }
+
+  // Zombie::vfunc_18 @ 0xc4f624: !props.IgnoreWaterLine (+0x178)
+  vfunc_18() {
+    return !this.cppProp("IgnoreWaterLine", false);
+  }
+
+  // Zombie::vfunc_20 @ 0xc4d9ac (GetCollisionRect): the board's port of this function
+  vfunc_20() {
+    const b = this.m_board;
+    return b && typeof b._baseGetZombieCollisionRectBoard === "function" ? b._baseGetZombieCollisionRectBoard(this) : null;
+  }
+
+  // Zombie::vfunc_21 @ 0xc4d594: can an attack with height <mask> (bit 0 ground, bit 1 air, bit 2 ignore dying states)
+  // reach this zombie. Dying states 3-8 and 14 are skipped unless bit 2 is set, as are states 10 / 11 at 0 hit points;
+  // m_zombieFlags bit 19, conditions 31, 34 and 60, and states 9, 10 and 12 always rule it out. Then a ground attack
+  // reaches a zombie on the ground (flags bit 6 clear and height +0x20 <= 0), an air attack one above it.
+  vfunc_21(mask) {
+    const m = Number(mask) | 0;
+    const st = this.cppState();
+    if (!(m & 4)) {
+      if (st - 3 >= 0 && st - 3 < 12 && ((0x83f >>> (st - 3)) & 1)) return false;
+      if ((st | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return false;
+    }
+    if (this.cppZombieFlag(19)) return false;
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return false;
+    if (st >= 0 && st <= 12 && ((1 << st) & 0x1600)) return false;
+    const air = this.cppZombieFlag(6) || Number(this.posZ) > 0;
+    if ((m & 1) && !air) return true;
+    return Boolean((m & 2) && air);
+  }
+
+  // Zombie::vfunc_24 @ 0xc41374: props.GridExtents (+0x120, a Point)
+  vfunc_24() {
+    const g = this.cppProp("GridExtents", { mX: 1, mY: 1 });
+    return { mX: Number(g.mX) | 0, mY: Number(g.mY) | 0 };
+  }
+
+  // Zombie::vfunc_48 @ 0xbfe414: the ZombieType's TypeName (m_type +0xa0, field +0x8)
+  vfunc_48() {
+    return String(this.typeName || "");
+  }
+
+  // Zombie::vfunc_50 @ 0xc40e28: props.ShadowScaling (+0xf8, a Vector2)
+  vfunc_50() {
+    const v = this.cppProp("ShadowScaling", { x: 1.0, y: 1.0 });
+    return { x: Number(v.x), y: Number(v.y) };
+  }
+
+  // Zombie::vfunc_81 @ 0xc49078: can drop its arm: m_zombieFlags bit 1 clear and vfunc_194() >= 0
+  vfunc_81() {
+    if (this.cppZombieFlag(1)) return false;
+    return Number(this.vfunc_194()) >= 0;
+  }
+
+  // Zombie::vfunc_82 @ 0xc490ac: can drop its head: m_zombieFlags bit 2 clear and !vfunc_195()
+  vfunc_82() {
+    if (this.cppZombieFlag(2)) return false;
+    return !this.vfunc_195();
+  }
+
+  // Zombie::vfunc_88 @ 0xc4de78 (GetAttackRect): the board's port of this function
+  vfunc_88() {
+    const b = this.m_board;
+    return b && typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
+  }
+
+  // Zombie::vfunc_93 @ 0xc5677c: false while m_zombieFlags bit 18 is set or condition 31, 34 or 60 is active;
+  // otherwise whether the zombie is on the zombie team (m_teamFlags bit 1)
+  vfunc_93() {
+    if (this.cppZombieFlag(18)) return false;
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return false;
+    return (this.cppTeamFlags() & 2) !== 0;
+  }
+
+  // Zombie::vfunc_96 @ 0xc56908: on the zombie team (m_teamFlags bit 1) and props.CanBeFlickedOff (+0x229)
+  vfunc_96() {
+    if (!(this.cppTeamFlags() & 2)) return false;
+    return Boolean(this.cppProp("CanBeFlickedOff", true));
+  }
+
+  // Zombie::vfunc_97 @ 0xc4d2ec: can a plant toss this zombie. Never under condition 31, 34, 58 or 60, nor in state
+  // 10 / 11; kind 0 = props.CanBePlantTossedStrong (+0x7c), kind 1 = props.CanBePlantTossedWeak (+0x7d), other = yes
+  vfunc_97(kind) {
+    if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(58) || this.cppHasCondition(60)) return false;
+    if ((this.cppState() | 1) === 11) return false;
+    const k = Number(kind) | 0;
+    if (k === 1) return Boolean(this.cppProp("CanBePlantTossedWeak", true));
+    if (k === 0) return Boolean(this.cppProp("CanBePlantTossedStrong", true));
+    return true;
+  }
+
+  // Zombie::vfunc_98 @ 0xc4d684: no condition 40, vfunc_97(kind), m_zombieFlags bit 10 clear and not in state 10 / 11
+  vfunc_98(kind) {
+    if (this.cppHasCondition(40)) return false;
+    if (!this.vfunc_97(kind)) return false;
+    if (this.cppZombieFlag(10)) return false;
+    return (this.cppState() | 1) !== 11;
+  }
+
+  // Zombie::vfunc_189 @ 0xbbcb88: electrocute effect PopAnim
+  vfunc_189() {
+    return "POPANIM_EFFECTS_ZOMBIE_SHOCK";
+  }
+
+  // Zombie::vfunc_190 @ 0xbbcc78: ash effect PopAnim
+  vfunc_190() {
+    return "POPANIM_EFFECTS_ZOMBIE_ASH";
+  }
+
+  // Zombie::vfunc_194 @ 0xc40f20: props.ArmDropFraction (+0x80)
+  vfunc_194() {
+    return Number(this.cppProp("ArmDropFraction", 0.5));
+  }
+
+  // Zombie::vfunc_195 @ 0xc41014: props.SkipHeadDropState (+0x7e)
+  vfunc_195() {
+    return Boolean(this.cppProp("SkipHeadDropState", false));
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
   // Zombie base slots (libPVZ2.so Zombie vtable, own slots). Each method is the slot's whole body, checked against its
   // instructions in functions_asm. core/CppCores.mjs installs them by slot number only (no semantic-name aliases), so
   // they run only through the C++ core paths (cppCall, cppSetState and the guarded z.vfunc_N calls), which run only

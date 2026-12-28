@@ -5,7 +5,6 @@
  * Binary VTable: 0x2489c68 (19 virtual slots)
  */
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
-import { ZombieCondition } from "../core/CombatTypes.mjs";
 
 function getPlayAnimField(def, key, fallback = undefined) {
   if (!def) return fallback;
@@ -16,6 +15,20 @@ function getPlayAnimField(def, key, fallback = undefined) {
   if (def.fields && Object.prototype.hasOwnProperty.call(def.fields, key)) return def.fields[key];
   if (def.objdata && Object.prototype.hasOwnProperty.call(def.objdata, key)) return def.objdata[key];
   return fallback;
+}
+
+// Reflection names are AnimationToPlay (+0x58) and AnimationLoops (+0x70).
+export function nativeAnimationLoops(def) {
+  return Number(getPlayAnimField(def, "AnimationLoops", 0)) | 0;
+}
+
+// 0x105ac18: decrement the saved int32; replay if nonnegative, otherwise
+// 0x1485fec finishes the handler. AnimationLoops is *additional* repeats.
+export function consumeAnimationDone(handler) {
+  const remaining = (Number(handler.m_loopsRemaining) | 0) - 1;
+  if (remaining < 0) return false;
+  handler.m_loopsRemaining = remaining;
+  return true;
 }
 
 export class ZombiePlayAnimationActionHandler extends ZombieActionHandler {
@@ -36,9 +49,9 @@ export class ZombiePlayAnimationActionHandler extends ZombieActionHandler {
   // ZombiePlayAnimationActionHandler::vfunc_16 @ 0x105a990
   startAction(_board, zombie, actionState) {
     const def = this.m_definition || null;
-    this.m_loopsRemaining = Number(getPlayAnimField(def, "LoopCount", 0) || 0);
-    // sub_105aa98: play AnimationName (+0x58) with "onAnimationDone" callback
-    const clip = String(getPlayAnimField(def, "AnimationName", getPlayAnimField(def, "AnimName", "")) || "");
+    this.m_loopsRemaining = nativeAnimationLoops(def);
+    // sub_105aa98: play AnimationToPlay (+0x58) once with "onAnimationDone" callback
+    const clip = String(getPlayAnimField(def, "AnimationToPlay", "") || "");
     if (zombie) {
       zombie._activeActionClip = clip;
       zombie._pendingAnimCallback = "onAnimationDone";

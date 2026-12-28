@@ -14,6 +14,7 @@
  */
 import { STATE_TABLES } from "./generated/state_tables.mjs";
 import { SLOT_NAMES } from "./generated/slot_names.mjs";
+import { installNativeConstantsOnPrototype } from "./NativeSlotDispatch.mjs";
 
 export function cppCoresEnabled() {
   try {
@@ -289,10 +290,10 @@ function copyCoreMethods(Reg, className, parentName, proto, chain) {
     }
   }
   const names = Object.keys(methods);
-  if (!names.length) return 0;
-  Reg.defineVirtualMethods(className, parentName || null, methods);
-  if (names.some((n) => n.startsWith("vfunc_"))) CORE_CLASSES.add(className);
-  return names.length;
+  if (names.length) Reg.defineVirtualMethods(className, parentName || null, methods);
+  const additional=installNativeConstantsOnPrototype(Reg.getConstructor(className),className);
+  if (additional || names.some((n) => n.startsWith("vfunc_"))) CORE_CLASSES.add(className);
+  return names.length+additional;
 }
 
 /**

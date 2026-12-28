@@ -101,7 +101,7 @@ export function installBoard() {
     "_activeShrinkMultiplier", "_bloverBlownTicker", "_lastPlantedNonImitater", "_pendingImitaterSpec",
     "_lastStackedPlant", "_lastFirstAidPlant", "_suppressPlantingSplatOnce", "_suppressNextPlantingFx", "_w6bRevivingNow",
     // zombies, loot and the pointer
-    "_explorerTrackedSet", "_trackedGargantuars", "_raSubsystemTracked", "_yetiVoxActiveSet", "m_waveSpawn",
+    "_snowieActionEventSubsystem", "_explorerTrackedSet", "_trackedGargantuars", "_raSubsystemTracked", "_yetiVoxActiveSet", "m_waveSpawn",
     "m_waveSpawnIdx", "m_lootPlan", "_pfFromLawn", "_rightClickSweep", "isPaintingSandbox", "_sandboxPlantDropActive",
   ];
 

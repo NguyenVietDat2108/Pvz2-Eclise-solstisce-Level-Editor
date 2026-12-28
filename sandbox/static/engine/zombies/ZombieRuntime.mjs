@@ -9,6 +9,7 @@ import { assignZombieLoot, dropZombieLoot } from "../levelModules/LootTable.mjs"
 import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
 import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
+import { squishPlant } from "../plants/PlantAbilitiesSystem.mjs";
 import { resolveZombieCondition, zombieConditions, nativeZombieConditionDamageFactor } from "./ZombieConditionTracker.mjs";
 import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
 import { DamageFlags, DamageInfo, damageFlagNames, parseDamageFlags } from "../core/CombatTypes.mjs";
@@ -3497,6 +3498,9 @@ export function installZombieRuntime() {
         return;
       }
       const smashFwChain = (pcat && Array.isArray(pcat.frameworkChain)) ? pcat.frameworkChain : (plant.frameworkChain || []);
+      if (smashFwChain.includes("PlantPumpkin") || smashFwChain.includes("PlantMurkadamia")) {
+        return squishPlant(this,plant,z,rawDmg);
+      }
       if ((pFw === "PlantExplodeOVine" || smashFwChain.includes("PlantExplodeOVine")) && plant.m_framework && typeof plant.m_framework.isPlantIncapacitated === "function") {
         plant._detonatedOnSmash = true;
         plant.m_framework.isPlantIncapacitated(this, z, null);
@@ -3758,9 +3762,9 @@ export function installZombieRuntime() {
           return;
         }
       }
-      if (dmg > 0 && pFwChain.includes("PlantMurkadamia") && targetPlant.m_framework && typeof targetPlant.m_framework.absorbDamage === "function") {
-        // PlantMurkadamia::vfunc_77 @ 0xfbf520: murk shield (sends part of the bite back), then Plant Food shield
-        dmg = targetPlant.m_framework.absorbDamage(this, dmg, z, true);
+      if (dmg > 0 && (pFwChain.includes("PlantMurkadamia") || pFwChain.includes("PlantPumpkin")) && targetPlant.m_framework && typeof targetPlant.m_framework.cppAbsorbDamage === "function") {
+        // Native v77 damage passes through the framework shields before body HP.
+        dmg = targetPlant.m_framework.cppAbsorbDamage(this, dmg, z, opts?.damageFlags ?? []);
         if (dmg <= 0) return;
       }
       targetPlant.hp -= dmg;
@@ -4355,15 +4359,33 @@ export function installZombieRuntime() {
       } else if (condEnumVal === 27) {
         z.hasPf = true;
       } else if (condEnumVal === 45 || condEnumVal === 46 || condEnumVal === 47 || cLow === "poisoned") {
-        const poisonDps = opts?.poisonDps ?? opts?.additionalDataValue;
-        if (typeof poisonDps === "number" && poisonDps > 0) {
-          z.poisonDps = poisonDps;
+        const data = Number(opts?.poisonDps ?? opts?.additionalDataValue ?? 0);
+        if (tracker) {
+          // Bridge the accepted condition to legacy renderer fields; the
+          // tracker publishes the authoritative independent records after
+          // class callbacks (and can reject a consumed effect).
+          z.poisonTimer=Math.max(Number(z.poisonTimer||0),dur);
+          if(condEnumVal===46||opts?.contagionFx)z.contagionPoisonTimer=Math.max(Number(z.contagionPoisonTimer||0),dur);
+        } else {
+          // c43614 and the native condition record: keep the data and
+          // original accepted duration separately, including an explicit 0.
+          const add = (id,value) => {
+            const key=idx.condValueToName.get(id)||String(id);
+            const old=ac instanceof Map?ac.get(key):ac?.[key];
+            const rem=this._h3_readActiveCondValue(ac,key);
+            const record={timer:Math.max(rem,dur),duration:rem>=dur?Number(old?.duration??rem):Number(dur),
+              additionalDataValue:id===47 && rem>0?Number(old?.additionalDataValue??0)+value:value};
+            if(ac instanceof Map)ac.set(key,record);else if(ac)ac[key]=record;
+            return record;
+          };
+          add(condEnumVal===46||condEnumVal===47?condEnumVal:45,data);
+          if(opts?.contagionFx && condEnumVal!==46)add(46,0);
+          const get=id=>{const k=idx.condValueToName.get(id)||String(id);return ac instanceof Map?ac.get(k):ac?.[k];};
+          const p45=get(45),p47=get(47),p46=get(46);
+          z.poisonDps=Number((p45??p47)?.additionalDataValue??0);
+          z.poisonTimer=Math.max(Number(p45?.timer||0),Number(p47?.timer||0),Number(p46?.timer||0));
+          z.contagionPoisonTimer=Number(p46?.timer||0);
         }
-        z.poisonTimer = Math.max(z.poisonTimer || 0, dur);
-        if (condEnumVal === 46 || (opts && opts.contagionFx)) {
-          z.contagionPoisonTimer = Math.max(z.contagionPoisonTimer || 0, dur);
-        }
-        this._h3_writeActiveCondValue(ac, cLow, z.poisonTimer);
       } else if (condEnumVal === 30 || cLow === "haunted") {
         // sub_c4987c @ 0xc4987c & sub_c4bc48 @ 0xc4bc48: condition 30 ("haunted", sub_76477c @ 0x76477c)
         // attaches looping POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS ("animation") while active.
@@ -4590,7 +4612,7 @@ export function installZombieRuntime() {
 
       // v35 rounds the family-scaled amount at 0xc43c94, before the
       // condition payload and subsequent per-zombie/fire multipliers.
-      const rounded = Math.ceil(Math.max(0, Number(scaledInfo.amount) || 0) * 100) / 100;
+      const rounded = Math.ceil(Math.fround(Math.fround(Math.max(0, Number(scaledInfo.amount) || 0)) * 100)) / 100;
       if (fireHit && rounded > 0) {
         // c43cb4..c43d38 clears exactly ordinary freeze/chill (1,0),
         // before c431bc applies the hit's condition payload. Iceblock

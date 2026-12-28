@@ -5,6 +5,8 @@
 
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { gridGroundEffectAllowed } from "../board/BoardTerrain.mjs";
+import { gridToBoardY } from "../core/BoardCoordinates.mjs";
 
 function cppResolvePlant(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -106,7 +108,7 @@ export class PlantSapfling extends PlantFramework {
     const props = cppResolveSapflingProps(b, p, ctx && ctx.tierProps);
     const { lawnX, lawnY, cellW, cellH, cols, rows, plantCellY, boardToPx, bpxY } = cppGetLayoutMetrics();
     // PLANTPROPERTIES.json SapflingDefault PlantfoodPineconeCount (20), PlantfoodLaunchProps ({LobHeight: 500, TimeOfFlight: 1.5})
-    const totalCount = Math.max(1, Math.round(Number(props.PlantfoodPineconeCount ?? 20)));
+    const totalCount = Math.max(0, Math.trunc(Number(props.PlantfoodPineconeCount ?? 20)));
     const pfLpRaw = props.PlantfoodLaunchProps || {};
     const pfLaunchProps = {
       lobHeight: Number(pfLpRaw.LobHeight ?? 500),
@@ -132,9 +134,8 @@ export class PlantSapfling extends PlantFramework {
     const cellMap = new Map();
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows; r++) {
-        if (b.stageModule && typeof b.stageModule.isPlanklessPirateAbyss === "function" && b.stageModule.isPlanklessPirateAbyss(c, r)) {
-          continue;
-        }
+        // 0xee5528..0xee5540: reject native grid enum 0/3 and tide flag 2.
+        if (!gridGroundEffectAllowed(b,c,r)) continue;
         cellMap.set(`${c},${r}`, { col: c, row: r });
       }
     }
@@ -143,29 +144,30 @@ export class PlantSapfling extends PlantFramework {
     if (Array.isArray(b.zombies)) {
       for (let i = 0; i < b.zombies.length; i++) {
         const z = b.zombies[i];
-        if (!z || z.row < 0 || z.row >= rows) continue;
+        if (!z) continue;
         if (!this.canTriggerAbilityNow(z, b, props)) continue;
-        const zCol = Math.floor((z.x - lawnX) / cellW);
-        if (zCol >= 0 && zCol < cols) {
-          zCands.push(z);
-        }
+        const x=b._screenToBoardX(z.x), y=gridToBoardY(typeof z.visualRow === "number" ? z.visualRow : z.row);
+        const c=Math.floor((x-200)/64), r=Math.floor((y-160)/76);
+        if (cellMap.has(`${c},${r}`)) zCands.push({z,c,r,x,y});
       }
     }
     cppShuffleArrayInPlace(zCands);
 
     let fired = 0;
     for (let i = 0; i < zCands.length && fired < totalCount; i++) {
-      const z = zCands[i];
-      const zCol = Math.max(0, Math.min(cols - 1, Math.floor((z.x - lawnX) / cellW)));
-      const key = `${zCol},${z.row}`;
+      const {z,c,r,x,y}=zCands[i];
+      const key = `${c},${r}`;
       if (!cellMap.has(key)) continue;
       cellMap.delete(key);
-      const targetBoardX = zCol * 64.0 + 232.0;
-      const targetBoardY = z.row * 76.0 + 222.0;
+      // 0xee5604 loads the target zombie's actual board position before
+      // converting to a grid cell for uniqueness; 0xee57b4 passes x/y to
+      // the launcher (not the center of that cell).
+      const targetBoardX = x;
+      const targetBoardY = y;
       const tgt = {
         isGridTarget: true,
-        x: lawnX + (zCol + 0.5) * cellW,
-        row: z.row,
+        x: z.x,
+        row: r,
         speed: 0,
         eating: true,
       };
@@ -176,10 +178,10 @@ export class PlantSapfling extends PlantFramework {
     const remCells = Array.from(cellMap.values());
     cppShuffleArrayInPlace(remCells);
     if (remCells.length > 0) {
-      let idx = 0;
-      while (fired < totalCount) {
-        const cell = remCells[idx % remCells.length];
-        idx += 1;
+      while (fired < totalCount && remCells.length > 0) {
+        // Native removes the last shuffled cell and stops if none remain
+        // (0xee5834..0xee5848); it does not repeat previously targeted cells.
+        const cell = remCells.pop();
         const targetBoardX = cell.col * 64.0 + 232.0;
         const targetBoardY = cell.row * 76.0 + 222.0;
         const tgt = {

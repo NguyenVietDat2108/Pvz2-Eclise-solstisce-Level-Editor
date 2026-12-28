@@ -9,6 +9,7 @@ import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
 import { plantRelativeBoardRect, plantTargetingXThreshold } from "./PlantCombatQueries.mjs";
 import { gridToBoardY } from "../core/BoardCoordinates.mjs";
+import { gridGroundEffectAllowed } from "../board/BoardTerrain.mjs";
 
 const DEFAULT_PIT_EXCLUDELIST = Object.freeze([
   "ZombieGargantuar",
@@ -138,16 +139,9 @@ function cppTrySpawnOliveOilAtCell(self, board, col, row, props, resetTimer = tr
   // 0x14063d0 finds LastStandMinigameModule and rejects its non-active
   // states (0x96a110 accepts states 7/9). The timer above is still reset.
   if (board.battlePhase === "last_stand_setup") return 0;
-  const shared = typeof window !== "undefined" ? window.PvZ2ApkShared : null;
-  const cols = Number((shared && shared.COLS) ?? 9);
-  const rows = Number((shared && shared.ROWS) ?? 5);
-  if (col < 0 || col >= cols || row < 0 || row >= rows) {
-    return 0;
-  }
-  // Board::sub_aa3074 tests region flag 2 at the cell's native center.
-  // BoardRegionTideWater ctor @0x80cdd0 assigns this flag, independent of
-  // lily pads. A pad in tidal water cannot support an oil item.
-  if (typeof board.tideCol === "number" && col >= board.tideCol) return 0;
+  // 0xfb800c..0xfb8018: board cell type neither 0 nor 3, and
+  // 0xaa3074: region flag 2 absent at exact cell center.
+  if (!gridGroundEffectAllowed(board,col,row)) return 0;
   const oilId = String(props.OilItemName || "oil").toLowerCase();
   // 0xfb7f48: Slider and Lava reject; existing Oil refreshes, otherwise
   // trigger Sap v57 and then use Board's checked grid spawn (0xaa230c).

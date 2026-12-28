@@ -97,6 +97,15 @@ const DAMAGE_FLAG_BY_NAME = Object.freeze({
   no_bleed_on_death: DamageFlags.NO_BLEED_ON_DEATH,
 });
 
+// Matching Solstice build's DamageTypeFlags reflection registration writes
+// zero as the ENUM INDEX for each of these legacy names (0x768f38,
+// 0x768fbc, 0x769040, 0x7690c4, 0x76915c). Thus a reflected name maps to
+// bit 0, not its historical bit 42..47. Internal numeric engine flags,
+// including bit47, still work without guessing a string mapping.
+const NATIVE_FATAL_FLAG_ALIASES = new Set([
+  "blown_off_board", "flicked_off_board", "shrunk_to_death", "ice_block", "bypass_concealmintbonus",
+]);
+
 export function parseDamageFlags(rawFlags) {
   if (typeof rawFlags === "number") return rawFlags;
   if (!Array.isArray(rawFlags)) return 0;
@@ -105,7 +114,7 @@ export function parseDamageFlags(rawFlags) {
     const key = String(token || "").trim().toLowerCase();
     if (Object.hasOwn(DAMAGE_FLAG_BY_NAME, key)) {
       mask |= BigInt(DAMAGE_FLAG_BY_NAME[key]);
-    }
+    } else if (NATIVE_FATAL_FLAG_ALIASES.has(key)) mask |= 1n;
   }
   return Number(mask);
 }
@@ -127,7 +136,11 @@ export function removeDamageFlags(value, removed) {
 // Native DamageInfo flags are a 64-bit mask. Number-safe bits should not be
 // truncated by a JavaScript bitwise conversion when flowing through the board.
 export function damageFlagNames(rawFlags) {
-  if (Array.isArray(rawFlags)) return rawFlags.map((f) => String(f).toLowerCase());
+  if (Array.isArray(rawFlags)) {
+    const names=rawFlags.map(f=>String(f).trim().toLowerCase());
+    if(names.some(n=>NATIVE_FATAL_FLAG_ALIASES.has(n))&&!names.includes("fatal"))names.push("fatal");
+    return names;
+  }
   if (typeof rawFlags !== "number") return [];
   const has = (bit) => Math.floor(rawFlags / bit) % 2 === 1;
   return Object.entries(DAMAGE_FLAG_BY_NAME).filter(([name, bit]) =>

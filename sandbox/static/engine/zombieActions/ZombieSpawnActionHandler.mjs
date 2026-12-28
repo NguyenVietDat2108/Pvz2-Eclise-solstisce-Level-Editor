@@ -10,6 +10,7 @@
  * A clip without "use_action" (such as Solstice ra's throw_start, which only has PlaySample + spawn_projectile)
  * does not spawn SpawnZombieType.
  */
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 
 function readSpawnDefField(definition, handler, key) {
@@ -89,12 +90,16 @@ function executeWeightedZombieSpawn(handler) {
   const S = (typeof window !== "undefined" && window.PvZ2ApkShared) || {};
   const off = readSpawnDefField(def, handler, "SpawnOffset") || {};
   const boardToPx = Number(S.BOARD_TO_PX) || (Number(S.CELL_W || 98.304) / 64.0) || 1;
-  const spawnX = z.x + Number(off.x || 0) * boardToPx;
+  const at=zombieGroundPoint(b,z);
+  const spawnX=b._boardToScreenX(at.x+Number(off.x||0));
+  const spawnY=at.y+Number(off.y||0);
+  const spawnRow=Math.floor((spawnY-160)/76);
   const isDove = Boolean(readSpawnDefField(def, handler, "IsADove"));
   let spawned = 0;
   for (let i = 0; i < count; i++) {
-    const sz = b.spawnZombie(type, z.row, spawnX, false);
+    const sz = b.spawnZombie(type, spawnRow, spawnX, false, { allowOffLawnRow:spawnRow<0 || spawnRow>=S.ROWS });
     if (sz) {
+      sz.visualRow=(spawnY-222)/76;
       spawned++;
       if (isDove) {
         // sub_bcb5dc @ 0xbcb5dc: bind target plant grid coordinates (+0x460 col, +0x464 row) on ZombieCarnieDove
@@ -112,17 +117,25 @@ function executeWeightedZombieSpawn(handler) {
 
 // "onAnimationDone" callback (base ZombieActionHandler registration at 0x1486230; ZombieSpawnActionHandler
 // sub_14936b0 @ 0x14936b0 registered at 0x14928e0): plays SpawnDoneAnimation (+0xb8) once, then sets done byte u8_20 = 1 (sub_1485fec)
-function handleSpawnStartAnimationDone(handler) {
-  const z = handler.cppZombie();
-  const clip = String(readSpawnDefField(handler.m_definition, handler, "SpawnDoneAnimation") || "");
-  const api = typeof window !== "undefined" ? window.SolsticeAnimRig : null;
-  const pam = z && typeof z.cppPam === "function" ? z.cppPam() : null;
-  if (z && clip && api && pam && api.hasClip(pam, clip) && !handler.m_cppDonePlayed) {
-    handler.m_cppDonePlayed = true;
-    z.cppPlayAnim(clip, "once", () => handler.cppFinish());
+function playSpawnClip(handler, clip, onDone) {
+  const z=handler.cppZombie(), b=z?.m_board;
+  const api=globalThis.SolsticeAnimRig,pam=z?.cppPam?.();
+  if (!clip || !api?.hasClip?.(pam,clip)) {
+    handler.m_unresolvedClip=clip;
+    handler.m_pendingClipDone=onDone;
     return;
   }
-  handler.cppFinish();
+  handler.m_unresolvedClip=null;
+  handler.m_pendingClipDone=null;
+  if(handler.m_boardScriptPlayback) b._w5c_startSnowiePamPlayback(z,clip,false,onDone,handler);
+  else z.cppPlayAnim(clip,"once",onDone);
+}
+
+function handleSpawnStartAnimationDone(handler) {
+  const clip=String(readSpawnDefField(handler.m_definition,handler,"SpawnDoneAnimation")||"");
+  handler.m_cppDonePlayed=true;
+  // sub_14936b0 plays the actual done label and finishes ONLY on its completion callback.
+  playSpawnClip(handler,clip,()=>handler.cppFinish());
 }
 
 export class ZombieSpawnActionHandler extends ZombieActionHandler {
@@ -153,18 +166,14 @@ export class ZombieSpawnActionHandler extends ZombieActionHandler {
     this.m_done = false;
     this.m_cppDonePlayed = false;
     this.m_cppTargets = spawnActionCandidates(this.m_definition, z);
-    if (!this.m_cppTargets.length) this.cppFinish();
-    if (typeof window !== "undefined" && window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) {
-      const clip = String(readSpawnDefField(this.m_definition, this, "SpawnStartAnimation") || "");
-      const api = window.SolsticeAnimRig;
-      const pam = z.cppPam();
-      if (!clip || !api || !pam || !api.hasClip(pam, clip)) {
-        this.cppFinish();
-        return 0;
-      }
-      z.cppPlayAnim(clip, "once", () => handleSpawnStartAnimationDone(this));
-    }
+    if (!this.m_cppTargets.length) { this.cppFinish();return 0; }
+    const clip=String(readSpawnDefField(this.m_definition,this,"SpawnStartAnimation")||"");
+    playSpawnClip(this,clip,()=>handleSpawnStartAnimationDone(this));
     return 1;
+  }
+
+  updateAction() {
+    if(this.m_unresolvedClip && this.m_pendingClipDone) playSpawnClip(this,this.m_unresolvedClip,this.m_pendingClipDone);
   }
 
   // ZombieSpawnActionHandler::vfunc_13 @ 0x1492f14
@@ -180,5 +189,9 @@ export class ZombieSpawnActionHandler extends ZombieActionHandler {
   endAction() {
     // 0x1493668: clears m_targets vector (ptr_28..ptr_30)
     this.m_cppTargets = [];
+    const z=this.cppZombie();
+    if(this.m_boardScriptPlayback && z?._snowiePamPlayback?.actionHandler===this) z.cppStopAnim?.();
+    this.m_unresolvedClip=null;
+    this.m_pendingClipDone=null;
   }
 }

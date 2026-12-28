@@ -2,6 +2,7 @@
  * APK Reflection & RtObject Hierarchy (engine/core/SexyRtObject.mjs)
  * Mirrors libPVZ2.so & libSnowie.so Sexy::RtObject / Sexy::RtClass / BoardEntity
  * ============================================================================ */
+import { installNativeConstantsOnPrototype } from "./NativeSlotDispatch.mjs";
 let _installSexyRtObject_done = false;
 export function installSexyRtObject() {
   if (_installSexyRtObject_done) return;
@@ -426,6 +427,7 @@ export function installSexyRtObject() {
     cls._rtClassName = name;
     cls._rtClass = rt;
     _classesByName.set(name, { name, ctor: cls, rtClass: rt });
+    installNativeConstantsOnPrototype(cls,name);
     return cls;
   }
 
@@ -502,6 +504,7 @@ export function installSexyRtObject() {
     SubCtor._rtClassName = className;
     SubCtor._rtClass = rt;
     _classesByName.set(className, { name: className, ctor: SubCtor, rtClass: rt });
+    installNativeConstantsOnPrototype(SubCtor,className);
     return SubCtor;
   }
 
@@ -552,6 +555,7 @@ export function installSexyRtObject() {
       const fwClassName = rawObj.plantClass || (fwChain && fwChain[0]) || "PlantFramework";
       const fwParentHint = fwChain.length > 1 ? fwChain[1] : "PlantFramework";
       const FwCtor = ensureRegisteredClass(fwClassName, fwParentHint, null);
+      installNativeConstantsOnPrototype(FwCtor,fwClassName);
       if (!rawObj.m_framework || !(rawObj.m_framework instanceof PlantFramework) || Object.getPrototypeOf(rawObj.m_framework) !== FwCtor.prototype) {
         const fwInst = new FwCtor(rawObj);
         Object.defineProperty(rawObj, "m_framework", {
@@ -582,6 +586,7 @@ export function installSexyRtObject() {
       const zClsName = rawObj.zombieClass || (chain && chain[0]) || "Zombie";
       const parentHint = chain.length > 1 ? chain[1] : "Zombie";
       const ZCtor = ensureRegisteredClass(zClsName, parentHint, null);
+      installNativeConstantsOnPrototype(ZCtor,zClsName);
       if (Object.getPrototypeOf(rawObj) !== ZCtor.prototype) {
         Object.setPrototypeOf(rawObj, ZCtor.prototype);
       }
@@ -622,6 +627,7 @@ export function installSexyRtObject() {
       }
       rawObj.projClassName = prClsName;
       const PrCtor = ensureRegisteredClass(prClsName, "Projectile", null);
+      installNativeConstantsOnPrototype(PrCtor,prClsName);
       if (prClsName === "HelpdeskLaptopProjectile") {
         for (const k of Object.getOwnPropertyNames(PrCtor.prototype)) {
           if (k.endsWith("_OnFlightComplete")) delete PrCtor.prototype[k];
@@ -650,6 +656,7 @@ export function installSexyRtObject() {
       const giClsName = rawObj.gridClass || (chain && chain[0]) || rawObj.cppClass || "GridItem";
       const parentHint = chain.length > 1 ? chain[1] : "GridItem";
       const GiCtor = ensureRegisteredClass(giClsName, parentHint, null);
+      installNativeConstantsOnPrototype(GiCtor,giClsName);
       if (Object.getPrototypeOf(rawObj) !== GiCtor.prototype) {
         Object.setPrototypeOf(rawObj, GiCtor.prototype);
       }
@@ -698,6 +705,7 @@ export function installSexyRtObject() {
     if (!rawObj || typeof rawObj !== "object" || !className) return rawObj;
     if (!_schemaBootstrapped) bootstrapFromSchema(null);
     const Ctor = ensureRegisteredClass(className, parentNameHint || null, null);
+    installNativeConstantsOnPrototype(Ctor,className);
     if (Ctor && Object.getPrototypeOf(rawObj) !== Ctor.prototype) Object.setPrototypeOf(rawObj, Ctor.prototype);
     if (board && !Object.prototype.hasOwnProperty.call(rawObj, "m_board")) {
       Object.defineProperty(rawObj, "m_board", { value: board, writable: true, enumerable: false, configurable: true });

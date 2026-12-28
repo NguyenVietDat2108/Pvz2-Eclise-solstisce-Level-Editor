@@ -9,7 +9,7 @@ import { conditionChallengeProps } from "../levelModules/ChallengeSystem.mjs";
 import { scoreZombieKill } from "../levelModules/LevelScoring.mjs";
 import { flashDamagedPlant } from "../plants/PlantDamageFlash.mjs";
 import { resolveZombieCondition, zombieConditions } from "./ZombieConditionTracker.mjs";
-import { installedCoreSlot } from "../core/CppCores.mjs";
+import { ZOMBIE_SLOT, installedCoreSlot } from "../core/CppCores.mjs";
 import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
 // A legacy veto wrapper takes (board, id, ...). Some classes only have the
@@ -4136,28 +4136,33 @@ export function installZombieRuntime() {
       } else if (condEnumVal === 43 || condEnumVal === 44 || cLow === "shrinking" || cLow === "shrunken") {
         // ZombieGum::vfunc_82 (0xc09ad8): ZombieGum cannot be shrunk
         if (z.isGumObstacle && typeof z.canBeShrunk === "function" && !z.canBeShrunk()) return;
-        if (!z.shrunk) {
-          z.shrinkFxTimer = 0.65;
-          z.shrinkStartTime = typeof this.animTime === "number" ? this.animTime : (this.time || 0);
-        }
-        z.shrunk = true;
-        const nextShrinkDur = Number(dur || 0) > 0 ? Number(dur) : 999999;
-        z.shrinkTimer = Math.max(z.shrinkTimer || 0, nextShrinkDur >= 9000 ? 999999 : nextShrinkDur);
-        if (opts && typeof opts.damageScale === "number" && opts.damageScale > 0) {
-          z.damageScale = opts.damageScale;
-        }
-        const explicitShrinkMult = Number((opts && opts.damageMultiplier) ?? this._activeShrinkMultiplier ?? 0);
-        if (Number.isFinite(explicitShrinkMult) && explicitShrinkMult > 0) {
-          z.shrunkDamageMult = explicitShrinkMult;
-        }
-        if (z.impPorterPitchState && !z.impPorterPitchState.tentSpawned) {
-          z.impPorterPitchState = null;
-          z._abortedPitchOnGoldTile = true;
-        }
-        if (z.isStiltwalker && !z.stiltsLost) {
-          // ZombieStiltWalker::vfunc_71 @ 0xbfd1c0 -> sub_c48c08 (0xc48c08): cond 43 destroys "Stilts" armor and enters state 16
-          if (typeof z.onConditionApplied === "function") z.onConditionApplied(43, this);
-          else this._dropStiltwalkerStilts(z);
+        // C++ core (?engine=cpp): sub_c4987c already ended the shrink (a command-immune zombie) or removed the Imp
+        // (condition 44 on an Imp), so the old shrink look is not started.
+        const shrinkEnded = tracker && ((!tracker.has(43) && !tracker.has(44)) || z.m_isBeingDestroyed);
+        if (!shrinkEnded) {
+          if (!z.shrunk) {
+            z.shrinkFxTimer = 0.65;
+            z.shrinkStartTime = typeof this.animTime === "number" ? this.animTime : (this.time || 0);
+          }
+          z.shrunk = true;
+          const nextShrinkDur = Number(dur || 0) > 0 ? Number(dur) : 999999;
+          z.shrinkTimer = Math.max(z.shrinkTimer || 0, nextShrinkDur >= 9000 ? 999999 : nextShrinkDur);
+          if (opts && typeof opts.damageScale === "number" && opts.damageScale > 0) {
+            z.damageScale = opts.damageScale;
+          }
+          const explicitShrinkMult = Number((opts && opts.damageMultiplier) ?? this._activeShrinkMultiplier ?? 0);
+          if (Number.isFinite(explicitShrinkMult) && explicitShrinkMult > 0) {
+            z.shrunkDamageMult = explicitShrinkMult;
+          }
+          if (z.impPorterPitchState && !z.impPorterPitchState.tentSpawned) {
+            z.impPorterPitchState = null;
+            z._abortedPitchOnGoldTile = true;
+          }
+          if (z.isStiltwalker && !z.stiltsLost) {
+            // ZombieStiltWalker::vfunc_71 @ 0xbfd1c0 -> sub_c48c08 (0xc48c08): cond 43 destroys "Stilts" armor and enters state 16
+            if (typeof z.onConditionApplied === "function") z.onConditionApplied(43, this);
+            else this._dropStiltwalkerStilts(z);
+          }
         }
       } else if (condEnumVal === 23) {
         this._hypnotizeZombie(z, 1.0);
@@ -4294,7 +4299,7 @@ export function installZombieRuntime() {
         if (z.isBull || z.isPiano) z.onConditionApplied?.(this, condEnumVal, dur);
         else if (z.isStandaloneBarrel) z.onConditionApplied?.(condEnumVal, dur, this, cLow);
         else if (z.isCannon) z.onConditionApplied?.(cLow, dur);
-        else if (!z.isRomanBallista && !z.isStiltwalker) z.cppCall?.(71, condEnumVal);
+        else if (!z.isRomanBallista && !z.isStiltwalker) z.cppCall?.(ZOMBIE_SLOT.onConditionApplied, condEnumVal);
         tracker.syncLegacyWrites();
       }
     },
@@ -4892,13 +4897,13 @@ export function installZombieRuntime() {
         // A hit flagged INSTANTLY_FATAL or bit 41 removes the zombie at once (sub_8aeb28), as the old
         // _instantFatalKill path does; the zombie loop keeps the loot and score bookkeeping when it drops it.
         if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn && !z._cppDeathSelected && typeof z.cppCall === "function") {
-         z._cppDeathSelected = true;
-         // the damage info of the killing blow (+0x378): the bleeding-out state hands it to executeDeath when it ends
-         z._cppFatalDamage = { flags: parseDamageFlags(flags) };
+          z._cppDeathSelected = true;
+          // the damage info of the killing blow (+0x378): the bleeding-out state hands it to executeDeath when it ends
+          z._cppFatalDamage = { flags: parseDamageFlags(flags) };
           // a blow flagged no_sound keeps the death silent: the ported enter handlers (vfunc_135 / vfunc_138) read the
           // marker before they play
           if (flagSet.has("no_sound")) z._cppDeathSfx = "no_sound";
-         z.cppCall(74, z._cppFatalDamage);
+          z.cppCall(ZOMBIE_SLOT.executeDeath, z._cppFatalDamage);
         }
         if (z._holdingBoomboxJamOverride) {
           z._holdingBoomboxJamOverride = false;
@@ -5105,7 +5110,7 @@ export function installZombieRuntime() {
         tracker.now = this.time ?? tracker.now;
         tracker.apply(23, duration);
         tracker.publish();
-        if (!filter && !z.isBull && !z.isBarrelRoller) z.cppCall?.(71, 23);
+        if (!filter && !z.isBull && !z.isBarrelRoller) z.cppCall?.(ZOMBIE_SLOT.onConditionApplied, 23);
       }
       if (z.isFireBreather) z.torchOut = true;
       // ZombiePirateBarrelPusher::vfunc_71 (0xbc5904) -> sub_bc5100 (0xbc5100): hypnotized pusher releases its barrel into idle BurstDelay countdown
@@ -5371,7 +5376,7 @@ export function installZombieRuntime() {
       z.lootDropped = true;
       rememberLastZombie(this, z);
       // C++ class cores (?engine=cpp): Zombie::vfunc_12 (removal) of the class, e.g. ZombieDarkWizard turns its sheep back
-      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) z.cppCall?.(12);
+      if (window.PvZ2Apk && window.PvZ2Apk.cppCoresOn) z.cppCall?.(ZOMBIE_SLOT.onRemovedFromBoard);
       const idx = this._h3_ensureZombieEngineIndex();
       const ch = (this.state && this.state.challenges) || {};
       const zRowSafe = clamp(Math.round(z.visualRow ?? z.row), 0, ROWS - 1);

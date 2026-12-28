@@ -5,6 +5,7 @@
 // Bound Solstice Entities: enforcemint
 
 import { installCppCores } from "../core/CppCores.mjs";
+import { zombieConditions } from "../zombies/ZombieConditionTracker.mjs";
 import { PlantEmpowermint } from "./PlantEmpowermint.mjs";
 
 function cppResolveEnforcemintPlant(self) {
@@ -85,15 +86,18 @@ function cppExecuteEnforcemintShrinkWave(self, board, prof = null, tierProps = n
   let shrunkCount = 0;
   for (let i = 0; i < candidates.length && shrunkCount < maxTargets; i++) {
     const tz = candidates[i];
+    // C++ core (?engine=cpp): condition 43 lasts ShrinkTime, then sub_c4bc48 applies 44; an Imp shrinks to nothing
+    // and leaves the board through sub_c4987c (ZombieConditionTracker.mjs), so the old vanish timer is not used.
+    const cppShrink = Boolean(globalThis.window?.PvZ2Apk?.cppCoresOn && zombieConditions(board, tz));
     if (typeof board._applyZombieCondition === "function") {
       // sub_c40cc0(tz, 43, m_plant, ShrinkTime, 0.0f): shrinking transition for ShrinkTime (1.5s) into permanent shrunken (44)
-      board._applyZombieCondition(tz, shrinkCond, 999999);
+      board._applyZombieCondition(tz, shrinkCond, cppShrink && shrinkTime > 0 ? shrinkTime : 999999);
       tz.shrinkFxTimer = shrinkTime;
     } else {
       tz.shrunk = true;
       tz.shrinkFxTimer = shrinkTime;
     }
-    if (tz.isImp) {
+    if (tz.isImp && !cppShrink) {
       const vanishImp = () => {
         if (!Array.isArray(board.zombies) || !board.zombies.includes(tz) || Number(tz.hp || 0) <= 0) return;
         if (typeof board._damageZombie === "function") {

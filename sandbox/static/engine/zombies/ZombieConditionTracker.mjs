@@ -1,3 +1,6 @@
+import { DamageInfo } from "../core/CombatTypes.mjs";
+import { ZOMBIE_SLOT } from "../core/CppCores.mjs";
+
 // ZombieConditionTracker has a byte per condition and a parallel array of
 // EntityCondition records. libSnowie (0x98608) extends the 70 base entries to 76.
 const CONDITION_COUNT = 76;
@@ -219,12 +222,70 @@ class BoardConditions extends ZombieConditionTracker {
       if ((z[field] || 0) !== value) z[field] = value;
       this.lastTimers[field] = value;
     }
+    // The renderer draws a vanishing Imp at the scale of sub_67a040 (marked by the condition 43 path above).
+    const vanishing = ((Number(z._cppFlags170) || 0) & 0x2000000) !== 0 ? this.shrinkScale() : null;
+    if (vanishing === null) delete z._cppShrinkScale;
+    else z._cppShrinkScale = vanishing;
     if (!z.iceBlockTimer) z.iceBlockCondId = 0;
     else if (!this.has(z.iceBlockCondId)) z.iceBlockCondId = this.has(57) ? 57 : 31;
     // sub_677c80 @ 0x677c80: normal poison precedes decay poison. The
     // existing damage tick consumes this value; do not deal damage twice.
     const poison = this.conditions[45] ?? this.conditions[47] ?? this.conditions[46];
     if (poison) z.poisonDps = poison.additionalDataValue || 30;
+  }
+
+  apply(id, duration, data, eventDelay = 0, accepts = null) {
+    const applied = super.apply(id, duration, data, eventDelay, accepts);
+    if (applied) this.onApplied(id);
+    return applied;
+  }
+
+  // sub_c4987c @ 0xc4987c: the effect of a condition that was just stored. Only the shrink cases are ported here
+  // (the class hook vfunc_71 that ends the function is called by _applyZombieCondition):
+  //   43 shrinking: a command-immune zombie (vfunc_199) ends it at once, which applies 44 (sub_c4bc48). An Imp
+  //      (vfunc_200) is marked (zombie flags +0x170 |= 0x2001000: "marked" bit 25 keeps it out of targeting,
+  //      sub_c56a54), vfunc_178 runs, condition 40 ends, flag 0x400 ("controlled") is set and the record's
+  //      additional data becomes 0.0 (sub_67a420), so sub_67a040 shrinks it to nothing over the shrink time.
+  //   44 shrunken: a command-immune zombie ends it at once. An Imp that is not being destroyed leaves the board: the
+  //      listeners of event 0xc3573c hear it with a DamageInfo { amount 0, flags bit 0 and bit 44 }, zombie flag
+  //      0x200000 is set and sub_8aeb28 removes it (no death animation).
+  onApplied(id) {
+    if (id !== 43 && id !== 44) return;
+    const z = this.zombie;
+    const call = (slot, ...args) => (typeof z.cppCall === "function" ? z.cppCall(slot, ...args) : undefined);
+    if (call(ZOMBIE_SLOT.isCommandImmune)) {
+      this.remove(id);
+      return;
+    }
+    if (!call(ZOMBIE_SLOT.isImpClass)) return;
+    if (id === 43) {
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x2001000;
+      call(ZOMBIE_SLOT.isSuspendedInParachute);
+      this.remove(40);
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x400;
+      this.conditions[43].additionalDataValue = 0;
+      return;
+    }
+    if (z.m_isBeingDestroyed) return;
+    const bus = z.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc3573c, z, new DamageInfo({ flags: 1 + 2 ** 44 }));
+    z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x200000;
+    if (typeof z.cppDestroy === "function") z.cppDestroy();
+    else z.m_isBeingDestroyed = true;
+  }
+
+  // sub_67a040 @ 0x67a040: while condition 43 lasts, the scale goes from 1.0 to the record's additional data over
+  // [start, end]: t = (now - start) / (end - start), scale = 1 + (data - 1) * (2t - t^2) (curve 3 of sub_7ca638
+  // @ 0x7ca638 after the linear curve 1). The Imp path above sets the data to 0.0.
+  shrinkScale() {
+    const record = this.has(43) ? this.conditions[43] : null;
+    if (!record || !Number.isFinite(record.endTime)) return null;
+    const span = record.endTime - record.startTime;
+    if (!(Math.abs(span) >= 0.001)) return record.additionalDataValue;
+    const t = (this.now - record.startTime) / span;
+    if (t <= 0) return 1;
+    if (t >= 1) return record.additionalDataValue;
+    return 1 + (record.additionalDataValue - 1) * (2 * t - t * t);
   }
 
   // sub_c4bc48 @ 0xc4bc48: expire an effect before calling the class hook.
@@ -257,7 +318,7 @@ class BoardConditions extends ZombieConditionTracker {
     }
     this.publish();
     if (z.isPiano) z.onConditionRemoved?.(this.sim, id);
-    else if (typeof z.cppCall === "function") z.cppCall(72, id, this.sim);
+    else if (typeof z.cppCall === "function") z.cppCall(ZOMBIE_SLOT.onConditionRemoved, id, this.sim);
     else z.onConditionRemoved?.(id, this.sim);
   }
 

@@ -24,7 +24,7 @@
  * whichever runs first, marks it on the zombie (_playedDeathSfx / _cppDeathSfx) and the other stays silent.
  */
 import { DamageFlags } from "../core/CombatTypes.mjs";
-import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
+import { ZOMBIE_SLOT, ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 // The C++ engine switch is on and the zombie carries the ported slots.
 export function cppDeathBridgeOn(z) {
@@ -59,9 +59,16 @@ export function cppStepBleedingOut(z, dt, speedFactor) {
   return z.cppState() !== ZOMBIE_STATE.BLEEDING_OUT;
 }
 
-// The old runtime's dying entry (die clip, 0.50 s fade). The core is brought into state 4 and its first update runs
-// (vfunc_133 -> vfunc_197: loot, conditions, clip, SoundOnDeath). Returns the clip the core selected, or null when
-// the core did not (the old runtime then selects its own).
+// The death states a killing blow can select (Zombie::vfunc_74 @ 0xc485ac); each owns its own enter and update.
+const DEATH_STATES = new Set([
+  ZOMBIE_STATE.DIE, ZOMBIE_STATE.ELECTROCUTE, ZOMBIE_STATE.ASH, ZOMBIE_STATE.MOWED_DOWN, ZOMBIE_STATE.PLANTIFY,
+]);
+
+// The old runtime's dying entry (die clip, 0.50 s fade). The old runtime enters it for every death, the electrocute
+// and ash deaths included. A zombie that is not dying yet gets its death state from the killing blow (vfunc_74), as
+// the engine does. Only state 4 runs the die update here (vfunc_133 -> vfunc_197: loot, conditions, clip,
+// SoundOnDeath); states 5, 6, 7 and 14 keep their own handlers, so the die sound and clip are not added to them.
+// Returns the clip the core selected, or null when the core did not (the old runtime then selects its own).
 export function cppBeginDieClip(z) {
   if (!cppDeathBridgeOn(z)) return null;
   cppFatalDamageOf(z);
@@ -69,8 +76,12 @@ export function cppBeginDieClip(z) {
     // the old bleed timer is over: sub_c48338 ends the bleeding and vfunc_74 picks the state of the killing blow
     if (typeof z.cppFinishBleedingOut === "function") z.cppFinishBleedingOut();
   }
-  if (z.cppState() !== ZOMBIE_STATE.DIE) z.cppSetState(ZOMBIE_STATE.DIE, true);
+  if (!DEATH_STATES.has(z.cppState()) && !z.m_isBeingDestroyed && !z._cppDeathSelected) {
+    z._cppDeathSelected = true;
+    z.cppCall(ZOMBIE_SLOT.executeDeath, z._cppFatalDamage);
+  }
   z._cppDeathSelected = true;
+  if (z.m_isBeingDestroyed || z.cppState() !== ZOMBIE_STATE.DIE) return null;
   const entry = stateTableForChain(z.cppChain()).get(ZOMBIE_STATE.DIE);
   if (entry && entry.update != null) z.cppCall(entry.update);
   return typeof z._cppDeathClip === "string" && z._cppDeathClip ? z._cppDeathClip : null;
@@ -83,7 +94,7 @@ export function cppMowerHit(z) {
   if (z._cppDeathSelected) return !z.m_isBeingDestroyed;
   z._cppDeathSelected = true;
   z._cppFatalDamage = { flags: DamageFlags.MOWER };
-  z.cppCall(74, z._cppFatalDamage);
+  z.cppCall(ZOMBIE_SLOT.executeDeath, z._cppFatalDamage);
   return !z.m_isBeingDestroyed;
 }
 
@@ -92,7 +103,7 @@ export function cppBeginPlantify(z) {
   if (!cppDeathBridgeOn(z) || z._cppDeathSelected) return false;
   z._cppDeathSelected = true;
   z._cppFatalDamage = { flags: 2 ** 40 };
-  z.cppCall(74, z._cppFatalDamage);
+  z.cppCall(ZOMBIE_SLOT.executeDeath, z._cppFatalDamage);
   return z.cppState() === ZOMBIE_STATE.PLANTIFY;
 }
 
@@ -102,6 +113,6 @@ export function cppSelectDeathState(z, flags = 0) {
   if (!cppDeathBridgeOn(z) || z._cppDeathSelected) return false;
   z._cppDeathSelected = true;
   z._cppFatalDamage = { flags };
-  z.cppCall(74, z._cppFatalDamage);
+  z.cppCall(ZOMBIE_SLOT.executeDeath, z._cppFatalDamage);
   return true;
 }

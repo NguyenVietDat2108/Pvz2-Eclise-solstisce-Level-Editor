@@ -389,8 +389,8 @@ export class PlantIceburg extends PlantFramework {
       return 0;
     }
 
-    const frzTok = typeof b._h2_condName === "function" ? b._h2_condName(1) : "freeze";
-    const chlTok = typeof b._h2_condName === "function" ? b._h2_condName(0) : "chill";
+    const frzTok = b._h2_condName?.(1) || "freeze";
+    const chlTok = b._h2_condName?.(0) || "chill";
 
     if (this.m_state === 5) {
       const pfAct = (p.actions && p.actions[1]) || {};
@@ -451,8 +451,12 @@ export class PlantIceburg extends PlantFramework {
           }
         }
       } else {
-        // ExplodeType "enemy" (0x1275fec): runs the trigger query again and takes that one zombie
-        const primary = cppFindTriggerZombie(this, b, p);
+        // vfunc_81 records the triggering zombie in m_targetZombie. A contact hit (e.g.
+        // Gargantuar's smash) may reach the plant before the ordinary proximity rect does.
+        // Use that live target for an enemy-only freeze, then fall back to the spatial query.
+        const target = this.m_targetZombie;
+        const primary = target && b.zombies.includes(target) && target.row === p.row && this.canTriggerAbilityNow(target)
+          ? target : cppFindTriggerZombie(this, b, p);
         if (primary) {
           affected.push(primary);
         }

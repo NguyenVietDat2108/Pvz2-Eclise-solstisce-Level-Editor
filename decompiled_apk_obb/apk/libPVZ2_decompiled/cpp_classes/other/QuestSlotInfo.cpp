@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: QuestSlotInfo | VTable: 0x242ee58 (7 virtual slots) | type_info 0x242ee90
+// Class: QuestSlotInfo | VTable: 0x242ee58 (7 virtual slots) | type_info 0x242ee90 | sizeof: 0x28 (40 bytes)
 // C++ name: QuestSlotInfo
 // Inheritance (RTTI primary bases): QuestSlotInfo -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,10 @@
 
 class QuestSlotInfo : public Sexy_RtObject {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    uint8_t u8_10; // +0x10
-    int64_t ptr_20; // +0x20
+    // Member Fields (3 RtClass / accessed offsets):
+    int32_t Slot; // +0x8 (QuestSlotInfo :: QuestSlot, default=0)
+    void* LimitingGroup; // +0x10 (QuestSlotInfo :: std::string, default="")
+    char* LimitingGroup_data; // +0x20 (QuestSlotInfo::LimitingGroup.__data_ :: char*)
 
     // vtable[0] @ 0xd6cdbc (104 bytes, 26 instructions)
     // strings: ["QuestSlotInfo"]
@@ -19,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584cb8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584cb8) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("QuestSlotInfo", call_1_2, g_data_0xd6ce24);
-            sub_d6ce80();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("QuestSlotInfo", call_1_2, &QuestSlotInfo_construct_0xd6ce24);
+            QuestSlotInfo_registerClass_0xd6ce80();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584cb8));
         }
         return x0;
@@ -41,8 +42,8 @@ public:
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_QuestSlotInfo;
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        if (((this->LimitingGroup) & 1) != 0) {
+            operator_delete@plt(this->LimitingGroup_data);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0xd79714..0xd79754: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -52,8 +53,8 @@ public:
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_QuestSlotInfo;
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        if (((this->LimitingGroup) & 1) != 0) {
+            operator_delete@plt(this->LimitingGroup_data);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
@@ -61,9 +62,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd6ce80 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd6cd54 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d6ce80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto QuestSlotInfo_getRtClass_0xd6cd54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2584cb8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584cb8) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("QuestSlotInfo", call_1_2, &QuestSlotInfo_construct_0xd6ce24);
+            QuestSlotInfo_registerClass_0xd6ce80();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2584cb8));
+        }
+        return x0;
+        // 0xd6cd54..0xd6cdbc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd6ce24 (92 bytes, 23 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto QuestSlotInfo_construct_0xd6ce24(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_QuestSlotInfo;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0xd6ce24..0xd6ce80: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd6ce80 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto QuestSlotInfo_registerClass_0xd6ce80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -72,12 +104,57 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "QuestSlotInfo";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd6cf50, 40, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &QuestSlotInfo_buildSymbols_0xd6cf50, 40, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xd6ce80..0xd6cf48: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd6cf50 (588 bytes, 147 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto QuestSlotInfo_buildSymbols_0xd6cf50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x23 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584cb8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xcb8) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("QuestSlotInfo", call_1_2, &QuestSlotInfo_construct_0xd6ce24);
+            QuestSlotInfo_registerClass_0xd6ce80();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcb8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcb8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xcb8) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("QuestSlotInfo", call_3_2, &QuestSlotInfo_construct_0xd6ce24);
+            QuestSlotInfo_registerClass_0xd6ce80();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcb8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_20 = 0;
+        local_20 = 8;
+        local_8 = 0;
+        local_8 = 18;
+        local_30 = 0;
+        std::string sso_8 = "QuestSlot";
+        auto call_4_1 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &local_20, 8, call_4_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        std::string sso_20 = "LimitingGroup";
+        auto vcall_8_1 = arg0->vfunc_7(4, 1);
+        auto vcall_8_2 = arg0->vfunc_10(0, vcall_8_1, 0);
+        auto vcall_8_3 = arg0->vfunc_13(arg1, &sso_20, 16, vcall_8_2);
+        x0 = (int64_t)(vcall_8_3);
+        return x0;
+        // 0xd6cf50..0xd6d19c: 147 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (2 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x242ee58) ---

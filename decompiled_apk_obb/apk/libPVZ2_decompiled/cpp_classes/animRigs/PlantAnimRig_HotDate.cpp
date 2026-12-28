@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAnimRig_HotDate | VTable: 0x246dfe8 (68 virtual slots) | type_info 0x246e250
+// Class: PlantAnimRig_HotDate | VTable: 0x246dfe8 (68 virtual slots) | type_info 0x246e250 | sizeof: 0x428 (1064 bytes)
 // C++ name: PlantAnimRig_HotDate
 // Inheritance (RTTI primary bases): PlantAnimRig_HotDate -> PlantAnimRig_SweetPotato -> PlantAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,14 +9,42 @@
 
 class PlantAnimRig_HotDate : public PlantAnimRig_SweetPotato {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int32_t i32_24c; // +0x24c
-    int32_t i32_28c; // +0x28c
+    // Member Fields (30 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (PlantAnimRig :: long)
+    int32_t m_stateAnimsCompleted; // +0x250 (PlantAnimRig :: long)
+    int32_t m_plantFoodPlayCount; // +0x288 (PlantAnimRig :: long)
+    int32_t m_currentDamageStateIndex; // +0x28c (PlantAnimRig :: long)
+    int64_t m_onPlantFoodMainStarted; // +0x2f8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainLooped; // +0x350 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_onPlantFoodMainEnded; // +0x3a8 (PlantAnimRig :: RtReflectionDelegateBase)
+    int64_t m_customizableLayers; // +0x400 (PlantAnimRig :: std::vector<PlantCustomLayers>, default=[])
+    uint64_t m_props; // +0x418 (PlantAnimRig :: RtWeakPtr<PlantAnimRigPropertySheet>)
+    int32_t m_tier; // +0x420 (PlantAnimRig :: long, default=0)
 
     // vtable[0] @ 0xf45b9c (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_f45aec(this);
+        return PlantAnimRig_HotDate_getRtClass_0xf45aec(this);
         // 0xf45b9c..0xf45ba0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -52,7 +80,7 @@ public:
         *(__int128*)((char*)(&local_70) + 0x38) = 0.0;
         local_a0 = 13058;
         x8 = (int64_t)(&local_70);
-        x9 = (int64_t)(this->i32_28c);
+        x9 = (int64_t)(this->m_currentDamageStateIndex);
         if (((int32_t)(x9)) != 0) {
             x8 = (int64_t)((x8 + ((int64_t)(int32_t)(((int32_t)((((int32_t)x9) - 1)))) * (int64_t)(int32_t)(24))));
             x9 = (int64_t)((((int32_t)x9) - 1));
@@ -64,7 +92,7 @@ public:
         loc_f45ed0:
         local_40 = (int64_t)(&vtable_Sexy_Delegate1_std_string_const);
         sub_9dbce4(this, &local_20, x2, &local_40);
-        if (((int32_t)(this->i32_24c)) == 1) {
+        if (((int32_t)(this->m_state)) == 1) {
             if (((local_a0) & 1) != 0) goto loc_f45f6c;
             loc_f45f10: // loop header
             if (((local_88) & 1) != 0) goto loc_f45f7c;
@@ -78,7 +106,7 @@ public:
             loc_f45f30: // loop header
             return 1;
         }
-        *(double*)((this + 588)) = 5e-324;
+        *(double*)(&this->m_state) = 5e-324;
         if (((local_a0) & 1) == 0) goto loc_f45f10;
         loc_f45f6c:
         operator_delete@plt(local_b0);
@@ -166,66 +194,47 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xee2be8 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ee2be8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("PlantAnimRig_SweetPotato") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("PlantAnimRig_SweetPotato");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xee2cd0, 1064, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xee2be8..0xee2cc8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xf45aec (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf45aec (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f45aec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAnimRig_HotDate_getRtClass_0xf45aec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587518));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587518) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2587158));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x158) = call_2_1;
-                auto call_2_2 = sub_5c47c0();
-                call_2_1->vfunc_8("PlantAnimRig_SweetPotato", call_2_2, g_data_0xee2b90);
-                sub_ee2be8();
+                auto call_2_2 = PlantAnimRig_getRtClass_0x5c47c0();
+                call_2_1->vfunc_8("PlantAnimRig_SweetPotato", call_2_2, &PlantAnimRig_SweetPotato_construct_0xee2b90);
+                PlantAnimRig_SweetPotato_registerClass_0xee2be8();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x158));
             }
-            ((auto(*)(...))(x22))(x19, "PlantAnimRig_HotDate", x2, g_data_0xf45ba0);
-            sub_f45bf8();
+            ((auto(*)(...))(x22))(x19, "PlantAnimRig_HotDate", x2, &PlantAnimRig_HotDate_construct_0xf45ba0);
+            PlantAnimRig_HotDate_registerClass_0xf45bf8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587518));
         }
         return x0;
         // 0xf45aec..0xf45b9c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf45bf8 (204 bytes, 51 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf45ba0 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f45bf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantAnimRig_HotDate_construct_0xf45ba0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(1064);
+        sub_5c5330();
+        *(int64_t*)(call_0_1) = &vtable_PlantAnimRig_HotDate;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PlantAnimRig_HotDate + 576);
+        return call_0_1;
+        // 0xf45ba0..0xf45bf8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf45bf8 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantAnimRig_HotDate_registerClass_0xf45bf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -234,12 +243,54 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantAnimRig_HotDate";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf45ccc, 1064, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantAnimRig_HotDate_buildSymbols_0xf45ccc, 1064, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xf45bf8..0xf45cc4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf45ccc (260 bytes, 65 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantAnimRig_HotDate_buildSymbols_0xf45ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        auto call_0_1 = PlantAnimRig_HotDate_getRtClass_0xf45aec(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantAnimRig_HotDate_getRtClass_0xf45aec();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        auto call_0_4 = operator_new@plt(32);
+        local_10 = (int64_t)(call_0_4);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_0_4) + 0x10) = *(int64_t*)((char*)("PlantAnimRig_SweetPotato") + 0x10);
+        *(__int128*)(call_0_4) = *(__int128*)("PlantAnimRig_SweetPotato");
+        *(uint8_t*)((char*)(call_0_4) + 0x18) = 0;
+        auto vcall_0_5 = arg0->vfunc_11(sp);
+        auto vcall_0_6 = vcall_0_5->vfunc_13();
+        x21 = (int64_t)(vcall_0_6);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0xf45ccc..0xf45dd0: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x101f480 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_HotDate_0x10_vfunc_0_0x101f480(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PlantAnimRig_vfunc_2_0x5c572c((this - 16));
+        // 0x101f480..0x101f488: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101f488 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PlantAnimRig_HotDate_0x10_vfunc_1_0x101f488(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PlantAnimRig_vfunc_2_0x5c572c((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x101f488..0x101f4b0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x246dfe8) ---

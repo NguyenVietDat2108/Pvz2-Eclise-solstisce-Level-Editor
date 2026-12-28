@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: WorldMap_TicketBank | VTable: 0x24cddc0 (47 virtual slots) | type_info 0x24cdf90
+// Class: WorldMap_TicketBank | VTable: 0x24cddc0 (47 virtual slots) | type_info 0x24cdf90 | sizeof: 0x1e0 (480 bytes)
 // C++ name: WorldMap_TicketBank
 // Inheritance (RTTI primary bases): WorldMap_TicketBank -> TicketBank -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,7 +10,25 @@
 
 class WorldMap_TicketBank : public TicketBank {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (19 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
     uint8_t u8_198; // +0x198
 
     // vtable[0] @ 0x13b4274 (104 bytes, 26 instructions)
@@ -20,11 +38,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25936c0) = call_1_1;
-            auto call_1_2 = sub_d139a8();
-            call_1_1->vfunc_8("WorldMap_TicketBank", call_1_2, g_data_0x13b42dc);
-            sub_13b4340();
+            auto call_1_2 = TicketBank_getRtClass_0xd139a8();
+            call_1_1->vfunc_8("WorldMap_TicketBank", call_1_2, &WorldMap_TicketBank_construct_0x13b42dc);
+            WorldMap_TicketBank_registerClass_0x13b4340();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
         }
         return x0;
@@ -151,45 +169,74 @@ public:
         // 0x943820..0x9438ec: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0xd139a8 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd13d10 (256 bytes, 64 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d139a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583870));
+    static auto sub_d13d10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        sub_5bcd64(arg0);
+        *(int64_t*)(arg0) = &vtable_TicketBank;
+        *(__int128*)((char*)(arg0) + 0x10) = simd_insert_u64(std::bit_cast<double>((&vtable_TicketBank + 408)), 1, (&vtable_TicketBank + 456));
+        sub_76a384((arg0 + 440));
+        *(int64_t*)((arg0 + 440)) = &vtable_ForeverSequentialActionRunner;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
+        x20 = (int64_t)((arg0 + 440));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2583870) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("TicketBank", call_1_2, g_data_0xd13a78);
-            sub_d13ab8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583870));
+            auto call_1_1 = operator_new@plt(232);
+            sub_9ea554(call_1_1);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2569fa8));
         }
-        return x0;
-        // 0xd139a8..0xd13a10: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        x0->vfunc_3();
+        auto call_2_2 = sub_123e868();
+        *(int32_t*)((char*)(arg0) + 0x1a0) = -1;
+        *(int32_t*)((char*)(arg0) + 0x19c) = ((int32_t)(call_2_2));
+        *(int64_t*)((char*)(arg0) + 0x1a8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x1b0) = 0;
+        *(int32_t*)((char*)(arg0) + 0x1a4) = ((int32_t)(call_2_2));
+        *(int32_t*)((char*)(arg0) + 0x1c0) = 1;
+        auto vcall_2_3 = x20->vfunc_2();
+        return vcall_2_3;
+        // 0xd13d10..0xd13e10: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (3 unwind)
     }
 
-    // helper @ 0xd13ab8 (200 bytes, 50 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xd14774 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=2)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d13ab8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "TicketBank";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd13b88, 0x1e0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xd13ab8..0xd13b80: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    auto TicketBank_0x10_vfunc_2_0xd14774(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return TicketBank_vfunc_13_0xd14428((this - 16));
+        // 0xd14774..0xd1477c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13b4340 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13b420c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13b4340(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto WorldMap_TicketBank_getRtClass_0x13b420c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25936c0) = call_1_1;
+            auto call_1_2 = TicketBank_getRtClass_0xd139a8();
+            call_1_1->vfunc_8("WorldMap_TicketBank", call_1_2, &WorldMap_TicketBank_construct_0x13b42dc);
+            WorldMap_TicketBank_registerClass_0x13b4340();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        }
+        return x0;
+        // 0x13b420c..0x13b4274: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13b42dc (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto WorldMap_TicketBank_construct_0x13b42dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x1e0);
+        sub_d13d10();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_WorldMap_TicketBank + 408)), 1, (&vtable_WorldMap_TicketBank + 456));
+        *(int64_t*)(call_0_1) = &vtable_WorldMap_TicketBank;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        return call_0_1;
+        // 0x13b42dc..0x13b4340: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13b4340 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto WorldMap_TicketBank_registerClass_0x13b4340(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -198,12 +245,76 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "WorldMap_TicketBank";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x13b4410, 0x1e0, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &WorldMap_TicketBank_buildSymbols_0x13b4410, 0x1e0, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x13b4340..0x13b4408: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13b4410 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto WorldMap_TicketBank_buildSymbols_0x13b4410(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25936c0) = call_1_1;
+            auto call_1_2 = TicketBank_getRtClass_0xd139a8();
+            call_1_1->vfunc_8("WorldMap_TicketBank", call_1_2, &WorldMap_TicketBank_construct_0x13b42dc);
+            WorldMap_TicketBank_registerClass_0x13b4340();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25936c0) = call_3_1;
+            auto call_3_2 = TicketBank_getRtClass_0xd139a8();
+            call_3_1->vfunc_8("WorldMap_TicketBank", call_3_2, &WorldMap_TicketBank_construct_0x13b42dc);
+            WorldMap_TicketBank_registerClass_0x13b4340();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25936c0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "TicketBank";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x13b4410..0x13b459c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13b47d0 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto WorldMap_TicketBank_0x10_vfunc_0_0x13b47d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return TicketBank_vfunc_2_0xd13e10((this - 16));
+        // 0x13b47d0..0x13b47d8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13b47d8 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto WorldMap_TicketBank_0x10_vfunc_1_0x13b47d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        TicketBank_vfunc_2_0xd13e10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x13b47d8..0x13b4800: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13b4800 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto WorldMap_TicketBank_0x18_vfunc_0_0x13b4800(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return TicketBank_vfunc_2_0xd13e10((this - 24));
+        // 0x13b4800..0x13b4808: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13b4808 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto WorldMap_TicketBank_0x18_vfunc_1_0x13b4808(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        TicketBank_vfunc_2_0xd13e10((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0x13b4808..0x13b4830: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (47 slots of 0x24cddc0) ---

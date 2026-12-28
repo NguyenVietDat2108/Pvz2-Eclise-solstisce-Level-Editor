@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorJoustTabbedInterface | VTable: 0x24bfa48 (105 virtual slots) | type_info 0x24bfe20
+// Class: AdaptorJoustTabbedInterface | VTable: 0x24bfa48 (105 virtual slots) | type_info 0x24bfe20 | sizeof: 0x1a0 (416 bytes)
 // C++ name: AdaptorJoustTabbedInterface
 // Inheritance (RTTI primary bases): AdaptorJoustTabbedInterface -> AdaptorTabbedInterface -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -13,7 +13,7 @@ public:
     // vtable[0] @ 0x12ea254 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_12ea1a4(this);
+        return AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(this);
         // 0x12ea254..0x12ea258: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -53,55 +53,61 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12e9348 (192 bytes, 48 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x12ea164 (32 bytes, 8 instructions, role=secondary_vtable, classCallers=6)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12e9348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AdaptorTabbedInterface";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12e9410, 416, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    auto AdaptorTabbedInterface_0xb8_vfunc_4_0x12ea164(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((this - 184));
+        x1 = (int64_t)(arg1);
+        if (((int32_t)(x1)) != 0) {
+            return x0->vfunc_102();
         }
-        return x0;
-        // 0x12e9348..0x12e9408: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return x0->vfunc_101();
+        // 0x12ea164..0x12ea184: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12ea1a4 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x12ea1a4 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    auto sub_12ea1a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590780));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590780) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2590778));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x778) = call_2_1;
-                auto call_2_2 = sub_81bcec();
-                call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, g_data_0x12e9308);
-                sub_12e9348();
+                auto call_2_2 = HotUIAdaptor_getRtClass_0x81bcec();
+                call_2_1->vfunc_8("AdaptorTabbedInterface", call_2_2, &AdaptorTabbedInterface_construct_0x12e9308);
+                AdaptorTabbedInterface_registerClass_0x12e9348();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x778));
             }
-            ((auto(*)(...))(x22))(x19, "AdaptorJoustTabbedInterface", x2, g_data_0x12ea258);
-            sub_12ea2bc();
+            ((auto(*)(...))(x22))(x19, "AdaptorJoustTabbedInterface", x2, &AdaptorJoustTabbedInterface_construct_0x12ea258);
+            AdaptorJoustTabbedInterface_registerClass_0x12ea2bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590780));
         }
         return x0;
         // 0x12ea1a4..0x12ea254: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12ea2bc (224 bytes, 56 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x12ea258 (100 bytes, 25 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_12ea2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AdaptorJoustTabbedInterface_construct_0x12ea258(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_12e95a0();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorJoustTabbedInterface + 872)), 1, (&vtable_AdaptorJoustTabbedInterface + 960));
+        *(int64_t*)(call_0_1) = &vtable_AdaptorJoustTabbedInterface;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        return call_0_1;
+        // 0x12ea258..0x12ea2bc: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ea2bc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto AdaptorJoustTabbedInterface_registerClass_0x12ea2bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -117,7 +123,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("AdaptorJoustTabbedInterface") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorJoustTabbedInterface");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12ea3a4, 416, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorJoustTabbedInterface_buildSymbols_0x12ea3a4, 416, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -127,6 +133,54 @@ public:
         }
         return x0;
         // 0x12ea2bc..0x12ea39c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12ea3a4 (244 bytes, 61 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto AdaptorJoustTabbedInterface_buildSymbols_0x12ea3a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = AdaptorJoustTabbedInterface_getRtClass_0x12ea1a4();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "AdaptorTabbedInterface";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x12ea3a4..0x12ea498: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12f18dc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorJoustTabbedInterface_0xb8_vfunc_0_0x12f18dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorTabbedInterface_vfunc_2_0x12f17a8((this - 184));
+        // 0x12f18dc..0x12f18e4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12f18e4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorJoustTabbedInterface_0xb8_vfunc_1_0x12f18e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorTabbedInterface_vfunc_2_0x12f17a8((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x12f18e4..0x12f190c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12f190c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorJoustTabbedInterface_0xc0_vfunc_0_0x12f190c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorTabbedInterface_vfunc_2_0x12f17a8((this - 192));
+        // 0x12f190c..0x12f1914: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12f1914 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto AdaptorJoustTabbedInterface_0xc0_vfunc_1_0x12f1914(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorTabbedInterface_vfunc_2_0x12f17a8((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x12f1914..0x12f193c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (105 slots of 0x24bfa48) ---

@@ -141,19 +141,7 @@ public:
         // 0x711290..0x7112c8: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
 
-    // helper @ 0x76a384 (32 bytes, 8 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_76a384(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int32_t*)((char*)(arg0) + 0x8) = 0;
-        *(int64_t*)((char*)(arg0) + 0x18) = 0;
-        *(int64_t*)((char*)(arg0) + 0x20) = 0;
-        *(int64_t*)(arg0) = &vtable_SequentialActionRunner;
-        *(int64_t*)((char*)(arg0) + 0x10) = 0;
-        return;
-        // 0x76a384..0x76a3a4: 8 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1041708 (8 bytes, 2 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x1041708 (8 bytes, 2 instructions, role=helper_d2, classCallers=17)
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     static auto sub_1041708(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(float*)((char*)(arg0) + 0xbc) = farg0;
@@ -226,7 +214,7 @@ public:
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)((arg0 + 8));
         if (((x0) & 1) == 0) {
-            auto call_1_1 = sub_1040f64();
+            auto call_1_1 = Effect_BouncingArrow_getRtClass_0x1040f64();
             auto call_1_2 = sub_8ae4cc(call_1_1, 75, 1);
             RtWeakPtr_InitNull_0x14d90dc(&local_8);
             RtWeakPtr_CopyAssign_0x14d920c(&local_8, (call_1_2 + 8));

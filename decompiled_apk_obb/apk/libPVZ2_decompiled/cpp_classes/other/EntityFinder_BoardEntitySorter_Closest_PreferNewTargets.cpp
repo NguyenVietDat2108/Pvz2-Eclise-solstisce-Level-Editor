@@ -109,12 +109,12 @@ public:
                     x22 = 1;
                 } else {
                     if (arg1 != 0) {
-                        auto call_7_1 = sub_c36fe4();
+                        auto call_7_1 = Zombie_getRtClass_0xc36fe4();
                         auto vcall_7_2 = arg1->vfunc_4(call_7_1);
                         x22 = (int64_t)(((int32_t)(vcall_7_2)));
                         if (arg2 == 0) goto loc_ff8758;
                         loc_ff8724: // loop header
-                        auto call_8_1 = sub_c36fe4();
+                        auto call_8_1 = Zombie_getRtClass_0xc36fe4();
                         auto vcall_8_2 = arg2->vfunc_4(call_8_1);
                         x25 = (int64_t)((((int32_t)x22) ^ ((int32_t)(vcall_8_2))));
                         if (((x25) & 1) == 0) goto loc_ff8764;

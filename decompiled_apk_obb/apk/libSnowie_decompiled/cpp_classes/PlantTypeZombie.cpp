@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libSnowie.so
-// Class: PlantTypeZombie | VTable: 0x0d13e8 (9 virtual slots) | type_info 0x0d1460
+// Class: PlantTypeZombie | VTable: 0x0d13e8 (9 virtual slots) | type_info 0x0d1460 | sizeof: 0x158 (344 bytes)
 // C++ name: PlantTypeZombie
 // Inheritance (RTTI primary bases): PlantTypeZombie -> PlantType -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: plants (RTTI root PlantType)
@@ -8,6 +8,30 @@
 
 class PlantTypeZombie : public PlantType {
 public:
+    // Member Fields (22 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    void* PlantFramework; // +0x20 (PlantType :: std::string, default="")
+    void* AnimRigClass; // +0x38 (PlantType :: std::string, default="")
+    void* PopAnim; // +0x50 (PlantType :: std::string, default="")
+    uint64_t Properties; // +0x68 (PlantType :: RtWeakPtr<PlantPropertySheet>)
+    bool Enabled; // +0x70 (PlantType :: bool, default=false)
+    bool Premium; // +0x71 (PlantType :: bool, default=false)
+    int64_t Families; // +0x78 (PlantType :: std::vector<std::string>, default=[])
+    int32_t MasteryType; // +0x90 (PlantType :: PlantMasteryFocusType, default="health")
+    void* HomeWorld; // +0x98 (PlantType :: std::string, default="")
+    void* AlmanacBackdropName; // +0xb0 (PlantType :: std::string, default="")
+    float SeedChooserVerticalOffset; // +0xc8 (PlantType :: float, default=0)
+    float SeedChooserBigVerticalOffset; // +0xcc (PlantType :: float, default=0)
+    float SeedChooserBigHorizontalOffset; // +0xd0 (PlantType :: float, default=0)
+    float SeedChooserBigScale; // +0xd4 (PlantType :: float, default=0)
+    int32_t BundleVerticalOffset; // +0xdc (PlantType :: long, default=0)
+    bool HideInPlantViewers; // +0xe0 (PlantType :: bool, default=false)
+    bool DenyPlantfoodCooldownReset; // +0xe1 (PlantType :: bool, default=false)
+    bool CannotBeImitated; // +0xe2 (PlantType :: bool, default=false)
+    float SeasonsVerticalOffset; // +0xe4 (PlantType :: float, default=0)
+    int64_t PlantResourceGroups; // +0xe8 (PlantType :: std::vector<std::string>, default=[])
+    int64_t PlantPreviewResourceGroups; // +0x100 (PlantType :: std::vector<std::string>, default=[])
+
     // vtable[0] @ 0x048f08 (4 bytes, 1 instructions)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -79,8 +103,8 @@ public:
             *(int64_t*)((char*)(x22) + 0x3f0) = call_1_1;
             auto call_1_4 = sub_addc0(0xc6bbd8);
             auto vcall_1_5 = ((auto(*)(...))(call_1_4))(call_1_4);
-            call_1_1->vfunc_8("PlantTypeZombie", vcall_1_5, g_data_0x6a5d4);
-            sub_6a664();
+            call_1_1->vfunc_8("PlantTypeZombie", vcall_1_5, &PlantTypeZombie_construct_0x6a5d4);
+            PlantTypeZombie_registerClass_0x6a664();
             x21 = (int64_t)(*(int64_t*)((char*)(x22) + 0x3f0));
         }
         sub_b0480(x21, arg1);
@@ -118,9 +142,67 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x06a664 (196 bytes, 49 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x06a15c (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
-    static auto sub_6a664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantTypeZombie_getRtClass_0x6a15c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0xd73f0));
+        if (x0 != 0) {
+            return x0;
+        }
+        auto call_2_1 = operator_new@plt(72);
+        *(int64_t*)(call_2_1) = &vtable_Sexy_RtClass;
+        auto call_2_2 = sub_adcdc(0x163a40c);
+        ((auto(*)(...))(call_2_2))(call_2_1);
+        *(int64_t*)(&g_data_0xd73f0) = call_2_1;
+        auto call_2_4 = sub_addc0(0xc6bbd8);
+        auto vcall_2_5 = ((auto(*)(...))(call_2_4))(call_2_4);
+        call_2_1->vfunc_8("PlantTypeZombie", vcall_2_5, &PlantTypeZombie_construct_0x6a5d4);
+        PlantTypeZombie_registerClass_0x6a664();
+        return *(int64_t*)(&g_data_0xd73f0);
+        // 0x6a15c..0x6a20c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x06a5d4 (144 bytes, 36 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    auto PlantTypeZombie_construct_0x6a5d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(344);
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        *(__int128*)(call_0_1) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x10) = 0.0;
+        *(int64_t*)(call_0_1) = &vtable_PlantTypeZombie;
+        *(__int128*)((char*)(call_0_1) + 0x20) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x30) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x40) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x50) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x60) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x70) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x80) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x90) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xa0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xb0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xc0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xd0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xe0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0xf0) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x100) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x110) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x120) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x130) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x140) = 0.0;
+        *(__int128*)((call_0_1 + 280)) = 0.0;
+        *(__int128*)((char*)((call_0_1 + 280)) + 0x10) = 0.0;
+        *(__int128*)((char*)((call_0_1 + 280)) + 0x20) = 0.0;
+        auto call_0_2 = sub_addc0(0xc6d080);
+        ((auto(*)(...))(call_0_2))(call_0_1);
+        sub_adf48(call_0_1, *(int64_t*)(&g_data_0xd73e8));
+        return call_0_1;
+        // 0x6a5d4..0x6a664: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x06a664 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
+    static auto PlantTypeZombie_registerClass_0x6a664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0;
         auto call_0_1 = sub_addc0(0x1624024);
         auto vcall_0_2 = ((auto(*)(...))(call_0_1))(call_0_1);
@@ -132,20 +214,12 @@ public:
             x0 = (int64_t)(vcall_1_2);
             if (x0 != 0) {
                 std::string sso_8 = "PlantTypeZombie";
-                auto vcall_2_1 = x0->vfunc_5(&sso_8, &PlantTypePlaceableDino_vfunc_8_0x6a72c, 344, 0);
+                auto vcall_2_1 = x0->vfunc_5(&sso_8, &PlantTypeZombie_buildSymbols_0x6a72c, 344, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x6a664..0x6a728: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 6 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x0b0480 (8 bytes, 2 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
-    static auto sub_b0480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int64_t*)((char*)(arg0) + 0x40) = arg1;
-        return;
-        // 0xb0480..0xb0488: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (9 slots of 0x0d13e8) ---

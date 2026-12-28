@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemSliderTileAnimRig | VTable: 0x24903d8 (32 virtual slots) | type_info 0x2490520
+// Class: GridItemSliderTileAnimRig | VTable: 0x24903d8 (32 virtual slots) | type_info 0x2490520 | sizeof: 0x250 (592 bytes)
 // C++ name: GridItemSliderTileAnimRig
 // Inheritance (RTTI primary bases): GridItemSliderTileAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,6 +9,28 @@
 
 class GridItemSliderTileAnimRig : public PopAnimRig {
 public:
+    // Member Fields (20 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+
     // vtable[0] @ 0x10b1a6c (104 bytes, 26 instructions)
     // strings: ["GridItemSliderTileAnimRig"]
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
@@ -16,11 +38,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258a350) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("GridItemSliderTileAnimRig", call_1_2, g_data_0x10b1ad4);
-            sub_10b1b2c();
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("GridItemSliderTileAnimRig", call_1_2, &GridItemSliderTileAnimRig_construct_0x10b1ad4);
+            GridItemSliderTileAnimRig_registerClass_0x10b1b2c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
         }
         return x0;
@@ -43,9 +65,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x10b1b2c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10b1a04 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10b1b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemSliderTileAnimRig_getRtClass_0x10b1a04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a350) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("GridItemSliderTileAnimRig", call_1_2, &GridItemSliderTileAnimRig_construct_0x10b1ad4);
+            GridItemSliderTileAnimRig_registerClass_0x10b1b2c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        }
+        return x0;
+        // 0x10b1a04..0x10b1a6c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10b1ad4 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto GridItemSliderTileAnimRig_construct_0x10b1ad4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(592);
+        sub_9d9c4c();
+        *(int64_t*)(call_0_1) = &vtable_GridItemSliderTileAnimRig;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemSliderTileAnimRig + 288);
+        return call_0_1;
+        // 0x10b1ad4..0x10b1b2c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10b1b2c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto GridItemSliderTileAnimRig_registerClass_0x10b1b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -61,7 +111,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("GridItemSliderTileAnimRig") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("GridItemSliderTileAnimRig");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10b1c14, 592, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GridItemSliderTileAnimRig_buildSymbols_0x10b1c14, 592, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -71,6 +121,55 @@ public:
         }
         return x0;
         // 0x10b1b2c..0x10b1c0c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10b1c14 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto GridItemSliderTileAnimRig_buildSymbols_0x10b1c14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a350) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("GridItemSliderTileAnimRig", call_1_2, &GridItemSliderTileAnimRig_construct_0x10b1ad4);
+            GridItemSliderTileAnimRig_registerClass_0x10b1b2c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a350) = call_3_1;
+            auto call_3_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_3_1->vfunc_8("GridItemSliderTileAnimRig", call_3_2, &GridItemSliderTileAnimRig_construct_0x10b1ad4);
+            GridItemSliderTileAnimRig_registerClass_0x10b1b2c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258a350));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PopAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x10b1c14..0x10b1da0: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10b31cc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto GridItemSliderTileAnimRig_0x10_vfunc_0_0x10b31cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        // 0x10b31cc..0x10b31d4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10b31d4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto GridItemSliderTileAnimRig_0x10_vfunc_1_0x10b31d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x10b31d4..0x10b31fc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (32 slots of 0x24903d8) ---

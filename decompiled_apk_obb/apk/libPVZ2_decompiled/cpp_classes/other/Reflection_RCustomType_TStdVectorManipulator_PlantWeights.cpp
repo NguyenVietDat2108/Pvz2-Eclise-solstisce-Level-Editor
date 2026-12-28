@@ -124,7 +124,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf1c294 (156 bytes, 39 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf1c294 (156 bytes, 39 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     static auto sub_f1c294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         Sexy_RtObject_InitVtable_0x1639f68(arg0);

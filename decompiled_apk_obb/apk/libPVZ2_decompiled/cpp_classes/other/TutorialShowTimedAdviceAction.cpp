@@ -176,7 +176,7 @@ public:
         // 0x711a68..0x711a78: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x779e08 (200 bytes, 50 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x779e08 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_779e08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
@@ -203,7 +203,34 @@ public:
         // 0x779f7c..0x77a02c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1404494 (104 bytes, 26 instructions, role=helper_d3, classCallers=2)
+    // helper @ 0x113fc30 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto sub_113fc30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x29))) != 0) {
+            *(uint8_t*)((char*)(arg0) + 0x29) = 0;
+            auto call_1_1 = sub_70e0ec();
+            sub_7113f4(call_1_1, arg0);
+        }
+        arg0->vfunc_4();
+        *(int32_t*)((char*)(arg0) + 0x8) = 2;
+        return 0;
+        // 0x113fc30..0x113fc80: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x113fce8 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto sub_113fce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x113fce8..0x113fd04: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1404494 (104 bytes, 26 instructions, role=helper_d3, classCallers=3)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_1404494(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x21 = 0;
@@ -229,6 +256,17 @@ public:
         }
         return x0;
         // 0x14044fc..0x140450c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x142eaac (64 bytes, 16 instructions, role=helper_d4, classCallers=6)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_142eaac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)(arg0) = &vtable_MessageWidget;
+        *(int64_t*)((arg0 + 524)) = 0;
+        *(int32_t*)((char*)(arg0) + 0x8) = 0;
+        auto call_0_1 = memset@plt((arg0 + 536), 0, 1032);
+        return call_0_1;
+        // 0x142eaac..0x142eaec: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (5 slots of 0x249b340) ---

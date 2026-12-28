@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelModuleProperties | VTable: 0x24a3a18 (18 virtual slots) | type_info 0x24a3ab0
+// Class: LevelModuleProperties | VTable: 0x24a3a18 (18 virtual slots) | type_info 0x24a3ab0 | sizeof: 0x80 (128 bytes)
 // C++ name: LevelModuleProperties
 // Inheritance (RTTI primary bases): LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,17 +8,19 @@
 
 class LevelModuleProperties : public PropertySheetBase {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
-    uint8_t u8_48; // +0x48
-    int64_t ptr_50; // +0x50
-    int64_t ptr_58; // +0x58
-    uint8_t u8_60; // +0x60
-    int64_t ptr_68; // +0x68
-    int64_t ptr_70; // +0x70
+    // Member Fields (12 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    int64_t ResourceGroupNames_end; // +0x30 (LevelModuleProperties::ResourceGroupNames.__end_ :: int64_t)
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    uint64_t IconImage_size; // +0x50 (LevelModuleProperties::IconImage.__size_ :: uint64_t)
+    char* IconImage_data; // +0x58 (LevelModuleProperties::IconImage.__data_ :: char*)
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    uint64_t IconText_size; // +0x68 (LevelModuleProperties::IconText.__size_ :: uint64_t)
+    char* IconText_data; // +0x70 (LevelModuleProperties::IconText.__data_ :: char*)
 
     // vtable[0] @ 0x11c766c (104 bytes, 26 instructions)
     // strings: ["LevelModuleProperties"]
@@ -27,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d2e0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d2e0) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("LevelModuleProperties", call_1_2, g_data_0x11c76d4);
-            sub_11c7714();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("LevelModuleProperties", call_1_2, &LevelModuleProperties_construct_0x11c76d4);
+            LevelModuleProperties_registerClass_0x11c7714();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d2e0));
         }
         return x0;
@@ -50,16 +52,16 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_LevelModuleProperties;
-        if (((this->u8_60) & 1) != 0) {
-            operator_delete@plt(this->ptr_70);
+        if (((this->IconText) & 1) != 0) {
+            operator_delete@plt(this->IconText_data);
         }
-        if (((this->u8_48) & 1) != 0) {
-            operator_delete@plt(this->ptr_58);
+        if (((this->IconImage) & 1) != 0) {
+            operator_delete@plt(this->IconImage_data);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 64));
-        x20 = (int64_t)(this->ptr_28);
+        RtWeakPtr_Reset_0x14d9154(&this->DifficultyProps);
+        x20 = (int64_t)(this->ResourceGroupNames);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->ResourceGroupNames_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -69,18 +71,18 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->ResourceGroupNames);
                 goto loc_5f5138;
             }
             x0 = (int64_t)(x20);
             loc_5f5138:
-            this->ptr_30 = x20;
+            this->ResourceGroupNames_end = x20;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -90,12 +92,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_5f5190;
             }
             x0 = (int64_t)(x20);
             loc_5f5190:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -116,9 +118,9 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_8 = 0;
         x20 = (int64_t)(this);
-        x21 = (int64_t)(this->ptr_28);
-        x24 = (int64_t)(this->ptr_30);
-        if (x20->ptr_28 != x20->ptr_30) {
+        x21 = (int64_t)(this->ResourceGroupNames);
+        x24 = (int64_t)(this->ResourceGroupNames_end);
+        if (x20->ResourceGroupNames != x20->ResourceGroupNames_end) {
             x22 = (int64_t)((arg1 + 8));
             do {
                 auto call_2_1 = sub_8daa04(arg1, x22, &local_8, sp, x21);
@@ -262,7 +264,7 @@ public:
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;
         int64_t local_18 = 0, local_20 = 0, local_28 = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_28);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_28, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_28, &this->DifficultyProps);
         auto call_0_3 = RtObjectIdMgr_GetInstance_0x14d925c(&local_28);
         x20 = (int64_t)(this);
         x21 = (int64_t)(arg1);
@@ -279,11 +281,11 @@ public:
                 }
                 x0 = (int64_t)(*(int64_t*)(&g_data_0x258d2d8));
                 if (x0 == 0) {
-                    auto call_10_1 = sub_163a068();
+                    auto call_10_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x22) + 0x2d8) = call_10_1;
-                    auto call_10_2 = sub_8add74();
-                    call_10_1->vfunc_8("LevelModuleDifficultyUIProps", call_10_2, g_data_0x11c7330);
-                    sub_11c7390();
+                    auto call_10_2 = GameObject_getRtClass_0x8add74();
+                    call_10_1->vfunc_8("LevelModuleDifficultyUIProps", call_10_2, &LevelModuleDifficultyUIProps_construct_0x11c7330);
+                    LevelModuleDifficultyUIProps_registerClass_0x11c7390();
                     x0 = (int64_t)(*(int64_t*)((char*)(x22) + 0x2d8));
                 }
                 auto call_11_1 = sub_8ae4cc(x0, 65, 1);
@@ -320,15 +322,15 @@ public:
                 *(__int128*)(x21) = *(__int128*)(&local_8);
                 x21 = (int64_t)RtWeakPtr_Resolve(&local_20);
                 x0 = (int64_t)((x21 + 64));
-                x8 = (int64_t)((this + 72));
+                x8 = (int64_t)(&this->IconImage);
                 if (x8 != x0) {
-                    sub_5afa28(x0, ((((this->u8_48) & 1) != 0) ? this->ptr_58 : (x8 + 1)), ((((this->u8_48) & 1) == 0) ? ((uint64_t)(this->u8_48) >> 1) : this->ptr_50));
+                    sub_5afa28(x0, ((((this->IconImage) & 1) != 0) ? this->IconImage_data : (x8 + 1)), ((((this->IconImage) & 1) == 0) ? ((uint64_t)(this->IconImage) >> 1) : this->IconImage_size));
                 }
                 x21 = (int64_t)RtWeakPtr_Resolve(&local_20);
                 x0 = (int64_t)((x21 + 88));
-                x8 = (int64_t)((this + 96));
+                x8 = (int64_t)(&this->IconText);
                 if (x8 != x0) {
-                    sub_5afa28(x0, ((((this->u8_60) & 1) != 0) ? this->ptr_70 : (x8 + 1)), ((((this->u8_60) & 1) == 0) ? ((uint64_t)(this->u8_60) >> 1) : this->ptr_68));
+                    sub_5afa28(x0, ((((this->IconText) & 1) != 0) ? this->IconText_data : (x8 + 1)), ((((this->IconText) & 1) == 0) ? ((uint64_t)(this->IconText) >> 1) : this->IconText_size));
                 }
                 x20 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x8));
                 if (x20 != *(int64_t*)((char*)(arg2) + 0x10)) {
@@ -348,34 +350,136 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x11c7390 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x5f5ad8 (300 bytes, 75 instructions, role=shared_helper_d1, classCallers=161)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto sub_5f5ad8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((arg0 + 0x28)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)(arg0) = &vtable_LevelModuleProperties;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 64));
+        *(uint8_t*)((char*)(arg0) + 0x78) = 0;
+        *(__int128*)((char*)(arg0) + 0x68) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x58) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x48) = 0.0;
+        return call_0_2;
+        // 0x5f5ad8..0x5f5c04: 75 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 20 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11c7604 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
-    static auto sub_11c7390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
+    static auto LevelModuleProperties_getRtClass_0x11c7604(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d2e0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d2e0) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("LevelModuleProperties", call_1_2, &LevelModuleProperties_construct_0x11c76d4);
+            LevelModuleProperties_registerClass_0x11c7714();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d2e0));
+        }
+        return x0;
+        // 0x11c7604..0x11c766c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11c76d4 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto LevelModuleProperties_construct_0x11c76d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        return call_0_1;
+        // 0x11c76d4..0x11c7714: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11c7714 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto LevelModuleProperties_registerClass_0x11c7714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
         if (x0 != 0) {
             auto call_1_1 = sub_162413c();
             x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
             if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("LevelModuleDifficultyUIProps") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("LevelModuleDifficultyUIProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x11c7478, 112, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
+                std::string sso_0 = "LevelModuleProperties";
+                auto vcall_2_1 = x0->vfunc_5(sp, &LevelModuleProperties_buildSymbols_0x11c77e4, 128, 0);
+                x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
-        // 0x11c7390..0x11c7470: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x11c7714..0x11c77dc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11c77e4 (1016 bytes, 254 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto LevelModuleProperties_buildSymbols_0x11c77e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258d2e0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x2e0) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("LevelModuleProperties", call_1_2, &LevelModuleProperties_construct_0x11c76d4);
+            LevelModuleProperties_registerClass_0x11c7714();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x2e0) = call_3_1;
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_3_1->vfunc_8("LevelModuleProperties", call_3_2, &LevelModuleProperties_construct_0x11c76d4);
+            LevelModuleProperties_registerClass_0x11c7714();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PropertySheetBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "ResourceGroupNames";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_6_2) + 0x18) = 0;
+        auto call_6_3 = sub_5c2ba8(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 40, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "DifficultyProps";
+        auto vcall_10_1 = arg0->vfunc_10(3, 0, 0);
+        arg0->vfunc_13(arg1, &sso_20, 64, vcall_10_1);
+        sso_20 = "IconImage";
+        auto vcall_12_1 = arg0->vfunc_7(4, 1);
+        auto vcall_12_2 = arg0->vfunc_10(0, vcall_12_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 72, vcall_12_2);
+        local_20 = 0;
+        local_30 = 0;
+        local_20 = 16;
+        auto vcall_14_1 = arg0->vfunc_7(4, 1);
+        auto vcall_14_2 = arg0->vfunc_10(0, vcall_14_1, 0);
+        arg0->vfunc_13(arg1, &local_20, 96, vcall_14_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        RtWeakPtr_InitNull_0x14d90dc(&local_20);
+        auto call_16_2 = RtWeakPtr_Reset_0x14d9154(&local_20);
+        x0 = (int64_t)(call_16_2);
+        return x0;
+        // 0x11c77e4..0x11c7bdc: 254 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
     }
 
     // helper @ 0x11c8aac (520 bytes, 130 instructions, role=helper_d1, classCallers=1)

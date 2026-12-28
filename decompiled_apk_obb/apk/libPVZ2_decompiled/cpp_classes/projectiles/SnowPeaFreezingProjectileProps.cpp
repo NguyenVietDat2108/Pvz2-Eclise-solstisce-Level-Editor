@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SnowPeaFreezingProjectileProps | VTable: 0x2460728 (14 virtual slots) | type_info 0x24607a0
+// Class: SnowPeaFreezingProjectileProps | VTable: 0x2460728 (14 virtual slots) | type_info 0x24607a0 | sizeof: 0x288 (648 bytes)
 // C++ name: SnowPeaFreezingProjectileProps
 // Inheritance (RTTI primary bases): SnowPeaFreezingProjectileProps -> ProjectilePropertySheet -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root ProjectilePropertySheet)
@@ -8,6 +8,53 @@
 
 class SnowPeaFreezingProjectileProps : public ProjectilePropertySheet {
 public:
+    // Member Fields (45 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    void* ClassName; // +0x28 (ProjectilePropertySheet :: std::string, default="Projectile")
+    float BaseDamage; // +0x40 (ProjectilePropertySheet :: float, default=0)
+    float HealAmount; // +0x44 (ProjectilePropertySheet :: float)
+    float SplashDamage; // +0x58 (ProjectilePropertySheet :: float, default=0)
+    float StunDuration; // +0x5c (ProjectilePropertySheet :: float, default=0)
+    float SplashRadius; // +0x60 (ProjectilePropertySheet :: float, default=0)
+    float SplashRadiusBaseDamageCutoff; // +0x64 (ProjectilePropertySheet :: float, default=0)
+    bool ShakeBoardOnSplash; // +0x68 (ProjectilePropertySheet :: bool, default=false)
+    bool DiesOnImpact; // +0x69 (ProjectilePropertySheet :: bool, default=true)
+    bool HasShadow; // +0x6a (ProjectilePropertySheet :: bool, default=true)
+    bool ImpactShowsAtZombieFeet; // +0x6b (ProjectilePropertySheet :: bool, default=false)
+    bool RotateToMatchVelocity; // +0x6c (ProjectilePropertySheet :: bool, default=false)
+    bool ImpactSoundForce; // +0x6d (ProjectilePropertySheet :: bool, default=false)
+    bool FollowsGround; // +0x6e (ProjectilePropertySheet :: bool, default=false)
+    int32_t OverrideStunCondition; // +0x70 (ProjectilePropertySheet :: ZombieConditions, default="none")
+    int64_t InitialVelocity; // +0x78 (ProjectilePropertySheet :: std::vector<ValueRange>)
+    int64_t InitialAcceleration; // +0x90 (ProjectilePropertySheet :: std::vector<ValueRange>)
+    int64_t InitialVelocityScale; // +0xa8 (ProjectilePropertySheet :: std::vector<ValueRange>)
+    float InitialHeight; // +0xc0 (ProjectilePropertySheet :: ValueRange, default={"Min":0,"Max":0})
+    float InitialRotation; // +0xc8 (ProjectilePropertySheet :: ValueRange, default={"Min":0,"Max":0})
+    float InitialAngularVelocity; // +0xd0 (ProjectilePropertySheet :: ValueRange, default={"Min":0,"Max":0})
+    float InitialScale; // +0xd8 (ProjectilePropertySheet :: ValueRange, default={"Min":1,"Max":1})
+    void* AttachedPAM; // +0xe0 (ProjectilePropertySheet :: std::string, default="")
+    void* AttachedPAMAnimRigClass; // +0xf8 (ProjectilePropertySheet :: std::string, default="")
+    float AttachedPAMOffset; // +0x110 (ProjectilePropertySheet :: SexyVector2, default={"x":0,"y":0})
+    int64_t AttachedPAMAnimationToPlay; // +0x118 (ProjectilePropertySheet :: std::vector<std::string>, default=[])
+    void* ShadowImage; // +0x130 (ProjectilePropertySheet :: std::string, default="IMAGE_PEA_SHADOWS")
+    void* RenderImage; // +0x148 (ProjectilePropertySheet :: std::string, default="")
+    int64_t RenderColor; // +0x160 (ProjectilePropertySheet :: Color, default={"mRed":255,"mGreen":255,"mBlue":255,"mAlpha":255})
+    float CollisionRect; // +0x170 (ProjectilePropertySheet :: FRect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    void* ImpactSoundEvent; // +0x180 (ProjectilePropertySheet :: std::string, default="")
+    float ImpactSoundThrottleTimer; // +0x198 (ProjectilePropertySheet :: float, default=0)
+    void* ImpactPAM; // +0x1a0 (ProjectilePropertySheet :: std::string, default="")
+    int64_t ImpactPAMAnimationToPlay; // +0x1b8 (ProjectilePropertySheet :: std::vector<std::string>, default=[])
+    int64_t ImpactOffset; // +0x1d0 (ProjectilePropertySheet :: std::vector<ValueRange>)
+    void* SpawnPAM; // +0x1e8 (ProjectilePropertySheet :: std::string, default="")
+    int64_t SpawnPAMAnimationToPlay; // +0x200 (ProjectilePropertySheet :: std::vector<std::string>, default=[])
+    int64_t SpawnPAMOffset; // +0x218 (ProjectilePropertySheet :: std::vector<ValueRange>, default=[])
+    int64_t Conditions; // +0x230 (ProjectilePropertySheet :: std::vector<ZombieConditionEntry>, default=[])
+    float AttachedPAMEffectOffset; // +0x248 (ProjectilePropertySheet :: SexyVector2, default={"x":0,"y":0})
+    int64_t CollisionFlags; // +0x250 (ProjectilePropertySheet :: std::vector<CollisionTypeFlags>, default=[])
+    int64_t DamageFlags; // +0x268 (ProjectilePropertySheet :: std::vector<DamageTypeFlags>, default=[])
+    float LinearAOE; // +0x280 (SnowPeaFreezingProjectileProps :: float, default=1)
+
     // vtable[0] @ 0xec9210 (104 bytes, 26 instructions)
     // strings: ["SnowPeaFreezingProjectileProps"]
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
@@ -15,11 +62,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587038) = call_1_1;
-            auto call_1_2 = sub_67ae58();
-            call_1_1->vfunc_8("SnowPeaFreezingProjectileProps", call_1_2, g_data_0xec9278);
-            sub_ec92d0();
+            auto call_1_2 = ProjectilePropertySheet_getRtClass_0x67ae58();
+            call_1_1->vfunc_8("SnowPeaFreezingProjectileProps", call_1_2, &SnowPeaFreezingProjectileProps_construct_0xec9278);
+            SnowPeaFreezingProjectileProps_registerClass_0xec92d0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
         }
         return x0;
@@ -42,9 +89,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xec92d0 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xec91a8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ec92d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SnowPeaFreezingProjectileProps_getRtClass_0xec91a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587038) = call_1_1;
+            auto call_1_2 = ProjectilePropertySheet_getRtClass_0x67ae58();
+            call_1_1->vfunc_8("SnowPeaFreezingProjectileProps", call_1_2, &SnowPeaFreezingProjectileProps_construct_0xec9278);
+            SnowPeaFreezingProjectileProps_registerClass_0xec92d0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        }
+        return x0;
+        // 0xec91a8..0xec9210: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xec9278 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    auto SnowPeaFreezingProjectileProps_construct_0xec9278(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(648);
+        sub_5fde7c();
+        *(int64_t*)(call_0_1) = &vtable_SnowPeaFreezingProjectileProps;
+        *(int32_t*)((char*)(call_0_1) + 0x280) = 0x3f800000;
+        return call_0_1;
+        // 0xec9278..0xec92d0: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xec92d0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto SnowPeaFreezingProjectileProps_registerClass_0xec92d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -60,7 +135,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("SnowPeaFreezingProjectileProps") + 0xe);
                 *(__int128*)(call_2_1) = *(__int128*)("SnowPeaFreezingProjectileProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xec93b8, 648, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SnowPeaFreezingProjectileProps_buildSymbols_0xec93b8, 648, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -70,6 +145,52 @@ public:
         }
         return x0;
         // 0xec92d0..0xec93b0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xec93b8 (516 bytes, 129 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto SnowPeaFreezingProjectileProps_buildSymbols_0xec93b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587038) = call_1_1;
+            auto call_1_2 = ProjectilePropertySheet_getRtClass_0x67ae58();
+            call_1_1->vfunc_8("SnowPeaFreezingProjectileProps", call_1_2, &SnowPeaFreezingProjectileProps_construct_0xec9278);
+            SnowPeaFreezingProjectileProps_registerClass_0xec92d0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587038) = call_3_1;
+            auto call_3_2 = ProjectilePropertySheet_getRtClass_0x67ae58();
+            call_3_1->vfunc_8("SnowPeaFreezingProjectileProps", call_3_2, &SnowPeaFreezingProjectileProps_construct_0xec9278);
+            SnowPeaFreezingProjectileProps_registerClass_0xec92d0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587038));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("ProjectilePropertySheet") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("ProjectilePropertySheet");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "LinearAOE";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 640, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xec93b8..0xec95bc: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x2460728) ---

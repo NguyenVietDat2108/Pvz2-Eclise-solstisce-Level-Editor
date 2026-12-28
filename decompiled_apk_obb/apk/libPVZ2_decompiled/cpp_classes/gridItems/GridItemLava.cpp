@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemLava | VTable: 0x243eb10 (68 virtual slots) | type_info 0x2465a00
+// Class: GridItemLava | VTable: 0x243eb10 (68 virtual slots) | type_info 0x2465a00 | sizeof: 0x150 (336 bytes)
 // C++ name: GridItemLava
 // Inheritance (RTTI primary bases): GridItemLava -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,15 +9,29 @@
 
 class GridItemLava : public GridItemAnimation {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (22 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float f32_c; // +0xc
     int64_t ptr_10; // +0x10
-    float f32_18; // +0x18
-    float f32_1c; // +0x1c
-    int32_t i32_24; // +0x24
-    int32_t i32_120; // +0x120
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
     int32_t i32_124; // +0x124
-    float f32_140; // +0x140
-    int32_t i32_144; // +0x144
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    float m_creationTime; // +0x140 (GridItemLava :: float, default=3.4028235e+38)
+    int32_t m_state; // +0x144 (GridItemLava :: long, default=0)
+    uint64_t m_warmingRadius; // +0x148 (GridItemLava :: RtWeakPtr<ComponentWarmingRadius>)
 
     // vtable[0] @ 0xeee400 (104 bytes, 26 instructions)
     // strings: ["GridItemLava"]
@@ -26,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25871c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25871c8) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("GridItemLava", call_1_2, g_data_0xeee468);
-            sub_eee4e0();
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemLava", call_1_2, &GridItemLava_construct_0xeee468);
+            GridItemLava_registerClass_0xeee4e0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25871c8));
         }
         return x0;
@@ -49,7 +63,7 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridItemLava;
         this->ptr_10 = (&vtable_GridItemLava + 576);
-        RtWeakPtr_Reset_0x14d9154((this + 328));
+        RtWeakPtr_Reset_0x14d9154(&this->m_warmingRadius);
         return GridItemAnimation_vfunc_2_0x76d350(this);
         // 0x101c600..0x101c640: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -59,7 +73,7 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridItemLava;
         this->ptr_10 = (&vtable_GridItemLava + 576);
-        RtWeakPtr_Reset_0x14d9154((this + 328));
+        RtWeakPtr_Reset_0x14d9154(&this->m_warmingRadius);
         GridItemAnimation_vfunc_2_0x76d350(this);
         return operator_delete@plt(this);
         // 0x101c640..0x101c688: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -73,12 +87,12 @@ public:
         GridItemAnimation_vfunc_29_0x76da44(this);
         auto call_0_2 = sub_eefdd8(this);
         x0 = (int64_t)(call_0_2);
-        if (((int32_t)(this->i32_144)) == 2) {
+        if (((int32_t)(this->m_state)) == 2) {
             x20 = (int64_t)TimeMgr::GetInstance();
-            auto call_3_1 = sub_eef5dc(this, ((TimeMgr*)(x20))->m_curTime, this->f32_140);
-            nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->f32_140), *(float*)((char*)(call_3_1) + 0x100)); // 0xef0448
-            x0 = (int64_t)(call_3_1);
-            if ((((TimeMgr*)(x20))->m_curTime - this->f32_140) > *(float*)((char*)(x0) + 0x100)) {
+            GridItemLavaProps* props_3_1 = Get_GridItemLavaProps_0xeef5dc(this, ((TimeMgr*)(x20))->m_curTime, this->m_creationTime);
+            nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->m_creationTime), props_3_1->Lifetime); // 0xef0448
+            x0 = (int64_t)(props_3_1);
+            if ((((TimeMgr*)(x20))->m_curTime - this->m_creationTime) > x0->Lifetime) {
                 return sub_eef738(this, 3);
             }
         }
@@ -90,7 +104,7 @@ public:
     // floats: [-160,-200,76,0.015625]
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     virtual auto vfunc_44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_abb938(400010, ((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))), ((int32_t)floorf(((this->f32_18 + -200.0f) * 0.015625f))), ((this->f32_18 + -200.0f) * 0.015625f), ((this->f32_1c + -160.0f) / 76.0f), -160.0f, -200.0f);
+        return sub_abb938(400010, ((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))), ((int32_t)floorf(((this->m_position + -200.0f) * 0.015625f))), ((this->m_position + -200.0f) * 0.015625f), ((this->m_position_mY + -160.0f) / 76.0f), -160.0f, -200.0f);
         // 0xef0480..0xef04c8: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -128,7 +142,7 @@ public:
     virtual auto vfunc_57(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->i32_144)) == 3) {
+        if (((int32_t)(x0->m_state)) == 3) {
             return x0;
         }
         sub_eef738(x0, 3);
@@ -159,82 +173,28 @@ public:
     virtual auto vfunc_61(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         int64_t local_10 = 0, local_8 = 0;
-        sub_eef5dc(this);
-        auto call_0_2 = sub_77b9d0();
+        Get_GridItemLavaProps_0xeef5dc(this);
+        auto call_0_2 = ComponentWarmingRadius_getRtClass_0x77b9d0();
         auto call_0_3 = sub_8ae4cc(call_0_2, 65, 1);
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
         RtWeakPtr_CopyAssign_0x14d920c(&local_8, (call_0_3 + 8));
         sub_14d90fc(&local_10, &local_8);
-        sub_14d91c8((this + 328), &local_10);
+        sub_14d91c8(&this->m_warmingRadius, &local_10);
         RtWeakPtr_Reset_0x14d9154(&local_10);
         RtWeakPtr_Reset_0x14d9154(&local_8);
         x21 = (int64_t)(call_0_10);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 328));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_warmingRadius);
         sub_77d090(x21, (x20 + 264));
         sub_76d7f8(this);
         auto call_4_4 = sub_eef738(this, 1);
         x0 = (int64_t)(call_4_4);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_140 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_creationTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0xeef440..0xeef5dc: 103 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (3 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x77b9d0 (104 bytes, 26 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77b9d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256fed0) = call_1_1;
-            auto call_1_2 = sub_1123990();
-            call_1_1->vfunc_8("ComponentWarmingRadius", call_1_2, g_data_0x77baa0);
-            sub_77bae0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed0));
-        }
-        return x0;
-        // 0x77b9d0..0x77ba38: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x77bae0 (328 bytes, 82 instructions, role=helper_d2, classCallers=12)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77bae0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("ComponentWarmingRadiusProps") + 0xb);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentWarmingRadiusProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                x19->vfunc_5(sp, g_data_0x77bc30, 0x180, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentWarmingRadius";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x77bee4, 760, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0x77bae0..0x77bc28: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0x77d090 (44 bytes, 11 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     static auto sub_77d090(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -285,20 +245,39 @@ public:
         // 0x77d0bc..0x77d228: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9b151c (40 bytes, 10 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b151c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        *(int32_t*)((char*)(sret_x8) + 0x8) = ((int32_t)((((int32_t)(arg2)) << 6)));
-        *(int32_t*)((char*)(sret_x8) + 0xc) = ((int32_t)((((int32_t)(arg3)) * 76)));
-        *(int32_t*)(sret_x8) = ((int32_t)((((int32_t)((((int32_t)(arg0)) << 6))) + 200)));
-        *(int32_t*)((char*)(sret_x8) + 0x4) = ((int32_t)((((int32_t)((((int32_t)(arg1)) * 76))) + 160)));
-        return;
-        // 0x9b151c..0x9b1544: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    // helper @ 0xeee398 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto GridItemLava_getRtClass_0xeee398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25871c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25871c8) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemLava", call_1_2, &GridItemLava_construct_0xeee468);
+            GridItemLava_registerClass_0xeee4e0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25871c8));
+        }
+        return x0;
+        // 0xeee398..0xeee400: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xeee4e0 (204 bytes, 51 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0xeee468 (120 bytes, 30 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_eee4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto GridItemLava_construct_0xeee468(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(336);
+        sub_76d2f8();
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0x7f7fffff;
+        *(int64_t*)(call_0_1) = &vtable_GridItemLava;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemLava + 576);
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 328));
+        return call_0_1;
+        // 0xeee468..0xeee4e0: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xeee4e0 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto GridItemLava_registerClass_0xeee4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -307,7 +286,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GridItemLava";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xeee5b4, 336, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemLava_buildSymbols_0xeee5b4, 336, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -315,28 +294,131 @@ public:
         // 0xeee4e0..0xeee5ac: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xeeedec (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xeee5b4 (1680 bytes, 420 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_eeedec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GridItemLavaProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xeeeeb8, 672, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    static auto GridItemLava_buildSymbols_0xeee5b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_29 = 0, local_30 = 0, local_38 = 0, local_39 = 0, local_40 = 0, local_50 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25871c8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x1c8) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemLava", call_1_2, &GridItemLava_construct_0xeee468);
+            GridItemLava_registerClass_0xeee4e0();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1c8));
         }
-        return x0;
-        // 0xeeedec..0xeeeeb0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1c8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x1c8) = call_3_1;
+            auto call_3_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_3_1->vfunc_8("GridItemLava", call_3_2, &GridItemLava_construct_0xeee468);
+            GridItemLava_registerClass_0xeee4e0();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x1c8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_40 = "GridItemAnimation";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_40 = "m_creationTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 320, vcall_6_2);
+        local_40 = 0;
+        local_50 = 0;
+        local_40 = 14;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_40, 324, vcall_8_1);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        local_28 = 0;
+        local_30 = 0;
+        local_28 = 30;
+        local_10 = 0;
+        local_20 = 0;
+        std::string sso_28 = "m_warmingRadius";
+        auto call_10_1 = operator_new@plt(48);
+        local_20 = (int64_t)(call_10_1);
+        *(uint8_t*)((char*)(call_10_1) + 0x20) = 62;
+        *(__int128*)(&local_10) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_10_1) = *(__int128*)("RtWeakPtr<ComponentWarmingRadius>");
+        *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("RtWeakPtr<ComponentWarmingRadius>") + 0x10);
+        *(uint8_t*)((char*)(call_10_1) + 0x21) = 0;
+        sub_161b388(&local_10, /* sret_x8= */ &local_40);
+        auto call_10_3 = sub_161b22c(arg0, &local_40);
+        auto vcall_10_4 = arg0->vfunc_10(3, call_10_3, 0);
+        x21 = (int64_t)(vcall_10_4);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 328, x21);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if ((((int32_t)(__atomic_load_n((uint8_t*)(g_data_0x2588720), __ATOMIC_ACQUIRE))) & 1) != 0) {
+            loc_eee8c0: // loop header
+            sso_40 = "onSplatFinished";
+            auto vcall_17_1 = arg0->vfunc_7(2, 0);
+            local_28 = 0;
+            local_30 = 0;
+            local_38 = 0;
+            local_28 = 36;
+            local_39 = 9831;
+            *(__int128*)(&local_0) = *(__int128*)("const std::string&");
+            sso_28 = "const std::string&";
+            auto call_17_2 = sub_709e68(arg0, &sso_28);
+            auto call_17_3 = sub_161be6c(arg0, 6, arg1, vcall_17_1, 1, call_17_2);
+            arg0->vfunc_15(arg1, &sso_40, g_data_0x25886f0, call_17_3, 0);
+            if ((((int32_t)(__atomic_load_n((uint8_t*)(g_data_0x2588758), __ATOMIC_ACQUIRE))) & 1) == 0) goto loc_eeeb18;
+            loc_eee9b0: // loop header
+            sso_40 = "onSplatFaded";
+            auto vcall_22_1 = arg0->vfunc_7(2, 0);
+            local_28 = 0;
+            local_30 = 0;
+            local_38 = 0;
+            local_28 = 36;
+            local_39 = 9831;
+            *(__int128*)(&local_29) = *(__int128*)(&local_0);
+            auto call_22_2 = sub_709e68(arg0, &local_28);
+            auto call_22_3 = sub_161be6c(arg0, 6, arg1, vcall_22_1, 1, call_22_2);
+            auto vcall_22_4 = arg0->vfunc_15(arg1, &sso_40, g_data_0x2588728, call_22_3, 0);
+            x0 = (int64_t)(vcall_22_4);
+            if (((local_28) & 1) != 0) {
+                auto call_23_1 = operator_delete@plt(local_38);
+                x0 = (int64_t)(call_23_1);
+            }
+            return x0;
+        }
+        auto call_28_1 = __cxa_guard_acquire@plt(g_data_0x2588720);
+        if (((int32_t)(call_28_1)) == 0) goto loc_eee8c0;
+        *(int32_t*)((char*)(g_data_0x25886f0) + 0x20) = 1;
+        *(int64_t*)((char*)(g_data_0x25886f0) + 0x18) = 0;
+        *(__int128*)((char*)(g_data_0x25886f0) + 0x8) = simd_insert_u64(0.0, 0, g_data_0xeefb8c);
+        *(int64_t*)(g_data_0x25886f0) = &vtable_Sexy_Delegate1_std_string_const;
+        *(int64_t*)((char*)(g_data_0x25886f0) + 0x28) = g_data_0x102ea60;
+        __cxa_guard_release@plt(g_data_0x2588720);
+        goto loc_eee8c0;
+        loc_eeeb18:
+        auto call_30_1 = __cxa_guard_acquire@plt(g_data_0x2588758);
+        if (((int32_t)(call_30_1)) == 0) goto loc_eee9b0;
+        *(int32_t*)((char*)(g_data_0x2588728) + 0x20) = 1;
+        *(int64_t*)((char*)(g_data_0x2588728) + 0x18) = 0;
+        *(__int128*)((char*)(g_data_0x2588728) + 0x8) = simd_insert_u64(0.0, 0, g_data_0xeefcf4);
+        *(int64_t*)(g_data_0x2588728) = &vtable_Sexy_Delegate1_std_string_const;
+        *(int64_t*)((char*)(g_data_0x2588728) + 0x28) = g_data_0x102ea60;
+        __cxa_guard_release@plt(g_data_0x2588758);
+        goto loc_eee9b0;
+        // 0xeee5b4..0xeeec44: 420 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 57 basic blocks (7 unwind)
     }
 
     // helper @ 0xeef5dc (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    auto sub_eef5dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_GridItemLavaProps_0xeef5dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((this + 296));
         if (x19 != 0) {
@@ -356,7 +438,7 @@ public:
         if (((int32_t)(x19)) != 3) {
             if (((int32_t)x19) != 1) goto loc_eefa0c;
             RtWeakPtr_InitNull_0x14d90dc(&local_60);
-            RtWeakPtr_CopyAssign_0x14d920c(&local_60, (this + 312));
+            RtWeakPtr_CopyAssign_0x14d920c(&local_60, &this->m_animRig);
             auto call_2_3 = RtObjectIdMgr_GetInstance_0x14ead90();
             RtObjectIdMgr_LookupHandle_0x14f39cc(call_2_3, &local_60, /* sret_x8= */ &local_48);
             auto call_2_5 = RtWeakPtr_IsNull_0x14d926c(&local_48);
@@ -370,14 +452,14 @@ public:
             x21 = (int64_t)(call_4_1);
             goto loc_eef838;
         }
-        x21 = (int64_t)RtWeakPtr_Resolve((this + 312));
+        x21 = (int64_t)RtWeakPtr_Resolve(&this->m_animRig);
         local_48 = 0;
         local_50 = 0;
         local_58 = 0;
         local_48 = 6;
         local_49 = 0x646e65;
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 8));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->m_thisPtr);
         sub_14d90fc(&local_10, &local_8);
         std::string sso_20 = "onSplatFaded";
         sub_6fdddc(&local_68, &local_10, &sso_20);
@@ -395,7 +477,7 @@ public:
         auto call_24_1 = RtWeakPtr_Reset_0x14d9154();
         x0 = (int64_t)(call_24_1);
         loc_eefa0c:
-        this->i32_144 = ((int32_t)x19);
+        this->m_state = ((int32_t)x19);
         return x0;
         loc_eef834:
         x21 = 0;
@@ -407,7 +489,7 @@ public:
         local_48 = 10;
         local_49 = 0x77617073;
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_38, (this + 8));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_38, &this->m_thisPtr);
         sub_14d90fc(&local_40, &local_38);
         sso_20 = "onSplatFinished";
         sub_6fdddc(&local_c0, &local_40, &sso_20);
@@ -425,14 +507,43 @@ public:
         // 0xeef738..0xeefb8c: 277 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 64 basic blocks (12 unwind)
     }
 
+    // helper @ 0xeefb8c (360 bytes, 90 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto sub_eefb8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_28 = 0, local_8 = 0;
+        x20 = (int64_t)RtWeakPtr_Resolve((arg0 + 312));
+        local_8 = 0;
+        local_8 = 8;
+        local_18 = 0;
+        local_28 = (int64_t)(&vtable_Sexy_Delegate3_std_string_const_std_string_const_int);
+        sub_9dbedc(x20, &local_8, 0, &local_28);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        auto call_6_1 = RtWeakPtr_Reset_0x14d9154(&local_20);
+        *(int32_t*)((char*)(arg0) + 0x144) = 2;
+        x0 = (int64_t)(call_6_1);
+        return x0;
+        // 0xeefb8c..0xeefcf4: 90 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xeefcf4 (12 bytes, 3 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto sub_eefcf4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x144) = 4;
+        return sub_8aeb28(arg0);
+        // 0xeefcf4..0xeefd00: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0xeefdd8 (1520 bytes, 380 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     auto sub_eefdd8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0;
         float s8 = 0.0f;
         int64_t local_18 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_8 = 0, local_80 = 0, local_98 = 0, local_b0 = 0, local_c8 = 0, local_d0 = 0;
-        auto call_0_1 = sub_eef5dc(this);
-        x20 = (int64_t)(call_0_1);
+        GridItemLavaProps* props_0_1 = Get_GridItemLavaProps_0xeef5dc(this);
+        x20 = (int64_t)(props_0_1);
         x21 = (int64_t)(*(int64_t*)(&g_data_0x256a018));
         if (x21 == 0) {
             auto call_1_1 = operator_new@plt(64);
@@ -499,13 +610,13 @@ public:
             operator_delete@plt(x0);
         }
         local_18 = 0;
-        sub_9b151c(this->i32_120, this->i32_124, 1, 1, /* sret_x8= */ &local_8);
+        sub_9b151c(this->m_gridLocation, this->i32_124, 1, 1, /* sret_x8= */ &local_8);
         sub_86f340(&local_18, 2, &local_8, this->i32_124, ((int32_t)(this->i32_124)));
         if (x20 != x22) {
             do {
                 x21 = (int64_t)(*(int64_t*)(x20));
                 if (x21 != 0) {
-                    auto call_27_1 = sub_c36fe4();
+                    auto call_27_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_27_2 = x21->vfunc_4(call_27_1);
                     if (((vcall_27_2) & 1) != 0) {
                         auto call_28_1 = sub_c56a54(x21, 9);
@@ -513,7 +624,7 @@ public:
                             auto call_29_1 = sub_c3e430(x21);
                             if (((call_29_1) & 1) == 0) {
                                 x8 = (int64_t)(*(int32_t*)((char*)(x21) + 0x24));
-                                x9 = (int64_t)(this->i32_24);
+                                x9 = (int64_t)(this->m_teamFlags);
                                 if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
                                     if ((((int32_t)x8) & 1) != 0) goto loc_ef00c4;
                                 }
@@ -587,41 +698,45 @@ public:
         // 0xeefdd8..0xef03c8: 380 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 34 stack-frame save/restore/adjust; 120 basic blocks (6 unwind)
     }
 
-    // helper @ 0x1123a68 (340 bytes, 85 instructions, role=helper_d3, classCallers=6)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1123a68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ComponentRadiusBurstProps") + 0x9);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentRadiusBurstProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                x19->vfunc_5(sp, g_data_0x1123bc4, 184, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
+    // helper @ 0xef04c8 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    auto GridItemLava_0x10_vfunc_3_0xef04c8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb938(400010, ((int32_t)floorf(((this->f32_c + -160.0f) / 76.0f))), ((int32_t)floorf(((this->f32_8 + -200.0f) * 0.015625f))), ((this->f32_8 + -200.0f) * 0.015625f), ((this->f32_c + -160.0f) / 76.0f), -160.0f, -200.0f);
+        // 0xef04c8..0xef0510: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101c690 (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GridItemLava_0x10_vfunc_0_0x101c690(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemLava;
+        this->vtable = (&vtable_GridItemLava + 576);
+        RtWeakPtr_Reset_0x14d9154((this + 312));
+        return GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        // 0x101c690..0x101c6d0: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101c6d0 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GridItemLava_0x10_vfunc_1_0x101c6d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemLava;
+        this->vtable = (&vtable_GridItemLava + 576);
+        RtWeakPtr_Reset_0x14d9154((this + 312));
+        GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0x101c6d0..0x101c718: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x102ea60 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_102ea60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
         }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentRadiusBurst";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x112438c, 376, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0x1123a68..0x1123bbc: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+        return ((auto(*)(...))(x2))(x0);
+        // 0x102ea60..0x102ea7c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x243eb10) ---

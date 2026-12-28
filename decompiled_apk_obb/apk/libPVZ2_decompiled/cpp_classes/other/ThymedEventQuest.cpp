@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ThymedEventQuest | VTable: 0x2385f28 (44 virtual slots) | type_info 0x2386090
+// Class: ThymedEventQuest | VTable: 0x2385f28 (44 virtual slots) | type_info 0x2386090 | sizeof: 0xa8 (168 bytes)
 // C++ name: ThymedEventQuest
 // Inheritance (RTTI primary bases): ThymedEventQuest -> EpicQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,10 +8,24 @@
 
 class ThymedEventQuest : public EpicQuest {
 public:
+    // Member Fields (12 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+    uint64_t m_currentActiveQuest; // +0x80 (EpicQuest :: RtWeakPtr<Quest>)
+    void* m_lastCompletedUniqueID; // +0x88 (EpicQuest :: std::string, default="")
+    int32_t m_lastDisplayedCurrentQuestNumber; // +0xa0 (EpicQuest :: long, default=0)
+
     // vtable[0] @ 0x68fe30 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_68fd80(this);
+        return ThymedEventQuest_getRtClass_0x68fd80(this);
         // 0x68fe30..0x68fe34: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -46,55 +60,66 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x68cf6c (196 bytes, 49 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x68d3fc (252 bytes, 63 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_68cf6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_68d3fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "EpicQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x68d038, 168, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+        sub_5d632c(arg0);
+        *(int64_t*)(arg0) = &vtable_EpicQuest;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x80));
+        *(int64_t*)((arg0 + 0x88)) = 0;
+        *(int64_t*)((char*)((arg0 + 0x88)) + 0x8) = 0;
+        *(int64_t*)((char*)((arg0 + 0x88)) + 0x10) = 0;
+        sub_5afa28((arg0 + 0x88), g_data_0x1c7dc30, 0);
+        sub_14d90e4(sp, 0);
+        sub_14d91c8((arg0 + 0x80), sp);
+        auto call_0_6 = RtWeakPtr_Reset_0x14d9154(sp);
+        *(int32_t*)((char*)(arg0) + 0xa0) = 0;
+        x0 = (int64_t)(call_0_6);
         return x0;
-        // 0x68cf6c..0x68d030: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x68d3fc..0x68d4f8: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (3 unwind)
     }
 
-    // helper @ 0x68fd80 (176 bytes, 44 instructions, role=helper_d1, classCallers=8)
+    // helper @ 0x68fd80 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_68fd80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ThymedEventQuest_getRtClass_0x68fd80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256ca98));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256ca98) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x256ca88));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xa88) = call_2_1;
-                auto call_2_2 = sub_1314120();
-                call_2_1->vfunc_8("EpicQuest", call_2_2, g_data_0x68cf2c);
-                sub_68cf6c();
+                auto call_2_2 = Quest_getRtClass_0x1314120();
+                call_2_1->vfunc_8("EpicQuest", call_2_2, &EpicQuest_construct_0x68cf2c);
+                EpicQuest_registerClass_0x68cf6c();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xa88));
             }
-            ((auto(*)(...))(x22))(x19, "ThymedEventQuest", x2, g_data_0x68fe34);
-            sub_68fe84();
+            ((auto(*)(...))(x22))(x19, "ThymedEventQuest", x2, &ThymedEventQuest_construct_0x68fe34);
+            ThymedEventQuest_registerClass_0x68fe84();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256ca98));
         }
         return x0;
         // 0x68fd80..0x68fe30: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x68fe84 (192 bytes, 48 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x68fe34 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_68fe84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ThymedEventQuest_construct_0x68fe34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(168);
+        sub_68d3fc();
+        *(int64_t*)(call_0_1) = &vtable_ThymedEventQuest;
+        return call_0_1;
+        // 0x68fe34..0x68fe84: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x68fe84 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ThymedEventQuest_registerClass_0x68fe84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -103,12 +128,30 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ThymedEventQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x68ff4c, 168, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ThymedEventQuest_buildSymbols_0x68ff4c, 168, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x68fe84..0x68ff44: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x68ff4c (248 bytes, 62 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ThymedEventQuest_buildSymbols_0x68ff4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = ThymedEventQuest_getRtClass_0x68fd80(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = ThymedEventQuest_getRtClass_0x68fd80();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "EpicQuest";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x68ff4c..0x690044: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (44 slots of 0x2385f28) ---

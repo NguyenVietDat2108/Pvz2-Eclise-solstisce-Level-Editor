@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantGoldLeaf | VTable: 0x2459318 (121 virtual slots) | type_info 0x24596e0
+// Class: PlantGoldLeaf | VTable: 0x2459318 (121 virtual slots) | type_info 0x24596e0 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantGoldLeaf
 // Inheritance (RTTI primary bases): PlantGoldLeaf -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,8 +10,8 @@ class PlantGoldLeaf : public PlantFramework {
 public:
     // Member Fields (3 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    uint16_t u16_10; // +0x10
-    uint8_t u8_11; // +0x11
+    bool m_createdTile; // +0x10 (PlantGoldLeaf :: bool)
+    bool m_hasShadow; // +0x11 (PlantGoldLeaf :: bool)
 
     // vtable[0] @ 0xe8787c (104 bytes, 26 instructions)
     // strings: ["PlantGoldLeaf"]
@@ -20,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586ab0) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantGoldLeaf", call_1_2, g_data_0xe878e4);
-            sub_e87934();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGoldLeaf", call_1_2, &PlantGoldLeaf_construct_0xe878e4);
+            PlantGoldLeaf_registerClass_0xe87934();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
         }
         return x0;
@@ -53,7 +53,7 @@ public:
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
-        this->u16_10 = 0x100;
+        this->m_createdTile = 0x100;
         auto call_0_1 = sub_127323c(this->m_plant);
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)(this);
@@ -106,7 +106,7 @@ public:
     // vtable[76] @ 0xe87e78 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     virtual auto vfunc_76(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return this->u8_11;
+        return this->m_hasShadow;
         // 0xe87e78..0xe87e80: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -125,7 +125,7 @@ public:
         return x0;
         loc_e87f04:
         sub_e87f20(this);
-        this->u8_11 = 0;
+        this->m_hasShadow = 0;
         x0 = 1;
         goto loc_e87f14;
         // 0xe87ea8..0xe87f20: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -146,9 +146,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe87934 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe87814 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e87934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantGoldLeaf_getRtClass_0xe87814(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586ab0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGoldLeaf", call_1_2, &PlantGoldLeaf_construct_0xe878e4);
+            PlantGoldLeaf_registerClass_0xe87934();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        }
+        return x0;
+        // 0xe87814..0xe8787c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe878e4 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    auto PlantGoldLeaf_construct_0xe878e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantGoldLeaf;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xe878e4..0xe87934: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe87934 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantGoldLeaf_registerClass_0xe87934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -157,12 +185,52 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantGoldLeaf";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe87a04, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantGoldLeaf_buildSymbols_0xe87a04, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xe87934..0xe879fc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe87a04 (624 bytes, 156 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantGoldLeaf_buildSymbols_0xe87a04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586ab0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGoldLeaf", call_1_2, &PlantGoldLeaf_construct_0xe878e4);
+            PlantGoldLeaf_registerClass_0xe87934();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586ab0) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantGoldLeaf", call_3_2, &PlantGoldLeaf_construct_0xe878e4);
+            PlantGoldLeaf_registerClass_0xe87934();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586ab0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_createdTile";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, sp, 16, vcall_6_2);
+        sso_0 = "m_hasShadow";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 17, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xe87a04..0xe87c74: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // helper @ 0xe87f20 (436 bytes, 109 instructions, role=helper_d1, classCallers=1)
@@ -202,9 +270,9 @@ public:
         auto call_7_1 = sub_ce4d8c();
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, &local_20);
-        sub_aa2550(call_7_1, sp, *(int32_t*)((char*)(this->m_plant) + 0xbc), *(int32_t*)((char*)(this->m_plant) + 0xb8));
+        sub_aa2550(call_7_1, sp, this->m_plant->m_column, this->m_plant->m_row);
         RtWeakPtr_Reset_0x14d9154(sp);
-        this->u8_10 = 1;
+        this->m_createdTile = 1;
         auto call_7_6 = RtWeakPtr_Reset_0x14d9154(&local_20);
         x0 = (int64_t)(call_7_6);
         return x0;

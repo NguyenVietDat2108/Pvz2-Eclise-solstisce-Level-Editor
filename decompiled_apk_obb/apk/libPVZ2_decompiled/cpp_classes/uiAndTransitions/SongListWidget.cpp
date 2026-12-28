@@ -93,6 +93,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x88709c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xb8_vfunc_0_0x88709c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SongListWidget_vfunc_2_0x886fa8((this - 184));
+        // 0x88709c..0x8870a4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8870a4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xc0_vfunc_0_0x8870a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return SongListWidget_vfunc_2_0x886fa8((this - 192));
+        // 0x8870a4..0x8870ac: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8870d0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xb8_vfunc_1_0x8870d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        SongListWidget_vfunc_2_0x886fa8((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x8870d0..0x8870f8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8870f8 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xc0_vfunc_1_0x8870f8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        SongListWidget_vfunc_2_0x886fa8((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x8870f8..0x887120: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x887144 (352 bytes, 88 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     auto sub_887144(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -116,6 +146,20 @@ public:
         x0 = (int64_t)(vcall_0_10);
         return x0;
         // 0x887144..0x8872a4: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x88e148 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=3)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xc0_vfunc_2_0x88e148(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x88e148..0x88e14c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x88e14c (4 bytes, 1 instructions, role=secondary_vtable, classCallers=3)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    auto SongListWidget_0xc0_vfunc_3_0x88e14c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x88e14c..0x88e150: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (92 slots of 0x23a7ff0) ---

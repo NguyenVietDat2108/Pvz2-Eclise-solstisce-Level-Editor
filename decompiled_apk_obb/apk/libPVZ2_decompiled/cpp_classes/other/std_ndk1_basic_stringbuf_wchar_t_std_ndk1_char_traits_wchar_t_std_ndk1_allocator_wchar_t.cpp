@@ -8,8 +8,7 @@
 
 class std_ndk1_basic_stringbuf_wchar_t_std_ndk1_char_traits_wchar_t_std_ndk1_allocator_wchar_t : public std_basic_streambuf_wchar_t {
 public:
-    // Member Fields (11 RtClass / accessed offsets):
-    int64_t ptr_8; // +0x8
+    // Member Fields (10 RtClass / accessed offsets):
     int64_t ptr_10; // +0x10
     int64_t ptr_18; // +0x18
     int64_t ptr_20; // +0x20
@@ -329,40 +328,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9a84a4 (208 bytes, 52 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x9a84a4 (208 bytes, 52 instructions, role=helper_d1, classCallers=6)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    auto sub_9a84a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_9a84a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x1 = 0, x8 = 0, x21 = 0, x22 = 0, x23 = 0;
         x21 = (int64_t)(((int32_t)(arg2)));
         if (arg1 != 0) {
-            x8 = (int64_t)(this->vtable);
+            x8 = (int64_t)(*(uint8_t*)(arg0));
             if (((x8) & 1) == 0) {
                 x1 = 4;
                 x22 = (int64_t)(((uint64_t)(x8) >> 1));
             } else {
-                x1 = (int64_t)(((this->vtable & 0xfffffffffffffffe) - 1));
-                x8 = (int64_t)(this->vtable);
-                x22 = (int64_t)(this->ptr_8);
+                x1 = (int64_t)(((*(int64_t*)(arg0) & 0xfffffffffffffffe) - 1));
+                x8 = (int64_t)(*(int64_t*)(arg0));
+                x22 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
             }
             if ((uint64_t)((x1 - x22)) < (uint64_t)(arg1)) {
-                sub_9a8328(this, x1, ((arg1 - x1) + x22), x22, x22, 0, 0);
-                x8 = (int64_t)(this->vtable);
+                sub_9a8328(arg0, x1, ((arg1 - x1) + x22), x22, x22, 0, 0);
+                x8 = (int64_t)(*(uint8_t*)(arg0));
             }
             if ((((int32_t)x8) & 1) == 0) {
-                x23 = (int64_t)((this + 4));
+                x23 = (int64_t)((arg0 + 4));
             } else {
-                x23 = (int64_t)(this->ptr_10);
+                x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
             }
             wmemset@plt((x23 + (x22 << 2)), ((int32_t)x21), arg1);
             x8 = (int64_t)((x22 + arg1));
-            if (((this->vtable) & 1) == 0) {
-                this->vtable = ((int32_t)((x8 << 1)));
+            if ((((int32_t)(*(uint8_t*)(arg0))) & 1) == 0) {
+                *(uint8_t*)(arg0) = ((int32_t)((x8 << 1)));
             } else {
-                this->ptr_8 = x8;
+                *(int64_t*)((char*)(arg0) + 0x8) = x8;
             }
             *(int32_t*)((char*)(x23) + (x8 << 2)) = 0;
         }
-        return this;
+        return arg0;
         // 0x9a84a4..0x9a8574: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
     }
 

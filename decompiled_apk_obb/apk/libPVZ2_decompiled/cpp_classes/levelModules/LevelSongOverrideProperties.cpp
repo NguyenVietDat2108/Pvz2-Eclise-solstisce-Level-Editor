@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelSongOverrideProperties | VTable: 0x23ab620 (18 virtual slots) | type_info 0x23ab6b0
+// Class: LevelSongOverrideProperties | VTable: 0x23ab620 (18 virtual slots) | type_info 0x23ab6b0 | sizeof: 0xd0 (208 bytes)
 // C++ name: LevelSongOverrideProperties
 // Inheritance (RTTI primary bases): LevelSongOverrideProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,13 +8,20 @@
 
 class LevelSongOverrideProperties : public LevelModuleProperties {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    uint8_t u8_80; // +0x80
-    int64_t ptr_90; // +0x90
-    uint8_t u8_98; // +0x98
-    int64_t ptr_a8; // +0xa8
-    uint8_t u8_b0; // +0xb0
-    int64_t ptr_c0; // +0xc0
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    void* StartEvent; // +0x80 (LevelSongOverrideProperties :: std::string, default="")
+    char* StartEvent_data; // +0x90 (LevelSongOverrideProperties::StartEvent.__data_ :: char*)
+    void* StopEvent; // +0x98 (LevelSongOverrideProperties :: std::string, default="")
+    char* StopEvent_data; // +0xa8 (LevelSongOverrideProperties::StopEvent.__data_ :: char*)
+    void* AudioGroup; // +0xb0 (LevelSongOverrideProperties :: std::string, default="")
+    char* AudioGroup_data; // +0xc0 (LevelSongOverrideProperties::AudioGroup.__data_ :: char*)
+    bool MusicDelayForLastStandStart; // +0xc8 (LevelSongOverrideProperties :: bool, default=false)
 
     // vtable[0] @ 0x8cbff4 (104 bytes, 26 instructions)
     // strings: ["LevelSongOverrideProperties"]
@@ -23,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e50));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2572e50) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("LevelSongOverrideProperties", call_1_2, g_data_0x8cc05c);
-            sub_8cc0bc();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelSongOverrideProperties", call_1_2, &LevelSongOverrideProperties_construct_0x8cc05c);
+            LevelSongOverrideProperties_registerClass_0x8cc0bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e50));
         }
         return x0;
@@ -45,21 +52,21 @@ public:
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_LevelSongOverrideProperties;
-        if (((this->u8_b0) & 1) == 0) {
-            if (((this->u8_98) & 1) != 0) goto loc_8cc8fc;
+        if (((this->AudioGroup) & 1) == 0) {
+            if (((this->StopEvent) & 1) != 0) goto loc_8cc8fc;
             loc_8cc8cc: // loop header
-            if (((this->u8_80) & 1) != 0) {
+            if (((this->StartEvent) & 1) != 0) {
                 loc_8cc8d4: // loop header
-                operator_delete@plt(this->ptr_90);
+                operator_delete@plt(this->StartEvent_data);
             }
             loc_8cc8dc: // loop header
             return LevelModuleProperties_vfunc_2_0x5f50ac(this);
         }
-        operator_delete@plt(this->ptr_c0);
-        if (((this->u8_98) & 1) == 0) goto loc_8cc8cc;
+        operator_delete@plt(this->AudioGroup_data);
+        if (((this->StopEvent) & 1) == 0) goto loc_8cc8cc;
         loc_8cc8fc:
-        operator_delete@plt(this->ptr_a8);
-        if (((this->u8_80) & 1) != 0) goto loc_8cc8d4;
+        operator_delete@plt(this->StopEvent_data);
+        if (((this->StartEvent) & 1) != 0) goto loc_8cc8d4;
         goto loc_8cc8dc;
         // 0x8cc89c..0x8cc910: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
@@ -68,22 +75,22 @@ public:
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_LevelSongOverrideProperties;
-        if (((this->u8_b0) & 1) == 0) {
-            if (((this->u8_98) & 1) != 0) goto loc_8cc978;
+        if (((this->AudioGroup) & 1) == 0) {
+            if (((this->StopEvent) & 1) != 0) goto loc_8cc978;
             loc_8cc940: // loop header
-            if (((this->u8_80) & 1) != 0) {
+            if (((this->StartEvent) & 1) != 0) {
                 loc_8cc948: // loop header
-                operator_delete@plt(this->ptr_90);
+                operator_delete@plt(this->StartEvent_data);
             }
             loc_8cc950: // loop header
             LevelModuleProperties_vfunc_2_0x5f50ac(this);
             return operator_delete@plt(this);
         }
-        operator_delete@plt(this->ptr_c0);
-        if (((this->u8_98) & 1) == 0) goto loc_8cc940;
+        operator_delete@plt(this->AudioGroup_data);
+        if (((this->StopEvent) & 1) == 0) goto loc_8cc940;
         loc_8cc978:
-        operator_delete@plt(this->ptr_a8);
-        if (((this->u8_80) & 1) != 0) goto loc_8cc948;
+        operator_delete@plt(this->StopEvent_data);
+        if (((this->StartEvent) & 1) != 0) goto loc_8cc948;
         goto loc_8cc950;
         // 0x8cc910..0x8cc98c: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
@@ -95,10 +102,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2572e58) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelSongOverrideModule", call_1_2, g_data_0x8cc614);
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelSongOverrideModule", call_1_2, &LevelSongOverrideModule_construct_0x8cc614);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e58));
         }
         return x0;
@@ -106,9 +113,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8cc0bc (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x8cbf8c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8cc0bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto LevelSongOverrideProperties_getRtClass_0x8cbf8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e50));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2572e50) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelSongOverrideProperties", call_1_2, &LevelSongOverrideProperties_construct_0x8cc05c);
+            LevelSongOverrideProperties_registerClass_0x8cc0bc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e50));
+        }
+        return x0;
+        // 0x8cbf8c..0x8cbff4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8cc05c (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    auto LevelSongOverrideProperties_construct_0x8cc05c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(208);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_LevelSongOverrideProperties;
+        memset@plt((call_0_1 + 0x80), 0, 73);
+        return call_0_1;
+        // 0x8cc05c..0x8cc0bc: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8cc0bc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    static auto LevelSongOverrideProperties_registerClass_0x8cc0bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -124,7 +159,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("LevelSongOverrideProperties") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("LevelSongOverrideProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8cc1a4, 208, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &LevelSongOverrideProperties_buildSymbols_0x8cc1a4, 208, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -134,6 +169,65 @@ public:
         }
         return x0;
         // 0x8cc0bc..0x8cc19c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8cc1a4 (936 bytes, 234 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    static auto LevelSongOverrideProperties_buildSymbols_0x8cc1a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2572e50));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xe50) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelSongOverrideProperties", call_1_2, &LevelSongOverrideProperties_construct_0x8cc05c);
+            LevelSongOverrideProperties_registerClass_0x8cc0bc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xe50));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xe50));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xe50) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("LevelSongOverrideProperties", call_3_2, &LevelSongOverrideProperties_construct_0x8cc05c);
+            LevelSongOverrideProperties_registerClass_0x8cc0bc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xe50));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "StartEvent";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, sp, 128, vcall_6_3);
+        sso_0 = "StopEvent";
+        auto vcall_8_1 = arg0->vfunc_7(4, 1);
+        auto vcall_8_2 = arg0->vfunc_10(0, vcall_8_1, 0);
+        arg0->vfunc_13(arg1, sp, 152, vcall_8_2);
+        sso_0 = "AudioGroup";
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        arg0->vfunc_13(arg1, sp, 176, vcall_10_2);
+        auto call_12_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_12_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_12_1) + 0xb) = *(__int128*)((char*)("MusicDelayForLastStandStart") + 0xb);
+        *(__int128*)(call_12_1) = *(__int128*)("MusicDelayForLastStandStart");
+        *(uint8_t*)((char*)(call_12_1) + 0x1b) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(3, 1);
+        auto vcall_12_3 = arg0->vfunc_13(arg1, sp, 200, vcall_12_2);
+        x0 = (int64_t)(vcall_12_3);
+        if (((local_0) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        // 0x8cc1a4..0x8cc54c: 234 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23ab620) ---

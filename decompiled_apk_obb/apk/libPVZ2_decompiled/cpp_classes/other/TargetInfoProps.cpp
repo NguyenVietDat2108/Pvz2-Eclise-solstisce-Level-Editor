@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TargetInfoProps | VTable: 0x239f900 (14 virtual slots) | type_info 0x239f970
+// Class: TargetInfoProps | VTable: 0x239f900 (14 virtual slots) | type_info 0x239f970 | sizeof: 0x60 (96 bytes)
 // C++ name: TargetInfoProps
 // Inheritance (RTTI primary bases): TargetInfoProps -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,13 +8,14 @@
 
 class TargetInfoProps : public PropertySheetBase {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_30; // +0x30
-    int64_t ptr_38; // +0x38
-    int64_t ptr_48; // +0x48
-    int64_t ptr_50; // +0x50
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int64_t IgnoreZombiesFlagged; // +0x30 (TargetInfoProps :: std::vector<ZombieTestFlag>, default=[])
+    int64_t IgnoreZombiesFlagged_end; // +0x38 (TargetInfoProps::IgnoreZombiesFlagged.__end_ :: int64_t)
+    int64_t IgnoreGridItemsFlagged; // +0x48 (TargetInfoProps :: std::vector<GridItemTestFlag>, default=[])
+    int64_t IgnoreGridItemsFlagged_end; // +0x50 (TargetInfoProps::IgnoreGridItemsFlagged.__end_ :: int64_t)
 
     // vtable[0] @ 0x7f50a0 (104 bytes, 26 instructions)
     // strings: ["TargetInfoProps"]
@@ -23,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25713b8) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("TargetInfoProps", call_1_2, g_data_0x7f5108);
-            sub_7f5174();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("TargetInfoProps", call_1_2, &TargetInfoProps_construct_0x7f5108);
+            TargetInfoProps_registerClass_0x7f5174();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
         }
         return x0;
@@ -46,20 +47,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_TargetInfoProps;
-        x0 = (int64_t)(this->ptr_48);
+        x0 = (int64_t)(this->IgnoreGridItemsFlagged);
         if (x0 != 0) {
-            this->ptr_50 = x0;
+            this->IgnoreGridItemsFlagged_end = x0;
             operator_delete@plt(x0);
         }
-        x0 = (int64_t)(this->ptr_30);
+        x0 = (int64_t)(this->IgnoreZombiesFlagged);
         if (x0 != 0) {
-            this->ptr_38 = x0;
+            this->IgnoreZombiesFlagged_end = x0;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -69,12 +70,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_7f77e4;
             }
             x0 = (int64_t)(x20);
             loc_7f77e4:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -86,20 +87,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_TargetInfoProps;
-        x0 = (int64_t)(this->ptr_48);
+        x0 = (int64_t)(this->IgnoreGridItemsFlagged);
         if (x0 != 0) {
-            this->ptr_50 = x0;
+            this->IgnoreGridItemsFlagged_end = x0;
             operator_delete@plt(x0);
         }
-        x0 = (int64_t)(this->ptr_30);
+        x0 = (int64_t)(this->IgnoreZombiesFlagged);
         if (x0 != 0) {
-            this->ptr_38 = x0;
+            this->IgnoreZombiesFlagged_end = x0;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -109,12 +110,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_7f7894;
             }
             x0 = (int64_t)(x20);
             loc_7f7894:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -123,9 +124,46 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x7f5174 (5548 bytes, 1387 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x7f5038 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
-    static auto sub_7f5174(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TargetInfoProps_getRtClass_0x7f5038(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25713b8) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("TargetInfoProps", call_1_2, &TargetInfoProps_construct_0x7f5108);
+            TargetInfoProps_registerClass_0x7f5174();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        }
+        return x0;
+        // 0x7f5038..0x7f50a0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7f5108 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    auto TargetInfoProps_construct_0x7f5108(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(96);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(double*)((char*)(call_0_1) + 0x28) = simd_splat_imm(0xffffffffffffffff);
+        *(int64_t*)(call_0_1) = &vtable_TargetInfoProps;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        return call_0_1;
+        // 0x7f5108..0x7f5174: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7f5174 (5548 bytes, 1387 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto TargetInfoProps_registerClass_0x7f5174(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x26 = 0, x27 = 0;
         int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_39 = 0, local_3b = 0, local_3e = 0, local_40 = 0, local_48 = 0;
         local_30 = 0;
@@ -864,12 +902,114 @@ public:
             x0 = (int64_t)(call_159_1);
             if (x0 != 0) {
                 sso_30 = "TargetInfoProps";
-                auto vcall_160_1 = x0->vfunc_5(&sso_30, g_data_0x7f6728, 96, 0);
+                auto vcall_160_1 = x0->vfunc_5(&sso_30, &TargetInfoProps_buildSymbols_0x7f6728, 96, 0);
                 x0 = (int64_t)(vcall_160_1);
             }
         }
         return x0;
         // 0x7f5174..0x7f6720: 1387 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 36 stack-frame save/restore/adjust; 234 basic blocks (43 unwind)
+    }
+
+    // helper @ 0x7f6728 (804 bytes, 201 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto TargetInfoProps_buildSymbols_0x7f6728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25713b8) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("TargetInfoProps", call_1_2, &TargetInfoProps_construct_0x7f5108);
+            TargetInfoProps_registerClass_0x7f5174();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25713b8) = call_3_1;
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_3_1->vfunc_8("TargetInfoProps", call_3_2, &TargetInfoProps_construct_0x7f5108);
+            TargetInfoProps_registerClass_0x7f5174();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25713b8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PropertySheetBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "IgnoreZombiesFlagged";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_6_2) + 0xb) = *(__int128*)((char*)("std::vector<ZombieTestFlag>") + 0xb);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<ZombieTestFlag>");
+        *(uint8_t*)((char*)(call_6_2) + 0x1b) = 0;
+        auto call_6_3 = sub_7f78b8(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 48, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "IgnoreGridItemsFlagged";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_10_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_10_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_10_1) + 0xd) = *(__int128*)((char*)("std::vector<GridItemTestFlag>") + 0xd);
+        *(__int128*)(call_10_1) = *(__int128*)("std::vector<GridItemTestFlag>");
+        *(uint8_t*)((char*)(call_10_1) + 0x1d) = 0;
+        auto call_10_2 = sub_7f7d64(arg0, sp);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, &sso_20, 72, call_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0x7f6728..0x7f6a4c: 201 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x7f78b8 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_7f78b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ZombieTestFlag;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x7f78b8..0x7f798c: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7f7d64 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_7f7d64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_GridItemTestFlag;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x7f7d64..0x7f7e38: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x239f900) ---

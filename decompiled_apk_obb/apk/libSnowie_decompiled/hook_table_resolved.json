@@ -241,13 +241,13 @@
       "inLoop": false,
       "resolutionMode": "static_constant",
       "pvz2TargetVa": "0xabb580",
-      "pvz2TargetSymbol": "sub_abb580",
+      "pvz2TargetSymbol": "Get_ShakeBoard_0xabb580",
       "pvz2OwnerClass": null,
       "pvz2VtableSlot": null,
       "snowieDetourVa": "0x8799c",
       "snowieDetourSymbol": "sub_8799c",
       "snowieBssTrampolineVa": "0xd7e58",
-      "resolvedOrigIdentifier": "orig_pvz2_0xabb580"
+      "resolvedOrigIdentifier": "orig_pvz2_0xabb580_Get_ShakeBoard"
     },
     {
       "callSiteVa": "0x9e744",
@@ -1645,9 +1645,9 @@
     },
     {
       "bssVa": "0xd7e58",
-      "origIdentifier": "orig_pvz2_0xabb580",
+      "origIdentifier": "orig_pvz2_0xabb580_Get_ShakeBoard",
       "pvz2TargetVa": "0xabb580",
-      "pvz2TargetSymbol": "sub_abb580",
+      "pvz2TargetSymbol": "Get_ShakeBoard_0xabb580",
       "snowieDetourVa": "0x8799c",
       "snowieDetourSymbol": "sub_8799c",
       "indirectCallCount": 1,

@@ -137,52 +137,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x629054 (104 bytes, 26 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_629054(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x8 = 0;
-        x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d00));
-        if (x8 == 0) {
-            operator_new@plt(40);
-            sub_1094f04();
-            x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d00));
-        }
-        auto call_2_1 = sub_1095244(x8, *(int32_t*)((char*)(arg0) + 0x54));
-        *(int32_t*)((char*)(arg0) + 0x50) = ((int32_t)(call_2_1));
-        return call_2_1;
-        // 0x629054..0x6290bc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x806154 (232 bytes, 58 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
-    static auto sub_806154(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x20 = 0;
-        int64_t local_10 = 0, local_8 = 0;
-        auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(arg0);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (arg0 + 272), /* sret_x8= */ &local_10);
-        auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(&local_10);
-        x20 = (int64_t)(call_0_1);
-        if (((call_0_3) & 1) == 0) {
-            auto call_1_1 = RtWeakPtr_GetTableId_0x14d9178(&local_10);
-            auto call_1_2 = RtObjectIdMgr_GetTable_0x14f31a4(x20, ((int32_t)(call_1_1)));
-            x0 = (int64_t)(call_1_2);
-            if (x0 != 0) {
-                auto call_2_1 = RtDbTable_ResolveWeakPtr_0x14ede00(x0, &local_10);
-                x20 = (int64_t)(call_2_1);
-                goto loc_8061c4;
-            }
-        }
-        x20 = 0;
-        loc_8061c4:
-        RtWeakPtr_Reset_0x14d9154(&local_10);
-        sub_13f6218(x20, *(int32_t*)((char*)(arg0) + 0x50), /* sret_x8= */ &local_8);
-        sub_14d91c8((arg0 + 296), &local_8);
-        auto call_4_4 = RtWeakPtr_Reset_0x14d9154(&local_8);
-        x0 = (int64_t)(call_4_4);
-        return x0;
-        // 0x806154..0x80623c: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
-    }
-
     // helper @ 0x874578 (128 bytes, 32 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
     static auto sub_874578(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

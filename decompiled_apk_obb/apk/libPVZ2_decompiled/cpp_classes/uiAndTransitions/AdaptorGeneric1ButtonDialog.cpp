@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorGeneric1ButtonDialog | VTable: 0x237a280 (101 virtual slots) | type_info 0x237a630
+// Class: AdaptorGeneric1ButtonDialog | VTable: 0x237a280 (101 virtual slots) | type_info 0x237a630 | sizeof: 0x1b0 (432 bytes)
 // C++ name: AdaptorGeneric1ButtonDialog
 // Inheritance (RTTI primary bases): AdaptorGeneric1ButtonDialog -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -30,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256a660) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorGeneric1ButtonDialog", call_1_2, g_data_0x5e6028);
-            sub_5e6068();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGeneric1ButtonDialog", call_1_2, &AdaptorGeneric1ButtonDialog_construct_0x5e6028);
+            AdaptorGeneric1ButtonDialog_registerClass_0x5e6068();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
         }
         return x0;
@@ -218,9 +218,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5e6068 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5e5f58 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5e6068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorGeneric1ButtonDialog_getRtClass_0x5e5f58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a660) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGeneric1ButtonDialog", call_1_2, &AdaptorGeneric1ButtonDialog_construct_0x5e6028);
+            AdaptorGeneric1ButtonDialog_registerClass_0x5e6068();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        }
+        return x0;
+        // 0x5e5f58..0x5e5fc0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5e6028 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_construct_0x5e6028(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(432);
+        sub_5e62e0();
+        return call_0_1;
+        // 0x5e6028..0x5e6068: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5e6068 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto AdaptorGeneric1ButtonDialog_registerClass_0x5e6068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -236,7 +262,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("AdaptorGeneric1ButtonDialog") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorGeneric1ButtonDialog");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x5e6150, 432, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorGeneric1ButtonDialog_buildSymbols_0x5e6150, 432, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -246,6 +272,131 @@ public:
         }
         return x0;
         // 0x5e6068..0x5e6148: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5e6150 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto AdaptorGeneric1ButtonDialog_buildSymbols_0x5e6150(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a660) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorGeneric1ButtonDialog", call_1_2, &AdaptorGeneric1ButtonDialog_construct_0x5e6028);
+            AdaptorGeneric1ButtonDialog_registerClass_0x5e6068();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a660) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorGeneric1ButtonDialog", call_3_2, &AdaptorGeneric1ButtonDialog_construct_0x5e6028);
+            AdaptorGeneric1ButtonDialog_registerClass_0x5e6068();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a660));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x5e6150..0x5e62e0: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5e62e0 (356 bytes, 89 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto sub_5e62e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0;
+        sub_81c094(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorGeneric1ButtonDialog + 840)), 1, (&vtable_AdaptorGeneric1ButtonDialog + 928));
+        *(int64_t*)(arg0) = &vtable_AdaptorGeneric1ButtonDialog;
+        *(__int128*)((char*)(arg0) + 0xb8) = fv0_2;
+        local_10 = 0;
+        local_20 = 0;
+        auto call_0_3 = operator_new@plt(32);
+        *(uint8_t*)((char*)(call_0_3) + 0x17) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_0_3) + 0xf) = *(int64_t*)((char*)("DialogButtonAcknowledge") + 0xf);
+        *(__int128*)(call_0_3) = *(__int128*)("DialogButtonAcknowledge");
+        *(int64_t*)((char*)(arg0) + 0x110) = 0;
+        *(int64_t*)((char*)(arg0) + 0x118) = 0;
+        *(int64_t*)((char*)(arg0) + 0x120) = 0;
+        auto call_0_4 = operator_new@plt(24);
+        *(int64_t*)((char*)(arg0) + 0x110) = call_0_4;
+        *(int64_t*)((char*)(arg0) + 0x118) = call_0_4;
+        *(int64_t*)((char*)(arg0) + 0x120) = (call_0_4 + 24);
+        *(int64_t*)(call_0_4) = 0;
+        *(int64_t*)((char*)(call_0_4) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_4) + 0x10) = 0;
+        auto call_0_5 = operator_new@plt(32);
+        *(int64_t*)((char*)(call_0_4) + 0x10) = call_0_5;
+        *(int64_t*)((char*)(call_0_5) + 0xf) = *(int64_t*)((char*)(call_0_3) + 0xf);
+        *(__int128*)(call_0_5) = *(__int128*)(call_0_3);
+        *(__int128*)(call_0_4) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_0_5) + 0x17) = 0;
+        *(int64_t*)((char*)(arg0) + 0x118) = (*(int64_t*)((char*)(arg0) + 0x118) + 24);
+        operator_delete@plt(local_20);
+        *(int64_t*)((char*)(arg0) + 0x150) = 0;
+        auto call_0_7 = memset@plt((arg0 + 352), 0, 72);
+        x0 = (int64_t)(call_0_7);
+        return x0;
+        // 0x5e62e0..0x5e6444: 89 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 7 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x5e6548 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_0xb8_vfunc_0_0x5e6548(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorGeneric1ButtonDialog_vfunc_2_0x5e6444((this - 184));
+        // 0x5e6548..0x5e6550: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5e6550 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_0xc0_vfunc_0_0x5e6550(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorGeneric1ButtonDialog_vfunc_2_0x5e6444((this - 192));
+        // 0x5e6550..0x5e6558: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5e657c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_0xb8_vfunc_1_0x5e657c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorGeneric1ButtonDialog_vfunc_2_0x5e6444((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x5e657c..0x5e65a4: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5e65a4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_0xc0_vfunc_1_0x5e65a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorGeneric1ButtonDialog_vfunc_2_0x5e6444((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x5e65a4..0x5e65cc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5e6644 (120 bytes, 30 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorGeneric1ButtonDialog_0xb8_vfunc_4_0x5e6644(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x19 = (int64_t)((this - 184));
+        if (((int32_t)(arg1)) == 0) {
+            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x150));
+            if (x0 == 0) goto loc_5e6690;
+            x0->vfunc_6();
+        }
+        x19->vfunc_44(0);
+        return sub_81c54c(x19);
+        loc_5e6690:
+        auto call_4_1 = __cxa_allocate_exception@plt(8);
+        *(int64_t*)(call_4_1) = (vtable_for_std_bad_function_call + 16);
+        __cxa_throw@plt(call_4_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
+        // 0x5e6644..0x5e66bc: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x237a280) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: StormZombieSpawnerProps | VTable: 0x23c90d8 (16 virtual slots) | type_info 0x23c9160
+// Class: StormZombieSpawnerProps | VTable: 0x23c90d8 (16 virtual slots) | type_info 0x23c9160 | sizeof: 0x90 (144 bytes)
 // C++ name: StormZombieSpawnerProps
 // Inheritance (RTTI primary bases): StormZombieSpawnerProps -> ZombieSpawnerActionProps -> WaveActionProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveActionProperties)
@@ -8,9 +8,20 @@
 
 class StormZombieSpawnerProps : public ZombieSpawnerActionProps {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_58; // +0x58
-    int64_t ptr_60; // +0x60
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int64_t NotificationEvents; // +0x40 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int64_t Zombies; // +0x58 (StormZombieSpawnerProps :: std::vector<StormZombieInstruction>, default=[])
+    int64_t Zombies_end; // +0x60 (StormZombieSpawnerProps::Zombies.__end_ :: int64_t)
+    int32_t AdditionalPlantfood; // +0x70 (StormZombieSpawnerProps :: long, default=0)
+    int32_t GroupSize; // +0x74 (StormZombieSpawnerProps :: long, default=1)
+    float TimeBetweenGroups; // +0x78 (StormZombieSpawnerProps :: float, default=1)
+    float TimeBeforeFullSpawn; // +0x7c (StormZombieSpawnerProps :: float, default=3.4028235e+38)
+    int32_t ColumnStart; // +0x80 (StormZombieSpawnerProps :: long, default=5)
+    int32_t ColumnEnd; // +0x84 (StormZombieSpawnerProps :: long, default=8)
+    int32_t Type; // +0x88 (StormZombieSpawnerProps :: StormType, default="sandstorm")
 
     // vtable[0] @ 0xa73604 (104 bytes, 26 instructions)
     // strings: ["StormZombieSpawnerProps"]
@@ -19,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577d88) = call_1_1;
-            auto call_1_2 = sub_8d0554();
-            call_1_1->vfunc_8("StormZombieSpawnerProps", call_1_2, g_data_0xa7366c);
-            sub_a736f0();
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("StormZombieSpawnerProps", call_1_2, &StormZombieSpawnerProps_construct_0xa7366c);
+            StormZombieSpawnerProps_registerClass_0xa736f0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
         }
         return x0;
@@ -42,20 +53,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StormZombieSpawnerProps;
-        x21 = (int64_t)(this->ptr_58);
+        x21 = (int64_t)(this->Zombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_60);
+            x20 = (int64_t)(this->Zombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 16));
                     x20 = (int64_t)((x20 - 16));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_58);
+                x0 = (int64_t)(this->Zombies);
                 goto loc_a75600;
             }
             x0 = (int64_t)(x21);
             loc_a75600:
-            this->ptr_60 = x21;
+            this->Zombies_end = x21;
             operator_delete@plt(x0);
         }
         return WaveActionProperties_vfunc_2_0x5e4e58(this);
@@ -67,20 +78,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StormZombieSpawnerProps;
-        x21 = (int64_t)(this->ptr_58);
+        x21 = (int64_t)(this->Zombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_60);
+            x20 = (int64_t)(this->Zombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 16));
                     x20 = (int64_t)((x20 - 16));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_58);
+                x0 = (int64_t)(this->Zombies);
                 goto loc_a75674;
             }
             x0 = (int64_t)(x21);
             loc_a75674:
-            this->ptr_60 = x21;
+            this->Zombies_end = x21;
             operator_delete@plt(x0);
         }
         WaveActionProperties_vfunc_2_0x5e4e58(this);
@@ -95,11 +106,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d80));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577d80) = call_1_1;
-            auto call_1_2 = sub_8d025c();
-            call_1_1->vfunc_8("StormZombieSpawner", call_1_2, g_data_0xa72ff4);
-            sub_a73088();
+            auto call_1_2 = ZombieSpawnerAction_getRtClass_0x8d025c();
+            call_1_1->vfunc_8("StormZombieSpawner", call_1_2, &StormZombieSpawner_construct_0xa72ff4);
+            StormZombieSpawner_registerClass_0xa73088();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d80));
         }
         return x0;
@@ -112,9 +123,9 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_58);
-        x23 = (int64_t)(this->ptr_60);
-        if (x0->ptr_58 != x0->ptr_60) {
+        x19 = (int64_t)(this->Zombies);
+        x23 = (int64_t)(this->Zombies_end);
+        if (x0->Zombies != x0->Zombies_end) {
             x24 = (int64_t)((arg1 + 8));
             do {
                 x21 = (int64_t)RtWeakPtr_Resolve(x19);
@@ -173,58 +184,44 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8d0610 (224 bytes, 56 instructions, role=helper_d2, classCallers=13)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8d0610(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieSpawnerActionProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8d06f8, 88, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8d0610..0x8d06f0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xa73088 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xa7359c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a73088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto StormZombieSpawnerProps_getRtClass_0xa7359c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "StormZombieSpawner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa73158, 88, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577d88) = call_1_1;
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("StormZombieSpawnerProps", call_1_2, &StormZombieSpawnerProps_construct_0xa7366c);
+            StormZombieSpawnerProps_registerClass_0xa736f0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
         }
         return x0;
-        // 0xa73088..0xa73150: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xa7359c..0xa73604: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa736f0 (828 bytes, 207 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xa7366c (132 bytes, 33 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a736f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto StormZombieSpawnerProps_construct_0xa7366c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        sub_8ae3a8();
+        memset@plt((call_0_1 + 16), 0, 72);
+        *(int64_t*)((char*)(call_0_1) + 0x68) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0x100000000;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        *(int64_t*)(call_0_1) = &vtable_StormZombieSpawnerProps;
+        *(double*)((char*)(call_0_1) + 0x78) = 1.4044472580335308e+306;
+        *(double*)((char*)(call_0_1) + 0x80) = 1.697596633e-313;
+        *(int32_t*)((char*)(call_0_1) + 0x88) = 0;
+        return call_0_1;
+        // 0xa7366c..0xa736f0: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa736f0 (828 bytes, 207 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto StormZombieSpawnerProps_registerClass_0xa736f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_20 = 0;
@@ -284,7 +281,7 @@ public:
             x0 = (int64_t)(call_20_1);
             if (x0 != 0) {
                 sso_20 = "StormZombieInstruction";
-                x0->vfunc_5(&sso_20, g_data_0xa73a34, 16, 0);
+                x0->vfunc_5(&sso_20, &StormZombieInstruction_buildSymbols_0xa73a34, 16, 0);
             }
         }
         auto call_23_1 = sub_1624024();
@@ -300,7 +297,7 @@ public:
                 *(int64_t*)((char*)(call_25_1) + 0xf) = *(int64_t*)((char*)("StormZombieSpawnerProps") + 0xf);
                 *(__int128*)(call_25_1) = *(__int128*)("StormZombieSpawnerProps");
                 *(uint8_t*)((char*)(call_25_1) + 0x17) = 0;
-                auto vcall_25_2 = x19->vfunc_5(&local_20, g_data_0xa73c44, 144, 0);
+                auto vcall_25_2 = x19->vfunc_5(&local_20, &StormZombieSpawnerProps_buildSymbols_0xa73c44, 144, 0);
                 x0 = (int64_t)(vcall_25_2);
                 if (((local_20) & 1) != 0) {
                     auto call_26_1 = operator_delete@plt(local_30);
@@ -310,6 +307,154 @@ public:
         }
         return x0;
         // 0xa736f0..0xa73a2c: 207 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 49 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xa73a34 (528 bytes, 132 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto StormZombieInstruction_buildSymbols_0xa73a34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
+        local_18 = 0;
+        local_18 = 8;
+        local_28 = 0;
+        std::string sso_0 = "RtWeakPtr<ZombieType>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_0_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_0_3 = arg0->vfunc_10(3, call_0_2, 0);
+        x21 = (int64_t)(vcall_0_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &local_18, 0, x21);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        std::string sso_30 = "HasPlantfood";
+        auto vcall_6_1 = arg0->vfunc_7(3, 1);
+        auto vcall_6_2 = arg0->vfunc_13(arg1, &sso_30, 8, vcall_6_1);
+        x0 = (int64_t)(vcall_6_2);
+        return x0;
+        // 0xa73a34..0xa73c44: 132 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xa73c44 (1468 bytes, 367 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto StormZombieSpawnerProps_buildSymbols_0xa73c44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577d88) = call_1_1;
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("StormZombieSpawnerProps", call_1_2, &StormZombieSpawnerProps_construct_0xa7366c);
+            StormZombieSpawnerProps_registerClass_0xa736f0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577d88) = call_3_1;
+            auto call_3_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_3_1->vfunc_8("StormZombieSpawnerProps", call_3_2, &StormZombieSpawnerProps_construct_0xa7366c);
+            StormZombieSpawnerProps_registerClass_0xa736f0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
+        *(__int128*)(call_4_1) = *(__int128*)("ZombieSpawnerActionProps");
+        *(uint8_t*)((char*)(call_4_1) + 0x18) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 14;
+        local_21 = 0x736569626d6f5a;
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x22) = 62;
+        *(uint16_t*)((char*)(call_6_2) + 0x20) = 28271;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<StormZombieInstruction>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<StormZombieInstruction>") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x23) = 0;
+        auto call_6_3 = sub_a75700(arg0, sp);
+        arg0->vfunc_13(arg1, &local_20, 88, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        std::string sso_20 = "AdditionalPlantfood";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 112, vcall_10_1);
+        sso_20 = "GroupSize";
+        auto vcall_12_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 116, vcall_12_1);
+        sso_20 = "TimeBetweenGroups";
+        auto vcall_14_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 120, vcall_14_1);
+        sso_20 = "TimeBeforeFullSpawn";
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 124, vcall_16_1);
+        sso_20 = "ColumnStart";
+        auto vcall_18_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 128, vcall_18_1);
+        sso_20 = "ColumnEnd";
+        auto vcall_20_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 132, vcall_20_1);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 8;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 18;
+        local_30 = 0;
+        local_21 = 0x65707954;
+        local_10 = 0;
+        std::string sso_0 = "StormType";
+        auto call_22_1 = sub_161b22c(arg0, sp);
+        auto vcall_22_2 = arg0->vfunc_13(arg1, &local_20, 136, call_22_1);
+        x0 = (int64_t)(vcall_22_2);
+        if (((local_20) & 1) != 0) {
+            auto call_25_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_25_1);
+        }
+        return x0;
+        // 0xa73c44..0xa74200: 367 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 44 basic blocks (8 unwind)
+    }
+
+    // helper @ 0xa75700 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a75700(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_StormZombieInstruction;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0xa75700..0xa757d4: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x23c90d8) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIMessageBar | VTable: 0x24d21c0 (103 virtual slots) | type_info 0x24d25a0
+// Class: HotUIMessageBar | VTable: 0x24d21c0 (103 virtual slots) | type_info 0x24d25a0 | sizeof: 0x218 (536 bytes)
 // C++ name: HotUIMessageBar
 // Inheritance (RTTI primary bases): HotUIMessageBar -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,7 +8,18 @@
 
 class HotUIMessageBar : public HotUIWidget {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (12 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     int64_t ptr_210; // +0x210
 
     // vtable[0] @ 0x1403d20 (104 bytes, 26 instructions)
@@ -18,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593ed8) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUIMessageBar", call_1_2, g_data_0x1403d88);
-            sub_1403ddc();
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIMessageBar", call_1_2, &HotUIMessageBar_construct_0x1403d88);
+            HotUIMessageBar_registerClass_0x1403ddc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
         }
         return x0;
@@ -95,9 +106,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1403ddc (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x1403cb8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
-    static auto sub_1403ddc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIMessageBar_getRtClass_0x1403cb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593ed8) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIMessageBar", call_1_2, &HotUIMessageBar_construct_0x1403d88);
+            HotUIMessageBar_registerClass_0x1403ddc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        }
+        return x0;
+        // 0x1403cb8..0x1403d20: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1403d88 (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    auto HotUIMessageBar_construct_0x1403d88(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(536);
+        sub_69d3dc();
+        *(int64_t*)(call_0_1) = &vtable_HotUIMessageBar;
+        *(int64_t*)((char*)(call_0_1) + 0x210) = 0;
+        return call_0_1;
+        // 0x1403d88..0x1403ddc: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1403ddc (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto HotUIMessageBar_registerClass_0x1403ddc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -106,12 +145,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUIMessageBar";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1403ea8, 536, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUIMessageBar_buildSymbols_0x1403ea8, 536, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x1403ddc..0x1403ea0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1403ea8 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto HotUIMessageBar_buildSymbols_0x1403ea8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593ed8) = call_1_1;
+            auto call_1_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_1_1->vfunc_8("HotUIMessageBar", call_1_2, &HotUIMessageBar_construct_0x1403d88);
+            HotUIMessageBar_registerClass_0x1403ddc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593ed8) = call_3_1;
+            auto call_3_2 = HotUIWidget_getRtClass_0x8b9b80();
+            call_3_1->vfunc_8("HotUIMessageBar", call_3_2, &HotUIMessageBar_construct_0x1403d88);
+            HotUIMessageBar_registerClass_0x1403ddc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593ed8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIWidget";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1403ea8..0x1404034: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x142f4e4 (264 bytes, 66 instructions, role=helper_d1, classCallers=2)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantButtercup | VTable: 0x2486068 (121 virtual slots) | type_info 0x2486430
+// Class: PlantButtercup | VTable: 0x2486068 (121 virtual slots) | type_info 0x2486430 | sizeof: 0x58 (88 bytes)
 // C++ name: PlantButtercup
 // Inheritance (RTTI primary bases): PlantButtercup -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -28,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2588270) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantButtercup", call_1_2, g_data_0x1003c5c);
-            sub_1003ccc();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantButtercup", call_1_2, &PlantButtercup_construct_0x1003c5c);
+            PlantButtercup_registerClass_0x1003ccc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
         }
         return x0;
@@ -179,7 +179,7 @@ public:
                     do {
                         x23 = (int64_t)(*(int64_t*)(x26));
                         if (x23 != 0) {
-                            auto call_20_1 = sub_c36fe4();
+                            auto call_20_1 = Zombie_getRtClass_0xc36fe4();
                             auto vcall_20_2 = x23->vfunc_4(call_20_1);
                             if (((vcall_20_2) & 1) != 0) {
                                 *(__int128*)(&local_0) = *(double*)((char*)(x23) + 0x18);
@@ -191,7 +191,7 @@ public:
                                 RtWeakPtr_CopyAssign_0x14d920c(&local_18, (x23 + 8));
                                 RtWeakPtr_InitNull_0x14d90dc(&local_20);
                                 RtWeakPtr_CopyAssign_0x14d920c(&local_20, &local_18);
-                                sub_10048fc(this, &local_30, *(__int128*)(&local_0), *(float*)(&local_4), *(float*)((char*)(x23) + 0x20));
+                                Get_ButtercupProjectile_0x10048fc(this, &local_30, *(__int128*)(&local_0), *(float*)(&local_4), *(float*)((char*)(x23) + 0x20));
                                 RtWeakPtr_Reset_0x14d9154(&local_20);
                                 RtWeakPtr_Reset_0x14d9154(&local_18);
                                 RtWeakPtr_Reset_0x14d9154(&local_30);
@@ -203,7 +203,7 @@ public:
                 }
                 RtWeakPtr_InitNull_0x14d90dc(&local_10);
                 RtWeakPtr_InitNull_0x14d90dc(&local_28);
-                sub_10048fc(this, &local_10, ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x22) << 6))) + 232)))))), ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x21) * ((int32_t)x25)))) + 222)))))), 0.0f);
+                Get_ButtercupProjectile_0x10048fc(this, &local_10, ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x22) << 6))) + 232)))))), ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x21) * ((int32_t)x25)))) + 222)))))), 0.0f);
                 RtWeakPtr_Reset_0x14d9154(&local_28);
                 RtWeakPtr_Reset_0x14d9154(&local_10);
                 x0 = (int64_t)(local_38);
@@ -259,17 +259,17 @@ public:
                     auto call_3_1 = sub_5d8abc(&local_18);
                     if (((call_3_1) & 1) != 0) {
                         x21 = (int64_t)RtWeakPtr_Resolve(&local_18);
-                        auto call_8_2 = sub_1004090(this);
-                        auto vcall_8_3 = x21->vfunc_90(*(float*)((char*)(call_8_2) + 0x218));
+                        ButtercupProps* props_8_2 = Get_ButtercupProps_0x1004090(this);
+                        auto vcall_8_3 = x21->vfunc_90(*(float*)((char*)(props_8_2) + 0x218));
                         *(float*)(&local_8) = vcall_8_3;
                         *(float*)(&local_c) = d1;
                         *(float*)(&local_10) = s2;
-                        auto call_8_4 = sub_1004090(this);
-                        *(float*)(&local_8) = (vcall_8_3 + (*(float*)((char*)(call_8_4) + 0x1c4) * -64.0f));
-                        sub_9b1718((vcall_8_3 + (*(float*)((char*)(call_8_4) + 0x1c4) * -64.0f)), d1, /* sret_x8= */ &local_20);
+                        ButtercupProps* props_8_4 = Get_ButtercupProps_0x1004090(this);
+                        *(float*)(&local_8) = (vcall_8_3 + (props_8_4->AmountToAimLeftOfZombie * -64.0f));
+                        sub_9b1718((vcall_8_3 + (props_8_4->AmountToAimLeftOfZombie * -64.0f)), d1, /* sret_x8= */ &local_20);
                         if (((int32_t)(local_20)) == -1) {
                             if (((int32_t)(local_24)) == -1) {
-                                local_8 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+                                local_8 = (int64_t)(this->m_plant->m_position);
                                 local_10 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x20))));
                             }
                         }
@@ -279,8 +279,8 @@ public:
                             RtWeakPtr_CopyAssign_0x14d920c(sp, &local_18);
                             RtWeakPtr_CopyAssign_0x14d920c((x19 + 392), sp);
                             RtWeakPtr_Reset_0x14d9154(sp);
-                            auto call_14_5 = sub_1004090(this);
-                            sub_100475c(this, x19, &local_8, (call_14_5 + 496));
+                            ButtercupProps* props_14_5 = Get_ButtercupProps_0x1004090(this);
+                            sub_100475c(this, x19, &local_8, (props_14_5 + 496));
                         }
                     }
                 }
@@ -315,18 +315,18 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(this);
         if (arg2 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg2->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if (((x0) & 1) != 0) {
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = arg2->vfunc_4(call_2_1);
                 x0 = (int64_t)(vcall_2_2);
                 if (((x0) & 1) != 0) {
                     auto vcall_3_1 = this->vfunc_110(arg2) /* PlantButtercup::vfunc_110 */;
                     x0 = (int64_t)(vcall_3_1);
                     if (((x0) & 1) != 0) {
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+                        this->m_plant->m_currentPlantActionIdx = 0;
                         auto call_4_1 = sub_1271f48(this->m_plant);
                         if (((call_4_1) & 1) != 0) {
                             auto vcall_5_1 = this->vfunc_16() /* PlantButtercup::vfunc_16 */;
@@ -335,7 +335,7 @@ public:
                             auto vcall_6_1 = this->vfunc_18(arg2, 0) /* PlantButtercup::vfunc_18 */;
                             x0 = (int64_t)(vcall_6_1);
                         }
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                        this->m_plant->m_currentPlantActionIdx = -1;
                     }
                 }
             }
@@ -358,7 +358,7 @@ public:
         int64_t local_10 = 0, local_8 = 0;
         x22 = (int64_t)(*(int64_t*)(arg1));
         if (x22 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = x22->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
                 auto vcall_2_1 = this->vfunc_110(x22) /* PlantButtercup::vfunc_110 */;
@@ -395,35 +395,35 @@ public:
                         }
                         RtWeakPtr_Reset_0x14d9154(&local_10);
                         RtWeakPtr_Reset_0x14d9154(&local_8);
-                        auto call_12_3 = sub_bc1444();
+                        auto call_12_3 = ZombiePirateBarrel_getRtClass_0xbc1444();
                         auto vcall_12_4 = x22->vfunc_4(call_12_3);
                         if (((vcall_12_4) & 1) != 0) {
-                            auto call_13_1 = sub_bc1444();
+                            auto call_13_1 = ZombiePirateBarrel_getRtClass_0xbc1444();
                             auto vcall_13_2 = x22->vfunc_4(call_13_1);
                             if (((vcall_13_2) & 1) != 0) {
                                 x22 = (int64_t)RtWeakPtr_Resolve((x22 + 1104));
                                 if (x22 == 0) goto loc_1005228;
                             }
                         }
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+                        this->m_plant->m_currentPlantActionIdx = 0;
                         auto call_19_1 = sub_1271f48(this->m_plant);
                         if (((call_19_1) & 1) != 0) {
                             this->vfunc_16() /* PlantButtercup::vfunc_16 */;
                         } else {
                             this->vfunc_18(x22, 0) /* PlantButtercup::vfunc_18 */;
                         }
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                        this->m_plant->m_currentPlantActionIdx = -1;
                     }
                     if (x22 != 0) {
                         if ((((int32_t)(*(int64_t*)((char*)(arg1) + 0x10))) & 1) != 0) {
-                            *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+                            this->m_plant->m_currentPlantActionIdx = 0;
                             auto call_25_1 = sub_1271f48(this->m_plant);
                             if (((call_25_1) & 1) != 0) {
                                 this->vfunc_16() /* PlantButtercup::vfunc_16 */;
                             } else {
                                 this->vfunc_18(x22, 0) /* PlantButtercup::vfunc_18 */;
                             }
-                            *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                            this->m_plant->m_currentPlantActionIdx = -1;
                         }
                     }
                 }
@@ -440,22 +440,22 @@ public:
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
     virtual auto vfunc_81(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
                 if (((vcall_2_2) & 1) != 0) {
                     auto vcall_3_1 = this->vfunc_110(arg1) /* PlantButtercup::vfunc_110 */;
                     if (((vcall_3_1) & 1) != 0) {
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+                        this->m_plant->m_currentPlantActionIdx = 0;
                         auto call_4_1 = sub_1271f48(this->m_plant);
                         if (((call_4_1) & 1) != 0) {
                             this->vfunc_16() /* PlantButtercup::vfunc_16 */;
                         } else {
                             this->vfunc_18(arg1, 0) /* PlantButtercup::vfunc_18 */;
                         }
-                        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                        this->m_plant->m_currentPlantActionIdx = -1;
                     }
                 }
             }
@@ -498,14 +498,14 @@ public:
         if (arg1 != 0) {
             auto vcall_1_1 = this->vfunc_110(arg1) /* PlantButtercup::vfunc_110 */;
             if (((vcall_1_1) & 1) != 0) {
-                *(int32_t*)((char*)(this->m_plant) + 0x108) = 0;
+                this->m_plant->m_currentPlantActionIdx = 0;
                 auto call_2_1 = sub_1271f48(this->m_plant);
                 if (((call_2_1) & 1) != 0) {
                     this->vfunc_16() /* PlantButtercup::vfunc_16 */;
                 } else {
                     this->vfunc_18(arg1, 0) /* PlantButtercup::vfunc_18 */;
                 }
-                *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                this->m_plant->m_currentPlantActionIdx = -1;
             }
         }
         return 0;
@@ -538,7 +538,7 @@ public:
         goto loc_1003f78;
         loc_1003fd4:
         x9 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x24));
-        x10 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x10 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x10)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x9) & 1) != 0) goto loc_1003ff4;
         }
@@ -546,8 +546,8 @@ public:
         if ((((int32_t)x10) & 1) == 0) goto loc_1003fa8;
         if ((((int32_t)x9) & (1ULL << 1)) == 0) goto loc_1003fa8;
         loc_1003ff4:
-        auto call_13_1 = sub_1004090(this);
-        auto call_13_2 = sub_1366e28((call_13_1 + 456), arg1);
+        ButtercupProps* props_13_1 = Get_ButtercupProps_0x1004090(this);
+        auto call_13_2 = sub_1366e28((props_13_1 + 456), arg1);
         if (((call_13_2) & 1) != 0) goto loc_1003fa4;
         auto call_14_1 = sub_c3e204(arg1);
         if (((call_14_1) & 1) != 0) goto loc_1003fa4;
@@ -578,33 +578,6 @@ public:
         *(int64_t*)((char*)(arg0) + 0x2f0) = *(int64_t*)((char*)(arg2) + 0x28);
         return;
         // 0x5c70e8..0x5c7124: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xaa3074 (264 bytes, 66 instructions, role=helper_d1, classCallers=13)
-    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
-    static auto sub_aa3074(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_30 = 0, local_4 = 0;
-        auto v0_1 = &vtable_std_function_func_Board_FindRegionWithFlags_Sexy_SexyVector3_const_BoardRegionFlags_3_std_allocator_Board_FindRegionWithFlags_Sexy_SexyVector3_const_BoardRegionFlags_3_bool_BoardRegion;
-        local_10 = (int64_t)((v0_1 + 16));
-        float fv0_2 = ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0x4))) * 76))) + 222))))));
-        *(float*)(&local_0) = ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)(*(int32_t*)(arg1))) << 6))) + 232))))));
-        *(float*)(&local_4) = fv0_2;
-        auto call_0_3 = sub_aad2c0(arg0, sp, &local_10);
-        x0 = (int64_t)(local_30);
-        x19 = (int64_t)(call_0_3);
-        if (&local_10 != x0) {
-            if (x0 == 0) goto loc_aa3114;
-            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
-            goto loc_aa3110;
-        }
-        x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
-        loc_aa3110:
-        ((auto(*)(...))(x8))(x0);
-        loc_aa3114:
-        x0 = (int64_t)((x19 != 0));
-        return x0;
-        // 0xaa3074..0xaa317c: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
     // helper @ 0xb043cc (220 bytes, 55 instructions, role=helper_d1, classCallers=10)
@@ -641,111 +614,15 @@ public:
         // 0xb043cc..0xb044a8: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
     }
 
-    // helper @ 0xbc1444 (104 bytes, 26 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_0bb40f0-0beeb40.asm | functions_cpp/libPVZ2_0bb40f0-0beeb40.cpp
-    static auto sub_bc1444(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257e3c0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257e3c0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombiePirateBarrel", call_1_2, g_data_0xbc1514);
-            sub_bc1584();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257e3c0));
-        }
-        return x0;
-        // 0xbc1444..0xbc14ac: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    // helper @ 0xc9e848 (8 bytes, 2 instructions, role=helper_d2, classCallers=5)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c9e848(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(float*)((char*)(arg0) + 0x80) = farg0;
+        return;
+        // 0xc9e848..0xc9e850: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xbc1584 (888 bytes, 222 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_0bb40f0-0beeb40.asm | functions_cpp/libPVZ2_0bb40f0-0beeb40.cpp
-    static auto sub_bc1584(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
-        int64_t local_10 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_68 = 0, local_78 = 0, local_80 = 0, local_a8 = 0, local_b0 = 0, local_c0 = 0, local_c8 = 0, local_d0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_28 = "ZombiePirateBarrel";
-                x0->vfunc_5(&sso_28, g_data_0xbc1904, 1120, 0);
-            }
-        }
-        x19 = (int64_t)(*(int64_t*)(&g_data_0x256a0e0));
-        if (x19 == 0) {
-            auto call_5_1 = operator_new@plt(56);
-            *(int64_t*)((char*)(x20) + 0xe0) = call_5_1;
-            *(int64_t*)((char*)(call_5_1) + 0x10) = 0;
-            *(int64_t*)((char*)(call_5_1) + 0x18) = 0;
-            *(int64_t*)((char*)(call_5_1) + 0x30) = 0;
-            *(int64_t*)(call_5_1) = &vtable_StateMachineTableBuilder;
-            *(int64_t*)((char*)(call_5_1) + 0x8) = 0;
-            *(int64_t*)((call_5_1 + 0x28)) = 0;
-            *(int64_t*)((char*)(call_5_1) + 0x20) = (call_5_1 + 0x28);
-            x19 = (int64_t)(call_5_1);
-        }
-        x22 = (int64_t)(&local_28);
-        if (*(int64_t*)(&g_data_0x257e3c0) == 0) {
-            auto call_7_1 = sub_163a068();
-            *(int64_t*)((char*)(x23) + 0x3c0) = call_7_1;
-            auto call_7_2 = sub_c36fe4();
-            call_7_1->vfunc_8("ZombiePirateBarrel", call_7_2, g_data_0xbc1514);
-            sub_bc1584();
-        }
-        auto call_8_1 = sub_ac745c(x19);
-        local_10 = 0;
-        local_10 = 30;
-        *(__int128*)(&local_38) = *(__int128*)(&g_data_0x1bcf4e0) /* rodata 0x1bcf4e0: i32x4={1632, 0, 1, 0} */;
-        local_28 = 16;
-        *(__int128*)(&local_68) = *(__int128*)(&g_data_0x1bcf4f0) /* rodata 0x1bcf4f0: i32x4={1640, 0, 1, 0} */;
-        std::string sso_10 = "ZS_B_BarrelIdle";
-        local_48 = 0;
-        local_50 = 1;
-        local_30 = (int64_t)(&vtable_Sexy_Delegate1_ZombieState);
-        local_78 = 0;
-        local_80 = 1;
-        *(__int128*)((char*)(x22) + 0x70) = *(__int128*)(&g_data_0x1bcf500) /* rodata 0x1bcf500: i32x4={1648, 0, 1, 0} */;
-        local_a8 = 0;
-        local_b0 = 1;
-        local_c8 = 0;
-        local_d0 = 0;
-        sub_5afa28(((char*)(&local_28) + 152), (&sso_10 | 1), 15);
-        sub_ac7638(call_8_1, 16, &local_28);
-        x19 = (int64_t)(call_8_1);
-        x24 = (int64_t)(&vtable_Sexy_Delegate1_ZombieState);
-        x25 = (int64_t)(&vtable_Sexy_Delegate0);
-        if (((local_c0) & 1) != 0) {
-            operator_delete@plt(local_d0);
-        }
-        local_10 = 0;
-        local_10 = 30;
-        local_28 = 17;
-        *(__int128*)(&local_38) = *(__int128*)(&g_data_0x1bcf510) /* rodata 0x1bcf510: i32x4={1656, 0, 1, 0} */;
-        *(__int128*)(&local_68) = *(__int128*)(&g_data_0x1bcf520) /* rodata 0x1bcf520: i32x4={1664, 0, 1, 0} */;
-        sso_10 = "ZS_B_BarrelRoll";
-        local_48 = 0;
-        local_50 = 1;
-        local_30 = (int64_t)((x24 + 16));
-        local_78 = 0;
-        local_80 = 1;
-        *(__int128*)((char*)(x22) + 0x70) = *(__int128*)(&g_data_0x1bcf530) /* rodata 0x1bcf530: i32x4={1672, 0, 1, 0} */;
-        local_a8 = 0;
-        local_b0 = 1;
-        local_c8 = 0;
-        local_d0 = 0;
-        sub_5afa28(((char*)(&local_28) + 152), (&sso_10 | 1), 15);
-        auto call_12_2 = sub_ac7638(x19, 17, &local_28);
-        x0 = (int64_t)(call_12_2);
-        if (((local_c0) & 1) != 0) {
-            auto call_13_1 = operator_delete@plt(local_d0);
-            x0 = (int64_t)(call_13_1);
-        }
-        return x0;
-        // 0xbc1584..0xbc18fc: 222 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
-    }
-
-    // helper @ 0xca2ae4 (620 bytes, 155 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0xca2ae4 (620 bytes, 155 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
     static auto sub_ca2ae4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -796,9 +673,45 @@ public:
         // 0xca2ae4..0xca2d50: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 17 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1003ccc (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1003b8c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    static auto sub_1003ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantButtercup_getRtClass_0x1003b8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2588270) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantButtercup", call_1_2, &PlantButtercup_construct_0x1003c5c);
+            PlantButtercup_registerClass_0x1003ccc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        }
+        return x0;
+        // 0x1003b8c..0x1003bf4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1003c5c (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    auto PlantButtercup_construct_0x1003c5c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(88);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantButtercup;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = &vtable_Sexy_Delegate0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        return call_0_1;
+        // 0x1003c5c..0x1003ccc: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1003ccc (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto PlantButtercup_registerClass_0x1003ccc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -807,7 +720,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantButtercup";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1003d98, 88, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantButtercup_buildSymbols_0x1003d98, 88, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -815,9 +728,43 @@ public:
         // 0x1003ccc..0x1003d90: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0x1003d98 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto PlantButtercup_buildSymbols_0x1003d98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2588270) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantButtercup", call_1_2, &PlantButtercup_construct_0x1003c5c);
+            PlantButtercup_registerClass_0x1003ccc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2588270) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantButtercup", call_3_2, &PlantButtercup_construct_0x1003c5c);
+            PlantButtercup_registerClass_0x1003ccc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2588270));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1003d98..0x1003f20: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
     // helper @ 0x1004090 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    auto sub_1004090(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_ButtercupProps_0x1004090(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -825,6 +772,63 @@ public:
         }
         return x19;
         // 0x1004090..0x10041ec: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x10042ac (4 bytes, 1 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto sub_10042ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x10042ac..0x10042b0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10042b0 (480 bytes, 120 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto sub_10042b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0, x26 = 0;
+        int64_t local_8 = 0;
+        x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if (((int32_t)(*(int32_t*)((char*)(x0) + 0xb8))) != -1) {
+            if (((int32_t)(*(int32_t*)((char*)(x0) + 0xbc))) != -1) {
+                auto call_2_1 = sub_1271f48();
+                x0 = (int64_t)(call_2_1);
+                if (((x0) & 1) != 0) {
+                    auto vcall_3_1 = arg0->vfunc_16();
+                    x0 = (int64_t)(vcall_3_1);
+                } else {
+                    *(int32_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x108) = 0;
+                    x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+                    x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
+                    x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+                    if (x20 != x24) {
+                        x26 = (int64_t)(&vtable_TimeMgr);
+                        do {
+                            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x90));
+                            x21 = (int64_t)RtWeakPtr_Resolve(x20);
+                            auto vcall_10_2 = ((auto(*)(...))(x22))(arg0, x21, 0);
+                            x21 = (int64_t)(vcall_10_2);
+                            if (x21 != 0) {
+                                x22 = (int64_t)(*(int64_t*)((char*)(x25) + 0x10));
+                                if (x22 == 0) {
+                                    auto call_12_1 = operator_new@plt(104);
+                                    memset@plt(call_12_1, 0, 104);
+                                    *(int64_t*)((char*)(x25) + 0x10) = call_12_1;
+                                    *(int64_t*)(call_12_1) = x26;
+                                    x22 = (int64_t)(call_12_1);
+                                }
+                                sub_c9e848(x21, (*(float*)((char*)(x22) + 0x24) - farg0));
+                            }
+                            auto call_14_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
+                            x0 = (int64_t)(call_14_1);
+                            x20 = (int64_t)((x20 + 8));
+                        } while (x24 != x20);
+                        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+                    }
+                    *(int32_t*)((x8 + 264)) = -1;
+                }
+            }
+        }
+        return x0;
+        // 0x10042b0..0x1004490: 120 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 25 basic blocks (2 unwind)
     }
 
     // helper @ 0x100475c (320 bytes, 80 instructions, role=helper_d1, classCallers=1)
@@ -848,10 +852,10 @@ public:
                 *(int64_t*)((char*)(arg1) + 0x1a8) = this;
                 *(__int128*)((arg1 + 408)) = this->u8_30;
                 *(int64_t*)((char*)(arg1) + 0x1b8) = g_data_0x103ed20;
-                auto call_4_1 = sub_1004090(this);
+                ButtercupProps* props_4_1 = Get_ButtercupProps_0x1004090(this);
                 auto vcall_4_2 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
                 x0 = (int64_t)(vcall_4_2);
-                x21 = (int64_t)(call_4_1);
+                x21 = (int64_t)(props_4_1);
                 if (((x0) & 1) != 0) {
                     x8 = (int64_t)(*(int32_t*)((char*)(x21) + 0x274));
                     x9 = (int64_t)(*(int32_t*)((char*)(x21) + 0x27c));
@@ -867,15 +871,36 @@ public:
         // 0x100475c..0x100489c: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
+    // helper @ 0x100489c (80 bytes, 20 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
+    static auto sub_100489c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0;
+        x0 = (int64_t)(arg0);
+        if (*(int64_t*)((char*)(x0) + 0x8) != 0) {
+            x20 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+            x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
+            if (x21 != x20) {
+                do {
+                    auto call_2_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x0 = (int64_t)(call_2_1);
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                *(int64_t*)((char*)(arg0) + 0x18) = x21;
+            }
+        }
+        return x0;
+        // 0x100489c..0x10048ec: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
     // helper @ 0x10048fc (460 bytes, 115 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    auto sub_10048fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_ButtercupProjectile_0x10048fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x21 = 0, x22 = 0;
         int64_t local_10 = 0, local_14 = 0, local_18 = 0, local_20 = 0, local_8 = 0;
         *(float*)(&local_10) = farg0;
         *(float*)(&local_14) = farg1;
         *(float*)(&local_18) = farg2;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 1;
+        this->m_plant->m_currentPlantActionIdx = 1;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
         RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, arg1, /* sret_x8= */ &local_20);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(&local_20);
@@ -909,54 +934,42 @@ public:
                     RtWeakPtr_Reset_0x14d9154(&local_8);
                 }
             }
-            auto call_10_1 = sub_1004090(this);
-            auto call_10_2 = sub_100475c(this, x21, &local_10, (call_10_1 + 560));
+            ButtercupProps* props_10_1 = Get_ButtercupProps_0x1004090(this);
+            auto call_10_2 = sub_100475c(this, x21, &local_10, (props_10_1 + 560));
             x0 = (int64_t)(call_10_2);
         }
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+        this->m_plant->m_currentPlantActionIdx = -1;
         return x0;
         // 0x10048fc..0x1004ac8: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 18 basic blocks (2 unwind)
     }
 
-    // helper @ 0x1005768 (196 bytes, 49 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    static auto sub_1005768(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ButtercupProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1005a0c, 640, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x103ed04 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_103ed04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
         }
-        return x0;
-        // 0x1005768..0x100582c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return ((auto(*)(...))(x1))(x0);
+        // 0x103ed04..0x103ed20: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x10064d8 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0fd6848-10111e8.asm | functions_cpp/libPVZ2_0fd6848-10111e8.cpp
-    static auto sub_10064d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ButtercupProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x10065a8, 0x1c0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x103ed20 (28 bytes, 7 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_103ed20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
         }
-        return x0;
-        // 0x10064d8..0x10065a0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return ((auto(*)(...))(x1))(x0);
+        // 0x103ed20..0x103ed3c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1366e28 (160 bytes, 40 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x1366e28 (160 bytes, 40 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
     static auto sub_1366e28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x21 = 0, x22 = 0;

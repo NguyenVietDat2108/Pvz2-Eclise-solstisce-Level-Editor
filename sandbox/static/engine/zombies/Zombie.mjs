@@ -28,8 +28,10 @@ import {
   ZombieCondition,
 } from "../core/CombatTypes.mjs";
 import { instantiateZombieActions } from "../zombieActions/ZombieActionRegistry.mjs";
-import { ZOMBIE_STATE, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
+import { ZOMBIE_STATE, callCoreSlot, decodePamEvent, stateTableForChain } from "../core/CppCores.mjs";
 import { EntityArmor } from "./EntityArmor.mjs";
+import { zombieConditions } from "./ZombieConditionTracker.mjs";
+import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 
 export class Zombie extends BoardEntity {
   static binaryMetadata = Object.freeze({
@@ -604,7 +606,7 @@ export class Zombie extends BoardEntity {
   }
 
   // ---------------------------------------------------------------------------------------------------------------
-  // C++ core framework. core/CppCores.mjs installCppCores copies every cpp* and vfunc_N method of these class modules
+  // C++ core framework. core/CppCores.mjs installCppCores copies the cpp* helpers and binds named virtual methods
   // onto the live classes (board.zombies entries carry the C++ class prototype). Runs only with ?engine=cpp.
   // ---------------------------------------------------------------------------------------------------------------
 
@@ -612,7 +614,7 @@ export class Zombie extends BoardEntity {
     return Array.isArray(this.classChain) && this.classChain.length ? this.classChain : [this.zombieClass || "Zombie", "Zombie"];
   }
 
-  // true when a class of this zombie's chain (other than the Zombie base) has ported vfunc_N methods
+  // true when a class of this zombie's chain (other than the Zombie base) has ported virtual methods
   cppHasCore() {
     const set = window.PvZ2Apk && window.PvZ2Apk.cppCoreClasses;
     if (!set) return false;
@@ -630,8 +632,7 @@ export class Zombie extends BoardEntity {
 
   // virtual call by slot number; undefined when no class of the chain has ported that slot yet
   cppCall(slot, ...args) {
-    const fn = this["vfunc_" + slot];
-    return typeof fn === "function" ? fn.apply(this, args) : undefined;
+    return callCoreSlot(this, slot, ...args);
   }
 
   // TimeMgr m_curTime: the board's simulation clock (not scaled by chill, like the engine timers)
@@ -662,6 +663,8 @@ export class Zombie extends BoardEntity {
   // butter, warpingin, icecubed, present_boxed, warpingout, shrinking, dazeystunned, iceblocked, stoneblocked,
   // stickybombed or bramblebushstunned, unless the zombie is "unsuspendable" (condition 33)
   cppIsSuspended() {
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker) return tracker.isSuspended();
     if (this.cppHasCondition(33)) return false;
     if ((this.freezeTimer || 0) > 0 || (this.stunTimer || 0) > 0 || (this.butterTimer || 0) > 0) return true;
     return [1, 2, 3, 13, 31, 34, 41, 43, 56, 57, 60, 61, 68].some((id) => this.cppHasCondition(id));
@@ -776,8 +779,9 @@ export class Zombie extends BoardEntity {
       this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
     }
     const sdt = dt * spdFactor;
-    this.m_cppStateTime = (this.m_cppStateTime || 0) + sdt;
-    if (typeof this.vfunc_29 === "function") this.vfunc_29(sdt);
+    this._cppStepDt = sdt;
+    // Zombie::vfunc_29 advances the state clock by m_stateMachineTimeScale * deltaTime itself
+    this.cppCall(29, sdt);
     this.cppAdvanceAnim(sdt);
     const e = stateTableForChain(this.cppChain()).get(this.cppState());
     if (e && e.update != null) this.cppCall(e.update);
@@ -897,12 +901,12 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_18 @ 0xc4f624: !props.IgnoreWaterLine (+0x178)
-  vfunc_18() {
+  usesWaterLine() {
     return !this.cppProp("IgnoreWaterLine", false);
   }
 
   // Zombie::vfunc_20 @ 0xc4d9ac (GetCollisionRect): the board's port of this function
-  vfunc_20() {
+  getCollisionRect() {
     const b = this.m_board;
     return b && typeof b._baseGetZombieCollisionRectBoard === "function" ? b._baseGetZombieCollisionRectBoard(this) : null;
   }
@@ -911,7 +915,7 @@ export class Zombie extends BoardEntity {
   // reach this zombie. Dying states 3-8 and 14 are skipped unless bit 2 is set, as are states 10 / 11 at 0 hit points;
   // m_zombieFlags bit 19, conditions 31, 34 and 60, and states 9, 10 and 12 always rule it out. Then a ground attack
   // reaches a zombie on the ground (flags bit 6 clear and height +0x20 <= 0), an air attack one above it.
-  vfunc_21(mask) {
+  canBeHitAtHeight(mask) {
     const m = Number(mask) | 0;
     const st = this.cppState();
     if (!(m & 4)) {
@@ -927,57 +931,57 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_24 @ 0xc41374: props.GridExtents (+0x120, a Point)
-  vfunc_24() {
+  getGridExtents() {
     const g = this.cppProp("GridExtents", { mX: 1, mY: 1 });
     return { mX: Number(g.mX) | 0, mY: Number(g.mY) | 0 };
   }
 
   // Zombie::vfunc_48 @ 0xbfe414: the ZombieType's TypeName (m_type +0xa0, field +0x8)
-  vfunc_48() {
+  getEntityTypeName() {
     return String(this.typeName || "");
   }
 
   // Zombie::vfunc_50 @ 0xc40e28: props.ShadowScaling (+0xf8, a Vector2)
-  vfunc_50() {
+  getShadowScaling() {
     const v = this.cppProp("ShadowScaling", { x: 1.0, y: 1.0 });
     return { x: Number(v.x), y: Number(v.y) };
   }
 
   // Zombie::vfunc_81 @ 0xc49078: can drop its arm: m_zombieFlags bit 1 clear and vfunc_194() >= 0
-  vfunc_81() {
+  canDropArm() {
     if (this.cppZombieFlag(1)) return false;
-    return Number(this.vfunc_194()) >= 0;
+    return Number(this.cppCall(194)) >= 0;
   }
 
   // Zombie::vfunc_82 @ 0xc490ac: can drop its head: m_zombieFlags bit 2 clear and !vfunc_195()
-  vfunc_82() {
+  canEnterHeadDropState() {
     if (this.cppZombieFlag(2)) return false;
-    return !this.vfunc_195();
+    return !this.cppCall(195);
   }
 
   // Zombie::vfunc_88 @ 0xc4de78 (GetAttackRect): the board's port of this function
-  vfunc_88() {
+  getAttackRect() {
     const b = this.m_board;
     return b && typeof b._getZombieAttackRectBoard === "function" ? b._getZombieAttackRectBoard(this) : null;
   }
 
   // Zombie::vfunc_93 @ 0xc5677c: false while m_zombieFlags bit 18 is set or condition 31, 34 or 60 is active;
   // otherwise whether the zombie is on the zombie team (m_teamFlags bit 1)
-  vfunc_93() {
+  isEligibleZombieTarget() {
     if (this.cppZombieFlag(18)) return false;
     if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return false;
     return (this.cppTeamFlags() & 2) !== 0;
   }
 
   // Zombie::vfunc_96 @ 0xc56908: on the zombie team (m_teamFlags bit 1) and props.CanBeFlickedOff (+0x229)
-  vfunc_96() {
+  canBeFlickedOff() {
     if (!(this.cppTeamFlags() & 2)) return false;
     return Boolean(this.cppProp("CanBeFlickedOff", true));
   }
 
   // Zombie::vfunc_97 @ 0xc4d2ec: can a plant toss this zombie. Never under condition 31, 34, 58 or 60, nor in state
   // 10 / 11; kind 0 = props.CanBePlantTossedStrong (+0x7c), kind 1 = props.CanBePlantTossedWeak (+0x7d), other = yes
-  vfunc_97(kind) {
+  canBePlantTossed(kind) {
     if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(58) || this.cppHasCondition(60)) return false;
     if ((this.cppState() | 1) === 11) return false;
     const k = Number(kind) | 0;
@@ -987,321 +991,1673 @@ export class Zombie extends BoardEntity {
   }
 
   // Zombie::vfunc_98 @ 0xc4d684: no condition 40, vfunc_97(kind), m_zombieFlags bit 10 clear and not in state 10 / 11
-  vfunc_98(kind) {
+  canStartPlantToss(kind) {
     if (this.cppHasCondition(40)) return false;
-    if (!this.vfunc_97(kind)) return false;
+    if (!this.cppCall(97, kind)) return false;
     if (this.cppZombieFlag(10)) return false;
     return (this.cppState() | 1) !== 11;
   }
 
   // Zombie::vfunc_189 @ 0xbbcb88: electrocute effect PopAnim
-  vfunc_189() {
+  getElectrocuteEffectPam() {
     return "POPANIM_EFFECTS_ZOMBIE_SHOCK";
   }
 
   // Zombie::vfunc_190 @ 0xbbcc78: ash effect PopAnim
-  vfunc_190() {
+  getAshEffectPam() {
     return "POPANIM_EFFECTS_ZOMBIE_ASH";
   }
 
   // Zombie::vfunc_194 @ 0xc40f20: props.ArmDropFraction (+0x80)
-  vfunc_194() {
+  getArmDropHealthFraction() {
     return Number(this.cppProp("ArmDropFraction", 0.5));
   }
 
   // Zombie::vfunc_195 @ 0xc41014: props.SkipHeadDropState (+0x7e)
-  vfunc_195() {
+  shouldSkipHeadDropState() {
     return Boolean(this.cppProp("SkipHeadDropState", false));
   }
 
   // ---------------------------------------------------------------------------------------------------------------
   // Zombie base slots (libPVZ2.so Zombie vtable, own slots). Each method is the slot's whole body, checked against its
   // instructions in functions_asm. core/CppCores.mjs installs them by slot number only (no semantic-name aliases), so
-  // they run only through the C++ core paths (cppCall, cppSetState and the guarded z.vfunc_N calls), which run only
+  // they run only through the C++ core paths (cppCall, cppSetState and the guarded runtime hooks), which run only
   // with ?engine=cpp. Field map: state = m_cppState (+0xb0), state clock = m_cppStateTime (+0x160), zombie flags
   // +0x170 = _cppFlags170, conditions = cppHasCondition (sub_c3e44c), sub_c3d428 = cppSetState.
   // Slots that are a single `ret` do nothing in the base class; subclasses override them.
   // ---------------------------------------------------------------------------------------------------------------
 
   // Zombie::vfunc_46 @ 0xbfe40c (BoardEntity getBoardEntityTypeMask): mov w0, #0x2
-  vfunc_46() {
+  getBoardEntityTypeMask() {
     return 2;
   }
 
   // Zombie::vfunc_51 @ 0xbfe4d0 (selectSpecialTargetZombie): mov x0, xzr
-  vfunc_51() {
+  selectSpecialTargetZombie() {
     return null;
   }
 
   // Zombie::vfunc_52 @ 0xbfe4d8 (canAffectSpecialTargetZombie): mov w0, wzr
-  vfunc_52() {
+  canAffectSpecialTargetZombie() {
     return false;
   }
 
   // Zombie::vfunc_56 @ 0xbfe4e0 (onButterApplied): ret
-  vfunc_56() {}
+  onButterApplied() {}
 
   // Zombie::vfunc_58 @ 0xbfe4e4 (enableRomanShieldRig): ret
-  vfunc_58() {}
+  enableRomanShieldRig() {}
 
   // Zombie::vfunc_61 @ 0xc41d18 (enterDefaultClassState): sub_c3d428(this, 0, 0), enter ZS_Idle
-  vfunc_61() {
+  enterDefaultClassState() {
     return this.cppSetState(0);
   }
 
   // Zombie::vfunc_62 @ 0xc41d24 (enterSecondaryClassState): sub_c3d428(this, 1, 0), enter ZS_Walk
-  vfunc_62() {
+  enterSecondaryClassState() {
     return this.cppSetState(1);
   }
 
   // Zombie::vfunc_63 @ 0xc41d30 (enterGrabbedState): sub_c3d428(this, 15, 0), enter ZS_Grabbed
-  vfunc_63() {
+  enterGrabbedState() {
     return this.cppSetState(15);
   }
 
   // Zombie::vfunc_64 @ 0xbfe4e8 (isJamActive): ret
-  vfunc_64() {}
+  isJamActive() {}
 
   // Zombie::vfunc_65 @ 0xbfe4ec (getJamSpeedMultiplier): ret
-  vfunc_65() {}
+  getJamSpeedMultiplier() {}
 
   // Zombie::vfunc_67 @ 0xbfe4fc (isPlantTeamZomboid): ret
-  vfunc_67() {}
+  isPlantTeamZomboid() {}
 
-  // Zombie::vfunc_70 @ 0xb41448 (onEMPStun): sub_c3e44c(this, 2) || sub_c3e44c(this, 56), true while condition 2 or
+  // Zombie::vfunc_70 @ 0xb41448: sub_c3e44c(this, 2) || sub_c3e44c(this, 56), true while condition 2 or
   // condition 56 is active
-  vfunc_70() {
+  isStunned() {
     return this.cppHasCondition(2) || this.cppHasCondition(56);
   }
 
   // Zombie::vfunc_71 @ 0xb18758 (onConditionApplied): ret
-  vfunc_71() {}
+  onConditionApplied() {}
 
   // Zombie::vfunc_72 @ 0xb562ec (onConditionRemoved): ret
-  vfunc_72() {}
+  onConditionRemoved() {}
 
   // Zombie::vfunc_76 @ 0xc4cec8 (isZombieInBleedOutState): current state (+0xb0) == 3, ZS_BleedingOut
-  vfunc_76() {
+  isZombieInBleedOutState() {
     return this.cppState() === ZOMBIE_STATE.BLEEDING_OUT;
   }
 
   // Zombie::vfunc_77 @ 0xc4ced8: the current state has run for at least 1.5 s (state clock +0x160, a double); the
   // ZS_BleedingOut update (vfunc_130) waits for it before it finishes the zombie
-  vfunc_77() {
+  hasReachedBleedOutTimeout() {
     return Number(this.m_cppStateTime || 0) >= 1.5;
   }
 
+  // Zombie::vfunc_74 @ 0xc485ac: pick the death state from the flags of the killing blow. Listeners of event
+  // 0xc3573c hear (this, damageInfo) first (0x2513070 -> vfunc_3 / vfunc_5), then zombie flag 0x200000 is set
+  // on +0x170. DamageInfo flags INSTANTLY_FATAL (bit 1) or bit 41 drop the zombie at once (sub_8aeb28 @ 0x8aeb28).
+  // The test mask 0x20000000002 is built by an `orr x9, xzr` logical immediate and a `movk x9, #2` that replaces
+  // its low halfword, so only bits 1 and 41 remain. MOWER (bit 13) reads the property sheet: ExplodesWhenMowed
+  // (+0x77) drops it at once, NormalDeathWhenMowed (+0x78) dies normally, anything else enters state 7. LIGHTNING
+  // (bit 6) when supportsElectrocuteDeath (vfunc_191) accepts it enters state 5, ASH_DEATH (bit 11) when
+  // supportsAshDeath (vfunc_192) accepts it state 6, bit 40 state 14, every other hit state 4 (sub_c3d428 @ 0xc3d428).
+  executeDeath(damageInfo = null) {
+    const info = damageInfo || null;
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc3573c, this, info);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x200000;
+    const flags = Number(info?.flags) || 0;
+    const has = (bit) => this.cppHasDamageFlag(flags, bit);
+    if (has(1) || has(41)) return this.cppDestroy();
+    let state;
+    if (has(13)) {
+      if (this.cppProp("ExplodesWhenMowed", false)) return this.cppDestroy();
+      state = this.cppProp("NormalDeathWhenMowed", false) ? ZOMBIE_STATE.DIE : ZOMBIE_STATE.MOWED_DOWN;
+    } else if (has(6) && this.cppCall(191)) {
+      state = ZOMBIE_STATE.ELECTROCUTE;
+    } else if (has(11) && this.cppCall(192)) {
+      state = ZOMBIE_STATE.ASH;
+    } else if (has(40)) {
+      state = ZOMBIE_STATE.PLANTIFY;
+    } else {
+      state = ZOMBIE_STATE.DIE;
+    }
+    return this.cppSetState(state);
+  }
+
+  // DamageInfo carries its damage flags as a 64-bit value (ldr / tst in Zombie::vfunc_74 @ 0xc485ac). JavaScript
+  // bitwise operators keep only the low 32 bits, so a flag at bit 32 or above is read by division instead.
+  cppHasDamageFlag(flags, bit) {
+    const value = Number(flags) || 0;
+    if (bit < 32) return ((value >>> bit) & 1) === 1;
+    return Math.floor(value / 2 ** bit) % 2 === 1;
+  }
+
+  // sub_8aeb28 @ 0x8aeb28: the board drops the entity after this frame. The removal hook (Zombie::vfunc_12)
+  // runs first, then the object leaves the message router (sub_96cad4; the sandbox has no router
+  // subscriptions for zombies yet), is marked destroyed (vfunc_8) and the zombie loop removes it.
+  cppDestroy() {
+    if (this.m_isBeingDestroyed) return;
+    this.cppCall(12);
+    this.m_isBeingDestroyed = true;
+  }
+
   // Zombie::vfunc_78 @ 0xbfe510 (isSwingingOnRope): mov w0, wzr
-  vfunc_78() {
+  isSwingingOnRope() {
     return false;
   }
 
   // Zombie::vfunc_79 @ 0xbfe518 (canBeBlownByWind): ret
-  vfunc_79() {}
+  canBeBlownByWind() {}
 
   // Zombie::vfunc_80 @ 0xbfe51c (onWindBlown): ret
-  vfunc_80() {}
+  onWindBlown() {}
 
   // Zombie::vfunc_83 @ 0xbfe520 (ignoresGridItemObstacles): mov w0, #0x1
-  vfunc_83() {
+  ignoresGridItemObstacles() {
     return true;
   }
 
   // Zombie::vfunc_84 @ 0xbfe528 (getCritterReleaseFlag): mov w0, #0x1
-  vfunc_84() {
+  getCritterReleaseFlag() {
     return true;
   }
 
-  // Zombie::vfunc_91 @ 0xc41d10 (slot 91): mov x0, xzr
-  vfunc_91() {
+  // Zombie::vfunc_91 @ 0xc41d10: mov x0, xzr. No override identifies the referenced type.
+  getOptionalReference() {
     return null;
   }
 
-  // Zombie::vfunc_99 @ 0xbfe530 (isImmuneToShrink): mov w0, #0x1
-  vfunc_99() {
+  // Zombie::vfunc_99 @ 0xbfe530: Hypno-shroom and Caulipower reject targets returning false.
+  canBeHypnotized() {
     return true;
   }
 
-  // Zombie::vfunc_100 @ 0xbfe538 (isImmuneToHypnosis): mov w0, #0x1
-  vfunc_100() {
+  // Zombie::vfunc_100 @ 0xbfe538: Garlic and Sweet Potato (sub_ee2994) require this for lane changes.
+  canBeLuredAcrossLanes() {
     return true;
   }
 
   // Zombie::vfunc_101 @ 0xbfe540 (canDropLootOnDeath): mov w0, #0x1
-  vfunc_101() {
+  canDropLootOnDeath() {
     return true;
   }
 
   // Zombie::vfunc_102 @ 0xbfe548 (canCollideWithZombies): mov w0, #0x1
-  vfunc_102() {
+  canCollideWithZombies() {
     return true;
   }
 
   // Zombie::vfunc_103 @ 0xc4146c (canTargetPlantHeight): true for a height class above 0
-  vfunc_103(heightClass) {
+  canTargetPlantHeight(heightClass) {
     return Number(heightClass) > 0;
   }
 
   // Zombie::vfunc_104 @ 0xbfe550 (canPushPlantBack): mov w0, #0x1
-  vfunc_104() {
+  canPushPlantBack() {
     return true;
   }
 
   // Zombie::vfunc_106 @ 0xbfe64c (isZombossUnit): mov w0, wzr
-  vfunc_106() {
+  isZombossUnit() {
     return false;
   }
 
   // Zombie::vfunc_109 @ 0xbfe654 (canStealResource): mov w0, wzr
-  vfunc_109() {
+  canStealResource() {
     return false;
   }
 
   // Zombie::vfunc_110 @ 0xbfe65c (canAbsorbSunBeam): mov w0, wzr
-  vfunc_110() {
+  canAbsorbSunBeam() {
     return false;
   }
 
   // Zombie::vfunc_111 @ 0xbfe664 (releaseCapturedSunOrbs): ret
-  vfunc_111() {}
+  releaseCapturedSunOrbs() {}
 
   // Zombie::vfunc_112 @ 0xbfe668 (startResourceSteal): ret
-  vfunc_112() {}
+  startResourceSteal() {}
 
   // Zombie::vfunc_113 @ 0xbfe66c (stopResourceSteal): ret
-  vfunc_113() {}
+  stopResourceSteal() {}
 
   // Zombie::vfunc_115 @ 0xbf3e04 (onArmorDropped): ret
-  vfunc_115() {}
+  onArmorDropped() {}
 
   // Zombie::vfunc_116 @ 0xbfe678 (canRollOverPlants): mov w0, #0x1
-  vfunc_116() {
+  canRollOverPlants() {
     return true;
   }
 
   // Zombie::vfunc_117 @ 0xbfe680 (canDropHead): mov w0, #0x1
-  vfunc_117() {
+  canDropHead() {
     return true;
   }
 
-  // Zombie::vfunc_119 @ 0xbfe688 (getSiegeWeaponHitOffset): an empty 16-byte rect; sub_c41478 then searches the whole
+  // Zombie::vfunc_119 @ 0xbfe688: an empty 16-byte rect; sub_c41478 then searches the whole
   // board (see cppFindPlantTarget)
-  vfunc_119() {
+  getPlantTargetSearchRect() {
     return { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
   }
 
   // Zombie::vfunc_122 @ 0xc50320 (exitStateIdle): ret
-  vfunc_122() {}
+  exitStateIdle() {}
 
   // Zombie::vfunc_125 @ 0xc50714 (exitStateWalk): clear ground-track locomotion, zombie flags +0x170 bit 0
-  vfunc_125() {
+  exitStateWalk() {
     this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
   }
 
   // Zombie::vfunc_128 @ 0xc51700 (exitStateEat): ret
-  vfunc_128() {}
+  exitStateEat() {}
 
   // Zombie::vfunc_131 @ 0xc51970 (exitStateBleedingOut): clear zombie flags +0x170 bit 0, as vfunc_125
-  vfunc_131() {
+  exitStateBleedingOut() {
     this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
   }
 
   // Zombie::vfunc_134 @ 0xc51d10 (exit of state 4): ret
-  vfunc_134() {}
+  exitStateDie() {}
+
+
+  // Zombie::vfunc_132 @ 0xc51980: state 4 (die) enter. sub_8de3e0 @ 0x8de3e0 resets the rig's death flag (+0x278),
+  // stamps TimeMgr::m_curTime on the rig (+0x274) and calls ZombieAnimRig::vfunc_54, which is empty in the base rig.
+  onEnterDieCleanup() {
+    this._cppDeathAnimStarted = false;
+    this._cppDeathStartTime = this.cppTime();
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppOnDeathBegin === "function") rig.cppOnDeathBegin();
+  }
+
+  // Zombie::vfunc_133 @ 0xc51be4: state 4 (die) update. Until zombie flag 0x100 (+0x170) is set, the rig is asked to
+  // accept the death (sub_8de454 @ 0x8de454, true for the base rig) and enterStateDie (vfunc_197) starts the clip.
+  // Once the clip is in progress, sub_9dcbe8 @ 0x9dcbe8 reports it finished: the state clock is then stamped to
+  // 10000 and the zombie is removed (sub_8aeb28 @ 0x8aeb28) half a second later.
+  updateStateDieFade() {
+    if (!this.cppZombieFlag(8)) {
+      if (this.cppRigAcceptsDeath()) this.cppCall(197);
+      return;
+    }
+    const done = this._cppDeathClip && this._cppAnim && this._cppAnim.clip === this._cppDeathClip && this._cppAnim.done;
+    if (!done) return;
+    const elapsed = Number(this.m_cppStateTime || 0);
+    if (elapsed < 10000) this.m_cppStateTime = 10000;
+    else if (elapsed >= 10000.5) this.cppDestroy();
+  }
+
+  // sub_8de454 @ 0x8de454: the rig accepts the death; ZombieAnimRig subclasses answer through this slot.
+  cppRigAcceptsDeath() {
+    return true;
+  }
+
+  // sub_c40910 @ 0xc40910: first part of the death cleanup, once per zombie (zombie flag 0x10 on +0x170). Listeners
+  // of event 0xc35744 hear the zombie, then its loot (m_loot +0x428, sub_894668) drops at its position. The sandbox
+  // keeps that drop, the kill score and the payout of the sun carriers in _dropZombieLootAndScoreOnce, so the
+  // carriers 53 / 54 / 55 (250 / 50 / 100 sun) are paid there and expire here.
+  cppReleaseDeathDrops() {
+    const board = this.m_board;
+    if (!this.cppZombieFlag(4)) {
+      const bus = board?.eventBus;
+      if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35744, this);
+      this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x10;
+      if (board && typeof board._dropZombieLootAndScoreOnce === "function") board._dropZombieLootAndScoreOnce(this);
+    }
+    const tracker = zombieConditions(board, this);
+    if (tracker) for (const id of [53, 54, 55]) tracker.remove(id);
+  }
+
+  // Zombie::vfunc_197 @ 0xc51a40: start the ordinary death. sub_c40910 and sub_c40ba8 drop the loot and the sun
+  // carriers and clear every condition, keeping the shrunken look for the clip except on Imps. The rig then plays
+  // its death clip (ZombieAnimRig::vfunc_37). With a clip, SoundOnDeath plays through the AudioMgr (sub_10b0608) and
+  // zombie flags +0x170 lose bit 0 and gain 0x100; without one the zombie is removed at once (sub_8aeb28 @ 0x8aeb28).
+  enterStateDie() {
+    this.cppReleaseDeathDrops();
+    zombieConditions(this.m_board, this)?.clearForDeath();
+    const board = this.m_board;
+    const pamDoc = board && typeof board._getPam === "function" ? board._getPam("zombie", this.id) : null;
+    const clip = pamDoc ? (selectZombieDeathClip(this, pamDoc) || "die") : "";
+    if (!clip) return this.cppDestroy();
+    this._cppDeathClip = clip;
+    this.cppPlayAnim(clip, "once");
+    this.cppPlayDeathSound(this.soundOnDeath);
+    this._cppFlags170 = ((Number(this._cppFlags170) || 0) & ~1) | 0x100;
+    return;
+  }
+
+  // The death sounds of vfunc_135, vfunc_138 and vfunc_197 (sub_10b0608 @ 0x10b0608). The old damage code plays the
+  // same sound by death type when the blow lands and marks _playedDeathSfx; when the old runtime dies without it
+  // (a mower, the dying entry) the ported handler plays it. Whichever runs first plays the sound once.
+  cppPlayDeathSound(sound) {
+    const board = this.m_board;
+    if (!sound || this._playedDeathSfx || this._cppDeathSfx) return false;
+    if (board && typeof board._playSfx === "function") board._playSfx(sound);
+    this._cppDeathSfx = String(sound);
+    return true;
+  }
+
+  // sub_9e08ec @ 0x9e08ec: ZombieAnimRig::m_disabled (+0x82). The electrocute and ash deaths disable the body rig
+  // while their effect plays; the rig is enabled again when the zombie falls back to the ordinary death.
+  cppSetRigDisabled(disabled) {
+    this._cppRigDisabled = Boolean(disabled);
+    const rig = this.m_animRig;
+    if (rig && typeof rig === "object") rig.m_disabled = Boolean(disabled);
+  }
+
+  // sub_6622f0 @ 0x6622f0, sub_105cef0 @ 0x105cef0, sub_6614f0 @ 0x6614f0 and sub_c49288 @ 0xc49288: the named slot
+  // of m_attachedEffects receives the PopAnim and plays its "animation" clip, placed from the property sheet's
+  // ArtCenter (sub_c521ec @ 0xc521ec) and turned to the zombie's facing. The sandbox records the attachment the
+  // way the ported Zombie classes do (m_deathEffectPopAnim) and loads the PopAnim for the board.
+  cppAttachDeathEffect(slot, pamId, eventId) {
+    const board = this.m_board;
+    if (this.cppCall(116)) {
+      const bus = board?.eventBus;
+      if (bus && typeof bus.dispatch === "function") bus.dispatch(eventId, this);
+    }
+    const props = this.cppProps();
+    const artCenter = props.ArtCenter || this.artCenter || { x: 90, y: 125 };
+    const effect = {
+      pamId: String(pamId || ""),
+      clip: "animation",
+      flipHorizontal: Boolean(this.facingRight),
+      artCenter: { x: Number(artCenter.x ?? 90), y: Number(artCenter.y ?? 125) },
+    };
+    this.m_attachedEffects = this.m_attachedEffects || {};
+    this.m_attachedEffects[slot] = effect;
+    this.m_deathEffectPopAnim = effect;
+    if (board && typeof board._getPam === "function" && effect.pamId) board._getPam("effect", effect.pamId);
+    return effect;
+  }
+
+  // Zombie::vfunc_172 @ 0xc51fb0: the electrocute effect. Listeners of event 0xc35764 hear the zombie when
+  // canRollOverPlants (vfunc_116) answers yes; the "electrocute" slot plays the PopAnim of getElectrocuteEffectPam.
+  playElectrocuteEffect() {
+    return this.cppAttachDeathEffect("electrocute", this.cppCall(189), 0xc35764);
+  }
+
+  // Zombie::vfunc_173 @ 0xc5274c: the ash death effect, on the "ash" slot with event 0xc35768 and getAshEffectPam.
+  playAshDeathEffect() {
+    return this.cppAttachDeathEffect("ash", this.cppCall(190), 0xc35768);
+  }
+
+  // Zombie::vfunc_135 @ 0xc51d14: state 5 (electrocute) enter. Zombie flag 0x1 is cleared, the rig is disabled,
+  // the electrocute effect is attached, the freeze condition (1) ends (sub_c4bc48 @ 0xc4bc48) and
+  // SoundOnElectrocute (+0x210) plays, or "Play_LightningReed_Electrocute_PF" when the property is empty.
+  enterStateElectrocuteSfx() {
+    const board = this.m_board;
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~1;
+    this.cppSetRigDisabled(true);
+    this.cppCall(172);
+    zombieConditions(board, this)?.remove(1);
+    const sound = String(this.cppProp("SoundOnElectrocute", "") || "");
+    this.cppPlayDeathSound(sound || "Play_LightningReed_Electrocute_PF");
+  }
+
+  // Zombie::vfunc_136 @ 0xc52440: state 5 update. A rig that reports no "electrocute" clip (GameObject::vfunc_12 (slot 12 of the rig),
+  // -1) moves the zombie on: to state 6 (ash) when supportsAshDeath (vfunc_192) accepts it, otherwise the rig is
+  // enabled again and the ordinary death (state 4) starts.
+  updateStateElectrocute() {
+    if (this.cppRigAnimIndex("electrocute") !== -1) return;
+    if (this.cppCall(192)) {
+      if (this.cppState() !== ZOMBIE_STATE.ASH) this.cppSetState(ZOMBIE_STATE.ASH);
+      return;
+    }
+    this.cppSetRigDisabled(false);
+    this.cppSetState(ZOMBIE_STATE.DIE);
+  }
+
+  // GameObject::vfunc_12 (slot 12 of the rig) @ 0x5b210c is the empty GameObject slot on the base rig, so the base rig never reports a
+  // missing clip; a rig class that answers the lookup overrides it.
+  cppRigAnimIndex(clip) {
+    const rig = this.m_animRig;
+    return rig && typeof rig.cppAnimIndex === "function" ? Number(rig.cppAnimIndex(clip)) : 0;
+  }
+
+  // Zombie::vfunc_138 @ 0xc5254c: state 6 (ash) enter. The rig is disabled, SoundOnAsh (+0x1f8) plays when the
+  // property is set, the ash effect is attached and the freeze condition (1) ends (sub_c4bc48 @ 0xc4bc48).
+  enterStateAshSfx() {
+    const board = this.m_board;
+    this.cppSetRigDisabled(true);
+    const sound = String(this.cppProp("SoundOnAsh", "") || "");
+    this.cppPlayDeathSound(sound);
+    this.cppCall(173);
+    zombieConditions(board, this)?.remove(1);
+  }
+
+  // Zombie::vfunc_139 @ 0xc52978: state 6 update. A rig that reports no "ash" clip (GameObject::vfunc_12 (slot 12 of the rig), -1)
+  // removes the zombie at once (sub_8aeb28 @ 0x8aeb28).
+  updateStateAsh() {
+    if (this.cppRigAnimIndex("ash") === -1) this.cppDestroy();
+  }
+
+  // sub_9e08d0 @ 0x9e08d0: PopAnim byte +0xb3 of the rig's animation (rig +0x20), the mowed-down pose switch.
+  cppSetRigMowedPose(mowed) {
+    this._cppRigMowedPose = Boolean(mowed);
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppSetMowedPose === "function") rig.cppSetMowedPose(Boolean(mowed));
+  }
+
+  // sub_c47e24 @ 0xc47e24: drop the head once (zombie flag 0x4 on +0x170). The headless condition (4) starts unless
+  // it is already active (sub_c4987c @ 0xc4987c); butter (3), poison (45, 47), ice block (57), stun (2) and the
+  // head stuns (67, 68) end (sub_c4bc48 @ 0xc4bc48); the rig hides its head layers (ZombieAnimRig::vfunc_42); the
+  // head part is dropped with <dropFlags> (sub_c47024 @ 0xc47024) and every attached effect receives the flags.
+  cppDropHead(dropFlags) {
+    if (this.cppZombieFlag(2)) return;
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x4;
+    const board = this.m_board;
+    const tracker = zombieConditions(board, this);
+    if (tracker && !tracker.has(4) && typeof board._applyZombieCondition === "function") {
+      board._applyZombieCondition(this, 4, 999999);
+    }
+    if (tracker) for (const id of [3, 45, 47, 57, 2, 67, 68]) tracker.remove(id);
+    this.headDropped = true;
+    for (const effect of Object.values(this.m_attachedEffects || {})) effect.dropFlags = dropFlags;
+    if (board && typeof board._spawnZombiePartDrop === "function") board._spawnZombiePartDrop(this, "head");
+  }
+
+  // Zombie::vfunc_141 @ 0xc52a34: state 7 (mowed down) enter. The rig switches to the mowed pose (sub_9e08d0),
+  // the onMowedDown hook (vfunc_176) runs, the mow start time is stamped, and a zombie that may lose its head
+  // (vfunc_82) drops it with flag 0x2000.
+  enterStateMowedDown() {
+    this.cppSetRigMowedPose(true);
+    this.cppCall(176);
+    this._cppMowedStartTime = this.cppTime();
+    if (this.cppCall(82)) this.cppDropHead(0x2000);
+  }
+
+  // Zombie::vfunc_142 @ 0xc52b6c: state 7 update. The zombie is removed (sub_8aeb28 @ 0x8aeb28) a third of a
+  // second after the mow started.
+  updateStateMowedDown() {
+    if (this.cppTime() >= (Number(this._cppMowedStartTime) || 0) + 0.33) this.cppDestroy();
+  }
+
+  // Zombie::vfunc_150 @ 0xc5369c: state 14 (plantify) enter. A zombie that may lose its head (vfunc_82) drops it
+  // with flag 0x20000000000, and the rig is stamped for death exactly as in the die state (sub_8de3e0, vfunc_132).
+  enterStatePlantify() {
+    if (this.cppCall(82)) this.cppDropHead(0x20000000000);
+    this.cppCall(132);
+  }
+
+  // Zombie::vfunc_151 @ 0xc53778: state 14 update. m_scale follows the property sheet float at +0x230, which the
+  // reflection table does not name (so it is 0 unless a class sets plantifyScaleSeconds): the scale is 0 when the
+  // duration is 0, stays 1 until the shrink starts, eases from 1 to 0 (1 - EASE_OUT of elapsed / duration, curves
+  // sub_7ca638 @ 0x7ca638) and is 0 once the time is up. After the duration the mower spawn effect
+  // POPANIM_EFFECTS_MOWER_SPAWN plays (sub_c53a48 @ 0xc53a48), listeners of event 0xc35754 hear the zombie and it
+  // is removed (sub_8aeb28 @ 0x8aeb28).
+  updateStatePlantify() {
+    const board = this.m_board;
+    const duration = Number(this.plantifyScaleSeconds) || 0;
+    const elapsed = Number(this.m_cppStateTime || 0);
+    let scale = 0;
+    if (Math.abs(duration) >= 0.001) {
+      const t = elapsed / duration;
+      scale = 1;
+      if (t > 0) {
+        scale = 0;
+        if (t < 1) {
+          const linear = evalEasingCurve(EASING_CURVE.LINEAR, t);
+          if (linear > 0 && linear < 1) scale = 1 - evalEasingCurve(EASING_CURVE.EASE_OUT, t);
+          else if (linear <= 0) scale = 1;
+        }
+      }
+    }
+    this.m_scale = scale;
+    this.scale = scale;
+    if (elapsed < duration) return;
+    const bus = board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35754, this);
+    const pamId = "POPANIM_EFFECTS_MOWER_SPAWN";
+    if (board && typeof board._getPam === "function") {
+      const pam = board._getPam("popanim", pamId);
+      const api = window.SolsticeAnimRig;
+      const dur = pam && api && typeof api.getClipDuration === "function" ? api.getClipDuration(pam, "animation", 0.85) : 0.85;
+      if (Array.isArray(board.splats)) {
+        const row = Number(this.row) || 0;
+        board.splats.push({ pam: pamId, clip: "animation", x: this.x, y: board.LAWN_Y + (row + 0.48) * board.CELL_H, scale: 0.8, elapsed: 0, dur });
+      }
+    }
+    this.cppDestroy();
+  }
+
+  // Zombie::vfunc_68 @ 0xc49730: store the EMP stun, condition 2, for <duration> with <source>. sub_c40cc0 @ 0xc40cc0
+  // packs the source value (sub_c434dc @ 0xc434dc) and hands it to the condition tracker (sub_c43614 @ 0xc43614);
+  // it answers true when the condition was stored.
+  applyStunCondition(source = null, duration = 0) {
+    const board = this.m_board;
+    if (!board || typeof board._applyZombieCondition !== "function") return false;
+    board._applyZombieCondition(this, 2, duration);
+    return this.cppHasCondition(2);
+  }
+
+  // Zombie::vfunc_69 @ 0xbfe500: an EMP hit stuns the zombie for <duration> without a source (vfunc_68 with 0).
+  onHitByEmp(duration = 0) {
+    return this.cppCall(68, 0, duration);
+  }
+
+  // Zombie::vfunc_186 @ 0xad1440: the armor impact sound hook is empty in the base class.
+  getArmorImpactSound() {}
+
+  // Zombie::vfunc_201 @ 0xc50710: each walk animation cycle plays SoundOnWalk (+0x1b0) when the property is set
+  // (sub_c50500 @ 0xc50500 -> sub_10b0608 @ 0x10b0608).
+  onWalkAnimationCycle() {
+    this.cppPlayPropertySound("SoundOnWalk");
+  }
+
+  // Zombie::vfunc_202 @ 0xc502c8: each idle animation cycle plays SoundOnIdle (+0x1e0) when the property is set
+  // (sub_c50114 @ 0xc50114 -> sub_10b0608 @ 0x10b0608).
+  onIdleAnimationCycle() {
+    this.cppPlayPropertySound("SoundOnIdle");
+  }
+
+  // sub_10b0608 @ 0x10b0608: a named sound of the property sheet plays through the AudioMgr when it is not empty.
+  cppPlayPropertySound(name) {
+    const board = this.m_board;
+    const sound = String(this.cppProp(name, "") || "");
+    if (sound && board && typeof board._playSfx === "function") board._playSfx(sound);
+  }
+
+  // Zombie::vfunc_94 @ 0xc567cc: the zombie is on the zombie team (m_teamFlags +0x24, bit 1).
+  isOnZombieTeam() {
+    return ((this.cppTeamFlags() >> 1) & 1) === 1;
+  }
+
+  // Zombie::vfunc_107 @ 0xc56f2c: the flick and knockback flags read flag byte +0x172: bit 0 set gives 1, else 0.
+  getFlickAndKnockbackFlags() {
+    return ((Number(this._cppFlags172) || 0) & 1) ? 1 : 0;
+  }
+
+  // sub_13ef074 @ 0x13ef074: the ground effect component is reset (id -1 and flag 0; its own reset
+  // sub_13ef0ac @ 0x13ef0ac is not ported) and RealObject flag 0x1 (+0x28) is cleared.
+  cppResetGroundEffect() {
+    this.m_groundEffect = { id: -1, active: false };
+    this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) & ~1;
+  }
+
+  // Zombie::vfunc_158 @ 0xc54a30: state 9 (rise from ground) exit. The ground effect is reset and RealObject
+  // flag 0x1 cleared (sub_13ef074), zombie flag 0x400 (+0x170) and RealObject flag 0x2 are cleared.
+  exitStateRiseFromGround() {
+    this.cppResetGroundEffect();
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~0x400;
+    this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) & ~2;
+  }
+
+  // Zombie::vfunc_161 @ 0xc54700: state 10 (rise from storm) exit. Zombie flag 0x400 (+0x170) and RealObject
+  // flags 0x3 (+0x28) are cleared.
+  exitStateRiseFromStorm() {
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~0x400;
+    this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) & ~3;
+  }
+
+  // Zombie::vfunc_167 @ 0xc56124: state 12 (rise from pod) exit. The ground effect is reset and RealObject
+  // flag 0x1 cleared (sub_13ef074), then zombie flag 0x400 (+0x170) is cleared.
+  exitStateRiseFromPod() {
+    this.cppResetGroundEffect();
+    this._cppFlags170 = Number(this._cppFlags170 || 0) & ~0x400;
+  }
+
+  // Zombie::vfunc_166 @ 0xc560d4: state 12 (rise from pod) update. While the rig's animation is still playing
+  // (PopAnim byte +0xb2 through sub_9dc500 @ 0x9dc500) nothing changes; once it has stopped the zombie enters its
+  // default class state (vfunc_61) or its secondary class state (vfunc_62), chosen by flag byte +0x171 bit 3.
+  updateStateRiseFromPod() {
+    if (this._cppAnim && !this._cppAnim.done) return;
+    return this.cppCall(((Number(this._cppFlags171) || 0) >>> 3) & 1 ? 62 : 61);
+  }
+
+  // rig vfunc_32 (idle cycle) / vfunc_33 (walk cycle): the rig is given the zombie's animation-cycle delegate.
+  // The sandbox rigs do not play cycles themselves, so the zombie remembers the binding for the rig to call.
+  cppBindRigCycle(rigSlot, methodName) {
+    this._cppRigCycles = this._cppRigCycles || {};
+    this._cppRigCycles[rigSlot] = methodName;
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppBindAnimCycle === "function") rig.cppBindAnimCycle(rigSlot, () => this[methodName]());
+  }
+
+  // Zombie::vfunc_120 @ 0xc4ff48: state 0 (idle) enter. Unless the zombie comes from state 9 (rise from ground), the
+  // rig takes the onIdleAnimationCycle delegate (rig vfunc_32) and SoundOnIdle plays (sub_c50114 @ 0xc50114).
+  enterStateIdle(prevState) {
+    if (prevState === 9) return;
+    this.cppBindRigCycle(32, "onIdleAnimationCycle");
+    this.cppCall(202);
+  }
+
+  // Zombie::vfunc_121 @ 0xc502cc: state 0 (idle) update. A gummed zombie (condition 58) that has something to eat in
+  // front of it (vfunc_108) starts eating (state 2).
+  updateStateIdle() {
+    if (this.cppHasCondition(58) && this.cppCall(108)) return this.cppSetState(ZOMBIE_STATE.EAT);
+  }
+
+  // Zombie::vfunc_123 @ 0xc50324: state 1 (walk) enter. A zombie that is not gummed sets zombie flag 0x1 (+0x170),
+  // hands the onWalkAnimationCycle delegate to the rig (rig vfunc_33) and plays SoundOnWalk (sub_c50500 @ 0xc50500).
+  enterStateWalk() {
+    if (this.cppHasCondition(58)) return;
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 1;
+    this.cppBindRigCycle(33, "onWalkAnimationCycle");
+    this.cppCall(201);
+  }
+
+  // Zombie::vfunc_124 @ 0xc506b4: state 1 (walk) update. A target in front (vfunc_108) starts eating (state 2);
+  // without one the zombie keeps walking unless it is gummed, then it comes to rest in state 0.
+  updateStateWalk() {
+    if (this.cppCall(108)) return this.cppSetState(ZOMBIE_STATE.EAT);
+    if (this.cppHasCondition(58)) return this.cppSetState(ZOMBIE_STATE.IDLE);
+  }
+
+  // Zombie::vfunc_126 @ 0xc50724: state 2 (eat) enter. The rig plays its eat clip (rig vfunc_35) and the next
+  // chew sound is due at once (m_nextChewSoundTime +0x1a8 = TimeMgr::m_curTime).
+  enterStateEat() {
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppPlayEat === "function") rig.cppPlayEat();
+    this._cppNextChewSoundTime = this.cppTime();
+  }
+
+  // Zombie::vfunc_127 @ 0xc5082c: state 2 (eat) update. With a target in front (vfunc_108) the eat tick runs
+  // (sub_c508f8). Without one the tracker answers a pending change (vfunc_3 while +0x280 is set) and a zombie
+  // that is not suspended goes back to walking (state 1).
+  updateStateEat() {
+    const target = this.cppCall(108);
+    if (target) return this.cppEatTarget(target);
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker) tracker.isSuspended();
+    if (!this.cppIsSuspended()) return this.cppSetState(ZOMBIE_STATE.WALK);
+  }
+
+  // sub_c508f8 @ 0xc508f8: the eat tick damages the target with the DamageInfo of applyEatDamageTick (vfunc_196,
+  // sub_c50cec @ 0xc50cec) and, when TimeMgr::m_curTime passes m_nextChewSoundTime (+0x1a8), plays the chew
+  // sound (vfunc_203) and schedules the next one a second later. The sandbox applies the damage through the board's
+  // eat-damage call with the step length the core was last stepped with.
+  cppEatTarget(target) {
+    const board = this.m_board;
+    const dt = Number(this._cppStepDt) || 0;
+    if (board && target && dt > 0 && typeof board._damagePlantFromEat === "function") {
+      board._damagePlantFromEat(this, target, (Number(this.eatDps) || 100) * dt);
+    }
+    const now = this.cppTime();
+    if (board && now >= (Number(this._cppNextChewSoundTime) || 0)) {
+      if (typeof board._playZombieEatSfx === "function") board._playZombieEatSfx(target, this, false);
+      this._cppNextChewSoundTime = now + 1.0;
+    }
+  }
+
+  // Zombie::vfunc_129 @ 0xc51704: state 3 (bleeding out) enter. Listeners of event 0xc35740 hear the zombie and
+  // the damage info it keeps at +0x378; zombie flag 0x1 is set. The rig is asked whether it is already in its
+  // bleeding state (sub_8de20c @ 0x8de20c, ZombieAnimRig::m_state +0x24c == 2) and otherwise plays its walk clip.
+  enterStateBleedingOut() {
+    const board = this.m_board;
+    const bus = board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35740, this, this._cppFatalDamage);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 1;
+    if (!this.cppRigIsInState(2) && typeof this.cppPlayWalkClip === "function") this.cppPlayWalkClip();
+  }
+
+  // Zombie::vfunc_130 @ 0xc51930: state 3 (bleeding out) update. Once the state has run for its bleed-out time
+  // (vfunc_77) the zombie finishes bleeding (sub_c48338 @ 0xc48338).
+  updateStateBleedingOut() {
+    if (this.cppCall(77)) return this.cppFinishBleedingOut();
+  }
+
+  // sub_c48338 @ 0xc48338: the bleeding is over. Freeze (1), stun (2), ice block (57), the head stuns (67, 68),
+  // butter (3) and poison (45, 47) end, the class cleans up after its death (vfunc_185) and executeDeath
+  // (vfunc_74) picks the death state from the damage info kept at +0x378.
+  cppFinishBleedingOut() {
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker) for (const id of [1, 2, 57, 67, 68, 3, 45, 47]) tracker.remove(id);
+    this.cppCall(185, this._cppFatalDamage);
+    return this.cppCall(74, this._cppFatalDamage);
+  }
+
+  // sub_8de20c @ 0x8de20c: ZombieAnimRig::m_state (+0x24c) equals <state>.
+  cppRigIsInState(state) {
+    const rig = this.m_animRig;
+    return Boolean(rig) && Number(rig.m_state) === state;
+  }
+
+  // rig vfunc_33 @ 0x8dc460: the rig plays its walk clip.
+  cppPlayWalkClip() {
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppPlayWalk === "function") rig.cppPlayWalk();
+  }
+
+  // sub_10b0428 @ 0x10b0428 -> sub_aade34 @ 0xaade34: the zombie stands in the tide water (the board's tide column).
+  cppRiseInTideWater() {
+    const board = this.m_board;
+    if (!board || typeof board.tideCol !== "number") return false;
+    return (this.x - board.LAWN_X) / board.CELL_W >= board.tideCol;
+  }
+
+  // sub_13eef00 @ 0x13eef00: the ground effect takes a type and an active flag. In tide water the type comes from
+  // the flick flags (vfunc_107), otherwise it is the dirt burst (3).
+  cppStartRiseGroundEffect() {
+    this.m_groundEffect = { type: this.cppRiseInTideWater() ? this.cppCall(107) : 3, active: true };
+  }
+
+  // Zombie::vfunc_156 @ 0xc5471c: state 9 (rise from ground) enter. The rig drops its idle animation cycle (rig
+  // vfunc_32 with an empty delegate), the ground effect starts (sub_13eef00), "Play_Gravestone_rumble" plays,
+  // condition 40 ends when it is active and zombie flag 0x400 (+0x170) and RealObject flag 0x2 (+0x28) are set.
+  enterStateRiseFromGround() {
+    const board = this.m_board;
+    this._cppRigCycles = this._cppRigCycles || {};
+    delete this._cppRigCycles[32];
+    this.cppStartRiseGroundEffect();
+    if (board && typeof board._playSfx === "function") board._playSfx("Play_Gravestone_rumble");
+    this.cppCall(178);
+    zombieConditions(board, this)?.remove(40);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
+    this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) | 2;
+  }
+
+  // The rise offset shared by vfunc_157 and vfunc_160: the zombie rises from 120 board units below the ground;
+  // during the first second of state time the offset follows EASE_OUT * 120 - 120 (sub_7ca638 @ 0x7ca638).
+  cppRiseOffset() {
+    const t = Math.min(Number(this.m_cppStateTime || 0), 1);
+    if (t <= 0) return -120;
+    if (t >= 1) return 0;
+    return evalEasingCurve(EASING_CURVE.EASE_OUT, t) * 120 - 120;
+  }
+
+  // Zombie::vfunc_157 @ 0xc54928: state 9 (rise from ground) update. The zombie's height follows the rise offset
+  // (BoardEntity::vfunc_13 applies the position; the sandbox keeps height in zHeightBoard); once the
+  // second is over the zombie enters its default class state (vfunc_61) or its secondary class state (vfunc_62),
+  // chosen by flag byte +0x171 bit 3.
+  updateStateRiseFromGround() {
+    this.zHeightBoard = this.cppRiseOffset();
+    if (Math.min(Number(this.m_cppStateTime || 0), 1) >= 1) {
+      return this.cppCall(((Number(this._cppFlags171) || 0) >>> 3) & 1 ? 62 : 61);
+    }
+  }
+
+  // Zombie::vfunc_160 @ 0xc54624: state 10 (rise from storm) update. The height follows the same rise offset; once
+  // the second is over the zombie walks on (vfunc_62).
+  updateStateRiseFromStorm() {
+    this.zHeightBoard = this.cppRiseOffset();
+    if (Math.min(Number(this.m_cppStateTime || 0), 1) >= 1) return this.cppCall(62);
+  }
+
+  // Zombie::vfunc_165 @ 0xc55fac: state 12 (rise from pod) enter. The rig takes the animation-event delegate
+  // (rig vfunc_38), the ground effect starts (sub_13eef00), condition 40 ends when it is active and zombie
+  // flag 0x400 (+0x170) is set.
+  enterStateRiseFromPod() {
+    this.cppStartRiseGroundEffect();
+    this.cppCall(178);
+    zombieConditions(this.m_board, this)?.remove(40);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
+  }
+
+  // Zombie::vfunc_153 @ 0xc53c84: state 15 (grabbed) enter. The zombie leaves the ground (vfunc_183 with 1), zombie
+  // flags 0x81000 (+0x170) are set, condition 40 ends when it is active and flags 0x40410 are set.
+  enterStateGrabbed() {
+    this.cppCall(183, 1);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x81000;
+    this.cppCall(178);
+    zombieConditions(this.m_board, this)?.remove(40);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x40410;
+  }
+
+  // Zombie::vfunc_12 @ 0xc40854: the zombie leaves the board. It is marked destroyed (+0x43c); the death drops
+  // are released and every condition ends with the shrunken look kept (sub_c40910, sub_c40ba8); listeners of event
+  // 0xc35738 hear the zombie; the ground effect is reset (sub_13ef0ac @ 0x13ef0ac).
+  onRemovedFromBoard() {
+    this.m_isBeingDestroyed = true;
+    this.cppReleaseDeathDrops();
+    zombieConditions(this.m_board, this)?.clearForDeath();
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35738, this);
+    this.cppResetGroundEffect();
+  }
+
+  // Zombie::vfunc_16 @ 0xc4f718: the zombie is drawn at its ground baseline unless RealObject flag 0x4 (+0x28) is
+  // set. It is visible as airborne when its height (+0x20) is above the ground or zombie flag 0x40 (+0x170) is
+  // set; otherwise it is visible at the baseline only outside the tide water (sub_10b0428 @ 0x10b0428).
+  getGroundBaselineOrVisible() {
+    if ((Number(this.m_realObjectFlags) || 0) & 4) return false;
+    if ((Number(this.zHeightBoard) || 0) > 0) return true;
+    if (this.cppZombieFlag(6)) return true;
+    return !this.cppRiseInTideWater();
+  }
+
+  // Zombie::vfunc_57 @ 0xc4cad4: a zombie that comes out of the ground enters state 9 (rise from ground). Zombie
+  // flag 0x800 (+0x170) is set or cleared from the second argument's bit 0, then listeners of event 0xc35730
+  // hear the zombie.
+  enterRiseFromGround(underwater = false) {
+    this._cppFlags170 = ((Number(this._cppFlags170) || 0) & ~0x800) | (underwater ? 0x800 : 0);
+    this.cppSetState(ZOMBIE_STATE.RISE_FROM_GROUND);
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35730, this);
+  }
+
+  // Zombie::vfunc_108 @ 0xc41910: the plant the zombie can eat. A pending tracker change is answered first
+  // (vfunc_3 while +0x280 is set); a suspended zombie (+0x281) has none. Otherwise the plant must overlap the
+  // attack rect (vfunc_88) in the zombie's row, floor((y - 160) / 76), as sub_c41a24 @ 0xc41a24 searches it.
+  findEatTargetAhead() {
+    const board = this.m_board;
+    const tracker = zombieConditions(board, this);
+    if (tracker) tracker.isSuspended();
+    if (this.cppIsSuspended()) return null;
+    if (!board || !Array.isArray(board.plants) || typeof board._getZombieAttackRectBoard !== "function") return null;
+    if (typeof board._getPlantCollisionRectBoard !== "function" || typeof board._rectsOverlapStrictBoard !== "function") return null;
+    const attack = board._getZombieAttackRectBoard(this);
+    const row = Math.floor((Number(this.boardY) - 160) / 76);
+    return board.plants.find((p) => {
+      if (!p || p.row !== row || !(p.hp > 0) || p.isMint || p.instantFuse > 0) return false;
+      if (typeof board._isPlantTargetable === "function" && !board._isPlantTargetable(p)) return false;
+      return Boolean(attack) && board._rectsOverlapStrictBoard(attack, board._getPlantCollisionRectBoard(p));
+    }) || null;
+  }
+
+  // Zombie::vfunc_54 @ 0xc4126c: the hit points left, body and helm (m_hitpoints +0x178 + m_helmHitpoints +0x80), as a
+  // whole number; 0 for a zombie that is not on the zombie team.
+  getTotalHitpointsWithHelm() {
+    if (!(this.cppTeamFlags() & 2)) return 0;
+    return Math.trunc((Number(this.hp) || 0) + (Number(this.helmHitpoints) || 0));
+  }
+
+  // The ground effect type of vfunc_49 / vfunc_168: the +0x173 choice, or the flick flags for a zombie standing in
+  // tide water that follows the water line (vfunc_18) at ground level; the effect is switched off.
+  cppRefreshGroundEffectType() {
+    if (this._cppGroundEffectFlag) return;
+    let type = ((Number(this._cppFlags173) || 0) & 4) ? 4 : -1;
+    const flick = this.cppCall(107);
+    if (this.cppRiseInTideWater() && this.cppCall(18) && (Number(this.zHeightBoard) || 0) <= 0 && flick !== -1) type = flick;
+    this.m_groundEffect = { ...(this.m_groundEffect || {}), type, active: false };
+  }
+
+  // Zombie::vfunc_168 @ 0xc3d644: the ground effect type is refreshed from the flick flags (vfunc_107) while the
+  // ground effect flag +0x1f8 is clear (sub_13eef00 @ 0x13eef00 with the effect switched off), then the zombie
+  // enters state 0 (sub_c3d428) and its rig follows (sub_9de0d4 @ 0x9de0d4).
+  refreshGroundEffectAndIdle() {
+    this.cppRefreshGroundEffectType();
+    this.cppSetState(ZOMBIE_STATE.IDLE);
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppRefreshGround === "function") rig.cppRefreshGround();
+  }
+
+  // Zombie::vfunc_59 @ 0xc4cc7c: a zombie that comes out of a Seed Pod enters state 12 (rise from pod) with zombie
+  // flag 0x800 (+0x170) set.
+  enterRiseFromPod() {
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x800;
+    return this.cppSetState(ZOMBIE_STATE.RISE_FROM_POD);
+  }
+
+  // Zombie::vfunc_49 @ 0xc3d1f0: the zombie arrives on the board. The ground effect type is refreshed as in
+  // vfunc_168, listeners of event 0xc35730 hear the zombie and it enters state 1 (walk, sub_c3d428). The sandbox's
+  // old runtime calls its own per-class "onSpawned" hook by name, so this slot carries a different name.
+  enterWalkOnSpawn() {
+    this.cppRefreshGroundEffectType();
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35730, this);
+    this.cppSetState(ZOMBIE_STATE.WALK);
+  }
+
+  // Zombie::vfunc_105 @ 0xbfe558: the property sheet's IsSpawnedFlying (+0x22a).
+  isSpawnedFlyingByProps() {
+    return Boolean(this.cppProp("IsSpawnedFlying", false));
+  }
+
+  // Zombie::vfunc_53 @ 0xc41108: the helm damage layer for m_helmHitpoints (+0x80) out of m_maxHelmHitpoints (+0x1a0):
+  // HelmDamageLayerIndices (+0x8c) layers; the layer is (layers - 1) - trunc(helm / (max / layers)), kept to
+  // 0..layers - 1 (fcvtzs truncates toward zero, bic/asr #31 clamps at 0, csel lt takes the minimum), so an intact
+  // helm is layer 0 and a spent helm the last layer; 0 for a zombie without helm hit points.
+  updateCustomArmorState() {
+    const max = Number(this.maxHelmHitpoints) || 0;
+    if (!(max > 0)) return 0;
+    const layers = Math.max(1, Math.trunc(Number(this.cppProp("HelmDamageLayerIndices", 3))));
+    const lost = Math.trunc((Number(this.helmHitpoints) || 0) / (max / layers));
+    return Math.min(layers - 1, Math.max(0, layers - 1 - lost));
+  }
+
+  // Zombie::vfunc_144 @ 0xc5303c: state 8 (flicked off) enter. The rig switches to its mowed pose
+  // (sub_9e08d0 @ 0x9e08d0), the rotation is reset, the flick start time is stamped, the start position is kept
+  // and listeners of event 0xc3576c hear the zombie.
+  enterStateFlickedOff() {
+    this.cppSetRigMowedPose(true);
+    this.m_rotation = 0;
+    this.m_flickedStartTime = this.cppTime();
+    this.m_flickOffStartPosition = { x: Number(this.boardX) || 0, y: Number(this.boardY) || 0, z: Number(this.zHeightBoard) || 0 };
+    const bus = this.m_board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc3576c, this);
+  }
+
+  // Zombie::vfunc_147 @ 0xc56158: state 13 (winning) enter. As in the eat state, the rig plays its eat clip
+  // (rig vfunc_35) and the next chew sound is due at once (m_nextChewSoundTime +0x1a8 = TimeMgr::m_curTime).
+  enterStateWinning() {
+    const rig = this.m_animRig;
+    if (rig && typeof rig.cppPlayEat === "function") rig.cppPlayEat();
+    this._cppNextChewSoundTime = this.cppTime();
+  }
 
   // Zombie::vfunc_137 @ 0xc52548 (exitStateElectrocute): ret
-  vfunc_137() {}
+  exitStateElectrocute() {}
 
   // Zombie::vfunc_140 @ 0xc52a30 (exitStateAsh): ret
-  vfunc_140() {}
+  exitStateAsh() {}
 
   // Zombie::vfunc_143 @ 0xc52bf8 (exitStateMowedDown): ret
-  vfunc_143() {}
+  exitStateMowedDown() {}
 
   // Zombie::vfunc_146 @ 0xc53698 (exitStateFlickedOff): ret
-  vfunc_146() {}
+  exitStateFlickedOff() {}
 
   // Zombie::vfunc_149 @ 0xc56440 (exitStateWinning): ret
-  vfunc_149() {}
+  exitStateWinning() {}
 
   // Zombie::vfunc_152 @ 0xc53c80 (exitStatePlantify): ret
-  vfunc_152() {}
+  exitStatePlantify() {}
 
   // Zombie::vfunc_154 @ 0xc53d24 (updateStateGrabbed): ret
-  vfunc_154() {}
+  updateStateGrabbed() {}
 
   // Zombie::vfunc_155 @ 0xc53d28 (exitStateGrabbed): ret
-  vfunc_155() {}
+  exitStateGrabbed() {}
 
   // Zombie::vfunc_169 @ 0xac77dc (setupFromProps): ret
-  vfunc_169() {}
+  setupFromProps() {}
 
   // Zombie::vfunc_170 @ 0xc4fbb0 (onPopAnimEvent): ret
-  vfunc_170() {}
+  onPopAnimEvent() {}
 
   // Zombie::vfunc_171 @ 0xb47700 (onElementalDamage): ret
-  vfunc_171() {}
+  onElementalDamage() {}
 
   // Zombie::vfunc_174 @ 0xbfe690 (startAmbientLoopAudio): ret
-  vfunc_174() {}
+  startAmbientLoopAudio() {}
 
   // Zombie::vfunc_175 @ 0xbfe694 (stopAmbientLoopAudio): ret
-  vfunc_175() {}
+  stopAmbientLoopAudio() {}
 
-  // Zombie::vfunc_176 @ 0xc52b68 (onHypnotized): ret
-  vfunc_176() {}
+  // Zombie::vfunc_176 @ 0xc52b68: hook the mowed-down state enter (vfunc_141) calls; empty in the base class
+  onMowedDown() {}
 
   // Zombie::vfunc_177 @ 0xbfe698 (initDamageVisualStage): ret
-  vfunc_177() {}
+  initDamageVisualStage() {}
 
   // Zombie::vfunc_178 @ 0xbfe69c (isSuspendedInParachute): ret
-  vfunc_178() {}
+  isSuspendedInParachute() {}
 
-  // Zombie::vfunc_179 @ 0xc484b4 (triggerParachuteCutDrop): sub_c3d428(this, 3, 0), enter ZS_BleedingOut
-  vfunc_179() {
+  // Zombie::vfunc_179 @ 0xc484b4: sub_c3d428(this, 3, 0), enter ZS_BleedingOut
+  enterBleedingOut() {
     return this.cppSetState(3);
   }
 
-  // Zombie::vfunc_183 @ 0xbfe6a0 (slot 183): ret
-  vfunc_183() {}
+  // Zombie::vfunc_183 @ 0xbfe6a0: sub_c4c770 notifies this hook before updating airborne flag bit 6.
+  onAirborneChanged() {}
 
   // Zombie::vfunc_184 @ 0xb691c0 (onFatalDeath): ret
-  vfunc_184() {}
+  onFatalDeath() {}
 
   // Zombie::vfunc_185 @ 0xaead0c (onDeathCleanup): ret
-  vfunc_185() {}
+  onDeathCleanup() {}
 
   // Zombie::vfunc_186 @ 0xad1440 (getArmorImpactSound): ret
-  vfunc_186() {}
+  getArmorImpactSound() {}
 
   // Zombie::vfunc_187 @ 0xc40e20 (spawnDroppedArmorParticle): mov x0, xzr
-  vfunc_187() {
+  spawnDroppedArmorParticle() {
     return null;
   }
 
-  // Zombie::vfunc_191 @ 0xbfe6a4 (getSpawnedImpType): mov w0, #0x1
-  vfunc_191() {
+  // Zombie::vfunc_191 @ 0xbfe6a4: death selection checks this before entering state 5.
+  supportsElectrocuteDeath() {
     return true;
   }
 
-  // Zombie::vfunc_192 @ 0xbfe6ac (isGroundedForShadow): mov w0, #0x1
-  vfunc_192() {
+  // Zombie::vfunc_192 @ 0xbfe6ac: death selection checks this before entering state 6.
+  supportsAshDeath() {
     return true;
   }
 
-  // Zombie::vfunc_193 @ 0xbfe6b4 (isHoldingJuggleProjectiles): mov w0, #0x10000
-  vfunc_193() {
+  // Zombie::vfunc_193 @ 0xbfe6b4: damage flags passed to the bite target by the eat damage tick.
+  getBiteDamageFlags() {
     return 0x10000;
   }
 
   // Zombie::vfunc_199 @ 0xbfe6bc (isCommandImmune): mov w0, wzr
-  vfunc_199() {
+  isCommandImmune() {
     return false;
   }
 
   // Zombie::vfunc_200 @ 0xbfe6c4 (isImpClass): mov w0, wzr
-  vfunc_200() {
+   isImpClass() {
+     return false;
+   }
+
+  // ---- small base slots: constants, empty hooks, damage info ----
+
+  // Flag bytes +0x171 and +0x173 of the zombie (the lifted code's u8_171 / u8_173); bit <bit> as 0 or 1.
+  cppFlagByte(offset, bit) {
+    const field = offset === 0x171 ? "_cppFlags171" : offset === 0x173 ? "_cppFlags173" : null;
+    return field ? ((Number(this[field]) || 0) >> bit) & 1 : 0;
+  }
+
+  // Byte <index> of the sub-object the zombie owns at +<offset> (the lifted code's ptr_2d0 and the like).
+  cppSubsystemByte(offset, index) {
+    const sub = this._cppSubobjects && this._cppSubobjects[offset];
+    return sub ? (sub[index] || 0) : 0;
+  }
+
+  // Zombie::vfunc_9 @ 0xc3d1ec: forwards to BoardEntity::vfunc_9 (0x627f94), which looks the component of type 65
+  // up in the ComponentRunner (sub_8ae4cc) and stores it in m_componentRunner (+0x70).
+  // UNVERIFIED: BoardEntity::vfunc_9 is not ported (the sandbox BoardEntity has no component runner), so the
+  // forward has no body to run yet.
+  initComponentRunner() {}
+
+  // Zombie::vfunc_34 @ 0xc4c714: the per-frame step of the zombie's parts. ModularRealObject::vfunc_34 @ 0x7bf704
+  // advances the attached effects by TimeMgr::m_deltaTime (sub_662354); sub_67a3dc @ 0x67a3dc lets the condition
+  // tracker answer a pending change (a set byte +0x50 recomputes vfunc_3 and clears it); sub_662dd8 @ 0x662dd8
+  // updates every attached effect node (sub_662118). The sandbox's attached effects are draw descriptors
+  // without a step of their own.
+  updateAttachedEffectsAndConditions() {
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker) tracker.isSuspended();
+    return this.m_attachedEffects;
+  }
+
+  // Zombie::vfunc_60 @ 0xc4c744: the animation rig (Zombie_GetAnimRig @ 0x6de754) receives <flagType> through its
+  // slot 50: empty in the base rig (0x675468); ZombieAnimRig_Basic::vfunc_50 @ 0x1344004 stores a changed m_flagType
+  // (+0x298) and runs its vfunc_53.
+  setRigFlagType(flagType) {
+    const rig = this.m_animRig;
+    if (rig) callCoreSlot(rig, 50, flagType);
+  }
+
+  // Zombie::vfunc_66 @ 0xbfe4f0: writes an empty vector (three zero words: begin, end, capacity) to the caller.
+  getEmptyVector() {
+    return { begin: 0, end: 0, capacity: 0 };
+  }
+
+  // Zombie::vfunc_85 @ 0xc56444: the helm type (m_helm +0x7c) is bucket (2), metalplate (6) or crown (9): the table
+  // bit (145 >> (helm - 2)) & 1 covers helm - 2 in 0..7; any other helm answers 0 (HelmType, registration 0xda5ba8).
+  isHelmMetallic() {
+    const helm = Math.trunc(Number(this.helmType) || 0) - 2;
+    if (!(helm >= 0 && helm <= 7)) return false;
+    return ((145 >> (helm & 31)) & 1) === 1;
+  }
+
+  // Zombie::vfunc_95 @ 0xbfc95c: flag byte +0x171 bit 4 clear (sub_c3e258 @ 0xc3e258), flag byte +0x173 bit 1 clear,
+  // and byte 0 of the object at +0x2d0 clear (sub_c496a0 @ 0xc496a0); anything else answers 0.
+  canBeTargetedByHoming() {
+    if (this.cppFlagByte(0x171, 4) || this.cppFlagByte(0x173, 1)) return false;
+    return !this.cppSubsystemByte(0x2d0, 0);
+  }
+
+  // Zombie::vfunc_114 @ 0xbfe670: an empty DamageInfo (the copy constructor sub_7ca164 @ 0x7ca164 of the empty
+  // template: flags 0, amount 0, no attacker, no conditions, three empty lists).
+  getEmptyDamageInfoOnArmorDamaged() {
+    return new DamageInfo();
+  }
+
+  // Zombie::vfunc_118 @ 0xac57c4: ret. The swimmers answer this slot with their speed modifier (0xac58e0).
+  swimSpeedModifierBase() {}
+
+  // Zombie::vfunc_180 @ 0xc3e6e4: a zombie in state 3..8 or 14 (mask 16888 on the state +0xb0), or in state 10 or 11
+  // with no hit points left (fmaxf(m_hitpoints, 0) <= 0), is removed at once (sub_8aeb28 @ 0x8aeb28); otherwise
+  // sub_c3e730 @ 0xc3e730 hands vfunc_35 a DamageInfo { attacker 0, amount = (int) m_hitpoints +0x178, flags 1 (FATAL) }.
+  applyRemainingHitpointsAsDamage() {
+    const state = this.cppState();
+    if (((1 << (state & 31)) & 16888) !== 0) return this.cppDestroy();
+    if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return this.cppDestroy();
+    return this.cppCall(35, new DamageInfo({ amount: Math.trunc(Number(this.hp) || 0), flags: DamageFlags.FATAL }));
+  }
+
+  // Zombie::vfunc_182 @ 0xc40e18: an empty DamageInfo (sub_7ca164 @ 0x7ca164 of the empty template, as vfunc_114).
+  getEmptyDamageInfo() {
+    return new DamageInfo();
+  }
+
+  // Zombie::vfunc_198 @ 0xc42e94: the base rider launch offset is 0.0 (fmov s0, wzr); the riding zombies override it.
+   riderLaunchHorizontalOffsetBase() {
+     return 0;
+   }
+
+  // ---- query and position slots ----
+
+  // Zombie::vfunc_11 @ 0xc3c288: BoardEntity::vfunc_11 (0x628bf4) runs first, then the rig (m_animRig) receives the
+  // four-part animation event delegate (Sexy::Delegate4<std::string const&, float, std::string const, std::string const>,
+  // template g_data 0x1be1200: { 1360, 0, 1, 0 }) through sub_9dbc20 @ 0x9dbc20 - the events Zombie::vfunc_170
+  // answers - and sub_c3c38c @ 0xc3c38c resolves the zombie's property sheet (zombie +0xa0 -> +0xe0 weak pointer,
+  // sub_c58bf4 with the zombie's level +0x50) into zombie +0x440.
+  // UNVERIFIED: BoardEntity::vfunc_11 and the rig's delegate registration are not ported; the sandbox's core
+  // animation (cppAdvanceAnim) already sends the frame events to vfunc_170 and cppProps() resolves the sheet.
+  initRigEventDelegate() {}
+
+  // Zombie::vfunc_31 @ 0xc56e18: MaxTideLoweredPercent (+0x17c) of the property sheet (zombie +0x440); a sheet value of
+  // 0.0 falls back to the float at +0x68 of the object sub_aa1ef4(board) answers.
+  // UNVERIFIED: the fallback object of the board is not ported; the sandbox board may publish it as
+  // _cppTideLoweredPercent, otherwise 0 answers.
+  getTideLoweredPercent() {
+    const own = Number(this.cppProp("MaxTideLoweredPercent", 0)) || 0;
+    if (own !== 0) return own;
+    const board = this.m_board;
+    return Number(board && board._cppTideLoweredPercent) || 0;
+  }
+
+  // Zombie::vfunc_33 @ 0xc49830: the effect node <effect> updates (sub_662118 @ 0x662118) after the condition tracker
+  // answered a pending change (sub_67a3dc @ 0x67a3dc on zombie +0x230) when bytes 0x2c or 0x2b of the tracker's
+  // flag block (*(*this + 0x238)) are set and bit 0 of <flags> is clear; otherwise nothing changes.
+  // The sandbox's attached effects are draw descriptors: the node passes through.
+  updateEffectNodeWhileSuspended(effect, flags = 0) {
+    const trackerFlags = this._cppTrackerFlags;
+    const pending = trackerFlags && (trackerFlags[0x2c] || trackerFlags[0x2b]);
+    if (!pending || (Number(flags) & 1)) return this;
+    zombieConditions(this.m_board, this)?.isSuspended();
+    return effect;
+  }
+
+  // Zombie::vfunc_36 @ 0xc46b90: an empty DamageInfo (sub_7ca164 @ 0x7ca164 of the empty template) with its
+  // flags (+0x10) set to 1 = FATAL goes through vfunc_35: a fatal blow of amount 0.
+  applyEmptyDamage() {
+    const info = new DamageInfo({ amount: 0, flags: DamageFlags.FATAL });
+    return this.cppCall(35, info);
+  }
+
+  // Zombie::vfunc_38 @ 0xc4779c: the hit points grow by <amount> (farg0), never past m_maxHitpoints (+0x17c); the
+  // damage info of the heal (amount, then the new and the maximum hit points, 108 zero bytes) goes to vfunc_184
+  // (onFatalDeath).
+  healHitpoints(amount) {
+    const max = Number(this.maxHitpoints) || 0;
+    const next = Math.min(max, (Number(this.hp) || 0) + (Number(amount) || 0));
+    this.hp = next;
+    const info = new DamageInfo({ amount: Number(amount) || 0, flags: 0 });
+    info.hitpoints = next;
+    info.maxHitpoints = max;
+    return this.cppCall(184, info);
+  }
+
+  // sub_abb938 @ 0xabb938: a render sort key from a base, the row, a layer offset and a vertical delta.
+  cppRenderSortKey(base, row, layerOffset) {
+    return (Number(layerOffset) + Number(base)) + Number(row) * 16000;
+  }
+
+  // Zombie::vfunc_44 @ 0xc4d804: the render order key. Zombie flag 0x80 answers 1000002; otherwise the row is
+  // floor((m_position.mY - 160) / 76), a row of -1 stays -1 while mY <= 450 and otherwise takes the board's row
+  // count (+0xdc of the board object sub_aa1ef4 answers); the zombie stands 222 - 10 = 212 units into its row,
+  // above that line it sorts as 401000 (lowered by the distance to the line), below it as 407000 (+2000 on the
+  // plant team, m_teamFlags +0x24 bit 0) raised by the distance, both offset by m_zombieRenderLayerOffset (+0x1dc).
+  getRenderOrderKey() {
+    if (this.cppZombieFlag(7)) return 1000002;
+    const y = Number(this.m_position?.y ?? this.boardY ?? 0);
+    let row = Math.floor((y - 160) / 76);
+    if (row === -1 && y > 450) row = Number(this.m_board?.rows ?? -1);
+    const line = row * 76 + 222 - 10;
+    const layerOffset = Number(this.m_zombieRenderLayerOffset) || 0;
+    if (y < line) return this.cppRenderSortKey(401000, row, layerOffset - (line - y), line - y);
+    const base = (this.cppTeamFlags() & 1) ? 407000 + 2000 : 407000;
+    return this.cppRenderSortKey(base, row, layerOffset + (y - line), y - line);
+  }
+
+  // Zombie::vfunc_89 @ 0xc4dfe4: the point <scale> * 64 * f32_268 (zombie +0x268, the reach the constructor computes
+  // from the PopAnim, sub_9df8cc @ 0x9df8cc; 0 when the clip has none) * the swimmers' modifier (vfunc_118, slot
+  // 118) ahead of a walking or eating zombie (state 1 or 2), toward its facing (m_facing +0x174: 0 forward, else
+  // backward); any other state answers the position itself (m_position +0x18, +0x1c, +0x20).
+  getPointAhead(scale = 0) {
+    const position = { x: Number(this.boardX) || 0, y: Number(this.boardY) || 0, z: Number(this.zHeightBoard) || 0 };
+    if ((this.cppState() | 2) !== 3) return position;
+    // the base vfunc_118 is a bare ret: the float register still holds <scale>, so the base answer scales by it twice
+    const answered = this.cppCall(118);
+    const modifier = typeof answered === "number" && Number.isFinite(answered) ? answered : Number(scale) || 0;
+    const reach = Number(this._cppReach268) || 0;
+    const facing = Number(this.m_facing) === 0 ? 1 : -1;
+    position.x += -64 * reach * modifier * (Number(scale) || 0) * facing;
+    return position;
+  }
+
+  // Zombie::vfunc_90 @ 0xc4d6e0: the horizontal centre of the collision rect (vfunc_20 cached while board entity flag
+  // +0x68 bit 2 is clear), moved by the point ahead of the zombie (vfunc_89 with the scale <scale>) when <scale>
+  // is not 0; the centre is x + width / 2 (the height and mY only take part in the float sum that is truncated).
+  getCollisionCenterX(scale = 0) {
+    const rect = this.cppCollisionRect();
+    let x = Number(rect.mX) || 0;
+    const width = Number(rect.mWidth) || 0;
+    if (Number(scale) !== 0) {
+      const ahead = this.cppCall(89, scale);
+      x = Math.trunc((Number(ahead.x) || 0) - (Number(this.boardX) || 0) + x);
+    }
+    return x + (width >> 1);
+  }
+
+  // Zombie::vfunc_92 @ 0xc490e4: the weak pointer the zombie's type (m_type +0xa0) keeps at its +0x80 (sub_105cef0).
+  // UNVERIFIED: the ZombieType field at +0x80 has no name in the reflection table; the sandbox type record may
+  // publish it as _cppTypeObject.
+  getTypeObject() {
+    const meta = this.cppZombieMeta();
+    const type = meta && meta.type;
+    return type && type._cppTypeObject ? type._cppTypeObject : null;
+  }
+
+  // Zombie::vfunc_73 @ 0xc554c0: the end of the storm entrance. A zombie that still may walk (zombie flag 0x4 clear)
+  // walks on (vfunc_62 -> state 1); one whose head dropped (flag 0x4) dies through executeDeath (vfunc_74) with an
+  // empty DamageInfo (flags 0, amount 0).
+  leaveStormEntrance() {
+    if (!this.cppZombieFlag(2)) return this.cppSetState(ZOMBIE_STATE.WALK);
+    return this.cppCall(74, new DamageInfo());
+  }
+
+  // Zombie::vfunc_75 @ 0xc493b4: may the zombie bleed out? States 3..8 and 14 (2111 >> (state - 3)) and states 10
+  // / 11 with no hit points left answer 0, as does a zombie already bleeding (vfunc_76), one with flag byte +0x171
+  // bit 7, or one on the plant team (m_teamFlags bit 0). Otherwise the position decides: 1 while the sub_aa1370
+  // object's floats +0x18 (sub_dc3b84) <= m_position.mX < +0x14 (sub_dc3b7c), 2 below the first, 0 at or past the second.
+  // UNVERIFIED: the board object sub_aa1370 answers (ZombieThreatAlertSubSystem in the sandbox's notes) is not
+  // ported; the sandbox board may publish its two offsets as _cppThreatAlertOffsets { low, high }, otherwise 0 answers.
+  canEnterBleedOut() {
+    const state = this.cppState();
+    if (state - 3 < 12 && ((2111 >> (state - 3)) & 1)) return 0;
+    if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return 0;
+    if (this.cppCall(76) || this.cppFlagByte(0x171, 7) || (this.cppTeamFlags() & 1)) return 0;
+    const offsets = this.m_board && this.m_board._cppThreatAlertOffsets;
+    if (!offsets) return 0;
+    const x = Number(this.boardX) || 0;
+    if (x >= Number(offsets.high)) return x < Number(offsets.low) ? 1 : 0;
+    return 2;
+  }
+
+  // Zombie::vfunc_163 @ 0xc553b8: state 11 (storm entrance) update. Over 7 s of state time the position (vfunc_13)
+  // moves from m_stormTargetLocation + (600, 0) to the target along easing curve 4 (sub_7ca638 @ 0x7ca638,
+  // DOUBLE_SMOOTH); a headless-capable zombie (vfunc_82) with no hit points drops its head (sub_c47e24 @ 0xc47e24
+  // with flag 1); the entrance ends through vfunc_73 once the time is up.
+  updateStateStormEntrance() {
+    const t = (Number(this.m_cppStateTime) || 0) / 7;
+    const target = this.m_stormTargetLocation || { x: 0, y: 0 };
+    let position;
+    if (t > 0) {
+      const u = t >= 1 ? 1 : evalEasingCurve(EASING_CURVE.DOUBLE_SMOOTH, t);
+      position = { x: 600 + (target.x - 600) * u, y: 0 + (target.y - 0) * u };
+    } else {
+      position = { x: target.x + 600, y: target.y };
+    }
+    this.cppSetBoardPosition(position);
+    if (this.cppCall(82) && !((Number(this.hp) || 0) > 0)) this.cppDropHead(1);
+    if (t >= 1) return this.cppCall(73);
+    return undefined;
+  }
+
+  // The collision rect (m_collisionRect +0x58, filled by Zombie::vfunc_20 @ 0xc4d9ac); the sandbox keeps it on the zombie.
+  cppCollisionRect() {
+    const rect = typeof this.getCollisionRectBoard === "function" ? this.getCollisionRectBoard() : this.collisionRect;
+    return rect || { mX: 0, mY: 0, mWidth: 0, mHeight: 0 };
+  }
+
+  // BoardEntity::vfunc_13 @ 0x628bf4: the board position (m_position +0x18) takes <position>.
+  cppSetBoardPosition(position) {
+    this.boardX = Number(position.x) || 0;
+    this.boardY = Number(position.y) || 0;
+    return position;
+  }
+
+  // ---- rig, armor and eat slots ----
+
+  // Zombie::vfunc_86 @ 0xc56470: does an armor answer? Every armor of m_armor (+0x218) whose state word +0x38 is 0, or
+  // has bit 0 set, is asked for its owner (the weak pointer at +0x18, cached at +0x10) whose flags +0x5c carry bit 0;
+  // such an armor with byte +0x34 clear answers 1. The sandbox armors (EntityArmor) carry hp / broken / invincible
+  // and an optional owner flag; the engine's +0x38 word and +0x34 byte map to state and armorFlag34.
+  hasReactiveArmor() {
+    for (const armor of Array.isArray(this.armors) ? this.armors : []) {
+      if (!armor) continue;
+      const state = Number(armor.state) || 0;
+      const ownerFlag = armor.owner ? (Number(armor.owner.flags5c) || 0) & 1 : 0;
+      if (state !== 0 ? (state & 1) === 0 : ownerFlag === 0) continue;
+      if (!armor.armorFlag34) return true;
+    }
     return false;
+  }
+
+  // Zombie::vfunc_181 @ 0xc4ccbc: a zombie outside the dying states (3..8, 14 on mask 16888; 10 / 11 at 0 hit points
+  // changes nothing either) walks on: vfunc_62 enters state 1 and the rig plays its walk clip (rig vfunc_33).
+  resumeWalking() {
+    const state = this.cppState();
+    if ((1 << (state & 31)) & 16888) return this;
+    if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return this;
+    this.cppSetState(ZOMBIE_STATE.WALK);
+    this.cppPlayWalkClip();
+    return this;
+  }
+
+  // Zombie::vfunc_188 @ 0xc46d20: the helm takes the blow first. While the zombie has a helm (m_helm +0x7c), the helm
+  // hit points (+0x80) drop by the amount of <info>; a spent helm (0 left) is dropped through sub_c47024 @ 0xc47024
+  // with the flags of the blow, and the blow that reaches the armour impact hook (vfunc_186) carries the part the helm
+  // took. The answer is a copy of <info> whose amount is what is left past the helm (0 when the helm held).
+  absorbDamageWithHelm(info) {
+    let remaining = info;
+    if ((Number(this.helmType) || 0) !== 0) {
+      const amount = Number(info.amount) || 0;
+      const left = (Number(this.helmHitpoints) || 0) - amount;
+      let excess = 0;
+      let taken = amount;
+      if (left > 0) {
+        this.helmHitpoints = left;
+      } else {
+        this.helmHitpoints = 0;
+        excess = -left;
+        taken = amount + left;
+      }
+      this.cppCall(186, { ...info, amount: taken });
+      if (left <= 0) this.cppDropHelm(info.flags);
+      remaining = { ...info, amount: excess };
+    }
+    return remaining;
+  }
+
+  // sub_c47024 @ 0xc47024: the helm leaves the zombie (m_helm +0x7c = 0) with the flags of the blow; listeners of
+  // event 0xc35758 hear it (their vfunc_5) and the dropped armor particle hook (vfunc_187) receives the helm type
+  // and the remaining helm hit points.
+  cppDropHelm(flags) {
+    const helmType = Math.trunc(Number(this.helmType) || 0);
+    if (helmType === 0) return false;
+    const board = this.m_board;
+    const bus = board?.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35758, this, flags);
+    this.helmType = 0;
+    this.cppCall(187, helmType, Math.trunc(Number(this.helmHitpoints) || 0));
+    return true;
+  }
+
+  // Zombie::vfunc_196 @ 0xc50e60: the bite damage info: attacker this, amount max(EatDPS of the property sheet
+  // (+0x440 -> +0x50) * f32_26c (+0x26c) * m_dpsScale (+0x18c) * TimeMgr m_deltaTime (+0x28), 0) and the flags of
+  // vfunc_193 (0.0). The condition tracker answers a pending change first (sub_67a3dc through the +0x280 byte).
+  getEatDamageInfo() {
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker) tracker.isSuspended();
+    const dps = Number(this.cppProp("EatDPS", 0)) || 0;
+    const scale = Number(this.dpsScale ?? 1);
+    const dt = Number(this._cppStepDt) || 0;
+    const amount = Math.max(dps * (Number(this._cppF32_26c) || 0) * scale * dt, 0);
+    const info = new DamageInfo({ amount, attacker: this });
+    info.flags = this.cppCall(193, 0);
+    return info;
+  }
+
+  // Zombie::vfunc_203 @ 0xc51018: SoundOnEat (+0x1c8) of the property sheet plays (sub_10b0608 @ 0x10b0608, pan
+  // 0.0) while the string is not empty (an inline string with a length, or a heap one).
+  playEatSound() {
+    this.cppPlayPropertySound("SoundOnEat");
+  }
+
+  // Zombie::vfunc_148 @ 0xc56260: state 13 (winning) update. The attached effects manager (this +0x30) plays its
+  // "plantfoodoverlay" effect while it has one (its slot lookup vfunc_12 answers other than -1; sub_6622f0 @
+  // 0x6622f0 restarts it, sub_661b1c @ 0x661b1c plays it); "Play_Chomp_Soft" plays (sub_10b0608 @ 0x10b0608)
+  // whenever TimeMgr m_curTime has passed m_nextChewSoundTime (+0x1a8), which then moves a second ahead.
+  updateStateWinning() {
+    const effects = this.m_attachedEffects;
+    if (effects && Object.prototype.hasOwnProperty.call(effects, "plantfoodoverlay")) {
+      const overlay = effects.plantfoodoverlay;
+      overlay.restarts = (Number(overlay.restarts) || 0) + 1;
+    }
+    const board = this.m_board;
+    const now = this.cppTime();
+    if (now > (Number(this._cppNextChewSoundTime) || 0)) {
+      if (board && typeof board._playSfx === "function") board._playSfx("Play_Chomp_Soft");
+      this._cppNextChewSoundTime = now + 1.0;
+    }
+  }
+
+  // Zombie::vfunc_87 @ 0xc4db44: the debug drawing of one frame. Into the graphics argument <graphics> the collision
+  // rect (vfunc_20, cached while board entity flag +0x68 bit 2 is clear) goes in green (0, 255, 0) through
+  // sub_154ef48, the attack rect (vfunc_88) in red (255, 0, 0), then the position (m_position - m_position.mZ) as an
+  // 8 x 8 square at -4 in magenta (255, 0, 255) through sub_154ee28 and the collision centre (vfunc_90 with 0.0)
+  // as a 3 x 3 marker. The sandbox board draws these when it offers _cppDebugShapes.
+  drawDebugRects(graphics = null) {
+    const board = this.m_board;
+    const shapes = [];
+    const rect = this.cppCollisionRect();
+    shapes.push({ kind: "rect", rect: { mX: rect.mX, mY: rect.mY, mWidth: rect.mWidth, mHeight: rect.mHeight }, color: [0, 255, 0] });
+    const attack = typeof this.getAttackRect === "function" ? this.getAttackRect() : this.cppCall(88);
+    if (attack) shapes.push({ kind: "rect", rect: { mX: attack.mX, mY: attack.mY, mWidth: attack.mWidth, mHeight: attack.mHeight }, color: [255, 0, 0] });
+    const px = Number(this.boardX) || 0;
+    const py = (Number(this.boardY) || 0) - (Number(this.zHeightBoard) || 0);
+    shapes.push({ kind: "square", x: Math.trunc(px - 4), y: Math.trunc(py - 4), size: 8, color: [255, 0, 255] });
+    const centre = this.cppCall(90, 0);
+    shapes.push({ kind: "square", x: Math.trunc(centre - 4), y: Math.trunc(py - 4), size: 8, color: "magenta3" });
+    if (graphics && typeof graphics.push === "function") for (const s of shapes) graphics.push(s);
+    if (board && Array.isArray(board._cppDebugShapes)) for (const s of shapes) board._cppDebugShapes.push(s);
+    return shapes;
+  }
+
+  // ---- shadow, damage scaling and the flicked-off flight ----
+
+  // Zombie::vfunc_28 @ 0xc4f814: the shadow of one frame. The graphics (<graphics>, sub_154e9ac begins the shadow
+  // pass) places it at m_position (+0x18, +0x1c) plus the property sheet offsets +0xec / +0xf0, scaled by the sheet's
+  // +0xf4, the condition speed (sub_67a3dc @ 0x67a3dc answers the tracker's float +0x90), the rig's shadow scaling
+  // (vfunc_50) and m_scale (+0x1d8); the image g_data_0x2582120 goes through sub_1550f70. In state 4 (die) with the
+  // clip finished (state clock 10000) the shadow fades: its colour loses the linear fraction of the half second past
+  // the clip (sub_7ca638 @ 0x7ca638 curve 1), gone at 1. The sandbox records the shadow for the old renderer,
+  // which draws the shadows itself.
+  drawShadow(graphics = null) {
+    const props = this.cppProps();
+    const tracker = zombieConditions(this.m_board, this);
+    const conditionSpeed = tracker ? (Number(tracker.speedScale) || 1) : 1;
+    const rigScale = Number(this.cppCall(50)) || 1;
+    const scale = (Number(props.ShadowScale ?? 1) || 1) * conditionSpeed * rigScale * (Number(this.m_scale ?? this.scale ?? 1) || 1);
+    const shadow = {
+      x: (Number(this.boardX) || 0) + (Number(props.ShadowOffsetX) || 0),
+      y: (Number(this.boardY) || 0) + (Number(props.ShadowOffsetY) || 0),
+      scale,
+      alpha: 1,
+    };
+    if (this.cppState() === ZOMBIE_STATE.DIE && (Number(this.m_cppStateTime) || 0) >= 10000) {
+      const t = ((Number(this.m_cppStateTime) || 0) - 10000) * 2;
+      shadow.alpha = t <= 0 ? 1 : t >= 1 ? 0 : 1 - evalEasingCurve(EASING_CURVE.LINEAR, t);
+    }
+    this._cppShadow = shadow;
+    if (graphics && typeof graphics.push === "function") graphics.push(shadow);
+    return shadow;
+  }
+
+  // Zombie::vfunc_55 @ 0xc45c8c: the incoming blow <info> scaled. The attacker (sub_c434dc @ 0xc434dc packs its source)
+  // is read when it is a Plant (Plant RT class, vfunc_4); the family resistances of the zombie (m_familyResistances
+  // +0x3f8, 32-byte entries with a float at +0x18, sub_c46834 @ 0xc46834) multiply into the amount together with the
+  // sheet's +0x78 float; then the condition tracker's damage multipliers (sub_67a430 @ 0x67a430 with 1.0) apply while
+  // the blow carries no flag at bit 47, each matched entry scaling the amount again.
+  // UNVERIFIED: the exact arithmetic of the lifted code (378 instructions) is not reproduced beyond these factors;
+  // the slot is not called by the sandbox damage path, which keeps its own armour and scaling model.
+  scaleIncomingDamage(info) {
+    const tracker = zombieConditions(this.m_board, this);
+    const flags = Number(info.flags) || 0;
+    let amount = Number(info.amount) || 0;
+    const resistances = Array.isArray(this.familyResistances) ? this.familyResistances : [];
+    for (const entry of resistances) amount *= Number(entry && entry.multiplier) || 1;
+    if (!(flags / 2 ** 47 >= 1) && tracker && typeof tracker.damageMultiplier === "function") amount *= tracker.damageMultiplier(info);
+    return { ...info, amount };
+  }
+
+  // Zombie::vfunc_145 @ 0xc531d0: state 8 (flicked off) update. The rotation eases linearly from 0 to
+  // m_flickOffFinalRotation (+0x1d0) over m_flickOffTimeToTarget (+0x1cc) from m_flickedStartTime (+0x1b0), and the
+  // position from m_flickOffStartPosition (+0x1b4) to m_flickOffTarget (+0x1c0) (BoardEntity::vfunc_13). Past that
+  // time an off-screen zombie (sub_62867c) waits for the board to drop it; a zombie in state 3..6, 8 or 14 releases
+  // its drops (sub_c40910) and is removed (sub_8aeb28); a live one dies through executeDeath (vfunc_74) with an empty
+  // DamageInfo.
+  updateStateFlickedOff() {
+    const now = this.cppTime();
+    const start = Number(this.m_flickedStartTime) || 0;
+    const duration = Number(this.m_flickOffTimeToTarget) || 0;
+    const t = Math.abs(duration) < 0.001 ? 1 : (now - start) / duration;
+    const u = t >= 1 ? 1 : t <= 0 ? 0 : evalEasingCurve(EASING_CURVE.LINEAR, t);
+    this.m_rotation = u * (Number(this.m_flickOffFinalRotation) || 0);
+    const from = this.m_flickOffStartPosition || { x: 0, y: 0, z: 0 };
+    const to = this.m_flickOffTarget || { x: 0, y: 0, z: 0 };
+    this.cppSetBoardPosition({ x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u, z: from.z + (to.z - from.z) * u });
+    if (now <= start + duration) return this;
+    const state = this.cppState();
+    if ((1 << (state & 31)) & 16760) {
+      this.cppReleaseDeathDrops();
+      return this.cppDestroy();
+    }
+    if ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0)) return this;
+    return this.cppCall(74, new DamageInfo());
+  }
+
+  // ---- storm states (10 rise from storm, 11 storm entrance) and the ambient audio registration ----
+
+  // sub_1230928 / sub_1230b0c @ 0x1230928 / 0x1230b0c: a rig animation sequence "intro" -> "loop" for <loopSeconds>
+  // -> "outro" is built for the rig and the attached effects.
+  cppStormAnimSequence(loopSeconds) {
+    return [{ clip: "intro" }, { clip: "loop", seconds: loopSeconds }, { clip: "outro" }];
+  }
+
+  // The PopAnim effects of a storm ride on the board's effect subsystem (sub_aa1efc @ 0xaa1efc answers it,
+  // sub_ac4898 @ 0xac4898 places the zombie's effects with a facing of 1 or -1); the sandbox board takes them
+  // through _cppStormEffects when it draws them.
+  cppSpawnStormEffects(facing) {
+    const board = this.m_board;
+    const snow = Number(this.m_stormType) === 1;
+    const effects = [
+      { slot: "snowstorm_top", pamId: snow ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP", facing },
+      { slot: "snowstorm_bottom", pamId: snow ? "POPANIM_EFFECTS_SNOWSTORM_REAR" : "POPANIM_EFFECTS_SANDSTORM_REAR", facing: -facing },
+    ];
+    for (const effect of effects) {
+      if (board && typeof board._getPam === "function") board._getPam("popanim", effect.pamId);
+      if (board && Array.isArray(board._cppStormEffects)) board._cppStormEffects.push({ zombie: this, ...effect });
+    }
+    return effects;
+  }
+
+  // Zombie::vfunc_159 @ 0xc53d2c: state 10 (rise from storm) enter. The rig drops its clip (rig vfunc_32), the position
+  // stays (vfunc_13), RealObject flags +0x28 gain 3, vfunc_178 runs, a pending tracker flag +0x28 ends condition 40
+  // (sub_c4bc48 @ 0xc4bc48), zombie flags gain 0x400, the rig plays "intro" -> "loop" (1.0 s) -> "outro", the storm
+  // top and rear PopAnims of m_stormType (1 snow, else sand) appear on the effect subsystem, "Play_Gravestone_rumble"
+  // plays (sub_10b0608 @ 0x10b0608, pan 0) and StormTrackerSubsystem::sub_9c2e40 @ 0x9c2e40 registers the zombie.
+  enterStateRiseFromStorm() {
+    const rig = this.m_animRig;
+    if (rig) callCoreSlot(rig, 32, "");
+    this.m_realObjectFlags = (Number(this.m_realObjectFlags) || 0) | 3;
+    this.cppCall(178);
+    const tracker = zombieConditions(this.m_board, this);
+    if (tracker && tracker.has(40)) tracker.remove(40);
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x400;
+    this._cppStormAnim = this.cppStormAnimSequence(1.0);
+    this.cppSpawnStormEffects(1);
+    const board = this.m_board;
+    if (board && typeof board._playSfx === "function") board._playSfx("Play_Gravestone_rumble");
+    if (board && board._cppStormTracker && typeof board._cppStormTracker.register === "function") board._cppStormTracker.register(this, this.m_stormType);
+  }
+
+  // Zombie::vfunc_162 @ 0xc54a70: state 11 (storm entrance) enter. The rig drops its clip (rig vfunc_32), zombie flags
+  // gain 0x200, the position stays (vfunc_13), the rig plays "intro" -> "loop" (7.0 s) -> "outro"; the attached
+  // effects "snowstorm_top" / "sandstorm_top" and "snowstorm_bottom" / "sandstorm_bottom" (m_stormType 1 = snow)
+  // receive the PopAnims POPANIM_EFFECTS_SNOWSTORM_TOP / _REAR or POPANIM_EFFECTS_SANDSTORM_TOP / _REAR, the same
+  // sequence (sub_6622f0, sub_6614f0, sub_661e1c) and start at 50.0 (effect vfunc_3); "Play_Gravestone_rumble"
+  // plays and StormTrackerSubsystem::sub_9c2e40 registers the zombie.
+  enterStateStormEntrance() {
+    const rig = this.m_animRig;
+    if (rig) callCoreSlot(rig, 32, "");
+    this._cppFlags170 = (Number(this._cppFlags170) || 0) | 0x200;
+    this._cppStormAnim = this.cppStormAnimSequence(7.0);
+    const snow = Number(this.m_stormType) === 1;
+    const effects = [
+      { slot: snow ? "snowstorm_top" : "sandstorm_top", pamId: snow ? "POPANIM_EFFECTS_SNOWSTORM_TOP" : "POPANIM_EFFECTS_SANDSTORM_TOP" },
+      { slot: snow ? "snowstorm_bottom" : "sandstorm_bottom", pamId: snow ? "POPANIM_EFFECTS_SNOWSTORM_REAR" : "POPANIM_EFFECTS_SANDSTORM_REAR" },
+    ];
+    const board = this.m_board;
+    this.m_attachedEffects = this.m_attachedEffects || {};
+    for (const effect of effects) {
+      this.m_attachedEffects[effect.slot] = { ...(this.m_attachedEffects[effect.slot] || {}), pamId: effect.pamId, clip: "intro", startTime: 50.0 };
+      if (board && typeof board._getPam === "function") board._getPam("popanim", effect.pamId);
+    }
+    if (board && typeof board._playSfx === "function") board._playSfx("Play_Gravestone_rumble");
+    if (board && board._cppStormTracker && typeof board._cppStormTracker.register === "function") board._cppStormTracker.register(this, this.m_stormType);
+  }
+
+  // Zombie::vfunc_164 @ 0xc55680: state 11 (storm entrance) exit. StormTrackerSubsystem::sub_9c3098 @ 0x9c3098 drops the
+  // zombie from the tracker with its storm type; every attached storm effect that is present is played again from
+  // its start (sub_6622f0 @ 0x6622f0 and sub_661b1c @ 0x661b1c), its "intro" clip included.
+  exitStateStormEntrance() {
+    const board = this.m_board;
+    if (board && board._cppStormTracker && typeof board._cppStormTracker.unregister === "function") board._cppStormTracker.unregister(this, this.m_stormType);
+    const effects = this.m_attachedEffects || {};
+    for (const slot of ["snowstorm_top", "sandstorm_top", "snowstorm_bottom", "sandstorm_bottom"]) {
+      const effect = effects[slot];
+      if (!effect) continue;
+      effect.restarts = (Number(effect.restarts) || 0) + 1;
+      effect.clip = "intro";
+    }
+  }
+
+  // Zombie::vfunc_7 @ 0xc3c6d8: the zombie joins the board's ambient audio (ZombieAmbientAudioSubsystem, reached
+  // through sub_aab864 @ 0xaab864): the delegates of vtable Sexy_Delegate1wRet_bool_Zombie_const count the zombie
+  // for the game variables "FemaleZombieCount" and "BasicZombieCount" (sub_10982d0 @ 0x10982d0) that drive the
+  // groan loop "Play_Zomb_Switch_Vox_Groan" / "Stop_Zomb_Switch_Vox_Groan". The loop itself belongs to the subsystem;
+  // the sandbox board counts the zombie through _cppAmbientAudio when it models it.
+  registerAmbientAudio() {
+    const board = this.m_board;
+    if (board && board._cppAmbientAudio && typeof board._cppAmbientAudio.register === "function") board._cppAmbientAudio.register(this);
+    return Boolean(board && board._cppAmbientAudio);
+  }
+
+  // ---- the per-frame update ----
+
+  // sub_c3e460 @ 0xc3e460: a zombie on the ground (m_position.mZ <= 0, zombie flag 0x40 clear) that stands in deep
+  // water (sub_aada00 @ 0xaada00) is ducked (sub_aadbb0 @ 0xaadbb0); a dying one is then removed, a live one takes the
+  // drowning blow (flags 2) through vfunc_35. The sandbox board answers the deep water test with
+  // _checkZombieWaterDropDrown (the old runtime's port of the same check).
+  cppCheckDeepWater() {
+    const board = this.m_board;
+    if ((Number(this.zHeightBoard) || 0) > 0 || this.cppZombieFlag(6)) return false;
+    if (!board || typeof board._checkZombieWaterDropDrown !== "function") return false;
+    return Boolean(board._checkZombieWaterDropDrown(this));
+  }
+
+  // Zombie::vfunc_29 @ 0xc3d7a0: the per-frame update. ModularRealObject::vfunc_29 @ 0x7bf6f8 runs first; the
+  // haste (condition 6) ends once m_position.mX <= 792 (sub_c4bc48 @ 0xc4bc48); while m_stateMachineTimeScale
+  // (+0x168) is not 0 the pending state transitions run (the function at +0x110 with the machine at +0xe8) and the
+  // state clock grows by timeScale * TimeMgr m_deltaTime; the condition tracker advances (sub_c3e06c @ 0xc3e06c)
+  // and answers a pending change (vfunc_3). Outside the dying states (3..8, 14; 10 / 11 at 0 hit points) a zombie
+  // with f32_270 (+0x270) set takes f32_270 * deltaTime * m_maxHitpoints as a blow of flags 132 (bits 2 and 7)
+  // through vfunc_35, and one whose time to kill (+0x180 / +0x184) has come takes a fatal blow of amount 0; the
+  // contagion spreads (sub_c3e264 @ 0xc3e264), the rig walks (sub_8dd084 @ 0x8dd084 with zombie flag 0x1) and a
+  // walking zombie moves by m_translationMultiplier (+0x19c) * the rig's step (sub_8dd978 @ 0x8dd978, rig +0x268)
+  // toward its facing (vfunc_13). The ground effect follows the water line (vfunc_18, sub_10b0428 @ 0x10b0428,
+  // sub_13eef00 @ 0x13eef00), deep water is checked (sub_c3e460), the parts step (vfunc_34), and a zombie that is not
+  // a spawned flyer (vfunc_106) is removed at mX < -100 (sub_8aeb28 @ 0x8aeb28); one walking right or on the plant
+  // team at mX > 1000 dies through vfunc_180.
+  // Bridge: the old runtime still moves, bites and draws the base states, so the walk step is recorded
+  // (_cppWalkStep) instead of being applied, and the f32_270 blow needs the float the engine classes set on +0x270.
+  updateEntity(dt) {
+    const board = this.m_board;
+    const dtv = Number(dt) || 0;
+    const tracker = zombieConditions(board, this);
+    if (this.cppHasCondition(6) && (Number(this.boardX) || 0) <= 792 && tracker) tracker.remove(6);
+    const timeScale = this.m_stateMachineTimeScale === undefined ? 1 : Number(this.m_stateMachineTimeScale) || 0;
+    if (timeScale !== 0) {
+      if (typeof this.cppRunPendingTransitions === "function") this.cppRunPendingTransitions();
+      this.m_cppStateTime = (Number(this.m_cppStateTime) || 0) + timeScale * dtv;
+    }
+    if (tracker) {
+      tracker.now = this.cppTime();
+      tracker.advanceTo(this.cppTime());
+      if (tracker.dirty) {
+        tracker.isSuspended();
+        tracker.dirty = false;
+      }
+    }
+    const state = this.cppState();
+    const dying = ((1 << (state & 31)) & 16888) !== 0 || ((state | 1) === 11 && !(Math.max(Number(this.hp) || 0, 0) > 0));
+    if (!dying && (Number(this._cppF32_270) || 0) !== 0 && !(this._cppFlags170 & 0x2001000)) {
+      const rate = Number(this._cppF32_270);
+      const max = Number(this.maxHitpoints) || 0;
+      this.cppCall(35, new DamageInfo({ amount: rate * dtv * max, flags: 132 }));
+    } else if (this.m_isTimeToKillActive && !dying && this.cppTime() >= (Number(this.m_timeToKill) || 0)) {
+      this.cppCall(35, new DamageInfo({ amount: 0, flags: DamageFlags.FATAL }));
+    }
+    const walking = this.cppZombieFlag(0);
+    const rig = this.m_animRig;
+    if (walking && rig) {
+      const step = Number(rig.m_walkStep ?? rig.cppWalkStep) || 0;
+      const facing = Number(this.m_facing) === 0 ? 1 : -1;
+      this._cppWalkStep = -(Number(this.m_translationMultiplier ?? 1) || 1) * step * facing;
+    } else {
+      this._cppWalkStep = 0;
+    }
+    if (!this.cppZombieFlag(6) || state === ZOMBIE_STATE.FLICKED_OFF) {
+      const ground = this.m_groundEffect;
+      if (ground && !ground.u8_1f8) {
+        const flick = this.cppFlagByte(0x173, 2) ? 4 : -1;
+        ground.follow = flick;
+      }
+    }
+    this.cppCheckDeepWater();
+    this.cppCall(34);
+    if (!this.cppCall(106) && (Number(this.boardX) || 0) < -100) return this.cppDestroy();
+    const plantTeam = (this.cppTeamFlags() & 1) !== 0;
+    if ((Number(this.m_facing) === 1 || plantTeam) && (Number(this.boardX) || 0) > 1000) return this.cppCall(180);
+    return this;
   }
 }
 

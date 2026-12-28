@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieDarkKingProps | VTable: 0x23e1af8 (14 virtual slots) | type_info 0x23e1b70
+// Class: ZombieDarkKingProps | VTable: 0x23e1af8 (14 virtual slots) | type_info 0x23e1b70 | sizeof: 0x278 (632 bytes)
 // C++ name: ZombieDarkKingProps
 // Inheritance (RTTI primary bases): ZombieDarkKingProps -> ZombiePropertySheet -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: zombies (RTTI root ZombiePropertySheet)
@@ -8,11 +8,82 @@
 
 class ZombieDarkKingProps : public ZombiePropertySheet {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int64_t ptr_248; // +0x248
-    int64_t ptr_250; // +0x250
-    int64_t ptr_260; // +0x260
-    int64_t ptr_268; // +0x268
+    // Member Fields (75 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    float Speed; // +0x40 (ZombiePropertySheet :: float, default=0.16)
+    float SpeedVariance; // +0x44 (ZombiePropertySheet :: float, default=0.1)
+    float Hitpoints; // +0x48 (ZombiePropertySheet :: float, default=270)
+    float TimeToKillInSeconds; // +0x4c (ZombiePropertySheet :: float, default=0)
+    float EatDPS; // +0x50 (ZombiePropertySheet :: float, default=100)
+    float PowerUpDamageModifier; // +0x54 (ZombiePropertySheet :: float, default=1)
+    float FireDamageMultiplier; // +0x58 (ZombiePropertySheet :: float, default=1)
+    float FoeEatDamageReflectPct; // +0x5c (ZombiePropertySheet :: float, default=0)
+    float AlmanacScale; // +0x60 (ZombiePropertySheet :: float, default=0)
+    float AlmanacOffset; // +0x64 (ZombiePropertySheet :: SexyVector2, default={"x":0,"y":0})
+    int32_t Ammo; // +0x6c (ZombiePropertySheet :: long, default=0)
+    int32_t Size; // +0x70 (ZombiePropertySheet :: ZombieSize, default="normal")
+    bool CanSpawnPlantFood; // +0x74 (ZombiePropertySheet :: bool, default=false)
+    bool CanTriggerZombieWin; // +0x75 (ZombiePropertySheet :: bool, default=true)
+    bool CanSurrender; // +0x76 (ZombiePropertySheet :: bool, default=false)
+    bool ExplodesWhenMowed; // +0x77 (ZombiePropertySheet :: bool, default=false)
+    bool NormalDeathWhenMowed; // +0x78 (ZombiePropertySheet :: bool, default=false)
+    bool IsValidPinchTarget; // +0x79 (ZombiePropertySheet :: bool, default=true)
+    bool NormalDeathOnExplosion; // +0x7a (ZombiePropertySheet :: bool, default=false)
+    bool ChillInsteadOfFreeze; // +0x7b (ZombiePropertySheet :: bool, default=false)
+    bool CanBePlantTossedStrong; // +0x7c (ZombiePropertySheet :: bool, default=true)
+    bool CanBePlantTossedWeak; // +0x7d (ZombiePropertySheet :: bool, default=true)
+    bool SkipHeadDropState; // +0x7e (ZombiePropertySheet :: bool, default=false)
+    float ArmDropFraction; // +0x80 (ZombiePropertySheet :: float, default=0.5)
+    int32_t Helm; // +0x84 (ZombiePropertySheet :: HelmType, default="none")
+    float HelmHitpoints; // +0x88 (ZombiePropertySheet :: float, default=0)
+    int32_t HelmDamageLayerIndices; // +0x8c (ZombiePropertySheet :: long, default=3)
+    bool HelmAbsorbsOverflowDamage; // +0x90 (ZombiePropertySheet :: bool, default=false)
+    bool MetallicBodyParts; // +0x91 (ZombiePropertySheet :: bool, default=false)
+    int32_t GridHeight; // +0x94 (ZombiePropertySheet :: long, default=1)
+    int32_t HitRect; // +0x98 (ZombiePropertySheet :: Rect, default={"mX":0,"mY":0,"mWidth":42,"mHeight":125})
+    int32_t AttackRect; // +0xa8 (ZombiePropertySheet :: Rect, default={"mX":10,"mY":10,"mWidth":50,"mHeight":125})
+    int32_t Cost; // +0xb8 (ZombiePropertySheet :: long, default=150)
+    int32_t WavePointCost; // +0xbc (ZombiePropertySheet :: long, default=100)
+    int32_t Weight; // +0xc0 (ZombiePropertySheet :: long, default=4000)
+    float ScoreOverride; // +0xc4 (ZombiePropertySheet :: float, default=0)
+    float StreetSize; // +0xc8 (ZombiePropertySheet :: SexyVector2, default={"x":2,"y":2})
+    float StreetCriticalSize; // +0xd0 (ZombiePropertySheet :: SexyVector2, default={"x":1,"y":1})
+    float StreetOffset; // +0xd8 (ZombiePropertySheet :: SexyVector2, default={"x":0,"y":-1})
+    float ArtScale; // +0xe0 (ZombiePropertySheet :: float, default=1)
+    float ArtCenter; // +0xe4 (ZombiePropertySheet :: SexyVector2, default={"x":135,"y":160})
+    float ShadowOffset; // +0xec (ZombiePropertySheet :: SexyVector3, default={"x":0,"y":0,"z":1.2})
+    float ShadowScaling; // +0xf8 (ZombiePropertySheet :: SexyVector2, default={"x":1,"y":1})
+    void* GroundTrackName; // +0x100 (ZombiePropertySheet :: std::string, default="")
+    float ArtCenterBurnEffectOffset; // +0x118 (ZombiePropertySheet :: SexyVector2, default={"x":0,"y":0})
+    int64_t GridExtents; // +0x120 (ZombiePropertySheet :: Point, default={"mX":1,"mY":1})
+    float HypnoshroomEffectOffset; // +0x128 (ZombiePropertySheet :: SexyVector2, default={"x":0,"y":63})
+    int64_t ZombieStats; // +0x130 (ZombiePropertySheet :: std::vector<BoardEntityStat>, default=[])
+    int64_t ZombieArmorProps; // +0x148 (ZombiePropertySheet :: std::vector<RtWeakPtr<RtObject>>, default=[])
+    int64_t ConditionImmunities; // +0x160 (ZombiePropertySheet :: std::vector<ZombieConditionImmunity>, default=[])
+    bool IgnoreWaterLine; // +0x178 (ZombiePropertySheet :: bool, default=false)
+    float MaxTideLoweredPercent; // +0x17c (ZombiePropertySheet :: float, default=0)
+    void* SoundOnDeath; // +0x180 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnTakeDamage; // +0x198 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnWalk; // +0x1b0 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnEat; // +0x1c8 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnIdle; // +0x1e0 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnAsh; // +0x1f8 (ZombiePropertySheet :: std::string, default="")
+    void* SoundOnElectrocute; // +0x210 (ZombiePropertySheet :: std::string, default="")
+    bool CanBeFlicked; // +0x228 (ZombiePropertySheet :: bool, default=true)
+    bool CanBeFlickedOff; // +0x229 (ZombiePropertySheet :: bool, default=true)
+    bool FlickIsLaneRestricted; // +0x22a (ZombiePropertySheet :: bool, default=false)
+    bool IsSpawnedFlying; // +0x22b (ZombiePropertySheet :: bool, default=false)
+    float ShrunkenScale; // +0x22c (ZombiePropertySheet :: float, default=0.5)
+    float DelayBetweenKnightings; // +0x234 (ZombieDarkKingProps :: float, default=3)
+    int32_t KnightingAreaX; // +0x238 (ZombieDarkKingProps :: long, default=3)
+    int32_t KnightingAreaY; // +0x23c (ZombieDarkKingProps :: long, default=3)
+    int32_t KnightHelm; // +0x240 (ZombieDarkKingProps :: HelmType, default="crown")
+    float KnightHelmHitpoints; // +0x244 (ZombieDarkKingProps :: float, default=2000)
+    int64_t ValidKnightTargets; // +0x248 (ZombieDarkKingProps :: std::vector<std::string>, default=[])
+    int64_t ValidKnightTargets_end; // +0x250 (ZombieDarkKingProps::ValidKnightTargets.__end_ :: int64_t)
+    int64_t PlantablePlants; // +0x260 (ZombieDarkKingProps :: std::vector<std::string>, default=[])
+    int64_t PlantablePlants_end; // +0x268 (ZombieDarkKingProps::PlantablePlants.__end_ :: int64_t)
 
     // vtable[0] @ 0xaf897c (104 bytes, 26 instructions)
     // strings: ["ZombieDarkKingProps"]
@@ -21,11 +92,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2579758));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2579758) = call_1_1;
-            auto call_1_2 = sub_da5a98();
-            call_1_1->vfunc_8("ZombieDarkKingProps", call_1_2, g_data_0xaf89e4);
-            sub_af8a6c();
+            auto call_1_2 = ZombiePropertySheet_getRtClass_0xda5a98();
+            call_1_1->vfunc_8("ZombieDarkKingProps", call_1_2, &ZombieDarkKingProps_construct_0xaf89e4);
+            ZombieDarkKingProps_registerClass_0xaf8a6c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2579758));
         }
         return x0;
@@ -44,9 +115,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieDarkKingProps;
-        x20 = (int64_t)(this->ptr_260);
+        x20 = (int64_t)(this->PlantablePlants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_268);
+            x8 = (int64_t)(this->PlantablePlants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -56,17 +127,17 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_260);
+                x0 = (int64_t)(this->PlantablePlants);
                 goto loc_c00dd4;
             }
             x0 = (int64_t)(x20);
             loc_c00dd4:
-            this->ptr_268 = x20;
+            this->PlantablePlants_end = x20;
             operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_248);
+        x20 = (int64_t)(this->ValidKnightTargets);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_250);
+            x8 = (int64_t)(this->ValidKnightTargets_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -76,12 +147,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_248);
+                x0 = (int64_t)(this->ValidKnightTargets);
                 goto loc_c00e1c;
             }
             x0 = (int64_t)(x20);
             loc_c00e1c:
-            this->ptr_250 = x20;
+            this->ValidKnightTargets_end = x20;
             operator_delete@plt(x0);
         }
         return ZombiePropertySheet_vfunc_2_0xc13244(this);
@@ -93,9 +164,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieDarkKingProps;
-        x20 = (int64_t)(this->ptr_260);
+        x20 = (int64_t)(this->PlantablePlants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_268);
+            x8 = (int64_t)(this->PlantablePlants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -105,17 +176,17 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_260);
+                x0 = (int64_t)(this->PlantablePlants);
                 goto loc_c00e9c;
             }
             x0 = (int64_t)(x20);
             loc_c00e9c:
-            this->ptr_268 = x20;
+            this->PlantablePlants_end = x20;
             operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_248);
+        x20 = (int64_t)(this->ValidKnightTargets);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_250);
+            x8 = (int64_t)(this->ValidKnightTargets_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -125,12 +196,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_248);
+                x0 = (int64_t)(this->ValidKnightTargets);
                 goto loc_c00ee4;
             }
             x0 = (int64_t)(x20);
             loc_c00ee4:
-            this->ptr_250 = x20;
+            this->ValidKnightTargets_end = x20;
             operator_delete@plt(x0);
         }
         ZombiePropertySheet_vfunc_2_0xc13244(this);
@@ -139,9 +210,44 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xaf8a6c (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xaf8914 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
-    static auto sub_af8a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieDarkKingProps_getRtClass_0xaf8914(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2579758));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2579758) = call_1_1;
+            auto call_1_2 = ZombiePropertySheet_getRtClass_0xda5a98();
+            call_1_1->vfunc_8("ZombieDarkKingProps", call_1_2, &ZombieDarkKingProps_construct_0xaf89e4);
+            ZombieDarkKingProps_registerClass_0xaf8a6c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2579758));
+        }
+        return x0;
+        // 0xaf8914..0xaf897c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xaf89e4 (136 bytes, 34 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    auto ZombieDarkKingProps_construct_0xaf89e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(632);
+        sub_c136a4();
+        *(int32_t*)((char*)(call_0_1) + 0x234) = 0x40400000;
+        *(int64_t*)((char*)(call_0_1) + 0x240) = 0x44fa000000000009;
+        *(int64_t*)(call_0_1) = &vtable_ZombieDarkKingProps;
+        *(double*)((char*)(call_0_1) + 0x238) = simd_splat_imm(0x300000003);
+        *(int64_t*)((char*)(call_0_1) + 0x270) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x268) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x260) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x258) = 0;
+        *(__int128*)((call_0_1 + 584)) = 0.0;
+        return call_0_1;
+        // 0xaf89e4..0xaf8a6c: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xaf8a6c (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto ZombieDarkKingProps_registerClass_0xaf8a6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -150,12 +256,105 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ZombieDarkKingProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xaf8b3c, 632, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ZombieDarkKingProps_buildSymbols_0xaf8b3c, 632, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xaf8a6c..0xaf8b34: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xaf8b3c (1408 bytes, 352 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto ZombieDarkKingProps_buildSymbols_0xaf8b3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2579758));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x758) = call_1_1;
+            auto call_1_2 = ZombiePropertySheet_getRtClass_0xda5a98();
+            call_1_1->vfunc_8("ZombieDarkKingProps", call_1_2, &ZombieDarkKingProps_construct_0xaf89e4);
+            ZombieDarkKingProps_registerClass_0xaf8a6c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x758));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x758));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x758) = call_3_1;
+            auto call_3_2 = ZombiePropertySheet_getRtClass_0xda5a98();
+            call_3_1->vfunc_8("ZombieDarkKingProps", call_3_2, &ZombieDarkKingProps_construct_0xaf89e4);
+            ZombieDarkKingProps_registerClass_0xaf8a6c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x758));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_40 = "ZombiePropertySheet";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_40 = "DelayBetweenKnightings";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 564, vcall_6_2);
+        sso_40 = "KnightingAreaX";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_40, 568, vcall_8_1);
+        sso_40 = "KnightingAreaY";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_40, 572, vcall_10_1);
+        sso_40 = "KnightHelm";
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 16;
+        local_30 = 0;
+        auto call_12_1 = sub_161b22c(arg0, &local_20);
+        arg0->vfunc_13(arg1, &sso_40, 576, call_12_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_40 = "KnightHelmHitpoints";
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 580, vcall_16_1);
+        sso_40 = "ValidKnightTargets";
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        auto call_18_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_18_1);
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_18_1) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(&local_0) = *(__int128*)("std::vector<std::string>");
+        *(__int128*)(call_18_1) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_18_1) + 0x18) = 0;
+        auto call_18_2 = sub_5c2ba8(arg0, &local_20);
+        arg0->vfunc_13(arg1, &sso_40, 584, call_18_2);
+        x21 = (int64_t)(*(int64_t*)((char*)("std::vector<std::string>") + 0x10));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_40 = 0;
+        local_40 = 30;
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        sso_40 = "PlantablePlants";
+        auto call_22_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_22_1);
+        *(int64_t*)((char*)(call_22_1) + 0x10) = x21;
+        *(uint8_t*)((char*)(call_22_1) + 0x18) = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&local_10);
+        *(__int128*)(call_22_1) = *(__int128*)(&local_0);
+        auto call_22_2 = sub_5c2ba8(arg0, &local_20);
+        auto vcall_22_3 = arg0->vfunc_13(arg1, &sso_40, 608, call_22_2);
+        x0 = (int64_t)(vcall_22_3);
+        if (((local_20) & 1) != 0) {
+            auto call_23_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_23_1);
+        }
+        return x0;
+        // 0xaf8b3c..0xaf90bc: 352 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 44 basic blocks (7 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x23e1af8) ---

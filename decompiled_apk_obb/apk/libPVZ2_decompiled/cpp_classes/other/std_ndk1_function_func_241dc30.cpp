@@ -112,7 +112,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1274888 (120 bytes, 30 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x1274888 (120 bytes, 30 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_1274888(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
@@ -133,7 +133,7 @@ public:
         // 0x1274888..0x1274900: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1274900 (16 bytes, 4 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x1274900 (16 bytes, 4 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_1274900(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x80)))->vfunc_62();

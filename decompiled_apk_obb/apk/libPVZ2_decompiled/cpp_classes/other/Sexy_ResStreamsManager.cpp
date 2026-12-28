@@ -131,16 +131,6 @@ public:
         // 0x1651b68..0x1651b8c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1753ca0 (16 bytes, 4 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_1742d70-177d718.asm | functions_cpp/libPVZ2_1742d70-177d718.cpp
-    static auto sub_1753ca0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int64_t*)(arg0) = arg1;
-        *(int32_t*)((char*)(arg0) + 0x8) = ((int32_t)(((uint32_t)(((int32_t)(arg2))) >> 2)));
-        return;
-        // 0x1753ca0..0x1753cb0: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (2 slots of 0x24e0e98) ---
     //   [0] 0x1651988  own implementation (rendered above); introduced by Sexy::ResStreamsManager; deleting destructor (calls operator delete)
     //   [1] 0x1651b68  own implementation (rendered above); introduced by Sexy::ResStreamsManager; deleting destructor (calls operator delete)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CollectPlantInZenGardenQuestData | VTable: 0x24ce068 (16 virtual slots) | type_info 0x24ce0f0
+// Class: CollectPlantInZenGardenQuestData | VTable: 0x24ce068 (16 virtual slots) | type_info 0x24ce0f0 | sizeof: 0x1d8 (472 bytes)
 // C++ name: CollectPlantInZenGardenQuestData
 // Inheritance (RTTI primary bases): CollectPlantInZenGardenQuestData -> BaseActionCountQuestData -> QuestData -> Sexy::RtObject
 // Output group: other
@@ -8,11 +8,29 @@
 
 class CollectPlantInZenGardenQuestData : public BaseActionCountQuestData {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int64_t ptr_1a0; // +0x1a0
-    int64_t ptr_1a8; // +0x1a8
-    uint8_t u8_1b8; // +0x1b8
-    int64_t ptr_1c8; // +0x1c8
+    // Member Fields (22 RtClass / accessed offsets):
+    int64_t Prerequisites; // +0x8 (QuestData :: QuestPrerequisites)
+    int64_t CompletionAwards; // +0x80 (QuestData :: GeneralAwardSet, default={"Awards":[]})
+    int64_t QuestsToResetOnCompletion; // +0xa0 (QuestData :: std::vector<std::string>, default=[])
+    int32_t Priority; // +0xb8 (QuestData :: QuestPriority, default="Secondary")
+    int32_t Slot; // +0xbc (QuestData :: QuestSlot, default=0)
+    void* UniqueID; // +0xc0 (QuestData :: std::string, default="")
+    void* QuestName; // +0xd8 (QuestData :: std::string, default="")
+    void* Description; // +0xf0 (QuestData :: std::string, default="")
+    void* FeatureItemAndroid; // +0x108 (QuestData :: std::string, default="")
+    void* FeatureItemIOS; // +0x120 (QuestData :: std::string, default="")
+    void* OverrideQuestTheme; // +0x138 (QuestData :: std::string, default="")
+    void* QuestCategory; // +0x150 (QuestData :: std::string, default="Unknown")
+    void* OverridePanelImage; // +0x168 (QuestData :: std::string, default="")
+    void* OverrideClaimedBorderImage; // +0x180 (QuestData :: std::string, default="")
+    bool Disabled; // +0x198 (QuestData :: bool, default=false)
+    bool Repeatable; // +0x199 (QuestData :: bool, default=false)
+    int32_t ActionsToPerform; // +0x19c (BaseActionCountQuestData :: long, default=0)
+    int64_t Levels; // +0x1a0 (BaseActionCountQuestData :: std::vector<std::string>, default=[])
+    int64_t Levels_end; // +0x1a8 (BaseActionCountQuestData::Levels.__end_ :: int64_t)
+    void* CountRemainingLabel; // +0x1b8 (BaseActionCountQuestData :: std::string, default="")
+    char* CountRemainingLabel_data; // +0x1c8 (BaseActionCountQuestData::CountRemainingLabel.__data_ :: char*)
+    int32_t ActionsToPerform; // +0x1d0 (CollectPlantInZenGardenQuestData :: long, default=1)
 
     // vtable[0] @ 0x13b5344 (104 bytes, 26 instructions)
     // strings: ["CollectPlantInZenGardenQuestData"]
@@ -21,11 +39,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593740) = call_1_1;
-            auto call_1_2 = sub_6c4380();
-            call_1_1->vfunc_8("CollectPlantInZenGardenQuestData", call_1_2, g_data_0x13b53ac);
-            sub_13b54c4();
+            auto call_1_2 = BaseActionCountQuestData_getRtClass_0x6c4380();
+            call_1_1->vfunc_8("CollectPlantInZenGardenQuestData", call_1_2, &CollectPlantInZenGardenQuestData_construct_0x13b53ac);
+            CollectPlantInZenGardenQuestData_registerClass_0x13b54c4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
         }
         return x0;
@@ -45,12 +63,12 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_BaseActionCountQuestData;
-        if (((this->u8_1b8) & 1) != 0) {
-            operator_delete@plt(this->ptr_1c8);
+        if (((this->CountRemainingLabel) & 1) != 0) {
+            operator_delete@plt(this->CountRemainingLabel_data);
         }
-        x20 = (int64_t)(this->ptr_1a0);
+        x20 = (int64_t)(this->Levels);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_1a8);
+            x8 = (int64_t)(this->Levels_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -60,12 +78,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_1a0);
+                x0 = (int64_t)(this->Levels);
                 goto loc_13b6aa8;
             }
             x0 = (int64_t)(x20);
             loc_13b6aa8:
-            this->ptr_1a8 = x20;
+            this->Levels_end = x20;
             operator_delete@plt(x0);
         }
         QuestData_vfunc_2_0x6c90b4(this);
@@ -80,11 +98,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593748));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593748) = call_1_1;
-            auto call_1_2 = sub_800640();
-            call_1_1->vfunc_8("CollectPlantInZenGardenQuest", call_1_2, g_data_0x13b58dc);
-            sub_13b5930();
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("CollectPlantInZenGardenQuest", call_1_2, &CollectPlantInZenGardenQuest_construct_0x13b58dc);
+            CollectPlantInZenGardenQuest_registerClass_0x13b5930();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593748));
         }
         return x0;
@@ -92,39 +110,68 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6c4548 (224 bytes, 56 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c4548(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("BaseActionCountQuestData") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("BaseActionCountQuestData");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6c4630, 464, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    // helper @ 0x13b52dc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto CollectPlantInZenGardenQuestData_getRtClass_0x13b52dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593740) = call_1_1;
+            auto call_1_2 = BaseActionCountQuestData_getRtClass_0x6c4380();
+            call_1_1->vfunc_8("CollectPlantInZenGardenQuestData", call_1_2, &CollectPlantInZenGardenQuestData_construct_0x13b53ac);
+            CollectPlantInZenGardenQuestData_registerClass_0x13b54c4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
         }
         return x0;
-        // 0x6c4548..0x6c4628: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x13b52dc..0x13b5344: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13b54c4 (216 bytes, 54 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13b53ac (280 bytes, 70 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13b54c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto CollectPlantInZenGardenQuestData_construct_0x13b53ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(472);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        memset@plt((call_0_1 + 8), 0, 96);
+        *(uint8_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x74) = -1;
+        *(int64_t*)((char*)(call_0_1) + 0xa8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xb0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xa0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(double*)((char*)(call_0_1) + 0x68) = simd_splat_imm(0xffffffffffffffff);
+        *(uint8_t*)((char*)(call_0_1) + 0x78) = 1;
+        *(int32_t*)((char*)(call_0_1) + 0xb8) = 1;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = &vtable_GeneralAwardSet;
+        memset@plt((call_0_1 + 188), 0, 172);
+        *(uint8_t*)((char*)(call_0_1) + 0x150) = 14;
+        *(int64_t*)((call_0_1 + 337)) = 0x6e776f6e6b6e55;
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x190) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x178) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x168) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x170) = 0;
+        *(uint16_t*)((char*)(call_0_1) + 0x198) = 0;
+        *(int64_t*)((call_0_1 + 452)) = 0;
+        *(int64_t*)((call_0_1 + 444)) = 0;
+        *(int64_t*)((call_0_1 + 436)) = 0;
+        *(int64_t*)((call_0_1 + 428)) = 0;
+        *(int64_t*)((call_0_1 + 420)) = 0;
+        *(int64_t*)((call_0_1 + 412)) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x1cc) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CollectPlantInZenGardenQuestData;
+        *(int32_t*)((char*)(call_0_1) + 0x1d0) = 1;
+        return call_0_1;
+        // 0x13b53ac..0x13b54c4: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13b54c4 (216 bytes, 54 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto CollectPlantInZenGardenQuestData_registerClass_0x13b54c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -140,7 +187,7 @@ public:
                 *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
                 *(__int128*)(call_2_1) = *(__int128*)("CollectPlantInZenGardenQuestData");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("CollectPlantInZenGardenQuestData") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13b55a4, 472, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &CollectPlantInZenGardenQuestData_buildSymbols_0x13b55a4, 472, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -152,34 +199,50 @@ public:
         // 0x13b54c4..0x13b559c: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x13b5930 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x13b55a4 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13b5930(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
+    static auto CollectPlantInZenGardenQuestData_buildSymbols_0x13b55a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("CollectPlantInZenGardenQuest") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("CollectPlantInZenGardenQuest");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13b5a18, 128, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593740) = call_1_1;
+            auto call_1_2 = BaseActionCountQuestData_getRtClass_0x6c4380();
+            call_1_1->vfunc_8("CollectPlantInZenGardenQuestData", call_1_2, &CollectPlantInZenGardenQuestData_construct_0x13b53ac);
+            CollectPlantInZenGardenQuestData_registerClass_0x13b54c4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593740) = call_3_1;
+            auto call_3_2 = BaseActionCountQuestData_getRtClass_0x6c4380();
+            call_3_1->vfunc_8("CollectPlantInZenGardenQuestData", call_3_2, &CollectPlantInZenGardenQuestData_construct_0x13b53ac);
+            CollectPlantInZenGardenQuestData_registerClass_0x13b54c4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593740));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0x10) = *(int64_t*)((char*)("BaseActionCountQuestData") + 0x10);
+        *(__int128*)(call_4_1) = *(__int128*)("BaseActionCountQuestData");
+        *(uint8_t*)((char*)(call_4_1) + 0x18) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "ActionsToPerform";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 464, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
         return x0;
-        // 0x13b5930..0x13b5a10: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x13b55a4..0x13b57a4: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x24ce068) ---

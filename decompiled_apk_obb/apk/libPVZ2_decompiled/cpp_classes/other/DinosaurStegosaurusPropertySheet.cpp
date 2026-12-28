@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DinosaurStegosaurusPropertySheet | VTable: 0x24c6f80 (14 virtual slots) | type_info 0x24c6ff0
+// Class: DinosaurStegosaurusPropertySheet | VTable: 0x24c6f80 (14 virtual slots) | type_info 0x24c6ff0 | sizeof: 0x150 (336 bytes)
 // C++ name: DinosaurStegosaurusPropertySheet
 // Inheritance (RTTI primary bases): DinosaurStegosaurusPropertySheet -> DinosaurPropertySheet -> CreaturePropertySheet -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,44 @@
 
 class DinosaurStegosaurusPropertySheet : public DinosaurPropertySheet {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (37 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    float Speed; // +0x28 (CreaturePropertySheet :: float, default=0.16)
+    float SpeedVariance; // +0x2c (CreaturePropertySheet :: float, default=0.1)
+    float ExitSpeedup; // +0x30 (CreaturePropertySheet :: float, default=1)
+    float AlmanacScale; // +0x34 (CreaturePropertySheet :: float, default=0)
+    float AlmanacOffset; // +0x38 (CreaturePropertySheet :: SexyVector2, default={"x":0,"y":0})
+    int64_t ZombieStats; // +0x40 (CreaturePropertySheet :: std::vector<BoardEntityStat>, default=[])
+    int32_t GridHeight; // +0x58 (CreaturePropertySheet :: long, default=1)
+    int32_t HitRect; // +0x5c (CreaturePropertySheet :: Rect, default={"mX":0,"mY":0,"mWidth":42,"mHeight":125})
+    int32_t AttackRect; // +0x6c (CreaturePropertySheet :: Rect, default={"mX":10,"mY":10,"mWidth":50,"mHeight":125})
+    float ArtCenter; // +0x7c (CreaturePropertySheet :: SexyVector2, default={"x":135,"y":160})
+    float ShadowOffset; // +0x84 (CreaturePropertySheet :: SexyVector3, default={"x":0,"y":0,"z":1.2})
+    float ShadowScaling; // +0x90 (CreaturePropertySheet :: SexyVector2, default={"x":1,"y":1})
+    void* GroundTrackName; // +0x98 (CreaturePropertySheet :: std::string, default="")
+    int64_t GridExtents; // +0xb0 (CreaturePropertySheet :: Point, default={"mX":1,"mY":1})
+    void* SoundOnWalk; // +0xb8 (CreaturePropertySheet :: std::string, default="")
+    void* SoundOnIdle; // +0xd0 (CreaturePropertySheet :: std::string, default="")
+    int32_t ActivationGridX; // +0xe8 (DinosaurPropertySheet :: long, default=5)
+    float Timeout; // +0xec (DinosaurPropertySheet :: float, default=30)
+    int64_t UnaffectedZombies; // +0xf0 (DinosaurPropertySheet :: ClassRestrictionSet, default={"ListType":"excludelist","List":[]})
     int64_t ptr_100; // +0x100
     int64_t ptr_108; // +0x108
+    int32_t NumTimesToToss; // +0x118 (DinosaurStegosaurusPropertySheet :: long, default=3)
+    int32_t NumZombiesToFling; // +0x11c (DinosaurStegosaurusPropertySheet :: long, default=3)
+    int32_t ZombieAnnoyingGridX; // +0x120 (DinosaurStegosaurusPropertySheet :: long, default=8)
+    float ActivationGridRangeStartX; // +0x124 (DinosaurStegosaurusPropertySheet :: float, default=7)
+    float ActivationGridRangeWidth; // +0x128 (DinosaurStegosaurusPropertySheet :: float, default=0.75)
+    float TossReadyUpTime; // +0x12c (DinosaurStegosaurusPropertySheet :: float, default=1.5)
+    float TossTime; // +0x130 (DinosaurStegosaurusPropertySheet :: float, default=1)
+    float TossHeight; // +0x134 (DinosaurStegosaurusPropertySheet :: float, default=100)
+    float TossDistanceMin; // +0x138 (DinosaurStegosaurusPropertySheet :: float, default=100)
+    float TossDistanceMax; // +0x13c (DinosaurStegosaurusPropertySheet :: float, default=300)
+    float TailDamageRadius; // +0x140 (DinosaurStegosaurusPropertySheet :: float, default=1)
+    int32_t TailSmashDamage; // +0x144 (DinosaurStegosaurusPropertySheet :: long, default=1000)
+    int32_t TailAOEDamage; // +0x148 (DinosaurStegosaurusPropertySheet :: long, default=200)
+    float ZombieTailStaggerX; // +0x14c (DinosaurStegosaurusPropertySheet :: float, default=15)
 
     // vtable[0] @ 0x1358a34 (104 bytes, 26 instructions)
     // strings: ["DinosaurStegosaurusPropertySheet"]
@@ -19,11 +54,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591768));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591768) = call_1_1;
-            auto call_1_2 = sub_111d118();
-            call_1_1->vfunc_8("DinosaurStegosaurusPropertySheet", call_1_2, g_data_0x1358a9c);
-            sub_1358b34();
+            auto call_1_2 = DinosaurPropertySheet_getRtClass_0x111d118();
+            call_1_1->vfunc_8("DinosaurStegosaurusPropertySheet", call_1_2, &DinosaurStegosaurusPropertySheet_construct_0x1358a9c);
+            DinosaurStegosaurusPropertySheet_registerClass_0x1358b34();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591768));
         }
         return x0;
@@ -71,81 +106,77 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5b12e4 (104 bytes, 26 instructions, role=helper_d2, classCallers=12)
-    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
-    static auto sub_5b12e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0xc67260 (252 bytes, 63 instructions, role=helper_d1, classCallers=6)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c67260(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x74) = 0x7d00000032;
+        *(__int128*)((char*)(arg0) + 0x64) = *(__int128*)(&"*") /* rodata 0x1b8cbb0: i32x4={42, 125, 10, 10} */;
+        *(int64_t*)((char*)(arg0) + 0x8c) = 0x3f8000003f99999a;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(int64_t*)((char*)(arg0) + 0x5c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x48) = 0;
+        *(int64_t*)((char*)(arg0) + 0x50) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        *(int32_t*)((char*)(arg0) + 0x94) = 0x3f800000;
+        *(__int128*)((char*)(arg0) + 0x7c) = *(__int128*)(&g_data_0x1b8cbc0) /* rodata 0x1b8cbc0: f32x4={135.0f, 160.0f, 0.0f, 0.0f} */;
+        memset@plt((arg0 + 152), 0, 80);
+        *(int32_t*)((char*)(arg0) + 0x34) = 0;
+        *(int32_t*)((char*)(arg0) + 0x28) = ((int32_t)(0x3e23d70a /* 0.16f */));
+        *(int32_t*)((char*)(arg0) + 0x58) = 1;
+        *(int64_t*)((char*)(arg0) + 0xb0) = 0x100000001;
+        *(int64_t*)(arg0) = &vtable_DinosaurPropertySheet;
+        *(double*)((char*)(arg0) + 0x2c) = 0.007812501798616723 /* rodata 0x1be2b78: f32x2={0.1f, 1.0f} */;
+        auto call_0_3 = Sexy_RtObject_InitVtable_0x1639f68((arg0 + 240));
+        *(int32_t*)((char*)(arg0) + 0xf8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x108) = 0;
+        *(int64_t*)((char*)(arg0) + 0x110) = 0;
+        *(int64_t*)((char*)(arg0) + 0x100) = 0;
+        *(int64_t*)((char*)(arg0) + 0xe8) = 0x41f0000000000005;
+        *(int64_t*)((char*)(arg0) + 0xf0) = &vtable_ClassRestrictionSet;
+        return call_0_3;
+        // 0xc67260..0xc6735c: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13589cc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
+    static auto DinosaurStegosaurusPropertySheet_getRtClass_0x13589cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2569da8));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591768));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2569da8) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("CreaturePropertySheet", call_1_2, g_data_0x5b13b4);
-            sub_5b1480();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2569da8));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591768) = call_1_1;
+            auto call_1_2 = DinosaurPropertySheet_getRtClass_0x111d118();
+            call_1_1->vfunc_8("DinosaurStegosaurusPropertySheet", call_1_2, &DinosaurStegosaurusPropertySheet_construct_0x1358a9c);
+            DinosaurStegosaurusPropertySheet_registerClass_0x1358b34();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591768));
         }
         return x0;
-        // 0x5b12e4..0x5b134c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x13589cc..0x1358a34: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x5b1480 (200 bytes, 50 instructions, role=helper_d3, classCallers=8)
-    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
-    static auto sub_5b1480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "CreaturePropertySheet";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x5b1550, 232, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x5b1480..0x5b1548: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x111d118 (104 bytes, 26 instructions, role=helper_d1, classCallers=10)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_111d118(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b678));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258b678) = call_1_1;
-            auto call_1_2 = sub_5b12e4();
-            call_1_1->vfunc_8("DinosaurPropertySheet", call_1_2, g_data_0x111d1e8);
-            sub_111d228();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b678));
-        }
-        return x0;
-        // 0x111d118..0x111d180: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x111d228 (200 bytes, 50 instructions, role=helper_d2, classCallers=12)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_111d228(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "DinosaurPropertySheet";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x111d2f8, 280, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x111d228..0x111d2f0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1358b34 (216 bytes, 54 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x1358a9c (152 bytes, 38 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1358b34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto DinosaurStegosaurusPropertySheet_construct_0x1358a9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(336);
+        sub_c67260();
+        *(int32_t*)((char*)(call_0_1) + 0x120) = 8;
+        *(double*)((char*)(call_0_1) + 0x118) = simd_splat_imm(0x300000003);
+        *(int64_t*)(call_0_1) = &vtable_DinosaurStegosaurusPropertySheet;
+        *(__int128*)((call_0_1 + 292)) = *(__int128*)(&g_data_0x1c37d00) /* rodata 0x1c37d00: f32x4={7.0f, 0.75f, 1.5f, 1.0f} */;
+        *(__int128*)((call_0_1 + 308)) = *(__int128*)(&g_data_0x1c37d10) /* rodata 0x1c37d10: f32x4={100.0f, 100.0f, 300.0f, 1.0f} */;
+        *(double*)((call_0_1 + 324)) = 4.24399158687e-312;
+        *(int32_t*)((char*)(call_0_1) + 0x14c) = 0x41700000;
+        return call_0_1;
+        // 0x1358a9c..0x1358b34: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1358b34 (216 bytes, 54 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto DinosaurStegosaurusPropertySheet_registerClass_0x1358b34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -161,7 +192,7 @@ public:
                 *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
                 *(__int128*)(call_2_1) = *(__int128*)("DinosaurStegosaurusPropertySheet");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("DinosaurStegosaurusPropertySheet") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1358c14, 336, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DinosaurStegosaurusPropertySheet_buildSymbols_0x1358c14, 336, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -171,6 +202,104 @@ public:
         }
         return x0;
         // 0x1358b34..0x1358c0c: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1358c14 (2000 bytes, 500 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto DinosaurStegosaurusPropertySheet_buildSymbols_0x1358c14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591768));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x768) = call_1_1;
+            auto call_1_2 = DinosaurPropertySheet_getRtClass_0x111d118();
+            call_1_1->vfunc_8("DinosaurStegosaurusPropertySheet", call_1_2, &DinosaurStegosaurusPropertySheet_construct_0x1358a9c);
+            DinosaurStegosaurusPropertySheet_registerClass_0x1358b34();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x768));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x768));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x768) = call_3_1;
+            auto call_3_2 = DinosaurPropertySheet_getRtClass_0x111d118();
+            call_3_1->vfunc_8("DinosaurStegosaurusPropertySheet", call_3_2, &DinosaurStegosaurusPropertySheet_construct_0x1358a9c);
+            DinosaurStegosaurusPropertySheet_registerClass_0x1358b34();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x768));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "DinosaurPropertySheet";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "NumTimesToToss";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 280, vcall_6_2);
+        sso_0 = "NumZombiesToFling";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 284, vcall_8_1);
+        sso_0 = "ZombieAnnoyingGridX";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 288, vcall_10_1);
+        auto call_12_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_12_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_12_1) + 0x9) = *(__int128*)((char*)("ActivationGridRangeStartX") + 0x9);
+        *(__int128*)(call_12_1) = *(__int128*)("ActivationGridRangeStartX");
+        *(uint8_t*)((char*)(call_12_1) + 0x19) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 292, vcall_12_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto call_14_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_14_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_14_1) + 0x10) = *(int64_t*)((char*)("ActivationGridRangeWidth") + 0x10);
+        *(__int128*)(call_14_1) = *(__int128*)("ActivationGridRangeWidth");
+        *(uint8_t*)((char*)(call_14_1) + 0x18) = 0;
+        auto vcall_14_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 296, vcall_14_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "TossReadyUpTime";
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 300, vcall_16_1);
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 304, vcall_18_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "TossHeight";
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 308, vcall_20_1);
+        sso_0 = "TossDistanceMin";
+        auto vcall_22_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 312, vcall_22_1);
+        sso_0 = "TossDistanceMax";
+        auto vcall_24_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 316, vcall_24_1);
+        sso_0 = "TailDamageRadius";
+        auto vcall_26_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 320, vcall_26_1);
+        sso_0 = "TailSmashDamage";
+        auto vcall_28_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 324, vcall_28_1);
+        sso_0 = "TailAOEDamage";
+        auto vcall_30_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 328, vcall_30_1);
+        sso_0 = "ZombieTailStaggerX";
+        auto vcall_32_1 = arg0->vfunc_7(8, 4);
+        auto vcall_32_2 = arg0->vfunc_13(arg1, sp, 332, vcall_32_1);
+        x0 = (int64_t)(vcall_32_2);
+        return x0;
+        // 0x1358c14..0x13593e4: 500 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 53 basic blocks (13 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x24c6f80) ---

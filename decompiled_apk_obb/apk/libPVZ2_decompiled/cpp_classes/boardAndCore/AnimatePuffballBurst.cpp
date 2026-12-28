@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AnimatePuffballBurst | VTable: 0x247d168 (50 virtual slots) | type_info 0x247d330
+// Class: AnimatePuffballBurst | VTable: 0x247d168 (50 virtual slots) | type_info 0x247d330 | sizeof: 0x88 (136 bytes)
 // C++ name: AnimatePuffballBurst
 // Inheritance (RTTI primary bases): AnimatePuffballBurst -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,10 +9,18 @@
 
 class AnimatePuffballBurst : public BoardEntity {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    float f32_7c; // +0x7c
-    float f32_80; // +0x80
-    int32_t i32_84; // +0x84
+    // Member Fields (11 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    float m_burstIntervalSeconds; // +0x7c (AnimatePuffballBurst :: float, default=0)
+    float m_nextBurstTime; // +0x80 (AnimatePuffballBurst :: float, default=0)
+    int32_t m_burstIndex; // +0x84 (AnimatePuffballBurst :: long, default=0)
 
     // vtable[0] @ 0xfb2ebc (104 bytes, 26 instructions)
     // strings: ["AnimatePuffballBurst"]
@@ -21,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587d58) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("AnimatePuffballBurst", call_1_2, g_data_0xfb2f24);
-            sub_fb2f84();
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("AnimatePuffballBurst", call_1_2, &AnimatePuffballBurst_construct_0xfb2f24);
+            AnimatePuffballBurst_registerClass_0xfb2f84();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
         }
         return x0;
@@ -54,8 +62,8 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_80); // 0xfb3460
-        if (((TimeMgr*)(x20))->m_curTime < this->f32_80) {
+        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_nextBurstTime); // 0xfb3460
+        if (((TimeMgr*)(x20))->m_curTime < this->m_nextBurstTime) {
             return x0;
         }
         return sub_fb348c(this);
@@ -70,7 +78,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa0eb5c (272 bytes, 68 instructions, role=helper_d3, classCallers=12)
+    // helper @ 0xa0eb5c (272 bytes, 68 instructions, role=helper_d3, classCallers=14)
     // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
     static auto sub_a0eb5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -122,7 +130,7 @@ public:
         // 0xa0eb5c..0xa0ec6c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xaa2bd0 (320 bytes, 80 instructions, role=helper_d3, classCallers=11)
+    // helper @ 0xaa2bd0 (320 bytes, 80 instructions, role=helper_d3, classCallers=13)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa2bd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
@@ -146,9 +154,39 @@ public:
         // 0xaa2bd0..0xaa2d10: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
     }
 
-    // helper @ 0xfb2f84 (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xfb2e54 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fb2f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AnimatePuffballBurst_getRtClass_0xfb2e54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d58) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("AnimatePuffballBurst", call_1_2, &AnimatePuffballBurst_construct_0xfb2f24);
+            AnimatePuffballBurst_registerClass_0xfb2f84();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        }
+        return x0;
+        // 0xfb2e54..0xfb2ebc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xfb2f24 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    auto AnimatePuffballBurst_construct_0xfb2f24(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_627c8c();
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AnimatePuffballBurst;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_AnimatePuffballBurst + 432);
+        return call_0_1;
+        // 0xfb2f24..0xfb2f84: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfb2f84 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto AnimatePuffballBurst_registerClass_0xfb2f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -157,7 +195,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "AnimatePuffballBurst";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfb3058, 136, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AnimatePuffballBurst_buildSymbols_0xfb3058, 136, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -165,19 +203,62 @@ public:
         // 0xfb2f84..0xfb3050: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xfb3058 (736 bytes, 184 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto AnimatePuffballBurst_buildSymbols_0xfb3058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d58) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("AnimatePuffballBurst", call_1_2, &AnimatePuffballBurst_construct_0xfb2f24);
+            AnimatePuffballBurst_registerClass_0xfb2f84();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d58) = call_3_1;
+            auto call_3_2 = BoardEntity_getRtClass_0x624138();
+            call_3_1->vfunc_8("AnimatePuffballBurst", call_3_2, &AnimatePuffballBurst_construct_0xfb2f24);
+            AnimatePuffballBurst_registerClass_0xfb2f84();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d58));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "BoardEntity";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_burstIntervalSeconds";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 124, vcall_6_2);
+        sso_0 = "m_nextBurstTime";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 128, vcall_8_1);
+        sso_0 = "m_burstIndex";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        auto vcall_10_2 = arg0->vfunc_13(arg1, sp, 132, vcall_10_1);
+        x0 = (int64_t)(vcall_10_2);
+        return x0;
+        // 0xfb3058..0xfb3338: 184 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
     // helper @ 0xfb348c (184 bytes, 46 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
     auto sub_fb348c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         int64_t local_0 = 0, local_4 = 0;
-        this->i32_84 = ((int32_t)((((int32_t)(this->i32_84)) + 1)));
+        this->m_burstIndex = ((int32_t)((((int32_t)(this->m_burstIndex)) + 1)));
         auto call_0_1 = sub_10b035c(this, /* sret_x8= */ sp);
-        auto call_0_2 = sub_fb3544(call_0_1, (((int32_t)(local_4)) - ((int32_t)(this->i32_84))), local_0);
-        auto call_0_3 = sub_fb3544(call_0_2, (((int32_t)(this->i32_84)) + ((int32_t)(local_4))), local_0);
+        auto call_0_2 = sub_fb3544(call_0_1, (((int32_t)(local_4)) - ((int32_t)(this->m_burstIndex))), local_0);
+        auto call_0_3 = sub_fb3544(call_0_2, (((int32_t)(this->m_burstIndex)) + ((int32_t)(local_4))), local_0);
         auto v0_4 = ((((int32_t)(local_4)) > 1) ? ((int32_t)((((int32_t)(local_4)) - 2))) : ((int32_t)((2 - ((int32_t)(local_4))))));
         x0 = (int64_t)(call_0_3);
-        if (((int32_t)(this->i32_84)) < ((int32_t)((((int32_t)(v0_4)) + 2)))) {
-            this->f32_80 = (this->f32_7c + this->f32_80);
+        if (((int32_t)(this->m_burstIndex)) < ((int32_t)((((int32_t)(v0_4)) + 2)))) {
+            this->m_nextBurstTime = (this->m_burstIntervalSeconds + this->m_nextBurstTime);
         } else {
             auto call_2_1 = sub_8aeb28(this);
             x0 = (int64_t)(call_2_1);
@@ -252,6 +333,113 @@ public:
         }
         return x0;
         // 0xfb3544..0xfb380c: 178 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 28 basic blocks (6 unwind)
+    }
+
+    // helper @ 0x1023b20 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto AnimatePuffballBurst_0x10_vfunc_0_0x1023b20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return BoardEntity_vfunc_2_0x627d98((this - 16));
+        // 0x1023b20..0x1023b28: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1023b28 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto AnimatePuffballBurst_0x10_vfunc_1_0x1023b28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        BoardEntity_vfunc_2_0x627d98((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1023b28..0x1023b50: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1231f5c (652 bytes, 163 instructions, role=helper_d5, classCallers=14)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto sub_1231f5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        sub_105cef0(arg1, /* sret_x8= */ &local_8);
+        x21 = (int64_t)(call_0_2);
+        x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
+        auto call_4_2 = RtObjectIdMgr_GetInstance_0x14d925c((arg0 + 176));
+        x21 = (int64_t)((arg0 + 176));
+        if (((call_4_2) & 1) != 0) {
+            x23 = (int64_t)RtWeakPtr_Resolve(x21);
+            if (x23 != 0) {
+                x23 = (int64_t)RtWeakPtr_Resolve(x21);
+                sub_8aeb28(x23);
+                sub_14d90e4(&local_10, 0);
+                sub_14d91c8(x21, &local_10);
+                RtWeakPtr_Reset_0x14d9154(&local_10);
+            }
+        }
+        auto call_15_1 = sub_163a83c((((((int32_t)(*(uint8_t*)(arg2))) & 1) != 0) ? *(int64_t*)((char*)(arg2) + 0x10) : (arg2 + 1)));
+        auto call_15_2 = sub_9da144(x22, call_15_1);
+        RtWeakPtr_InitNull_0x14d90dc(sp);
+        RtWeakPtr_CopyAssign_0x14d920c(sp, (call_15_2 + 8));
+        sub_14d90fc(&local_10, sp);
+        sub_14d91c8(x21, &local_10);
+        RtWeakPtr_Reset_0x14d9154(&local_10);
+        RtWeakPtr_Reset_0x14d9154(sp);
+        sub_12321e8(arg0);
+        auto call_15_10 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_15_10);
+        return x0;
+        // 0x1231f5c..0x12321e8: 163 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 34 basic blocks (10 unwind)
+    }
+
+    // helper @ 0x12f94a8 (720 bytes, 180 instructions, role=helper_d4, classCallers=13)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto sub_12f94a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0;
+        double d0 = 0.0;
+        int64_t local_20 = 0, local_8 = 0;
+        RtWeakPtr_CopyAssign_0x14d920c((arg0 + 280));
+        Plant_GetAnimRig_0x66f0e4(arg0, /* sret_x8= */ &local_20);
+        x20 = (int64_t)(((int32_t)(arg2)));
+        x23 = (int64_t)(((int32_t)(arg4)));
+        x24 = (int64_t)(call_0_3);
+        x19 = (int64_t)RtWeakPtr_Resolve(&local_20);
+        RtWeakPtr_Reset_0x14d9154(&local_20);
+        if (((int32_t)(*(uint8_t*)((char*)(x24) + 0x78))) != 0) {
+            sub_12325f8(arg0, 1);
+        }
+        arg0->vfunc_22(*(float*)((char*)(x24) + 0x7c), *(float*)((char*)(x24) + 0x80));
+        if (((int32_t)(*(int32_t*)((char*)(x24) + 0x8c))) != -1) {
+            sub_ce4d8c();
+            auto call_7_2 = sub_abb938(*(int32_t*)((char*)(x24) + 0x8c), ((int32_t)x19), 1);
+            x25 = (int64_t)(((int32_t)(call_7_2)));
+            if (((int32_t)(*(uint8_t*)((char*)(x24) + 0x79))) == 0) goto loc_12f95e0;
+            loc_12f95ac: // loop header
+            sub_9b151c(((int32_t)x20), ((int32_t)x19), 1, 1, /* sret_x8= */ &local_8);
+            d0 = (double)(simd_splat_imm(1));
+            goto loc_12f9608;
+        }
+        x25 = -1;
+        if (((int32_t)(*(uint8_t*)((char*)(x24) + 0x79))) != 0) goto loc_12f95ac;
+        loc_12f95e0:
+        d0 = (double)(simd_add_2s(simd_insert_u32(simd_splat_gpr(232), 1, ((int32_t)((((int32_t)x19) * 76)))), simd_insert_u32(simd_splat_gpr(222), 0, ((int32_t)((((int32_t)x20) << 6)))))); // 0x12f9604
+        loc_12f9608:
+        d0 = (double)(simd_scvtf_2s(d0)); // 0x12f960c
+        double fv11_1 = simd_pack_f32x2((simd_lane_f32(d0, 0) - *(float*)((char*)(x24) + 0x40)), (simd_lane_f32(d0, 1) - *(float*)((char*)(x24) + 0x44)));
+        d0 = (double)(simd_fcvtzs_2s(fv11_1)); // 0x12f961c
+        d0 = (double)(simd_scvtf_2s(d0)); // 0x12f9620
+        *(double*)(&local_8) = d0;
+        sub_ac46dc(arg0, &local_8, ((int32_t)x25), d0, *(double*)((char*)(x24) + 0x40));
+        std::string sso_8 = "PopAnimRig";
+        sub_1231f5c(arg0, (x24 + 40), &sso_8);
+        arg0->vfunc_25(((int32_t)x23));
+        RtWeakPtr_InitNull_0x14d90dc(sp);
+        RtWeakPtr_CopyAssign_0x14d920c(sp, arg1);
+        arg0->vfunc_24(sp, ((int32_t)x20), ((int32_t)x19));
+        auto call_13_5 = RtWeakPtr_Reset_0x14d9154(sp);
+        x0 = (int64_t)(call_13_5);
+        if (((int32_t)(*(int32_t*)((char*)(x24) + 0x84))) == 0) {
+            if (((int32_t)(*(int32_t*)((char*)(x24) + 0x88))) == 0) goto loc_12f96ec;
+        }
+        auto call_15_1 = sub_ce4d8c();
+        ShakeBoard* props_15_2 = Get_ShakeBoard_0xabb580(call_15_1, *(int32_t*)((char*)(x24) + 0x84), *(int32_t*)((char*)(x24) + 0x88), 0.0f);
+        x0 = (int64_t)(props_15_2);
+        loc_12f96ec:
+        return x0;
+        // 0x12f94a8..0x12f9778: 180 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 27 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (50 slots of 0x247d168) ---

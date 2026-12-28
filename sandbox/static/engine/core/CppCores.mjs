@@ -3,8 +3,8 @@
  *
  * Live board entities (board.zombies / plants / gridItems / projectiles are RtEntityArray) carry the prototype of
  * their C++ class (core/SexyRtObject.mjs promoteEntity). The class modules (zombies/Zombie*.mjs, gridItems/*.mjs,
- * plants/*.mjs, zombieActions/*Handler.mjs) define methods named exactly vfunc_N - the libPVZ2.so vtable slot they
- * port - and installCppCores copies them onto the live classes with RtClassRegistry.defineVirtualMethods. The board
+ * plants/*.mjs, zombieActions/*Handler.mjs) define methods by behavior. installCppCores binds them to the libPVZ2.so
+ * slots on live classes with RtClassRegistry.defineVirtualMethods. The board
  * calls the cores only when the C++ engine switch is on (URL ?engine=cpp or localStorage "solstice.engine" = "cpp");
  * otherwise the old runtime code runs exactly as before.
  *
@@ -29,12 +29,16 @@ export function cppCoresEnabled() {
 
 // Zombie base state ids (Zombie state table, registration 0xc370f4). States 0 / 1 store their names as short-string
 // immediates that decode to "ZS_Idle" / "ZS_Walk"; states 2, 4 and 6 carry no readable name in the registration.
+// State 4 is the ordinary death (enter vfunc_132, update vfunc_133, exit vfunc_134) and state 6 the ash death
+// (enter vfunc_138, update vfunc_139, exit vfunc_140); Zombie::vfunc_74 @ 0xc485ac selects both.
 export const ZOMBIE_STATE = Object.freeze({
   IDLE: 0,
   WALK: 1,
   EAT: 2,
   BLEEDING_OUT: 3,
+  DIE: 4,
   ELECTROCUTE: 5,
+  ASH: 6,
   MOWED_DOWN: 7,
   FLICKED_OFF: 8,
   RISE_FROM_GROUND: 9,
@@ -78,7 +82,7 @@ export function decodePamEvent(ev, fps) {
   return { frame: Math.round(t * Math.max(1, fps || 30)), t, cmd: typeof ev[1] === "string" ? ev[1] : "", arg: typeof ev[2] === "string" ? ev[2] : "" };
 }
 
-// Classes whose module defines at least one vfunc_N core method (filled by installCppCores).
+// Classes whose module defines at least one virtual core method (filled by installCppCores).
 export const CORE_CLASSES = new Set();
 
 // Semantic slot names (generated/slot_names.mjs, the batch-control name registry): introducing class -> slot -> name.
@@ -95,19 +99,148 @@ function slotNamesForChain(chain) {
   return byName;
 }
 
-// The Zombie base class's vfunc_N methods are installed under their slot number only: every zombie inherits them, and the
-// old runtime calls many slot names (isImmuneToPlantEffect, canDropHead, ...) with its own fallback when a class lacks
-// them, so a base-class alias would change every zombie even with the C++ engine switch off.
-const NUMBER_ONLY_CLASSES = new Set(["Zombie"]);
+// Names missing from the generated registry, or where the base implementation's behavior differs from its
+// legacy alias. Keep these local to the declaring class: subclasses still use the generated names for overrides.
+const LOCAL_SLOT_NAMES = {
+  Zombie: {
+    18: "usesWaterLine",
+    21: "canBeHitAtHeight",
+    50: "getShadowScaling",
+    70: "isStunned",
+    77: "hasReachedBleedOutTimeout",
+    81: "canDropArm",
+    82: "canEnterHeadDropState",
+    91: "getOptionalReference",
+    93: "isEligibleZombieTarget",
+    96: "canBeFlickedOff",
+    98: "canStartPlantToss",
+    99: "canBeHypnotized",
+    100: "canBeLuredAcrossLanes",
+    119: "getPlantTargetSearchRect",
+    128: "exitStateEat",
+    134: "exitStateDie",
+    179: "enterBleedingOut",
+    183: "onAirborneChanged",
+    191: "supportsElectrocuteDeath",
+    192: "supportsAshDeath",
+    193: "getBiteDamageFlags",
+    195: "shouldSkipHeadDropState",
+    132: "onEnterDieCleanup",
+    133: "updateStateDieFade",
+    197: "enterStateDie",
+    135: "enterStateElectrocuteSfx",
+    136: "updateStateElectrocute",
+    138: "enterStateAshSfx",
+    139: "updateStateAsh",
+    172: "playElectrocuteEffect",
+    173: "playAshDeathEffect",
+    176: "onMowedDown",
+    68: "applyStunCondition",
+    186: "getArmorImpactSound",
+    201: "onWalkAnimationCycle",
+    202: "onIdleAnimationCycle",
+    94: "isOnZombieTeam",
+    126: "enterStateEat",
+    12: "onRemovedFromBoard",
+    16: "getGroundBaselineOrVisible",
+    57: "enterRiseFromGround",
+    54: "getTotalHitpointsWithHelm",
+    59: "enterRiseFromPod",
+    108: "findEatTargetAhead",
+    168: "refreshGroundEffectAndIdle",
+    49: "enterWalkOnSpawn",
+    105: "isSpawnedFlyingByProps",
+    9: "initComponentRunner",
+    34: "updateAttachedEffectsAndConditions",
+    60: "setRigFlagType",
+    66: "getEmptyVector",
+    85: "isHelmMetallic",
+    95: "canBeTargetedByHoming",
+    114: "getEmptyDamageInfoOnArmorDamaged",
+    118: "swimSpeedModifierBase",
+    180: "applyRemainingHitpointsAsDamage",
+    182: "getEmptyDamageInfo",
+   198: "riderLaunchHorizontalOffsetBase",
+    11: "initRigEventDelegate",
+    31: "getTideLoweredPercent",
+    33: "updateEffectNodeWhileSuspended",
+    36: "applyEmptyDamage",
+    38: "healHitpoints",
+    44: "getRenderOrderKey",
+    73: "leaveStormEntrance",
+    75: "canEnterBleedOut",
+    89: "getPointAhead",
+    90: "getCollisionCenterX",
+    92: "getTypeObject",
+   163: "updateStateStormEntrance",
+    86: "hasReactiveArmor",
+    87: "drawDebugRects",
+    148: "updateStateWinning",
+    28: "drawShadow",
+    55: "scaleIncomingDamage",
+    145: "updateStateFlickedOff",
+    159: "enterStateRiseFromStorm",
+    162: "enterStateStormEntrance",
+    164: "exitStateStormEntrance",
+    7: "registerAmbientAudio",
+    29: "updateEntity",
+    181: "resumeWalking",
+    188: "absorbDamageWithHelm",
+    196: "getEatDamageInfo",
+    203: "playEatSound",
+  },
+  ZombieWithActions: {
+    204: "enterStateActionQueue",
+    205: "updateStateActionQueue",
+    206: "exitStateActionQueue",
+    207: "enterStatePerformAction",
+    208: "updateStatePerformAction",
+    209: "exitStatePerformAction",
+    210: "enterStatePickNextAction",
+    212: "exitStatePickNextAction",
+  },
+};
+
+export function installedCoreSlot(target, slot) {
+  const method = target?.["vfunc_" + slot];
+  return typeof method === "function" ? method : undefined;
+}
+
+// Promoted entities dispatch by number so the most-derived override wins. Standalone ES modules (notably
+// handlers made with Object.create) have no installed aliases. Never fall back to legacy names on the board.
+export function callCoreSlot(target, slot, ...args) {
+  if (!target) return;
+  const installed = installedCoreSlot(target, slot);
+  if (installed) return installed.apply(target, args);
+  if (!globalThis.window?.PvZ2Apk?.cppCoresOn) return;
+  const chain = target.constructor?.binaryMetadata?.rttiChain;
+  if (!chain) return;
+  for (const cls of chain) {
+    const name = LOCAL_SLOT_NAMES[cls]?.[slot] || SLOT_NAMES[cls]?.[slot];
+    if (name && typeof target[name] === "function") return target[name](...args);
+  }
+}
 
 function copyCoreMethods(Reg, className, parentName, proto, chain) {
   const methods = {};
   const slotOf = slotNamesForChain(chain && chain.length ? chain : [className]);
   const nameOf = new Map(Array.from(slotOf, ([name, n]) => [n, name]));
-  const aliases = !NUMBER_ONLY_CLASSES.has(className);
+  // Every zombie inherits the base methods. Publishing their names would bypass legacy runtime fallbacks
+  // (e.g. canDropHead) even when the C++ switch is off. Local-only slot names are likewise never published.
+  const aliases = className !== "Zombie";
+  // A local name may equal a generated name of another slot (the generated registry calls slot 132 "enterStateDie",
+  // while the binary's enterStateDie is slot 197). The local binding above wins, so the generic pass must not bind
+  // such a name again by its generated slot number.
+  const localNames = new Set(Object.values(LOCAL_SLOT_NAMES[className] || {}));
+  const localSlots = new Set(Object.keys(LOCAL_SLOT_NAMES[className] || {}).map(Number));
+  for (const [slot, name] of Object.entries(LOCAL_SLOT_NAMES[className] || {})) {
+    const method = Object.getOwnPropertyDescriptor(proto, name)?.value;
+    if (typeof method === "function") methods["vfunc_" + slot] = method;
+  }
   for (const key of Object.getOwnPropertyNames(proto)) {
     const d = Object.getOwnPropertyDescriptor(proto, key);
     if (!d || typeof d.value !== "function") continue;
+    if (localNames.has(key)) continue;
     const vm = /^vfunc_(\d+)$/.exec(key);
     if (vm) {
       methods[key] = d.value;
@@ -115,9 +248,11 @@ function copyCoreMethods(Reg, className, parentName, proto, chain) {
       if (named && !Object.prototype.hasOwnProperty.call(proto, named)) methods[named] = d.value;
     } else if (slotOf.has(key)) {
       // a semantic slot method also answers to vfunc_N, which the state machine and handlers dispatch on
-      methods[key] = d.value;
+      if (aliases) methods[key] = d.value;
       const vk = "vfunc_" + slotOf.get(key);
-      if (!Object.prototype.hasOwnProperty.call(proto, vk)) methods[vk] = d.value;
+      // A slot bound under its local name above keeps that binding: the generated registry may name that
+      // slot after another method of the class (it calls the rise-from-ground starter "onRemovedFromBoard").
+      if (!localSlots.has(slotOf.get(key)) && !Object.prototype.hasOwnProperty.call(proto, vk)) methods[vk] = d.value;
     } else if (/^cpp[A-Z]\w*$/.test(key)) {
       methods[key] = d.value;
     }

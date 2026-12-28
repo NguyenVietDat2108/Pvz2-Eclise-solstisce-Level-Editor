@@ -257,7 +257,7 @@ public:
         // 0x6b3864..0x6b3920: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (2 unwind)
     }
 
-    // helper @ 0x16b5404 (108 bytes, 27 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x16b5404 (108 bytes, 27 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_16b5404(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -266,17 +266,6 @@ public:
         x0 = (int64_t)(vcall_0_2);
         return x0;
         // 0x16b5404..0x16b5470: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x16b5470 (108 bytes, 27 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
-    static auto sub_16b5470(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        memset@plt(sp, 0, 68);
-        auto vcall_0_2 = ((RtObject*)(*(int64_t*)(arg0)))->vfunc_13(sp);
-        x0 = (int64_t)(vcall_0_2);
-        return x0;
-        // 0x16b5470..0x16b54dc: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (94 slots of 0x2389660) ---

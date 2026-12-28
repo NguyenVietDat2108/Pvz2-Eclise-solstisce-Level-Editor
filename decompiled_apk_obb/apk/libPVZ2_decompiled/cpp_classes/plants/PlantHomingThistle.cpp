@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantHomingThistle | VTable: 0x243e080 (121 virtual slots) | type_info 0x2463b10
+// Class: PlantHomingThistle | VTable: 0x243e080 (121 virtual slots) | type_info 0x2463b10 | sizeof: 0x40 (64 bytes)
 // C++ name: PlantHomingThistle
 // Inheritance (RTTI primary bases): PlantHomingThistle -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -11,11 +11,11 @@ public:
     // Member Fields (7 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
     uint8_t u8_10; // +0x10
-    int32_t i32_20; // +0x20
-    int32_t i32_24; // +0x24
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
-    int64_t ptr_38; // +0x38
+    int32_t m_pfTargetIndex; // +0x20 (PlantHomingThistle :: long, default=-1)
+    int32_t m_pfShotIndex; // +0x24 (PlantHomingThistle :: long, default=-1)
+    int64_t m_pfTargets; // +0x28 (PlantHomingThistle :: std::vector<RtWeakPtr<BoardEntity>>, default=[])
+    int64_t m_pfTargets_end; // +0x30 (PlantHomingThistle::m_pfTargets.__end_ :: int64_t)
+    int64_t m_pfTargets_cap; // +0x38 (PlantHomingThistle::m_pfTargets.__end_cap_ :: int64_t)
 
     // vtable[0] @ 0xedfc30 (104 bytes, 26 instructions)
     // strings: ["PlantHomingThistle"]
@@ -24,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587130) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantHomingThistle", call_1_2, g_data_0xedfc98);
-            sub_edfd14();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantHomingThistle", call_1_2, &PlantHomingThistle_construct_0xedfc98);
+            PlantHomingThistle_registerClass_0xedfd14();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
         }
         return x0;
@@ -47,20 +47,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantHomingThistle;
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->m_pfTargets);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_30);
+            x20 = (int64_t)(this->m_pfTargets_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->m_pfTargets);
                 goto loc_101b438;
             }
             x0 = (int64_t)(x21);
             loc_101b438:
-            this->ptr_30 = x21;
+            this->m_pfTargets_end = x21;
             operator_delete@plt(x0);
         }
         RtWeakPtr_Reset_0x14d9154((this + 24));
@@ -73,20 +73,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantHomingThistle;
-        x21 = (int64_t)(this->ptr_28);
+        x21 = (int64_t)(this->m_pfTargets);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_30);
+            x20 = (int64_t)(this->m_pfTargets_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->m_pfTargets);
                 goto loc_101b4b4;
             }
             x0 = (int64_t)(x21);
             loc_101b4b4:
-            this->ptr_30 = x21;
+            this->m_pfTargets_end = x21;
             operator_delete@plt(x0);
         }
         RtWeakPtr_Reset_0x14d9154((this + 24));
@@ -107,26 +107,27 @@ public:
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         auto vcall_4_3 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
         if (((vcall_4_3) & 1) != 0) {
-            x8 = (int64_t)(this->i32_20);
-            x9 = (int64_t)((this->ptr_30 - this->ptr_28));
+            x8 = (int64_t)(this->m_pfTargetIndex);
+            x9 = (int64_t)((this->m_pfTargets_end - this->m_pfTargets));
             if ((uint64_t)(((int64_t)(x9) >> 3)) <= (uint64_t)(x8)) {
                 if (x9 == 0) goto loc_ee03f8;
-                this->i32_20 = 0;
+                this->m_pfTargetIndex = 0;
             }
         }
         auto vcall_8_1 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
         x8 = (int64_t)(this->m_plant);
         if (((vcall_8_1) & 1) != 0) {
             *(int32_t*)((char*)(x8) + 0x108) = 1;
-            auto call_9_1 = sub_ee0478(this, 1, (((int32_t)(*(int32_t*)((char*)(x22) + 0x1d0))) + ((int32_t)(this->i32_24))));
-            d1 = (double)(simd_add_2s(this->f64_20, simd_splat_imm(0x100000001))); // 0xee02c0
-            this->f64_20 = d1;
-            auto call_9_2 = RtObjectIdMgr_GetInstance_0x14ead90(this->f64_20);
-            RtObjectIdMgr_LookupHandle_0x14f39cc(call_9_2, (this->ptr_28 + (((int64_t)(int32_t)(((int32_t)(std::bit_cast<uint32_t>(this->f64_20))))) << 3)), /* sret_x8= */ &local_10);
-            auto call_9_4 = RtWeakPtr_IsNull_0x14d926c(&local_10);
+            auto call_9_1 = sub_ee0478(this, 1, (((int32_t)(*(int32_t*)((char*)(x22) + 0x1d0))) + ((int32_t)(this->m_pfShotIndex))));
+            d1 = (double)(simd_add_2s(this->m_pfTargetIndex, simd_splat_imm(0x100000001))); // 0xee02c0
+            this->m_pfTargetIndex = d1;
+            auto call_9_2 = RtObjectIdMgr_GetInstance_0x14ead90(this->m_pfTargetIndex);
+            auto v9_3 = (this->m_pfTargets + (((int64_t)(int32_t)(((int32_t)(std::bit_cast<uint32_t>(this->m_pfTargetIndex))))) << 3));
+            RtObjectIdMgr_LookupHandle_0x14f39cc(call_9_2, v9_3, /* sret_x8= */ &local_10);
+            auto call_9_5 = RtWeakPtr_IsNull_0x14d926c(&local_10);
             x19 = (int64_t)(call_9_2);
             x20 = (int64_t)(call_9_1);
-            if (((call_9_4) & 1) != 0) goto loc_ee03b4;
+            if (((call_9_5) & 1) != 0) goto loc_ee03b4;
             auto call_10_1 = RtWeakPtr_GetTableId_0x14d9178(&local_10);
             auto call_10_2 = RtObjectIdMgr_GetTable_0x14f31a4(x19, ((int32_t)(call_10_1)));
             x0 = (int64_t)(call_10_2);
@@ -151,9 +152,9 @@ public:
         loc_ee03cc: // loop header
         return x20;
         loc_ee03f8:
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 1;
+        this->m_plant->m_currentPlantActionIdx = 1;
         auto call_22_1 = sub_ee0478(this, 1, (((int32_t)(*(int32_t*)((char*)(x22) + 0x1cc))) + ((int32_t)x8)));
-        this->i32_20 = ((int32_t)((((int32_t)(this->i32_20)) + 1)));
+        this->m_pfTargetIndex = ((int32_t)((((int32_t)(this->m_pfTargetIndex)) + 1)));
         x20 = (int64_t)(call_22_1);
         goto loc_ee03cc;
         // 0xee019c..0xee0478: 183 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 34 basic blocks (5 unwind)
@@ -198,7 +199,7 @@ public:
     virtual auto vfunc_28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0;
         x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
-        x8 = (int64_t)((this->ptr_30 - this->ptr_28));
+        x8 = (int64_t)((this->m_pfTargets_end - this->m_pfTargets));
         if (x8 != 0) {
             auto v5_1 = ((((int32_t)(*(int32_t*)((char*)(x20) + 0x1c4))) > ((int32_t)(((uint64_t)(x8) >> 3)))) ? ((int32_t)(*(int32_t*)((char*)(x20) + 0x1c4))) : ((int32_t)(((uint64_t)(x8) >> 3))));
             auto v5_2 = (((int32_t)(((int64_t)(((int64_t)(int32_t)(((int32_t)(v5_1))) * (int64_t)(int32_t)(0x66666667))) >> 33))) + ((int32_t)(((uint64_t)(((int64_t)(int32_t)(((int32_t)(v5_1))) * (int64_t)(int32_t)(0x66666667))) >> 63))));
@@ -244,13 +245,13 @@ public:
             x0 = (int64_t)(this->vtable);
             goto loc_ee0734;
         }
-        x22 = (int64_t)((this + 48));
+        x22 = (int64_t)(&this->m_pfTargets_end);
         loc_ee0744:
-        this->ptr_28 = local_0;
+        this->m_pfTargets = local_0;
         *(int64_t*)(x22) = local_8;
-        this->ptr_38 = local_10;
+        this->m_pfTargets_cap = local_10;
         sub_7c7d94(local_0, local_8);
-        this->ptr_20 = 0;
+        this->m_pfTargetIndex = 0;
         auto call_7_2 = PlantFramework_vfunc_41_0x7c8834(this);
         x0 = (int64_t)(call_7_2);
         return x0;
@@ -322,9 +323,43 @@ public:
         // 0xca327c..0xca32cc: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xedfd14 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xedfbc8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_edfd14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantHomingThistle_getRtClass_0xedfbc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587130) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantHomingThistle", call_1_2, &PlantHomingThistle_construct_0xedfc98);
+            PlantHomingThistle_registerClass_0xedfd14();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        }
+        return x0;
+        // 0xedfbc8..0xedfc30: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xedfc98 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    auto PlantHomingThistle_construct_0xedfc98(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(uint8_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantHomingThistle;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 24));
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(double*)((char*)(call_0_1) + 0x20) = simd_splat_imm(0xffffffffffffffff);
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        return call_0_1;
+        // 0xedfc98..0xedfd14: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xedfd14 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantHomingThistle_registerClass_0xedfd14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -333,12 +368,70 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantHomingThistle";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xedfe44, 64, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantHomingThistle_buildSymbols_0xedfe44, 64, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xedfd14..0xedfddc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xedfe44 (856 bytes, 214 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantHomingThistle_buildSymbols_0xedfe44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587130) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantHomingThistle", call_1_2, &PlantHomingThistle_construct_0xedfc98);
+            PlantHomingThistle_registerClass_0xedfd14();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587130) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantHomingThistle", call_3_2, &PlantHomingThistle_construct_0xedfc98);
+            PlantHomingThistle_registerClass_0xedfd14();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587130));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_pfTargetIndex";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 32, vcall_6_2);
+        sso_20 = "m_pfShotIndex";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 36, vcall_8_1);
+        sso_20 = "m_pfTargets";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_10_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_10_1);
+        *(uint8_t*)((char*)(call_10_1) + 0x22) = 62;
+        *(uint16_t*)((char*)(call_10_1) + 0x20) = 15993;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_10_1) = *(__int128*)("std::vector<RtWeakPtr<BoardEntity>>");
+        *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<BoardEntity>>") + 0x10);
+        *(uint8_t*)((char*)(call_10_1) + 0x23) = 0;
+        auto call_10_2 = sub_d9db8c(arg0, sp);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, &sso_20, 40, call_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0xedfe44..0xee019c: 214 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 27 basic blocks (4 unwind)
     }
 
     // helper @ 0xee0478 (368 bytes, 92 instructions, role=helper_d1, classCallers=1)

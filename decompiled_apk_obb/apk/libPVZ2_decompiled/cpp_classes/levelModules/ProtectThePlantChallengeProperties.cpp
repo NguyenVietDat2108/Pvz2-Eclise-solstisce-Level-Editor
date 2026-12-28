@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ProtectThePlantChallengeProperties | VTable: 0x23a2b80 (18 virtual slots) | type_info 0x23a2c10
+// Class: ProtectThePlantChallengeProperties | VTable: 0x23a2b80 (18 virtual slots) | type_info 0x23a2c10 | sizeof: 0xa0 (160 bytes)
 // C++ name: ProtectThePlantChallengeProperties
 // Inheritance (RTTI primary bases): ProtectThePlantChallengeProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,9 +8,16 @@
 
 class ProtectThePlantChallengeProperties : public LevelModuleProperties {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
+    // Member Fields (9 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int64_t Plants; // +0x80 (ProtectThePlantChallengeProperties :: std::vector<ProtectedPlantEntry>, default=[])
+    int64_t Plants_end; // +0x88 (ProtectThePlantChallengeProperties::Plants.__end_ :: int64_t)
+    int32_t MustProtectCount; // +0x98 (ProtectThePlantChallengeProperties :: long, default=0)
 
     // vtable[0] @ 0x825048 (104 bytes, 26 instructions)
     // strings: ["ProtectThePlantChallengeProperties"]
@@ -19,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2571a40) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("ProtectThePlantChallengeProperties", call_1_2, g_data_0x8250b0);
-            sub_82510c();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ProtectThePlantChallengeProperties", call_1_2, &ProtectThePlantChallengeProperties_construct_0x8250b0);
+            ProtectedPlantEntry_registerClass_0x82510c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
         }
         return x0;
@@ -42,9 +49,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ProtectThePlantChallengeProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->Plants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->Plants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -54,12 +61,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->Plants);
                 goto loc_827d18;
             }
             x0 = (int64_t)(x20);
             loc_827d18:
-            this->ptr_88 = x20;
+            this->Plants_end = x20;
             operator_delete@plt(x0);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -71,9 +78,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ProtectThePlantChallengeProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->Plants);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->Plants_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -83,12 +90,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->Plants);
                 goto loc_827d98;
             }
             x0 = (int64_t)(x20);
             loc_827d98:
-            this->ptr_88 = x20;
+            this->Plants_end = x20;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -103,8 +110,8 @@ public:
         int64_t local_8 = 0;
         auto call_0_1 = LevelModuleProperties_vfunc_13_0x11c7bdc(this);
         x0 = (int64_t)(call_0_1);
-        x22 = (int64_t)(this->ptr_80);
-        if (this->ptr_88 == x22) {
+        x22 = (int64_t)(this->Plants);
+        if (x22_end == x22) {
             loc_8257ac: // loop header
             return x0;
         }
@@ -140,10 +147,10 @@ public:
             x21->vfunc_7(arg1);
             auto call_13_3 = RtWeakPtr_Reset_0x14d9154(&local_8);
             x0 = (int64_t)(call_13_3);
-            x22 = (int64_t)(this->ptr_80);
+            x22 = (int64_t)(this->Plants);
             x24 = (int64_t)((x24 + 40));
             x25 = (int64_t)((x25 + 1));
-        } while ((uint64_t)((((int64_t)((this->ptr_88 - x22)) >> 3) * x27)) > (uint64_t)(x25));
+        } while ((uint64_t)((((int64_t)((x22_end - x22)) >> 3) * x27)) > (uint64_t)(x25));
         goto loc_8257ac;
         // 0x825768..0x825934: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
@@ -155,11 +162,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a48));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2571a48) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            call_1_1->vfunc_8("ProtectThePlantChallengeModule", call_1_2, g_data_0x825a04);
-            sub_825a44();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            call_1_1->vfunc_8("ProtectThePlantChallengeModule", call_1_2, &ProtectThePlantChallengeModule_construct_0x825a04);
+            SpawnedPlant_registerClass_0x825a44();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a48));
         }
         return x0;
@@ -183,9 +190,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x82510c (336 bytes, 84 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x824fe0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_82510c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ProtectThePlantChallengeProperties_getRtClass_0x824fe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571a40) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ProtectThePlantChallengeProperties", call_1_2, &ProtectThePlantChallengeProperties_construct_0x8250b0);
+            ProtectedPlantEntry_registerClass_0x82510c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        }
+        return x0;
+        // 0x824fe0..0x825048: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8250b0 (92 bytes, 23 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto ProtectThePlantChallengeProperties_construct_0x8250b0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ProtectThePlantChallengeProperties;
+        *(int32_t*)((char*)(call_0_1) + 0x98) = 0;
+        return call_0_1;
+        // 0x8250b0..0x82510c: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x82510c (336 bytes, 84 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto ProtectedPlantEntry_registerClass_0x82510c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -194,7 +232,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ProtectedPlantEntry";
-                x0->vfunc_5(sp, g_data_0x825264, 40, 0);
+                x0->vfunc_5(sp, &ProtectedPlantEntry_buildSymbols_0x825264, 40, 0);
             }
         }
         auto call_4_1 = sub_1624024();
@@ -211,7 +249,7 @@ public:
                 *(__int128*)(call_6_1) = *(__int128*)("ProtectThePlantChallengeProperties");
                 *(__int128*)((char*)(call_6_1) + 0x10) = *(__int128*)((char*)("ProtectThePlantChallengeProperties") + 0x10);
                 *(uint8_t*)((char*)(call_6_1) + 0x22) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x82549c, 160, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &ProtectThePlantChallengeProperties_buildSymbols_0x82549c, 160, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -223,43 +261,128 @@ public:
         // 0x82510c..0x82525c: 84 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
-    // helper @ 0x825a44 (340 bytes, 85 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x825264 (568 bytes, 142 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_825a44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "SpawnedPlant";
-                x0->vfunc_5(sp, g_data_0x825c98, 24, 0);
-            }
+    static auto ProtectedPlantEntry_buildSymbols_0x825264(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_5 = 0, local_8 = 0;
+        std::string sso_0 = "PlantType";
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_2);
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 88;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_2_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
         }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
-                *(__int128*)((char*)(call_6_1) + 0xe) = *(__int128*)((char*)("ProtectThePlantChallengeModule") + 0xe);
-                *(__int128*)(call_6_1) = *(__int128*)("ProtectThePlantChallengeModule");
-                *(uint8_t*)((char*)(call_6_1) + 0x1e) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x825ee0, 72, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 89;
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 28, vcall_4_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x6576654c;
+        local_5 = 108;
+        auto vcall_6_1 = arg0->vfunc_7(6, 4);
+        auto vcall_6_2 = arg0->vfunc_13(arg1, sp, 32, vcall_6_1);
+        x0 = (int64_t)(vcall_6_2);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
         }
         return x0;
-        // 0x825a44..0x825b98: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+        // 0x825264..0x82549c: 142 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 16 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x82549c (716 bytes, 179 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto ProtectThePlantChallengeProperties_buildSymbols_0x82549c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571a40) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ProtectThePlantChallengeProperties", call_1_2, &ProtectThePlantChallengeProperties_construct_0x8250b0);
+            ProtectedPlantEntry_registerClass_0x82510c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2571a40) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("ProtectThePlantChallengeProperties", call_3_2, &ProtectThePlantChallengeProperties_construct_0x8250b0);
+            ProtectedPlantEntry_registerClass_0x82510c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2571a40));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "MustProtectCount";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 152, vcall_6_2);
+        local_30 = 0;
+        local_20 = 12;
+        local_0 = 0;
+        local_10 = 0;
+        auto call_8_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_8_1);
+        *(uint8_t*)((char*)(call_8_1) + 0x20) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_8_1) = *(__int128*)("std::vector<ProtectedPlantEntry>");
+        *(__int128*)((char*)(call_8_1) + 0x10) = *(__int128*)((char*)("std::vector<ProtectedPlantEntry>") + 0x10);
+        auto call_8_2 = sub_827fd4(arg0, sp);
+        auto vcall_8_3 = arg0->vfunc_13(arg1, &local_20, 128, call_8_2);
+        x0 = (int64_t)(vcall_8_3);
+        if (((local_0) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_9_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0x82549c..0x825768: 179 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 24 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x827fd4 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto sub_827fd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ProtectedPlantEntry;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x827fd4..0x8280a8: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23a2b80) ---

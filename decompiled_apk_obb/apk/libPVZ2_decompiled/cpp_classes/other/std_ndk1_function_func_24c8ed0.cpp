@@ -86,6 +86,14 @@ public:
         // 0x137399c..0x13739a8: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5fe708 (4 bytes, 1 instructions, role=helper_d1, classCallers=4)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe708(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe708..0x5fe70c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (9 slots of 0x24c8e88) ---
     //   [0] 0x7201d4  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN30VaseBreakerFlowActionRiftIntro14showPerkScreenEvE3$_1NS_9allocatorIS3_EEFvvEEE
     //   [1] 0x13738d0  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN30VaseBreakerFlowActionRiftIntro14showPerkScreenEvE3$_1NS_9allocatorIS3_EEFvvEEE; deleting destructor (calls operator delete)

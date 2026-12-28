@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GrowthStates | VTable: 0x24d9420 (7 virtual slots) | type_info 0x24d9460
+// Class: GrowthStates | VTable: 0x24d9420 (7 virtual slots) | type_info 0x24d9460 | sizeof: 0x8 (8 bytes)
 // C++ name: GrowthStates
 // Inheritance (RTTI primary bases): GrowthStates -> Sexy::RtObject
 // Output group: other
@@ -15,11 +15,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595ba0) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("GrowthStates", call_1_2, g_data_0x147cc94);
-            sub_147cce4();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("GrowthStates", call_1_2, &GrowthStates_construct_0x147cc94);
+            SunshroomGrowthStates_registerClass_0x147cce4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba0));
         }
         return x0;
@@ -42,9 +42,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x147cbc4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto GrowthStates_getRtClass_0x147cbc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2595ba0) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("GrowthStates", call_1_2, &GrowthStates_construct_0x147cc94);
+            SunshroomGrowthStates_registerClass_0x147cce4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595ba0));
+        }
+        return x0;
+        // 0x147cbc4..0x147cc2c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x147cc94 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    auto GrowthStates_construct_0x147cc94(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(8);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_GrowthStates;
+        return call_0_1;
+        // 0x147cc94..0x147cce4: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
     // helper @ 0x147cce4 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_147cce4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SunshroomGrowthStates_registerClass_0x147cce4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -53,12 +80,35 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SunshroomGrowthStates";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x147cdb4, 12, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SunshroomGrowthStates_buildSymbols_0x147cdb4, 12, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x147cce4..0x147cdac: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x147cdb4 (436 bytes, 109 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
+    static auto SunshroomGrowthStates_buildSymbols_0x147cdb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        std::string sso_0 = "TimeToGrowInSeconds";
+        auto vcall_0_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_1);
+        local_10 = 0;
+        local_0 = 12;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 4, vcall_2_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "MinSpread";
+        auto vcall_4_1 = arg0->vfunc_7(8, 4);
+        auto vcall_4_2 = arg0->vfunc_13(arg1, sp, 8, vcall_4_1);
+        x0 = (int64_t)(vcall_4_2);
+        return x0;
+        // 0x147cdb4..0x147cf68: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24d9420) ---

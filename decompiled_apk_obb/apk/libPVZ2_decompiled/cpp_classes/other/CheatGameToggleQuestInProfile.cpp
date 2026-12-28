@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatGameToggleQuestInProfile | VTable: 0x24a5098 (10 virtual slots) | type_info 0x24a50f0
+// Class: CheatGameToggleQuestInProfile | VTable: 0x24a5098 (10 virtual slots) | type_info 0x24a50f0 | sizeof: 0x30 (48 bytes)
 // C++ name: CheatGameToggleQuestInProfile
 // Inheritance (RTTI primary bases): CheatGameToggleQuestInProfile -> CheatToggle -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -19,10 +19,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d4d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d4d0) = call_1_1;
-            auto call_1_2 = sub_6a85a8();
-            call_1_1->vfunc_8("CheatGameToggleQuestInProfile", call_1_2, g_data_0x11d2df4);
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatGameToggleQuestInProfile", call_1_2, &CheatGameToggleQuestInProfile_construct_0x11d2df4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d4d0));
         }
         return x0;
@@ -146,7 +146,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x124cb68 (296 bytes, 74 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x11d2d2c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatGameToggleQuestInProfile_getRtClass_0x11d2d2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d4d0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d4d0) = call_1_1;
+            auto call_1_2 = CheatToggle_getRtClass_0x6a85a8();
+            call_1_1->vfunc_8("CheatGameToggleQuestInProfile", call_1_2, &CheatGameToggleQuestInProfile_construct_0x11d2df4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d4d0));
+        }
+        return x0;
+        // 0x11d2d2c..0x11d2d90: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11d2df4 (152 bytes, 38 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatGameToggleQuestInProfile_construct_0x11d2df4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatGameToggleQuestInProfile;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 40));
+        return call_0_1;
+        // 0x11d2df4..0x11d2e8c: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x124cb68 (296 bytes, 74 instructions, role=helper_d1, classCallers=34)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_124cb68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0;
@@ -192,7 +224,7 @@ public:
         // 0x124cb68..0x124cc90: 74 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0x124cc90 (220 bytes, 55 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x124cc90 (220 bytes, 55 instructions, role=helper_d1, classCallers=52)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_124cc90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
@@ -225,7 +257,7 @@ public:
         // 0x124cc90..0x124cd6c: 55 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1255f60 (328 bytes, 82 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x1255f60 (328 bytes, 82 instructions, role=helper_d2, classCallers=36)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_1255f60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;

@@ -91,7 +91,7 @@ public:
         auto call_0_1 = sub_5beb44(sp);
         x19 = (int64_t)(call_0_1);
         if (x19 != 0) {
-            auto call_3_1 = sub_a3fee0();
+            auto call_3_1 = WorldMap_BackButton_getRtClass_0xa3fee0();
             auto vcall_3_2 = x19->vfunc_4(call_3_1);
             if (((vcall_3_2) & 1) != 0) {
                 auto vcall_4_1 = x19->vfunc_48();
@@ -105,40 +105,11 @@ public:
         // 0xa3d278..0xa3d364: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xa3fee0 (104 bytes, 26 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a3fee0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25776a0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25776a0) = call_1_1;
-            auto call_1_2 = sub_d10f80();
-            call_1_1->vfunc_8("WorldMap_BackButton", call_1_2, g_data_0xa3ffb0);
-            sub_a3fff0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25776a0));
-        }
-        return x0;
-        // 0xa3fee0..0xa3ff48: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa3fff0 (200 bytes, 50 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a3fff0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "WorldMap_BackButton";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa400c0, 0x200, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa3fff0..0xa400b8: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0xc341dc (4 bytes, 1 instructions, role=helper_d2, classCallers=6)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c341dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xc341dc..0xc341e0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x144d78c (72 bytes, 18 instructions, role=helper_d1, classCallers=4)

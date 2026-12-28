@@ -115,66 +115,6 @@ public:
         // 0x5cfff4..0x5d0004: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5d0004 (388 bytes, 97 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5d0004(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
-        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x10));
-        x19 = (int64_t)(arg0);
-        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
-        x22 = (int64_t)(arg1);
-        if ((uint64_t)(((int64_t)((x8 - *(int64_t*)((char*)(x19) + 0x8))) >> 2)) < (uint64_t)(x22)) {
-            x9 = (int64_t)((((int64_t)((x21 - *(int64_t*)(arg0))) >> 2) + arg1));
-            x20 = (int64_t)(*(int64_t*)(arg0));
-            int64_t prev_x21_1 = x21;
-            x21 = (int64_t)((x21 - *(int64_t*)(arg0)));
-            x24 = (int64_t)(((int64_t)((prev_x21_1 - *(int64_t*)(arg0))) >> 2));
-            if (((uint64_t)(x9) >> 62) != 0) goto loc_5d016c;
-            x8 = (int64_t)((x8 - x20));
-            if ((uint64_t)(((int64_t)(x8) >> 2)) > (uint64_t)(0x1ffffffffffffffe)) goto loc_5d00dc;
-            x25 = (int64_t)((((uint64_t)(((int64_t)(x8) >> 1)) < (uint64_t)(x9)) ? x9 : ((int64_t)(x8) >> 1)));
-            if (x25 == 0) goto loc_5d0164;
-            if (((uint64_t)(x25) >> 62) == 0) goto loc_5d00e0;
-            auto call_5_1 = __cxa_allocate_exception@plt(16);
-            std_logic_error_logic_error_ctor@plt(call_5_1, "allocator<T>::allocate(size_t n) 'n' exceeds maximum supported size");
-            *(int64_t*)(call_5_1) = (vtable_for_St12length_error + 16);
-            __cxa_throw@plt(call_5_1, typeinfo_for_St12length_error, std_length_error_length_error_dtor);
-        }
-        auto call_6_1 = memset@plt(x21, 0, (arg1 << 2));
-        *(int64_t*)((char*)(arg0) + 0x8) = (x21 + (arg1 << 2));
-        x0 = (int64_t)(call_6_1);
-        loc_5d014c:
-        return x0;
-        loc_5d00dc:
-        x25 = 0x3fffffffffffffff;
-        loc_5d00e0:
-        auto call_8_1 = operator_new@plt((x25 << 2));
-        x23 = (int64_t)(call_8_1);
-        loc_5d00ec: // loop header
-        auto call_9_1 = memset@plt((x23 + (x24 << 2)), 0, (arg1 << 2));
-        x0 = (int64_t)(call_9_1);
-        x22 = (int64_t)(((x23 + (x24 << 2)) + (arg1 << 2)));
-        x25 = (int64_t)((x23 + (x25 << 2)));
-        if (x21 >= 1) {
-            auto call_10_1 = memcpy@plt(x23, x20, x21);
-            x0 = (int64_t)(call_10_1);
-        }
-        *(int64_t*)(arg0) = x23;
-        *(int64_t*)((char*)(arg0) + 0x8) = x22;
-        *(int64_t*)((char*)(arg0) + 0x10) = x25;
-        if (x20 != 0) {
-            return operator_delete@plt(x20);
-        }
-        goto loc_5d014c;
-        loc_5d0164:
-        x23 = 0;
-        goto loc_5d00ec;
-        loc_5d016c:
-        throw_length_error_0x5ac8b8(arg0);
-        // 0x5d0004..0x5d0188: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (4 slots of 0x2378128) ---
     //   [0] 0x5b243c  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorIiEE
     //   [1] 0x5cfdb0  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorIiEE; deleting destructor (calls operator delete)

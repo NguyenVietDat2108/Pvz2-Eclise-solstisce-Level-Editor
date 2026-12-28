@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BeachStage | VTable: 0x24ba0c8 (28 virtual slots) | type_info 0x24ba1b0
+// Class: BeachStage | VTable: 0x24ba0c8 (28 virtual slots) | type_info 0x24ba1b0 | sizeof: 0xa8 (168 bytes)
 // C++ name: BeachStage
 // Inheritance (RTTI primary bases): BeachStage -> StageModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root StageModule)
@@ -8,6 +8,21 @@
 
 class BeachStage : public StageModule {
 public:
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+    bool m_sendAlternateHugeWaveEvent; // +0x18 (StageModule :: bool)
+    void* m_musicTriggerOverride; // +0x20 (StageModule :: std::string, default="")
+    bool m_shouldStopMusic; // +0x50 (StageModule :: bool)
+    bool m_shouldStartMusic; // +0x51 (StageModule :: bool)
+    bool m_startMusicOnLastStandStart; // +0x52 (StageModule :: bool)
+    int32_t m_musicState; // +0x54 (StageModule :: long)
+    bool m_suppressMusicStateChangeEvents; // +0x58 (StageModule :: bool)
+    int32_t m_lastWaveIntroMusic; // +0x5c (StageModule :: long, default=-1)
+    uint64_t m_backImage; // +0x60 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageRight; // +0x68 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageLeft; // +0x70 (StageModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x12b3724 (104 bytes, 26 instructions)
     // strings: ["BeachStage"]
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
@@ -15,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258f6e8) = call_1_1;
-            auto call_1_2 = sub_8201fc();
-            call_1_1->vfunc_8("BeachStage", call_1_2, g_data_0x12b378c);
-            sub_12b37dc();
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("BeachStage", call_1_2, &BeachStage_construct_0x12b378c);
+            BeachStage_registerClass_0x12b37dc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
         }
         return x0;
@@ -70,9 +85,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x12b37dc (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x12b36bc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12b37dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BeachStage_getRtClass_0x12b36bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258f6e8) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("BeachStage", call_1_2, &BeachStage_construct_0x12b378c);
+            BeachStage_registerClass_0x12b37dc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        }
+        return x0;
+        // 0x12b36bc..0x12b3724: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12b378c (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto BeachStage_construct_0x12b378c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(168);
+        sub_820c10();
+        *(int64_t*)(call_0_1) = &vtable_BeachStage;
+        return call_0_1;
+        // 0x12b378c..0x12b37dc: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b37dc (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto BeachStage_registerClass_0x12b37dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -81,12 +123,99 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "BeachStage";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x12b38ac, 168, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &BeachStage_buildSymbols_0x12b38ac, 168, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x12b37dc..0x12b38a4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b38ac (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto BeachStage_buildSymbols_0x12b38ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258f6e8) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("BeachStage", call_1_2, &BeachStage_construct_0x12b378c);
+            BeachStage_registerClass_0x12b37dc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258f6e8) = call_3_1;
+            auto call_3_2 = StageModule_getRtClass_0x8201fc();
+            call_3_1->vfunc_8("BeachStage", call_3_2, &BeachStage_construct_0x12b378c);
+            BeachStage_registerClass_0x12b37dc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258f6e8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "StageModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x12b38ac..0x12b3a38: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b3b24 (148 bytes, 37 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12b3b24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        *(__int128*)(&local_10) = simd_insert_u64(0.0, 0, g_data_0x12b3bb8);
+        local_8 = (int64_t)(&vtable_Sexy_Delegate1_Sexy_Graphics);
+        auto call_0_1 = sub_135a5cc(arg1, 151000, &local_8);
+        x0 = (int64_t)(call_0_1);
+        return x0;
+        // 0x12b3b24..0x12b3bb8: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12b3bb8 (184 bytes, 46 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12b3bb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_6d31f0(g_data_0x258f6b8);
+        auto call_0_2 = sub_6d0dd4(*(int64_t*)(0x25a4618), 153.5f);
+        auto call_0_3 = sub_6d0dd4(*(int64_t*)(0x25a4618), 6.0f);
+        sub_154fec4(arg1, call_0_1, ((int32_t)(((int32_t)(call_0_2)))), ((int32_t)(call_0_3)));
+        auto call_0_5 = sub_6d31f0(g_data_0x258f690);
+        auto call_0_6 = sub_6d0dc0(*(int64_t*)(0x25a4618), -41);
+        auto call_0_7 = sub_6d0dc0(*(int64_t*)(0x25a4618), 404);
+        return sub_154fec4(arg1, call_0_5, ((int32_t)(((int32_t)(call_0_6)))), ((int32_t)(call_0_7)));
+        // 0x12b3bb8..0x12b3c70: 46 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12b5e48 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12b5e48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x12b5e48..0x12b5e64: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12b5e64 (28 bytes, 7 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12b5e64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x12b5e64..0x12b5e80: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (28 slots of 0x24ba0c8) ---

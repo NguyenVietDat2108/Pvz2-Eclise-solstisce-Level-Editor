@@ -178,7 +178,7 @@ public:
         // 0xdbb830..0xdbb9dc: 107 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
     }
 
-    // helper @ 0xdbb9dc (464 bytes, 116 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xdbb9dc (464 bytes, 116 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
     static auto sub_dbb9dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0;

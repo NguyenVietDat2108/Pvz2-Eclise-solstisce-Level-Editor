@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemCrater | VTable: 0x238a928 (68 virtual slots) | type_info 0x238ab80
+// Class: GridItemCrater | VTable: 0x238a928 (68 virtual slots) | type_info 0x238ab80 | sizeof: 0x140 (320 bytes)
 // C++ name: GridItemCrater
 // Inheritance (RTTI primary bases): GridItemCrater -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,6 +9,23 @@
 
 class GridItemCrater : public GridItemAnimation {
 public:
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x6bbe14 (104 bytes, 26 instructions)
     // strings: ["GridItemCrater"]
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
@@ -16,11 +33,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256d550) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("GridItemCrater", call_1_2, g_data_0x6bbe7c);
-            sub_6bbed4();
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemCrater", call_1_2, &GridItemCrater_construct_0x6bbe7c);
+            GridItemCrater_registerClass_0x6bbed4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
         }
         return x0;
@@ -57,9 +74,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6bbed4 (196 bytes, 49 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x6bbdac (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6bbed4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemCrater_getRtClass_0x6bbdac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d550) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemCrater", call_1_2, &GridItemCrater_construct_0x6bbe7c);
+            GridItemCrater_registerClass_0x6bbed4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        }
+        return x0;
+        // 0x6bbdac..0x6bbe14: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6bbe7c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto GridItemCrater_construct_0x6bbe7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(320);
+        sub_76d2f8();
+        *(int64_t*)(call_0_1) = &vtable_GridItemCrater;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemCrater + 576);
+        return call_0_1;
+        // 0x6bbe7c..0x6bbed4: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6bbed4 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto GridItemCrater_registerClass_0x6bbed4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -68,12 +113,68 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GridItemCrater";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x6bbfa0, 320, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemCrater_buildSymbols_0x6bbfa0, 320, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x6bbed4..0x6bbf98: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6bbfa0 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto GridItemCrater_buildSymbols_0x6bbfa0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d550) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemCrater", call_1_2, &GridItemCrater_construct_0x6bbe7c);
+            GridItemCrater_registerClass_0x6bbed4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256d550) = call_3_1;
+            auto call_3_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_3_1->vfunc_8("GridItemCrater", call_3_2, &GridItemCrater_construct_0x6bbe7c);
+            GridItemCrater_registerClass_0x6bbed4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256d550));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GridItemAnimation";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x6bbfa0..0x6bc128: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x6bd0ec (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto GridItemCrater_0x10_vfunc_0_0x6bd0ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        // 0x6bd0ec..0x6bd0f4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6bd0f4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    auto GridItemCrater_0x10_vfunc_1_0x6bd0f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x6bd0f4..0x6bd11c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x76e578 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=8)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    auto GridItemCrater_0x10_vfunc_3_0x76e578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb948(this->i32_114, (-((int32_t)(this->i32_110))));
+        // 0x76e578..0x76e588: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x238a928) ---

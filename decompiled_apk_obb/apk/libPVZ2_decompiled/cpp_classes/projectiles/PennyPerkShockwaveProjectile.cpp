@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkShockwaveProjectile | VTable: 0x237c148 (53 virtual slots) | type_info 0x237c320
+// Class: PennyPerkShockwaveProjectile | VTable: 0x237c148 (53 virtual slots) | type_info 0x237c320 | sizeof: 0x178 (376 bytes)
 // C++ name: PennyPerkShockwaveProjectile
 // Inheritance (RTTI primary bases): PennyPerkShockwaveProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,8 +9,50 @@
 
 class PennyPerkShockwaveProjectile : public Projectile {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    float f32_174; // +0x174
+    // Member Fields (43 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    float m_knockbackDistance; // +0x174 (PennyPerkShockwaveProjectile :: float, default=0)
 
     // vtable[0] @ 0x5fd11c (104 bytes, 26 instructions)
     // strings: ["PennyPerkShockwaveProjectile"]
@@ -19,11 +61,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256ad18) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("PennyPerkShockwaveProjectile", call_1_2, g_data_0x5fd184);
-            sub_5fd1e0();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PennyPerkShockwaveProjectile", call_1_2, &PennyPerkShockwaveProjectile_construct_0x5fd184);
+            PennyPerkShockwaveProjectile_registerClass_0x5fd1e0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
         }
         return x0;
@@ -51,12 +93,12 @@ public:
     virtual auto vfunc_35(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x21 = 0;
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
-                auto call_2_3 = sub_69e624();
+                auto call_2_3 = ZombieTosserSubSystem_getRtClass_0x69e624();
                 auto call_2_4 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_2_3);
                 auto call_2_5 = sub_6a0088(call_2_4, ((((vcall_2_2) & 1) != 0) ? arg1 : 0));
                 x21 = (int64_t)(((((vcall_2_2) & 1) != 0) ? arg1 : 0));
@@ -64,7 +106,7 @@ public:
                     auto vcall_3_1 = x21->vfunc_97(0);
                     if (((vcall_3_1) & 1) != 0) {
                         sub_c4c8dc(x21, 1);
-                        sub_ca0438(this, arg1, this->f32_174, 0.5f, 1.0f);
+                        sub_ca0438(this, arg1, this->m_knockbackDistance, 0.5f, 1.0f);
                     }
                 }
             }
@@ -81,9 +123,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5fd1e0 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x5fd0b4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_5fd1e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkShockwaveProjectile_getRtClass_0x5fd0b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad18) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PennyPerkShockwaveProjectile", call_1_2, &PennyPerkShockwaveProjectile_construct_0x5fd184);
+            PennyPerkShockwaveProjectile_registerClass_0x5fd1e0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        }
+        return x0;
+        // 0x5fd0b4..0x5fd11c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5fd184 (92 bytes, 23 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto PennyPerkShockwaveProjectile_construct_0x5fd184(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(376);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkShockwaveProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PennyPerkShockwaveProjectile + 456);
+        *(int32_t*)((char*)(call_0_1) + 0x174) = 0;
+        return call_0_1;
+        // 0x5fd184..0x5fd1e0: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5fd1e0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto PennyPerkShockwaveProjectile_registerClass_0x5fd1e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -99,7 +170,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("PennyPerkShockwaveProjectile") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("PennyPerkShockwaveProjectile");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x5fd2c8, 376, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PennyPerkShockwaveProjectile_buildSymbols_0x5fd2c8, 376, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -111,7 +182,59 @@ public:
         // 0x5fd1e0..0x5fd2c0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x69fdb4 (308 bytes, 77 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x5fd2c8 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto PennyPerkShockwaveProjectile_buildSymbols_0x5fd2c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad18) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("PennyPerkShockwaveProjectile", call_1_2, &PennyPerkShockwaveProjectile_construct_0x5fd184);
+            PennyPerkShockwaveProjectile_registerClass_0x5fd1e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad18) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("PennyPerkShockwaveProjectile", call_3_2, &PennyPerkShockwaveProjectile_construct_0x5fd184);
+            PennyPerkShockwaveProjectile_registerClass_0x5fd1e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad18));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_knockbackDistance";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 372, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x5fd2c8..0x5fd4c8: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5fd98c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto PennyPerkShockwaveProjectile_0x10_vfunc_0_0x5fd98c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x5fd98c..0x5fd994: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5fd994 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto PennyPerkShockwaveProjectile_0x10_vfunc_1_0x5fd994(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x5fd994..0x5fd9bc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69fdb4 (308 bytes, 77 instructions, role=helper_d2, classCallers=6)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_69fdb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;
@@ -145,7 +268,7 @@ public:
         // 0x69fdb4..0x69fee8: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
-    // helper @ 0x6a0088 (28 bytes, 7 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x6a0088 (28 bytes, 7 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_6a0088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_69fdb4();
@@ -153,7 +276,7 @@ public:
         // 0x6a0088..0x6a00a4: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x6a0ba4 (292 bytes, 73 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x6a0ba4 (292 bytes, 73 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_6a0ba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -200,7 +323,7 @@ public:
         x19 = (int64_t)(arg1);
         x21 = (int64_t)(arg0);
         if (x0 > *(float*)((char*)(x19) + 0x18)) {
-            auto call_1_1 = sub_69e624();
+            auto call_1_1 = ZombieTosserSubSystem_getRtClass_0x69e624();
             sub_aab864(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_1_1);
             sub_14d90e4(&local_20, 0);
             local_28 = 0;

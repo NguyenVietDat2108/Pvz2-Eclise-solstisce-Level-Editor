@@ -11,6 +11,7 @@ import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { evalRestrictionSet, hasCI, hasExact } from "../core/RtidHelpers.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { destroyGridItemWithEffects } from "../gridItems/GridItemSystem.mjs";
+import { zombieConditions } from "./ZombieConditionTracker.mjs";
 
 export function resolveCondEnum(sim, rawKey) {
   if (typeof rawKey === "number" && Number.isFinite(rawKey)) return rawKey;
@@ -288,6 +289,12 @@ export function stepChiliBeanFlatulence(sim, z, zIdx, dt, zProps, zChain, isGarg
 
 export function clearZombieFatalHeadDropConditions(sim, z, isFinalDie = false) {
   if (!z) return;
+  const tracker = zombieConditions(sim, z);
+  if (tracker) {
+    if (isFinalDie) tracker.clearForDeath();
+    else for (const id of [2, 3, 29, 45, 47, 56, 57, 58, 61, 67, 68]) tracker.remove(id);
+    return;
+  }
   z.butterTimer = 0;
   z.stunTimer = 0;
   z.headStunFxTimer = 0;
@@ -331,6 +338,11 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
   const { CELL_H, CELL_W, LAWN_X, LAWN_Y } = syncSharedViewport();
   if (!z) return;
   if (z.hitFlashTimer > 0) z.hitFlashTimer = Math.max(0, z.hitFlashTimer - dt);
+  const tracker = zombieConditions(sim, z);
+  if (tracker) {
+    tracker.tick(dt, onlyAllowGumEnum);
+    if (onlyAllowGumEnum) return;
+  }
 
   if (onlyAllowGumEnum) {
     z.chillTimer = 0;
@@ -373,22 +385,22 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
     return;
   }
 
-  if (z.warpInTimer > 0) z.warpInTimer = Math.max(0, z.warpInTimer - dt);
-  if (z.stallTimer > 0) z.stallTimer = Math.max(0, z.stallTimer - dt);
+  if (!tracker && z.warpInTimer > 0) z.warpInTimer = Math.max(0, z.warpInTimer - dt);
+  if (!tracker && z.stallTimer > 0) z.stallTimer = Math.max(0, z.stallTimer - dt);
   if (z.chillTimer > 0) {
-    z.chillTimer = Math.max(0, z.chillTimer - dt);
+    if (!tracker) z.chillTimer = Math.max(0, z.chillTimer - dt);
     const zm = getZombieMeta(sim, z);
     if (z.isProspector || (zm && hasExact(zm.classChain, "ZombieProspector"))) {
       if (typeof z.onConditionApplied === "function") z.onConditionApplied(sim, 0, z.chillTimer);
       else z.dynamiteOut = true;
     }
   }
-  if (z.butterTimer > 0) z.butterTimer = Math.max(0, z.butterTimer - dt);
+  if (!tracker && z.butterTimer > 0) z.butterTimer = Math.max(0, z.butterTimer - dt);
   if (z.stunTimer > 0) {
     if (!z._wasRigStunned) z._stunElapsed = 0;
     else z._stunElapsed = (z._stunElapsed || 0) + dt;
     z._wasRigStunned = true;
-    z.stunTimer = Math.max(0, z.stunTimer - dt);
+    if (!tracker) z.stunTimer = Math.max(0, z.stunTimer - dt);
   }
   if (z._wasRigStunned && !(z.stunTimer > 0)) {
     z._wasRigStunned = false;
@@ -458,18 +470,20 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
       typeof z.updateStateMechEMPeachStun === "function") {
     z.updateStateMechEMPeachStun(sim, dt);
   }
-  if (z.sunFxTimer > 0) z.sunFxTimer = Math.max(0, z.sunFxTimer - dt);
-  if (z.headStunFxTimer > 0) z.headStunFxTimer = Math.max(0, z.headStunFxTimer - dt);
-  if (z.stallFxTimer > 0) z.stallFxTimer = Math.max(0, z.stallFxTimer - dt);
-  if (z.freezeTimer > 0) z.freezeTimer = Math.max(0, z.freezeTimer - dt);
-  if (z.iceBlockTimer > 0) {
-    z.iceBlockTimer = Math.max(0, z.iceBlockTimer - dt);
-    if (z.iceBlockTimer <= 0) z.iceBlockCondId = 0;
+  if (!tracker) {
+    if (z.sunFxTimer > 0) z.sunFxTimer = Math.max(0, z.sunFxTimer - dt);
+    if (z.headStunFxTimer > 0) z.headStunFxTimer = Math.max(0, z.headStunFxTimer - dt);
+    if (z.stallFxTimer > 0) z.stallFxTimer = Math.max(0, z.stallFxTimer - dt);
+    if (z.freezeTimer > 0) z.freezeTimer = Math.max(0, z.freezeTimer - dt);
+    if (z.iceBlockTimer > 0) {
+      z.iceBlockTimer = Math.max(0, z.iceBlockTimer - dt);
+      if (z.iceBlockTimer <= 0) z.iceBlockCondId = 0;
+    }
+    if (z.sapTimer > 0) z.sapTimer = Math.max(0, z.sapTimer - dt);
+    if (z.poisonTimer > 0) z.poisonTimer = Math.max(0, z.poisonTimer - dt);
   }
-  if (z.sapTimer > 0) z.sapTimer = Math.max(0, z.sapTimer - dt);
-  if (z.poisonTimer > 0) z.poisonTimer = Math.max(0, z.poisonTimer - dt);
   if (z.contagionPoisonTimer > 0) {
-    z.contagionPoisonTimer = Math.max(0, z.contagionPoisonTimer - dt);
+    if (!tracker) z.contagionPoisonTimer = Math.max(0, z.contagionPoisonTimer - dt);
     // Zombie::sub_c3e264 @ 0xc3e264: condition 46 (contagiouspoison) spreads condition 45 (poisoned)
     // with remaining duration and DPS to overlapping live enemy zombies on the same row
     if (z.poisonTimer > 0 && !z.hypnotized && z.hp > 0) {
@@ -485,20 +499,21 @@ export function tickZombieConditions(sim, z, dt, onlyAllowGumEnum = false) {
       }
     }
   }
-  if (typeof z.shrinkTimer === "number" && z.shrinkTimer > 0 && z.shrinkTimer < 900000) {
+  if (!tracker && typeof z.shrinkTimer === "number" && z.shrinkTimer > 0 && z.shrinkTimer < 900000) {
     z.shrinkTimer = Math.max(0, z.shrinkTimer - dt);
     if (z.shrinkTimer <= 0) {
       z.shrunk = false;
       z.shrunkDamageMult = 1.0;
     }
   }
-  if (z.hotDateAttractedTimer > 0) z.hotDateAttractedTimer = Math.max(0, z.hotDateAttractedTimer - dt);
-  if (z.terrifiedTimer > 0) z.terrifiedTimer = Math.max(0, z.terrifiedTimer - dt);
+  if (!tracker && z.hotDateAttractedTimer > 0) z.hotDateAttractedTimer = Math.max(0, z.hotDateAttractedTimer - dt);
+  if (!tracker && z.terrifiedTimer > 0) z.terrifiedTimer = Math.max(0, z.terrifiedTimer - dt);
   if (z.shrinkFxTimer > 0) z.shrinkFxTimer = Math.max(0, z.shrinkFxTimer - dt);
-  if (z.hauntedTimer > 0) z.hauntedTimer = Math.max(0, z.hauntedTimer - dt);
+  if (!tracker && z.hauntedTimer > 0) z.hauntedTimer = Math.max(0, z.hauntedTimer - dt);
   if ((z.gumHp || 0) <= 0 && (z.gumTimer || 0) > 0) z.gumTimer = 0;
   else if ((z.gumHp || 0) > 0 && !(z.maxGumHp > 0)) z.maxGumHp = z.gumHp;
 
+  if (tracker) return;
   if (z.speedCondTimers && Object(z.speedCondTimers) === z.speedCondTimers) {
     for (const [sk, sv] of Object.entries(z.speedCondTimers)) {
       if (typeof sv === "number" && sv > 0 && sv < 9000) {

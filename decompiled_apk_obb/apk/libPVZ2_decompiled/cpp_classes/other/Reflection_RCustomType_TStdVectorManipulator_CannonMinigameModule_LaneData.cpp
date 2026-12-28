@@ -267,7 +267,7 @@ public:
         // 0x8f1254..0x8f1480: 139 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
     }
 
-    // helper @ 0x8f1480 (196 bytes, 49 instructions, role=helper_d3, classCallers=1)
+    // helper @ 0x8f1480 (196 bytes, 49 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8f1480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;

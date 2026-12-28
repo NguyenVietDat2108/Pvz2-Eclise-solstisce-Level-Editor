@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: JoustPracticeLevelQuest | VTable: 0x24bb970 (44 virtual slots) | type_info 0x24bbad0
+// Class: JoustPracticeLevelQuest | VTable: 0x24bb970 (44 virtual slots) | type_info 0x24bbad0 | sizeof: 0xa0 (160 bytes)
 // C++ name: JoustPracticeLevelQuest
 // Inheritance (RTTI primary bases): JoustPracticeLevelQuest -> ChallengeLevelQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,17 @@
 
 class JoustPracticeLevelQuest : public ChallengeLevelQuest {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
+    // Member Fields (12 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+    int64_t m_awardSet; // +0x80 (ChallengeLevelQuest :: GeneralAwardSet, default={"Awards":[]})
     int64_t ptr_88; // +0x88
     int64_t ptr_90; // +0x90
 
@@ -20,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258fb08) = call_1_1;
-            auto call_1_2 = sub_140f050();
-            call_1_1->vfunc_8("JoustPracticeLevelQuest", call_1_2, g_data_0x12c18fc);
-            sub_12c1960();
+            auto call_1_2 = ChallengeLevelQuest_getRtClass_0x140f050();
+            call_1_1->vfunc_8("JoustPracticeLevelQuest", call_1_2, &JoustPracticeLevelQuest_construct_0x12c18fc);
+            JoustPracticeLevelQuest_registerClass_0x12c1960();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
         }
         return x0;
@@ -43,7 +52,7 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
         this->vtable = &vtable_ChallengeLevelQuest;
-        this->ptr_80 = &vtable_GeneralAwardSet;
+        this->m_awardSet = &vtable_GeneralAwardSet;
         x20 = (int64_t)(this->ptr_88);
         if (x20 != 0) {
             x21 = (int64_t)(this->ptr_90);
@@ -111,7 +120,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x749cc4 (88 bytes, 22 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x749cc4 (88 bytes, 22 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_749cc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
@@ -125,7 +134,7 @@ public:
         // 0x749cc4..0x749d1c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0x752748 (124 bytes, 31 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x752748 (124 bytes, 31 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_752748(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;
@@ -151,9 +160,40 @@ public:
         // 0x752748..0x7527c4: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x12c1960 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x12c182c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12c1960(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto JoustPracticeLevelQuest_getRtClass_0x12c182c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb08) = call_1_1;
+            auto call_1_2 = ChallengeLevelQuest_getRtClass_0x140f050();
+            call_1_1->vfunc_8("JoustPracticeLevelQuest", call_1_2, &JoustPracticeLevelQuest_construct_0x12c18fc);
+            JoustPracticeLevelQuest_registerClass_0x12c1960();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
+        }
+        return x0;
+        // 0x12c182c..0x12c1894: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c18fc (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto JoustPracticeLevelQuest_construct_0x12c18fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5d632c();
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = &vtable_GeneralAwardSet;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)(call_0_1) = &vtable_JoustPracticeLevelQuest;
+        return call_0_1;
+        // 0x12c18fc..0x12c1960: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12c1960 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto JoustPracticeLevelQuest_registerClass_0x12c1960(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -169,7 +209,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("JoustPracticeLevelQuest") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("JoustPracticeLevelQuest");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12c1a48, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &JoustPracticeLevelQuest_buildSymbols_0x12c1a48, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -181,40 +221,38 @@ public:
         // 0x12c1960..0x12c1a40: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x140f050 (104 bytes, 26 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_140f050(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2593fb0) = call_1_1;
-            auto call_1_2 = sub_1314120();
-            call_1_1->vfunc_8("ChallengeLevelQuest", call_1_2, g_data_0x140f120);
-            sub_140f184();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+    // helper @ 0x12c1a48 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto JoustPracticeLevelQuest_buildSymbols_0x12c1a48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb08) = call_1_1;
+            auto call_1_2 = ChallengeLevelQuest_getRtClass_0x140f050();
+            call_1_1->vfunc_8("JoustPracticeLevelQuest", call_1_2, &JoustPracticeLevelQuest_construct_0x12c18fc);
+            JoustPracticeLevelQuest_registerClass_0x12c1960();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
         }
-        return x0;
-        // 0x140f050..0x140f0b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x140f184 (200 bytes, 50 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_140f184(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ChallengeLevelQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x140f254, 160, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fb08) = call_3_1;
+            auto call_3_2 = ChallengeLevelQuest_getRtClass_0x140f050();
+            call_3_1->vfunc_8("JoustPracticeLevelQuest", call_3_2, &JoustPracticeLevelQuest_construct_0x12c18fc);
+            JoustPracticeLevelQuest_registerClass_0x12c1960();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258fb08));
         }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ChallengeLevelQuest";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x140f184..0x140f24c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x12c1a48..0x12c1bd4: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (44 slots of 0x24bb970) ---

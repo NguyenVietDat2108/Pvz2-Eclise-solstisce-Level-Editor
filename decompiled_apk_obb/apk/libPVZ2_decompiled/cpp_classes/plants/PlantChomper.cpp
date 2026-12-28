@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantChomper | VTable: 0x24631a8 (121 virtual slots) | type_info 0x2463570
+// Class: PlantChomper | VTable: 0x24631a8 (121 virtual slots) | type_info 0x2463570 | sizeof: 0x50 (80 bytes)
 // C++ name: PlantChomper
 // Inheritance (RTTI primary bases): PlantChomper -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,14 +8,15 @@
 
 class PlantChomper : public PlantFramework {
 public:
-    // Member Fields (7 RtClass / accessed offsets):
+    // Member Fields (8 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_20; // +0x20
-    int64_t ptr_30; // +0x30
-    int64_t ptr_38; // +0x38
-    uint8_t u8_48; // +0x48
+    float m_animStartTime; // +0x10 (PlantChomper :: float)
+    int64_t m_suctionZombies; // +0x18 (PlantChomper :: std::vector<RtWeakPtr<Zombie>>, default=[])
+    int64_t m_suctionZombies_end; // +0x20 (PlantChomper::m_suctionZombies.__end_ :: int64_t)
+    int64_t m_burpNudgedZombies; // +0x30 (PlantChomper :: std::vector<RtWeakPtr<Zombie>>, default=[])
+    int64_t m_burpNudgedZombies_end; // +0x38 (PlantChomper::m_burpNudgedZombies.__end_ :: int64_t)
+    bool m_zombiesSuctioned; // +0x48 (PlantChomper :: bool)
+    int32_t m_gobbledZombiesCount; // +0x4c (PlantChomper :: long, default=0)
 
     // vtable[0] @ 0xed7870 (104 bytes, 26 instructions)
     // strings: ["PlantChomper"]
@@ -24,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25870c8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantChomper", call_1_2, g_data_0xed78d8);
-            sub_ed7938();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantChomper", call_1_2, &PlantChomper_construct_0xed78d8);
+            PlantChomper_registerClass_0xed7938();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
         }
         return x0;
@@ -47,36 +48,36 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantChomper;
-        x21 = (int64_t)(this->ptr_30);
+        x21 = (int64_t)(this->m_burpNudgedZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_38);
+            x20 = (int64_t)(this->m_burpNudgedZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_30);
+                x0 = (int64_t)(this->m_burpNudgedZombies);
                 goto loc_101b064;
             }
             x0 = (int64_t)(x21);
             loc_101b064:
-            this->ptr_38 = x21;
+            this->m_burpNudgedZombies_end = x21;
             operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_18);
+        x21 = (int64_t)(this->m_suctionZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_20);
+            x20 = (int64_t)(this->m_suctionZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_18);
+                x0 = (int64_t)(this->m_suctionZombies);
                 goto loc_101b0a0;
             }
             x0 = (int64_t)(x21);
             loc_101b0a0:
-            this->ptr_20 = x21;
+            this->m_suctionZombies_end = x21;
             operator_delete@plt(x0);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -88,36 +89,36 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantChomper;
-        x21 = (int64_t)(this->ptr_30);
+        x21 = (int64_t)(this->m_burpNudgedZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_38);
+            x20 = (int64_t)(this->m_burpNudgedZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_30);
+                x0 = (int64_t)(this->m_burpNudgedZombies);
                 goto loc_101b114;
             }
             x0 = (int64_t)(x21);
             loc_101b114:
-            this->ptr_38 = x21;
+            this->m_burpNudgedZombies_end = x21;
             operator_delete@plt(x0);
         }
-        x21 = (int64_t)(this->ptr_18);
+        x21 = (int64_t)(this->m_suctionZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_20);
+            x20 = (int64_t)(this->m_suctionZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_18);
+                x0 = (int64_t)(this->m_suctionZombies);
                 goto loc_101b150;
             }
             x0 = (int64_t)(x21);
             loc_101b150:
-            this->ptr_20 = x21;
+            this->m_suctionZombies_end = x21;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -128,8 +129,8 @@ public:
     // vtable[7] @ 0xed7e7c (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_10 = 0x7f7fffff;
-        this->u8_48 = 0;
+        this->m_animStartTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+        this->m_zombiesSuctioned = 0;
         return;
         // 0xed7e7c..0xed7e8c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -184,7 +185,7 @@ public:
         int64_t x0 = 0, x8 = 0, x23 = 0, x25 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0;
         *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-        x23 = (int64_t)(g_data_0xedafb8);
+        x23 = (int64_t)(&PlantAnimRig_Chomper_construct_0xedafb8);
         x28 = (int64_t)(g_data_0x1bf8544);
         do {
             sub_ed9980(this);
@@ -194,13 +195,13 @@ public:
             if (x0 != 0) {
                 x0 = (int64_t)rt_dynamic_cast<PlantAnimRig_Chomper>((void*)(x25));
             }
-            x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) - 10));
-            x27 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
+            x8 = (int64_t)((((int32_t)(this->m_plant->m_state)) - 10));
+            x27 = (int64_t)(this->m_plant->m_state);
             if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(9)) {
                 return ((auto(*)(...))((*(int32_t*)((char*)(x28) + (x8 << 2)) + x28)))(x0);
             }
             loc_ed97d8:
-        } while (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) != ((int32_t)x27));
+        } while (((int32_t)(this->m_plant->m_state)) != ((int32_t)x27));
         return x0;
         // 0xed916c..0xed9980: 517 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 29 stack-frame save/restore/adjust; 132 basic blocks (18 unwind)
     }
@@ -208,8 +209,7 @@ public:
     // vtable[37] @ 0xeda2a4 (24 bytes, 6 instructions)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_37(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto v0_1 = ((uint64_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) - 15)))) > (uint64_t)(4));
-        return v0_1;
+        return ((uint64_t)(((int32_t)((((int32_t)(this->m_plant->m_state)) - 15)))) > (uint64_t)(4));
         // 0xeda2a4..0xeda2bc: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -225,9 +225,8 @@ public:
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         sub_ed7e8c(this, 15);
         auto call_0_2 = PlantFramework_vfunc_41_0x7c8834(this);
-        auto v0_3 = (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) + (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) << 2));
-        auto v0_4 = ((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_3) + *(int32_t*)((char*)(this->m_plant) + 0xb8));
-        *(uint8_t*)((char*)(v0_4) + 0x2b4) = 1;
+        auto v0_3 = (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) + (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) << 2));
+        *(uint8_t*)((char*)(((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_3) + this->m_plant->m_row)) + 0x2b4) = 1;
         return call_0_2;
         // 0xeda204..0xeda25c: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -236,9 +235,8 @@ public:
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantFramework_vfunc_42_0x7c8cc4(this);
-        auto v0_2 = (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) + (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) << 2));
-        auto v0_3 = ((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_2) + *(int32_t*)((char*)(this->m_plant) + 0xb8));
-        *(uint8_t*)((char*)(v0_3) + 0x2b4) = 0;
+        auto v0_2 = (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) + (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) << 2));
+        *(uint8_t*)((char*)(((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_2) + this->m_plant->m_row)) + 0x2b4) = 0;
         return call_0_1;
         // 0xeda25c..0xeda2a4: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -248,7 +246,7 @@ public:
     virtual auto vfunc_59(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(*(int32_t*)((char*)(x0->m_plant) + 0x9c))) == 4) {
+        if (((int32_t)(x0->m_plant->m_state)) == 4) {
             return sub_ed7e8c(x0, 10);
         }
         return x0;
@@ -264,7 +262,7 @@ public:
         auto call_0_1 = sub_ed9980(this);
         x20 = (int64_t)(call_0_1);
         x21 = (int64_t)(arg1);
-        if (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) == 17) {
+        if (((int32_t)(this->m_plant->m_state)) == 17) {
             auto v1_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
             x8 = (int64_t)(*(uint8_t*)(arg1));
             if (v1_1 == 7) {
@@ -281,10 +279,10 @@ public:
         loc_eda378:
         sub_eda568(this);
         int64_t prev_x20_7 = x20;
-        x20 = (int64_t)(this->ptr_18);
+        x20 = (int64_t)(this->m_suctionZombies);
         x24 = (int64_t)(*(int32_t*)((char*)(prev_x20_7) + 0x1ec));
-        x25 = (int64_t)(this->ptr_20);
-        if (x20 == x25) goto loc_eda340;
+        x25 = (int64_t)(this->m_suctionZombies_end);
+        if (x20 == x20_end) goto loc_eda340;
         x21 = (int64_t)(((char*)(&local_8) + 16));
         do {
             auto call_9_1 = sub_5d8abc(x20);
@@ -346,52 +344,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x61e4b0 (176 bytes, 44 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_61e4b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256aee0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256aee0) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256ade0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xde0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PlantPropertySheet", call_2_2, g_data_0x60fda0);
-                sub_60fde0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xde0));
-            }
-            ((auto(*)(...))(x22))(x19, "ChomperProps", x2, g_data_0x61e564);
-            sub_61e5e8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256aee0));
-        }
-        return x0;
-        // 0x61e4b0..0x61e560: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x61e5e8 (204 bytes, 51 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_61e5e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ChomperProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x61e6bc, 0x200, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x61e5e8..0x61e6b4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x7d77d0 (308 bytes, 77 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
     static auto sub_7d77d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -438,23 +390,6 @@ public:
         }
         return 1;
         // 0x9dcbe8..0x9dcc10: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xb304a8 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
-    static auto sub_b304a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257bdc0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieGargantuar", call_1_2, g_data_0xb538a8);
-            sub_b53900();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        }
-        return x0;
-        // 0xb304a8..0xb30510: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xc463d4 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
@@ -583,9 +518,44 @@ public:
         // 0xc56f40..0xc57214: 181 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
     }
 
-    // helper @ 0xed7938 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xed7808 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_ed7938(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantChomper_getRtClass_0xed7808(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25870c8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantChomper", call_1_2, &PlantChomper_construct_0xed78d8);
+            PlantChomper_registerClass_0xed7938();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        }
+        return x0;
+        // 0xed7808..0xed7870: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xed78d8 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    auto PlantChomper_construct_0xed78d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(80);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x4c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantChomper;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        return call_0_1;
+        // 0xed78d8..0xed7938: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xed7938 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantChomper_registerClass_0xed7938(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -594,7 +564,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantChomper";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xed7a0c, 80, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantChomper_buildSymbols_0xed7a0c, 80, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -602,30 +572,107 @@ public:
         // 0xed7938..0xed7a04: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xed7a0c (1136 bytes, 284 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
+    static auto PlantChomper_buildSymbols_0xed7a0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25870c8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantChomper", call_1_2, &PlantChomper_construct_0xed78d8);
+            PlantChomper_registerClass_0xed7938();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25870c8) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantChomper", call_3_2, &PlantChomper_construct_0xed78d8);
+            PlantChomper_registerClass_0xed7938();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25870c8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_50 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_50);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_50 = "m_animStartTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_50, 16, vcall_6_2);
+        sso_50 = "m_suctionZombies";
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        auto call_8_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_8_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+        *(__int128*)(&local_20) = *(__int128*)((char*)("std::vector<RtWeakPtr<Zombie>>") + 0xe);
+        *(__int128*)((char*)(call_8_1) + 0xe) = *(__int128*)((char*)("std::vector<RtWeakPtr<Zombie>>") + 0xe);
+        *(__int128*)(&local_0) = *(__int128*)("std::vector<RtWeakPtr<Zombie>>");
+        *(__int128*)(call_8_1) = *(__int128*)("std::vector<RtWeakPtr<Zombie>>");
+        *(uint8_t*)((char*)(call_8_1) + 0x1e) = 0;
+        auto call_8_2 = sub_c13864(arg0, &local_30);
+        arg0->vfunc_13(arg1, &sso_50, 24, call_8_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_50 = "m_burpNudgedZombies";
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        auto call_12_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_12_1);
+        *(uint8_t*)((char*)(call_12_1) + 0x1e) = 0;
+        *(__int128*)(&local_30) = *(__int128*)(&local_10);
+        *(__int128*)((char*)(call_12_1) + 0xe) = *(__int128*)(&local_20);
+        *(__int128*)(call_12_1) = *(__int128*)(&local_0);
+        auto call_12_2 = sub_c13864(arg0, &local_30);
+        arg0->vfunc_13(arg1, &sso_50, 48, call_12_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_50 = "m_zombiesSuctioned";
+        auto vcall_16_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_50, 72, vcall_16_1);
+        sso_50 = "m_gobbledZombiesCount";
+        auto vcall_18_1 = arg0->vfunc_7(6, 4);
+        auto vcall_18_2 = arg0->vfunc_13(arg1, &sso_50, 76, vcall_18_1);
+        x0 = (int64_t)(vcall_18_2);
+        return x0;
+        // 0xed7a0c..0xed7e7c: 284 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 35 basic blocks (5 unwind)
+    }
+
     // helper @ 0xed7e8c (1800 bytes, 450 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
     auto sub_ed7e8c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_38 = 0, local_78 = 0, local_8 = 0, local_80 = 0, local_88 = 0, local_9 = 0, local_90 = 0, local_98 = 0;
-        x8 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
+        x8 = (int64_t)(this->m_plant->m_state);
         x20 = (int64_t)(this);
         x21 = (int64_t)(((int32_t)(arg1)));
         if (((int32_t)(x8)) != 18) {
             if (((int32_t)x8) == 17) goto loc_ed7f10;
             if (((int32_t)x8) != 13) goto loc_ed7fbc;
         }
-        this->i32_10 = 0x7f7fffff;
-        x19 = (int64_t)(this->ptr_38);
-        x22 = (int64_t)(this->ptr_30);
+        this->m_animStartTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+        x19 = (int64_t)(this->m_burpNudgedZombies_end);
+        x22 = (int64_t)(this->m_burpNudgedZombies);
         if (x19 != x22) {
             do {
                 RtWeakPtr_Reset_0x14d9154((x19 - 8));
                 x19 = (int64_t)((x19 - 8));
             } while (x22 != x19);
         }
-        this->ptr_38 = x22;
+        this->m_burpNudgedZombies_end = x22;
         loc_ed7fbc:
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = ((int32_t)x21);
+        this->m_plant->m_state = ((int32_t)x21);
         PlantAnimRig* props_17_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x0 = (int64_t)(props_17_1);
         x19 = (int64_t)(props_17_1);
@@ -658,9 +705,9 @@ public:
         loc_ed84f0:
         return x0;
         loc_ed7f10:
-        x19 = (int64_t)(this->ptr_18);
-        x24 = (int64_t)(this->ptr_20);
-        if (x19 != x24) {
+        x19 = (int64_t)(this->m_suctionZombies);
+        x24 = (int64_t)(this->m_suctionZombies_end);
+        if (x19 != x19_end) {
             do {
                 x22 = (int64_t)RtWeakPtr_Resolve(x19);
                 if (x22 != 0) {
@@ -669,16 +716,16 @@ public:
                 }
                 x19 = (int64_t)((x19 + 8));
             } while (x24 != x19);
-            x19 = (int64_t)(this->ptr_18);
-            x22 = (int64_t)(this->ptr_20);
-            if (x22 != x19) {
+            x19 = (int64_t)(this->m_suctionZombies);
+            x22 = (int64_t)(this->m_suctionZombies_end);
+            if (x19_end != x19) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x22 - 8));
                     x22 = (int64_t)((x22 - 8));
                 } while (x19 != x22);
             }
         }
-        this->ptr_20 = x19;
+        this->m_suctionZombies_end = x19;
         goto loc_ed7fbc;
         loc_ed8064:
         local_8 = 0;
@@ -701,7 +748,7 @@ public:
         goto loc_ed84f0;
         loc_ed80c4:
         x21 = (int64_t)TimeMgr::GetInstance();
-        this->i32_10 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x21))->m_curTime)));
+        this->m_animStartTime = ((TimeMgr*)(x21))->m_curTime;
         local_8 = 0;
         local_10 = 0;
         local_8 = 24;
@@ -822,7 +869,7 @@ public:
         goto loc_ed84c0;
         loc_ed842c:
         x21 = (int64_t)TimeMgr::GetInstance();
-        this->i32_10 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x21))->m_curTime)));
+        this->m_animStartTime = ((TimeMgr*)(x21))->m_curTime;
         sso_8 = "plantfood_burp";
         local_88 = 0;
         local_90 = 0;
@@ -905,7 +952,7 @@ public:
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
-            auto call_5_1 = sub_61e4b0();
+            auto call_5_1 = ChomperProps_getRtClass_0x61e4b0();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x19 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x19 : 0));
         }
@@ -963,13 +1010,13 @@ public:
             return (((int32_t)x19) & 1);
         }
         if (arg1 == 0) goto loc_ed9bf4;
-        auto call_21_1 = sub_b304a8();
+        auto call_21_1 = ZombieGargantuar_getRtClass_0xb304a8();
         auto vcall_21_2 = arg1->vfunc_4(call_21_1);
         if (((vcall_21_2) & 1) != 0) goto loc_ed9bf0;
-        auto call_22_1 = sub_adcdfc();
+        auto call_22_1 = ZombieZombossMech_getRtClass_0xadcdfc();
         auto vcall_22_2 = arg1->vfunc_4(call_22_1);
         if (((vcall_22_2) & 1) != 0) goto loc_ed9bf0;
-        auto call_23_1 = sub_b6eac8();
+        auto call_23_1 = ZombieGeneralBase_getRtClass_0xb6eac8();
         auto vcall_23_2 = arg1->vfunc_4(call_23_1);
         x19 = (int64_t)(((int32_t)(vcall_23_2)));
         goto loc_ed9bf4;
@@ -1122,9 +1169,9 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_8 = 0;
         x0 = (int64_t)(this);
-        x20 = (int64_t)(this->ptr_18);
-        x24 = (int64_t)(this->ptr_20);
-        if (x0->ptr_20 == x0->ptr_18) {
+        x20 = (int64_t)(this->m_suctionZombies);
+        x24 = (int64_t)(this->m_suctionZombies_end);
+        if (x0->m_suctionZombies_end == x0->m_suctionZombies) {
             loc_eda59c: // loop header
             if (x24 != x20) goto loc_eda74c;
             goto loc_eda758;
@@ -1136,7 +1183,7 @@ public:
         if (((call_4_3) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(&local_8);
             x8 = (int64_t)(*(int32_t*)((char*)(x21) + 0x24));
-            x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+            x9 = (int64_t)(this->m_plant->m_teamFlags);
             if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
                 if ((((int32_t)x8) & 1) != 0) goto loc_eda650;
             }
@@ -1166,7 +1213,7 @@ public:
             if (x21 != x24) goto loc_eda800;
         }
         loc_eda758: // loop header
-        x21 = (int64_t)(this->ptr_20);
+        x21 = (int64_t)(this->m_suctionZombies_end);
         if (x20 != x21) {
             x8 = (int64_t)((x21 - x20));
             if ((x20 + x8) != x21) {
@@ -1177,7 +1224,7 @@ public:
                     x0 = (int64_t)(call_30_1);
                     x20 = (int64_t)((x20 + 8));
                 } while (x21 != x20);
-                x21 = (int64_t)(this->ptr_20);
+                x21 = (int64_t)(this->m_suctionZombies_end);
             }
             if (x21 != x20) {
                 do {
@@ -1186,7 +1233,7 @@ public:
                     x21 = (int64_t)((x21 - 8));
                 } while (x20 != x21);
             }
-            this->ptr_20 = x20;
+            this->m_suctionZombies_end = x20;
         }
         return x0;
         loc_eda5a8: // loop header
@@ -1211,7 +1258,7 @@ public:
         if (((call_38_3) & 1) != 0) {
             x22 = (int64_t)RtWeakPtr_Resolve(&local_8);
             x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
-            x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+            x9 = (int64_t)(this->m_plant->m_teamFlags);
             if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
                 if ((((int32_t)x8) & 1) != 0) goto loc_eda894;
             }
@@ -1366,25 +1413,6 @@ public:
         x22 = (int64_t)((x22 + 8));
         goto loc_edad14;
         // 0xedacb8..0xedae88: 116 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
-    }
-
-    // helper @ 0xedb018 (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eb0fcc-0eeb990.asm | functions_cpp/libPVZ2_0eb0fcc-0eeb990.cpp
-    static auto sub_edb018(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantAnimRig_Chomper";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xedb0ec, 1064, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xedb018..0xedb0e4: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x24631a8) ---

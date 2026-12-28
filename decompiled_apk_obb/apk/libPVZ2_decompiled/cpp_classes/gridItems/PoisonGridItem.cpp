@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PoisonGridItem | VTable: 0x2474cc8 (68 virtual slots) | type_info 0x2474f20
+// Class: PoisonGridItem | VTable: 0x2474cc8 (68 virtual slots) | type_info 0x2474f20 | sizeof: 0x158 (344 bytes)
 // C++ name: PoisonGridItem
 // Inheritance (RTTI primary bases): PoisonGridItem -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,18 +9,31 @@
 
 class PoisonGridItem : public GridItemAnimation {
 public:
-    // Member Fields (11 RtClass / accessed offsets):
-    float f32_18; // +0x18
-    float f32_1c; // +0x1c
-    int32_t i32_24; // +0x24
-    int32_t i32_120; // +0x120
+    // Member Fields (24 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float f32_c; // +0xc
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
     int32_t i32_124; // +0x124
-    float f32_140; // +0x140
-    float f32_144; // +0x144
-    float f32_148; // +0x148
-    float f32_14c; // +0x14c
-    float f32_150; // +0x150
-    float f32_154; // +0x154
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    float m_destroyTime; // +0x140 (PoisonGridItem :: float)
+    float m_gridLifetime; // +0x144 (PoisonGridItem :: float)
+    float m_gridDuration; // +0x148 (PoisonGridItem :: float)
+    float m_gridSpeedPercentDecrease; // +0x14c (PoisonGridItem :: float)
+    float m_gridDPS; // +0x150 (PoisonGridItem :: float)
+    float m_resistancePiercing; // +0x154 (PoisonGridItem :: float)
 
     // vtable[0] @ 0xf71f2c (104 bytes, 26 instructions)
     // strings: ["PoisonGridItem"]
@@ -29,11 +42,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587820));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587820) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("PoisonGridItem", call_1_2, g_data_0xf71f94);
-            sub_f71fec();
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("PoisonGridItem", call_1_2, &PoisonGridItem_construct_0xf71f94);
+            PoisonGridItem_registerClass_0xf71fec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587820));
         }
         return x0;
@@ -62,7 +75,7 @@ public:
         int64_t x20 = 0;
         float s8 = 0.0f;
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(this->f32_140);
+        s8 = (float)(this->m_destroyTime);
         if (x20 == 0) {
             auto call_1_1 = operator_new@plt(104);
             memset@plt(call_1_1, 0, 104);
@@ -84,7 +97,7 @@ public:
     // floats: [-160,-200,76,0.015625]
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
     virtual auto vfunc_44(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_abb938(400010, ((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))), ((int32_t)floorf(((this->f32_18 + -200.0f) * 0.015625f))), ((this->f32_18 + -200.0f) * 0.015625f), ((this->f32_1c + -160.0f) / 76.0f), -160.0f, -200.0f);
+        return sub_abb938(400010, ((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))), ((int32_t)floorf(((this->m_position + -200.0f) * 0.015625f))), ((this->m_position + -200.0f) * 0.015625f), ((this->m_position_mY + -160.0f) / 76.0f), -160.0f, -200.0f);
         // 0xf7251c..0xf72564: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -118,9 +131,37 @@ public:
         // 0x9e06cc..0x9e06dc: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf71fec (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xf71ec4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f71fec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PoisonGridItem_getRtClass_0xf71ec4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587820));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587820) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("PoisonGridItem", call_1_2, &PoisonGridItem_construct_0xf71f94);
+            PoisonGridItem_registerClass_0xf71fec();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587820));
+        }
+        return x0;
+        // 0xf71ec4..0xf71f2c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xf71f94 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    auto PoisonGridItem_construct_0xf71f94(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(344);
+        sub_76d2f8();
+        *(int64_t*)(call_0_1) = &vtable_PoisonGridItem;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_PoisonGridItem + 576);
+        return call_0_1;
+        // 0xf71f94..0xf71fec: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf71fec (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PoisonGridItem_registerClass_0xf71fec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -129,12 +170,80 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PoisonGridItem";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf720b8, 344, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PoisonGridItem_buildSymbols_0xf720b8, 344, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xf71fec..0xf720b0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf720b8 (1088 bytes, 272 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PoisonGridItem_buildSymbols_0xf720b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587820));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x820) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("PoisonGridItem", call_1_2, &PoisonGridItem_construct_0xf71f94);
+            PoisonGridItem_registerClass_0xf71fec();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x820));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x820));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x820) = call_3_1;
+            auto call_3_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_3_1->vfunc_8("PoisonGridItem", call_3_2, &PoisonGridItem_construct_0xf71f94);
+            PoisonGridItem_registerClass_0xf71fec();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x820));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GridItemAnimation";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_destroyTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 320, vcall_6_2);
+        sso_0 = "m_gridLifetime";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 324, vcall_8_1);
+        sso_0 = "m_gridDuration";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 328, vcall_10_1);
+        auto call_12_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_12_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_12_1) + 0xa) = *(__int128*)((char*)("m_gridSpeedPercentDecrease") + 0xa);
+        *(__int128*)(call_12_1) = *(__int128*)("m_gridSpeedPercentDecrease");
+        *(uint8_t*)((char*)(call_12_1) + 0x1a) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 332, vcall_12_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_gridDPS";
+        auto vcall_14_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 336, vcall_14_1);
+        sso_0 = "m_resistancePiercing";
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        auto vcall_16_2 = arg0->vfunc_13(arg1, sp, 340, vcall_16_1);
+        x0 = (int64_t)(vcall_16_2);
+        return x0;
+        // 0xf720b8..0xf724f8: 272 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (5 unwind)
+    }
+
+    // helper @ 0xf72564 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    auto PoisonGridItem_0x10_vfunc_3_0xf72564(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb938(400010, ((int32_t)floorf(((this->f32_c + -160.0f) / 76.0f))), ((int32_t)floorf(((this->f32_8 + -200.0f) * 0.015625f))), ((this->f32_8 + -200.0f) * 0.015625f), ((this->f32_c + -160.0f) / 76.0f), -160.0f, -200.0f);
+        // 0xf72564..0xf725ac: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xf725ac (528 bytes, 132 instructions, role=helper_d1, classCallers=1)
@@ -144,10 +253,10 @@ public:
         float s8 = 0.0f;
         int64_t local_10 = 0;
         x21 = (int64_t)(call_0_3);
-        x19 = (int64_t)RtWeakPtr_Resolve((this + 312));
+        x19 = (int64_t)RtWeakPtr_Resolve(&this->m_animRig);
         sub_9e06cc(x21, /* sret_x8= */ &local_10);
         x21 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(this->f32_140);
+        s8 = (float)(this->m_destroyTime);
         if (x21 == 0) {
             auto call_5_1 = operator_new@plt(104);
             memset@plt(call_5_1, 0, 104);
@@ -155,7 +264,7 @@ public:
             *(int64_t*)(call_5_1) = &vtable_TimeMgr;
             x21 = (int64_t)(call_5_1);
         }
-        RtWeakPtr_InitNull_0x14d90dc(sp, (((s8 - *(float*)((char*)(x21) + 0x24)) / this->f32_144) * 255.0f), this->f32_144, 255.0f);
+        RtWeakPtr_InitNull_0x14d90dc(sp, (((s8 - *(float*)((char*)(x21) + 0x24)) / this->m_gridLifetime) * 255.0f), this->m_gridLifetime, 255.0f);
         RtWeakPtr_CopyAssign_0x14d920c(sp, x19);
         x19 = (int64_t)RtWeakPtr_Resolve(sp);
         sub_9e06dc(x19, &local_10);
@@ -174,7 +283,7 @@ public:
         int64_t local_10 = 0, local_20 = 0, local_28 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_8 = 0;
         local_60 = 0;
         local_58 = 0;
-        sub_86f2ec(&local_58, 2, this->i32_120, this->i32_124);
+        sub_86f2ec(&local_58, 2, this->m_gridLocation, this->i32_124);
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a018));
         if (x20 == 0) {
             auto call_1_1 = operator_new@plt(64);
@@ -213,7 +322,7 @@ public:
             s11 = (float)(1.0f);
             do {
                 x8 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)(x21)) + 0x24));
-                x9 = (int64_t)(this->i32_24);
+                x9 = (int64_t)(this->m_teamFlags);
                 x20 = (int64_t)(*(int64_t*)(x21));
                 if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
                     if ((((int32_t)x8) & 1) != 0) goto loc_f72a10;
@@ -235,12 +344,12 @@ public:
                                             auto call_25_1 = sub_c40cb8(x20);
                                             s0 = (float)(*(float*)((char*)(*(int64_t*)((char*)(call_25_1) + 0x20)) + 0x2dc));
                                         }
-                                        nzcv = arm64_fcmp_nzcv(this->f32_150, s0); // 0xf72a74
-                                        if (this->f32_150 > s0) {
+                                        nzcv = arm64_fcmp_nzcv(this->m_gridDPS, s0); // 0xf72a74
+                                        if (this->m_gridDPS > s0) {
                                             sub_c420d0(x20, 45);
                                             sub_603560(&local_20, &local_38);
                                             auto vcall_27_3 = this->vfunc_47() /* PoisonGridItem::vfunc_47 */;
-                                            sub_c43614(x20, 45, &local_20, this->f32_148, this->f32_150, vcall_27_3);
+                                            sub_c43614(x20, 45, &local_20, this->m_gridDuration, this->m_gridDPS, vcall_27_3);
                                             if (x24 != 0) {
                                                 x8 = (int64_t)(local_28);
                                                 if (x8 != x24) {
@@ -262,7 +371,7 @@ public:
                                         }
                                         sub_603560(&local_8, &local_38);
                                         auto vcall_36_2 = this->vfunc_47() /* PoisonGridItem::vfunc_47 */;
-                                        sub_c43614(x20, 52, &local_8, this->f32_148, ((this->f32_14c / s10) + s11), vcall_36_2);
+                                        sub_c43614(x20, 52, &local_8, this->m_gridDuration, ((this->m_gridSpeedPercentDecrease / s10) + s11), vcall_36_2);
                                         if (x20 != 0) {
                                             x8 = (int64_t)(local_10);
                                             if (x8 != x20) {
@@ -317,6 +426,21 @@ public:
         }
         return x0;
         // 0xf7284c..0xf72dc4: 350 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 32 stack-frame save/restore/adjust; 104 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x1021190 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PoisonGridItem_0x10_vfunc_0_0x1021190(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        // 0x1021190..0x1021198: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1021198 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto PoisonGridItem_0x10_vfunc_1_0x1021198(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1021198..0x10211c0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x2474cc8) ---

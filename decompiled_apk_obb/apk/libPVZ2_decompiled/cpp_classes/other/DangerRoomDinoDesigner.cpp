@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomDinoDesigner | VTable: 0x248b2f0 (23 virtual slots) | type_info 0x248b3b0
+// Class: DangerRoomDinoDesigner | VTable: 0x248b2f0 (23 virtual slots) | type_info 0x248b3b0 | sizeof: 0x88 (136 bytes)
 // C++ name: DangerRoomDinoDesigner
 // Inheritance (RTTI primary bases): DangerRoomDinoDesigner -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,13 +8,22 @@
 
 class DangerRoomDinoDesigner : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    float f32_28; // +0x28
-    float f32_2c; // +0x2c
-    int64_t ptr_70; // +0x70
-    int64_t ptr_78; // +0x78
+    // Member Fields (15 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    float LevelRange; // +0x28 (DangerRoomDinoDesigner :: ValueRange, default={"Min":1,"Max":100})
+    float LevelRange_Max; // +0x2c (DangerRoomDinoDesigner::LevelRange.Max :: float)
+    float FirstDinoWavesMin; // +0x30 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float FirstDinoWavesMax; // +0x38 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextDinoWavesMin; // +0x40 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float NextDinoWavesMax; // +0x48 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float DinoTypesMin; // +0x50 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float DinoTypesMax; // +0x58 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float DinoCountInWaveMin; // +0x60 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    float DinoCountInWaveMax; // +0x68 (DangerRoomDinoDesigner :: ValueRange, default={"Min":0,"Max":0})
+    int64_t DinoTypePool; // +0x70 (DangerRoomDinoDesigner :: std::vector<StringWeightedOption>, default=[])
+    int64_t DinoTypePool_end; // +0x78 (DangerRoomDinoDesigner::DinoTypePool.__end_ :: int64_t)
 
     // vtable[0] @ 0x106f488 (104 bytes, 26 instructions)
     // strings: ["DangerRoomDinoDesigner"]
@@ -23,11 +32,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2589970));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2589970) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomDinoDesigner", call_1_2, g_data_0x106f4f0);
-            sub_106f564();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomDinoDesigner", call_1_2, &DangerRoomDinoDesigner_construct_0x106f4f0);
+            DangerRoomDinoDesigner_registerClass_0x106f564();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2589970));
         }
         return x0;
@@ -46,20 +55,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomDinoDesigner;
-        x21 = (int64_t)(this->ptr_70);
+        x21 = (int64_t)(this->DinoTypePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_78);
+            x20 = (int64_t)(this->DinoTypePool_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_70);
+                x0 = (int64_t)(this->DinoTypePool);
                 goto loc_10708d8;
             }
             x0 = (int64_t)(x21);
             loc_10708d8:
-            this->ptr_78 = x21;
+            this->DinoTypePool_end = x21;
             operator_delete@plt(x0);
         }
         return PropertySheetBase_vfunc_2_0x5b32dc(this);
@@ -71,26 +80,26 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_DangerRoomDinoDesigner;
-        x21 = (int64_t)(this->ptr_70);
+        x21 = (int64_t)(this->DinoTypePool);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_78);
+            x20 = (int64_t)(this->DinoTypePool_end);
             if (x20 != x21) {
                 do {
                     ((RtObject*)((x20 - 0x28)))->vfunc_0();
                     x20 = (int64_t)((x20 - 0x28));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_70);
+                x0 = (int64_t)(this->DinoTypePool);
                 goto loc_1070950;
             }
             x0 = (int64_t)(x21);
             loc_1070950:
-            this->ptr_78 = x21;
+            this->DinoTypePool_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -100,12 +109,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_10709a8;
             }
             x0 = (int64_t)(x20);
             loc_10709a8:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -130,20 +139,20 @@ public:
         double d8 = 0.0;
         int64_t local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_88 = 0, local_90 = 0, local_a0 = 0, local_a8 = 0, local_b0 = 0;
         s1 = (float)(simd_scvtf(*(float*)(arg1))); // 0x107011c
-        nzcv = arm64_fcmp_nzcv(this->f32_28, s1); // 0x1070120
+        nzcv = arm64_fcmp_nzcv(this->LevelRange, s1); // 0x1070120
         x0 = (int64_t)(this);
         x20 = (int64_t)(arg2);
         x25 = (int64_t)(this);
-        s0 = (float)(this->f32_28);
-        if (x0->f32_28 <= s1) {
-            nzcv = arm64_fcmp_nzcv(s0, this->f32_2c); // 0x1070130
-            s2 = (float)(this->f32_2c);
+        s0 = (float)(this->LevelRange);
+        if (x0->LevelRange <= s1) {
+            nzcv = arm64_fcmp_nzcv(s0, this->LevelRange_Max); // 0x1070130
+            s2 = (float)(this->LevelRange_Max);
             s8 = (float)(0.0f);
             if (s0 != s2) {
                 s8 = (float)(((s1 - s0) / (s2 - s0)));
             }
-            auto call_3_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 48), (this + 56), d8);
-            auto call_3_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), (this + 80), (this + 88), d8);
+            auto call_3_1 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->FirstDinoWavesMin, &this->FirstDinoWavesMax, d8);
+            auto call_3_2 = sub_1316230(*(int64_t*)((char*)(arg1) + 0x8), &this->DinoTypesMin, &this->DinoTypesMax, d8);
             x0 = (int64_t)(call_3_2);
             x21 = (int64_t)(((int32_t)(call_3_1)));
             x22 = (int64_t)(((int32_t)(call_3_2)));
@@ -228,7 +237,7 @@ public:
                             x22 = (int64_t)(((int32_t)(x21)));
                             x24 = 0;
                             do {
-                                auto call_31_1 = sub_1145a2c();
+                                auto call_31_1 = DinoWaveActionProps_getRtClass_0x1145a2c();
                                 auto call_31_2 = sub_8ae4cc(call_31_1, 79, 1);
                                 auto call_31_3 = sub_106ffd4(call_31_2, &local_50);
                                 *(int32_t*)((char*)(call_31_2) + 0x58) = ((int32_t)(call_31_3));
@@ -401,24 +410,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8ccd10 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8ccd10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e60));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572e60) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("WaveActionProperties", call_1_2, g_data_0x8ccde0);
-            sub_8ccde8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e60));
-        }
-        return x0;
-        // 0x8ccd10..0x8ccd78: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=11)
+    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8db024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -587,6 +579,24 @@ public:
         loc_c97b4c:
         throw_length_error_0x5ac8b8(sp);
         // 0xc97944..0xc97bbc: 158 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 22 stack-frame save/restore/adjust; 41 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xc97f84 (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c97f84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ConstWeightedOption_std_string;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0xc97f84..0xc98058: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0xc984c0 (324 bytes, 81 instructions, role=helper_d1, classCallers=2)
@@ -863,9 +873,42 @@ public:
         // 0xc98984..0xc98ac8: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0x106f564 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x106f420 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
-    static auto sub_106f564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomDinoDesigner_getRtClass_0x106f420(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589970));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2589970) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomDinoDesigner", call_1_2, &DangerRoomDinoDesigner_construct_0x106f4f0);
+            DangerRoomDinoDesigner_registerClass_0x106f564();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589970));
+        }
+        return x0;
+        // 0x106f420..0x106f488: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x106f4f0 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    auto DangerRoomDinoDesigner_construct_0x106f4f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomDinoDesigner;
+        memset@plt((call_0_1 + 48), 0, 88);
+        *(float*)((char*)(call_0_1) + 0x28) = 1.0f;
+        *(float*)((char*)(call_0_1) + 0x2c) = 100.0f;
+        return call_0_1;
+        // 0x106f4f0..0x106f564: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x106f564 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto DangerRoomDinoDesigner_registerClass_0x106f564(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -874,12 +917,212 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "DangerRoomDinoDesigner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x106f62c, 136, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DangerRoomDinoDesigner_buildSymbols_0x106f62c, 136, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x106f564..0x106f624: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x106f62c (2028 bytes, 507 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
+    static auto DangerRoomDinoDesigner_buildSymbols_0x106f62c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_8 = 0, local_9 = 0, local_b = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2589970));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x970) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomDinoDesigner", call_1_2, &DangerRoomDinoDesigner_construct_0x106f4f0);
+            DangerRoomDinoDesigner_registerClass_0x106f564();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x970));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x970));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x970) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomDinoDesigner", call_3_2, &DangerRoomDinoDesigner_construct_0x106f4f0);
+            DangerRoomDinoDesigner_registerClass_0x106f564();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x970));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_20);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 20;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_30 = 0;
+        local_10 = 0;
+        std::string sso_20 = "LevelRange";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_6_2 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 40, call_6_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "DinoTypesMin";
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_10 = 0;
+        local_9 = 25959;
+        local_b = 0;
+        auto call_10_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 80, call_10_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "DinoTypesMax";
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_10 = 0;
+        local_9 = 25959;
+        local_b = 0;
+        auto call_14_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 88, call_14_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_30 = 0;
+        local_31 = 110;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 34;
+        local_10 = 0;
+        sso_20 = "FirstDinoWavesMin";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_18_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 48, call_18_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_30 = 0;
+        local_31 = 120;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 34;
+        local_10 = 0;
+        sso_20 = "FirstDinoWavesMax";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_22_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 56, call_22_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 32;
+        local_30 = 0;
+        local_10 = 0;
+        sso_20 = "NextDinoWavesMin";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_26_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 64, call_26_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 32;
+        local_30 = 0;
+        local_10 = 0;
+        sso_20 = "NextDinoWavesMax";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_30_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 72, call_30_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_30 = 0;
+        local_31 = 28265;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 36;
+        local_10 = 0;
+        sso_20 = "DinoCountInWaveMin";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_34_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 96, call_34_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_30 = 0;
+        local_31 = 30817;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 20;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 36;
+        local_10 = 0;
+        sso_20 = "DinoCountInWaveMax";
+        local_9 = 25959;
+        local_b = 0;
+        auto call_38_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 104, call_38_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "DinoTypePool";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_42_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_42_1);
+        *(uint8_t*)((char*)(call_42_1) + 0x20) = 62;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_42_1) = *(__int128*)("std::vector<StringWeightedOption>");
+        *(__int128*)((char*)(call_42_1) + 0x10) = *(__int128*)((char*)("std::vector<StringWeightedOption>") + 0x10);
+        *(uint8_t*)((char*)(call_42_1) + 0x21) = 0;
+        auto call_42_2 = sub_c97f84(arg0, sp);
+        auto vcall_42_3 = arg0->vfunc_13(arg1, &sso_20, 112, call_42_2);
+        x0 = (int64_t)(vcall_42_3);
+        if (((local_0) & 1) != 0) {
+            auto call_43_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_43_1);
+        }
+        return x0;
+        // 0x106f62c..0x106fe18: 507 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 20 stack-frame save/restore/adjust; 65 basic blocks (10 unwind)
     }
 
     // helper @ 0x106ffd4 (260 bytes, 65 instructions, role=helper_d1, classCallers=1)
@@ -926,171 +1169,6 @@ public:
         // 0x106ffd4..0x10700d8: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1145a2c (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1145a2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258c250));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258c250) = call_1_1;
-            auto call_1_2 = sub_8ccd10();
-            call_1_1->vfunc_8("DinoWaveActionProps", call_1_2, g_data_0x1145afc);
-            sub_1145b68();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258c250));
-        }
-        return x0;
-        // 0x1145a2c..0x1145a94: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1145b68 (1112 bytes, 278 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1145b68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_1f = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
-        local_18 = 12;
-        local_1d = 29295;
-        local_20 = 0;
-        local_28 = 0;
-        local_0 = 0;
-        local_8 = 0;
-        local_10 = 0;
-        local_19 = 0x74706172;
-        local_1f = 0;
-        local_30 = 0;
-        sub_5baa34(sp, &local_18);
-        if (((local_18) & 1) != 0) {
-            operator_delete@plt(local_28);
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 10;
-        local_1d = 111;
-        local_28 = 0;
-        local_19 = 0x67657473;
-        local_30 = 1;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 10;
-        local_1d = 111;
-        local_28 = 0;
-        local_19 = 0x72657470;
-        local_30 = 2;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 14;
-        local_19 = 0x6f6e6e61727974;
-        local_28 = 0;
-        local_30 = 3;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        local_18 = 12;
-        local_20 = 0;
-        local_28 = 0;
-        local_1d = 28524;
-        local_19 = 0x796b6e61;
-        local_1f = 0;
-        local_30 = 4;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        auto call_18_1 = sub_1624024();
-        if (call_18_1 != 0) {
-            auto call_19_1 = sub_162413c();
-            x0 = (int64_t)(call_19_1);
-            if (x0 != 0) {
-                std::string sso_18 = "DinoSpawnType";
-                x0->vfunc_6(&sso_18, sp, 0);
-            }
-        }
-        if (x20 != 0) {
-            x8 = (int64_t)(local_8);
-            if (x8 != x20) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x20 != x8);
-                x0 = (int64_t)(local_0);
-                goto loc_1145e88;
-            }
-            x0 = (int64_t)(x20);
-            loc_1145e88:
-            operator_delete@plt(x0);
-        }
-        auto call_31_1 = sub_1624024();
-        x0 = (int64_t)(call_31_1);
-        if (x0 != 0) {
-            auto call_32_1 = sub_162413c();
-            x0 = (int64_t)(call_32_1);
-            if (x0 != 0) {
-                sso_18 = "DinoWaveActionProps";
-                auto vcall_33_1 = x0->vfunc_5(&sso_18, g_data_0x1145fc8, 104, 0);
-                x0 = (int64_t)(vcall_33_1);
-            }
-        }
-        return x0;
-        // 0x1145b68..0x1145fc0: 278 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 59 basic blocks (7 unwind)
-    }
-
     // helper @ 0x1316230 (164 bytes, 41 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_1316230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1127,7 +1205,7 @@ public:
         // 0x1557fec..0x1558030: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x155806c (60 bytes, 15 instructions, role=helper_d2, classCallers=17)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_155806c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_1557e50();

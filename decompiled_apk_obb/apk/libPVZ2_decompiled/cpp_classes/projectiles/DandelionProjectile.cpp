@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DandelionProjectile | VTable: 0x2466218 (53 virtual slots) | type_info 0x24663f0
+// Class: DandelionProjectile | VTable: 0x2466218 (53 virtual slots) | type_info 0x24663f0 | sizeof: 0x180 (384 bytes)
 // C++ name: DandelionProjectile
 // Inheritance (RTTI primary bases): DandelionProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,13 +9,54 @@
 
 class DandelionProjectile : public Projectile {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int32_t i32_90; // +0x90
-    float f32_94; // +0x94
-    int32_t i32_98; // +0x98
-    int32_t i32_174; // +0x174
-    int32_t i32_178; // +0x178
-    int32_t i32_17c; // +0x17c
+    // Member Fields (47 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity_mY; // +0x94 (Projectile::m_velocity.mY :: float)
+    float m_velocity_mZ; // +0x98 (Projectile::m_velocity.mZ :: float)
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    float m_startTime; // +0x174 (DandelionProjectile :: float)
+    float m_startVelocityZ; // +0x178 (DandelionProjectile :: float)
+    float m_startVelocityX; // +0x17c (DandelionProjectile :: float)
 
     // vtable[0] @ 0xef5cb8 (104 bytes, 26 instructions)
     // strings: ["DandelionProjectile"]
@@ -24,11 +65,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587210) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("DandelionProjectile", call_1_2, g_data_0xef5d20);
-            sub_ef5d78();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("DandelionProjectile", call_1_2, &DandelionProjectile_construct_0xef5d20);
+            DandelionProjectile_registerClass_0xef5d78();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
         }
         return x0;
@@ -56,9 +97,9 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_174 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        this->i32_17c = ((int32_t)(this->i32_90));
-        this->i32_178 = ((int32_t)(this->i32_98));
+        this->m_startTime = ((TimeMgr*)(x20))->m_curTime;
+        this->m_startVelocityX = std::bit_cast<float>((int32_t)(((int32_t)(this->m_velocity))));
+        this->m_startVelocityZ = std::bit_cast<float>((int32_t)(((int32_t)(this->m_velocity_mZ))));
         return x0;
         // 0xef6120..0xef6194: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -79,12 +120,12 @@ public:
         }
         x21 = 0;
         loc_ef622c:
-        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x21) + 0x280), 0.0f); // 0xef623c
-        x22 = (int64_t)(std::bit_cast<uint32_t>(this->f32_94));
-        x23 = (int64_t)(this->i32_90);
-        x24 = (int64_t)(this->i32_98);
-        s0 = (float)(this->f32_94);
-        s1 = (float)(*(float*)((char*)(x21) + 0x280));
+        nzcv = arm64_fcmp_nzcv(((DandelionProjectileProps*)(x21))->ResistancePerSecond, 0.0f); // 0xef623c
+        x22 = (int64_t)(std::bit_cast<uint32_t>(this->m_velocity_mY));
+        x23 = (int64_t)(this->m_velocity);
+        x24 = (int64_t)(this->m_velocity_mZ);
+        s0 = (float)(this->m_velocity_mY);
+        s1 = (float)(((DandelionProjectileProps*)(x21))->ResistancePerSecond);
         if (s1 > 0.0f) {
             nzcv = arm64_fcmp_nzcv(s0, 0.0f); // 0xef6248
             if (s0 < 0.0f) {
@@ -103,12 +144,12 @@ public:
             x22 = (int64_t)(std::bit_cast<uint32_t>(s0));
         }
         loc_ef6280:
-        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x21) + 0x294), 0.0f); // 0xef6284
-        s0 = (float)(*(float*)((char*)(x21) + 0x294));
+        nzcv = arm64_fcmp_nzcv(((DandelionProjectileProps*)(x21))->DriftDecayXPeriod, 0.0f); // 0xef6284
+        s0 = (float)(((DandelionProjectileProps*)(x21))->DriftDecayXPeriod);
         if (s0 > 0.0f) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-            s9 = (float)(this->f32_174);
-            s10 = (float)((s0 + this->f32_174));
+            s9 = (float)(this->m_startTime);
+            s10 = (float)((s0 + this->m_startTime));
             if (x20 == 0) {
                 auto call_14_1 = operator_new@plt(104);
                 memset@plt(call_14_1, 0, 104);
@@ -120,7 +161,7 @@ public:
             s0 = (float)((s10 - s9));
             if (fabsf(s0) < 0.001f) {
                 loc_ef62e4: // loop header
-                s0 = (float)(*(float*)((char*)(x21) + 0x298));
+                s0 = (float)(((DandelionProjectileProps*)(x21))->DriftDecayXTargetVelocity);
             } else {
                 nzcv = arm64_fcmp_nzcv(((*(float*)((char*)(x20) + 0x24) - s9) / s0), 0.0f); // 0xef62f8
                 s0 = (float)(((*(float*)((char*)(x20) + 0x24) - s9) / s0));
@@ -128,20 +169,20 @@ public:
                     nzcv = arm64_fcmp_nzcv(s0, 1.0f); // 0xef6304
                     if (s0 >= 1.0f) goto loc_ef62e4;
                     auto call_19_1 = sub_7ca638(4);
-                    s0 = (float)((this->f32_17c + (call_19_1 * (*(float*)((char*)(x21) + 0x298) - this->f32_17c))));
+                    s0 = (float)((this->m_startVelocityX + (call_19_1 * (((DandelionProjectileProps*)(x21))->DriftDecayXTargetVelocity - this->m_startVelocityX))));
                     goto loc_ef6330;
                 }
-                s0 = (float)(this->f32_17c);
+                s0 = (float)(this->m_startVelocityX);
             }
             loc_ef6330:
             x23 = (int64_t)(std::bit_cast<uint32_t>(s0));
         }
-        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x21) + 0x28c), 0.0f); // 0xef6338
-        s0 = (float)(*(float*)((char*)(x21) + 0x28c));
+        nzcv = arm64_fcmp_nzcv(((DandelionProjectileProps*)(x21))->DriftDecayZPeriod, 0.0f); // 0xef6338
+        s0 = (float)(((DandelionProjectileProps*)(x21))->DriftDecayZPeriod);
         if (s0 > 0.0f) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-            s9 = (float)(this->f32_174);
-            s10 = (float)((s0 + this->f32_174));
+            s9 = (float)(this->m_startTime);
+            s10 = (float)((s0 + this->m_startTime));
             if (x20 == 0) {
                 auto call_24_1 = operator_new@plt(104);
                 memset@plt(call_24_1, 0, 104);
@@ -153,7 +194,7 @@ public:
             s0 = (float)((s10 - s9));
             if (fabsf(s0) < 0.001f) {
                 loc_ef6398: // loop header
-                s0 = (float)(*(float*)((char*)(x21) + 0x290));
+                s0 = (float)(((DandelionProjectileProps*)(x21))->DriftDecayZTargetVelocity);
             } else {
                 nzcv = arm64_fcmp_nzcv(((*(float*)((char*)(x20) + 0x24) - s9) / s0), 0.0f); // 0xef63ac
                 s0 = (float)(((*(float*)((char*)(x20) + 0x24) - s9) / s0));
@@ -161,55 +202,53 @@ public:
                     nzcv = arm64_fcmp_nzcv(s0, 1.0f); // 0xef63b8
                     if (s0 >= 1.0f) goto loc_ef6398;
                     auto call_29_1 = sub_7ca638(4);
-                    s0 = (float)((this->f32_178 + (call_29_1 * (*(float*)((char*)(x21) + 0x290) - this->f32_178))));
+                    s0 = (float)((this->m_startVelocityZ + (call_29_1 * (((DandelionProjectileProps*)(x21))->DriftDecayZTargetVelocity - this->m_startVelocityZ))));
                     goto loc_ef63e4;
                 }
-                s0 = (float)(this->f32_178);
+                s0 = (float)(this->m_startVelocityZ);
             }
             loc_ef63e4:
             x24 = (int64_t)(std::bit_cast<uint32_t>(s0));
         }
-        this->i32_90 = ((int32_t)x23);
-        this->i32_94 = ((int32_t)x22);
-        this->i32_98 = ((int32_t)x24);
+        this->m_velocity = std::bit_cast<float>((int32_t)x23);
+        this->m_velocity_mY = std::bit_cast<float>((int32_t)x22);
+        this->m_velocity_mZ = std::bit_cast<float>((int32_t)x24);
         return Projectile_vfunc_40_0xc9f010(this, farg0);
         // 0xef6194..0xef6414: 160 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 33 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xef56a4 (224 bytes, 56 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xef5c50 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_ef56a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("DandelionProjectileProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("DandelionProjectileProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xef578c, 672, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto DandelionProjectile_getRtClass_0xef5c50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587210) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("DandelionProjectile", call_1_2, &DandelionProjectile_construct_0xef5d20);
+            DandelionProjectile_registerClass_0xef5d78();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
         }
         return x0;
-        // 0xef56a4..0xef5784: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xef5c50..0xef5cb8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xef5d78 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xef5d20 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_ef5d78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto DandelionProjectile_construct_0xef5d20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(0x180);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_DandelionProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_DandelionProjectile + 456);
+        return call_0_1;
+        // 0xef5d20..0xef5d78: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xef5d78 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto DandelionProjectile_registerClass_0xef5d78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -218,12 +257,70 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "DandelionProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xef5e48, 0x180, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DandelionProjectile_buildSymbols_0xef5e48, 0x180, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xef5d78..0xef5e40: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xef5e48 (728 bytes, 182 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto DandelionProjectile_buildSymbols_0xef5e48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587210) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("DandelionProjectile", call_1_2, &DandelionProjectile_construct_0xef5d20);
+            DandelionProjectile_registerClass_0xef5d78();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587210) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("DandelionProjectile", call_3_2, &DandelionProjectile_construct_0xef5d20);
+            DandelionProjectile_registerClass_0xef5d78();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587210));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_startTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 372, vcall_6_2);
+        sso_0 = "m_startVelocityX";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 380, vcall_8_1);
+        sso_0 = "m_startVelocityZ";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        auto vcall_10_2 = arg0->vfunc_13(arg1, sp, 376, vcall_10_1);
+        x0 = (int64_t)(vcall_10_2);
+        return x0;
+        // 0xef5e48..0xef6120: 182 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x101cc14 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto DandelionProjectile_0x10_vfunc_0_0x101cc14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0x101cc14..0x101cc1c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x101cc1c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto DandelionProjectile_0x10_vfunc_1_0x101cc1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x101cc1c..0x101cc44: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x2466218) ---

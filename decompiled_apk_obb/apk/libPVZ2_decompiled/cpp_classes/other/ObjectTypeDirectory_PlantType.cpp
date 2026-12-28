@@ -70,7 +70,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5bad48 (100 bytes, 25 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x5bad48 (100 bytes, 25 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
     static auto sub_5bad48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

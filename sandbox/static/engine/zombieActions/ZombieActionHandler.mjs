@@ -4,6 +4,7 @@
  * (ZombieActionHandler -> GameObject -> Sexy::RtObject).
  */
 import { BOARD_SPACE } from "../core/BoardCoordinates.mjs";
+import { callCoreSlot } from "../core/CppCores.mjs";
 import { RtObject } from "../core/RtReflection.mjs";
 import { createProjectileInstance, resolveProjectileSpecFromRtid } from "../projectiles/ProjectileRegistry.mjs";
 
@@ -120,19 +121,19 @@ export class ZombieActionHandler extends RtObject {
     return d && d.fields ? d.fields[name] : undefined;
   }
 
-  // sub_1485e08 @ 0x1485e08: start -> vfunc_16
+  // sub_1485e08 @ 0x1485e08: startAction
   cppStart() {
-    if (typeof this.vfunc_16 === "function") this.vfunc_16();
+    callCoreSlot(this, 16);
   }
 
-  // sub_1485fcc @ 0x1485fcc: update -> vfunc_17
+  // sub_1485fcc @ 0x1485fcc: updateAction
   cppUpdate() {
-    if (typeof this.vfunc_17 === "function") this.vfunc_17();
+    callCoreSlot(this, 17);
   }
 
-  // sub_1485fd8 @ 0x1485fd8: end -> vfunc_18
+  // sub_1485fd8 @ 0x1485fd8: endAction
   cppEnd() {
-    if (typeof this.vfunc_18 === "function") this.vfunc_18();
+    callCoreSlot(this, 18);
   }
 
   // sub_1485fe4 @ 0x1485fe4: done byte +0x20

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieSpawnerAction | VTable: 0x23aba98 (22 virtual slots) | type_info 0x23abb70
+// Class: ZombieSpawnerAction | VTable: 0x23aba98 (22 virtual slots) | type_info 0x23abb70 | sizeof: 0x18 (24 bytes)
 // C++ name: ZombieSpawnerAction
 // Inheritance (RTTI primary bases): ZombieSpawnerAction -> WaveAction -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveAction)
@@ -8,10 +8,14 @@
 
 class ZombieSpawnerAction : public WaveAction {
 public:
+    // Member Fields (2 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (WaveAction :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0x8d030c (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_8d025c(this);
+        return ZombieSpawnerAction_getRtClass_0x8d025c(this);
         // 0x8d030c..0x8d0310: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -62,6 +66,83 @@ public:
     virtual auto vfunc_21(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return 0;
         // 0x5e4190..0x5e4198: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x8d025c (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    static auto ZombieSpawnerAction_getRtClass_0x8d025c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e90));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2572e90) = call_1_1;
+            x2 = (int64_t)(*(int64_t*)(&g_data_0x2572e68));
+            x19 = (int64_t)(call_1_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
+            if (x2 == 0) {
+                auto call_2_1 = RtClass_construct_0x163a068();
+                *(int64_t*)((char*)(x23) + 0xe68) = call_2_1;
+                auto call_2_2 = GameObject_getRtClass_0x8add74();
+                call_2_1->vfunc_8("WaveAction", call_2_2, &WaveAction_construct_0x8cd2a8);
+                WaveAction_registerClass_0x8cd310();
+                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xe68));
+            }
+            ((auto(*)(...))(x22))(x19, "ZombieSpawnerAction", x2, &ZombieSpawnerAction_construct_0x8d0310);
+            ZombieSpawnerAction_registerClass_0x8d0388();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572e90));
+        }
+        return x0;
+        // 0x8d025c..0x8d030c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8d0310 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    auto ZombieSpawnerAction_construct_0x8d0310(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_WaveAction;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_ZombieSpawnerAction;
+        return call_0_1;
+        // 0x8d0310..0x8d0388: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x8d0388 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    static auto ZombieSpawnerAction_registerClass_0x8d0388(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1624024();
+        x0 = (int64_t)(call_0_1);
+        if (x0 != 0) {
+            auto call_1_1 = sub_162413c();
+            x0 = (int64_t)(call_1_1);
+            if (x0 != 0) {
+                std::string sso_0 = "ZombieSpawnerAction";
+                auto vcall_2_1 = x0->vfunc_5(sp, &ZombieSpawnerAction_buildSymbols_0x8d0458, 24, 0);
+                x0 = (int64_t)(vcall_2_1);
+            }
+        }
+        return x0;
+        // 0x8d0388..0x8d0450: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8d0458 (252 bytes, 63 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
+    static auto ZombieSpawnerAction_buildSymbols_0x8d0458(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = ZombieSpawnerAction_getRtClass_0x8d025c(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = ZombieSpawnerAction_getRtClass_0x8d025c();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "WaveAction";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x8d0458..0x8d0554: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (22 slots of 0x23aba98) ---

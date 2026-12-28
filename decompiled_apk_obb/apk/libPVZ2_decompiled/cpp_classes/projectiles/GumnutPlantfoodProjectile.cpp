@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GumnutPlantfoodProjectile | VTable: 0x247b9c8 (53 virtual slots) | type_info 0x247bba0
+// Class: GumnutPlantfoodProjectile | VTable: 0x247b9c8 (53 virtual slots) | type_info 0x247bba0 | sizeof: 0x198 (408 bytes)
 // C++ name: GumnutPlantfoodProjectile
 // Inheritance (RTTI primary bases): GumnutPlantfoodProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,11 +9,55 @@
 
 class GumnutPlantfoodProjectile : public Projectile {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (48 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    uint8_t u8_178; // +0x178
-    int64_t ptr_180; // +0x180
-    int64_t ptr_188; // +0x188
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    void* m_gumZombieType; // +0x178 (GumnutPlantfoodProjectile :: std::string, default="gum")
+    uint64_t m_gumZombieType_size; // +0x180 (GumnutPlantfoodProjectile::m_gumZombieType.__size_ :: uint64_t)
+    char* m_gumZombieType_data; // +0x188 (GumnutPlantfoodProjectile::m_gumZombieType.__data_ :: char*)
+    float m_baseGumHealth; // +0x190 (GumnutPlantfoodProjectile :: float, default=0)
+    float m_zombieGumHealthPercent; // +0x194 (GumnutPlantfoodProjectile :: float, default=0)
 
     // vtable[0] @ 0xfabf5c (104 bytes, 26 instructions)
     // strings: ["GumnutPlantfoodProjectile"]
@@ -22,11 +66,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d00));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587d00) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("GumnutPlantfoodProjectile", call_1_2, g_data_0xfabfc4);
-            sub_fac040();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GumnutPlantfoodProjectile", call_1_2, &GumnutPlantfoodProjectile_construct_0xfabfc4);
+            GumnutPlantfoodProjectile_registerClass_0xfac040();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d00));
         }
         return x0;
@@ -45,8 +89,8 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GumnutPlantfoodProjectile;
         this->ptr_10 = (&vtable_GumnutPlantfoodProjectile + 456);
-        if (((this->u8_178) & 1) != 0) {
-            operator_delete@plt(this->ptr_188);
+        if (((this->m_gumZombieType) & 1) != 0) {
+            operator_delete@plt(this->m_gumZombieType_data);
         }
         return Projectile_vfunc_2_0xc9cd10(this);
         // 0x1023544..0x102358c: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -57,8 +101,8 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GumnutPlantfoodProjectile;
         this->ptr_10 = (&vtable_GumnutPlantfoodProjectile + 456);
-        if (((this->u8_178) & 1) != 0) {
-            operator_delete@plt(this->ptr_188);
+        if (((this->m_gumZombieType) & 1) != 0) {
+            operator_delete@plt(this->m_gumZombieType_data);
         }
         Projectile_vfunc_2_0xc9cd10(this);
         return operator_delete@plt(this);
@@ -71,7 +115,7 @@ public:
         int64_t x0 = 0;
         int64_t local_10 = 0, local_8 = 0;
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x0 = (int64_t)(vcall_1_2);
             if (((x0) & 1) != 0) {
@@ -97,23 +141,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xb7e9a8 (104 bytes, 26 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
-    static auto sub_b7e9a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257cbf0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257cbf0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieGum", call_1_2, g_data_0xb7ea78);
-            sub_b7eab8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257cbf0));
-        }
-        return x0;
-        // 0xb7e9a8..0xb7ea10: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
     // helper @ 0xb7f418 (84 bytes, 21 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
     static auto sub_b7f418(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -124,12 +151,52 @@ public:
         // 0xb7f418..0xb7f46c: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // helper @ 0xc40304 (404 bytes, 101 instructions, role=helper_d4, classCallers=6)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c40304(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
+        float s8 = 0.0f;
+        double d8 = 0.0;
+        int64_t local_8 = 0;
+        x0 = (int64_t)(arg0);
+        x19 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x218));
+        x20 = (int64_t)(((int32_t)(arg1)));
+        x23 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x220));
+        s8 = (float)(0.0f);
+        if (*(int64_t*)((char*)(x0) + 0x218) != *(int64_t*)((char*)(x0) + 0x220)) {
+            do {
+                RtWeakPtr_InitNull_0x14d90dc(&local_8);
+                RtWeakPtr_CopyAssign_0x14d920c(&local_8, x19);
+                if ((((int32_t)x20) & 1) != 0) {
+                    x21 = (int64_t)RtWeakPtr_Resolve(&local_8);
+                    if (((int32_t)(*(uint8_t*)((char*)(x21) + 0x35))) != 0) goto loc_c4041c;
+                }
+                x21 = (int64_t)RtWeakPtr_Resolve(&local_8);
+                s8 = (float)((s8 + *(float*)((char*)(x21) + 0x2c)));
+                loc_c4041c:
+                auto call_12_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
+                x0 = (int64_t)(call_12_1);
+                x19 = (int64_t)((x19 + 8));
+            } while (x23 != x19);
+        }
+        return d8;
+        // 0xc40304..0xc40498: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 22 basic blocks (3 unwind)
+    }
+
     // helper @ 0xc4074c (48 bytes, 12 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c4074c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sub_c40304(arg0, 0, *(float*)((char*)(arg0) + 0x17c), *(float*)((char*)(arg0) + 0x1a0));
         return call_0_1;
         // 0xc4074c..0xc4077c: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc42100 (8 bytes, 2 instructions, role=helper_d4, classCallers=8)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c42100(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(float*)((char*)(arg0) + 0x178) = farg0;
+        return;
+        // 0xc42100..0xc42108: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xc42a74 (1056 bytes, 264 instructions, role=helper_d2, classCallers=2)
@@ -182,7 +249,7 @@ public:
                 sub_628058(call_7_4, &local_20);
                 x20 = (int64_t)(call_7_4);
                 if (x20 != 0) {
-                    auto call_8_1 = sub_b7e9a8();
+                    auto call_8_1 = ZombieGum_getRtClass_0xb7e9a8();
                     auto vcall_8_2 = x20->vfunc_4(call_8_1);
                     if (((vcall_8_2) & 1) != 0) {
                         RtWeakPtr_InitNull_0x14d90dc(&local_8);
@@ -247,6 +314,14 @@ public:
         // 0xc42a74..0xc42e94: 264 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 22 stack-frame save/restore/adjust; 68 basic blocks (11 unwind)
     }
 
+    // helper @ 0xc4c880 (8 bytes, 2 instructions, role=helper_d4, classCallers=5)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c4c880(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(float*)((char*)(arg0) + 0x17c) = farg0;
+        return;
+        // 0xc4c880..0xc4c888: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0xc4f7a0 (116 bytes, 29 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c4f7a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -294,9 +369,43 @@ public:
         // 0xca32cc..0xca33b4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xfac040 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xfabef4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fac040(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GumnutPlantfoodProjectile_getRtClass_0xfabef4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d00));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587d00) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GumnutPlantfoodProjectile", call_1_2, &GumnutPlantfoodProjectile_construct_0xfabfc4);
+            GumnutPlantfoodProjectile_registerClass_0xfac040();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587d00));
+        }
+        return x0;
+        // 0xfabef4..0xfabf5c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xfabfc4 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    auto GumnutPlantfoodProjectile_construct_0xfabfc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(408);
+        sub_c9ca4c();
+        *(int64_t*)((char*)(call_0_1) + 0x178) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x178) = 6;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GumnutPlantfoodProjectile + 456);
+        *(int64_t*)(call_0_1) = &vtable_GumnutPlantfoodProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(int32_t*)((call_0_1 + 377)) = 0x6d7567;
+        *(int64_t*)((char*)(call_0_1) + 0x190) = 0;
+        return call_0_1;
+        // 0xfabfc4..0xfac040: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfac040 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto GumnutPlantfoodProjectile_registerClass_0xfac040(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -312,7 +421,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("GumnutPlantfoodProjectile") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("GumnutPlantfoodProjectile");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xfac128, 408, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GumnutPlantfoodProjectile_buildSymbols_0xfac128, 408, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -322,6 +431,60 @@ public:
         }
         return x0;
         // 0xfac040..0xfac120: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfac128 (768 bytes, 192 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto GumnutPlantfoodProjectile_buildSymbols_0xfac128(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587d00));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd00) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("GumnutPlantfoodProjectile", call_1_2, &GumnutPlantfoodProjectile_construct_0xfabfc4);
+            GumnutPlantfoodProjectile_registerClass_0xfac040();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd00));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd00));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd00) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("GumnutPlantfoodProjectile", call_3_2, &GumnutPlantfoodProjectile_construct_0xfabfc4);
+            GumnutPlantfoodProjectile_registerClass_0xfac040();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd00));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_gumZombieType";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, sp, 376, vcall_6_3);
+        sso_0 = "m_baseGumHealth";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 400, vcall_8_1);
+        auto call_10_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_10_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_10_1) + 0x10) = *(int64_t*)((char*)("m_zombieGumHealthPercent") + 0x10);
+        *(__int128*)(call_10_1) = *(__int128*)("m_zombieGumHealthPercent");
+        *(uint8_t*)((char*)(call_10_1) + 0x18) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(8, 4);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, sp, 404, vcall_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
+        }
+        return x0;
+        // 0xfac128..0xfac428: 192 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
     // helper @ 0xfac528 (280 bytes, 70 instructions, role=helper_d1, classCallers=1)
@@ -343,12 +506,12 @@ public:
                                 if (((vcall_6_1) & 1) == 0) {
                                     auto vcall_7_1 = arg1->vfunc_78();
                                     if (((vcall_7_1) & 1) == 0) {
-                                        auto call_8_1 = sub_b6eac8();
+                                        auto call_8_1 = ZombieGeneralBase_getRtClass_0xb6eac8();
                                         auto vcall_8_2 = arg1->vfunc_4(call_8_1);
                                         if (((vcall_8_2) & 1) == 0) {
                                             auto call_9_1 = sub_c3e430(arg1);
                                             if (((call_9_1) & 1) == 0) {
-                                                auto call_10_1 = sub_adcdfc();
+                                                auto call_10_1 = ZombieZombossMech_getRtClass_0xadcdfc();
                                                 auto vcall_10_2 = arg1->vfunc_4(call_10_1);
                                                 if (((vcall_10_2) & 1) != 0) {
                                                     loc_fac630:
@@ -399,13 +562,13 @@ public:
             x21 = (int64_t)RtWeakPtr_Resolve(arg1);
             local_20 = 0;
             local_10 = 0;
-            if (((this->u8_178) & 1) == 0) {
-                local_20 = (int64_t)(*(int64_t*)((char*)((this + 376)) + 0x10));
-                *(__int128*)(&local_10) = *(__int128*)((this + 376));
+            if (((this->m_gumZombieType) & 1) == 0) {
+                local_20 = (int64_t)(*(int64_t*)((char*)(&this->m_gumZombieType) + 0x10));
+                *(__int128*)(&local_10) = *(__int128*)(&this->m_gumZombieType);
             } else {
-                x22 = (int64_t)(this->ptr_180);
+                x22 = (int64_t)(this->m_gumZombieType_size);
                 if ((uint64_t)(x22) >= (uint64_t)(-16)) goto loc_fac840;
-                x23 = (int64_t)(this->ptr_188);
+                x23 = (int64_t)(this->m_gumZombieType_data);
                 if ((uint64_t)(x22) < (uint64_t)(23)) {
                     local_10 = (int64_t)(((int32_t)((x22 << 1))));
                     x24 = (int64_t)((&local_10 | 1));
@@ -505,12 +668,33 @@ public:
         // 0xfac8a0..0xfacafc: 151 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 39 basic blocks (5 unwind)
     }
 
-    // helper @ 0x10b0428 (36 bytes, 9 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10b0428(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_ce4d8c();
-        return sub_aade34(call_0_1, arg1);
-        // 0x10b0428..0x10b044c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    // helper @ 0x10235dc (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GumnutPlantfoodProjectile_0x10_vfunc_0_0x10235dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_GumnutPlantfoodProjectile;
+        this->vtable = (&vtable_GumnutPlantfoodProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_168) & 1) != 0) {
+            operator_delete@plt(this->ptr_188);
+        }
+        return Projectile_vfunc_2_0xc9cd10(this);
+        // 0x10235dc..0x1023624: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1023624 (80 bytes, 20 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto GumnutPlantfoodProjectile_0x10_vfunc_1_0x1023624(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_GumnutPlantfoodProjectile;
+        this->vtable = (&vtable_GumnutPlantfoodProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_168) & 1) != 0) {
+            operator_delete@plt(this->ptr_188);
+        }
+        Projectile_vfunc_2_0xc9cd10(this);
+        return operator_delete@plt(this);
+        // 0x1023624..0x1023674: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x247b9c8) ---

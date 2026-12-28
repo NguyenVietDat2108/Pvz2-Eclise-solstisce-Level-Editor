@@ -101,7 +101,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0x18f5b2c (332 bytes, 83 instructions, role=helper_d1, classCallers=13)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18f5b2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;

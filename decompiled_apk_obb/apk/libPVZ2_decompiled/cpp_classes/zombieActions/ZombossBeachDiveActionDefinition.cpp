@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombossBeachDiveActionDefinition | VTable: 0x23dae28 (16 virtual slots) | type_info 0x23daeb0
+// Class: ZombossBeachDiveActionDefinition | VTable: 0x23dae28 (16 virtual slots) | type_info 0x23daeb0 | sizeof: 0x60 (96 bytes)
 // C++ name: ZombossBeachDiveActionDefinition
 // Inheritance (RTTI primary bases): ZombossBeachDiveActionDefinition -> ZombieActionDefinition -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: zombieActions (RTTI root ZombieActionDefinition)
@@ -8,13 +8,21 @@
 
 class ZombossBeachDiveActionDefinition : public ZombieActionDefinition {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_38; // +0x38
-    int64_t ptr_48; // +0x48
-    int32_t i32_58; // +0x58
-    float f32_5c; // +0x5c
+    // Member Fields (14 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int32_t Weight; // +0x28 (ZombieActionDefinition :: long, default=1)
+    int32_t RepeatMin; // +0x2c (ZombieActionDefinition :: long, default=0)
+    int32_t RepeatMax; // +0x30 (ZombieActionDefinition :: long, default=0)
+    bool CanPickAgain; // +0x34 (ZombieActionDefinition :: bool, default=false)
+    bool Invulnerable; // +0x35 (ZombieActionDefinition :: bool, default=false)
+    void* SoundOnStart; // +0x38 (ZombieActionDefinition :: std::string, default="")
+    char* SoundOnStart_data; // +0x48 (ZombieActionDefinition::SoundOnStart.__data_ :: char*)
+    int32_t Phase; // +0x50 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    int32_t PhaseAfter; // +0x54 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    float SubmergedDuration; // +0x58 (ZombossBeachDiveActionDefinition :: float, default=0)
+    float PreferSquashChance; // +0x5c (ZombossBeachDiveActionDefinition :: float, default=0)
 
     // vtable[0] @ 0xad5f8c (104 bytes, 26 instructions)
     // strings: ["ZombossBeachDiveActionDefinition"]
@@ -23,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25789f8) = call_1_1;
-            auto call_1_2 = sub_1484918();
-            call_1_1->vfunc_8("ZombossBeachDiveActionDefinition", call_1_2, g_data_0xad5ff4);
-            sub_ad6068();
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombossBeachDiveActionDefinition", call_1_2, &ZombossBeachDiveActionDefinition_construct_0xad5ff4);
+            ZombossBeachDiveActionDefinition_registerClass_0xad6068();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
         }
         return x0;
@@ -46,13 +54,13 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieActionDefinition;
-        if (((this->u8_38) & 1) != 0) {
-            operator_delete@plt(this->ptr_48);
+        if (((this->SoundOnStart) & 1) != 0) {
+            operator_delete@plt(this->SoundOnStart_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -62,12 +70,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_bff648;
             }
             x0 = (int64_t)(x20);
             loc_bff648:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -90,7 +98,7 @@ public:
             auto call_1_3 = sub_ad676c(arg2, &local_8);
             RtWeakPtr_Reset_0x14d9154(&local_8);
             *(int64_t*)((char*)(call_1_3) + 0x24) = local_10;
-            *(int32_t*)((char*)(call_1_3) + 0x2c) = ((int32_t)(this->i32_58));
+            *(int32_t*)((char*)(call_1_3) + 0x2c) = ((int32_t)(this->SubmergedDuration));
             x0 = 1;
         }
         return x0;
@@ -541,9 +549,47 @@ public:
         // 0x70a9dc..0x70ac70: 165 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 36 basic blocks (0 unwind)
     }
 
-    // helper @ 0xad6068 (216 bytes, 54 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xad5f24 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
-    static auto sub_ad6068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombossBeachDiveActionDefinition_getRtClass_0xad5f24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25789f8) = call_1_1;
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombossBeachDiveActionDefinition", call_1_2, &ZombossBeachDiveActionDefinition_construct_0xad5ff4);
+            ZombossBeachDiveActionDefinition_registerClass_0xad6068();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        }
+        return x0;
+        // 0xad5f24..0xad5f8c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xad5ff4 (116 bytes, 29 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    auto ZombossBeachDiveActionDefinition_construct_0xad5ff4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(96);
+        sub_8ae3a8();
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 1;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(uint16_t*)((char*)(call_0_1) + 0x34) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x2c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombossBeachDiveActionDefinition;
+        *(int64_t*)((char*)(call_0_1) + 0x58) = 0;
+        return call_0_1;
+        // 0xad5ff4..0xad6068: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xad6068 (216 bytes, 54 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto ZombossBeachDiveActionDefinition_registerClass_0xad6068(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -559,7 +605,7 @@ public:
                 *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
                 *(__int128*)(call_2_1) = *(__int128*)("ZombossBeachDiveActionDefinition");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ZombossBeachDiveActionDefinition") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xad6148, 96, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombossBeachDiveActionDefinition_buildSymbols_0xad6148, 96, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -569,6 +615,46 @@ public:
         }
         return x0;
         // 0xad6068..0xad6140: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xad6148 (616 bytes, 154 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
+    static auto ZombossBeachDiveActionDefinition_buildSymbols_0xad6148(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25789f8) = call_1_1;
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombossBeachDiveActionDefinition", call_1_2, &ZombossBeachDiveActionDefinition_construct_0xad5ff4);
+            ZombossBeachDiveActionDefinition_registerClass_0xad6068();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25789f8) = call_3_1;
+            auto call_3_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_3_1->vfunc_8("ZombossBeachDiveActionDefinition", call_3_2, &ZombossBeachDiveActionDefinition_construct_0xad5ff4);
+            ZombossBeachDiveActionDefinition_registerClass_0xad6068();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25789f8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ZombieActionDefinition";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "SubmergedDuration";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 88, vcall_6_2);
+        sso_0 = "PreferSquashChance";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 92, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xad6148..0xad63b0: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
     // helper @ 0xad6478 (756 bytes, 189 instructions, role=helper_d1, classCallers=1)
@@ -593,9 +679,9 @@ public:
         auto v0_10 = (0x9d2c5680 & ((v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3))) << 7));
         auto v0_11 = (0xefc60000 & ((v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))) << 15));
         auto v0_12 = (v0_11 ^ (v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))));
-        nzcv = arm64_fcmp_nzcv(((((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f) + 0.0f), this->f32_5c); // 0xad65a4
+        nzcv = arm64_fcmp_nzcv(((((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f) + 0.0f), this->PreferSquashChance); // 0xad65a4
         x19 = (int64_t)(arg2);
-        if (((((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f) + 0.0f) < this->f32_5c) {
+        if (((((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f) + 0.0f) < this->PreferSquashChance) {
             local_0 = 0;
             local_8 = 0;
             local_10 = 0;
@@ -668,11 +754,11 @@ public:
         int64_t local_10 = 0, local_8 = 0;
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2578a00));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2578a00) = call_1_1;
-            auto call_1_2 = sub_14855f8();
-            call_1_1->vfunc_8("ZombossBeachDiveActionHandler", call_1_2, g_data_0xad6c64);
-            sub_ad6d04();
+            auto call_1_2 = ZombieActionHandler_getRtClass_0x14855f8();
+            call_1_1->vfunc_8("ZombossBeachDiveActionHandler", call_1_2, &ZombossBeachDiveActionHandler_construct_0xad6c64);
+            ZombossBeachDiveActionHandler_registerClass_0xad6d04();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2578a00));
         }
         auto call_2_1 = sub_8ae4cc(x8, 65, 1);
@@ -790,36 +876,6 @@ public:
         // 0xad6acc..0xad6b94: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0xad6d04 (224 bytes, 56 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
-    static auto sub_ad6d04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ZombossBeachDiveActionHandler") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombossBeachDiveActionHandler");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xad6dec, 56, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xad6d04..0xad6de4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xb5c9e0 (476 bytes, 119 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_0b3ea3c-0b79470.asm | functions_cpp/libPVZ2_0b3ea3c-0b79470.cpp
     static auto sub_b5c9e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -833,8 +889,8 @@ public:
         if ((((int32_t)(((int32_t)(call_0_3)))) & 1) != 0) {
             x21 = (int64_t)(*(int32_t*)(arg1));
             if (((int32_t)(x21)) < ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(x24)) + 0x9a8)) + 0xd8)))) {
-                auto call_2_1 = sub_af41d0(arg0);
-                x0 = (int64_t)(call_2_1);
+                ZombossStageScoring* props_2_1 = Get_ZombossStageScoring_0xaf41d0(arg0);
+                x0 = (int64_t)(props_2_1);
                 x22 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x488));
                 if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x2b8))) != 0) {
                     x8 = (int64_t)(*(int64_t*)((char*)(x0) + 0x2d8));
@@ -865,8 +921,8 @@ public:
         x8 = (int64_t)((*(int64_t*)((char*)(x0) + 0x2a0) + x9));
         goto loc_b5cae0;
         loc_b5cb18:
-        auto call_14_1 = sub_af41d0(arg0);
-        x0 = (int64_t)(call_14_1);
+        ZombossStageScoring* props_14_1 = Get_ZombossStageScoring_0xaf41d0(arg0);
+        x0 = (int64_t)(props_14_1);
         x19 = (int64_t)(*(int32_t*)(arg1));
         x21 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x488));
         if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x2b8))) != 0) {

@@ -43,7 +43,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e79aa0();
+            auto call_1_1 = XShotProps_getRtClass_0xe79aa0();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -58,7 +58,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e79aa0();
+            auto call_1_1 = XShotProps_getRtClass_0xe79aa0();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -73,7 +73,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e79aa0();
+            auto call_1_1 = XShotProps_getRtClass_0xe79aa0();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -128,43 +128,6 @@ public:
         }
         return x0;
         // 0x120cbd8..0x120cc0c: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe79aa0 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    auto sub_e79aa0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25867a8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25867a8) = call_1_1;
-            auto call_1_2 = sub_60fcd0();
-            call_1_1->vfunc_8("XShotProps", call_1_2, g_data_0xe79b70);
-            sub_e79bd4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25867a8));
-        }
-        return x0;
-        // 0xe79aa0..0xe79b08: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xe79bd4 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e79bd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "XShotProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe79ca4, 464, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe79bd4..0xe79c9c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (8 slots of 0x24af198) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: MoldColonyChallengeProps | VTable: 0x24c3028 (18 virtual slots) | type_info 0x24c30c0
+// Class: MoldColonyChallengeProps | VTable: 0x24c3028 (18 virtual slots) | type_info 0x24c30c0 | sizeof: 0x88 (136 bytes)
 // C++ name: MoldColonyChallengeProps
 // Inheritance (RTTI primary bases): MoldColonyChallengeProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,15 @@
 
 class MoldColonyChallengeProps : public LevelModuleProperties {
 public:
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    uint64_t Locations; // +0x80 (MoldColonyChallengeProps :: RtWeakPtr<BoardGridMapProps>)
+
     // vtable[0] @ 0x131c6ec (104 bytes, 26 instructions)
     // strings: ["MoldColonyChallengeProps"]
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
@@ -15,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591060) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, g_data_0x131c754);
-            sub_131c7bc();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            MoldColonyChallengeProps_registerClass_0x131c7bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
         }
         return x0;
@@ -59,11 +68,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591068) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, g_data_0x131cc50);
-            sub_131cce8();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            call_1_1->vfunc_8("MoldColonyChallenge", call_1_2, &MoldColonyChallenge_construct_0x131cc50);
+            MoldColonyChallenge_registerClass_0x131cce8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591068));
         }
         return x0;
@@ -87,9 +96,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x131c7bc (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x131c684 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_131c7bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto MoldColonyChallengeProps_getRtClass_0x131c684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591060) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            MoldColonyChallengeProps_registerClass_0x131c7bc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
+        }
+        return x0;
+        // 0x131c684..0x131c6ec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x131c754 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto MoldColonyChallengeProps_construct_0x131c754(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_MoldColonyChallengeProps;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x80));
+        return call_0_1;
+        // 0x131c754..0x131c7bc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x131c7bc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto MoldColonyChallengeProps_registerClass_0x131c7bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -105,7 +142,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("MoldColonyChallengeProps") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("MoldColonyChallengeProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x131c8a4, 136, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &MoldColonyChallengeProps_buildSymbols_0x131c8a4, 136, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -117,32 +154,61 @@ public:
         // 0x131c7bc..0x131c89c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x131cce8 (308 bytes, 77 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x131c8a4 (732 bytes, 183 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_131cce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BoundMold";
-                x0->vfunc_5(sp, g_data_0x131ce24, 16, 0);
-            }
+    static auto MoldColonyChallengeProps_buildSymbols_0x131c8a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591060));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x60) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("MoldColonyChallengeProps", call_1_2, &MoldColonyChallengeProps_construct_0x131c754);
+            MoldColonyChallengeProps_registerClass_0x131c7bc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
         }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "MoldColonyChallenge";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x131d0a4, 88, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x60) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("MoldColonyChallengeProps", call_3_2, &MoldColonyChallengeProps_construct_0x131c754);
+            MoldColonyChallengeProps_registerClass_0x131c7bc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x60));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_18 = "Locations";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
+        *(__int128*)((char*)(call_6_2) + 0xc) = *(__int128*)((char*)("RtWeakPtr<BoardGridMapProps>") + 0xc);
+        *(__int128*)(call_6_2) = *(__int128*)("RtWeakPtr<BoardGridMapProps>");
+        *(uint8_t*)((char*)(call_6_2) + 0x1c) = 0;
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_6_4 = sub_161b22c(arg0, &local_30);
+        auto vcall_6_5 = arg0->vfunc_10(3, call_6_4, 0);
+        x21 = (int64_t)(vcall_6_5);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto vcall_8_1 = ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 128, x21);
+        x0 = (int64_t)(vcall_8_1);
+        if (((local_0) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_9_1);
         }
         return x0;
-        // 0x131cce8..0x131ce1c: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+        // 0x131c8a4..0x131cb80: 183 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24c3028) ---

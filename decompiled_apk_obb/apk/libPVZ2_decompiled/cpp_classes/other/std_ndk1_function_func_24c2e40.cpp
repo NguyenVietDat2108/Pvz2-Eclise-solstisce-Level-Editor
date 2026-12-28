@@ -87,6 +87,20 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5fe6dc (4 bytes, 1 instructions, role=helper_d3, classCallers=13)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6dc..0x5fe6e0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5fe6e0 (4 bytes, 1 instructions, role=helper_d3, classCallers=13)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6e0..0x5fe6e4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x81311c (108 bytes, 27 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_81311c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -105,7 +119,7 @@ public:
         // 0x81311c..0x813188: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xaa2d10 (868 bytes, 217 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0xaa2d10 (868 bytes, 217 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa2d10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0, x27 = 0;
@@ -206,7 +220,7 @@ public:
         loc_aa2f98: // loop header
         x22 = (int64_t)(*(int64_t*)((char*)(x8) + (x23 << 3)));
         if (x22 != 0) {
-            auto call_29_1 = sub_126b964();
+            auto call_29_1 = Plant_getRtClass_0x126b964();
             auto vcall_29_2 = x22->vfunc_4(call_29_1);
             if (((vcall_29_2) & 1) != 0) {
                 if ((((int32_t)x21) & 1) == 0) goto loc_aa2ff4;

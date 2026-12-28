@@ -1470,6 +1470,30 @@ public:
         // 0x1b88884..0x1b88910: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
 
+    // helper @ 0x1b8c72c (96 bytes, 24 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_1b64664-1b8c798.asm | functions_cpp/libPVZ2_1b64664-1b8c798.cpp
+    static auto sub_1b8c72c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(arg0);
+        if (((x0) & 1) != 0) {
+            x1 = (int64_t)(arm64_mrs("s3_3_c4_c4_1")); // 0x1b8c738
+        }
+        if ((((int32_t)x0) & (1ULL << 1)) != 0) {
+            x1 = (int64_t)(arm64_mrs("s3_3_c4_c4_1")); // 0x1b8c74c
+        }
+        if ((((int32_t)x0) & (1ULL << 2)) != 0) {
+            x1 = (int64_t)(arm64_mrs("s3_3_c4_c4_1")); // 0x1b8c760
+        }
+        if ((((int32_t)x0) & (1ULL << 3)) != 0) {
+            x1 = (int64_t)(arm64_mrs("s3_3_c4_c4_1")); // 0x1b8c770
+        }
+        if ((((int32_t)x0) & (1ULL << 4)) != 0) {
+            x0 = (int64_t)(arm64_mrs("s3_3_c4_c4_1")); // 0x1b8c784
+        }
+        return x0;
+        // 0x1b8c72c..0x1b8c78c: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (9 slots of 0x24f9e28) ---
     //   [0] 0x1966530  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN2EA6Nimble4Base18NimbleCppTimerImpl5startEvE3$_6NS_9allocatorIS6_EEFvvEEE
     //   [1] 0x1966594  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN2EA6Nimble4Base18NimbleCppTimerImpl5startEvE3$_6NS_9allocatorIS6_EEFvvEEE; deleting destructor (calls operator delete)

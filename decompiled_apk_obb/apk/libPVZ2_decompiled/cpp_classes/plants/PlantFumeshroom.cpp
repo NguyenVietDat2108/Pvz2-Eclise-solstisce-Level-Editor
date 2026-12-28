@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantFumeshroom | VTable: 0x2449f48 (121 virtual slots) | type_info 0x244a310
+// Class: PlantFumeshroom | VTable: 0x2449f48 (121 virtual slots) | type_info 0x244a310 | sizeof: 0x38 (56 bytes)
 // C++ name: PlantFumeshroom
 // Inheritance (RTTI primary bases): PlantFumeshroom -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,13 +10,13 @@ class PlantFumeshroom : public PlantFramework {
 public:
     // Member Fields (8 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_28; // +0x28
-    float f32_2c; // +0x2c
+    int64_t m_plantfoodPushedZombies; // +0x10 (PlantFumeshroom :: std::vector<RtWeakPtr<Zombie>>, default=[])
+    int64_t m_plantfoodPushedZombies_end; // +0x18 (PlantFumeshroom::m_plantfoodPushedZombies.__end_ :: int64_t)
+    float m_plantfoodDamageApplied; // +0x28 (PlantFumeshroom :: float)
+    float m_plantfoodNextHitEffect; // +0x2c (PlantFumeshroom :: float)
     int64_t ptr_2d; // +0x2d
-    float f32_30; // +0x30
-    uint8_t u8_34; // +0x34
+    float m_plantfoodAttackDuration; // +0x30 (PlantFumeshroom :: float)
+    bool m_hasStartedPlantfoodAttack; // +0x34 (PlantFumeshroom :: bool)
 
     // vtable[0] @ 0xe0fb54 (104 bytes, 26 instructions)
     // strings: ["PlantFumeshroom"]
@@ -25,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586158));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586158) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantFumeshroom", call_1_2, g_data_0xe0fbbc);
-            sub_e0fc14();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantFumeshroom", call_1_2, &PlantFumeshroom_construct_0xe0fbbc);
+            PlantFumeshroom_registerClass_0xe0fc14();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586158));
         }
         return x0;
@@ -48,20 +48,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantFumeshroom;
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_plantfoodPushedZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_plantfoodPushedZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_plantfoodPushedZombies);
                 goto loc_1013018;
             }
             x0 = (int64_t)(x21);
             loc_1013018:
-            this->ptr_18 = x21;
+            this->m_plantfoodPushedZombies_end = x21;
             operator_delete@plt(x0);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -73,20 +73,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantFumeshroom;
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_plantfoodPushedZombies);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_plantfoodPushedZombies_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_plantfoodPushedZombies);
                 goto loc_101308c;
             }
             x0 = (int64_t)(x21);
             loc_101308c:
-            this->ptr_18 = x21;
+            this->m_plantfoodPushedZombies_end = x21;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -98,7 +98,7 @@ public:
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->ptr_2d = 0;
-        this->ptr_28 = 0;
+        this->m_plantfoodDamageApplied = 0;
         return;
         // 0xe10138..0xe10144: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -111,7 +111,7 @@ public:
         float s8 = 0.0f;
         int64_t local_10 = 0, local_14 = 0, local_18 = 0, local_20 = 0, local_28 = 0;
         auto call_0_1 = sub_ce4d8c(this);
-        auto call_0_2 = sub_1230edc();
+        auto call_0_2 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_0_3 = sub_aa1efc(call_0_1, call_0_2);
         auto call_0_4 = operator_new@plt(48);
         local_20 = (int64_t)(call_0_4);
@@ -129,7 +129,7 @@ public:
         if (((local_10) & 1) != 0) {
             operator_delete@plt(local_20);
         }
-        auto call_6_1 = sub_abb938(412000, *(int32_t*)((char*)(this->m_plant) + 0xb8), 0);
+        auto call_6_1 = sub_abb938(412000, this->m_plant->m_row, 0);
         *(int32_t*)((char*)(x20) + 0x1c) = ((int32_t)(call_6_1));
         x22 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         auto vcall_10_3 = this->vfunc_39() /* PlantFramework::vfunc_39 */;
@@ -137,10 +137,10 @@ public:
         if (((vcall_10_3) & 1) != 0) {
             std::string sso_10 = "plantfood";
             sub_1232824(x20, &sso_10, 0);
-            this->u8_34 = 1;
+            this->m_hasStartedPlantfoodAttack = 1;
             x22 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
             x25 = (int64_t)(this->m_plant);
-            s8 = (float)(*(float*)((char*)(this->m_plant) + 0xd4));
+            s8 = (float)(this->m_plant->m_plantFoodEndTime);
             if (x22 == 0) {
                 auto call_14_1 = operator_new@plt(104);
                 memset@plt(call_14_1, 0, 104);
@@ -148,7 +148,7 @@ public:
                 *(int64_t*)(call_14_1) = &vtable_TimeMgr;
                 x22 = (int64_t)(call_14_1);
             }
-            this->f32_30 = (s8 - *(float*)((char*)(x22) + 0x24));
+            this->m_plantfoodAttackDuration = (s8 - *(float*)((char*)(x22) + 0x24));
             goto loc_e10f6c;
         }
         local_10 = 0;
@@ -180,20 +180,20 @@ public:
         float s0 = 0.0f, s8 = 0.0f, s9 = 0.0f;
         int64_t local_20 = 0, local_38 = 0, local_50 = 0, local_68 = 0, local_70 = 0, local_8 = 0, local_88 = 0, local_90 = 0, local_98 = 0, local_a0 = 0, local_b8 = 0, local_d0 = 0, local_e8 = 0, local_f0 = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_34)) != 0) {
+        if (((int32_t)(x0->m_hasStartedPlantfoodAttack)) != 0) {
             RtWeakPtr_InitNull_0x14d90dc(sp);
             RtWeakPtr_CopyAssign_0x14d920c(sp, &this->m_plant->m_propertySheet);
             x20 = (int64_t)RtWeakPtr_Resolve(sp);
             RtWeakPtr_Reset_0x14d9154(sp);
             sub_1272260(this->m_plant, (*(int64_t*)((char*)(x20) + 0x98) + 120), /* sret_x8= */ &local_88);
             local_98 = (int64_t)((local_98 | 0x1000));
-            nzcv = arm64_fcmp_nzcv(this->f32_28, *(float*)(&local_90)); // 0xe109b4
-            s8 = (float)(this->f32_28);
+            nzcv = arm64_fcmp_nzcv(this->m_plantfoodDamageApplied, *(float*)(&local_90)); // 0xe109b4
+            s8 = (float)(this->m_plantfoodDamageApplied);
             s9 = (float)(*(float*)(&local_90));
             if (s8 < s9) {
                 x20 = (int64_t)TimeMgr::GetInstance();
-                nzcv = arm64_fcmp_nzcv((s8 + (s9 * (((TimeMgr*)(x20))->m_deltaTime / this->f32_30))), s9); // 0xe10a0c
-                s0 = (float)((s9 * (((TimeMgr*)(x20))->m_deltaTime / this->f32_30)));
+                nzcv = arm64_fcmp_nzcv((s8 + (s9 * (((TimeMgr*)(x20))->m_deltaTime / this->m_plantfoodAttackDuration))), s9); // 0xe10a0c
+                s0 = (float)((s9 * (((TimeMgr*)(x20))->m_deltaTime / this->m_plantfoodAttackDuration)));
                 if ((s8 + s0) > s9) {
                     nzcv = arm64_fcmp_nzcv((s9 - s8), 0.0f); // 0xe10a18
                     s0 = (float)((s9 - s8));
@@ -202,7 +202,7 @@ public:
                 nzcv = arm64_fcmp_nzcv(s0, 0.0f); // 0xe10a20
                 if (s0 > 0.0f) {
                     *(float*)(&local_90) = s0;
-                    this->f32_28 = (s8 + s0);
+                    this->m_plantfoodDamageApplied = (s8 + s0);
                     sub_7ca164(&local_8, &local_88);
                     sub_e10520(this, 1, &local_8);
                     if (this != 0) {
@@ -285,7 +285,7 @@ public:
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantFramework_vfunc_41_0x7c8834(this);
-        this->ptr_28 = 0;
+        this->m_plantfoodDamageApplied = 0;
         return call_0_1;
         // 0xe1014c..0xe10170: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -300,9 +300,9 @@ public:
         PlantFramework_vfunc_42_0x7c8cc4(this);
         x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         sub_1272260(this->m_plant, (*(int64_t*)((char*)(x20) + 0x98) + 120), /* sret_x8= */ &local_98);
-        nzcv = arm64_fcmp_nzcv(this->f32_28, *(float*)(&local_a0)); // 0xe10234
+        nzcv = arm64_fcmp_nzcv(this->m_plantfoodDamageApplied, *(float*)(&local_a0)); // 0xe10234
         x20 = (int64_t)((*(int64_t*)((char*)(x20) + 0x98) + 120));
-        s0 = (float)(this->f32_28);
+        s0 = (float)(this->m_plantfoodDamageApplied);
         s1 = (float)(*(float*)(&local_a0));
         if (s0 < s1) {
             nzcv = arm64_fcmp_nzcv((s1 - s0), 0.0f); // 0xe10244
@@ -343,17 +343,17 @@ public:
                 operator_delete@plt(x0);
             }
         }
-        this->i32_28 = 0;
-        this->u8_34 = 0;
-        x20 = (int64_t)(this->ptr_18);
-        x22 = (int64_t)(this->ptr_10);
+        this->m_plantfoodDamageApplied = std::bit_cast<float>((int32_t)(0));
+        this->m_hasStartedPlantfoodAttack = 0;
+        x20 = (int64_t)(this->m_plantfoodPushedZombies_end);
+        x22 = (int64_t)(this->m_plantfoodPushedZombies);
         if (x20 != x22) {
             do {
                 RtWeakPtr_Reset_0x14d9154((x20 - 8));
                 x20 = (int64_t)((x20 - 8));
             } while (x22 != x20);
         }
-        this->ptr_18 = x22;
+        this->m_plantfoodPushedZombies_end = x22;
         if (this != 0) {
             x8 = (int64_t)(local_100);
             if (x8 != this) {
@@ -412,7 +412,7 @@ public:
                 if (v2_1 == 40) {
                     auto call_3_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(arg2) + 0x10) : (arg2 + 1)), "Play_Plant_DarkAges_FumeShroom_PF_Attack", 40);
                     if (((int32_t)(call_3_1)) == 0) {
-                        this->u8_34 = 0;
+                        this->m_hasStartedPlantfoodAttack = 0;
                     }
                 }
             }
@@ -439,33 +439,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x61b784 (176 bytes, 44 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_61b784(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256ae98));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256ae98) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256ade0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xde0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PlantPropertySheet", call_2_2, g_data_0x60fda0);
-                sub_60fde0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xde0));
-            }
-            ((auto(*)(...))(x22))(x19, "FumeshroomProps", x2, g_data_0x61b838);
-            sub_61b890();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256ae98));
-        }
-        return x0;
-        // 0x61b784..0x61b834: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
     // helper @ 0xc4677c (92 bytes, 23 instructions, role=helper_d3, classCallers=14)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c4677c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -564,9 +537,40 @@ public:
         // 0xc56f40..0xc57214: 181 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe0fc14 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe0faec (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e0fc14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantFumeshroom_getRtClass_0xe0faec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586158));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586158) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantFumeshroom", call_1_2, &PlantFumeshroom_construct_0xe0fbbc);
+            PlantFumeshroom_registerClass_0xe0fc14();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586158));
+        }
+        return x0;
+        // 0xe0faec..0xe0fb54: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe0fbbc (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto PlantFumeshroom_construct_0xe0fbbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantFumeshroom;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0xe0fbbc..0xe0fc14: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe0fc14 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantFumeshroom_registerClass_0xe0fc14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -575,12 +579,115 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantFumeshroom";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe0fce0, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantFumeshroom_buildSymbols_0xe0fce0, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xe0fc14..0xe0fcd8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe0fce0 (1112 bytes, 278 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantFumeshroom_buildSymbols_0xe0fce0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586158));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x158) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantFumeshroom", call_1_2, &PlantFumeshroom_construct_0xe0fbbc);
+            PlantFumeshroom_registerClass_0xe0fc14();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x158));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x158));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x158) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantFumeshroom", call_3_2, &PlantFumeshroom_construct_0xe0fbbc);
+            PlantFumeshroom_registerClass_0xe0fc14();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x158));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_40 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x18) = 0;
+        local_10 = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x10) = *(int64_t*)((char*)("m_plantfoodPushedZombies") + 0x10);
+        *(__int128*)(call_6_2) = *(__int128*)("m_plantfoodPushedZombies");
+        local_20 = 0;
+        auto call_6_3 = operator_new@plt(32);
+        local_20 = (int64_t)(call_6_3);
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+        *(__int128*)((char*)(call_6_3) + 0xe) = *(__int128*)((char*)("std::vector<RtWeakPtr<Zombie>>") + 0xe);
+        *(__int128*)(call_6_3) = *(__int128*)("std::vector<RtWeakPtr<Zombie>>");
+        *(uint8_t*)((char*)(call_6_3) + 0x1e) = 0;
+        auto call_6_4 = sub_c13864(arg0, &local_10);
+        arg0->vfunc_13(arg1, &local_30, 16, call_6_4);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_10_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_10_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_10_1) + 0xb) = *(__int128*)((char*)("m_hasStartedPlantfoodAttack") + 0xb);
+        *(__int128*)(call_10_1) = *(__int128*)("m_hasStartedPlantfoodAttack");
+        *(uint8_t*)((char*)(call_10_1) + 0x1b) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_30, 52, vcall_10_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_12_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_12_1);
+        *(int64_t*)((char*)(call_12_1) + 0x10) = *(int64_t*)((char*)("m_plantfoodDamageApplied") + 0x10);
+        *(__int128*)(call_12_1) = *(__int128*)("m_plantfoodDamageApplied");
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_12_1) + 0x18) = 0;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_30, 40, vcall_12_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_14_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_14_1);
+        *(int64_t*)((char*)(call_14_1) + 0x10) = *(int64_t*)((char*)("m_plantfoodNextHitEffect") + 0x10);
+        *(__int128*)(call_14_1) = *(__int128*)("m_plantfoodNextHitEffect");
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_14_1) + 0x18) = 0;
+        auto vcall_14_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_30, 44, vcall_14_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_16_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_16_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_16_1) + 0x9) = *(__int128*)((char*)("m_plantfoodAttackDuration") + 0x9);
+        *(__int128*)(call_16_1) = *(__int128*)("m_plantfoodAttackDuration");
+        *(uint8_t*)((char*)(call_16_1) + 0x19) = 0;
+        auto vcall_16_2 = arg0->vfunc_7(8, 4);
+        auto vcall_16_3 = arg0->vfunc_13(arg1, &local_30, 48, vcall_16_2);
+        x0 = (int64_t)(vcall_16_3);
+        if (((local_30) & 1) != 0) {
+            auto call_17_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_17_1);
+        }
+        return x0;
+        // 0xe0fce0..0xe10138: 278 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 32 basic blocks (5 unwind)
     }
 
     // helper @ 0xe10520 (956 bytes, 239 instructions, role=helper_d1, classCallers=1)
@@ -596,7 +703,7 @@ public:
         local_10 = 0;
         local_18 = 0;
         this->vfunc_75(((int32_t)(((int32_t)(arg1)))), /* sret_x8= */ sp) /* PlantFramework::vfunc_75 */;
-        sub_86f340(&local_10, 6, sp, *(int32_t*)((char*)(this->m_plant) + 0xb8), ((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0xb8))));
+        sub_86f340(&local_10, 6, sp, this->m_plant->m_row, ((int32_t)(this->m_plant->m_row)));
         x0 = (int64_t)(local_10);
         x21 = (int64_t)(((int32_t)(arg1)));
         if (local_18 == x0) {
@@ -621,7 +728,7 @@ public:
         do {
             x22 = (int64_t)(*(int64_t*)((char*)(x0) + (x25 << 3)));
             if (x22 != 0) {
-                auto call_7_1 = sub_c36fe4();
+                auto call_7_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_7_2 = x22->vfunc_4(call_7_1);
                 if (((vcall_7_2) & 1) != 0) {
                     auto call_8_1 = sub_c56b90(x22, 8197, this->m_plant);
@@ -636,9 +743,9 @@ public:
                             sub_e114c4(this, x22);
                         }
                     }
-                    nzcv = arm64_fcmp_nzcv(this->f32_2c, 0.0f); // 0xe106d0
+                    nzcv = arm64_fcmp_nzcv(this->m_plantfoodNextHitEffect, 0.0f); // 0xe106d0
                     x23 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-                    s14 = (float)(this->f32_2c);
+                    s14 = (float)(this->m_plantfoodNextHitEffect);
                     if (s14 != 0.0f) {
                         if (x23 == 0) {
                             auto call_16_1 = operator_new@plt(104);
@@ -670,13 +777,13 @@ public:
                     auto v20_9 = (0xefc60000 & ((v20_8 ^ (v20_7 ^ *(int64_t*)((char*)(call_20_1) + (*(int64_t*)((char*)(call_20_1) + 0x1380) << 3)))) << 15));
                     auto v20_10 = (v20_9 ^ (v20_8 ^ (v20_7 ^ *(int64_t*)((char*)(call_20_1) + (*(int64_t*)((char*)(call_20_1) + 0x1380) << 3)))));
                     float fv20_11 = ((*(float*)((char*)(x23) + 0x24) + s13) + (((((float)((uint64_t)((v20_10 ^ ((uint64_t)(v20_10) >> 18))))) * s10) * s11) + s12));
-                    this->f32_2c = fv20_11;
+                    this->m_plantfoodNextHitEffect = fv20_11;
                     sub_e116a0(this, x22, d9, d8, 0.0f);
                     goto loc_e10864;
                 }
                 x0 = (int64_t)(local_10);
             }
-            auto call_22_1 = sub_8051ec(x0);
+            auto call_22_1 = GridItem_getRtClass_0x8051ec(x0);
             auto vcall_22_2 = ((RtObject*)(*(int64_t*)((char*)(x0) + (x25 << 3))))->vfunc_4(call_22_1);
             auto v22_3 = *(int64_t*)((char*)(*(int64_t*)(((((vcall_22_2) & 1) != 0) ? *(int64_t*)((char*)(x0) + (x25 << 3)) : 0))) + 0x1a0);
             auto vcall_22_4 = ((RtObject*)(((((vcall_22_2) & 1) != 0) ? *(int64_t*)((char*)(x0) + (x25 << 3)) : 0)))->vfunc_52();
@@ -794,7 +901,7 @@ public:
                 if ((((int32_t)x21) & 1) == 0) {
                     x21 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
                     if (x21 != 0) {
-                        auto call_10_1 = sub_61b784();
+                        auto call_10_1 = FumeshroomProps_getRtClass_0x61b784();
                         auto vcall_10_2 = x21->vfunc_4(call_10_1);
                         x21 = (int64_t)(((((vcall_10_2) & 1) != 0) ? x21 : 0));
                     }
@@ -815,7 +922,7 @@ public:
         float s11 = 0.0f, s12 = 0.0f, s13 = 0.0f;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_4 = 0, local_8 = 0;
         auto call_0_1 = sub_ce4d8c(arg0);
-        auto call_0_2 = sub_1230edc();
+        auto call_0_2 = Effect_PopAnim_getRtClass_0x1230edc();
         sub_aa1efc(call_0_1, call_0_2);
         auto call_0_4 = operator_new@plt(48);
         local_10 = (int64_t)(call_0_4);

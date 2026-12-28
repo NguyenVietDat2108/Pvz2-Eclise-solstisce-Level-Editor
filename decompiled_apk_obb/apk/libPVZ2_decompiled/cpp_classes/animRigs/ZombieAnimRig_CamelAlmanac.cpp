@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieAnimRig_CamelAlmanac | VTable: 0x23b7290 (67 virtual slots) | type_info 0x23b74f0
+// Class: ZombieAnimRig_CamelAlmanac | VTable: 0x23b7290 (67 virtual slots) | type_info 0x23b74f0 | sizeof: 0x2a8 (680 bytes)
 // C++ name: ZombieAnimRig_CamelAlmanac
 // Inheritance (RTTI primary bases): ZombieAnimRig_CamelAlmanac -> ZombieAnimRig_Camel -> ZombieAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,13 +9,40 @@
 
 class ZombieAnimRig_CamelAlmanac : public ZombieAnimRig_Camel {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (35 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
+    float m_saturation; // +0x18 (PopAnimRig :: float)
     int64_t ptr_20; // +0x20
-    uint8_t u8_250; // +0x250
-    int64_t ptr_260; // +0x260
-    uint8_t u8_280; // +0x280
-    int64_t ptr_290; // +0x290
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (ZombieAnimRig :: long)
+    void* m_groundTrackName; // +0x250 (ZombieAnimRig :: std::string, default="")
+    char* m_groundTrackName_data; // +0x260 (ZombieAnimRig::m_groundTrackName.__data_ :: char*)
+    float m_lastGroundTrackOffset; // +0x268 (ZombieAnimRig :: float)
+    float m_desiredVelocity; // +0x26c (ZombieAnimRig :: float)
+    float m_animRateModifier; // +0x270 (ZombieAnimRig :: float)
+    float m_needsToDieRequestedTime; // +0x274 (ZombieAnimRig :: float)
+    bool m_readyToDie; // +0x278 (ZombieAnimRig :: bool)
+    void* m_zombieType; // +0x280 (ZombieAnimRig :: std::string, default="")
+    uint64_t m_zombieType_size; // +0x288 (ZombieAnimRig::m_zombieType.__size_ :: uint64_t)
+    char* m_zombieType_data; // +0x290 (ZombieAnimRig::m_zombieType.__data_ :: char*)
     int64_t ptr_298; // +0x298
     int64_t ptr_2a0; // +0x2a0
 
@@ -26,10 +53,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2574a78));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2574a78) = call_1_1;
-            auto call_1_2 = sub_c2f718();
-            call_1_1->vfunc_8("ZombieAnimRig_CamelAlmanac", call_1_2, g_data_0x96b8a8);
+            auto call_1_2 = ZombieAnimRig_Camel_getRtClass_0xc2f718();
+            call_1_1->vfunc_8("ZombieAnimRig_CamelAlmanac", call_1_2, &ZombieAnimRig_CamelAlmanac_construct_0x96b8a8);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574a78));
         }
         return x0;
@@ -61,11 +88,11 @@ public:
         }
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if (((this->u8_280) & 1) != 0) {
-            operator_delete@plt(this->ptr_290);
+        if (((this->m_zombieType) & 1) != 0) {
+            operator_delete@plt(this->m_zombieType_data);
         }
-        if (((this->u8_250) & 1) != 0) {
-            operator_delete@plt(this->ptr_260);
+        if (((this->m_groundTrackName) & 1) != 0) {
+            operator_delete@plt(this->m_groundTrackName_data);
         }
         return PopAnimRig_vfunc_2_0x9d9ee8(this);
         // 0x96b980..0x96ba20: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
@@ -89,11 +116,11 @@ public:
         }
         this->vtable = &vtable_ZombieAnimRig;
         this->ptr_10 = (&vtable_ZombieAnimRig + 568);
-        if (((this->u8_280) & 1) != 0) {
-            operator_delete@plt(this->ptr_290);
+        if (((this->m_zombieType) & 1) != 0) {
+            operator_delete@plt(this->m_zombieType_data);
         }
-        if (((this->u8_250) & 1) != 0) {
-            operator_delete@plt(this->ptr_260);
+        if (((this->m_groundTrackName) & 1) != 0) {
+            operator_delete@plt(this->m_groundTrackName_data);
         }
         PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -148,10 +175,10 @@ public:
         int64_t x0 = 0;
         int64_t local_0 = 0, local_10 = 0, local_8 = 0, local_e = 0;
         ZombieAnimRig_vfunc_21_0x8de104(this);
-        auto call_0_2 = sub_c2f718();
+        auto call_0_2 = ZombieAnimRig_Camel_getRtClass_0xc2f718();
         auto call_0_3 = sub_9da30c(this->ptr_20, call_0_2);
         this->ptr_298 = call_0_3;
-        auto call_0_4 = sub_c2f718();
+        auto call_0_4 = ZombieAnimRig_Camel_getRtClass_0xc2f718();
         auto call_0_5 = sub_9da30c(this->ptr_20, call_0_4);
         this->ptr_2a0 = call_0_5;
         local_0 = 0;
@@ -332,43 +359,72 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8dd940 (56 bytes, 14 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8dd940(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0;
-        x0 = (int64_t)((arg0 + 592));
-        x1 = (int64_t)(arg1);
-        if (x0 != x1) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            auto call_1_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(x1))) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)), v1_1);
-            x0 = (int64_t)(call_1_2);
+    // helper @ 0x96b7e0 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto ZombieAnimRig_CamelAlmanac_getRtClass_0x96b7e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2574a78));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574a78) = call_1_1;
+            auto call_1_2 = ZombieAnimRig_Camel_getRtClass_0xc2f718();
+            call_1_1->vfunc_8("ZombieAnimRig_CamelAlmanac", call_1_2, &ZombieAnimRig_CamelAlmanac_construct_0x96b8a8);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2574a78));
         }
         return x0;
-        // 0x8dd940..0x8dd978: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x96b7e0..0x96b844: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x8dd980 (292 bytes, 73 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8dd980(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0;
-        std::string sso_0 = "ground_swatch";
-        sub_9db8d0(arg0, sp, 0);
-        sso_0 = "ground_swatch_plane";
-        auto call_2_1 = sub_9db8d0(arg0, sp, 0);
-        x0 = (int64_t)(call_2_1);
-        x8 = (int64_t)(*(uint8_t*)((char*)(arg0) + 0x250));
-        if (((x8) & 1) == 0) {
-            if (((uint64_t)(x8) >> 1) != 0) goto loc_8dda50;
-            goto loc_8dda60;
+    // helper @ 0x96b8a8 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto ZombieAnimRig_CamelAlmanac_construct_0x96b8a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(680);
+        sub_9d9c4c();
+        *(int64_t*)((char*)(call_0_1) + 0x260) = 0;
+        *(__int128*)((char*)(call_0_1) + 0x250) = 0.0;
+        *(__int128*)((call_0_1 + 648)) = 0.0;
+        *(int64_t*)((char*)(call_0_1) + 0x280) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombieAnimRig_CamelAlmanac;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ZombieAnimRig_CamelAlmanac + 568);
+        *(__int128*)((call_0_1 + 664)) = 0.0;
+        return call_0_1;
+        // 0x96b8a8..0x96b920: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x96ba20 (164 bytes, 41 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto ZombieAnimRig_CamelAlmanac_0x10_vfunc_0_0x96ba20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_ZombieAnimRig_CamelAlmanac;
+        this->vtable = (&vtable_ZombieAnimRig_CamelAlmanac + 568);
+        x0 = (int64_t)(this->ptr_288);
+        x19 = (int64_t)((this - 0x10));
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_298 = 0;
         }
-        if (*(int64_t*)((char*)(arg0) + 0x258) != 0) {
-            loc_8dda50:
-            auto call_8_1 = sub_9db8d0(arg0, (arg0 + 592), 0);
-            x0 = (int64_t)(call_8_1);
+        x0 = (int64_t)(this->ptr_2a0);
+        if (x0 != 0) {
+            x0->vfunc_3();
+            this->ptr_2a0 = 0;
         }
-        loc_8dda60:
-        return x0;
-        // 0x8dd980..0x8ddaa4: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
+        this->vtable = &vtable_ZombieAnimRig;
+        this->ptr_10 = (&vtable_ZombieAnimRig + 568);
+        if (((this->u8_280) & 1) != 0) {
+            operator_delete@plt(this->ptr_290);
+        }
+        if (((this->u8_250) & 1) != 0) {
+            operator_delete@plt(this->ptr_260);
+        }
+        return PopAnimRig_vfunc_2_0x9d9ee8(this);
+        // 0x96ba20..0x96bac4: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x96bb6c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto ZombieAnimRig_CamelAlmanac_0x10_vfunc_1_0x96bb6c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ZombieAnimRig_CamelAlmanac_vfunc_3_0x96bac4((this - 16));
+        // 0x96bb6c..0x96bb74: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x9dddf4 (116 bytes, 29 instructions, role=helper_d2, classCallers=5)
@@ -383,150 +439,6 @@ public:
         x0 = (int64_t)(v0_2);
         return x0;
         // 0x9dddf4..0x9dde68: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xc2f718 (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c2f718(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2581fa0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2581fa0) = call_1_1;
-            auto call_1_2 = sub_8dbb08();
-            call_1_1->vfunc_8("ZombieAnimRig_Camel", call_1_2, g_data_0xc2f7e8);
-            sub_c2f858();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2581fa0));
-        }
-        return x0;
-        // 0xc2f718..0xc2f780: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xc2f858 (968 bytes, 242 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c2f858(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_1d = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 10;
-        local_19 = 0x6e616c62;
-        local_28 = 0;
-        local_0 = 0;
-        local_8 = 0;
-        local_10 = 0;
-        local_1d = 107;
-        local_30 = 0;
-        sub_5baa34(sp, &local_18);
-        if (((local_18) & 1) != 0) {
-            operator_delete@plt(local_28);
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 8;
-        local_28 = 0;
-        local_19 = 0x64616568;
-        local_1d = 0;
-        local_30 = 1;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 8;
-        local_28 = 0;
-        local_19 = 0x79646f62;
-        local_1d = 0;
-        local_30 = 2;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        local_18 = 0;
-        local_20 = 0;
-        local_18 = 8;
-        local_28 = 0;
-        local_19 = 0x6c696174;
-        local_1d = 0;
-        local_30 = 3;
-        x8 = (int64_t)(local_8);
-        if ((uint64_t)(x8) < (uint64_t)(local_10)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_28;
-            *(__int128*)(x8) = *(__int128*)(&local_18);
-            local_20 = 0;
-            local_28 = 0;
-            local_18 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_30));
-            local_8 = (int64_t)((local_8 + 32));
-        } else {
-            sub_5baa34(sp, &local_18);
-            if (((local_18) & 1) != 0) {
-                operator_delete@plt(local_28);
-            }
-        }
-        auto call_14_1 = sub_1624024();
-        if (call_14_1 != 0) {
-            auto call_15_1 = sub_162413c();
-            x0 = (int64_t)(call_15_1);
-            if (x0 != 0) {
-                std::string sso_18 = "ZombieCamelBoardType";
-                x0->vfunc_6(&sso_18, sp, 0);
-            }
-        }
-        if (x20 != 0) {
-            x8 = (int64_t)(local_8);
-            if (x8 != x20) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x20 != x8);
-                x0 = (int64_t)(local_0);
-                goto loc_c2faec;
-            }
-            x0 = (int64_t)(x20);
-            loc_c2faec:
-            operator_delete@plt(x0);
-        }
-        auto call_27_1 = sub_1624024();
-        x0 = (int64_t)(call_27_1);
-        if (x0 != 0) {
-            auto call_28_1 = sub_162413c();
-            x0 = (int64_t)(call_28_1);
-            if (x0 != 0) {
-                sso_18 = "ZombieAnimRig_Camel";
-                auto vcall_29_1 = x0->vfunc_5(&sso_18, g_data_0xc2fc28, 664, 0);
-                x0 = (int64_t)(vcall_29_1);
-            }
-        }
-        return x0;
-        // 0xc2f858..0xc2fc20: 242 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 54 basic blocks (6 unwind)
     }
 
     // helper @ 0xc30100 (396 bytes, 99 instructions, role=helper_d1, classCallers=2)
@@ -597,7 +509,7 @@ public:
         // 0xc30100..0xc3028c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (1 unwind)
     }
 
-    // helper @ 0x154772c (176 bytes, 44 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x154772c (176 bytes, 44 instructions, role=helper_d2, classCallers=8)
     // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
     static auto sub_154772c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;

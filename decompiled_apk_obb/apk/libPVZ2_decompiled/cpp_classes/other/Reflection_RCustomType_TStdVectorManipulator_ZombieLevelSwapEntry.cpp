@@ -107,6 +107,43 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x700b50 (256 bytes, 64 instructions, role=helper_d4, classCallers=15)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto sub_700b50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)(arg0) = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg1) + 0x8) - *(int64_t*)(arg1)));
+        x22 = (int64_t)(arg1);
+        if (x0 != 0) {
+            x20 = (int64_t)(((int64_t)(x0) >> 3));
+            if (((uint64_t)(x20) >> 61) != 0) goto loc_700be4;
+            auto call_2_1 = operator_new@plt(x0);
+            *(int64_t*)(arg0) = call_2_1;
+            *(int64_t*)((char*)(arg0) + 0x8) = call_2_1;
+            *(int64_t*)((char*)(arg0) + 0x10) = (call_2_1 + (x20 << 3));
+            x0 = (int64_t)(call_2_1);
+            x20 = (int64_t)(*(int64_t*)(arg1));
+            x21 = (int64_t)(call_2_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
+            if (x20 != x22) {
+                do {
+                    RtWeakPtr_InitNull_0x14d90dc(x21);
+                    auto call_3_2 = RtWeakPtr_CopyAssign_0x14d920c(x21, x20);
+                    *(int64_t*)((char*)(arg0) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x8) + 8);
+                    x0 = (int64_t)(call_3_2);
+                    x20 = (int64_t)((x20 + 8));
+                    x21 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x8) + 8));
+                } while (x22 != x20);
+            }
+        }
+        return x0;
+        loc_700be4:
+        throw_length_error_0x5ac8b8(arg0);
+        // 0x700b50..0x700c50: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
     // helper @ 0x149c8d0 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     static auto sub_149c8d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

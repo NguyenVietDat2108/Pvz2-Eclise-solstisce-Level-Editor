@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CollectablePinata | VTable: 0x2376ac0 (65 virtual slots) | type_info 0x2376d00
+// Class: CollectablePinata | VTable: 0x2376ac0 (65 virtual slots) | type_info 0x2376d00 | sizeof: 0x1c8 (456 bytes)
 // C++ name: CollectablePinata
 // Inheritance (RTTI primary bases): CollectablePinata -> Collectable -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,6 +9,42 @@
 
 class CollectablePinata : public Collectable {
 public:
+    // Member Fields (34 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    uint64_t m_type; // +0x80 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_collectableFlags; // +0x88 (Collectable :: long, default=0)
+    float m_creationTime; // +0x8c (Collectable :: float)
+    float m_stateStartTime; // +0x140 (Collectable :: float, default=3.4028235e+38)
+    float m_expirationStartTime; // +0x144 (Collectable :: float, default=3.4028235e+38)
+    uint64_t m_renderEffect; // +0x148 (Collectable :: RtWeakPtr<RtObject>)
+    float m_fadeOutOnCollectTime; // +0x150 (Collectable :: float, default=3.4028235e+38)
+    float m_scale; // +0x154 (Collectable :: float, default=1)
+    uint64_t m_rewardSparkleEffect; // +0x158 (Collectable :: RtWeakPtr<RtObject>)
+    uint64_t m_rewardRaysEffect; // +0x160 (Collectable :: RtWeakPtr<RtObject>)
+    int32_t m_motion; // +0x168 (Collectable :: long, default=0)
+    float m_motionStartTime; // +0x16c (Collectable :: float, default=3.4028235e+38)
+    float m_newton_velocity; // +0x170 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_newton_acceleration; // +0x17c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    bool m_newton_stopOnHitGround; // +0x188 (Collectable :: bool, default=false)
+    float m_interp_initialPosition; // +0x18c (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_finalPosition; // +0x198 (Collectable :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_interp_initialScale; // +0x1a4 (Collectable :: float)
+    float m_interp_finalScale; // +0x1a8 (Collectable :: float)
+    float m_interp_duration; // +0x1ac (Collectable :: float)
+    int32_t m_interp_method; // +0x1b0 (Collectable :: long, default=0)
+    float m_drunk_motionAngle; // +0x1b4 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngle; // +0x1b8 (Collectable :: float, default=0)
+    float m_drunk_motionTurnAngleSpeed; // +0x1bc (Collectable :: float, default=0)
+    float m_drunk_motionSpeed; // +0x1c0 (Collectable :: float, default=100)
+    bool m_drunk_motionPushToCenter; // +0x1c4 (Collectable :: bool, default=false)
+
     // vtable[0] @ 0x5b02f4 (104 bytes, 26 instructions)
     // strings: ["CollectablePinata"]
     // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
@@ -16,11 +52,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2569d50) = call_1_1;
-            auto call_1_2 = sub_64c3a8();
-            call_1_1->vfunc_8("CollectablePinata", call_1_2, g_data_0x5b035c);
-            sub_5b03b4();
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectablePinata", call_1_2, &CollectablePinata_construct_0x5b035c);
+            CollectablePinata_registerClass_0x5b03b4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
         }
         return x0;
@@ -43,9 +79,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5b03b4 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5b028c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
-    static auto sub_5b03b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto CollectablePinata_getRtClass_0x5b028c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2569d50) = call_1_1;
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectablePinata", call_1_2, &CollectablePinata_construct_0x5b035c);
+            CollectablePinata_registerClass_0x5b03b4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        }
+        return x0;
+        // 0x5b028c..0x5b02f4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5b035c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    auto CollectablePinata_construct_0x5b035c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(456);
+        sub_64df10();
+        *(int64_t*)(call_0_1) = &vtable_CollectablePinata;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_CollectablePinata + 552);
+        return call_0_1;
+        // 0x5b035c..0x5b03b4: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5b03b4 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    static auto CollectablePinata_registerClass_0x5b03b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -54,12 +118,61 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "CollectablePinata";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x5b0480, 456, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &CollectablePinata_buildSymbols_0x5b0480, 456, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x5b03b4..0x5b0478: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5b0480 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    static auto CollectablePinata_buildSymbols_0x5b0480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2569d50) = call_1_1;
+            auto call_1_2 = Collectable_getRtClass_0x64c3a8();
+            call_1_1->vfunc_8("CollectablePinata", call_1_2, &CollectablePinata_construct_0x5b035c);
+            CollectablePinata_registerClass_0x5b03b4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2569d50) = call_3_1;
+            auto call_3_2 = Collectable_getRtClass_0x64c3a8();
+            call_3_1->vfunc_8("CollectablePinata", call_3_2, &CollectablePinata_construct_0x5b035c);
+            CollectablePinata_registerClass_0x5b03b4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2569d50));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Collectable";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x5b0480..0x5b060c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5b06bc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    auto CollectablePinata_0x10_vfunc_0_0x5b06bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Collectable_vfunc_2_0x64e0a0((this - 16));
+        // 0x5b06bc..0x5b06c4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5b06c4 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0582ed4-05bd8d4.asm | functions_cpp/libPVZ2_0582ed4-05bd8d4.cpp
+    auto CollectablePinata_0x10_vfunc_1_0x5b06c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Collectable_vfunc_2_0x64e0a0((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x5b06c4..0x5b06ec: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (65 slots of 0x2376ac0) ---

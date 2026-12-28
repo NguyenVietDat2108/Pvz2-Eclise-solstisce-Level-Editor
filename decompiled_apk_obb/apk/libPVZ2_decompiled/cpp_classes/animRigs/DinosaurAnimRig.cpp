@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DinosaurAnimRig | VTable: 0x2498348 (44 virtual slots) | type_info 0x24984f0
+// Class: DinosaurAnimRig | VTable: 0x2498348 (44 virtual slots) | type_info 0x24984f0 | sizeof: 0x278 (632 bytes)
 // C++ name: DinosaurAnimRig
 // Inheritance (RTTI primary bases): DinosaurAnimRig -> CreatureAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,11 +9,34 @@
 
 class DinosaurAnimRig : public CreatureAnimRig {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (27 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int32_t i32_24c; // +0x24c
-    uint8_t u8_250; // +0x250
-    int64_t ptr_260; // +0x260
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    int32_t m_state; // +0x24c (CreatureAnimRig :: long)
+    void* m_groundTrackName; // +0x250 (CreatureAnimRig :: std::string, default="")
+    char* m_groundTrackName_data; // +0x260 (CreatureAnimRig::m_groundTrackName.__data_ :: char*)
+    float m_lastGroundTrackOffset; // +0x268 (CreatureAnimRig :: float)
+    float m_desiredVelocity; // +0x26c (CreatureAnimRig :: float)
+    float m_animRateModifier; // +0x270 (CreatureAnimRig :: float)
 
     // vtable[0] @ 0x111d688 (104 bytes, 26 instructions)
     // strings: ["DinosaurAnimRig"]
@@ -22,11 +45,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b680) = call_1_1;
-            auto call_1_2 = sub_1344bb8();
-            call_1_1->vfunc_8("DinosaurAnimRig", call_1_2, g_data_0x111d6f0);
-            sub_111d758();
+            auto call_1_2 = CreatureAnimRig_getRtClass_0x1344bb8();
+            call_1_1->vfunc_8("DinosaurAnimRig", call_1_2, &DinosaurAnimRig_construct_0x111d6f0);
+            DinosaurAnimRig_registerClass_0x111d758();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
         }
         return x0;
@@ -45,8 +68,8 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_CreatureAnimRig;
         this->ptr_10 = (&vtable_CreatureAnimRig + 336);
-        if (((this->u8_250) & 1) != 0) {
-            operator_delete@plt(this->ptr_260);
+        if (((this->m_groundTrackName) & 1) != 0) {
+            operator_delete@plt(this->m_groundTrackName_data);
         }
         PopAnimRig_vfunc_2_0x9d9ee8(this);
         return operator_delete@plt(this);
@@ -98,7 +121,7 @@ public:
             operator_delete@plt(local_18);
         }
         if (((int32_t)x20) != -1) {
-            this->i32_24c = 4;
+            this->m_state = 4;
             x0 = 1;
         } else {
             x0 = 0;
@@ -154,7 +177,7 @@ public:
             operator_delete@plt(local_18);
         }
         if (((int32_t)x20) != -1) {
-            this->i32_24c = 5;
+            this->m_state = 5;
             x0 = 1;
         } else {
             x0 = 0;
@@ -210,7 +233,7 @@ public:
             operator_delete@plt(local_18);
         }
         if (((int32_t)x20) != -1) {
-            this->i32_24c = 6;
+            this->m_state = 6;
             x0 = 1;
         } else {
             x0 = 0;
@@ -261,9 +284,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x111d758 (196 bytes, 49 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x111d620 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_111d758(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DinosaurAnimRig_getRtClass_0x111d620(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b680) = call_1_1;
+            auto call_1_2 = CreatureAnimRig_getRtClass_0x1344bb8();
+            call_1_1->vfunc_8("DinosaurAnimRig", call_1_2, &DinosaurAnimRig_construct_0x111d6f0);
+            DinosaurAnimRig_registerClass_0x111d758();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
+        }
+        return x0;
+        // 0x111d620..0x111d688: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x111d6f0 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto DinosaurAnimRig_construct_0x111d6f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(632);
+        sub_9d9c4c();
+        *(int64_t*)((char*)(call_0_1) + 0x260) = 0;
+        *(__int128*)((char*)(call_0_1) + 0x250) = 0.0;
+        *(int64_t*)(call_0_1) = &vtable_DinosaurAnimRig;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_DinosaurAnimRig + 384);
+        *(uint8_t*)((char*)(call_0_1) + 0x274) = 0;
+        return call_0_1;
+        // 0x111d6f0..0x111d758: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x111d758 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto DinosaurAnimRig_registerClass_0x111d758(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -272,7 +326,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "DinosaurAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x111d824, 632, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &DinosaurAnimRig_buildSymbols_0x111d824, 632, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -280,40 +334,67 @@ public:
         // 0x111d758..0x111d81c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1344bb8 (104 bytes, 26 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_1344bb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25915f0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25915f0) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("CreatureAnimRig", call_1_2, g_data_0x1344c88);
-            sub_1344cec();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25915f0));
+    // helper @ 0x111d824 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto DinosaurAnimRig_buildSymbols_0x111d824(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b680) = call_1_1;
+            auto call_1_2 = CreatureAnimRig_getRtClass_0x1344bb8();
+            call_1_1->vfunc_8("DinosaurAnimRig", call_1_2, &DinosaurAnimRig_construct_0x111d6f0);
+            DinosaurAnimRig_registerClass_0x111d758();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b680) = call_3_1;
+            auto call_3_2 = CreatureAnimRig_getRtClass_0x1344bb8();
+            call_3_1->vfunc_8("DinosaurAnimRig", call_3_2, &DinosaurAnimRig_construct_0x111d6f0);
+            DinosaurAnimRig_registerClass_0x111d758();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b680));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "CreatureAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0x1344bb8..0x1344c20: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x111d824..0x111d9ac: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1344cec (196 bytes, 49 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_1344cec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "CreatureAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1344db8, 632, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x111e058 (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto DinosaurAnimRig_0x10_vfunc_0_0x111e058(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_CreatureAnimRig;
+        this->vtable = (&vtable_CreatureAnimRig + 336);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_240) & 1) != 0) {
+            operator_delete@plt(this->ptr_260);
         }
-        return x0;
-        // 0x1344cec..0x1344db0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return PopAnimRig_vfunc_2_0x9d9ee8(this);
+        // 0x111e058..0x111e0a0: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x111e0a0 (80 bytes, 20 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto DinosaurAnimRig_0x10_vfunc_1_0x111e0a0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_CreatureAnimRig;
+        this->vtable = (&vtable_CreatureAnimRig + 336);
+        x19 = (int64_t)((this - 0x10));
+        if (((this->u8_240) & 1) != 0) {
+            operator_delete@plt(this->ptr_260);
+        }
+        PopAnimRig_vfunc_2_0x9d9ee8(this);
+        return operator_delete@plt(this);
+        // 0x111e0a0..0x111e0f0: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (44 slots of 0x2498348) ---

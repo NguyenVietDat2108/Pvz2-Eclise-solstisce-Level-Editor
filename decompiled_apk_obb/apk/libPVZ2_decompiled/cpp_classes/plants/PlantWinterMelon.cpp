@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantWinterMelon | VTable: 0x2449438 (124 virtual slots) | type_info 0x2449820
+// Class: PlantWinterMelon | VTable: 0x2449438 (124 virtual slots) | type_info 0x2449820 | sizeof: 0x30 (48 bytes)
 // C++ name: PlantWinterMelon
 // Inheritance (RTTI primary bases): PlantWinterMelon -> PlantMelonpult -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,10 +8,11 @@
 
 class PlantWinterMelon : public PlantMelonpult {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
+    // Member Fields (4 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
+    int64_t m_targetedBoardEntities; // +0x10 (PlantMelonpult :: std::vector<RtWeakPtr<BoardEntity>>, default=[])
+    int64_t m_targetedBoardEntities_end; // +0x18 (PlantMelonpult::m_targetedBoardEntities.__end_ :: int64_t)
+    int32_t m_timesSpecialFired; // +0x28 (PlantMelonpult :: long)
 
     // vtable[0] @ 0xe09034 (172 bytes, 43 instructions)
     // strings: ["PlantMelonpult","PlantWinterMelon"]
@@ -20,20 +21,20 @@ public:
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586120));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586120) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25860b0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xb0) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantMelonpult", call_2_2, g_data_0xe06dd0);
-                sub_e06e28();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantMelonpult", call_2_2, &PlantMelonpult_construct_0xe06dd0);
+                PlantMelonpult_registerClass_0xe06e28();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb0));
             }
-            ((auto(*)(...))(x22))(x19, "PlantWinterMelon", x2, g_data_0xe090e0);
+            ((auto(*)(...))(x22))(x19, "PlantWinterMelon", x2, &PlantWinterMelon_construct_0xe090e0);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586120));
         }
         return x0;
@@ -52,20 +53,20 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantMelonpult;
-        x21 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)(this->m_targetedBoardEntities);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_18);
+            x20 = (int64_t)(this->m_targetedBoardEntities_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_targetedBoardEntities);
                 goto loc_1012d34;
             }
             x0 = (int64_t)(x21);
             loc_1012d34:
-            this->ptr_18 = x21;
+            this->m_targetedBoardEntities_end = x21;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -129,69 +130,42 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6166ac (176 bytes, 44 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_6166ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0xe08f88 (172 bytes, 43 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantWinterMelon_getRtClass_0xe08f88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256ae20));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586120));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256ae20) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256ade0));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586120) = call_1_1;
+            x2 = (int64_t)(*(int64_t*)(&g_data_0x25860b0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xde0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PlantPropertySheet", call_2_2, g_data_0x60fda0);
-                sub_60fde0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xde0));
+                auto call_2_1 = RtClass_construct_0x163a068();
+                *(int64_t*)((char*)(x23) + 0xb0) = call_2_1;
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantMelonpult", call_2_2, &PlantMelonpult_construct_0xe06dd0);
+                PlantMelonpult_registerClass_0xe06e28();
+                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb0));
             }
-            ((auto(*)(...))(x22))(x19, "MelonpultProps", x2, g_data_0x616760);
-            sub_6167c0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256ae20));
+            ((auto(*)(...))(x22))(x19, "PlantWinterMelon", x2, &PlantWinterMelon_construct_0xe090e0);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586120));
         }
         return x0;
-        // 0x6166ac..0x61675c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+        // 0xe08f88..0xe09034: 43 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe06e28 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xe090e0 (92 bytes, 23 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e06e28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantMelonpult";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe06ef4, 48, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe06e28..0xe06eec: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xe08cc4 (192 bytes, 48 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e08cc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "WintermelonProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe08d8c, 472, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe08cc4..0xe08d84: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    auto PlantWinterMelon_construct_0xe090e0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(__int128*)((char*)(call_0_1) + 0x18) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x8) = 0.0;
+        *(int64_t*)(call_0_1) = &vtable_PlantWinterMelon;
+        return call_0_1;
+        // 0xe090e0..0xe0913c: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0xe09178 (656 bytes, 164 instructions, role=helper_d1, classCallers=1)
@@ -226,9 +200,9 @@ public:
         } else {
             loc_e0926c: // loop header
             if (((int32_t)(*(int32_t*)(x20))) == 0) {
-                auto call_9_1 = sub_e09570(this);
-                *(int32_t*)((char*)(x20) + 0x4) = ((int32_t)(*(int32_t*)((char*)(call_9_1) + 0x1d4)));
-                *(int32_t*)((char*)(x20) + 0x8) = ((int32_t)(*(int32_t*)((char*)(call_9_1) + 0x1d4)));
+                WintermelonProps* props_9_1 = Get_WintermelonProps_0xe09570(this);
+                *(int32_t*)((char*)(x20) + 0x4) = ((int32_t)(std::bit_cast<int32_t>(props_9_1->ChillDuration)));
+                *(int32_t*)((char*)(x20) + 0x8) = ((int32_t)(std::bit_cast<int32_t>(props_9_1->ChillDuration)));
                 x22 = (int64_t)(*(int64_t*)(x24));
             }
             x20 = (int64_t)((x20 + 12));
@@ -287,7 +261,7 @@ public:
 
     // helper @ 0xe09570 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e09570(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_WintermelonProps_0xe09570(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {

@@ -1744,7 +1744,7 @@ auto sub_14f5880(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599a20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163b1e4();
+            auto call_1_1 = RtProtocolClass_construct_0x163b1e4();
             *(int64_t*)(&g_data_0x2599a20) = call_1_1;
             auto call_1_2 = sub_163b23c();
             auto vcall_1_3 = call_1_1->vfunc_8("RtIdProtocol", call_1_2, g_data_0x14f5948);
@@ -1762,7 +1762,7 @@ auto Sexy_RtIdProtocol_vfunc_0_0x14f58e4(void* arg0 = nullptr, void* arg1 = null
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599a20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163b1e4();
+            auto call_1_1 = RtProtocolClass_construct_0x163b1e4();
             *(int64_t*)(&g_data_0x2599a20) = call_1_1;
             auto call_1_2 = sub_163b23c();
             auto vcall_1_3 = call_1_1->vfunc_8("RtIdProtocol", call_1_2, g_data_0x14f5948);
@@ -19073,7 +19073,7 @@ auto sub_150a10c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ac8));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599ac8) = call_1_1;
             auto call_1_2 = sub_1523938();
             auto vcall_1_3 = call_1_1->vfunc_8("DeviceImage", call_1_2, g_data_0x150a1d4);
@@ -19091,7 +19091,7 @@ auto Sexy_DeviceImage_vfunc_0_0x150a170(void* arg0 = nullptr, void* arg1 = nullp
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ac8));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599ac8) = call_1_1;
             auto call_1_2 = sub_1523938();
             auto vcall_1_3 = call_1_1->vfunc_8("DeviceImage", call_1_2, g_data_0x150a1d4);
@@ -19432,7 +19432,7 @@ auto Sexy_DeviceImage_vfunc_63_0x150a79c(void* arg0 = nullptr, void* arg1 = null
                 x8 = (int64_t)(vcall_7_1);
             }
             auto vcall_8_1 = x8->vfunc_11(arg1);
-            auto vcall_8_2 = ((RtObject*)(this->ptr_150))->vfunc_12((this + 72), (this + 76));
+            auto vcall_8_2 = ((RtObject*)(this->ptr_150))->vfunc_12(&this->mWidth, &this->mHeight);
             x0 = (int64_t)(vcall_8_2);
             x8 = (int64_t)(0);
             goto loc_150a888;
@@ -19442,7 +19442,7 @@ auto Sexy_DeviceImage_vfunc_63_0x150a79c(void* arg0 = nullptr, void* arg1 = null
             this->ptr_150 = 0;
             x0 = (int64_t)(vcall_10_1);
         }
-        this->ptr_48 = 0;
+        this->mWidth = 0;
         x8 = (int64_t)(1);
         loc_150a888:
         this->u8_101 = ((int32_t)x8);
@@ -21119,7 +21119,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x2 = (int64_t)((((int32_t)((((int32_t)x8) | (((int32_t)x8) << 16)))) & ((int32_t)x18)));
             x3 = (int64_t)((((int32_t)(x15)) << 1));
             x4 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
-            x5 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x5 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x6 = (int64_t)(0x100);
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x15)));
@@ -21255,7 +21255,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
                 *(int32_t*)(x16) = ((int32_t)(v88_3));
             }
             x17 = (int64_t)((x17 & 0xffff));
-            if (((int32_t)x14) < ((int32_t)((((int32_t)(this->i32_4c)) - 1)))) {
+            if (((int32_t)x14) < ((int32_t)((((int32_t)(this->mHeight)) - 1)))) {
                 auto v90_1 = ((int32_t)(((int32_t)((((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0xc))) + 1))) * ((int32_t)x5))))) >> 8);
                 x5 = (int64_t)(v90_1);
                 if (((int32_t)(x5)) != 0) {
@@ -21411,7 +21411,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x18)));
             x20 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
-            x21 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x21 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x22 = (int64_t)(0x100);
             loc_150e000: // loop header
             auto v197_1 = ((int32_t)(((int32_t)((((int32_t)((((int32_t)((((uint32_t)(((int32_t)((x2 + x20)))) >> 8) & 0xff))) ^ 255))) * ((int32_t)x4))))) >> 8);
@@ -21490,7 +21490,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
                 *(int32_t*)(x16) = ((int32_t)(v76_3));
             }
             x17 = (int64_t)((x17 & 0xffff));
-            if (((int32_t)x14) < ((int32_t)((((int32_t)(this->i32_4c)) - 1)))) {
+            if (((int32_t)x14) < ((int32_t)((((int32_t)(this->mHeight)) - 1)))) {
                 if (((int32_t)x5) != 0) {
                     auto v79_1 = (((int32_t)((((int32_t)x5) * ((int32_t)x2)))) + (((int32_t)((((int32_t)(*(int32_t*)((char*)(x16) + (x13 << 2)))) & 0xff00))) * ((int32_t)((((int32_t)x4) - ((int32_t)x5))))));
                     auto v79_2 = (((int32_t)((((int32_t)x5) * ((int32_t)x0)))) + (((int32_t)((((int32_t)(*(int32_t*)((char*)(x16) + (x13 << 2)))) & ((int32_t)x18)))) * ((int32_t)((((int32_t)x4) - ((int32_t)x5))))));
@@ -21586,7 +21586,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x2 = (int64_t)((((int32_t)((((int32_t)x8) | (((int32_t)x8) << 16)))) & ((int32_t)x18)));
             x3 = (int64_t)((((int32_t)(x15)) << 1));
             x4 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
-            x5 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x5 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x6 = (int64_t)(0x100);
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x15)));
@@ -21638,7 +21638,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x1 = (int64_t)((1 - ((int32_t)x1)));
             x2 = (int64_t)((((int32_t)(x15)) << 1));
             x3 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
-            x4 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x4 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x5 = (int64_t)(0x100);
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x15)));
@@ -21694,7 +21694,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x2 = (int64_t)((((int32_t)((((int32_t)x8) | (((int32_t)x8) << 16)))) & ((int32_t)x18)));
             x3 = (int64_t)((((int32_t)(x15)) << 1));
             x4 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
-            x5 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x5 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x6 = (int64_t)(0x100);
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x15)));
@@ -21753,7 +21753,7 @@ auto Sexy_DeviceImage_vfunc_57_0x150c658(void* arg0 = nullptr, void* arg1 = null
             x7 = (int64_t)(((int32_t)(((uint32_t)(((d0 / d1)) * 65536.0)))));
             x12 = (int64_t)(((int32_t)(x12)));
             x13 = (int64_t)(((int32_t)(x18)));
-            x20 = (int64_t)((((int32_t)(this->i32_4c)) - 1));
+            x20 = (int64_t)((((int32_t)(this->mHeight)) - 1));
             x21 = (int64_t)(0x100);
             loc_150db08: // loop header
             x0 = (int64_t)((((((uint64_t)((x2 + x7)) >> 16) != 0) ? (x0 + (x13 << 1)) : x0) + (x12 << 1)));
@@ -21834,8 +21834,8 @@ auto Sexy_DeviceImage_vfunc_23_0x150e198(void* arg0 = nullptr, void* arg1 = null
         if (x0 != 0) {
             auto call_1_1 = operator_delete_array@plt(x0);
         }
-        this->i32_48 = ((int32_t)x21);
-        this->i32_4c = ((int32_t)x19);
+        this->mWidth = ((int32_t)x21);
+        this->mHeight = ((int32_t)x19);
         this->ptr_78 = 0;
         return this->vfunc_17() /* Sexy::DeviceImage::vfunc_17 */;
         // 0x150e198..0x150e1e4: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -22615,9 +22615,9 @@ auto Sexy_DeviceImage_vfunc_53_0x150ec14(void* arg0 = nullptr, void* arg1 = null
                             if (((int32_t)(x13)) > 0) goto loc_150fa44;
                         }
                         x9 = (int64_t)((((int32_t)x9) + 1));
-                        x15 = (int64_t)((x30 + (this->i32_48 << 2)));
+                        x15 = (int64_t)((x30 + (this->mWidth << 2)));
                         x23 = (int64_t)((x23 + ((*(int64_t*)((char*)(x27) + 0x120) << 1) & 0xfffffffffffffff8)));
-                        x24 = (int64_t)((x24 + this->i32_48));
+                        x24 = (int64_t)((x24 + this->mWidth));
                         if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_150fa28;
                         goto loc_1511fec;
                     }
@@ -34212,7 +34212,7 @@ auto Sexy_DeviceImage_vfunc_20_0x1521e88(void* arg0 = nullptr, void* arg1 = null
         x16 = (int64_t)((arg1 + (x11 * x17)));
         x28 = (int64_t)((((int32_t)(*(int32_t*)((char*)((arg1 + (x11 * x17))) + 0x8))) - 1));
         if ((((int32_t)(x4)) - 1) >= 0) {
-            auto v13_1 = (((int32_t)(*(int32_t*)((char*)(x16) + 0x4))) + (((int32_t)(this->i32_48)) * ((int32_t)(*(int32_t*)(x16)))));
+            auto v13_1 = (((int32_t)(*(int32_t*)((char*)(x16) + 0x4))) + (((int32_t)(this->mWidth)) * ((int32_t)(*(int32_t*)(x16)))));
             auto v13_2 = (((int32_t)((((int32_t)(*(int32_t*)((char*)(x16) + 0x4))) - ((int32_t)x21)))) + (((int32_t)((((int32_t)(*(int32_t*)(x16))) - ((int32_t)x20)))) * ((int32_t)x26)));
             x5 = (int64_t)(*(int32_t*)((char*)(arg3) + 0xc));
             x6 = (int64_t)((arg5 + ((int32_t)(v13_2))));
@@ -34250,7 +34250,7 @@ auto Sexy_DeviceImage_vfunc_20_0x1521e88(void* arg0 = nullptr, void* arg1 = null
             x4 = (int64_t)(*(int32_t*)((char*)((arg1 + (x11 * x14))) + 0x4));
             if (((int32_t)(*(int32_t*)(x0))) >= 1) {
                 auto v23_1 = (((int32_t)((((int32_t)x4) - ((int32_t)x21)))) + (((int32_t)((((int32_t)x3) - ((int32_t)x20)))) * ((int32_t)x26)));
-                auto v23_2 = (x12 + (((int64_t)(int32_t)(((int32_t)((((int32_t)x4) + (((int32_t)(this->i32_48)) * ((int32_t)x3))))))) << 2));
+                auto v23_2 = (x12 + (((int64_t)(int32_t)(((int32_t)((((int32_t)x4) + (((int32_t)(this->mWidth)) * ((int32_t)x3))))))) << 2));
                 x1 = (int64_t)(0);
                 x2 = (int64_t)((arg5 + ((int64_t)(int32_t)(((int32_t)(v23_1))))));
                 x3 = (int64_t)(v23_2);
@@ -34676,11 +34676,11 @@ auto sub_152282c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599ad0) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("Image", call_1_2, g_data_0x15228fc);
-            auto call_1_4 = sub_1522904();
+            auto call_1_4 = Image_registerClass_0x1522904();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         }
         return x0;
@@ -34695,11 +34695,11 @@ auto Sexy_Image_vfunc_0_0x1522894(void* arg0 = nullptr, void* arg1 = nullptr, vo
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599ad0) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("Image", call_1_2, g_data_0x15228fc);
-            auto call_1_4 = sub_1522904();
+            auto call_1_4 = Image_registerClass_0x1522904();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         }
         return x0;
@@ -34716,17 +34716,17 @@ auto sub_15228fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 // @ 0x1522904 (280 bytes, 70 instructions, sizeSource=fde)
 // calls: 0x1631720, 0x1631774, 0x1522904, 0x1640d3c, 0x1624024, 0x162413c, 0x531570, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_14f38d0-152e4f8.asm
-auto sub_1522904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Image_registerClass_0x1522904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_18 = 0, local_5 = 0, local_8 = 0;
         local_18 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x19 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         if (x19 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599ad0) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("Image", call_1_2, g_data_0x15228fc);
-            auto call_1_4 = sub_1522904();
+            auto call_1_4 = Image_registerClass_0x1522904();
             x19 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         }
         auto call_2_1 = sub_1640d3c();
@@ -34743,7 +34743,7 @@ auto sub_1522904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 local_1 = (int64_t)(0x67616d49);
                 local_10 = (int64_t)(0);
                 local_5 = (int64_t)(101);
-                auto vcall_4_1 = x0->vfunc_5(sp, g_data_0x1522a24, 112, 0);
+                auto vcall_4_1 = x0->vfunc_5(sp, &Image_buildSymbols_0x1522a24, 112, 0);
                 x0 = (int64_t)(vcall_4_1);
                 if ((((int32_t)(local_0)) & 1) != 0) {
                     auto call_5_1 = operator_delete@plt(local_10);
@@ -34772,27 +34772,27 @@ auto Sexy_Image_vfunc_1_0x1522a1c(void* arg0 = nullptr, void* arg1 = nullptr, vo
 // @ 0x1522a24 (2148 bytes, 537 instructions, sizeSource=fde)
 // calls: 0x1631720, 0x1631774, 0x1522904, 0x163b0dc, 0x531570, 0x161b388, 0x161b22c, 0x161b238, 0x161be6c, 0x5317e0, 0x53bb10, 0x52f110, 0x1b8abe4
 // listing: functions_asm/libPVZ2_14f38d0-152e4f8.asm
-auto sub_1522a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+auto Image_buildSymbols_0x1522a24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_21 = 0, local_27 = 0, local_28 = 0, local_2f = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_39 = 0, local_3b = 0, local_3d = 0, local_40 = 0, local_48 = 0, local_8 = 0;
         local_48 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2599ad0));
         if (x8 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)((char*)(x22) + 0xad0) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("Image", call_1_2, g_data_0x15228fc);
-            auto call_1_4 = sub_1522904();
+            auto call_1_4 = Image_registerClass_0x1522904();
             x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0xad0));
         }
         auto call_2_1 = sub_163b0dc(x8, arg1);
         x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0xad0));
         if (x8 == 0) {
-            auto call_3_1 = sub_1631720();
+            auto call_3_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)((char*)(x22) + 0xad0) = call_3_1;
             auto call_3_2 = sub_1631774();
             auto vcall_3_3 = call_3_1->vfunc_8("Image", call_3_2, g_data_0x15228fc);
-            auto call_3_4 = sub_1522904();
+            auto call_3_4 = Image_registerClass_0x1522904();
             x8 = (int64_t)(*(int64_t*)((char*)(x22) + 0xad0));
         }
         *(int64_t*)((char*)(arg1) + 0x88) = x8;
@@ -35178,9 +35178,9 @@ auto Sexy_Image_vfunc_2_0x1523548(void* arg0 = nullptr, void* arg1 = nullptr, vo
                 }
             }
         }
-        auto call_4_1 = RtWeakPtr_Reset_0x14d9154((this + 88));
-        if ((((int32_t)(this->u8_30)) & 1) != 0) {
-            auto call_5_1 = operator_delete@plt(this->ptr_40);
+        auto call_4_1 = RtWeakPtr_Reset_0x14d9154(&this->mAtlasImage);
+        if ((((int32_t)(this->mFilePath)) & 1) != 0) {
+            auto call_5_1 = operator_delete@plt(this->mFilePath_data);
         }
         this->vtable = &vtable_Sexy_BaseResource;
         auto call_6_1 = RtWeakPtr_Reset_0x14d9154((this + 16));
@@ -35429,7 +35429,7 @@ auto sub_1523938(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599b10));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599b10) = call_1_1;
             auto call_1_2 = sub_152282c();
             auto vcall_1_3 = call_1_1->vfunc_8("MemoryImage", call_1_2, g_data_0x1523a00);
@@ -35447,7 +35447,7 @@ auto Sexy_MemoryImage_vfunc_0_0x152399c(void* arg0 = nullptr, void* arg1 = nullp
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599b10));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599b10) = call_1_1;
             auto call_1_2 = sub_152282c();
             auto vcall_1_3 = call_1_1->vfunc_8("MemoryImage", call_1_2, g_data_0x1523a00);
@@ -36217,7 +36217,7 @@ auto sub_1524578(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             auto v1_3 = (((uint32_t)(((int32_t)(v1_2))) & ~0xffULL) | (((uint32_t)(((int32_t)((((int32_t)(v1_1)) + 127)))) >> 8) & 0xffULL));
             nzcv = arm64_fcmp_nzcv(fabs((d11 - d9)), fabs((d10 - d8))); // 0x1524634
             x8 = (int64_t)((((int32_t)(v1_3)) | 0xff000000));
-            x9 = (int64_t)(this->i32_48);
+            x9 = (int64_t)(this->mWidth);
             d0 = (double)((d11 - d9));
             d1 = (double)((d10 - d8));
             if (fabs(d0) >= fabs(d1)) goto loc_15246ec;
@@ -36237,7 +36237,7 @@ auto sub_1524578(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         nzcv = arm64_fcmp_nzcv(fabs((d11 - d9)), fabs((d10 - d8))); // 0x15246c4
         x8 = (int64_t)((((int32_t)(v4_6)) | 0xff000000));
         x9 = (int64_t)((0x100 - ((int32_t)x9)));
-        x10 = (int64_t)(this->i32_48);
+        x10 = (int64_t)(this->mWidth);
         d0 = (double)((d11 - d9));
         d1 = (double)((d10 - d8));
         if (fabs(d0) < fabs(d1)) {
@@ -36527,7 +36527,7 @@ auto sub_1524bfc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         x8 = (int64_t)((((int32_t)(((int32_t)(((int32_t)(v0_5))) >> 7))) + ((uint32_t)(((int32_t)(v0_5))) >> 31)));
         x9 = (int64_t)((((int32_t)(((int32_t)(((int32_t)(v0_6))) >> 7))) + ((uint32_t)(((int32_t)(v0_6))) >> 31)));
         x10 = (int64_t)((((int32_t)(((int32_t)(((int32_t)(v0_7))) >> 7))) + ((uint32_t)(((int32_t)(v0_7))) >> 31)));
-        x11 = (int64_t)(this->i32_48);
+        x11 = (int64_t)(this->mWidth);
         x21 = (int64_t)(this->ptr_c0);
         d0 = (double)((farg3 - farg1));
         d1 = (double)((farg2 - farg0));
@@ -36765,9 +36765,9 @@ auto sub_1525104(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         d1 = (double)(((((int32_t)((((int32_t)(v0_6)) - ((int32_t)(v0_3))))) < 0) ? (-(d3 - d4)) : (d3 - d4))); // 0x15251b4
         float fv0_8 = ((1.0f - fabsf(((float)((d4 - ((double)((int32_t)(((int32_t)(v0_3)))))))))) * (1.0f - fabsf(((float)((prev_d1_0_7 - ((double)((int32_t)(((int32_t)(v0_5)))))))))));
         auto v0_9 = ((((int32_t)((((int32_t)(v0_6)) - ((int32_t)(v0_3))))) >= 0) ? ((int32_t)((((int32_t)(v0_6)) - ((int32_t)(v0_3))))) : (-((int32_t)((((int32_t)(v0_6)) - ((int32_t)(v0_3)))))));
-        auto v0_10 = (vcall_0_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(v0_3)) + (((int32_t)(this->i32_48)) * ((int32_t)(v0_5)))))))) << 2));
+        auto v0_10 = (vcall_0_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(v0_3)) + (((int32_t)(this->mWidth)) * ((int32_t)(v0_5)))))))) << 2));
         x0 = (int64_t)(call_0_2);
-        x8 = (int64_t)(this->i32_48);
+        x8 = (int64_t)(this->mWidth);
         x9 = (int64_t)(v0_6);
         x10 = (int64_t)(v0_4);
         x11 = (int64_t)(v0_10);
@@ -36954,7 +36954,7 @@ auto sub_1525104(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int32_t*)(x11) = ((int32_t)(v42_9));
             }
             x12 = (int64_t)((x12 & 0xffff));
-            if (((int32_t)x15) < ((int32_t)((((int32_t)(this->i32_4c)) - 1)))) {
+            if (((int32_t)x15) < ((int32_t)((((int32_t)(this->mHeight)) - 1)))) {
                 auto v44_1 = ((int32_t)(((int32_t)((((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0xc))) + 1))) * ((int32_t)x4))))) >> 8);
                 x4 = (int64_t)(v44_1);
                 if (((int32_t)(x4)) != 0) {
@@ -37040,7 +37040,7 @@ auto sub_1525104(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int32_t*)(x11) = ((int32_t)(v30_8));
             }
             x12 = (int64_t)((x12 & 0xffff));
-            if (((int32_t)x15) < ((int32_t)((((int32_t)(this->i32_4c)) - 1)))) {
+            if (((int32_t)x15) < ((int32_t)((((int32_t)(this->mHeight)) - 1)))) {
                 if (((int32_t)x4) != 0) {
                     auto v33_1 = (((int32_t)((((int32_t)(((uint32_t)(((int32_t)(*(int32_t*)((char*)(x11) + (x8 << 2))))) >> 24))) ^ 255))) * ((int32_t)x4));
                     auto v33_2 = (((int32_t)(((uint64_t)(((uint64_t)(uint32_t)(((int32_t)(v33_1))) * (uint64_t)(uint32_t)(((int32_t)x1)))) >> 39))) + ((int32_t)(((uint32_t)(((int32_t)(*(int32_t*)((char*)(x11) + (x8 << 2))))) >> 24))));
@@ -37114,7 +37114,7 @@ auto Sexy_MemoryImage_vfunc_18_0x1525b68(void* arg0 = nullptr, void* arg1 = null
         x8 = (int64_t)(this->ptr_78);
         if (x8 != 0) {
             this->u16_99 = 0;
-            x9 = (int64_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))));
+            x9 = (int64_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))));
             if (((int32_t)(x9)) < 1) goto loc_1525b88;
             x10 = (int64_t)(1);
             loc_1525bd4: // loop header
@@ -37223,12 +37223,12 @@ auto Sexy_MemoryImage_vfunc_9_0x1525c80(void* arg0 = nullptr, void* arg1 = nullp
             }
             local_0 = (int64_t)(x14);
             auto vcall_7_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
-            auto v7_2 = ((uint64_t)(((unsigned __int128)(uint64_t)((this->i32_4c * this->i32_48)) * (unsigned __int128)(uint64_t)(4)) >> 64));
-            auto call_7_3 = operator_new_array@plt(((0 == v7_2) ? ((this->i32_4c * this->i32_48) << 2) : (~0)));
+            auto v7_2 = ((uint64_t)(((unsigned __int128)(uint64_t)((this->mHeight * this->mWidth)) * (unsigned __int128)(uint64_t)(4)) >> 64));
+            auto call_7_3 = operator_new_array@plt(((0 == v7_2) ? ((this->mHeight * this->mWidth) << 2) : (~0)));
             x0 = (int64_t)(call_7_3);
-            x12 = (int64_t)((((int32_t)((this->i32_4c * this->i32_48))) - 1));
+            x12 = (int64_t)((((int32_t)((this->mHeight * this->mWidth))) - 1));
             x20 = (int64_t)(vcall_7_1);
-            x21 = (int64_t)((this->i32_4c * this->i32_48));
+            x21 = (int64_t)((this->mHeight * this->mWidth));
             if (x12 >= 0) {
                 x2 = (int64_t)(local_c);
                 x3 = (int64_t)(local_0);
@@ -37369,13 +37369,13 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0, d5 = 0.0, d6 = 0.0, d7 = 0.0, d16 = 0.0, d17 = 0.0, d18 = 0.0;
         auto vcall_0_1 = this->vfunc_18() /* Sexy::MemoryImage::vfunc_18 */;
         if (this->ptr_a8 == 0) {
-            auto v1_1 = ((((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) : (~0));
+            auto v1_1 = ((((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) >= 0) ? ((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) : (~0));
             auto call_1_2 = operator_new_array@plt(v1_1);
             this->ptr_a8 = call_1_2;
             x8 = (int64_t)(call_1_2);
             x9 = (int64_t)(this->ptr_88);
-            x20 = (int64_t)(this->i32_48);
-            x21 = (int64_t)(this->i32_4c);
+            x20 = (int64_t)(this->mWidth);
+            x21 = (int64_t)(this->mHeight);
             if (x9 != 0) {
                 if (((int32_t)x20) == 1) goto loc_152627c;
                 if (((int32_t)x21) < 1) {
@@ -37456,7 +37456,7 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
                         if (x18 > 0) goto loc_152620c;
                         loc_1526220:
                         x8 = (int64_t)(x17);
-                        x20 = (int64_t)(this->i32_48);
+                        x20 = (int64_t)(this->mWidth);
                     }
                     x17 = (int64_t)(1);
                     if (((int32_t)x14) == ((int32_t)x20)) {
@@ -37464,14 +37464,14 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
                             *(uint8_t*)(x8) = 1;
                             x8 = (int64_t)((x8 + 0x1));
                             x17 = (int64_t)(1);
-                            x20 = (int64_t)(this->i32_48);
+                            x20 = (int64_t)(this->mWidth);
                         }
                     }
                     loc_1526248:
                     x11 = (int64_t)((x11 + 1));
                     x16 = (int64_t)(((int32_t)x15));
                     if (((int32_t)x14) < ((int32_t)x20)) goto loc_1526130;
-                    x21 = (int64_t)(this->i32_4c);
+                    x21 = (int64_t)(this->mHeight);
                 }
                 x10 = (int64_t)((((int32_t)x10) + 1));
                 if (((int32_t)(x10)) < ((int32_t)x21)) goto loc_1526104;
@@ -37488,8 +37488,8 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
         auto vcall_29_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
         x0 = (int64_t)(vcall_29_1);
         x8 = (int64_t)(this->ptr_a8);
-        x20 = (int64_t)(this->i32_48);
-        x21 = (int64_t)(this->i32_4c);
+        x20 = (int64_t)(this->mWidth);
+        x21 = (int64_t)(this->mHeight);
         if (((int32_t)(x20)) == 1) goto loc_152627c;
         loc_15262c0:
         if (((int32_t)x21) < 1) goto loc_152628c;
@@ -37561,7 +37561,7 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
                 if (x17 > 0) goto loc_15263f8;
                 loc_152640c:
                 x8 = (int64_t)(x16);
-                x20 = (int64_t)(this->i32_48);
+                x20 = (int64_t)(this->mWidth);
             }
             x16 = (int64_t)(1);
             if (((int32_t)x13) == ((int32_t)x20)) {
@@ -37569,14 +37569,14 @@ auto Sexy_MemoryImage_vfunc_10_0x1526070(void* arg0 = nullptr, void* arg1 = null
                     *(uint8_t*)(x8) = 1;
                     x8 = (int64_t)((x8 + 0x1));
                     x16 = (int64_t)(1);
-                    x20 = (int64_t)(this->i32_48);
+                    x20 = (int64_t)(this->mWidth);
                 }
             }
             loc_1526434:
             x12 = (int64_t)((x12 + 4));
             x15 = (int64_t)(((int32_t)x14));
             if (((int32_t)x13) < ((int32_t)x20)) goto loc_1526320;
-            x21 = (int64_t)(this->i32_4c);
+            x21 = (int64_t)(this->mHeight);
         }
         x0 = (int64_t)(x12);
         x9 = (int64_t)((((int32_t)x9) + 1));
@@ -37596,12 +37596,12 @@ auto Sexy_MemoryImage_vfunc_11_0x152645c(void* arg0 = nullptr, void* arg1 = null
             auto vcall_1_1 = this->vfunc_9() /* Sexy::MemoryImage::vfunc_9 */;
             x20 = (int64_t)(vcall_1_1);
             if (this->ptr_88 != 0) {
-                auto v2_1 = ((((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) : (~0));
+                auto v2_1 = ((((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) >= 0) ? ((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) : (~0));
                 auto call_2_2 = operator_new_array@plt(v2_1);
                 this->ptr_b0 = call_2_2;
                 x0 = (int64_t)(call_2_2);
-                x21 = (int64_t)(this->i32_48);
-                x22 = (int64_t)(this->i32_4c);
+                x21 = (int64_t)(this->mWidth);
+                x22 = (int64_t)(this->mHeight);
                 if (((int32_t)(x21)) == 1) goto loc_152666c;
                 if (((int32_t)x22) < 1) {
                     loc_1526678:
@@ -37675,7 +37675,7 @@ auto Sexy_MemoryImage_vfunc_11_0x152645c(void* arg0 = nullptr, void* arg1 = null
                         if (x15 > 0) goto loc_15265e4;
                         loc_15265f8:
                         x0 = (int64_t)(x14);
-                        x21 = (int64_t)(this->i32_48);
+                        x21 = (int64_t)(this->mWidth);
                     }
                     x14 = (int64_t)(1);
                     if (((int32_t)x11) == ((int32_t)x21)) {
@@ -37683,26 +37683,26 @@ auto Sexy_MemoryImage_vfunc_11_0x152645c(void* arg0 = nullptr, void* arg1 = null
                             *(uint8_t*)(x0) = 1;
                             x0 = (int64_t)((x0 + 0x1));
                             x14 = (int64_t)(1);
-                            x21 = (int64_t)(this->i32_48);
+                            x21 = (int64_t)(this->mWidth);
                         }
                     }
                     loc_1526620:
                     x10 = (int64_t)((x10 + 1));
                     x13 = (int64_t)(((int32_t)x12));
                     if (((int32_t)x11) < ((int32_t)x21)) goto loc_1526514;
-                    x22 = (int64_t)(this->i32_4c);
+                    x22 = (int64_t)(this->mHeight);
                 }
                 x8 = (int64_t)((((int32_t)x8) + 1));
                 x11 = (int64_t)(x10);
                 if (((int32_t)(x8)) < ((int32_t)x22)) goto loc_15264f0;
                 goto loc_1526678;
             }
-            auto v25_1 = ((((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) : (~0));
+            auto v25_1 = ((((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) >= 0) ? ((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) : (~0));
             auto call_25_2 = operator_new_array@plt(v25_1);
             this->ptr_b0 = call_25_2;
             x0 = (int64_t)(call_25_2);
-            x21 = (int64_t)(this->i32_48);
-            x22 = (int64_t)(this->i32_4c);
+            x21 = (int64_t)(this->mWidth);
+            x22 = (int64_t)(this->mHeight);
             if (((int32_t)(x21)) != 1) goto loc_152668c;
             loc_152666c:
             auto call_26_1 = memset@plt(x0, 1, ((int32_t)(x22)));
@@ -37776,7 +37776,7 @@ auto Sexy_MemoryImage_vfunc_11_0x152645c(void* arg0 = nullptr, void* arg1 = null
                 if (x15 > 0) goto loc_15267ac;
                 loc_15267c0:
                 x0 = (int64_t)(x14);
-                x21 = (int64_t)(this->i32_48);
+                x21 = (int64_t)(this->mWidth);
             }
             x14 = (int64_t)(1);
             if (((int32_t)x11) == ((int32_t)x21)) {
@@ -37784,14 +37784,14 @@ auto Sexy_MemoryImage_vfunc_11_0x152645c(void* arg0 = nullptr, void* arg1 = null
                     *(uint8_t*)(x0) = 1;
                     x0 = (int64_t)((x0 + 0x1));
                     x14 = (int64_t)(1);
-                    x21 = (int64_t)(this->i32_48);
+                    x21 = (int64_t)(this->mWidth);
                 }
             }
             loc_15267e8:
             x10 = (int64_t)((x10 + 4));
             x13 = (int64_t)(((int32_t)x12));
             if (((int32_t)x11) < ((int32_t)x21)) goto loc_15266e0;
-            x22 = (int64_t)(this->i32_4c);
+            x22 = (int64_t)(this->mHeight);
         }
         x8 = (int64_t)((((int32_t)x8) + 1));
         x20 = (int64_t)(x10);
@@ -37970,8 +37970,8 @@ auto Sexy_MemoryImage_vfunc_22_0x1526a54(void* arg0 = nullptr, void* arg1 = null
                 auto call_4_1 = operator_delete_array@plt(x0);
             }
             this->ptr_88 = 0;
-            if (((int32_t)(this->i32_48)) == ((int32_t)x23)) {
-                if (((int32_t)(this->i32_4c)) == ((int32_t)x22)) {
+            if (((int32_t)(this->mWidth)) == ((int32_t)x23)) {
+                if (((int32_t)(this->mHeight)) == ((int32_t)x22)) {
                     x0 = (int64_t)(this->ptr_78);
                     if (x0 == 0) goto loc_1526adc;
                     x24 = (int64_t)((((int32_t)x22) * ((int32_t)x23)));
@@ -37987,13 +37987,13 @@ auto Sexy_MemoryImage_vfunc_22_0x1526a54(void* arg0 = nullptr, void* arg1 = null
             auto v11_2 = ((0 == v11_1) ? (((int64_t)((uint64_t)((((int32_t)((((int32_t)x22) * ((int32_t)x23)))) + 1)) << 32)) >> 30) : (~0));
             auto call_11_3 = operator_new_array@plt(v11_2);
             this->ptr_78 = call_11_3;
-            this->i32_48 = ((int32_t)x23);
-            this->i32_4c = ((int32_t)x22);
+            this->mWidth = ((int32_t)x23);
+            this->mHeight = ((int32_t)x22);
             x0 = (int64_t)(call_11_3);
             x24 = (int64_t)((((int32_t)x22) * ((int32_t)x23)));
             loc_1526b08:
             auto call_12_1 = memcpy@plt(x0, arg1, (((int64_t)((uint64_t)(x24) << 32)) >> 30));
-            *(int32_t*)((char*)(this->ptr_78) + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))))) << 2)) = 0x4beefade;
+            *(int32_t*)((char*)(this->ptr_78) + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))))) << 2)) = 0x4beefade;
             auto vcall_12_2 = this->vfunc_17() /* Sexy::MemoryImage::vfunc_17 */;
             x0 = (int64_t)(vcall_12_2);
             if ((((int32_t)x20) & 1) != 0) {
@@ -38017,8 +38017,8 @@ auto Sexy_MemoryImage_vfunc_23_0x1526b74(void* arg0 = nullptr, void* arg1 = null
             auto call_1_1 = operator_delete_array@plt(x0);
         }
         this->ptr_78 = 0;
-        this->i32_48 = ((int32_t)x21);
-        this->i32_4c = ((int32_t)x20);
+        this->mWidth = ((int32_t)x21);
+        this->mHeight = ((int32_t)x20);
         this->u16_99 = 257;
         return this->vfunc_17() /* Sexy::MemoryImage::vfunc_17 */;
         // 0x1526b74..0x1526bc8: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -38033,13 +38033,13 @@ auto Sexy_MemoryImage_vfunc_24_0x1526bc8(void* arg0 = nullptr, void* arg1 = null
         int64_t local_8 = 0;
         local_8 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
         if (this->ptr_78 == 0) {
-            auto v1_1 = ((uint64_t)(((unsigned __int128)(uint64_t)(((this->i32_4c * this->i32_48) + 1)) * (unsigned __int128)(uint64_t)(4)) >> 64));
-            auto call_1_2 = operator_new_array@plt(((0 == v1_1) ? (((this->i32_4c * this->i32_48) + 1) << 2) : (~0)));
+            auto v1_1 = ((uint64_t)(((unsigned __int128)(uint64_t)(((this->mHeight * this->mWidth) + 1)) * (unsigned __int128)(uint64_t)(4)) >> 64));
+            auto call_1_2 = operator_new_array@plt(((0 == v1_1) ? (((this->mHeight * this->mWidth) + 1) << 2) : (~0)));
             this->ptr_78 = call_1_2;
-            *(int32_t*)((char*)(call_1_2) + (((int64_t)(int32_t)(((int32_t)((this->i32_4c * this->i32_48))))) << 2)) = 0x4beefade;
+            *(int32_t*)((char*)(call_1_2) + (((int64_t)(int32_t)(((int32_t)((this->mHeight * this->mWidth))))) << 2)) = 0x4beefade;
             x0 = (int64_t)(this->ptr_88);
             x8 = (int64_t)(call_1_2);
-            x22 = (int64_t)(((int32_t)((this->i32_4c * this->i32_48))));
+            x22 = (int64_t)(((int32_t)((this->mHeight * this->mWidth))));
             if (x0 != 0) {
                 x9 = (int64_t)(this->ptr_90);
                 if (((int32_t)x22) < 1) goto loc_1526d40;
@@ -38056,7 +38056,7 @@ auto Sexy_MemoryImage_vfunc_24_0x1526bc8(void* arg0 = nullptr, void* arg1 = null
             if (this->ptr_a0 != 0) {
                 auto vcall_7_1 = ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)(0x2599998)) + 0x20)))->vfunc_20();
                 x0 = (int64_t)(vcall_7_1);
-                x8 = (int64_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))));
+                x8 = (int64_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))));
                 if (((int32_t)(x8)) < 1) goto loc_1526e18;
                 x9 = (int64_t)(*(int32_t*)((char*)(x0) + 0x4));
                 x10 = (int64_t)(*(int32_t*)((char*)(x0) + 0x8));
@@ -38099,8 +38099,8 @@ auto Sexy_MemoryImage_vfunc_24_0x1526bc8(void* arg0 = nullptr, void* arg1 = null
                     if ((((int32_t)(vcall_19_2)) & 1) != 0) goto loc_1526e18;
                 }
             }
-            auto call_20_1 = RtObjectIdMgr_GetInstance_0x14d925c((this + 88));
-            x20 = (int64_t)((this + 88));
+            auto call_20_1 = RtObjectIdMgr_GetInstance_0x14d925c(&this->mAtlasImage);
+            x20 = (int64_t)(&this->mAtlasImage);
             if ((((int32_t)(call_20_1)) & 1) == 0) goto loc_1526f2c;
             auto call_21_1 = RtObjectIdMgr_GetInstance_0x14ead90();
             auto call_21_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_21_1, x20, /* sret_x8= */ sp);
@@ -38166,19 +38166,19 @@ auto Sexy_MemoryImage_vfunc_24_0x1526bc8(void* arg0 = nullptr, void* arg1 = null
             if (x20 != 0) {
                 auto vcall_38_1 = x20->vfunc_24();
                 x0 = (int64_t)(vcall_38_1);
-                if (((int32_t)(this->i32_4c)) < 1) goto loc_1526e18;
-                auto v39_1 = (((int32_t)(this->i32_60)) + (((int32_t)(*(int32_t*)((char*)(x20) + 0x48))) * ((int32_t)(this->i32_64))));
-                x8 = (int64_t)(this->i32_48);
+                if (((int32_t)(this->mHeight)) < 1) goto loc_1526e18;
+                auto v39_1 = (((int32_t)(this->mAtlasStartX)) + (((int32_t)(*(int32_t*)((char*)(x20) + 0x48))) * ((int32_t)(this->mAtlasStartY))));
+                x8 = (int64_t)(this->mWidth);
                 x21 = (int64_t)(this->ptr_78);
                 x22 = (int64_t)((x0 + (((int64_t)(int32_t)(((int32_t)(v39_1)))) << 2)));
                 x24 = (int64_t)(0);
                 loc_1526ef8: // loop header
                 auto call_40_1 = memcpy@plt(x21, x22, (((int64_t)((uint64_t)(x8) << 32)) >> 30));
-                x8 = (int64_t)(((int32_t)(this->i32_48)));
-                x21 = (int64_t)((x21 + (((int32_t)(this->i32_48)) << 2)));
+                x8 = (int64_t)(((int32_t)(this->mWidth)));
+                x21 = (int64_t)((x21 + (((int32_t)(this->mWidth)) << 2)));
                 x22 = (int64_t)((x22 + (*(int32_t*)((char*)(x20) + 0x48) << 2)));
                 x24 = (int64_t)((((int32_t)x24) + 1));
-                if (((int32_t)(x24)) < ((int32_t)(this->i32_4c))) goto loc_1526ef8;
+                if (((int32_t)(x24)) < ((int32_t)(this->mHeight))) goto loc_1526ef8;
                 goto loc_1526e18;
             }
         }
@@ -38215,7 +38215,7 @@ auto Sexy_MemoryImage_vfunc_25_0x1526f64(void* arg0 = nullptr, void* arg1 = null
             x11 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x8));
             loc_1526fbc: // loop header
             if (((int32_t)x11) >= 1) {
-                auto v4_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->i32_48)) * ((int32_t)x9))))))) << 2));
+                auto v4_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->mWidth)) * ((int32_t)x9))))))) << 2));
                 x8 = (int64_t)(0);
                 x10 = (int64_t)(v4_1);
                 loc_1526fd8: // loop header
@@ -38241,7 +38241,7 @@ auto Sexy_MemoryImage_vfunc_25_0x1526f64(void* arg0 = nullptr, void* arg1 = null
             x18 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x8));
             loc_1527038: // loop header
             if (((int32_t)x18) >= 1) {
-                auto v12_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->i32_48)) * ((int32_t)x17))))))) << 2));
+                auto v12_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->mWidth)) * ((int32_t)x17))))))) << 2));
                 x8 = (int64_t)(0);
                 x10 = (int64_t)(v12_1);
                 loc_1527054: // loop header
@@ -38287,7 +38287,7 @@ auto Sexy_MemoryImage_vfunc_26_0x15270f8(void* arg0 = nullptr, void* arg1 = null
             x11 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x4));
             loc_152712c: // loop header
             if (((int32_t)x9) >= 1) {
-                auto v3_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->i32_48)) * ((int32_t)x8))))))) << 2));
+                auto v3_1 = (x0 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)(arg1))) + (((int32_t)(this->mWidth)) * ((int32_t)x8))))))) << 2));
                 x10 = (int64_t)(0);
                 x11 = (int64_t)(v3_1);
                 loc_1527148: // loop header
@@ -38346,12 +38346,12 @@ auto Sexy_MemoryImage_vfunc_21_0x1527224(void* arg0 = nullptr, void* arg1 = null
         auto vcall_0_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
         x0 = (int64_t)(vcall_0_1);
         if (x0 != 0) {
-            if (((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) >= 1) {
+            if (((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) >= 1) {
                 x8 = (int64_t)(0);
                 loc_1527258: // loop header
                 *(int32_t*)((char*)(x0) + (x8 << 2)) = 0;
                 x8 = (int64_t)((x8 + 1));
-                if (((int32_t)(x8)) < ((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48)))))) goto loc_1527258;
+                if (((int32_t)(x8)) < ((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth)))))) goto loc_1527258;
             }
             return this->vfunc_17() /* Sexy::MemoryImage::vfunc_17 */;
         }
@@ -38382,7 +38382,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 if (x26 != 0) {
                     auto vcall_3_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
                     auto v3_2 = (*(int64_t*)((char*)(x23) + 0x90) + (*(int32_t*)((char*)(arg1) + 0x48) * *(int32_t*)((char*)(arg4) + 0x4)));
-                    auto v3_3 = ((vcall_3_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->i32_48)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
+                    auto v3_3 = ((vcall_3_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->mWidth)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
                     auto call_3_4 = sub_153bc90(&local_8, 1);
                     auto call_3_5 = sub_153c0b8(arg5, &local_8);
                     x24 = (int64_t)(v3_3);
@@ -38413,7 +38413,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
                     }
                     x9 = (int64_t)((((int32_t)x9) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x25 = (int64_t)((x25 + *(int32_t*)((char*)(arg1) + 0x48)));
                     if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_152737c;
                     goto loc_1527ac0;
@@ -38421,7 +38421,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 auto vcall_13_1 = x23->vfunc_24();
                 auto vcall_13_2 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
                 auto v13_3 = (vcall_13_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0x48))) * ((int32_t)(*(int32_t*)((char*)(arg4) + 0x4)))))))) << 2));
-                auto v13_4 = ((vcall_13_2 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->i32_48)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
+                auto v13_4 = ((vcall_13_2 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->mWidth)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
                 auto call_13_5 = sub_153bc90(&local_8, 1);
                 auto call_13_6 = sub_153c0b8(arg5, &local_8);
                 x24 = (int64_t)(v13_4);
@@ -38451,7 +38451,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
                     }
                     x9 = (int64_t)((((int32_t)x9) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x25 = (int64_t)((x25 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                     if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_15274b0;
                     goto loc_1527ac0;
@@ -38492,7 +38492,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
                     }
                     x9 = (int64_t)((((int32_t)x9) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x25 = (int64_t)((x25 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                     if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_1527728;
                     goto loc_1527ac0;
@@ -38519,7 +38519,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
                     }
                     x9 = (int64_t)((((int32_t)x9) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x25 = (int64_t)((x25 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                     if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_1527a1c;
                 }
@@ -38567,7 +38567,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
             }
             x9 = (int64_t)((((int32_t)x9) + 1));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x25 = (int64_t)((x25 + *(int32_t*)((char*)(arg1) + 0x48)));
             if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_15275e0;
             goto loc_1527ac0;
@@ -38594,7 +38594,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
             }
             x9 = (int64_t)((((int32_t)x9) + 1));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x25 = (int64_t)((x25 + *(int32_t*)((char*)(arg1) + 0x48)));
             if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_15278b4;
         }
@@ -38619,7 +38619,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
             }
             x9 = (int64_t)((((int32_t)x9) + 1));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x25 = (int64_t)((x25 + *(int32_t*)((char*)(arg1) + 0x48)));
             if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_15277fc;
         }
@@ -38644,7 +38644,7 @@ auto sub_1527294(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 x8 = (int64_t)(*(int32_t*)((char*)(arg4) + 0xc));
             }
             x9 = (int64_t)((((int32_t)x9) + 1));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x25 = (int64_t)((x25 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
             if (((int32_t)(x9)) < ((int32_t)x8)) goto loc_152796c;
         }
@@ -38677,7 +38677,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 if (x27 != 0) {
                     auto v3_1 = (*(int64_t*)((char*)(x23) + 0x90) + (*(int32_t*)((char*)(arg1) + 0x48) * *(int32_t*)((char*)(arg4) + 0x4)));
                     auto vcall_3_2 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
-                    auto v3_3 = ((vcall_3_2 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->i32_48)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
+                    auto v3_3 = ((vcall_3_2 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->mWidth)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
                     x24 = (int64_t)(v3_3);
                     x28 = (int64_t)((v3_1 + *(int32_t*)(arg4)));
                     if (((int32_t)(this->u8_9a)) == 0) {
@@ -38718,7 +38718,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         if (((int32_t)(x12)) < ((int32_t)x13)) goto loc_1527c20;
                     }
                     x8 = (int64_t)((((int32_t)x8) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x28 = (int64_t)((x28 + *(int32_t*)((char*)(arg1) + 0x48)));
                     if (((int32_t)(x8)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_1527c14;
                     goto loc_15289f0;
@@ -38726,7 +38726,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 auto vcall_16_1 = x23->vfunc_24();
                 auto v16_2 = (vcall_16_1 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0x48))) * ((int32_t)(*(int32_t*)((char*)(arg4) + 0x4)))))))) << 2));
                 auto vcall_16_3 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
-                auto v16_4 = ((vcall_16_3 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->i32_48)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
+                auto v16_4 = ((vcall_16_3 + (((int64_t)(int32_t)(((int32_t)((((int32_t)(this->mWidth)) * ((int32_t)x25)))))) << 2)) + (((int64_t)(int32_t)(((int32_t)x24))) << 2));
                 x24 = (int64_t)(v16_4);
                 x27 = (int64_t)((v16_2 + (((int32_t)(*(int32_t*)(arg4))) << 2)));
                 if (((int32_t)(this->u8_9a)) == 0) {
@@ -38768,7 +38768,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         if (((int32_t)(x12)) < ((int32_t)x13)) goto loc_1527d9c;
                     }
                     x8 = (int64_t)((((int32_t)x8) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x27 = (int64_t)((x27 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                     if (((int32_t)(x8)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_1527d90;
                     goto loc_15289f0;
@@ -38812,7 +38812,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                             if (((int32_t)(x15)) < ((int32_t)x16)) goto loc_1527fec;
                         }
                         x10 = (int64_t)((((int32_t)x10) + 1));
-                        x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                        x24 = (int64_t)((x24 + (this->mWidth << 2)));
                         x27 = (int64_t)((x27 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                         if (((int32_t)(x10)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_1527fe0;
                         goto loc_15289f0;
@@ -38854,7 +38854,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                         if (((int32_t)(x16)) < ((int32_t)x17)) goto loc_1528244;
                     }
                     x10 = (int64_t)((((int32_t)x10) + 1));
-                    x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                    x24 = (int64_t)((x24 + (this->mWidth << 2)));
                     x27 = (int64_t)((x27 + (*(int32_t*)((char*)(arg1) + 0x48) << 2)));
                     if (((int32_t)(x10)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_1528238;
                 }
@@ -38904,7 +38904,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                     if (((int32_t)(x15)) < ((int32_t)x16)) goto loc_1527eb0;
                 }
                 x10 = (int64_t)((((int32_t)x10) + 1));
-                x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+                x24 = (int64_t)((x24 + (this->mWidth << 2)));
                 x28 = (int64_t)((x28 + *(int32_t*)((char*)(arg1) + 0x48)));
                 if (((int32_t)(x10)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_1527ea4;
                 goto loc_15289f0;
@@ -38945,7 +38945,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 if (((int32_t)(x16)) < ((int32_t)x17)) goto loc_1528108;
             }
             x10 = (int64_t)((((int32_t)x10) + 1));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x28 = (int64_t)((x28 + *(int32_t*)((char*)(arg1) + 0x48)));
             if (((int32_t)(x10)) < ((int32_t)(*(int32_t*)((char*)(arg4) + 0xc)))) goto loc_15280fc;
         }
@@ -39036,7 +39036,7 @@ auto sub_1527b04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             }
             x8 = (int64_t)((((int32_t)x8) + 1));
             x10 = (int64_t)((x10 + ((int32_t)(x17))));
-            x24 = (int64_t)((x24 + (this->i32_48 << 2)));
+            x24 = (int64_t)((x24 + (this->mWidth << 2)));
             x28 = (int64_t)((x28 + ((int32_t)(x17))));
             if (((int32_t)(x8)) < ((int32_t)x14)) goto loc_1528380;
         }
@@ -41671,7 +41671,7 @@ auto sub_152c5e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 auto call_2_4 = sub_153c0b8(arg4, &local_8);
                 x22 = (int64_t)(vcall_2_2);
                 x25 = (int64_t)(vcall_2_1);
-                x27 = (int64_t)(this->i32_48);
+                x27 = (int64_t)(this->mWidth);
                 x28 = (int64_t)(*(int32_t*)((char*)(arg2) + 0x4));
                 s8 = (float)(*(float*)((char*)(arg3) + 0xc));
                 s9 = (float)(*(float*)((char*)(arg3) + 0x4));
@@ -41720,7 +41720,7 @@ auto sub_152c5e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                             if (((int32_t)(x12)) < ((int32_t)x14)) goto loc_152c714;
                         }
                         x8 = (int64_t)((((int32_t)x8) + 1));
-                        x10 = (int64_t)((x10 + (this->i32_48 << 2)));
+                        x10 = (int64_t)((x10 + (this->mWidth << 2)));
                         d0 = (double)((d0 + d2));
                         if (((int32_t)(x8)) < ((int32_t)(*(int32_t*)((char*)(arg2) + 0xc)))) goto loc_152c700;
                     }
@@ -41899,7 +41899,7 @@ auto Sexy_MemoryImage_vfunc_32_0x152cbf8(void* arg0 = nullptr, void* arg1 = null
         *(uint8_t*)((char*)(arg1) + 0x28) = 1;
         auto vcall_0_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
         x0 = (int64_t)(vcall_0_1);
-        x8 = (int64_t)((((int32_t)(this->i32_48)) << 2));
+        x8 = (int64_t)((((int32_t)(this->mWidth)) << 2));
         x21 = (int64_t)(((int32_t)(arg5)));
         x25 = (int64_t)(((int32_t)(arg7)));
         if (((int32_t)(this->u8_98)) != 0) {
@@ -42050,7 +42050,7 @@ auto Sexy_MemoryImage_vfunc_20_0x152cf68(void* arg0 = nullptr, void* arg1 = null
             x16 = (int64_t)(((arg1 + (x8 * x13)) + 0x8));
             if (((int32_t)(x1)) >= 1) {
                 auto v3_1 = (((int32_t)((((int32_t)x2) - ((int32_t)x20)))) + (((int32_t)((((int32_t)x0) - ((int32_t)x19)))) * ((int32_t)x27)));
-                auto v3_2 = (x25 + (((int64_t)(int32_t)(((int32_t)((((int32_t)x2) + (((int32_t)(this->i32_48)) * ((int32_t)x0))))))) << 2));
+                auto v3_2 = (x25 + (((int64_t)(int32_t)(((int32_t)((((int32_t)x2) + (((int32_t)(this->mWidth)) * ((int32_t)x0))))))) << 2));
                 x0 = (int64_t)(v3_2);
                 x17 = (int64_t)(0);
                 x18 = (int64_t)((arg5 + ((int64_t)(int32_t)(((int32_t)(v3_1))))));
@@ -42101,7 +42101,7 @@ auto Sexy_MemoryImage_vfunc_33_0x152d10c(void* arg0 = nullptr, void* arg1 = null
         *(uint8_t*)((char*)(arg1) + 0x28) = 1;
         auto vcall_0_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
         x0 = (int64_t)(vcall_0_1);
-        x8 = (int64_t)((((int32_t)(this->i32_48)) << 2));
+        x8 = (int64_t)((((int32_t)(this->mWidth)) << 2));
         x21 = (int64_t)(((int32_t)(arg5)));
         x23 = (int64_t)(((int32_t)(arg3)));
         x24 = (int64_t)(((int32_t)(arg6)));
@@ -42167,12 +42167,12 @@ auto Sexy_MemoryImage_vfunc_36_0x152d2f8(void* arg0 = nullptr, void* arg1 = null
         auto vcall_3_1 = this->vfunc_24() /* Sexy::MemoryImage::vfunc_24 */;
         x20 = (int64_t)(this->ptr_78);
         if (x20 != 0) {
-            auto v4_1 = ((((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) >= 0) ? ((int32_t)((((int32_t)(this->i32_4c)) * ((int32_t)(this->i32_48))))) : (~0));
+            auto v4_1 = ((((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) >= 0) ? ((int32_t)((((int32_t)(this->mHeight)) * ((int32_t)(this->mWidth))))) : (~0));
             auto call_4_2 = operator_new_array@plt(v4_1);
             this->ptr_90 = call_4_2;
             auto call_4_3 = operator_new_array@plt(0x400);
             this->ptr_88 = call_4_3;
-            auto call_4_4 = sub_1631de8(x20, ((int32_t)(this->i32_48)), ((int32_t)(this->i32_4c)), call_4_2, call_4_3);
+            auto call_4_4 = sub_1631de8(x20, ((int32_t)(this->mWidth)), ((int32_t)(this->mHeight)), call_4_2, call_4_3);
             if ((((int32_t)(call_4_4)) & 1) == 0) goto loc_152d3d4;
             x0 = (int64_t)(this->ptr_78);
             if (x0 != 0) {
@@ -42252,10 +42252,10 @@ auto Sexy_MemoryImage_vfunc_37_0x152d400(void* arg0 = nullptr, void* arg1 = null
                 if (x23 != x22) goto loc_152d460;
             }
             *(int64_t*)((char*)(arg1) + 0x8) = x22;
-            if (((int32_t)(this->i32_48)) >= 32) {
-                if (((int32_t)(this->i32_4c)) >= 32) {
-                    auto call_15_1 = RtObjectIdMgr_GetInstance_0x14d925c((this + 88));
-                    x22 = (int64_t)((this + 88));
+            if (((int32_t)(this->mWidth)) >= 32) {
+                if (((int32_t)(this->mHeight)) >= 32) {
+                    auto call_15_1 = RtObjectIdMgr_GetInstance_0x14d925c(&this->mAtlasImage);
+                    x22 = (int64_t)(&this->mAtlasImage);
                     if ((((int32_t)(call_15_1)) & 1) != 0) {
                         auto call_16_1 = RtObjectIdMgr_GetInstance_0x14ead90();
                         auto call_16_2 = RtObjectIdMgr_LookupHandle_0x14f39cc(call_16_1, x22, /* sret_x8= */ &local_8);

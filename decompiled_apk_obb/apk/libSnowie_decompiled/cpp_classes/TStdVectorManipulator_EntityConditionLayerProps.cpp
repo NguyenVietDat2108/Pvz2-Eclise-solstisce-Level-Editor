@@ -186,30 +186,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x049cec (156 bytes, 39 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
-    static auto sub_49cec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int64_t*)(arg0) = &vtable_GameObject;
-        auto call_0_1 = sub_adcdc(0x23aa3b0);
-        sub_adf48(arg0, call_0_1);
-        auto call_0_3 = sub_addc0(0x2513070);
-        auto call_0_4 = sub_adcdc(0x96cad4);
-        ((auto(*)(...))(call_0_4))(*(int64_t*)(call_0_3), arg0);
-        auto call_0_6 = sub_adcdc(0x14d8b08);
-        auto vcall_0_7 = ((auto(*)(...))(call_0_6))((arg0 + 8), 0);
-        return vcall_0_7;
-        // 0x49cec..0x49d88: 39 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 4 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x049d88 (48 bytes, 12 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libSnowie_003b324-0076400.asm | functions_cpp/libSnowie_003b324-0076400.cpp
-    static auto sub_49d88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_adcdc(0x14d8b08);
-        auto vcall_0_2 = ((auto(*)(...))(call_0_1))(arg0, 0);
-        return vcall_0_2;
-        // 0x49d88..0x49db8: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
-    }
-
     // helper @ 0x0ab574 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
     static auto sub_ab574(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -384,14 +360,6 @@ public:
         loc_ad8ac:
         throw_length_error_0x3e300("allocator<T>::allocate(size_t n) 'n' exceeds maximum supported size");
         // 0xad630..0xad8b8: 162 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 24 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x0adf48 (8 bytes, 2 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libSnowie_0076400-00b132c.asm | functions_cpp/libSnowie_0076400-00b132c.cpp
-    static auto sub_adf48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int64_t*)(arg0) = arg1;
-        return;
-        // 0xadf48..0xadf50: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (4 slots of 0x0d2900) ---

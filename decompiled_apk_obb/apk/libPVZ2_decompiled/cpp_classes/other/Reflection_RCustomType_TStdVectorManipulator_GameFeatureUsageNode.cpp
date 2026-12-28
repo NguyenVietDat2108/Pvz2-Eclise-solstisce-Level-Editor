@@ -204,7 +204,7 @@ public:
         // 0x6d9e1c..0x6d9fe4: 114 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
     }
 
-    // helper @ 0x107d324 (64 bytes, 16 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x107d324 (64 bytes, 16 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_104c99c-1087404.asm | functions_cpp/libPVZ2_104c99c-1087404.cpp
     static auto sub_107d324(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = Sexy_RtObject_InitVtable_0x1639f68(arg0);

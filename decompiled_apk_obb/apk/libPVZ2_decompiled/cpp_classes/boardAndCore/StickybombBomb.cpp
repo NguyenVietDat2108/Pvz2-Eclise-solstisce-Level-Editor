@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: StickybombBomb | VTable: 0x24433b8 (50 virtual slots) | type_info 0x247fbe0
+// Class: StickybombBomb | VTable: 0x24433b8 (50 virtual slots) | type_info 0x247fbe0 | sizeof: 0xc0 (192 bytes)
 // C++ name: StickybombBomb
 // Inheritance (RTTI primary bases): StickybombBomb -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root BoardEntity)
@@ -9,16 +9,29 @@
 
 class StickybombBomb : public BoardEntity {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
+    // Member Fields (22 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    double f64_18; // +0x18
-    float f32_1c; // +0x1c
-    float f32_20; // +0x20
-    int32_t i32_7c; // +0x7c
-    float f32_88; // +0x88
-    int64_t ptr_98; // +0x98
-    int64_t ptr_a0; // +0xa0
-    float f32_b0; // +0xb0
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int32_t m_state; // +0x7c (StickybombBomb :: long, default=0)
+    int32_t m_numberOfBombs; // +0x80 (StickybombBomb :: long, default=0)
+    int32_t m_propagationCount; // +0x84 (StickybombBomb :: long, default=0)
+    float m_timeToDetonate; // +0x88 (StickybombBomb :: float, default=0)
+    float m_totalDamage; // +0x8c (StickybombBomb :: float, default=0)
+    float m_explodeRadius; // +0x90 (StickybombBomb :: float, default=0)
+    float m_propagationMultiplier; // +0x94 (StickybombBomb :: float, default=0)
+    int64_t m_plantFamilies; // +0x98 (StickybombBomb :: std::vector<std::string>, default=[])
+    int64_t m_plantFamilies_end; // +0xa0 (StickybombBomb::m_plantFamilies.__end_ :: int64_t)
+    float m_resistancePiercingOverride; // +0xb0 (StickybombBomb :: float, default=0)
+    uint64_t m_ownerZombiePtr; // +0xb8 (StickybombBomb :: RtWeakPtr<Zombie>)
 
     // vtable[0] @ 0xfcb034 (104 bytes, 26 instructions)
     // strings: ["StickybombBomb"]
@@ -27,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587fc0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587fc0) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("StickybombBomb", call_1_2, g_data_0xfcb09c);
-            sub_fcb0dc();
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("StickybombBomb", call_1_2, &StickybombBomb_construct_0xfcb09c);
+            StickybombBomb_registerClass_0xfcb0dc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587fc0));
         }
         return x0;
@@ -51,10 +64,10 @@ public:
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StickybombBomb;
         this->ptr_10 = (&vtable_StickybombBomb + 432);
-        RtWeakPtr_Reset_0x14d9154((this + 184));
-        x20 = (int64_t)(this->ptr_98);
+        RtWeakPtr_Reset_0x14d9154(&this->m_ownerZombiePtr);
+        x20 = (int64_t)(this->m_plantFamilies);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_a0);
+            x8 = (int64_t)(this->m_plantFamilies_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -64,12 +77,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_98);
+                x0 = (int64_t)(this->m_plantFamilies);
                 goto loc_1024b74;
             }
             x0 = (int64_t)(x20);
             loc_1024b74:
-            this->ptr_a0 = x20;
+            this->m_plantFamilies_end = x20;
             operator_delete@plt(x0);
         }
         return BoardEntity_vfunc_2_0x627d98(this);
@@ -82,10 +95,10 @@ public:
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StickybombBomb;
         this->ptr_10 = (&vtable_StickybombBomb + 432);
-        RtWeakPtr_Reset_0x14d9154((this + 184));
-        x20 = (int64_t)(this->ptr_98);
+        RtWeakPtr_Reset_0x14d9154(&this->m_ownerZombiePtr);
+        x20 = (int64_t)(this->m_plantFamilies);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_a0);
+            x8 = (int64_t)(this->m_plantFamilies_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -95,12 +108,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_98);
+                x0 = (int64_t)(this->m_plantFamilies);
                 goto loc_1024c04;
             }
             x0 = (int64_t)(x20);
             loc_1024c04:
-            this->ptr_a0 = x20;
+            this->m_plantFamilies_end = x20;
             operator_delete@plt(x0);
         }
         BoardEntity_vfunc_2_0x627d98(this);
@@ -115,10 +128,10 @@ public:
         int64_t x0 = 0, x20 = 0;
         auto call_0_1 = ModularRealObject_vfunc_29_0x7bf6f8(this);
         x0 = (int64_t)(call_0_1);
-        if (((int32_t)(this->i32_7c)) == 1) {
+        if (((int32_t)(this->m_state)) == 1) {
             x20 = (int64_t)TimeMgr::GetInstance();
-            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_88); // 0xfcc0ac
-            if (((TimeMgr*)(x20))->m_curTime > this->f32_88) {
+            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_timeToDetonate); // 0xfcc0ac
+            if (((TimeMgr*)(x20))->m_curTime > this->m_timeToDetonate) {
                 return sub_fcc0d8(this);
             }
         }
@@ -150,9 +163,35 @@ public:
         // 0xc497cc..0xc49818: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
     }
 
-    // helper @ 0xfcb0dc (196 bytes, 49 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xfcafcc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fcb0dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto StickybombBomb_getRtClass_0xfcafcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587fc0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587fc0) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("StickybombBomb", call_1_2, &StickybombBomb_construct_0xfcb09c);
+            StickybombBomb_registerClass_0xfcb0dc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587fc0));
+        }
+        return x0;
+        // 0xfcafcc..0xfcb034: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xfcb09c (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    auto StickybombBomb_construct_0xfcb09c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(192);
+        sub_fcb8cc();
+        return call_0_1;
+        // 0xfcb09c..0xfcb0dc: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfcb0dc (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto StickybombBomb_registerClass_0xfcb0dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -161,7 +200,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "StickybombBomb";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfcb1a8, 192, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &StickybombBomb_buildSymbols_0xfcb1a8, 192, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -169,13 +208,164 @@ public:
         // 0xfcb0dc..0xfcb1a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xfcb1a8 (1828 bytes, 457 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto StickybombBomb_buildSymbols_0xfcb1a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587fc0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xfc0) = call_1_1;
+            auto call_1_2 = BoardEntity_getRtClass_0x624138();
+            call_1_1->vfunc_8("StickybombBomb", call_1_2, &StickybombBomb_construct_0xfcb09c);
+            StickybombBomb_registerClass_0xfcb0dc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xfc0) = call_3_1;
+            auto call_3_2 = BoardEntity_getRtClass_0x624138();
+            call_3_1->vfunc_8("StickybombBomb", call_3_2, &StickybombBomb_construct_0xfcb09c);
+            StickybombBomb_registerClass_0xfcb0dc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_40 = "BoardEntity";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_40 = 0;
+        local_48 = 0;
+        local_50 = 0;
+        local_40 = 14;
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_40, 124, vcall_6_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "m_numberOfBombs";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_40, 128, vcall_8_1);
+        sso_40 = "m_propagationCount";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_40, 132, vcall_10_1);
+        sso_40 = "m_timeToDetonate";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 136, vcall_12_1);
+        sso_40 = "m_totalDamage";
+        auto vcall_14_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 140, vcall_14_1);
+        sso_40 = "m_explodeRadius";
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 144, vcall_16_1);
+        auto call_18_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_18_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_18_1) + 0xf) = *(int64_t*)((char*)("m_propagationMultiplier") + 0xf);
+        *(__int128*)(call_18_1) = *(__int128*)("m_propagationMultiplier");
+        *(uint8_t*)((char*)(call_18_1) + 0x17) = 0;
+        auto vcall_18_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 148, vcall_18_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        std::string sso_20 = "m_ownerZombiePtr";
+        std::string sso_8 = "RtWeakPtr<Zombie>";
+        sub_161b388(&sso_8, /* sret_x8= */ &local_40);
+        auto call_20_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_20_3 = arg0->vfunc_10(3, call_20_2, 0);
+        x21 = (int64_t)(vcall_20_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_20, 184, x21);
+        local_40 = 0;
+        local_48 = 0;
+        local_40 = 30;
+        local_20 = 0;
+        local_30 = 0;
+        sso_40 = "m_plantFamilies";
+        auto call_26_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_26_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_26_1) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(call_26_1) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_26_1) + 0x18) = 0;
+        auto call_26_2 = sub_5c2ba8(arg0, &local_20);
+        arg0->vfunc_13(arg1, &sso_40, 152, call_26_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        auto call_30_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_30_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
+        *(__int128*)((char*)(call_30_1) + 0xc) = *(__int128*)((char*)("m_resistancePiercingOverride") + 0xc);
+        *(__int128*)(call_30_1) = *(__int128*)("m_resistancePiercingOverride");
+        *(uint8_t*)((char*)(call_30_1) + 0x1c) = 0;
+        auto vcall_30_2 = arg0->vfunc_7(8, 4);
+        auto vcall_30_3 = arg0->vfunc_13(arg1, &local_40, 176, vcall_30_2);
+        x0 = (int64_t)(vcall_30_3);
+        if (((local_40) & 1) != 0) {
+            auto call_31_1 = operator_delete@plt(local_50);
+            x0 = (int64_t)(call_31_1);
+        }
+        return x0;
+        // 0xfcb1a8..0xfcb8cc: 457 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 60 basic blocks (11 unwind)
+    }
+
+    // helper @ 0xfcb8cc (352 bytes, 88 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto sub_fcb8cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        sub_627c8c(arg0);
+        *(int64_t*)((char*)(arg0) + 0xac) = 0;
+        *(int64_t*)((char*)(arg0) + 0xa4) = 0;
+        *(int64_t*)((char*)(arg0) + 0x9c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x94) = 0;
+        *(int64_t*)((char*)(arg0) + 0x8c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x84) = 0;
+        *(int64_t*)(arg0) = &vtable_StickybombBomb;
+        *(int64_t*)((char*)(arg0) + 0x10) = (&vtable_StickybombBomb + 432);
+        *(int64_t*)((char*)(arg0) + 0x7c) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 184));
+        local_8 = (int64_t)(&vtable_Sexy_Delegate2_Zombie_DamageInfo_const);
+        *(__int128*)(&local_10) = simd_insert_u64(0.0, 0, g_data_0xfcba2c);
+        auto call_0_3 = sub_96c4d8(*(int64_t*)(0x2513070), 0xc3573c, &local_8);
+        x0 = (int64_t)(call_0_3);
+        return x0;
+        // 0xfcb8cc..0xfcba2c: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xfcba2c (216 bytes, 54 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto sub_fcba2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        x0 = (int64_t)(arg0);
+        if (((int32_t)(*(int32_t*)((char*)(x0) + 0x7c))) == 1) {
+            x21 = (int64_t)RtWeakPtr_Resolve((arg0 + 184));
+            x0 = (int64_t)(call_5_1);
+            if (x21 == arg1) {
+                auto call_6_1 = sub_fcc0d8(arg0);
+                x0 = (int64_t)(call_6_1);
+            }
+        }
+        return x0;
+        // 0xfcba2c..0xfcbb04: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
     // helper @ 0xfcc0d8 (744 bytes, 186 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
     auto sub_fcc0d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_4 = 0, local_8 = 0;
-        this->i32_7c = 2;
-        auto call_0_1 = sub_1230edc(this);
+        this->m_state = 2;
+        auto call_0_1 = Effect_PopAnim_getRtClass_0x1230edc(this);
         sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         auto call_0_3 = operator_new@plt(48);
         local_10 = (int64_t)(call_0_3);
@@ -192,15 +382,15 @@ public:
         if (((local_0) & 1) != 0) {
             operator_delete@plt(local_10);
         }
-        *(float*)(&local_0) = (this->f32_18 + -80.0f);
-        *(float*)(&local_4) = (this->f32_1c + -100.0f);
-        *(float*)(&local_8) = (this->f32_20 + 0.0f);
-        auto call_6_1 = sub_abb938(412000, ((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))), 1, ((this->f32_1c + -160.0f) / 76.0f), (this->f32_20 + 0.0f), 76.0f, simd_pack_f32x2((this->f32_18 + -80.0f), (this->f32_1c + -100.0f)));
+        *(float*)(&local_0) = (this->m_position + -80.0f);
+        *(float*)(&local_4) = (this->m_position_mY + -100.0f);
+        *(float*)(&local_8) = (this->m_position_mZ + 0.0f);
+        auto call_6_1 = sub_abb938(412000, ((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))), 1, ((this->m_position_mY + -160.0f) / 76.0f), (this->m_position_mZ + 0.0f), 76.0f, simd_pack_f32x2((this->m_position + -80.0f), (this->m_position_mY + -100.0f)));
         sub_ac46dc(x20, sp, ((int32_t)(call_6_1)));
         std::string sso_0 = "animation5";
         sub_1232824(x20, sp, 0);
-        auto call_8_1 = sub_5d8abc((this + 184));
-        x21 = (int64_t)((this + 184));
+        auto call_8_1 = sub_5d8abc(&this->m_ownerZombiePtr);
+        x21 = (int64_t)(&this->m_ownerZombiePtr);
         if (((call_8_1) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(x21);
             sub_c420d0(x20, 61);
@@ -286,12 +476,12 @@ public:
                 x23 = (int64_t)(*(int64_t*)(x26));
                 if ((((int32_t)(*(uint8_t*)((char*)(x23) + 0x24))) & (1ULL << 1)) != 0) {
                     x23->vfunc_35(&local_68);
-                    auto call_18_2 = sub_c36fe4();
+                    auto call_18_2 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_18_3 = x23->vfunc_4(call_18_2);
                     if (((vcall_18_3) & 1) != 0) {
                         x24 = (int64_t)RtWeakPtr_Resolve(x20);
                         if (x23 != x24) {
-                            auto call_24_1 = sub_c36fe4();
+                            auto call_24_1 = Zombie_getRtClass_0xc36fe4();
                             auto vcall_24_2 = x23->vfunc_4(call_24_1);
                             local_20 = 0;
                             local_20 = 20;
@@ -317,9 +507,9 @@ public:
                                         auto call_38_1 = sub_14a4210(d8, d9);
                                         x28 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x84));
                                         d10 = (double)(call_38_1);
-                                        if (((int32_t)(*(int32_t*)((char*)(x24) + 0x7c))) == 1) {
+                                        if (((int32_t)(((StickybombBomb*)(x24))->m_state)) == 1) {
                                             x23 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-                                            s11 = (float)(*(float*)((char*)(x24) + 0x88));
+                                            s11 = (float)(((StickybombBomb*)(x24))->m_timeToDetonate);
                                             if (x23 == 0) {
                                                 auto call_40_1 = operator_new@plt(104);
                                                 memset@plt(call_40_1, 0, 104);
@@ -336,11 +526,11 @@ public:
                                                     *(int64_t*)(call_43_1) = &vtable_TimeMgr;
                                                     x23 = (int64_t)(call_43_1);
                                                 }
-                                                *(float*)((char*)(x24) + 0x88) = (s10 + *(float*)((char*)(x23) + 0x24));
+                                                ((StickybombBomb*)(x24))->m_timeToDetonate = (s10 + *(float*)((char*)(x23) + 0x24));
                                             }
                                         }
-                                        if (((int32_t)(*(int32_t*)((char*)(x24) + 0x84))) <= ((int32_t)x28)) {
-                                            *(int32_t*)((char*)(x24) + 0x84) = ((int32_t)(((((int32_t)((((int32_t)x28) + 1))) < 5) ? ((int32_t)((((int32_t)x28) + 1))) : 5)));
+                                        if (((int32_t)(((StickybombBomb*)(x24))->m_propagationCount)) <= ((int32_t)x28)) {
+                                            ((StickybombBomb*)(x24))->m_propagationCount = ((int32_t)(((((int32_t)((((int32_t)x28) + 1))) < 5) ? ((int32_t)((((int32_t)x28) + 1))) : 5)));
                                         }
                                     }
                                 }
@@ -389,6 +579,84 @@ public:
         }
         return x0;
         // 0xfcc4b8..0xfccc0c: 469 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 33 stack-frame save/restore/adjust; 124 basic blocks (12 unwind)
+    }
+
+    // helper @ 0x1024c30 (148 bytes, 37 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto StickybombBomb_0x10_vfunc_0_0x1024c30(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_StickybombBomb;
+        this->vtable = (&vtable_StickybombBomb + 432);
+        RtWeakPtr_Reset_0x14d9154((this + 168));
+        x19 = (int64_t)((this - 0x10));
+        x20 = (int64_t)(this->ptr_88);
+        if (x20 != 0) {
+            x8 = (int64_t)(this->ptr_a0);
+            if (x8 != x20) {
+                x21 = (int64_t)(x8);
+                do {
+                    x21 = (int64_t)((x21 - 0x18));
+                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                    }
+                    x8 = (int64_t)(x21);
+                } while (x20 != x8);
+                x0 = (int64_t)(this->ptr_98);
+                goto loc_1024ca8;
+            }
+            x0 = (int64_t)(x20);
+            loc_1024ca8:
+            this->ptr_a0 = x20;
+            operator_delete@plt(x0);
+        }
+        return BoardEntity_vfunc_2_0x627d98(this);
+        // 0x1024c30..0x1024cc4: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1024cc4 (156 bytes, 39 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto StickybombBomb_0x10_vfunc_1_0x1024cc4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_StickybombBomb;
+        this->vtable = (&vtable_StickybombBomb + 432);
+        RtWeakPtr_Reset_0x14d9154((this + 168));
+        x19 = (int64_t)((this - 0x10));
+        x20 = (int64_t)(this->ptr_88);
+        if (x20 != 0) {
+            x8 = (int64_t)(this->ptr_a0);
+            if (x8 != x20) {
+                x21 = (int64_t)(x8);
+                do {
+                    x21 = (int64_t)((x21 - 0x18));
+                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                    }
+                    x8 = (int64_t)(x21);
+                } while (x20 != x8);
+                x0 = (int64_t)(this->ptr_98);
+                goto loc_1024d3c;
+            }
+            x0 = (int64_t)(x20);
+            loc_1024d3c:
+            this->ptr_a0 = x20;
+            operator_delete@plt(x0);
+        }
+        BoardEntity_vfunc_2_0x627d98(this);
+        return operator_delete@plt(this);
+        // 0x1024cc4..0x1024d60: 39 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x103da40 (28 bytes, 7 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_103da40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x3 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x3 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x3 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x3));
+        }
+        return ((auto(*)(...))(x3))(x0);
+        // 0x103da40..0x103da5c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (50 slots of 0x24433b8) ---

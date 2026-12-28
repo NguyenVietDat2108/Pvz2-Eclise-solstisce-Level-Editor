@@ -714,7 +714,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x18eab44 (260 bytes, 65 instructions, role=helper_d2, classCallers=18)
     // listing: functions_asm/libPVZ2_18de09c-1918aa8.asm | functions_cpp/libPVZ2_18de09c-1918aa8.cpp
     static auto sub_18eab44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0;
@@ -985,6 +985,19 @@ public:
         // 0x191361c..0x1913738: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (3 unwind)
     }
 
+    // helper @ 0x191b200 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator_0x48_vfunc_2_0x191b200(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        *(int64_t*)(sret_x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
+        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
+        *(uint8_t*)(sret_x8) = 32;
+        *(__int128*)((char*)(sret_x8) + 0x1) = *(__int128*)("NexusTwitterAuth");
+        *(uint8_t*)((char*)(sret_x8) + 0x11) = 0;
+        return;
+        // 0x191b200..0x191b228: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x191b4bc (416 bytes, 104 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
     static auto sub_191b4bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -1033,6 +1046,67 @@ public:
         loc_191b5e0:
         return x0;
         // 0x191b4bc..0x191b65c: 104 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x19262c0 (176 bytes, 44 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator_0x48_vfunc_0_0x19262c0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x48)) = &vtable_EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator;
+        this->vtable = (&vtable_EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator + 128);
+        x20 = (int64_t)(this->ptr_10);
+        x21 = (int64_t)((this - 0x48));
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_2_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_2_1 - 1);
+                x9 = (int64_t)(excl_2_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        *(int64_t*)((char*)(this) - 0x48) = &vtable_EA_Nimble_Nexus_NimbleCppNexusAuthenticatorBase;
+        sub_5afb78((this + 48), *(int64_t*)((char*)(this) - 0x10));
+        sub_5afb78((this + 24), *(int64_t*)((char*)(this) - 0x28));
+        x0 = (int64_t)(*(int64_t*)((char*)(this) - 0x38));
+        if (x0 != 0) {
+            return std_shared_weak_count_release_weak@plt();
+        }
+        return x0;
+        // 0x19262c0..0x1926370: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1926370 (168 bytes, 42 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1918aa8-1954770.asm | functions_cpp/libPVZ2_1918aa8-1954770.cpp
+    auto EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator_0x48_vfunc_1_0x1926370(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x19 = 0, x21 = 0;
+        *(int64_t*)((this - 0x48)) = &vtable_EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator;
+        this->vtable = (&vtable_EA_Nimble_Nexus_NimbleCppNexusTwitterAuthenticator + 128);
+        x19 = (int64_t)((this - 0x48));
+        x21 = (int64_t)(this->ptr_10);
+        if (x21 != 0) {
+            x8 = (int64_t)((x21 + 8));
+            do {
+                uint64_t excl_2_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_2_1 - 1);
+                x9 = (int64_t)(excl_2_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x21->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x21);
+            }
+        }
+        *(int64_t*)((char*)(this) - 0x48) = &vtable_EA_Nimble_Nexus_NimbleCppNexusAuthenticatorBase;
+        sub_5afb78((this + 48), *(int64_t*)((char*)(this) - 0x10));
+        sub_5afb78((this + 24), *(int64_t*)((char*)(this) - 0x28));
+        if (*(int64_t*)((char*)(this) - 0x38) != 0) {
+            std_shared_weak_count_release_weak@plt();
+        }
+        return operator_delete@plt(this);
+        // 0x1926370..0x1926418: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
     // helper @ 0x1926cac (812 bytes, 203 instructions, role=helper_d2, classCallers=13)

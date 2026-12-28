@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ClaimXJoustFreePlaysQuest | VTable: 0x2495530 (43 virtual slots) | type_info 0x2495690
+// Class: ClaimXJoustFreePlaysQuest | VTable: 0x2495530 (43 virtual slots) | type_info 0x2495690 | sizeof: 0x80 (128 bytes)
 // C++ name: ClaimXJoustFreePlaysQuest
 // Inheritance (RTTI primary bases): ClaimXJoustFreePlaysQuest -> BaseActionCountQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,17 @@
 
 class ClaimXJoustFreePlaysQuest : public BaseActionCountQuest {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_8; // +0x8
+    // Member Fields (10 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+    int32_t m_actionCountRemaining; // +0x7c (BaseActionCountQuest :: long, default=0)
 
     // vtable[0] @ 0x10f0d54 (104 bytes, 26 instructions)
     // strings: ["ClaimXJoustFreePlaysQuest"]
@@ -18,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b060) = call_1_1;
-            auto call_1_2 = sub_800640();
-            call_1_1->vfunc_8("ClaimXJoustFreePlaysQuest", call_1_2, g_data_0x10f0dbc);
-            sub_10f0e10();
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("ClaimXJoustFreePlaysQuest", call_1_2, &ClaimXJoustFreePlaysQuest_construct_0x10f0dbc);
+            ClaimXJoustFreePlaysQuest_registerClass_0x10f0e10();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
         }
         return x0;
@@ -53,7 +62,7 @@ public:
         sub_1314adc(this, /* sret_x8= */ &local_20);
         x21 = (int64_t)RtWeakPtr_Resolve(&local_20);
         if (x21 != 0) {
-            auto call_5_1 = sub_71b2d8();
+            auto call_5_1 = ClaimXJoustFreePlaysQuestData_getRtClass_0x71b2d8();
             auto vcall_5_2 = x21->vfunc_4(call_5_1);
             x21 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x21 : 0));
         }
@@ -186,7 +195,7 @@ public:
         sub_14d90fc(sp, arg2);
         BaseActionCountQuest_vfunc_16_0x800a28(this, arg1, sp);
         auto call_0_3 = RtWeakPtr_Reset_0x14d9154(sp);
-        this->i32_8 = 1;
+        this->Status = 1;
         x0 = (int64_t)(call_0_3);
         return x0;
         // 0x10f1088..0x10f1118: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -246,81 +255,11 @@ public:
         // 0x6c07d8..0x6c0860: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x6c4548 (224 bytes, 56 instructions, role=helper_d3, classCallers=15)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c4548(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("BaseActionCountQuestData") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("BaseActionCountQuestData");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6c4630, 464, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x6c4548..0x6c4628: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x71b2d8 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_71b2d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256e678));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256e678) = call_1_1;
-            auto call_1_2 = sub_6c4380();
-            call_1_1->vfunc_8("ClaimXJoustFreePlaysQuestData", call_1_2, g_data_0x71b3a8);
-            sub_71b4bc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256e678));
-        }
-        return x0;
-        // 0x71b2d8..0x71b340: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x71b4bc (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_71b4bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ClaimXJoustFreePlaysQuestData") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("ClaimXJoustFreePlaysQuestData");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x71b5a4, 464, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x71b4bc..0x71b59c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0x74977c (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
+    static auto sub_74977c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x74977c..0x749780: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x800ad8 (264 bytes, 66 instructions, role=helper_d1, classCallers=2)
@@ -331,7 +270,7 @@ public:
         sub_1314adc(/* sret_x8= */ &local_8);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x19 != 0) {
-            auto call_5_1 = sub_6c4380();
+            auto call_5_1 = BaseActionCountQuestData_getRtClass_0x6c4380();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x19 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x19 : 0));
         }
@@ -340,9 +279,47 @@ public:
         // 0x800ad8..0x800be0: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
     }
 
-    // helper @ 0x10f0e10 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x800be0 (28 bytes, 7 instructions, role=helper_d2, classCallers=11)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_800be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(uint8_t*)((char*)(arg0) + 0x78) = 1;
+        auto v0_1 = (((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x7c))) - ((int32_t)(arg1))))) & (~((int32_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x7c))) - ((int32_t)(arg1)))))) >> 31)));
+        *(int32_t*)((char*)(arg0) + 0x7c) = ((int32_t)(v0_1));
+        return sub_13156d0(arg0);
+        // 0x800be0..0x800bfc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f0cec (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
-    static auto sub_10f0e10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ClaimXJoustFreePlaysQuest_getRtClass_0x10f0cec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b060) = call_1_1;
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("ClaimXJoustFreePlaysQuest", call_1_2, &ClaimXJoustFreePlaysQuest_construct_0x10f0dbc);
+            ClaimXJoustFreePlaysQuest_registerClass_0x10f0e10();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        }
+        return x0;
+        // 0x10f0cec..0x10f0d54: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f0dbc (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto ClaimXJoustFreePlaysQuest_construct_0x10f0dbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5d632c();
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ClaimXJoustFreePlaysQuest;
+        return call_0_1;
+        // 0x10f0dbc..0x10f0e10: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10f0e10 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto ClaimXJoustFreePlaysQuest_registerClass_0x10f0e10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -358,7 +335,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ClaimXJoustFreePlaysQuest") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ClaimXJoustFreePlaysQuest");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10f0ef8, 128, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ClaimXJoustFreePlaysQuest_buildSymbols_0x10f0ef8, 128, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -368,6 +345,60 @@ public:
         }
         return x0;
         // 0x10f0e10..0x10f0ef0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10f0ef8 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto ClaimXJoustFreePlaysQuest_buildSymbols_0x10f0ef8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b060) = call_1_1;
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("ClaimXJoustFreePlaysQuest", call_1_2, &ClaimXJoustFreePlaysQuest_construct_0x10f0dbc);
+            ClaimXJoustFreePlaysQuest_registerClass_0x10f0e10();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b060) = call_3_1;
+            auto call_3_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_3_1->vfunc_8("ClaimXJoustFreePlaysQuest", call_3_2, &ClaimXJoustFreePlaysQuest_construct_0x10f0dbc);
+            ClaimXJoustFreePlaysQuest_registerClass_0x10f0e10();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b060));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "BaseActionCountQuest";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x10f0ef8..0x10f1088: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10f14f0 (8 bytes, 2 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto sub_10f14f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_800be0(arg0, 1);
+        // 0x10f14f0..0x10f14f8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10f157c (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto sub_10f157c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0x10f157c..0x10f1598: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (43 slots of 0x2495530) ---

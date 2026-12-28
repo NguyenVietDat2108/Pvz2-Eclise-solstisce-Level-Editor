@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkMineIsYoursProperties | VTable: 0x24d4890 (18 virtual slots) | type_info 0x24d4920
+// Class: PennyPerkMineIsYoursProperties | VTable: 0x24d4890 (18 virtual slots) | type_info 0x24d4920 | sizeof: 0x128 (296 bytes)
 // C++ name: PennyPerkMineIsYoursProperties
 // Inheritance (RTTI primary bases): PennyPerkMineIsYoursProperties -> PennyPerkProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,15 +8,26 @@
 
 class PennyPerkMineIsYoursProperties : public PennyPerkProperties {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
-    int64_t ptr_b8; // +0xb8
-    int64_t ptr_c0; // +0xc0
-    int64_t ptr_d0; // +0xd0
-    int64_t ptr_d8; // +0xd8
-    uint8_t u8_f0; // +0xf0
-    int64_t ptr_100; // +0x100
-    uint8_t u8_110; // +0x110
-    int64_t ptr_120; // +0x120
+    // Member Fields (19 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    void* TypeName; // +0x28 (PennyPerkProperties :: std::string, default="")
+    void* ClassName; // +0x40 (PennyPerkProperties :: std::string, default="")
+    void* Description; // +0x58 (PennyPerkProperties :: std::string, default="")
+    void* IconName; // +0x70 (PennyPerkProperties :: std::string, default="")
+    int64_t LevelTypesWhereEnabled; // +0x88 (PennyPerkProperties :: std::vector<MapEventSubType>, default=[])
+    int64_t LevelTypesWhereDisabled; // +0xa0 (PennyPerkProperties :: std::vector<MapEventSubType>, default=[])
+    int64_t SpawnCount; // +0xb8 (PennyPerkMineIsYoursProperties :: std::vector<long>, default=[])
+    int64_t SpawnCount_end; // +0xc0 (PennyPerkMineIsYoursProperties::SpawnCount.__end_ :: int64_t)
+    int64_t TimesBetweenApplications; // +0xd0 (PennyPerkMineIsYoursProperties :: std::vector<long>, default=[])
+    int64_t TimesBetweenApplications_end; // +0xd8 (PennyPerkMineIsYoursProperties::TimesBetweenApplications.__end_ :: int64_t)
+    int32_t MinColumnToTarget; // +0xe8 (PennyPerkMineIsYoursProperties :: long)
+    int32_t MaxColumnToTarget; // +0xec (PennyPerkMineIsYoursProperties :: long)
+    void* PlantTypeToSpawn; // +0xf0 (PennyPerkMineIsYoursProperties :: std::string, default="")
+    char* PlantTypeToSpawn_data; // +0x100 (PennyPerkMineIsYoursProperties::PlantTypeToSpawn.__data_ :: char*)
+    int32_t SortingMethod; // +0x108 (PennyPerkMineIsYoursProperties :: BoardLocationSortingMethod)
+    void* PerkWarning; // +0x110 (PennyPerkMineIsYoursProperties :: std::string, default="")
+    char* PerkWarning_data; // +0x120 (PennyPerkMineIsYoursProperties::PerkWarning.__data_ :: char*)
 
     // vtable[0] @ 0x141dcb4 (104 bytes, 26 instructions)
     // strings: ["PennyPerkMineIsYoursProperties"]
@@ -25,11 +36,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2594470));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2594470) = call_1_1;
-            auto call_1_2 = sub_1373a48();
-            call_1_1->vfunc_8("PennyPerkMineIsYoursProperties", call_1_2, g_data_0x141dd1c);
-            sub_141dd98();
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkMineIsYoursProperties", call_1_2, &PennyPerkMineIsYoursProperties_construct_0x141dd1c);
+            PennyPerkMineIsYoursProperties_registerClass_0x141dd98();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2594470));
         }
         return x0;
@@ -48,28 +59,28 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_PennyPerkMineIsYoursProperties;
-        if (((this->u8_110) & 1) == 0) {
-            if (((this->u8_f0) & 1) != 0) goto loc_141f2a4;
+        if (((this->PerkWarning) & 1) == 0) {
+            if (((this->PlantTypeToSpawn) & 1) != 0) goto loc_141f2a4;
             loc_141f264: // loop header
-            x0 = (int64_t)(this->ptr_d0);
+            x0 = (int64_t)(this->TimesBetweenApplications);
             if (x0 != 0) {
                 loc_141f26c: // loop header
-                this->ptr_d8 = x0;
+                this->TimesBetweenApplications_end = x0;
                 operator_delete@plt(x0);
             }
             loc_141f274: // loop header
-            x0 = (int64_t)(this->ptr_b8);
+            x0 = (int64_t)(this->SpawnCount);
             if (x0 != 0) {
-                this->ptr_c0 = x0;
+                this->SpawnCount_end = x0;
                 operator_delete@plt(x0);
             }
             return PennyPerkProperties_vfunc_2_0x5cfbc4(this);
         }
-        operator_delete@plt(this->ptr_120);
-        if (((this->u8_f0) & 1) == 0) goto loc_141f264;
+        operator_delete@plt(this->PerkWarning_data);
+        if (((this->PlantTypeToSpawn) & 1) == 0) goto loc_141f264;
         loc_141f2a4:
-        operator_delete@plt(this->ptr_100);
-        x0 = (int64_t)(this->ptr_d0);
+        operator_delete@plt(this->PlantTypeToSpawn_data);
+        x0 = (int64_t)(this->TimesBetweenApplications);
         if (x0 != 0) goto loc_141f26c;
         goto loc_141f274;
         // 0x141f234..0x141f2b8: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
@@ -80,29 +91,29 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_PennyPerkMineIsYoursProperties;
-        if (((this->u8_110) & 1) == 0) {
-            if (((this->u8_f0) & 1) != 0) goto loc_141f330;
+        if (((this->PerkWarning) & 1) == 0) {
+            if (((this->PlantTypeToSpawn) & 1) != 0) goto loc_141f330;
             loc_141f2e8: // loop header
-            x0 = (int64_t)(this->ptr_d0);
+            x0 = (int64_t)(this->TimesBetweenApplications);
             if (x0 != 0) {
                 loc_141f2f0: // loop header
-                this->ptr_d8 = x0;
+                this->TimesBetweenApplications_end = x0;
                 operator_delete@plt(x0);
             }
             loc_141f2f8: // loop header
-            x0 = (int64_t)(this->ptr_b8);
+            x0 = (int64_t)(this->SpawnCount);
             if (x0 != 0) {
-                this->ptr_c0 = x0;
+                this->SpawnCount_end = x0;
                 operator_delete@plt(x0);
             }
             PennyPerkProperties_vfunc_2_0x5cfbc4(this);
             return operator_delete@plt(this);
         }
-        operator_delete@plt(this->ptr_120);
-        if (((this->u8_f0) & 1) == 0) goto loc_141f2e8;
+        operator_delete@plt(this->PerkWarning_data);
+        if (((this->PlantTypeToSpawn) & 1) == 0) goto loc_141f2e8;
         loc_141f330:
-        operator_delete@plt(this->ptr_100);
-        x0 = (int64_t)(this->ptr_d0);
+        operator_delete@plt(this->PlantTypeToSpawn_data);
+        x0 = (int64_t)(this->TimesBetweenApplications);
         if (x0 != 0) goto loc_141f2f0;
         goto loc_141f2f8;
         // 0x141f2b8..0x141f344: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
@@ -129,7 +140,7 @@ public:
             *(int32_t*)((char*)(call_1_1) + 0x3c) = -1;
             x19 = (int64_t)(call_1_1);
         }
-        auto call_2_1 = sub_5badac((x19 + 8), (this + 240));
+        auto call_2_1 = sub_5badac((x19 + 8), &this->PlantTypeToSpawn);
         bool cond_2 = ((x19 + 16) == call_2_1);
         x19 = (int64_t)(&local_8);
         x21 = (int64_t)(call_2_1);
@@ -159,8 +170,8 @@ public:
     virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
-        sub_14cfd1c((this + 88), /* sret_x8= */ &local_18);
-        sub_14d5980("%", *(int32_t*)((char*)(this->ptr_b8) + (((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1)))))) << 2)), /* sret_x8= */ sp);
+        sub_14cfd1c(&this->Description, /* sret_x8= */ &local_18);
+        sub_14d5980("%", *(int32_t*)((char*)(this->SpawnCount) + (((int64_t)(int32_t)(((int32_t)(((int32_t)(arg1)))))) << 2)), /* sret_x8= */ sp);
         sub_14a4c04(&local_18, "{", sp, /* sret_x8= */ &local_30);
         x21 = (int64_t)(((int32_t)(arg1)));
         if (((local_0) & 1) != 0) {
@@ -170,7 +181,7 @@ public:
         if (((local_18) & 1) != 0) {
             operator_delete@plt(local_28);
         }
-        sub_14d5980("%", ((int32_t*)(this->ptr_d0))[x21 ], /* sret_x8= */ &local_18);
+        sub_14d5980("%", ((int32_t*)(this->TimesBetweenApplications))[x21 ], /* sret_x8= */ &local_18);
         auto call_4_2 = sub_14a4c04(&local_30, "{", &local_18, /* sret_x8= */ sret_x8);
         x0 = (int64_t)(call_4_2);
         if (((local_18) & 1) != 0) {
@@ -196,7 +207,7 @@ public:
             do {
                 x22 = (int64_t)(*(int64_t*)(x23));
                 if (x22 != 0) {
-                    auto call_2_1 = sub_133bd0c();
+                    auto call_2_1 = StarChallengePlantsLost_getRtClass_0x133bd0c();
                     auto vcall_2_2 = x22->vfunc_4(call_2_1);
                     if (((vcall_2_2) & 1) != 0) goto loc_141eac4;
                 }
@@ -209,7 +220,7 @@ public:
             do {
                 x21 = (int64_t)(*(int64_t*)(x22));
                 if (x21 != 0) {
-                    auto call_6_1 = sub_133bd0c();
+                    auto call_6_1 = StarChallengePlantsLost_getRtClass_0x133bd0c();
                     auto vcall_6_2 = x21->vfunc_4(call_6_1);
                     if (((vcall_6_2) & 1) != 0) goto loc_141eac4;
                 }
@@ -221,78 +232,54 @@ public:
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
         return sub_5b5b84(sret_x8, g_data_0x1c48058, 0);
         loc_141eac4:
-        return sub_14cfd1c((this + 272), /* sret_x8= */ sret_x8);
+        return sub_14cfd1c(&this->PerkWarning, /* sret_x8= */ sret_x8);
         // 0x141e9f8..0x141eae4: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x133bd0c (104 bytes, 26 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133bd0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591458));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591458) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            call_1_1->vfunc_8("StarChallengePlantsLost", call_1_2, g_data_0x133bddc);
-            sub_133be1c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591458));
-        }
-        return x0;
-        // 0x133bd0c..0x133bd74: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x133be1c (224 bytes, 56 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133be1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("StarChallengePlantsLost") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("StarChallengePlantsLost");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x133bfa4, 48, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x133be1c..0x133befc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1373a48 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1373a48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d40));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591d40) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("PennyPerkProperties", call_1_2, g_data_0x1373b18);
-            sub_1373b80();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d40));
-        }
-        return x0;
-        // 0x1373a48..0x1373ab0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x141dd98 (852 bytes, 213 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x141dc4c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_141dd98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkMineIsYoursProperties_getRtClass_0x141dc4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2594470));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2594470) = call_1_1;
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkMineIsYoursProperties", call_1_2, &PennyPerkMineIsYoursProperties_construct_0x141dd1c);
+            PennyPerkMineIsYoursProperties_registerClass_0x141dd98();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2594470));
+        }
+        return x0;
+        // 0x141dc4c..0x141dcb4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x141dd1c (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto PennyPerkMineIsYoursProperties_construct_0x141dd1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(296);
+        sub_8ae3a8();
+        memset@plt((call_0_1 + 16), 0, 168);
+        *(int64_t*)((char*)(call_0_1) + 0xf8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x100) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xf0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xd8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xe0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xc8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xd0) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkMineIsYoursProperties;
+        *(int64_t*)((char*)(call_0_1) + 0xb8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0xc0) = 0;
+        return call_0_1;
+        // 0x141dd1c..0x141dd98: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x141dd98 (852 bytes, 213 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto PennyPerkMineIsYoursProperties_registerClass_0x141dd98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_20 = 12;
@@ -392,7 +379,7 @@ public:
                 *(__int128*)((char*)(call_25_1) + 0xe) = *(__int128*)((char*)("PennyPerkMineIsYoursProperties") + 0xe);
                 *(__int128*)(call_25_1) = *(__int128*)("PennyPerkMineIsYoursProperties");
                 *(uint8_t*)((char*)(call_25_1) + 0x1e) = 0;
-                auto vcall_25_2 = x19->vfunc_5(&local_20, g_data_0x141e0f4, 296, 0);
+                auto vcall_25_2 = x19->vfunc_5(&local_20, &PennyPerkMineIsYoursProperties_buildSymbols_0x141e0f4, 296, 0);
                 x0 = (int64_t)(vcall_25_2);
                 if (((local_20) & 1) != 0) {
                     auto call_26_1 = operator_delete@plt(local_30);
@@ -402,6 +389,103 @@ public:
         }
         return x0;
         // 0x141dd98..0x141e0ec: 213 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 49 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x141e0f4 (1436 bytes, 359 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto PennyPerkMineIsYoursProperties_buildSymbols_0x141e0f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2594470));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x470) = call_1_1;
+            auto call_1_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_1_1->vfunc_8("PennyPerkMineIsYoursProperties", call_1_2, &PennyPerkMineIsYoursProperties_construct_0x141dd1c);
+            PennyPerkMineIsYoursProperties_registerClass_0x141dd98();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x470));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x470));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x470) = call_3_1;
+            auto call_3_2 = PennyPerkProperties_getRtClass_0x1373a48();
+            call_3_1->vfunc_8("PennyPerkMineIsYoursProperties", call_3_2, &PennyPerkMineIsYoursProperties_construct_0x141dd1c);
+            PennyPerkMineIsYoursProperties_registerClass_0x141dd98();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x470));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "PennyPerkProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_30 = "SpawnCount";
+        local_30 = 20;
+        local_40 = 0;
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        local_10 = 32;
+        *(__int128*)(&local_0) = *(__int128*)("std::vector<int>");
+        std::string sso_10 = "std::vector<int>";
+        auto call_6_2 = sub_5cfcd0(arg0, &sso_10);
+        arg0->vfunc_13(arg1, &local_30, 184, call_6_2);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        auto call_10_1 = operator_new@plt(32);
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        *(__int128*)(&local_11) = *(__int128*)(&local_0);
+        local_40 = (int64_t)(call_10_1);
+        local_10 = 32;
+        *(uint8_t*)((char*)(call_10_1) + 0x18) = 0;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_10_1) + 0x10) = *(int64_t*)((char*)("TimesBetweenApplications") + 0x10);
+        *(__int128*)(call_10_1) = *(__int128*)("TimesBetweenApplications");
+        auto call_10_2 = sub_5cfcd0(arg0, &local_10);
+        arg0->vfunc_13(arg1, &local_30, 208, call_10_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_30 = "MinColumnToTarget";
+        auto vcall_14_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 232, vcall_14_1);
+        sso_30 = "MaxColumnToTarget";
+        auto vcall_16_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_30, 236, vcall_16_1);
+        sso_30 = "PlantTypeToSpawn";
+        auto vcall_18_1 = arg0->vfunc_7(4, 1);
+        auto vcall_18_2 = arg0->vfunc_10(0, vcall_18_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 240, vcall_18_2);
+        sso_30 = "SortingMethod";
+        local_10 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        auto call_20_1 = operator_new@plt(32);
+        local_20 = (int64_t)(call_20_1);
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_20_1) + 0xa) = *(__int128*)((char*)("BoardLocationSortingMethod") + 0xa);
+        *(__int128*)(call_20_1) = *(__int128*)("BoardLocationSortingMethod");
+        *(uint8_t*)((char*)(call_20_1) + 0x1a) = 0;
+        auto call_20_2 = sub_161b22c(arg0, &local_10);
+        arg0->vfunc_13(arg1, &sso_30, 264, call_20_2);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_30 = "PerkWarning";
+        auto vcall_24_1 = arg0->vfunc_7(4, 1);
+        auto vcall_24_2 = arg0->vfunc_10(0, vcall_24_1, 0);
+        auto vcall_24_3 = arg0->vfunc_13(arg1, &sso_30, 272, vcall_24_2);
+        x0 = (int64_t)(vcall_24_3);
+        return x0;
+        // 0x141e0f4..0x141e690: 359 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 42 basic blocks (6 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24d4890) ---

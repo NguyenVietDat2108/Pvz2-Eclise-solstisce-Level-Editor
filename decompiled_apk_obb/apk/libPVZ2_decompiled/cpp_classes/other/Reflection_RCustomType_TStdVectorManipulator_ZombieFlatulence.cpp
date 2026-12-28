@@ -209,7 +209,7 @@ public:
         // 0x9b5e30..0x9b606c: 143 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 20 stack-frame save/restore/adjust; 28 basic blocks (3 unwind)
     }
 
-    // helper @ 0x9b606c (264 bytes, 66 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x9b606c (264 bytes, 66 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9b606c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x24 = 0, x25 = 0, x26 = 0;

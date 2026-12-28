@@ -68,7 +68,7 @@ public:
         if (x19 != 0) {
             auto call_1_1 = sub_5d8abc((x19 + 8));
             if (((call_1_1) & 1) != 0) {
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = x19->vfunc_4(call_2_1);
                 if (((vcall_2_2) & 1) != 0) {
                     return x19->vfunc_78();

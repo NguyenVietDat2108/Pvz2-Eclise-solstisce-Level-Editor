@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorPerkProgressionWidget | VTable: 0x24a1080 (101 virtual slots) | type_info 0x24a1430
+// Class: AdaptorPerkProgressionWidget | VTable: 0x24a1080 (101 virtual slots) | type_info 0x24a1430 | sizeof: 0x120 (288 bytes)
 // C++ name: AdaptorPerkProgressionWidget
 // Inheritance (RTTI primary bases): AdaptorPerkProgressionWidget -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -23,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258cae8) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorPerkProgressionWidget", call_1_2, g_data_0x118b2e4);
-            sub_118b34c();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorPerkProgressionWidget", call_1_2, &AdaptorPerkProgressionWidget_construct_0x118b2e4);
+            AdaptorPerkProgressionWidget_registerClass_0x118b34c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
         }
         return x0;
@@ -124,7 +124,7 @@ public:
         x19 = (int64_t)(this->ptr_e8);
         x20 = (int64_t)(this->ptr_110);
         if (x20 != 0) {
-            auto call_1_1 = sub_7d1a14();
+            auto call_1_1 = AdaptorRiftPerkProgressionDisplay_getRtClass_0x7d1a14();
             x20->vfunc_4(call_1_1);
         } else {
         }
@@ -139,7 +139,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x62ed44 (100 bytes, 25 instructions, role=helper_d2, classCallers=8)
+    // helper @ 0x62ed44 (100 bytes, 25 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
     static auto sub_62ed44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0;
@@ -166,7 +166,7 @@ public:
         // 0x62ed44..0x62eda8: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x62eda8 (388 bytes, 97 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0x62eda8 (388 bytes, 97 instructions, role=helper_d3, classCallers=12)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
     static auto sub_62eda8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0;
@@ -228,54 +228,6 @@ public:
         loc_62eecc:
         throw_length_error_0x5ac8b8(arg0);
         // 0x62eda8..0x62ef2c: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x7d1a14 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
-    auto sub_7d1a14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570bf0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2570bf0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorRiftPerkProgressionDisplay", call_1_2, g_data_0x7d1ae4);
-            sub_7d1b5c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570bf0));
-        }
-        return x0;
-        // 0x7d1a14..0x7d1a7c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x7d1b5c (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
-    static auto sub_7d1b5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x20) = 121;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("AdaptorRiftPerkProgressionDisplay");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorRiftPerkProgressionDisplay") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x7d1c44, 368, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x7d1b5c..0x7d1c3c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0x7d1dd4 (88 bytes, 22 instructions, role=helper_d1, classCallers=1)
@@ -460,7 +412,7 @@ public:
         // 0x7d3a1c..0x7d3b5c: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 21 basic blocks (1 unwind)
     }
 
-    // helper @ 0x7d3b5c (392 bytes, 98 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x7d3b5c (392 bytes, 98 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
     static auto sub_7d3b5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -534,25 +486,39 @@ public:
         // 0x7d3b5c..0x7d3ce4: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (1 unwind)
     }
 
-    // helper @ 0x81c1b4 (76 bytes, 19 instructions, role=helper_d1, classCallers=15)
-    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_81c1b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0;
-        x0 = (int64_t)((arg0 + 208));
-        x2 = (int64_t)(arg2);
-        if (x0 != x2) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x2))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x2)) >> 1) : *(int64_t*)((char*)(x2) + 0x8));
-            auto call_1_2 = sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(x2))) & 1) != 0) ? *(int64_t*)((char*)(x2) + 0x10) : (x2 + 1)), v1_1);
-            x0 = (int64_t)(call_1_2);
+    // helper @ 0x118b214 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto AdaptorPerkProgressionWidget_getRtClass_0x118b214(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cae8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorPerkProgressionWidget", call_1_2, &AdaptorPerkProgressionWidget_construct_0x118b2e4);
+            AdaptorPerkProgressionWidget_registerClass_0x118b34c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
         }
-        *(int64_t*)((char*)(arg0) + 0xc8) = arg1;
         return x0;
-        // 0x81c1b4..0x81c200: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x118b214..0x118b27c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x118b34c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x118b2e4 (104 bytes, 26 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_118b34c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AdaptorPerkProgressionWidget_construct_0x118b2e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(288);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorPerkProgressionWidget + 840)), 1, (&vtable_AdaptorPerkProgressionWidget + 928));
+        *(int64_t*)(call_0_1) = &vtable_AdaptorPerkProgressionWidget;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int32_t*)((char*)(call_0_1) + 0x118) = 0;
+        return call_0_1;
+        // 0x118b2e4..0x118b34c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x118b34c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto AdaptorPerkProgressionWidget_registerClass_0x118b34c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -568,7 +534,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("AdaptorPerkProgressionWidget") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorPerkProgressionWidget");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x118b434, 288, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorPerkProgressionWidget_buildSymbols_0x118b434, 288, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -580,14 +546,78 @@ public:
         // 0x118b34c..0x118b42c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x123f328 (8 bytes, 2 instructions, role=helper_d2, classCallers=10)
+    // helper @ 0x118b434 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto AdaptorPerkProgressionWidget_buildSymbols_0x118b434(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cae8) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorPerkProgressionWidget", call_1_2, &AdaptorPerkProgressionWidget_construct_0x118b2e4);
+            AdaptorPerkProgressionWidget_registerClass_0x118b34c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cae8) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorPerkProgressionWidget", call_3_2, &AdaptorPerkProgressionWidget_construct_0x118b2e4);
+            AdaptorPerkProgressionWidget_registerClass_0x118b34c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258cae8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x118b434..0x118b5c4: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x118b6dc (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    auto AdaptorPerkProgressionWidget_0xb8_vfunc_0_0x118b6dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorPerkProgressionWidget_vfunc_2_0x118b5c4((this - 184));
+        // 0x118b6dc..0x118b6e4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x118b6e4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    auto AdaptorPerkProgressionWidget_0xc0_vfunc_0_0x118b6e4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorPerkProgressionWidget_vfunc_2_0x118b5c4((this - 192));
+        // 0x118b6e4..0x118b6ec: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x118b710 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    auto AdaptorPerkProgressionWidget_0xb8_vfunc_1_0x118b710(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorPerkProgressionWidget_vfunc_2_0x118b5c4((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x118b710..0x118b738: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x118b738 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    auto AdaptorPerkProgressionWidget_0xc0_vfunc_1_0x118b738(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorPerkProgressionWidget_vfunc_2_0x118b5c4((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x118b738..0x118b760: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x123f328 (8 bytes, 2 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
     static auto sub_123f328(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return *(int32_t*)((char*)(arg0) + 0x140);
         // 0x123f328..0x123f330: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x139f014 (572 bytes, 143 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0x139f014 (572 bytes, 143 instructions, role=helper_d3, classCallers=12)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
     static auto sub_139f014(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x20 = 0, x22 = 0, x23 = 0;
@@ -633,49 +663,27 @@ public:
         // 0x139f014..0x139f250: 143 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 20 basic blocks (4 unwind)
     }
 
-    // helper @ 0x1692be8 (192 bytes, 48 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
-    static auto sub_1692be8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        uint32_t nzcv = 0;
-        int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0;
-        float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f;
-        x0 = (int64_t)(arg0);
-        x1 = (int64_t)(arg1);
-        x2 = (int64_t)(arg2);
-        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x73))) == 0) {
-            auto v1_1 = std::bit_cast<uint32_t>(((float)((int32_t)(((int32_t)((-((int32_t)(*(int32_t*)((char*)(x1) + 0x4))))))))));
-            x8 = (int64_t)(v1_1);
-            x9 = (int64_t)(((int32_t)(std::bit_cast<uint32_t>(((float)((int32_t)(((int32_t)((-((int32_t)(*(int32_t*)(x1)))))))))))));
-            s0 = (float)(((float)((int32_t)(((int32_t)((-((int32_t)(*(int32_t*)((char*)(x1) + 0x4))))))))));
-            s1 = (float)(((float)((int32_t)(((int32_t)((-((int32_t)(*(int32_t*)(x1))))))))));
-            if ((((int32_t)x2) & 1) != 0) {
-                *(int64_t*)((char*)(arg0) + 0x148) = (((uint64_t)(uint32_t)(((int32_t)x9))) | (((uint64_t)(uint32_t)(((int32_t)x8))) << 32));
-                *(uint8_t*)((char*)(arg0) + 0x1a4) = 1;
-            } else {
-                *(int64_t*)((char*)(arg0) + 0x150) = (((uint64_t)(uint32_t)(((int32_t)x9))) | (((uint64_t)(uint32_t)(((int32_t)x8))) << 32));
-                *(int64_t*)((char*)(arg0) + 0x158) = 0;
-                x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xc8));
-                if (x0 != 0) {
-                    s2 = (float)(simd_scvtf(*(float*)((char*)(x0) + 0x44))); // 0x1692c4c
-                    nzcv = arm64_fcmp_nzcv(s1, s2); // 0x1692c50
-                    if (s1 == s2) {
-                        s2 = (float)(simd_scvtf(*(float*)((char*)(x0) + 0x48))); // 0x1692c5c
-                        nzcv = arm64_fcmp_nzcv(s0, s2); // 0x1692c60
-                        if (s0 == s2) {
-                            loc_1692c9c:
-                            return x0;
-                        }
-                    }
-                    x0->vfunc_54(((int32_t)(s1)), ((int32_t)(s0)));
-                    x0 = (int64_t)(*(int64_t*)((char*)(arg0) + 0xc0));
-                    if (x0 != 0) {
-                        return x0->vfunc_2(arg0);
-                    }
-                }
-            }
-        }
-        goto loc_1692c9c;
-        // 0x1692be8..0x1692ca8: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
+    // helper @ 0x139f250 (280 bytes, 70 instructions, role=helper_d4, classCallers=12)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto sub_139f250(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        local_0 = (int64_t)(((int32_t)(*(int32_t*)(arg2))));
+        auto call_0_1 = sub_14d8788(arg0);
+        sub_14d89c4(call_0_1, ((int32_t)(*(int32_t*)(arg2))));
+        auto call_0_3 = sub_14d8788();
+        auto call_0_4 = sub_14d896c(call_0_3, ((int32_t)(*(int32_t*)(arg2))));
+        local_8 = (int64_t)(call_0_4);
+        sub_11bedc4(arg0, ((int32_t)(((int32_t)(arg1)))), sp, /* sret_x8= */ &local_10);
+        auto call_0_6 = sub_14d8788();
+        sub_14d89ec(call_0_6, local_0);
+        local_8 = (int64_t)(g_data_0x1c48058);
+        RtWeakPtr_InitNull_0x14d90dc(sret_x8);
+        RtWeakPtr_CopyAssign_0x14d920c(sret_x8, &local_10);
+        auto call_0_10 = RtWeakPtr_Reset_0x14d9154(&local_10);
+        x0 = (int64_t)(call_0_10);
+        return x0;
+        // 0x139f250..0x139f368: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x24a1080) ---

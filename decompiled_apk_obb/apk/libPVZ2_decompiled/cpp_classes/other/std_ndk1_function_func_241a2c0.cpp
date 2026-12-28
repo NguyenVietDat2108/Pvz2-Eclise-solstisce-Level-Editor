@@ -61,7 +61,7 @@ public:
         int64_t x8 = 0, x19 = 0;
         x19 = (int64_t)(*(int64_t*)(arg1));
         if (x19 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = x19->vfunc_4(call_1_1);
             x19 = (int64_t)(((((vcall_1_2) & 1) != 0) ? x19 : 0));
         }

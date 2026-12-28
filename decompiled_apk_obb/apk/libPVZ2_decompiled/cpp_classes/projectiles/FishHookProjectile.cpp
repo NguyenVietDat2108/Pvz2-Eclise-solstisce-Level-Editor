@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: FishHookProjectile | VTable: 0x242cef8 (53 virtual slots) | type_info 0x242d0d0
+// Class: FishHookProjectile | VTable: 0x242cef8 (53 virtual slots) | type_info 0x242d0d0 | sizeof: 0x208 (520 bytes)
 // C++ name: FishHookProjectile
 // Inheritance (RTTI primary bases): FishHookProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,18 +9,61 @@
 
 class FishHookProjectile : public Projectile {
 public:
-    // Member Fields (22 RtClass / accessed offsets):
+    // Member Fields (65 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int32_t i32_1c; // +0x1c
-    int32_t i32_20; // +0x20
-    int32_t i32_174; // +0x174
-    float f32_178; // +0x178
-    float f32_17c; // +0x17c
-    double f64_180; // +0x180
-    float f32_184; // +0x184
-    float f32_188; // +0x188
-    float f32_194; // +0x194
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    int32_t m_state; // +0x174 (FishHookProjectile :: HookState)
+    float m_motionStartTime; // +0x178 (FishHookProjectile :: float)
+    float m_motionEndTime; // +0x17c (FishHookProjectile :: float)
+    float m_motionStartPos; // +0x180 (FishHookProjectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_motionStartPos_mY; // +0x184 (FishHookProjectile::m_motionStartPos.mY :: float)
+    float m_motionStartPos_mZ; // +0x188 (FishHookProjectile::m_motionStartPos.mZ :: float)
+    float m_motionEndPos; // +0x18c (FishHookProjectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_motionEndPos_mZ; // +0x194 (FishHookProjectile::m_motionEndPos.mZ :: float)
+    int64_t m_onHookLandedDelegate; // +0x198 (FishHookProjectile :: RtReflectionDelegateBase)
     uint8_t u8_1a0; // +0x1a0
     int64_t ptr_1a8; // +0x1a8
     int64_t ptr_1b0; // +0x1b0
@@ -30,8 +73,8 @@ public:
     float f32_1cc; // +0x1cc
     int64_t ptr_1e0; // +0x1e0
     uint8_t u8_1e8; // +0x1e8
-    int64_t ptr_1f0; // +0x1f0
-    int64_t ptr_1f8; // +0x1f8
+    int64_t m_hookedPlants; // +0x1f0 (FishHookProjectile :: std::vector<RtWeakPtr<Plant>>, default=[])
+    int64_t m_hookedPlants_end; // +0x1f8 (FishHookProjectile::m_hookedPlants.__end_ :: int64_t)
 
     // vtable[0] @ 0xd51d14 (104 bytes, 26 instructions)
     // strings: ["FishHookProjectile"]
@@ -40,11 +83,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25847b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25847b0) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("FishHookProjectile", call_1_2, g_data_0xd51d7c);
-            sub_d51e24();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("FishHookProjectile", call_1_2, &FishHookProjectile_construct_0xd51d7c);
+            FishHookProjectile_registerClass_0xd51e24();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25847b0));
         }
         return x0;
@@ -64,26 +107,26 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_FishHookProjectile;
         this->ptr_10 = (&vtable_FishHookProjectile + 456);
-        x21 = (int64_t)(this->ptr_1f0);
+        x21 = (int64_t)(this->m_hookedPlants);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_1f8);
+            x20 = (int64_t)(this->m_hookedPlants_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_1f0);
+                x0 = (int64_t)(this->m_hookedPlants);
                 goto loc_d53ffc;
             }
             x0 = (int64_t)(x21);
             loc_d53ffc:
-            this->ptr_1f8 = x21;
+            this->m_hookedPlants_end = x21;
             operator_delete@plt(x0);
         }
         if (((this->u8_1a0) & 1) != 0) {
             operator_delete@plt(this->ptr_1b0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 408));
+        RtWeakPtr_Reset_0x14d9154(&this->m_onHookLandedDelegate);
         return Projectile_vfunc_2_0xc9cd10(this);
         // 0xd53f9c..0xd54030: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
@@ -94,26 +137,26 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_FishHookProjectile;
         this->ptr_10 = (&vtable_FishHookProjectile + 456);
-        x21 = (int64_t)(this->ptr_1f0);
+        x21 = (int64_t)(this->m_hookedPlants);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_1f8);
+            x20 = (int64_t)(this->m_hookedPlants_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_1f0);
+                x0 = (int64_t)(this->m_hookedPlants);
                 goto loc_d54090;
             }
             x0 = (int64_t)(x21);
             loc_d54090:
-            this->ptr_1f8 = x21;
+            this->m_hookedPlants_end = x21;
             operator_delete@plt(x0);
         }
         if (((this->u8_1a0) & 1) != 0) {
             operator_delete@plt(this->ptr_1b0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 408));
+        RtWeakPtr_Reset_0x14d9154(&this->m_onHookLandedDelegate);
         Projectile_vfunc_2_0xc9cd10(this);
         return operator_delete@plt(this);
         // 0xd54030..0xd540cc: 39 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
@@ -124,10 +167,10 @@ public:
     virtual auto vfunc_12(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0;
         int64_t local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_6c = 0;
-        auto call_0_1 = sub_5c767c((this + 408));
+        auto call_0_1 = sub_5c767c(&this->m_onHookLandedDelegate);
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)(this);
-        x20 = (int64_t)((this + 408));
+        x20 = (int64_t)(&this->m_onHookLandedDelegate);
         if (((int32_t)(x0)) != 0) {
             sub_5c967c(x20);
             *(__int128*)(&local_6c) = *(__int128*)((this + 460));
@@ -157,9 +200,9 @@ public:
             auto vcall_4_3 = ((auto(*)(...))(x20))(&local_58);
             x0 = (int64_t)(vcall_4_3);
         }
-        x20 = (int64_t)(this->ptr_1f0);
-        x22 = (int64_t)(this->ptr_1f8);
-        if (x20 != x22) {
+        x20 = (int64_t)(this->m_hookedPlants);
+        x22 = (int64_t)(this->m_hookedPlants_end);
+        if (x20 != x20_end) {
             do {
                 auto call_6_1 = sub_5d8abc(x20);
                 x0 = (int64_t)(call_6_1);
@@ -185,11 +228,11 @@ public:
         double d0 = 0.0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_34 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_88 = 0, local_b0 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->i32_174);
-        if (((int32_t)(x0->i32_174)) == 0) {
+        x8 = (int64_t)(this->m_state);
+        if (((int32_t)(x0->m_state)) == 0) {
             RtWeakPtr_InitNull_0x14d90dc(&local_88);
-            x20 = (int64_t)(this->ptr_1f0);
-            if (x20 != this->ptr_1f8) {
+            x20 = (int64_t)(this->m_hookedPlants);
+            if (x20 != x20_end) {
                 RtWeakPtr_CopyAssign_0x14d920c(&local_88, x20);
             }
             auto call_3_1 = sub_5d8abc(&local_88);
@@ -205,18 +248,18 @@ public:
             }
             auto call_5_1 = RtWeakPtr_Reset_0x14d9154(&local_88);
             x0 = (int64_t)(call_5_1);
-            x8 = (int64_t)(this->i32_174);
+            x8 = (int64_t)(this->m_state);
         }
         x22 = (int64_t)(&local_88);
         if (((int32_t)x8) != 3) {
             if (((int32_t)x8) != 2) goto loc_d538ec;
             RtWeakPtr_InitNull_0x14d90dc(&local_10);
-            x20 = (int64_t)(this->ptr_1f0);
-            if (x20 != this->ptr_1f8) {
+            x20 = (int64_t)(this->m_hookedPlants);
+            if (x20 != x20_end) {
                 RtWeakPtr_CopyAssign_0x14d920c(&local_10, x20);
             }
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-            s8 = (float)(this->f32_178);
+            s8 = (float)(this->m_motionStartTime);
             if (x20 == 0) {
                 auto call_11_1 = operator_new@plt(104);
                 memset@plt(call_11_1, 0, 104);
@@ -226,7 +269,7 @@ public:
             }
             nzcv = arm64_fcmp_nzcv(s8, *(float*)((char*)(x20) + 0x24)); // 0xd53424
             if (s8 >= *(float*)((char*)(x20) + 0x24)) goto loc_d535a0;
-            s9 = (float)(this->f32_17c);
+            s9 = (float)(this->m_motionEndTime);
             if (x20 == 0) {
                 auto call_14_1 = operator_new@plt(104);
                 memset@plt(call_14_1, 0, 104);
@@ -237,7 +280,7 @@ public:
             sub_5d8abc(&local_10);
             nzcv = arm64_fcmp_nzcv(fabsf((s9 - s8)), 0.001f); // 0xd5348c
             int64_t prev_x20_15 = x20;
-            x20 = (int64_t)((this + 396));
+            x20 = (int64_t)(&this->m_motionEndPos);
             s0 = (float)((s9 - s8));
             s10 = (float)(*(float*)((char*)(prev_x20_15) + 0x24));
             if (fabsf(s0) < 0.001f) goto loc_d53604;
@@ -247,15 +290,16 @@ public:
             nzcv = arm64_fcmp_nzcv(s0, 1.0f); // 0xd534ac
             if (s0 >= 1.0f) goto loc_d53604;
             auto call_18_1 = sub_7ca638();
-            double fv18_2 = simd_pack_f32x2(((*(float*)(x20) - this->f32_180) * call_18_1), ((*(float*)((char*)(x20) + 0x4) - this->f32_184) * call_18_1));
-            float vl18_3_y = (this->f32_184 + ((*(float*)((char*)(x20) + 0x4) - this->f32_184) * call_18_1));
-            d0 = (double)(simd_pack_f32x2((this->f32_180 + ((*(float*)(x20) - this->f32_180) * call_18_1)), vl18_3_y));
-            s1 = (float)((this->f32_188 + (call_18_1 * (this->f32_194 - this->f32_188))));
+            double fv18_2 = simd_pack_f32x2((*(float*)(x20) - this->m_motionStartPos), (*(float*)((char*)(x20) + 0x4) - this->m_motionStartPos_mY));
+            float vl18_3_y = ((*(float*)((char*)(x20) + 0x4) - this->m_motionStartPos_mY) * call_18_1);
+            float vl18_4_x = (this->m_motionStartPos + ((*(float*)(x20) - this->m_motionStartPos) * call_18_1));
+            d0 = (double)(simd_pack_f32x2(vl18_4_x, (this->m_motionStartPos_mY + vl18_3_y)));
+            s1 = (float)((this->m_motionStartPos_mZ + (call_18_1 * (this->m_motionEndPos_mZ - this->m_motionStartPos_mZ))));
             goto loc_d53780;
         }
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(this->f32_178);
-        s9 = (float)(this->f32_17c);
+        s8 = (float)(this->m_motionStartTime);
+        s9 = (float)(this->m_motionEndTime);
         if (x20 == 0) {
             auto call_20_1 = operator_new@plt(104);
             memset@plt(call_20_1, 0, 104);
@@ -264,12 +308,12 @@ public:
             x20 = (int64_t)(call_20_1);
         }
         nzcv = arm64_fcmp_nzcv(fabsf((s9 - s8)), 0.001f); // 0xd53538
-        x24 = (int64_t)((this + 396));
+        x24 = (int64_t)(&this->m_motionEndPos);
         s0 = (float)((s9 - s8));
         if (fabsf(s0) < 0.001f) {
             loc_d53540: // loop header
             d0 = (double)(*(double*)(x24));
-            s1 = (float)(this->f32_194);
+            s1 = (float)(this->m_motionEndPos_mZ);
         } else {
             nzcv = arm64_fcmp_nzcv(((*(float*)((char*)(x20) + 0x24) - s8) / s0), 0.0f); // 0xd53558
             s0 = (float)(((*(float*)((char*)(x20) + 0x24) - s8) / s0));
@@ -277,14 +321,15 @@ public:
                 nzcv = arm64_fcmp_nzcv(s0, 1.0f); // 0xd53564
                 if (s0 >= 1.0f) goto loc_d53540;
                 auto call_25_1 = sub_7ca638(3);
-                double fv25_2 = simd_pack_f32x2(((*(float*)(x24) - this->f32_180) * call_25_1), ((*(float*)((char*)(x24) + 0x4) - this->f32_184) * call_25_1));
-                float vl25_3_y = (this->f32_184 + ((*(float*)((char*)(x24) + 0x4) - this->f32_184) * call_25_1));
-                d0 = (double)(simd_pack_f32x2((this->f32_180 + ((*(float*)(x24) - this->f32_180) * call_25_1)), vl25_3_y));
-                s1 = (float)((this->f32_188 + (call_25_1 * (this->f32_194 - this->f32_188))));
+                double fv25_2 = simd_pack_f32x2((*(float*)(x24) - this->m_motionStartPos), (*(float*)((char*)(x24) + 0x4) - this->m_motionStartPos_mY));
+                float vl25_3_y = ((*(float*)((char*)(x24) + 0x4) - this->m_motionStartPos_mY) * call_25_1);
+                float vl25_4_x = (this->m_motionStartPos + ((*(float*)(x24) - this->m_motionStartPos) * call_25_1));
+                d0 = (double)(simd_pack_f32x2(vl25_4_x, (this->m_motionStartPos_mY + vl25_3_y)));
+                s1 = (float)((this->m_motionStartPos_mZ + (call_25_1 * (this->m_motionEndPos_mZ - this->m_motionStartPos_mZ))));
                 goto loc_d53618;
             }
-            d0 = (double)(this->f64_180);
-            s1 = (float)(this->f32_188);
+            d0 = (double)(this->m_motionStartPos);
+            s1 = (float)(this->m_motionStartPos_mZ);
         }
         loc_d53618:
         *(double*)(&local_10) = d0;
@@ -300,11 +345,11 @@ public:
             x0 = (int64_t)(call_31_2);
             x20 = (int64_t)(call_31_1);
         }
-        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->f32_17c); // 0xd53670
-        if (*(float*)((char*)(x20) + 0x24) > this->f32_17c) {
-            auto call_33_1 = sub_5c767c((this + 408));
+        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), this->m_motionEndTime); // 0xd53670
+        if (*(float*)((char*)(x20) + 0x24) > this->m_motionEndTime) {
+            auto call_33_1 = sub_5c767c(&this->m_onHookLandedDelegate);
             x0 = (int64_t)(call_33_1);
-            x20 = (int64_t)((this + 408));
+            x20 = (int64_t)(&this->m_onHookLandedDelegate);
             if (((int32_t)(x0)) != 0) {
                 sub_5c967c(x20);
                 *(__int128*)((char*)(x22) + 0x14) = *(__int128*)((this + 460));
@@ -357,12 +402,12 @@ public:
             *(float*)(&local_38) = s2;
             this->vfunc_13(&local_30) /* Projectile::vfunc_13 */;
             RtWeakPtr_Reset_0x14d9154(&local_20);
-            this->ptr_180 = this->ptr_18;
-            this->i32_188 = ((int32_t)(this->i32_20));
+            this->m_motionStartPos = this->m_position;
+            this->m_motionStartPos_mZ = std::bit_cast<float>((int32_t)(((int32_t)(this->m_position_mZ))));
         }
         loc_d5379c:
         x20 = (int64_t)(*(int64_t*)((char*)(x23) + 0x10));
-        s8 = (float)(this->f32_17c);
+        s8 = (float)(this->m_motionEndTime);
         if (x20 == 0) {
             auto call_41_1 = operator_new@plt(104);
             memset@plt(call_41_1, 0, 104);
@@ -372,9 +417,9 @@ public:
         }
         nzcv = arm64_fcmp_nzcv(s8, *(float*)((char*)(x20) + 0x24)); // 0xd537dc
         if (s8 < *(float*)((char*)(x20) + 0x24)) {
-            this->i32_174 = 0;
-            auto call_43_1 = sub_5c767c((this + 408));
-            x20 = (int64_t)((this + 408));
+            this->m_state = 0;
+            auto call_43_1 = sub_5c767c(&this->m_onHookLandedDelegate);
+            x20 = (int64_t)(&this->m_onHookLandedDelegate);
             if (((int32_t)(call_43_1)) != 0) {
                 sub_5c967c(x20);
                 *(__int128*)((char*)(x22) + 0x8) = this->u8_1c0;
@@ -418,15 +463,15 @@ public:
         goto loc_d538ec;
         loc_d53604:
         d0 = (double)(*(double*)(x20));
-        s1 = (float)(this->f32_194);
+        s1 = (float)(this->m_motionEndPos_mZ);
         loc_d53780:
         *(double*)(&local_30) = d0;
         *(float*)(&local_38) = s1;
         this->vfunc_13(&local_30) /* Projectile::vfunc_13 */;
         goto loc_d5379c;
         loc_d53778:
-        d0 = (double)(this->f64_180);
-        s1 = (float)(this->f32_188);
+        d0 = (double)(this->m_motionStartPos);
+        s1 = (float)(this->m_motionStartPos_mZ);
         goto loc_d53780;
         // 0xd532f4..0xd539d4: 440 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 76 basic blocks (14 unwind)
     }
@@ -442,15 +487,15 @@ public:
         x19 = (int64_t)(this);
         x20 = (int64_t)(arg1);
         if (x20 != 0) {
-            auto call_1_1 = sub_133566c();
+            auto call_1_1 = PlantGroup_getRtClass_0x133566c();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
                 auto call_2_1 = sub_1338604(arg1);
                 if (((call_2_1) & 1) == 0) goto loc_d52f38;
             }
         }
-        if (((int32_t)(this->i32_174)) == 1) {
-            this->i32_174 = 3;
+        if (((int32_t)(this->m_state)) == 1) {
+            this->m_state = 3;
             if (arg1 != 0) {
                 if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x68))) & (1ULL << 2)) != 0) goto loc_d52f84;
                 arg1->vfunc_20(/* sret_x8= */ sp);
@@ -460,15 +505,15 @@ public:
                 x9 = (int64_t)(std::bit_cast<uint32_t>(*(float*)(&local_8)));
                 goto loc_d52f8c;
             }
-            this->ptr_180 = this->ptr_18;
-            this->i32_188 = ((int32_t)(this->i32_20));
+            this->m_motionStartPos = this->m_position;
+            this->m_motionStartPos_mZ = std::bit_cast<float>((int32_t)(((int32_t)(this->m_position_mZ))));
             loc_d52fd8:
             x20 = (int64_t)TimeMgr::GetInstance();
-            this->f32_178 = ((TimeMgr*)(x20))->m_curTime;
-            this->f32_17c = (((TimeMgr*)(x20))->m_curTime + 0.5f);
-            *(float*)((this + 396)) = (this->f32_18 + 10.0f);
-            *(float*)((char*)((this + 396)) + 0x4) = (this->f32_1c + 30.0f);
-            this->f32_194 = (this->f32_20 + 0.0f);
+            this->m_motionStartTime = ((TimeMgr*)(x20))->m_curTime;
+            this->m_motionEndTime = (((TimeMgr*)(x20))->m_curTime + 0.5f);
+            *(float*)(&this->m_motionEndPos) = (this->m_position + 10.0f);
+            *(float*)((char*)(&this->m_motionEndPos) + 0x4) = (this->m_position_mY + 30.0f);
+            this->m_motionEndPos_mZ = (this->m_position_mZ + 0.0f);
             x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
             if (x8 == 0) {
                 auto call_16_1 = operator_new@plt(72);
@@ -496,8 +541,8 @@ public:
         loc_d5322c:
         return 1;
         loc_d52f38:
-        if (((int32_t)(this->i32_174)) == 1) {
-            this->i32_174 = 0;
+        if (((int32_t)(this->m_state)) == 1) {
+            this->m_state = 0;
             if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x68))) & (1ULL << 2)) == 0) {
                 arg1->vfunc_20(/* sret_x8= */ sp);
                 *(int32_t*)((char*)(arg1) + 0x68) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg1) + 0x68))) | 4)));
@@ -508,16 +553,16 @@ public:
                 x8 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x58));
                 x9 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x60));
             }
-            this->f32_180 = ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8)));
-            this->i32_184 = ((int32_t)(this->i32_1c));
-            x0 = (int64_t)((this + 496));
+            this->m_motionStartPos = ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8)));
+            this->m_motionStartPos_mY = std::bit_cast<float>((int32_t)(((int32_t)(this->m_position_mY))));
+            x0 = (int64_t)(&this->m_hookedPlants);
             x8 = (int64_t)((arg1 + 136));
             if (x0 != x8) {
                 sub_d541fc(x0, *(int64_t*)(x8), *(int64_t*)((char*)(x8) + 0x8));
             }
             sub_13392c4(arg1, 1);
-            auto call_21_2 = sub_5c767c((this + 408));
-            x20 = (int64_t)((this + 408));
+            auto call_21_2 = sub_5c767c(&this->m_onHookLandedDelegate);
+            x20 = (int64_t)(&this->m_onHookLandedDelegate);
             if (((int32_t)(call_21_2)) != 0) {
                 sub_5c967c(x20);
                 *(__int128*)(&local_6c) = *(__int128*)((this + 460));
@@ -556,10 +601,10 @@ public:
         x8 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x58));
         x9 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x60));
         loc_d52f8c:
-        this->f32_180 = ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8)));
-        this->i32_184 = ((int32_t)(this->i32_1c));
-        this->i32_188 = 0;
-        this->vfunc_13((this + 384), ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8))), (((float)((int32_t)x9)) * 0.5f), 0.5f) /* Projectile::vfunc_13 */;
+        this->m_motionStartPos = ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8)));
+        this->m_motionStartPos_mY = std::bit_cast<float>((int32_t)(((int32_t)(this->m_position_mY))));
+        this->m_motionStartPos_mZ = std::bit_cast<float>((int32_t)(0));
+        this->vfunc_13(&this->m_motionStartPos, ((((float)((int32_t)x9)) * 0.5f) + ((float)((int32_t)x8))), (((float)((int32_t)x9)) * 0.5f), 0.5f) /* Projectile::vfunc_13 */;
         this->vfunc_47(arg1) /* Projectile::vfunc_47 */;
         goto loc_d52fd8;
         loc_d53258:
@@ -592,7 +637,33 @@ public:
         // 0x5c767c..0x5c7744: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
-    // helper @ 0xc9f150 (8 bytes, 2 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x63c500 (316 bytes, 79 instructions, role=helper_d1, classCallers=10)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_63c500(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0, x22 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        sub_161b388(arg1, /* sret_x8= */ &local_8);
+        sub_161b388(&local_8, /* sret_x8= */ &local_20);
+        auto call_0_3 = sub_161b22c(arg0, &local_20);
+        auto vcall_0_4 = arg0->vfunc_10(3, call_0_3, 0);
+        x19 = (int64_t)(arg0);
+        x20 = (int64_t)(vcall_0_4);
+        x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x50));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        auto call_2_1 = operator_new@plt(8);
+        *(int64_t*)(call_2_1) = &vtable_Reflection_RCustomType_TStdVectorManipulator_Sexy_RtWeakPtr_Plant;
+        auto vcall_2_2 = ((auto(*)(...))(x22))(arg0, 2, x20, call_2_1);
+        x19 = (int64_t)(vcall_2_2);
+        if (((local_8) & 1) != 0) {
+            operator_delete@plt(local_18);
+        }
+        return x19;
+        // 0x63c500..0x63c63c: 79 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xc9f150 (8 bytes, 2 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
     static auto sub_c9f150(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(int32_t*)((char*)(arg0) + 0x118) = ((int32_t)(arg1));
@@ -600,9 +671,53 @@ public:
         // 0xc9f150..0xc9f158: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd51e24 (968 bytes, 242 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd51cac (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d51e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto FishHookProjectile_getRtClass_0xd51cac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25847b0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25847b0) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("FishHookProjectile", call_1_2, &FishHookProjectile_construct_0xd51d7c);
+            FishHookProjectile_registerClass_0xd51e24();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25847b0));
+        }
+        return x0;
+        // 0xd51cac..0xd51d14: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd51d7c (168 bytes, 42 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto FishHookProjectile_construct_0xd51d7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(520);
+        sub_c9ca4c();
+        *(int64_t*)((char*)(call_0_1) + 0x188) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x190) = 0;
+        *(int64_t*)(call_0_1) = &vtable_FishHookProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_FishHookProjectile + 456);
+        *(int64_t*)((char*)(call_0_1) + 0x180) = 0;
+        sub_14d90e4((call_0_1 + 408), 0);
+        *(int64_t*)((char*)(call_0_1) + 0x1a0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1a8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1c8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1d0) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x1d8) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x1e8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1f8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x200) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1b8) = &vtable_Sexy_Delegate0;
+        *(int64_t*)((char*)(call_0_1) + 0x1c0) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x1f0) = 0;
+        return call_0_1;
+        // 0xd51d7c..0xd51e24: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xd51e24 (968 bytes, 242 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto FishHookProjectile_registerClass_0xd51e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
         local_0 = 0;
@@ -715,12 +830,122 @@ public:
             x0 = (int64_t)(call_28_1);
             if (x0 != 0) {
                 sso_18 = "FishHookProjectile";
-                auto vcall_29_1 = x0->vfunc_5(&sso_18, g_data_0xd521f4, 520, 0);
+                auto vcall_29_1 = x0->vfunc_5(&sso_18, &FishHookProjectile_buildSymbols_0xd521f4, 520, 0);
                 x0 = (int64_t)(vcall_29_1);
             }
         }
         return x0;
         // 0xd51e24..0xd521ec: 242 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 54 basic blocks (6 unwind)
+    }
+
+    // helper @ 0xd521f4 (1492 bytes, 373 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto FishHookProjectile_buildSymbols_0xd521f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0, local_9 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25847b0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x7b0) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("FishHookProjectile", call_1_2, &FishHookProjectile_construct_0xd51d7c);
+            FishHookProjectile_registerClass_0xd51e24();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7b0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7b0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x7b0) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("FishHookProjectile", call_3_2, &FishHookProjectile_construct_0xd51d7c);
+            FishHookProjectile_registerClass_0xd51e24();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x7b0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 14;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 18;
+        local_30 = 0;
+        std::string sso_0 = "HookState";
+        auto call_6_2 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &local_20, 372, call_6_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "m_motionStartTime";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 376, vcall_10_1);
+        sso_20 = "m_motionEndTime";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 380, vcall_12_1);
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 22;
+        local_9 = 0x33726f;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 32;
+        local_10 = 0;
+        sso_20 = "m_motionStartPos";
+        auto call_14_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 0x180, call_14_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 22;
+        sso_20 = "m_motionEndPos";
+        local_10 = 0;
+        local_9 = 0x33726f;
+        auto call_18_1 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 396, call_18_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "m_onHookLandedDelegate";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_22_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_22_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_22_1) + 0x10) = *(int64_t*)((char*)("RtReflectionDelegateBase") + 0x10);
+        *(__int128*)(call_22_1) = *(__int128*)("RtReflectionDelegateBase");
+        *(uint8_t*)((char*)(call_22_1) + 0x18) = 0;
+        auto call_22_2 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 408, call_22_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "m_hookedPlants";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_26_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_26_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_26_1) + 0xd) = *(__int128*)((char*)("std::vector<RtWeakPtr<Plant>>") + 0xd);
+        *(__int128*)(call_26_1) = *(__int128*)("std::vector<RtWeakPtr<Plant>>");
+        *(uint8_t*)((char*)(call_26_1) + 0x1d) = 0;
+        auto call_26_2 = sub_63c500(arg0, sp);
+        auto vcall_26_3 = arg0->vfunc_13(arg1, &sso_20, 0x1f0, call_26_2);
+        x0 = (int64_t)(vcall_26_3);
+        if (((local_0) & 1) != 0) {
+            auto call_27_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_27_1);
+        }
+        return x0;
+        // 0xd521f4..0xd527c8: 373 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 48 basic blocks (7 unwind)
     }
 
     // helper @ 0xd52c08 (616 bytes, 154 instructions, role=helper_d1, classCallers=1)
@@ -782,7 +1007,7 @@ public:
             RtObjectIdMgr_LookupHandle_0x14f39cc(call_16_1, arg1, /* sret_x8= */ sp);
             auto call_16_3 = RtWeakPtr_IsNull_0x14d926c(sp);
             x20 = (int64_t)(call_16_1);
-            s8 = (float)(this->f32_184);
+            s8 = (float)(this->m_motionStartPos_mY);
             s9 = (float)(*(float*)((char*)(x21) + 0x154));
             s10 = (float)(*(float*)((char*)(x21) + 0x160));
             if (((call_16_3) & 1) == 0) {
@@ -798,11 +1023,74 @@ public:
             s9 = (float)(((((float)((int32_t)x23)) * 0.5f) + (s9 + s10)));
             goto loc_d52e00;
         }
-        s8 = (float)(this->f32_184);
+        s8 = (float)(this->m_motionStartPos_mY);
         s9 = (float)(((((float)((int32_t)x23)) * 0.5f) + *(float*)((char*)(x21) + 0x18)));
         loc_d52e00:
         return d9;
         // 0xd52c08..0xd52e70: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 31 basic blocks (6 unwind)
+    }
+
+    // helper @ 0xd540cc (148 bytes, 37 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto FishHookProjectile_0x10_vfunc_0_0xd540cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_FishHookProjectile;
+        this->vtable = (&vtable_FishHookProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_1e0);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_1f8);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_1f0);
+                goto loc_d5412c;
+            }
+            x0 = (int64_t)(x21);
+            loc_d5412c:
+            this->ptr_1f8 = x21;
+            operator_delete@plt(x0);
+        }
+        if (((this->u8_1a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_1b0);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 408));
+        return Projectile_vfunc_2_0xc9cd10(this);
+        // 0xd540cc..0xd54160: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd54160 (156 bytes, 39 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto FishHookProjectile_0x10_vfunc_1_0xd54160(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_FishHookProjectile;
+        this->vtable = (&vtable_FishHookProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_1e0);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_1f8);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_1f0);
+                goto loc_d541c0;
+            }
+            x0 = (int64_t)(x21);
+            loc_d541c0:
+            this->ptr_1f8 = x21;
+            operator_delete@plt(x0);
+        }
+        if (((this->u8_1a0) & 1) != 0) {
+            operator_delete@plt(this->ptr_1b0);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 408));
+        Projectile_vfunc_2_0xc9cd10(this);
+        return operator_delete@plt(this);
+        // 0xd54160..0xd541fc: 39 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
     // helper @ 0xd541fc (496 bytes, 124 instructions, role=helper_d1, classCallers=1)

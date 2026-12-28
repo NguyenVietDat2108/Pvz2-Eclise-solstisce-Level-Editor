@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AnimateLawnMowers | VTable: 0x24295d8 (16 virtual slots) | type_info 0x2429660
+// Class: AnimateLawnMowers | VTable: 0x24295d8 (16 virtual slots) | type_info 0x2429660 | sizeof: 0x40 (64 bytes)
 // C++ name: AnimateLawnMowers
 // Inheritance (RTTI primary bases): AnimateLawnMowers -> AnimationController -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,10 +8,15 @@
 
 class AnimateLawnMowers : public AnimationController {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    float f32_10; // +0x10
-    uint8_t u8_20; // +0x20
-    int64_t ptr_30; // +0x30
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_startTime; // +0x10 (AnimationController :: float)
+    float m_endTime; // +0x14 (AnimationController :: float)
+    float m_duration; // +0x18 (AnimationController :: float, default=0)
+    bool m_deleteOnEnd; // +0x1c (AnimationController :: bool, default=true)
+    void* m_description; // +0x20 (AnimationController :: std::string, default="AnimationController")
+    char* m_description_data; // +0x30 (AnimationController::m_description.__data_ :: char*)
+    float m_lawnMowerAnimTime; // +0x38 (AnimateLawnMowers :: float)
 
     // vtable[0] @ 0xd27620 (104 bytes, 26 instructions)
     // strings: ["AnimateLawnMowers"]
@@ -20,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2583c98) = call_1_1;
-            auto call_1_2 = sub_14444ec();
-            call_1_1->vfunc_8("AnimateLawnMowers", call_1_2, g_data_0xd27688);
-            sub_d276e0();
+            auto call_1_2 = AnimationController_getRtClass_0x14444ec();
+            call_1_1->vfunc_8("AnimateLawnMowers", call_1_2, &AnimateLawnMowers_construct_0xd27688);
+            AnimateLawnMowers_registerClass_0xd276e0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
         }
         return x0;
@@ -42,8 +47,8 @@ public:
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_AnimationController;
-        if (((this->u8_20) & 1) != 0) {
-            operator_delete@plt(this->ptr_30);
+        if (((this->m_description) & 1) != 0) {
+            operator_delete@plt(this->m_description_data);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
         return operator_delete@plt(this);
@@ -61,7 +66,7 @@ public:
         x0 = (int64_t)(call_0_1);
         x8 = (int64_t)(*(int32_t*)((char*)(call_0_1) + 0xdc));
         x19 = (int64_t)(call_0_1);
-        s9 = (float)(this->f32_10);
+        s9 = (float)(this->m_startTime);
         if (((int32_t)(*(int32_t*)((char*)(x0) + 0xdc))) >= 1) {
             x20 = 0;
             x21 = (int64_t)((((int32_t)x8) + 1));
@@ -87,6 +92,30 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5f59c0 (280 bytes, 70 instructions, role=helper_d1, classCallers=13)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto sub_5f59c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0;
+        auto call_0_1 = sub_8ae3a8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x28) = 0;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        *(int64_t*)(arg0) = &vtable_AnimationController;
+        *(int64_t*)((arg0 + 0x20)) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x1c) = ((int32_t)((((int32_t)(arg1)) & 1)));
+        *(float*)((char*)(arg0) + 0x14) = (*(float*)((char*)(arg0) + 0x10) + farg0);
+        *(float*)((char*)(arg0) + 0x18) = farg0;
+        std::string sso_0 = "AnimationController";
+        x0 = (int64_t)(call_0_1);
+        x8 = (int64_t)(sp);
+        x20 = (int64_t)((arg0 + 0x20));
+        if (x20 != x8) {
+            auto call_1_1 = sub_5afa28(arg0, (x8 | 1), 19);
+            x0 = (int64_t)(call_1_1);
+        }
+        return x0;
+        // 0x5f59c0..0x5f5ad8: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
     // helper @ 0xaa1998 (528 bytes, 132 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa1998(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -118,7 +147,7 @@ public:
             RtObjectIdMgr_GetInstance_0x14ea364(&local_18, /* sret_x8= */ sp);
             x20 = (int64_t)RtWeakPtr_Resolve(sp);
             if (x20 != 0) {
-                auto call_9_1 = sub_c67940();
+                auto call_9_1 = LawnMower_getRtClass_0xc67940();
                 auto vcall_9_2 = x20->vfunc_4(call_9_1);
                 x20 = (int64_t)(((((vcall_9_2) & 1) != 0) ? x20 : 0));
             }
@@ -134,42 +163,6 @@ public:
         sub_14ea1fc(&local_18);
         return x20;
         // 0xaa1998..0xaa1ba8: 132 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 26 basic blocks (4 unwind)
-    }
-
-    // helper @ 0xc67940 (104 bytes, 26 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c67940(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25826b8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25826b8) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("LawnMower", call_1_2, g_data_0xc67a10);
-            sub_c67a50();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25826b8));
-        }
-        return x0;
-        // 0xc67940..0xc679a8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xc67a50 (196 bytes, 49 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c67a50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "LawnMower";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xc67b1c, 248, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xc67a50..0xc67b14: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0xc68cc8 (272 bytes, 68 instructions, role=helper_d1, classCallers=2)
@@ -209,7 +202,7 @@ public:
     static auto sub_c69e58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_4 = 0;
-        auto call_0_1 = sub_1230edc(arg0);
+        auto call_0_1 = Effect_PopAnim_getRtClass_0x1230edc(arg0);
         sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         auto call_0_3 = operator_new@plt(32);
         local_10 = (int64_t)(call_0_3);
@@ -237,9 +230,36 @@ public:
         // 0xc69e58..0xc6a08c: 141 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 20 basic blocks (4 unwind)
     }
 
-    // helper @ 0xd276e0 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd275b8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d276e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AnimateLawnMowers_getRtClass_0xd275b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583c98) = call_1_1;
+            auto call_1_2 = AnimationController_getRtClass_0x14444ec();
+            call_1_1->vfunc_8("AnimateLawnMowers", call_1_2, &AnimateLawnMowers_construct_0xd27688);
+            AnimateLawnMowers_registerClass_0xd276e0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        }
+        return x0;
+        // 0xd275b8..0xd27620: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd27688 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto AnimateLawnMowers_construct_0xd27688(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(64);
+        sub_5f59c0(call_0_1, 1, 0.0f);
+        *(int64_t*)(call_0_1) = &vtable_AnimateLawnMowers;
+        return call_0_1;
+        // 0xd27688..0xd276e0: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd276e0 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto AnimateLawnMowers_registerClass_0xd276e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -248,12 +268,49 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "AnimateLawnMowers";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd277ac, 64, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AnimateLawnMowers_buildSymbols_0xd277ac, 64, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xd276e0..0xd277a4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd277ac (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto AnimateLawnMowers_buildSymbols_0xd277ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583c98) = call_1_1;
+            auto call_1_2 = AnimationController_getRtClass_0x14444ec();
+            call_1_1->vfunc_8("AnimateLawnMowers", call_1_2, &AnimateLawnMowers_construct_0xd27688);
+            AnimateLawnMowers_registerClass_0xd276e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583c98) = call_3_1;
+            auto call_3_2 = AnimationController_getRtClass_0x14444ec();
+            call_3_1->vfunc_8("AnimateLawnMowers", call_3_2, &AnimateLawnMowers_construct_0xd27688);
+            AnimateLawnMowers_registerClass_0xd276e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583c98));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "AnimationController";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_lawnMowerAnimTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 56, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xd277ac..0xd279ac: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x24295d8) ---

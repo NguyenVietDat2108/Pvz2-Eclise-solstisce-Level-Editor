@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAppleMortar | VTable: 0x246b958 (121 virtual slots) | type_info 0x246bd20
+// Class: PlantAppleMortar | VTable: 0x246b958 (121 virtual slots) | type_info 0x246bd20 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantAppleMortar
 // Inheritance (RTTI primary bases): PlantAppleMortar -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,11 +18,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587468) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantAppleMortar", call_1_2, g_data_0xf30340);
-            sub_f30390();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAppleMortar", call_1_2, &PlantAppleMortar_construct_0xf30340);
+            PlantAppleMortar_registerClass_0xf30390();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
         }
         return x0;
@@ -56,7 +56,7 @@ public:
             do {
                 x21 = (int64_t)RtWeakPtr_Resolve(x19);
                 if (x21 != 0) {
-                    auto call_6_1 = sub_c36fe4();
+                    auto call_6_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_6_2 = x21->vfunc_4(call_6_1);
                     if (((vcall_6_2) & 1) != 0) {
                         auto vcall_7_1 = ((RtObject*)(*(int64_t*)((char*)(this->m_plant) + 0x80)))->vfunc_110(x21);
@@ -125,7 +125,7 @@ public:
                 local_10 = 0;
                 x23 = (int64_t)RtWeakPtr_Resolve(&local_28);
                 if (x23 != 0) {
-                    auto call_11_1 = sub_c36fe4();
+                    auto call_11_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_11_2 = x23->vfunc_4(call_11_1);
                     if (((vcall_11_2) & 1) != 0) {
                         auto call_12_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -144,14 +144,14 @@ public:
                 }
                 x23 = (int64_t)RtWeakPtr_Resolve(&local_28);
                 if (x23 != 0) {
-                    auto call_20_1 = sub_8051ec();
+                    auto call_20_1 = GridItem_getRtClass_0x8051ec();
                     auto vcall_20_2 = x23->vfunc_4(call_20_1);
                     if (((vcall_20_2) & 1) != 0) {
                         x22 = (int64_t)RtWeakPtr_Resolve(&local_28);
-                        auto call_28_2 = sub_8051ec();
+                        auto call_28_2 = GridItem_getRtClass_0x8051ec();
                         auto vcall_28_3 = x22->vfunc_4(call_28_2);
-                        auto call_28_4 = sub_f30f98(this);
-                        auto vcall_28_5 = ((RtObject*)(((((vcall_28_3) & 1) != 0) ? x22 : 0)))->vfunc_58(*(float*)((char*)(call_28_4) + 0x1c4));
+                        AppleMortarProps* props_28_4 = Get_AppleMortarProps_0xf30f98(this);
+                        auto vcall_28_5 = ((RtObject*)(((((vcall_28_3) & 1) != 0) ? x22 : 0)))->vfunc_58(props_28_4->ProjectileTimeOfFlight);
                         *(float*)(&local_8) = vcall_28_5;
                         *(float*)(&local_c) = s1;
                         *(float*)(&local_10) = s2;
@@ -179,17 +179,17 @@ public:
         x22 = 0;
         loc_f30d20:
         RtWeakPtr_Reset_0x14d9154(&local_30);
-        auto call_25_2 = sub_c36fe4();
+        auto call_25_2 = Zombie_getRtClass_0xc36fe4();
         auto vcall_25_3 = x22->vfunc_4(call_25_2);
-        auto call_25_4 = sub_f30f98(this);
-        auto vcall_25_5 = ((RtObject*)(((((vcall_25_3) & 1) != 0) ? x22 : 0)))->vfunc_90(*(float*)((char*)(call_25_4) + 0x1c4));
+        AppleMortarProps* props_25_4 = Get_AppleMortarProps_0xf30f98(this);
+        auto vcall_25_5 = ((RtObject*)(((((vcall_25_3) & 1) != 0) ? x22 : 0)))->vfunc_90(props_25_4->ProjectileTimeOfFlight);
         *(float*)(&sso_8) = vcall_25_5;
         *(float*)(&local_c) = s1;
         *(float*)(&local_10) = s2;
-        nzcv = arm64_fcmp_nzcv(vcall_25_5, *(float*)((char*)(this->m_plant) + 0x18)); // 0xf30d74
+        nzcv = arm64_fcmp_nzcv(vcall_25_5, this->m_plant->m_position); // 0xf30d74
         x0 = (int64_t)(this->m_plant);
-        s1 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
-        if (vcall_25_5 < *(float*)((char*)(x0) + 0x18)) {
+        s1 = (float)(this->m_plant->m_position);
+        if (vcall_25_5 < x0->m_position) {
             *(float*)(&sso_8) = (s1 + s9);
         }
         goto loc_f30ddc;
@@ -252,28 +252,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf2ff3c (192 bytes, 48 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xf30270 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f2ff3c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAppleMortar_getRtClass_0xf30270(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AppleMortarProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf30004, 464, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587468) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAppleMortar", call_1_2, &PlantAppleMortar_construct_0xf30340);
+            PlantAppleMortar_registerClass_0xf30390();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
         }
         return x0;
-        // 0xf2ff3c..0xf2fffc: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf30270..0xf302d8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf30390 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf30340 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f30390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantAppleMortar_construct_0xf30340(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantAppleMortar;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xf30340..0xf30390: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf30390 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantAppleMortar_registerClass_0xf30390(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -282,12 +291,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantAppleMortar";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf30458, 16, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantAppleMortar_buildSymbols_0xf30458, 16, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xf30390..0xf30450: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf30458 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantAppleMortar_buildSymbols_0xf30458(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587468) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAppleMortar", call_1_2, &PlantAppleMortar_construct_0xf30340);
+            PlantAppleMortar_registerClass_0xf30390();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587468) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantAppleMortar", call_3_2, &PlantAppleMortar_construct_0xf30340);
+            PlantAppleMortar_registerClass_0xf30390();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587468));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xf30458..0xf305e0: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xf30740 (824 bytes, 206 instructions, role=helper_d1, classCallers=1)
@@ -330,7 +373,7 @@ public:
             goto loc_f30920;
         }
         if (x20 != 0) {
-            auto call_13_1 = sub_624138();
+            auto call_13_1 = BoardEntity_getRtClass_0x624138();
             auto vcall_13_2 = x20->vfunc_4(call_13_1);
             RtWeakPtr_InitNull_0x14d90dc(sp);
             RtWeakPtr_CopyAssign_0x14d920c(sp, ((((((int32_t)(((int32_t)(vcall_13_2)))) & 1) != 0) ? x20 : 0) + 8));
@@ -351,7 +394,7 @@ public:
         loc_f30920:
         RtWeakPtr_Reset_0x14d9154(&local_30);
         if (x20 != 0) {
-            auto call_16_1 = sub_624138();
+            auto call_16_1 = BoardEntity_getRtClass_0x624138();
             auto vcall_16_2 = x20->vfunc_4(call_16_1);
             x20 = (int64_t)(((((vcall_16_2) & 1) != 0) ? x20 : 0));
         }
@@ -365,7 +408,7 @@ public:
 
     // helper @ 0xf30f98 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f30f98(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_AppleMortarProps_0xf30f98(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -378,9 +421,9 @@ public:
     // helper @ 0xf310f4 (560 bytes, 140 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     static auto sub_f310f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_f30f98(arg0);
-        auto call_0_2 = sub_f30f98(arg0);
-        auto call_0_3 = sub_14ceebc((*(float*)((char*)(call_0_2) + 0x1c8) * farg0));
+        AppleMortarProps* props_0_1 = Get_AppleMortarProps_0xf30f98(arg0);
+        AppleMortarProps* props_0_2 = Get_AppleMortarProps_0xf30f98(arg0);
+        auto call_0_3 = sub_14ceebc((props_0_2->ProjectileLobHeight * farg0));
         auto v0_4 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_3) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_5 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_3) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_6 = *(int64_t*)((char*)(call_0_3) + (((*(int64_t*)((char*)(call_0_3) + 0x1380) + 1) - (((uint64_t)(v0_4) >> 1) * 624)) << 3));
@@ -392,12 +435,12 @@ public:
         auto v0_10 = (0x9d2c5680 & ((v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3))) << 7));
         auto v0_11 = (0xefc60000 & ((v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))) << 15));
         auto v0_12 = (v0_11 ^ (v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))));
-        float fv0_13 = (fmaxf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f) - fminf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f));
-        float fv0_14 = (fminf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f) + (fv0_13 * (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f)));
-        auto call_0_15 = sub_f30f98(arg0, fv0_14, (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f));
-        auto call_0_16 = sub_f30f98(arg0);
-        auto call_0_17 = sub_14ceebc((*(float*)((char*)(call_0_16) + 0x1c4) * farg1));
-        float fv0_18 = (fmaxf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f) - fminf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f));
+        float fv0_13 = (fmaxf((props_0_2->ProjectileLobHeight * farg0), 0.0f) - fminf((props_0_2->ProjectileLobHeight * farg0), 0.0f));
+        float fv0_14 = (fminf((props_0_2->ProjectileLobHeight * farg0), 0.0f) + (fv0_13 * (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f)));
+        AppleMortarProps* props_0_15 = Get_AppleMortarProps_0xf30f98(arg0, fv0_14, (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f));
+        AppleMortarProps* props_0_16 = Get_AppleMortarProps_0xf30f98(arg0);
+        auto call_0_17 = sub_14ceebc((props_0_16->ProjectileTimeOfFlight * farg1));
+        float fv0_18 = (fmaxf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f) - fminf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f));
         auto v0_19 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_17) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_20 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_17) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_21 = *(int64_t*)((char*)(call_0_17) + (((*(int64_t*)((char*)(call_0_17) + 0x1380) + 1) - (((uint64_t)(v0_19) >> 1) * 624)) << 3));
@@ -409,8 +452,8 @@ public:
         auto v0_25 = (0x9d2c5680 & ((v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3))) << 7));
         auto v0_26 = (0xefc60000 & ((v0_25 ^ (v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3)))) << 15));
         auto v0_27 = (v0_26 ^ (v0_25 ^ (v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3)))));
-        float fv0_28 = (fminf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f) + (fv0_18 * (((float)((uint64_t)((v0_27 ^ ((uint64_t)(v0_27) >> 18))))) * 2.3283064e-10f)));
-        return sub_ca2d50(arg1, arg2, (*(float*)((char*)(call_0_1) + 0x1c8) + fv0_14), (*(float*)((char*)(call_0_15) + 0x1c4) + fv0_28));
+        float fv0_28 = (fminf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f) + (fv0_18 * (((float)((uint64_t)((v0_27 ^ ((uint64_t)(v0_27) >> 18))))) * 2.3283064e-10f)));
+        return sub_ca2d50(arg1, arg2, (props_0_1->ProjectileLobHeight + fv0_14), (props_0_15->ProjectileTimeOfFlight + fv0_28));
         // 0xf310f4..0xf31324: 140 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 17 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -422,7 +465,7 @@ public:
         *(float*)(&local_10) = farg0;
         *(float*)(&local_14) = farg1;
         *(float*)(&local_18) = farg2;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 1;
+        this->m_plant->m_currentPlantActionIdx = 1;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
         RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, arg1, /* sret_x8= */ &local_20);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(&local_20);
@@ -442,7 +485,7 @@ public:
         loc_f313b4:
         RtWeakPtr_Reset_0x14d9154(&local_20);
         if (x22 != 0) {
-            auto call_5_1 = sub_c36fe4();
+            auto call_5_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_5_2 = x22->vfunc_4(call_5_1);
             x1 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x22 : 0));
         } else {
@@ -455,7 +498,7 @@ public:
         *(int64_t*)((char*)(x21) + 0xf8) = (*(int64_t*)((char*)(x21) + 0xf8) | 0x1000);
         sub_f310f4(this, x21, &local_10, 1.0f, 0.15f);
         auto call_11_4 = RtWeakPtr_CopyAssign_0x14d920c((x21 + 304), arg2);
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+        this->m_plant->m_currentPlantActionIdx = -1;
         x0 = (int64_t)(call_11_4);
         return x0;
         // 0xf31324..0xf31524: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (3 unwind)

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantGrimroseTentacle | VTable: 0x243d800 (24 virtual slots) | type_info 0x245b8c0
+// Class: PlantGrimroseTentacle | VTable: 0x243d800 (24 virtual slots) | type_info 0x245b8c0 | sizeof: 0x138 (312 bytes)
 // C++ name: PlantGrimroseTentacle
 // Inheritance (RTTI primary bases): PlantGrimroseTentacle -> Effect_PopAnim -> StandaloneEffect -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,10 +8,32 @@
 
 class PlantGrimroseTentacle : public Effect_PopAnim {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    int32_t i32_118; // +0x118
-    float f32_130; // +0x130
-    int32_t i32_134; // +0x134
+    // Member Fields (25 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_standaloneEffectFlags; // +0x10 (StandaloneEffect :: long, default=0)
+    float m_screenSpaceOrigin; // +0x14 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_renderLayerOverride; // +0x1c (StandaloneEffect :: long, default=-1)
+    int32_t m_renderLayer; // +0x20 (StandaloneEffect :: long, default=0)
+    uint64_t m_attachmentTarget; // +0x28 (StandaloneEffect :: RtWeakPtr<RealObject>)
+    float m_attachmentScreenSpaceOffset; // +0x30 (StandaloneEffect :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_attachmentRenderLayerOffset; // +0x38 (StandaloneEffect :: long, default=0)
+    int64_t m_onCompletion; // +0x40 (StandaloneEffect :: RtReflectionDelegateBase)
+    bool m_shouldDraw; // +0x98 (StandaloneEffect :: bool, default=true)
+    uint64_t m_rig; // +0xb0 (Effect_PopAnim :: RtWeakPtr<PopAnimRig>)
+    int64_t m_animSequence; // +0xb8 (Effect_PopAnim :: AnimationSequence, default={"m_animationEntries":[]})
+    int32_t m_animSequenceCurrentIndex; // +0xd0 (Effect_PopAnim :: long)
+    float m_animSequenceCurrentIndexStartTime; // +0xd4 (Effect_PopAnim :: float)
+    float m_xFocusFraction; // +0xd8 (Effect_PopAnim :: float)
+    float m_yFocusFraction; // +0xdc (Effect_PopAnim :: float)
+    float m_xScale; // +0xe0 (Effect_PopAnim :: float)
+    float m_yScale; // +0xe4 (Effect_PopAnim :: float)
+    float m_orientation; // +0xe8 (Effect_PopAnim :: float)
+    float m_translation; // +0xec (Effect_PopAnim :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_currentState; // +0x118 (PlantGrimroseTentacle :: long, default=0)
+    uint64_t m_zombieToEat; // +0x120 (PlantGrimroseTentacle :: RtWeakPtr<Zombie>)
+    uint64_t m_zombieToSlap; // +0x128 (PlantGrimroseTentacle :: RtWeakPtr<Zombie>)
+    float m_shadowSuckVelocity; // +0x130 (PlantGrimroseTentacle :: float, default=0)
+    float m_slapDamage; // +0x134 (PlantGrimroseTentacle :: float, default=0)
 
     // vtable[0] @ 0xea7c94 (104 bytes, 26 instructions)
     // strings: ["PlantGrimroseTentacle"]
@@ -20,11 +42,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586d80));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586d80) = call_1_1;
-            auto call_1_2 = sub_1230edc();
-            call_1_1->vfunc_8("PlantGrimroseTentacle", call_1_2, g_data_0xea7cfc);
-            sub_ea7d8c();
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_1_1->vfunc_8("PlantGrimroseTentacle", call_1_2, &PlantGrimroseTentacle_construct_0xea7cfc);
+            PlantGrimroseTentacle_registerClass_0xea7d8c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586d80));
         }
         return x0;
@@ -42,8 +64,8 @@ public:
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PlantGrimroseTentacle;
-        RtWeakPtr_Reset_0x14d9154((this + 296));
-        RtWeakPtr_Reset_0x14d9154((this + 288));
+        RtWeakPtr_Reset_0x14d9154(&this->m_zombieToSlap);
+        RtWeakPtr_Reset_0x14d9154(&this->m_zombieToEat);
         return Effect_PopAnim_vfunc_2_0x1232ed4(this);
         // 0x1019670..0x10196b0: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -52,8 +74,8 @@ public:
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PlantGrimroseTentacle;
-        RtWeakPtr_Reset_0x14d9154((this + 296));
-        RtWeakPtr_Reset_0x14d9154((this + 288));
+        RtWeakPtr_Reset_0x14d9154(&this->m_zombieToSlap);
+        RtWeakPtr_Reset_0x14d9154(&this->m_zombieToEat);
         Effect_PopAnim_vfunc_2_0x1232ed4(this);
         return operator_delete@plt(this);
         // 0x10196b0..0x10196f8: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -65,7 +87,7 @@ public:
         int64_t x0 = 0;
         auto call_0_1 = Effect_PopAnim_vfunc_18_0x1232cb4(this);
         x0 = (int64_t)(call_0_1);
-        if (((int32_t)((((int32_t)(this->i32_118)) & 0xfffffffe))) == 2) {
+        if (((int32_t)((((int32_t)(this->m_currentState)) & 0xfffffffe))) == 2) {
             return sub_ea8e60(this);
         }
         return x0;
@@ -78,7 +100,7 @@ public:
         int64_t x0 = 0, x8 = 0;
         auto call_0_1 = Effect_PopAnim_vfunc_23_0x1232cb0(this);
         x0 = (int64_t)(call_0_1);
-        x8 = (int64_t)(this->i32_118);
+        x8 = (int64_t)(this->m_currentState);
         if (((int32_t)(x8)) != 3) {
             if (((int32_t)x8) == 2) goto loc_ea8798;
             if (((int32_t)x8) != 1) {
@@ -89,13 +111,13 @@ public:
         }
         return sub_ea8a24(this);
         loc_ea8798:
-        this->i32_118 = 3;
+        this->m_currentState = 3;
         goto loc_ea87a0;
         // 0xea8748..0xea87ac: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x899048 (36 bytes, 9 instructions, role=helper_d3, classCallers=12)
+    // helper @ 0x899048 (36 bytes, 9 instructions, role=helper_d3, classCallers=17)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_899048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0;
@@ -110,7 +132,7 @@ public:
         // 0x899048..0x89906c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc47024 (520 bytes, 130 instructions, role=helper_d3, classCallers=12)
+    // helper @ 0xc47024 (520 bytes, 130 instructions, role=helper_d3, classCallers=15)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c47024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x27 = 0;
@@ -150,7 +172,7 @@ public:
         // 0xc47024..0xc4722c: 130 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
     }
 
-    // helper @ 0xc47e24 (1300 bytes, 325 instructions, role=helper_d2, classCallers=10)
+    // helper @ 0xc47e24 (1300 bytes, 325 instructions, role=helper_d2, classCallers=11)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c47e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -264,9 +286,40 @@ public:
         // 0xc47e24..0xc48338: 325 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 46 basic blocks (5 unwind)
     }
 
-    // helper @ 0xea7d8c (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xea7c2c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_ea7d8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantGrimroseTentacle_getRtClass_0xea7c2c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586d80));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586d80) = call_1_1;
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_1_1->vfunc_8("PlantGrimroseTentacle", call_1_2, &PlantGrimroseTentacle_construct_0xea7cfc);
+            PlantGrimroseTentacle_registerClass_0xea7d8c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586d80));
+        }
+        return x0;
+        // 0xea7c2c..0xea7c94: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xea7cfc (144 bytes, 36 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    auto PlantGrimroseTentacle_construct_0xea7cfc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(312);
+        sub_1231d4c();
+        *(int64_t*)(call_0_1) = &vtable_PlantGrimroseTentacle;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 288));
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 296));
+        *(int32_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        return call_0_1;
+        // 0xea7cfc..0xea7d8c: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xea7d8c (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantGrimroseTentacle_registerClass_0xea7d8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -275,7 +328,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantGrimroseTentacle";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xea7e5c, 312, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantGrimroseTentacle_buildSymbols_0xea7e5c, 312, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -283,14 +336,97 @@ public:
         // 0xea7d8c..0xea7e54: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xea7e5c (1252 bytes, 313 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantGrimroseTentacle_buildSymbols_0xea7e5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_40 = 0, local_50 = 0;
+        std::string sso_40 = "Effect_PopAnim";
+        auto vcall_0_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586d80));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd80) = call_3_1;
+            auto call_3_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_3_1->vfunc_8("PlantGrimroseTentacle", call_3_2, &PlantGrimroseTentacle_construct_0xea7cfc);
+            PlantGrimroseTentacle_registerClass_0xea7d8c();
+            x0 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd80));
+        }
+        sub_163b0dc(x0, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd80));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd80) = call_5_1;
+            auto call_5_2 = Effect_PopAnim_getRtClass_0x1230edc();
+            call_5_1->vfunc_8("PlantGrimroseTentacle", call_5_2, &PlantGrimroseTentacle_construct_0xea7cfc);
+            PlantGrimroseTentacle_registerClass_0xea7d8c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd80));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        sso_40 = "m_currentState";
+        auto vcall_6_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_40, 280, vcall_6_1);
+        local_20 = 0;
+        local_28 = 0;
+        local_28 = 26;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 34;
+        local_21 = 62;
+        std::string sso_28 = "m_zombieToEat";
+        std::string sso_10 = "RtWeakPtr<Zombie>";
+        *(__int128*)(&local_0) = *(__int128*)("RtWeakPtr<Zombie>");
+        sub_161b388(&sso_10, /* sret_x8= */ &local_40);
+        auto call_8_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_8_3 = arg0->vfunc_10(3, call_8_2, 0);
+        x21 = (int64_t)(vcall_8_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 288, x21);
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 34;
+        local_28 = 28;
+        local_20 = 0;
+        local_21 = 62;
+        sso_28 = "m_zombieToSlap";
+        *(__int128*)(&local_11) = *(__int128*)(&local_0);
+        sub_161b388(&local_10, /* sret_x8= */ &local_40);
+        auto call_14_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_14_3 = arg0->vfunc_10(3, call_14_2, 0);
+        x21 = (int64_t)(vcall_14_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 296, x21);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_40 = "m_shadowSuckVelocity";
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 304, vcall_20_1);
+        sso_40 = "m_slapDamage";
+        auto vcall_22_1 = arg0->vfunc_7(8, 4);
+        auto vcall_22_2 = arg0->vfunc_13(arg1, &sso_40, 308, vcall_22_1);
+        x0 = (int64_t)(vcall_22_2);
+        return x0;
+        // 0xea7e5c..0xea8340: 313 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 44 basic blocks (4 unwind)
+    }
+
     // helper @ 0xea87ac (608 bytes, 152 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     auto sub_ea87ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x23 = 0;
         int64_t local_20 = 0, local_38 = 0, local_50 = 0, local_68 = 0, local_70 = 0, local_8 = 0;
-        auto call_0_1 = sub_5d8abc((this + 296));
+        auto call_0_1 = sub_5d8abc(&this->m_zombieToSlap);
         x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)((this + 296));
+        x20 = (int64_t)(&this->m_zombieToSlap);
         if (((x0) & 1) != 0) {
             auto call_1_1 = RtObjectIdMgr_GetInstance_0x14ead90();
             RtObjectIdMgr_LookupHandle_0x14f39cc(call_1_1, x20, /* sret_x8= */ &local_8);
@@ -305,10 +441,10 @@ public:
             x21 = (int64_t)(call_3_1);
             goto loc_ea8844;
         }
-        if (((int32_t)(this->i32_118)) != 2) {
+        if (((int32_t)(this->m_currentState)) != 2) {
             x8 = 2;
             loc_ea8928:
-            this->i32_118 = ((int32_t)x8);
+            this->m_currentState = ((int32_t)x8);
         }
         loc_ea892c:
         return x0;
@@ -353,7 +489,7 @@ public:
         sub_14d91c8(x20, &local_8);
         auto call_22_3 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_22_3);
-        if (((int32_t)(this->i32_118)) != 3) {
+        if (((int32_t)(this->m_currentState)) != 3) {
             x8 = 3;
             goto loc_ea8928;
         }
@@ -366,9 +502,9 @@ public:
     auto sub_ea8a24(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x22 = 0;
         int64_t local_20 = 0, local_38 = 0, local_50 = 0, local_68 = 0, local_70 = 0, local_8 = 0;
-        auto call_0_1 = sub_5d8abc((this + 288));
+        auto call_0_1 = sub_5d8abc(&this->m_zombieToEat);
         x0 = (int64_t)(call_0_1);
-        x19 = (int64_t)((this + 288));
+        x19 = (int64_t)(&this->m_zombieToEat);
         if (((x0) & 1) != 0) {
             x20 = (int64_t)RtWeakPtr_Resolve(x19);
             sub_c3cdc4(x20, 0);
@@ -430,13 +566,13 @@ public:
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
         float s8 = 0.0f, s9 = 0.0f, s10 = 0.0f;
         int64_t local_10 = 0, local_8 = 0;
-        auto call_0_1 = sub_5d8abc((this + 288));
+        auto call_0_1 = sub_5d8abc(&this->m_zombieToEat);
         x0 = (int64_t)(call_0_1);
-        x19 = (int64_t)((this + 288));
+        x19 = (int64_t)(&this->m_zombieToEat);
         x21 = (int64_t)(this);
         if (((x0) & 1) != 0) {
             x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-            s8 = (float)(this->f32_130);
+            s8 = (float)(this->m_shadowSuckVelocity);
             if (x20 == 0) {
                 auto call_2_1 = operator_new@plt(104);
                 memset@plt(call_2_1, 0, 104);

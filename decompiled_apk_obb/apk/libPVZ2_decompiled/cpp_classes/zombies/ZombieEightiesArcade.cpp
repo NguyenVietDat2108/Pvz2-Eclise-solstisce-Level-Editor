@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieEightiesArcade | VTable: 0x23cf680 (219 virtual slots) | type_info 0x23ebd10
+// Class: ZombieEightiesArcade | VTable: 0x23cf680 (219 virtual slots) | type_info 0x23ebd10 | sizeof: 0x490 (1168 bytes)
 // C++ name: ZombieEightiesArcade
 // Inheritance (RTTI primary bases): ZombieEightiesArcade -> ZombieWithPushingAction -> ZombieWithActions -> Zombie -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: zombies (RTTI root Zombie)
@@ -9,12 +9,74 @@
 
 class ZombieEightiesArcade : public ZombieWithPushingAction {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (67 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int64_t ptr_468; // +0x468
-    int64_t ptr_470; // +0x470
-    uint8_t u8_488; // +0x488
-    uint8_t u8_489; // +0x489
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=2)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_level; // +0x50 (Zombie :: long, default=1)
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    float m_createdTime; // +0x78 (Zombie :: float, default=0)
+    int32_t m_helm; // +0x7c (Zombie :: long)
+    float m_helmHitpoints; // +0x80 (Zombie :: float)
+    uint64_t m_type; // +0xa0 (Zombie :: RtWeakPtr<RtObject>)
+    uint64_t m_animRig; // +0xa8 (Zombie :: RtWeakPtr<RtObject>)
+    double m_elapsedTimeInState; // +0x160 (Zombie :: double)
+    float m_stateMachineTimeScale; // +0x168 (Zombie :: float)
+    int32_t m_playingAnim; // +0x16c (Zombie :: long, default=-1)
+    int32_t m_zombieFlags; // +0x170 (Zombie :: long)
+    int32_t m_facing; // +0x174 (Zombie :: long)
+    float m_hitpoints; // +0x178 (Zombie :: float)
+    float m_maxHitpoints; // +0x17c (Zombie :: float)
+    bool m_isTimeToKillActive; // +0x180 (Zombie :: bool)
+    float m_timeToKill; // +0x184 (Zombie :: float)
+    float m_speedScale; // +0x188 (Zombie :: float, default=1)
+    float m_dpsScale; // +0x18c (Zombie :: float, default=1)
+    float m_damageScale; // +0x190 (Zombie :: float, default=1)
+    float m_shrunkenDamageScale; // +0x194 (Zombie :: float, default=2)
+    float m_walkSpeed; // +0x198 (Zombie :: float)
+    float m_translationMultiplier; // +0x19c (Zombie :: float)
+    float m_maxHelmHitpoints; // +0x1a0 (Zombie :: float)
+    int32_t m_spawnedFromWave; // +0x1a4 (Zombie :: long)
+    float m_nextChewSoundTime; // +0x1a8 (Zombie :: float)
+    float m_mowedStartTime; // +0x1ac (Zombie :: float)
+    float m_flickedStartTime; // +0x1b0 (Zombie :: float)
+    float m_flickOffStartPosition; // +0x1b4 (Zombie :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_flickOffTarget; // +0x1c0 (Zombie :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_flickOffTimeToTarget; // +0x1cc (Zombie :: float)
+    float m_flickOffFinalRotation; // +0x1d0 (Zombie :: float)
+    float m_rotation; // +0x1d4 (Zombie :: float, default=0)
+    float m_scale; // +0x1d8 (Zombie :: float, default=1)
+    int32_t m_zombieRenderLayerOffset; // +0x1dc (Zombie :: long, default=0)
+    uint64_t m_ownerPlant; // +0x1e0 (Zombie :: RtWeakPtr<RtObject>)
+    uint64_t m_forcedTarget; // +0x1e8 (Zombie :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x1f0 (Zombie :: EntityComponent_GroundEffect)
+    float m_stormTargetLocation; // +0x208 (Zombie :: SexyVector2, default={"x":0,"y":0})
+    int32_t m_stormType; // +0x210 (Zombie :: StormType)
+    int64_t m_armor; // +0x218 (Zombie :: std::vector<RtWeakPtr<Armor>>, default=[])
+    int64_t m_conditionTracker; // +0x230 (Zombie :: ZombieConditionTracker)
+    int64_t m_attachedBoardEntities; // +0x358 (Zombie :: AttachedBoardEntityManager, default={"m_nodes":[]})
+    int64_t m_familyResistances; // +0x3f8 (Zombie :: std::vector<PlantFamilyResistance>, default=[])
+    int64_t m_targetHistory; // +0x410 (Zombie :: std::vector<RtWeakPtr<RtObject>>, default=[])
+    int32_t m_loot; // +0x428 (Zombie :: long, default=0)
+    int64_t m_highlightColor; // +0x42c (Zombie :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    bool m_isBeingDestroyed; // +0x43c (Zombie :: bool, default=false)
+    bool m_wasMowedDown; // +0x43d (Zombie :: bool, default=false)
+    int32_t m_queueEmptyState; // +0x448 (ZombieWithActions :: long)
+    int32_t m_queuedPhaseAfterAction; // +0x44c (ZombieWithActions :: ZombieActionPhase)
+    int32_t m_actionRepeatsLeft; // +0x450 (ZombieWithActions :: long)
+    uint64_t m_lastAction; // +0x458 (ZombieWithActions :: RtWeakPtr<RtObject>)
+    uint64_t m_currentAction; // +0x460 (ZombieWithActions :: RtWeakPtr<RtObject>)
+    int64_t m_actionQueue; // +0x468 (ZombieWithActions :: std::vector<RtWeakPtr<RtObject>>, default=[])
+    int64_t m_actionQueue_end; // +0x470 (ZombieWithActions::m_actionQueue.__end_ :: int64_t)
+    int32_t m_currentPhase; // +0x480 (ZombieWithActions :: ZombieActionPhase)
+    int32_t m_numberOfIGriditemsToSpawnWith; // +0x484 (ZombieWithPushingAction :: long)
+    bool m_isMyJamOn; // +0x488 (ZombieEightiesArcade :: bool, default=false)
+    bool m_isStreetZombie; // +0x489 (ZombieEightiesArcade :: bool, default=false)
 
     // vtable[0] @ 0xb2696c (104 bytes, 26 instructions)
     // strings: ["ZombieEightiesArcade"]
@@ -23,11 +85,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x257ab30) = call_1_1;
-            auto call_1_2 = sub_ce992c();
-            call_1_1->vfunc_8("ZombieEightiesArcade", call_1_2, g_data_0xb269d4);
-            sub_b26a90();
+            auto call_1_2 = ZombieWithPushingAction_getRtClass_0xce992c();
+            call_1_1->vfunc_8("ZombieEightiesArcade", call_1_2, &ZombieEightiesArcade_construct_0xb269d4);
+            ZombieEightiesArcade_registerClass_0xb26a90();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
         }
         return x0;
@@ -47,24 +109,24 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieWithActions;
         this->ptr_10 = (&vtable_ZombieWithActions + 1752);
-        x21 = (int64_t)(this->ptr_468);
+        x21 = (int64_t)(this->m_actionQueue);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_470);
+            x20 = (int64_t)(this->m_actionQueue_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_468);
+                x0 = (int64_t)(this->m_actionQueue);
                 goto loc_c037f4;
             }
             x0 = (int64_t)(x21);
             loc_c037f4:
-            this->ptr_470 = x21;
+            this->m_actionQueue_end = x21;
             operator_delete@plt(x0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 1120));
-        RtWeakPtr_Reset_0x14d9154((this + 1112));
+        RtWeakPtr_Reset_0x14d9154(&this->m_currentAction);
+        RtWeakPtr_Reset_0x14d9154(&this->m_lastAction);
         Zombie_vfunc_2_0xc3b2b0(this);
         return operator_delete@plt(this);
         // 0xc03794..0xc03828: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -73,7 +135,7 @@ public:
     // vtable[64] @ 0xb270fc (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
     virtual auto vfunc_64(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->u8_488 = 1;
+        this->m_isMyJamOn = 1;
         return;
         // 0xb270fc..0xb27108: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -81,7 +143,7 @@ public:
     // vtable[65] @ 0xb27108 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
     virtual auto vfunc_65(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->u8_488 = 0;
+        this->m_isMyJamOn = 0;
         return;
         // 0xb27108..0xb27110: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -130,7 +192,7 @@ public:
     // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
     virtual auto vfunc_168(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = Zombie_vfunc_168_0xc3d644(this);
-        this->u8_489 = 1;
+        this->m_isStreetZombie = 1;
         return call_0_1;
         // 0xb275b4..0xb275dc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -184,8 +246,8 @@ public:
         x0 = 0;
         x20 = (int64_t)(arg1);
         if (x20 != 0) {
-            if (((int32_t)(this->u8_488)) != 0) {
-                auto call_2_1 = sub_9ce5ec();
+            if (((int32_t)(this->m_isMyJamOn)) != 0) {
+                auto call_2_1 = GridItemEightiesArcadeCabinet_getRtClass_0x9ce5ec();
                 auto vcall_2_2 = arg1->vfunc_4(call_2_1);
                 if (((vcall_2_2) & 1) != 0) {
                     auto call_3_1 = sub_9cffd8(arg1);
@@ -225,7 +287,7 @@ public:
         x20 = (int64_t)(((int32_t)(arg1)));
         x21 = (int64_t)(local_24);
         if (x19 != 0) {
-            auto call_3_1 = sub_10925cc();
+            auto call_3_1 = GridItemJammable_getRtClass_0x10925cc();
             auto vcall_3_2 = x19->vfunc_4(call_3_1);
             auto v3_3 = (((int32_t)(((int32_t)(((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x21) * 76))) + 222)))))))))) - 160);
             auto v3_4 = (((int32_t)(((int32_t)(((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)x20) << 6))) + 232)))))))))) - 200);
@@ -314,87 +376,9 @@ public:
         // 0x8060c4..0x806154: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9cdfe0 (224 bytes, 56 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x9ced98 (348 bytes, 87 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9cdfe0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint16_t*)((char*)(call_2_1) + 0x20) = 29552;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemEightiesArcadeCabinetProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemEightiesArcadeCabinetProps") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x9ce0c8, 544, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x9cdfe0..0x9ce0c0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x9ce5ec (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9ce5ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f00));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2575f00) = call_1_1;
-            auto call_1_2 = sub_10925cc();
-            call_1_1->vfunc_8("GridItemEightiesArcadeCabinet", call_1_2, g_data_0x9ce6bc);
-            sub_9ce748();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f00));
-        }
-        return x0;
-        // 0x9ce5ec..0x9ce654: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x9ce748 (224 bytes, 56 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9ce748(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("GridItemEightiesArcadeCabinet") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemEightiesArcadeCabinet");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x9ce830, 488, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x9ce748..0x9ce828: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x9ced98 (348 bytes, 87 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9ced98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_GridItemEightiesArcadeCabinetProps_0x9ced98(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 296));
         if (x19 != 0) {
@@ -410,8 +394,8 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         float s8 = 0.0f, s9 = 0.0f;
-        auto call_0_1 = sub_9ced98(arg0);
-        x0 = (int64_t)(call_0_1);
+        GridItemEightiesArcadeCabinetProps* props_0_1 = Get_GridItemEightiesArcadeCabinetProps_0x9ced98(arg0);
+        x0 = (int64_t)(props_0_1);
         x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x1d0));
         x19 = (int64_t)(arg0);
         if (((int32_t)(x8)) != 2) {
@@ -442,9 +426,44 @@ public:
         // 0x9cffd8..0x9d0080: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
-    // helper @ 0xb26a90 (636 bytes, 159 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xb26904 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
-    static auto sub_b26a90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieEightiesArcade_getRtClass_0xb26904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ab30) = call_1_1;
+            auto call_1_2 = ZombieWithPushingAction_getRtClass_0xce992c();
+            call_1_1->vfunc_8("ZombieEightiesArcade", call_1_2, &ZombieEightiesArcade_construct_0xb269d4);
+            ZombieEightiesArcade_registerClass_0xb26a90();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        }
+        return x0;
+        // 0xb26904..0xb2696c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xb269d4 (188 bytes, 47 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
+    auto ZombieEightiesArcade_construct_0xb269d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(1168);
+        sub_c3ab1c();
+        *(int64_t*)(call_0_1) = &vtable_ZombieWithActions;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ZombieWithActions + 1752);
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 1112));
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 1120));
+        *(__int128*)((call_0_1 + 1128)) = 0.0;
+        *(int64_t*)((char*)(call_0_1) + 0x478) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombieEightiesArcade;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ZombieEightiesArcade + 1784);
+        *(uint16_t*)((char*)(call_0_1) + 0x488) = 0;
+        return call_0_1;
+        // 0xb269d4..0xb26a90: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xb26a90 (636 bytes, 159 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
+    static auto ZombieEightiesArcade_registerClass_0xb26a90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0;
         int64_t local_18 = 0, local_48 = 0, local_78 = 0, local_8 = 0, local_a0 = 0, local_b0 = 0;
         auto call_0_1 = sub_1624024();
@@ -453,7 +472,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_8 = "ZombieEightiesArcade";
-                x0->vfunc_5(&sso_8, g_data_0xb26d14, 1168, 0);
+                x0->vfunc_5(&sso_8, &ZombieEightiesArcade_buildSymbols_0xb26d14, 1168, 0);
             }
         }
         x19 = (int64_t)(*(int64_t*)(&g_data_0x256a0e0));
@@ -470,11 +489,11 @@ public:
             x19 = (int64_t)(call_5_1);
         }
         if (*(int64_t*)(&g_data_0x257ab30) == 0) {
-            auto call_7_1 = sub_163a068();
+            auto call_7_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x22) + 0xb30) = call_7_1;
-            auto call_7_2 = sub_ce992c();
-            call_7_1->vfunc_8("ZombieEightiesArcade", call_7_2, g_data_0xb269d4);
-            sub_b26a90();
+            auto call_7_2 = ZombieWithPushingAction_getRtClass_0xce992c();
+            call_7_1->vfunc_8("ZombieEightiesArcade", call_7_2, &ZombieEightiesArcade_construct_0xb269d4);
+            ZombieEightiesArcade_registerClass_0xb26a90();
         }
         auto call_8_1 = sub_ac745c(x19);
         auto call_8_2 = operator_new@plt(32);
@@ -499,6 +518,55 @@ public:
         // 0xb26a90..0xb26d0c: 159 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
+    // helper @ 0xb26d14 (628 bytes, 157 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
+    static auto ZombieEightiesArcade_buildSymbols_0xb26d14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ab30) = call_1_1;
+            auto call_1_2 = ZombieWithPushingAction_getRtClass_0xce992c();
+            call_1_1->vfunc_8("ZombieEightiesArcade", call_1_2, &ZombieEightiesArcade_construct_0xb269d4);
+            ZombieEightiesArcade_registerClass_0xb26a90();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ab30) = call_3_1;
+            auto call_3_2 = ZombieWithPushingAction_getRtClass_0xce992c();
+            call_3_1->vfunc_8("ZombieEightiesArcade", call_3_2, &ZombieEightiesArcade_construct_0xb269d4);
+            ZombieEightiesArcade_registerClass_0xb26a90();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257ab30));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("ZombieWithPushingAction") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("ZombieWithPushingAction");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "m_isMyJamOn";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, sp, 1160, vcall_6_2);
+        sso_0 = "m_isStreetZombie";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 1161, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xb26d14..0xb26f88: 157 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
+    }
+
     // helper @ 0xb271c4 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
     auto sub_b271c4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -509,6 +577,22 @@ public:
         }
         return x19;
         // 0xb271c4..0xb27320: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xb276ac (144 bytes, 36 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
+    static auto sub_b276ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(616);
+        sub_c136a4();
+        *(__int128*)((call_0_1 + 584)) = 0.0;
+        *(__int128*)((call_0_1 + 568)) = 0.0;
+        *(uint8_t*)((char*)(call_0_1) + 0x250) = 16;
+        *(int64_t*)(call_0_1) = &vtable_ZombieEightiesArcadeProps;
+        *(__int128*)((call_0_1 + 600)) = 0.0;
+        *(int64_t*)((call_0_1 + 593)) = 0x746962385f6d616a;
+        *(uint8_t*)((char*)(call_0_1) + 0x259) = 0;
+        return call_0_1;
+        // 0xb276ac..0xb2773c: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0xb2773c (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
@@ -541,13 +625,58 @@ public:
         // 0xb2773c..0xb2781c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xb6f0b0 (276 bytes, 69 instructions, role=helper_d3, classCallers=13)
+    // helper @ 0xb27824 (524 bytes, 131 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
+    static auto sub_b27824(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257ab38));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb38) = call_1_1;
+            auto call_1_2 = ZombieWithActionsProps_getRtClass_0xda8c0c();
+            call_1_1->vfunc_8("ZombieEightiesArcadeProps", call_1_2, g_data_0xb276ac);
+            sub_b2773c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb38));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb38));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xb38) = call_3_1;
+            auto call_3_2 = ZombieWithActionsProps_getRtClass_0xda8c0c();
+            call_3_1->vfunc_8("ZombieEightiesArcadeProps", call_3_2, g_data_0xb276ac);
+            sub_b2773c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xb38));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "ZombieWithActionsProps";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, sp, 592, vcall_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0xb27824..0xb27a30: 131 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xb6f0b0 (276 bytes, 69 instructions, role=helper_d3, classCallers=14)
     // listing: functions_asm/libPVZ2_0b3ea3c-0b79470.asm | functions_cpp/libPVZ2_0b3ea3c-0b79470.cpp
     static auto sub_b6f0b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 1088));
         if (x19 != 0) {
-            auto call_5_1 = sub_da8c0c();
+            auto call_5_1 = ZombieWithActionsProps_getRtClass_0xda8c0c();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x19 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x19 : 0));
         }
@@ -567,7 +696,7 @@ public:
             do {
                 x21 = (int64_t)RtWeakPtr_Resolve(x20);
                 if (x21 != 0) {
-                    auto call_6_1 = sub_cea430();
+                    auto call_6_1 = ZombiePushGridItemActionDefinition_getRtClass_0xcea430();
                     auto vcall_6_2 = x21->vfunc_4(call_6_1);
                     if (((vcall_6_2) & 1) != 0) goto loc_b8e98c;
                 }
@@ -587,51 +716,89 @@ public:
         // 0xb8e880..0xb8e9f0: 92 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 19 basic blocks (3 unwind)
     }
 
-    // helper @ 0xce992c (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce992c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25830b0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25830b0) = call_1_1;
-            auto call_1_2 = sub_1079fc8();
-            call_1_1->vfunc_8("ZombieWithPushingAction", call_1_2, g_data_0xce99fc);
-            sub_ce9ab4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25830b0));
+    // helper @ 0xc038d0 (140 bytes, 35 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto ZombieEightiesArcade_0x10_vfunc_0_0xc038d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_ZombieWithActions;
+        this->vtable = (&vtable_ZombieWithActions + 1752);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_458);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_470);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_468);
+                goto loc_c03930;
+            }
+            x0 = (int64_t)(x21);
+            loc_c03930:
+            this->ptr_470 = x21;
+            operator_delete@plt(x0);
         }
-        return x0;
-        // 0xce992c..0xce9994: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        RtWeakPtr_Reset_0x14d9154((this + 1120));
+        RtWeakPtr_Reset_0x14d9154((this + 1112));
+        return Zombie_vfunc_2_0xc3b2b0(this);
+        // 0xc038d0..0xc0395c: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
-    // helper @ 0xce9ab4 (224 bytes, 56 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce9ab4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("ZombieWithPushingAction") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieWithPushingAction");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xce9b9c, 1160, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
+    // helper @ 0xc0395c (148 bytes, 37 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto ZombieEightiesArcade_0x10_vfunc_1_0xc0395c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_ZombieWithActions;
+        this->vtable = (&vtable_ZombieWithActions + 1752);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_458);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_470);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_468);
+                goto loc_c039bc;
             }
+            x0 = (int64_t)(x21);
+            loc_c039bc:
+            this->ptr_470 = x21;
+            operator_delete@plt(x0);
         }
-        return x0;
-        // 0xce9ab4..0xce9b94: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        RtWeakPtr_Reset_0x14d9154((this + 1120));
+        RtWeakPtr_Reset_0x14d9154((this + 1112));
+        Zombie_vfunc_2_0xc3b2b0(this);
+        return operator_delete@plt(this);
+        // 0xc0395c..0xc039f0: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc18dac (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    static auto sub_c18dac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0xc18dac..0xc18dc8: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc18dc8 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    static auto sub_c18dc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0xc18dc8..0xc18de4: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xce9da0 (8 bytes, 2 instructions, role=helper_d1, classCallers=2)
@@ -659,23 +826,6 @@ public:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         return (((int32_t)x20) & 1);
         // 0xcea364..0xcea430: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
-    }
-
-    // helper @ 0xcea430 (104 bytes, 26 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_cea430(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25830b8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25830b8) = call_1_1;
-            auto call_1_2 = sub_1484918();
-            call_1_1->vfunc_8("ZombiePushGridItemActionDefinition", call_1_2, g_data_0xcea500);
-            sub_cea540();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25830b8));
-        }
-        return x0;
-        // 0xcea430..0xcea498: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x107af44 (416 bytes, 104 instructions, role=helper_d2, classCallers=11)
@@ -724,88 +874,11 @@ public:
         // 0x107bd00..0x107bd08: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x10925cc (104 bytes, 26 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x10925c8 (4 bytes, 1 instructions, role=helper_d1, classCallers=6)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10925cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ce0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2589ce0) = call_1_1;
-            auto call_1_2 = sub_133de20();
-            call_1_1->vfunc_8("GridItemJammable", call_1_2, g_data_0x109269c);
-            sub_10926dc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2589ce0));
-        }
-        return x0;
-        // 0x10925cc..0x1092634: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x10926dc (192 bytes, 48 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10926dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GridItemJammable";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x10927a4, 440, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x10926dc..0x109279c: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x133de20 (104 bytes, 26 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133de20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25914a0) = call_1_1;
-            auto call_1_2 = sub_1328a54();
-            call_1_1->vfunc_8("GridItemBoardEntityConditionTarget", call_1_2, g_data_0x133def0);
-            sub_133df90();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        }
-        return x0;
-        // 0x133de20..0x133de88: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x133df90 (224 bytes, 56 instructions, role=helper_d3, classCallers=11)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133df90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint16_t*)((char*)(call_2_1) + 0x20) = 29797;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemBoardEntityConditionTarget");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemBoardEntityConditionTarget") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x133e078, 408, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x133df90..0x133e070: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_10925c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x10925c8..0x10925cc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (219 slots of 0x23cf680) ---

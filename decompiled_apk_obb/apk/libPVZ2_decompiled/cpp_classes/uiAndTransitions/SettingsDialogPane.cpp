@@ -92,7 +92,7 @@ public:
         // 0xa10dcc..0xa10e9c: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x16b41f4 (392 bytes, 98 instructions, role=helper_d1, classCallers=10)
+    // helper @ 0x16b41f4 (392 bytes, 98 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
     static auto sub_16b41f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;

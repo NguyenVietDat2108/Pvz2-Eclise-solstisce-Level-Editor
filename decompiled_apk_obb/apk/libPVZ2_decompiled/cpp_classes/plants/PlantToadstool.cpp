@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantToadstool | VTable: 0x243f148 (121 virtual slots) | type_info 0x2466740
+// Class: PlantToadstool | VTable: 0x243f148 (121 virtual slots) | type_info 0x2466740 | sizeof: 0x58 (88 bytes)
 // C++ name: PlantToadstool
 // Inheritance (RTTI primary bases): PlantToadstool -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,16 +8,19 @@
 
 class PlantToadstool : public PlantFramework {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
+    // Member Fields (12 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int64_t ptr_20; // +0x20
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
-    int32_t i32_38; // +0x38
-    int32_t i32_3c; // +0x3c
-    int64_t ptr_40; // +0x40
-    float f32_44; // +0x44
+    int32_t m_toadstoolState; // +0x10 (PlantToadstool :: long)
+    uint64_t m_currentTarget; // +0x18 (PlantToadstool :: RtWeakPtr<BoardEntity>)
+    int64_t m_previousTargetsHit; // +0x20 (PlantToadstool :: std::vector<RtWeakPtr<BoardEntity>>, default=[])
+    int64_t m_previousTargetsHit_end; // +0x28 (PlantToadstool::m_previousTargetsHit.__end_ :: int64_t)
+    int64_t m_previousTargetsHit_cap; // +0x30 (PlantToadstool::m_previousTargetsHit.__end_cap_ :: int64_t)
+    float m_animStartTime; // +0x38 (PlantToadstool :: float)
+    int32_t m_totalTargetsHit; // +0x3c (PlantToadstool :: long)
+    int32_t m_zombieKillCount; // +0x40 (PlantToadstool :: long)
+    float m_biteTime; // +0x44 (PlantToadstool :: float)
+    uint64_t m_normalTongueStretcherComponent; // +0x48 (PlantToadstool :: RtWeakPtr<ComponentVisualStretcher>)
+    uint64_t m_plantfoodTongueStretcherComponent; // +0x50 (PlantToadstool :: RtWeakPtr<ComponentVisualStretcher>)
 
     // vtable[0] @ 0xef7268 (104 bytes, 26 instructions)
     // strings: ["PlantToadstool"]
@@ -26,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587220));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587220) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantToadstool", call_1_2, g_data_0xef72d0);
-            sub_ef7310();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantToadstool", call_1_2, &PlantToadstool_construct_0xef72d0);
+            PlantToadstool_registerClass_0xef7310();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587220));
         }
         return x0;
@@ -49,25 +52,25 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantToadstool;
-        RtWeakPtr_Reset_0x14d9154((this + 80));
-        RtWeakPtr_Reset_0x14d9154((this + 72));
-        x21 = (int64_t)(this->ptr_20);
+        RtWeakPtr_Reset_0x14d9154(&this->m_plantfoodTongueStretcherComponent);
+        RtWeakPtr_Reset_0x14d9154(&this->m_normalTongueStretcherComponent);
+        x21 = (int64_t)(this->m_previousTargetsHit);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_28);
+            x20 = (int64_t)(this->m_previousTargetsHit_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_20);
+                x0 = (int64_t)(this->m_previousTargetsHit);
                 goto loc_ef7d14;
             }
             x0 = (int64_t)(x21);
             loc_ef7d14:
-            this->ptr_28 = x21;
+            this->m_previousTargetsHit_end = x21;
             operator_delete@plt(x0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 24));
+        RtWeakPtr_Reset_0x14d9154(&this->m_currentTarget);
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0xef7cac..0xef7d38: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
@@ -89,10 +92,10 @@ public:
         sub_ce4d8c(this);
         auto call_0_2 = sub_ce4d8c();
         auto call_0_3 = sub_abb938(412000, (((int32_t)(*(int32_t*)((char*)(call_0_2) + 0xdc))) - 1), 0);
-        this->i32_10 = 0;
-        this->i32_38 = 0x7f7fffff;
-        this->i32_3c = 0;
-        this->ptr_40 = 0;
+        this->m_toadstoolState = 0;
+        this->m_animStartTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+        this->m_totalTargetsHit = 0;
+        this->m_zombieKillCount = 0;
         auto call_0_4 = sub_b9285c(this->m_plant);
         RtWeakPtr_InitNull_0x14d90dc(&local_28);
         RtWeakPtr_CopyAssign_0x14d920c(&local_28, &this->m_plant->m_thisPtr);
@@ -103,12 +106,12 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
         RtWeakPtr_CopyAssign_0x14d920c(&local_38, (call_0_9 + 8));
         sub_14d90fc(&local_40, &local_38);
-        sub_14d91c8((this + 72), &local_40);
+        sub_14d91c8(&this->m_normalTongueStretcherComponent, &local_40);
         RtWeakPtr_Reset_0x14d9154(&local_40);
         RtWeakPtr_Reset_0x14d9154(&local_38);
         x19 = (int64_t)(((int32_t)(call_0_3)));
         x20 = (int64_t)(this);
-        x21 = (int64_t)((this + 72));
+        x21 = (int64_t)(&this->m_normalTongueStretcherComponent);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_28);
         auto call_2_3 = sub_b9285c(this->m_plant);
@@ -128,16 +131,16 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
         RtWeakPtr_CopyAssign_0x14d920c(&local_38, (call_2_9 + 8));
         sub_14d90fc(&local_40, &local_38);
-        sub_14d91c8((this + 80), &local_40);
+        sub_14d91c8(&this->m_plantfoodTongueStretcherComponent, &local_40);
         RtWeakPtr_Reset_0x14d9154(&local_40);
         RtWeakPtr_Reset_0x14d9154(&local_38);
-        x22 = (int64_t)((this + 80));
+        x22 = (int64_t)(&this->m_plantfoodTongueStretcherComponent);
         if (((local_10) & 1) != 0) {
             operator_delete@plt(local_20);
         }
         RtWeakPtr_Reset_0x14d9154(&local_8);
         RtWeakPtr_Reset_0x14d9154(&local_28);
-        sub_ef8168(this);
+        Get_ToadstoolProps_0xef8168(this);
         x23 = (int64_t)(call_4_4);
         x20 = (int64_t)RtWeakPtr_Resolve(x21);
         sub_8e01d0(x21, (x20 + 504), ((int32_t)x19));
@@ -164,7 +167,7 @@ public:
         sub_efbcb0(this, arg1, arg2, &local_8, 2, /* sret_x8= */ sp);
         x20 = (int64_t)RtWeakPtr_Resolve(sp);
         if (x20 != 0) {
-            auto call_5_1 = sub_c36fe4();
+            auto call_5_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             if (((vcall_5_2) & 1) != 0) {
                 RtWeakPtr_InitNull_0x14d90dc(&local_10);
@@ -192,7 +195,7 @@ public:
         sub_efbcb0(this, arg1, arg2, &local_8, 4, /* sret_x8= */ sp);
         x20 = (int64_t)RtWeakPtr_Resolve(sp);
         if (x20 != 0) {
-            auto call_5_1 = sub_8051ec();
+            auto call_5_1 = GridItem_getRtClass_0x8051ec();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             if (((vcall_5_2) & 1) != 0) {
                 RtWeakPtr_InitNull_0x14d90dc(&local_10);
@@ -219,14 +222,14 @@ public:
         auto call_0_2 = sub_aab660();
         x0 = (int64_t)(call_0_2);
         if (((x0) & 1) == 0) {
-            auto call_1_1 = sub_5d8abc((this + 24));
+            auto call_1_1 = sub_5d8abc(&this->m_currentTarget);
             x0 = (int64_t)(call_1_1);
-            x21 = (int64_t)((this + 24));
+            x21 = (int64_t)(&this->m_currentTarget);
             if (((x0) & 1) != 0) {
                 x20 = (int64_t)RtWeakPtr_Resolve(x21);
                 x0 = (int64_t)(call_6_1);
                 if (x20 != 0) {
-                    auto call_7_1 = sub_c36fe4();
+                    auto call_7_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_7_2 = x20->vfunc_4(call_7_1);
                     x0 = (int64_t)(vcall_7_2);
                     if (((x0) & 1) != 0) {
@@ -237,8 +240,8 @@ public:
                 }
             }
         }
-        x20 = (int64_t)(this->ptr_28);
-        x21 = (int64_t)(this->ptr_20);
+        x20 = (int64_t)(this->m_previousTargetsHit_end);
+        x21 = (int64_t)(this->m_previousTargetsHit);
         if (x20 != x21) {
             do {
                 auto call_10_1 = RtWeakPtr_Reset_0x14d9154((x20 - 8));
@@ -246,7 +249,7 @@ public:
                 x20 = (int64_t)((x20 - 8));
             } while (x21 != x20);
         }
-        this->ptr_28 = x21;
+        this->m_previousTargetsHit_end = x21;
         return x0;
         // 0xef82c4..0xef83f4: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
     }
@@ -258,9 +261,9 @@ public:
         auto call_0_1 = sub_12735f4(this->m_plant, 10);
         x0 = (int64_t)(call_0_1);
         if (((x0) & 1) != 0) {
-            x8 = (int64_t)(this->i32_10);
+            x8 = (int64_t)(this->m_toadstoolState);
             if ((uint64_t)(((int32_t)((((int32_t)(x8)) - 1)))) <= (uint64_t)(2)) {
-                x20 = (int64_t)RtWeakPtr_Resolve((this + 72));
+                x20 = (int64_t)RtWeakPtr_Resolve(&this->m_normalTongueStretcherComponent);
                 auto call_6_2 = sub_8e07ec(x20);
                 x0 = (int64_t)(call_6_2);
                 if (((x0) & 1) != 0) {
@@ -268,10 +271,10 @@ public:
                     auto call_7_2 = sub_ef8440(this, 4);
                     x0 = (int64_t)(call_7_2);
                 }
-                x8 = (int64_t)(this->i32_10);
+                x8 = (int64_t)(this->m_toadstoolState);
             }
             if (((int32_t)x8) == 4) {
-                x20 = (int64_t)RtWeakPtr_Resolve((this + 72));
+                x20 = (int64_t)RtWeakPtr_Resolve(&this->m_normalTongueStretcherComponent);
                 auto call_14_2 = sub_8e0764(x20);
                 x0 = (int64_t)(call_14_2);
                 if (((x0) & 1) != 0) {
@@ -287,14 +290,14 @@ public:
     // vtable[36] @ 0xef8874 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     virtual auto vfunc_36(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_ef887c(this, this->i32_10);
+        return sub_ef887c(this, this->m_toadstoolState);
         // 0xef8874..0xef887c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // vtable[37] @ 0xef859c (20 bytes, 5 instructions)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     virtual auto vfunc_37(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)((((int32_t)(this->i32_10)) & 0xfffffff8))) != 8);
+        return (((int32_t)((((int32_t)(this->m_toadstoolState)) & 0xfffffff8))) != 8);
         // 0xef859c..0xef85b0: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -309,10 +312,10 @@ public:
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         PlantFramework_vfunc_41_0x7c8834(this);
-        this->i32_3c = 0;
+        this->m_totalTargetsHit = 0;
         auto call_0_2 = sub_ce4d8c();
-        auto v0_3 = (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) + (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) << 2));
-        *(uint8_t*)((char*)(((call_0_2 + v0_3) + *(int32_t*)((char*)(this->m_plant) + 0xb8))) + 0x2b4) = 1;
+        auto v0_3 = (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) + (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) << 2));
+        *(uint8_t*)((char*)(((call_0_2 + v0_3) + this->m_plant->m_row)) + 0x2b4) = 1;
         return sub_ef8440(this, 8);
         // 0xef83f4..0xef8440: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -321,9 +324,8 @@ public:
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         PlantFramework_vfunc_42_0x7c8cc4(this);
-        auto v0_2 = (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) + (*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc) << 2));
-        auto v0_3 = ((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_2) + *(int32_t*)((char*)(this->m_plant) + 0xb8));
-        *(uint8_t*)((char*)(v0_3) + 0x2b4) = 0;
+        auto v0_2 = (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) + (*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc) << 2));
+        *(uint8_t*)((char*)(((*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8) + v0_2) + this->m_plant->m_row)) + 0x2b4) = 0;
         return sub_ef8440(this, 0);
         // 0xef854c..0xef859c: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -334,7 +336,7 @@ public:
     virtual auto vfunc_86(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0, local_60 = 0, local_68 = 0, local_8 = 0;
-        x8 = (int64_t)((((int32_t)(this->i32_10)) - 1));
+        x8 = (int64_t)((((int32_t)(this->m_toadstoolState)) - 1));
         x20 = (int64_t)(arg1);
         x21 = 0;
         if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(13)) {
@@ -372,9 +374,9 @@ public:
                 auto call_10_1 = memcmp@plt(((((int32_t)x22) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), "retract", 7);
                 if (((int32_t)(call_10_1)) == 0) {
                     auto call_11_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                    RtObjectIdMgr_LookupHandle_0x14f39cc(call_11_1, (this + 24), /* sret_x8= */ sp);
+                    RtObjectIdMgr_LookupHandle_0x14f39cc(call_11_1, &this->m_currentTarget, /* sret_x8= */ sp);
                     auto call_11_3 = RtWeakPtr_IsNull_0x14d926c(sp);
-                    x20 = (int64_t)((this + 24));
+                    x20 = (int64_t)(&this->m_currentTarget);
                     x21 = (int64_t)(call_11_1);
                     if (((call_11_3) & 1) != 0) goto loc_efccbc;
                     auto call_12_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
@@ -398,7 +400,7 @@ public:
             auto call_15_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), "retract", 7);
             if (((int32_t)(call_15_1)) == 0) {
                 auto call_16_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                RtObjectIdMgr_LookupHandle_0x14f39cc(call_16_1, (this + 24), /* sret_x8= */ sp);
+                RtObjectIdMgr_LookupHandle_0x14f39cc(call_16_1, &this->m_currentTarget, /* sret_x8= */ sp);
                 auto call_16_3 = RtWeakPtr_IsNull_0x14d926c(sp);
                 x20 = (int64_t)(call_16_1);
                 if (((call_16_3) & 1) != 0) goto loc_efcc44;
@@ -428,12 +430,12 @@ public:
         if (v22_1 == 10) {
             auto call_23_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), "use_action", 10);
             if (((int32_t)(call_23_1)) == 0) {
-                auto call_24_1 = sub_ef8168(this);
-                x8 = (int64_t)(*(int32_t*)((char*)(call_24_1) + 0x3d8));
+                ToadstoolProps* props_24_1 = Get_ToadstoolProps_0xef8168(this);
+                x8 = (int64_t)(props_24_1->PFAmountOfSunProducedPerZombie);
                 loc_efcba8:
-                this->i32_3c = 0;
-                this->i32_40 = 0;
-                sub_efdccc(this, (((int32_t)(this->i32_40)) * ((int32_t)x8)));
+                this->m_totalTargetsHit = 0;
+                this->m_zombieKillCount = 0;
+                sub_efdccc(this, (((int32_t)(this->m_zombieKillCount)) * ((int32_t)x8)));
             }
         }
         goto loc_efcbfc;
@@ -444,7 +446,7 @@ public:
             auto call_26_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), "retract", 7);
             if (((int32_t)(call_26_1)) == 0) {
                 auto call_27_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                RtObjectIdMgr_LookupHandle_0x14f39cc(call_27_1, (this + 24), /* sret_x8= */ sp);
+                RtObjectIdMgr_LookupHandle_0x14f39cc(call_27_1, &this->m_currentTarget, /* sret_x8= */ sp);
                 auto call_27_3 = RtWeakPtr_IsNull_0x14d926c(sp);
                 x20 = (int64_t)(call_27_1);
                 if (((call_27_3) & 1) != 0) goto loc_efcd34;
@@ -464,8 +466,8 @@ public:
         if (v30_1 == 10) {
             auto call_31_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), "use_action", 10);
             if (((int32_t)(call_31_1)) == 0) {
-                auto call_32_1 = sub_ef8168(this);
-                x8 = (int64_t)(*(int32_t*)((char*)(call_32_1) + 0x2e0));
+                ToadstoolProps* props_32_1 = Get_ToadstoolProps_0xef8168(this);
+                x8 = (int64_t)(props_32_1->NormalAmountOfSunProducedPerZombie);
                 goto loc_efcba8;
             }
         }
@@ -487,15 +489,15 @@ public:
         loc_efcc48:
         RtWeakPtr_Reset_0x14d9154(sp);
         if (x20 != 0) {
-            auto call_42_1 = sub_c36fe4();
+            auto call_42_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_42_2 = x20->vfunc_4(call_42_1);
             x20 = (int64_t)(((((vcall_42_2) & 1) != 0) ? x20 : 0));
         }
-        x21 = (int64_t)RtWeakPtr_Resolve((this + 80));
+        x21 = (int64_t)RtWeakPtr_Resolve(&this->m_plantfoodTongueStretcherComponent);
         sub_8e03a8(x21);
         if (x20 == 0) goto loc_efcbfc;
         x8 = (int64_t)(*(int32_t*)((char*)(x20) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_efcde4;
         }
@@ -562,20 +564,20 @@ public:
             local_20 = (int64_t)(x0);
             operator_delete@plt(x0);
         }
-        this->i32_40 = ((int32_t)((((int32_t)(this->i32_40)) + 1)));
+        this->m_zombieKillCount = ((int32_t)((((int32_t)(this->m_zombieKillCount)) + 1)));
         goto loc_efcbfc;
         loc_efccbc:
         x21 = 0;
         loc_efccc0:
         RtWeakPtr_Reset_0x14d9154(sp);
         if (x21 != 0) {
-            auto call_48_1 = sub_c36fe4();
+            auto call_48_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_48_2 = x21->vfunc_4(call_48_1);
             x21 = (int64_t)(((((vcall_48_2) & 1) != 0) ? x21 : 0));
         }
         x22 = (int64_t)RtWeakPtr_Resolve(x20);
         if (x22 != 0) {
-            auto call_79_1 = sub_8051ec();
+            auto call_79_1 = GridItem_getRtClass_0x8051ec();
             auto vcall_79_2 = x22->vfunc_4(call_79_1);
             if (((vcall_79_2) & 1) != 0) {
                 loc_efcf0c: // loop header
@@ -595,7 +597,7 @@ public:
         }
         if (x21 == 0) goto loc_efcbfc;
         x8 = (int64_t)(*(int32_t*)((char*)(x21) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_efd0ac;
         }
@@ -623,7 +625,7 @@ public:
             }
         }
         x8 = (int64_t)(*(int32_t*)((char*)(x21) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_efd158;
         }
@@ -638,15 +640,15 @@ public:
         loc_efcd38:
         RtWeakPtr_Reset_0x14d9154(sp);
         if (x20 != 0) {
-            auto call_54_1 = sub_c36fe4();
+            auto call_54_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_54_2 = x20->vfunc_4(call_54_1);
             x20 = (int64_t)(((((vcall_54_2) & 1) != 0) ? x20 : 0));
         }
-        x21 = (int64_t)RtWeakPtr_Resolve((this + 72));
+        x21 = (int64_t)RtWeakPtr_Resolve(&this->m_normalTongueStretcherComponent);
         sub_8e03a8(x21);
         if (x20 == 0) goto loc_efcbfc;
         x8 = (int64_t)(*(int32_t*)((char*)(x20) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_efcf8c;
         }
@@ -697,9 +699,9 @@ public:
         x21 = 0;
         loc_efd16c:
         RtWeakPtr_Reset_0x14d9154(sp);
-        auto call_121_2 = sub_ef8168(this);
+        ToadstoolProps* props_121_2 = Get_ToadstoolProps_0xef8168(this);
         local_0 = (int64_t)(this->m_plant);
-        local_8 = (int64_t)(((int32_t)(*(int32_t*)((char*)(call_121_2) + 0x3cc))));
+        local_8 = (int64_t)(((int32_t)(std::bit_cast<int32_t>(props_121_2->PFTongueSlapDamage))));
         memset@plt((sp + 16), 0, 108);
         x21->vfunc_35(sp);
         if (this != 0) {
@@ -762,8 +764,8 @@ public:
     virtual auto vfunc_92(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->i32_10);
-        if ((uint64_t)(((int32_t)((((int32_t)(x0->i32_10)) - 9)))) >= (uint64_t)(2)) {
+        x8 = (int64_t)(this->m_toadstoolState);
+        if ((uint64_t)(((int32_t)((((int32_t)(x0->m_toadstoolState)) - 9)))) >= (uint64_t)(2)) {
             if ((uint64_t)(((int32_t)((((int32_t)x8) - 2)))) > (uint64_t)(1)) {
                 return x0;
             }
@@ -789,53 +791,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8df0bc (104 bytes, 26 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8df0bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572ed0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572ed0) = call_1_1;
-            auto call_1_2 = sub_63df08();
-            call_1_1->vfunc_8("ComponentVisualStretcher", call_1_2, g_data_0x8df18c);
-            sub_8df1cc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572ed0));
-        }
-        return x0;
-        // 0x8df0bc..0x8df124: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x8df1cc (224 bytes, 56 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8df1cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ComponentVisualStretcher") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentVisualStretcher");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8df3e8, 360, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8df1cc..0x8df2ac: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x8e01d0 (472 bytes, 118 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8e01d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1117,6 +1072,20 @@ public:
         // 0x9e06cc..0x9e06dc: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // helper @ 0xa431c4 (4 bytes, 1 instructions, role=helper_d3, classCallers=14)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a431c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xa431c4..0xa431c8: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa431c8 (4 bytes, 1 instructions, role=helper_d3, classCallers=10)
+    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
+    static auto sub_a431c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xa431c8..0xa431cc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0xa431cc (208 bytes, 52 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a431cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1308,7 +1277,7 @@ public:
         // 0xa43808..0xa4384c: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xab5d20 (260 bytes, 65 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0xab5d20 (260 bytes, 65 instructions, role=helper_d3, classCallers=6)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_ab5d20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
@@ -1321,23 +1290,6 @@ public:
         }
         return ((int32_t)x19);
         // 0xab5d20..0xab5e24: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
-    }
-
-    // helper @ 0xb304a8 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
-    static auto sub_b304a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257bdc0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieGargantuar", call_1_2, g_data_0xb538a8);
-            sub_b53900();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        }
-        return x0;
-        // 0xb304a8..0xb30510: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xc463d4 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
@@ -1359,7 +1311,7 @@ public:
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     static auto sub_ea1820(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x20 = 0;
-        auto call_0_1 = sub_8df0bc(arg0);
+        auto call_0_1 = ComponentVisualStretcher_getRtClass_0x8df0bc(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 65, 0);
         RtWeakPtr_InitNull_0x14d90dc(sp);
         RtWeakPtr_CopyAssign_0x14d920c(sp, arg1);
@@ -1370,28 +1322,35 @@ public:
         // 0xea1820..0xea18dc: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
     }
 
-    // helper @ 0xef6524 (196 bytes, 49 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0xef7200 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_ef6524(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantToadstool_getRtClass_0xef7200(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ToadstoolProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xef6704, 0x3e0, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587220));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587220) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantToadstool", call_1_2, &PlantToadstool_construct_0xef72d0);
+            PlantToadstool_registerClass_0xef7310();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587220));
         }
         return x0;
-        // 0xef6524..0xef65e8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xef7200..0xef7268: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xef7310 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xef72d0 (64 bytes, 16 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_ef7310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantToadstool_construct_0xef72d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(88);
+        sub_ef73d4();
+        return call_0_1;
+        // 0xef72d0..0xef7310: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xef7310 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto PlantToadstool_registerClass_0xef7310(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -1400,7 +1359,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantToadstool";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xef74cc, 88, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantToadstool_buildSymbols_0xef74cc, 88, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -1408,9 +1367,178 @@ public:
         // 0xef7310..0xef73d4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xef73d4 (240 bytes, 60 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto sub_ef73d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)(arg0) = &vtable_PlantToadstool;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 24));
+        *(int64_t*)((arg0 + 0x20)) = 0;
+        *(int64_t*)((char*)((arg0 + 0x20)) + 0x8) = 0;
+        *(int64_t*)((char*)((arg0 + 0x20)) + 0x10) = 0;
+        RtWeakPtr_InitNull_0x14d90dc(((arg0 + 0x20) + 40));
+        auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 80));
+        return call_0_4;
+        // 0xef73d4..0xef74c4: 60 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 12 basic blocks (4 unwind)
+    }
+
+    // helper @ 0xef74cc (2016 bytes, 504 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto PlantToadstool_buildSymbols_0xef74cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_80 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587220));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x220) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantToadstool", call_1_2, &PlantToadstool_construct_0xef72d0);
+            PlantToadstool_registerClass_0xef7310();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x220));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x220));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x220) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantToadstool", call_3_2, &PlantToadstool_construct_0xef72d0);
+            PlantToadstool_registerClass_0xef7310();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x220));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_70 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_70);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_70 = "m_toadstoolState";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_70, 16, vcall_6_2);
+        local_50 = 0;
+        local_58 = 0;
+        local_50 = 30;
+        local_30 = 44;
+        std::string sso_50 = "m_currentTarget";
+        std::string sso_30 = "RtWeakPtr<BoardEntity>";
+        sub_161b388(&sso_30, /* sret_x8= */ &local_70);
+        auto call_8_2 = sub_161b22c(arg0, &local_70);
+        auto vcall_8_3 = arg0->vfunc_10(3, call_8_2, 0);
+        x21 = (int64_t)(vcall_8_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_70) & 1) != 0) {
+            operator_delete@plt(local_80);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_50, 24, x21);
+        sso_70 = "m_previousTargetsHit";
+        local_50 = 0;
+        local_58 = 0;
+        local_60 = 0;
+        auto call_14_1 = operator_new@plt(48);
+        local_60 = (int64_t)(call_14_1);
+        *(uint8_t*)((char*)(call_14_1) + 0x22) = 62;
+        *(uint16_t*)((char*)(call_14_1) + 0x20) = 15993;
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(&local_50) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_14_1) = *(__int128*)("std::vector<RtWeakPtr<BoardEntity>>");
+        *(__int128*)((char*)(call_14_1) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<BoardEntity>>") + 0x10);
+        *(uint8_t*)((char*)(call_14_1) + 0x23) = 0;
+        auto call_14_2 = sub_d9db8c(arg0, &local_50);
+        arg0->vfunc_13(arg1, &sso_70, 32, call_14_2);
+        if (((local_50) & 1) != 0) {
+            operator_delete@plt(local_60);
+        }
+        sso_70 = "m_animStartTime";
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_70, 56, vcall_18_1);
+        sso_70 = "m_totalTargetsHit";
+        auto vcall_20_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_70, 60, vcall_20_1);
+        sso_70 = "m_zombieKillCount";
+        auto vcall_22_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_70, 64, vcall_22_1);
+        sso_70 = "m_biteTime";
+        auto vcall_24_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_70, 68, vcall_24_1);
+        auto call_26_1 = operator_new@plt(48);
+        local_60 = (int64_t)(call_26_1);
+        *(uint8_t*)((char*)(call_26_1) + 0x20) = 0;
+        local_30 = 0;
+        local_38 = 0;
+        *(__int128*)(&local_50) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_26_1) = *(__int128*)("m_normalTongueStretcherComponent");
+        *(__int128*)((char*)(call_26_1) + 0x10) = *(__int128*)((char*)("m_normalTongueStretcherComponent") + 0x10);
+        local_40 = 0;
+        auto call_26_2 = operator_new@plt(48);
+        *(__int128*)(&local_30) = *(__int128*)(&local_20);
+        local_40 = (int64_t)(call_26_2);
+        *(uint8_t*)((char*)(call_26_2) + 0x22) = 62;
+        *(uint16_t*)((char*)(call_26_2) + 0x20) = 29285;
+        *(__int128*)(&local_0) = *(__int128*)("RtWeakPtr<ComponentVisualStretcher>");
+        *(__int128*)(&local_10) = *(__int128*)((char*)("RtWeakPtr<ComponentVisualStretcher>") + 0x10);
+        *(__int128*)(call_26_2) = *(__int128*)("RtWeakPtr<ComponentVisualStretcher>");
+        *(__int128*)((char*)(call_26_2) + 0x10) = *(__int128*)((char*)("RtWeakPtr<ComponentVisualStretcher>") + 0x10);
+        *(uint8_t*)((char*)(call_26_2) + 0x23) = 0;
+        sub_161b388(&local_30, /* sret_x8= */ &local_70);
+        auto call_26_4 = sub_161b22c(arg0, &local_70);
+        auto vcall_26_5 = arg0->vfunc_10(3, call_26_4, 0);
+        x21 = (int64_t)(vcall_26_5);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_70) & 1) != 0) {
+            operator_delete@plt(local_80);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &local_50, 72, x21);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        if (((local_50) & 1) != 0) {
+            operator_delete@plt(local_60);
+        }
+        auto call_32_1 = operator_new@plt(48);
+        *(uint8_t*)((char*)(call_32_1) + 0x22) = 116;
+        *(__int128*)(call_32_1) = *(__int128*)("m_plantfoodTongueStretcherComponent");
+        *(__int128*)((char*)(call_32_1) + 0x10) = *(__int128*)((char*)("m_plantfoodTongueStretcherComponent") + 0x10);
+        local_60 = (int64_t)(call_32_1);
+        *(uint8_t*)((char*)(call_32_1) + 0x23) = 0;
+        local_30 = 0;
+        local_38 = 0;
+        *(__int128*)(&local_50) = *(__int128*)(&local_20);
+        *(uint16_t*)((char*)(call_32_1) + 0x20) = 28261;
+        local_40 = 0;
+        auto call_32_2 = operator_new@plt(48);
+        local_40 = (int64_t)(call_32_2);
+        *(__int128*)(&local_30) = *(__int128*)(&local_20);
+        *(uint8_t*)((char*)(call_32_2) + 0x22) = 62;
+        *(uint16_t*)((char*)(call_32_2) + 0x20) = 29285;
+        *(uint8_t*)((char*)(call_32_2) + 0x23) = 0;
+        *(__int128*)(call_32_2) = *(__int128*)(&local_0);
+        *(__int128*)((char*)(call_32_2) + 0x10) = *(__int128*)(&local_10);
+        sub_161b388(&local_30, /* sret_x8= */ &local_70);
+        auto call_32_4 = sub_161b22c(arg0, &local_70);
+        auto vcall_32_5 = arg0->vfunc_10(3, call_32_4, 0);
+        x21 = (int64_t)(vcall_32_5);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_70) & 1) != 0) {
+            operator_delete@plt(local_80);
+        }
+        auto vcall_34_1 = ((auto(*)(...))(x23))(arg0, arg1, &local_50, 80, x21);
+        x0 = (int64_t)(vcall_34_1);
+        if (((local_30) & 1) != 0) {
+            auto call_35_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_35_1);
+        }
+        if (((local_50) & 1) != 0) {
+            auto call_37_1 = operator_delete@plt(local_60);
+            x0 = (int64_t)(call_37_1);
+        }
+        return x0;
+        // 0xef74cc..0xef7cac: 504 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 70 basic blocks (12 unwind)
+    }
+
     // helper @ 0xef8168 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    auto sub_ef8168(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_ToadstoolProps_0xef8168(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -1430,7 +1558,7 @@ public:
         if (x21 != 0) {
             x21 = (int64_t)rt_dynamic_cast<PlantAnimRig_Toadstool>((void*)(x21));
         }
-        x8 = (int64_t)((((int32_t)(this->i32_10)) - 3));
+        x8 = (int64_t)((((int32_t)(this->m_toadstoolState)) - 3));
         if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(10)) {
             switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1bf8584) + (x8 << 2)) + g_data_0x1bf8584)))))) { // jump table @ 0x1bf8584
                 case 0: goto loc_ef8500;
@@ -1442,15 +1570,15 @@ public:
             loc_ef8500:
             x8 = 0x7f7fffff;
             loc_ef851c:
-            this->i32_38 = ((int32_t)x8);
+            this->m_animStartTime = std::bit_cast<float>((int32_t)x8);
             sub_ef8634();
         }
         loc_ef8524:
-        this->i32_10 = ((int32_t)x20);
-        *(int32_t*)((char*)(x21) + 0x424) = ((int32_t)x20);
+        this->m_toadstoolState = ((int32_t)x20);
+        ((PlantAnimRig_Toadstool*)(x21))->m_toadstoolState = ((int32_t)x20);
         return sub_ef9f04(this, ((int32_t)x20));
         loc_ef84f4:
-        this->i32_38 = 0x7f7fffff;
+        this->m_animStartTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         goto loc_ef8524;
         loc_ef8510:
         x8 = 0x7f7fffff;
@@ -1464,19 +1592,19 @@ public:
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
         float s8 = 0.0f, s9 = 0.0f, s10 = 0.0f, s11 = 0.0f;
         double d1 = 0.0, d8 = 0.0, d9 = 0.0, d10 = 0.0, d11 = 0.0;
-        auto call_0_1 = sub_efdaf4(this, *(float*)((char*)(this->m_plant) + 0x1c), *(float*)((char*)(this->m_plant) + 0x20));
-        auto call_0_2 = sub_5d8abc((this + 24));
-        s11 = (float)(((((call_0_2) & 1) != 0) ? call_0_1 : *(float*)((char*)(this->m_plant) + 0x18))); // 0xef8690
-        s10 = (float)(((((call_0_2) & 1) != 0) ? d1 : (*(float*)((char*)(this->m_plant) + 0x1c) - *(float*)((char*)(this->m_plant) + 0x20)))); // 0xef8694
+        auto call_0_1 = sub_efdaf4(this, this->m_plant->m_position_mY, this->m_plant->m_position_mZ);
+        auto call_0_2 = sub_5d8abc(&this->m_currentTarget);
+        s11 = (float)(((((call_0_2) & 1) != 0) ? call_0_1 : this->m_plant->m_position)); // 0xef8690
+        s10 = (float)(((((call_0_2) & 1) != 0) ? d1 : (this->m_plant->m_position_mY - this->m_plant->m_position_mZ))); // 0xef8694
         auto call_0_3 = RtObjectIdMgr_GetInstance_0x14ead90();
         x19 = (int64_t)(call_0_3);
         x20 = (int64_t)(this);
-        s8 = (float)((*(float*)((char*)(this->m_plant) + 0x1c) - *(float*)((char*)(this->m_plant) + 0x20)));
-        s9 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
+        s8 = (float)((this->m_plant->m_position_mY - this->m_plant->m_position_mZ));
+        s9 = (float)(this->m_plant->m_position);
         if (((int32_t)(((int32_t)(arg1)))) == 1) {
-            RtObjectIdMgr_LookupHandle_0x14f39cc(x19, (this + 80), /* sret_x8= */ sp);
+            RtObjectIdMgr_LookupHandle_0x14f39cc(x19, &this->m_plantfoodTongueStretcherComponent, /* sret_x8= */ sp);
             auto call_1_2 = RtWeakPtr_IsNull_0x14d926c(sp);
-            x20 = (int64_t)((this + 80));
+            x20 = (int64_t)(&this->m_plantfoodTongueStretcherComponent);
             if (((call_1_2) & 1) != 0) goto loc_ef8738;
             auto call_2_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
             auto call_2_2 = RtObjectIdMgr_GetTable_0x14f31a4(x19, ((int32_t)(call_2_1)));
@@ -1486,9 +1614,9 @@ public:
             x19 = (int64_t)(call_3_1);
             goto loc_ef873c;
         }
-        RtObjectIdMgr_LookupHandle_0x14f39cc(x19, (this + 72), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(x19, &this->m_normalTongueStretcherComponent, /* sret_x8= */ sp);
         auto call_4_2 = RtWeakPtr_IsNull_0x14d926c(sp);
-        x20 = (int64_t)((this + 72));
+        x20 = (int64_t)(&this->m_normalTongueStretcherComponent);
         if (((call_4_2) & 1) == 0) {
             auto call_5_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
             auto call_5_2 = RtObjectIdMgr_GetTable_0x14f31a4(x19, ((int32_t)(call_5_1)));
@@ -1561,7 +1689,7 @@ public:
             auto call_27_1 = sub_1279f70(this->m_plant);
             x0 = (int64_t)(call_27_1);
             if (((x0) & 1) == 0) {
-                if (((int32_t)(*(uint8_t*)((char*)(this->m_plant) + 0x148))) == 0) {
+                if (((int32_t)(this->m_plant->m_relocating)) == 0) {
                     auto call_29_1 = sub_efb114(this, 0, 1);
                     if (((call_29_1) & 1) == 0) {
                         auto call_30_1 = sub_efb114(this, 0, 0);
@@ -1584,10 +1712,10 @@ public:
         x0 = (int64_t)(call_2_1);
         goto loc_ef9510;
         loc_ef88dc:
-        auto call_3_1 = sub_ef8168(this);
-        x0 = (int64_t)(call_3_1);
+        ToadstoolProps* props_3_1 = Get_ToadstoolProps_0xef8168(this);
+        x0 = (int64_t)(props_3_1);
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(*(float*)((char*)(call_3_1) + 0x3d4));
+        s8 = (float)(props_3_1->PFChewTimeSeconds);
         if (x20 == 0) {
             auto call_4_1 = operator_new@plt(104);
             auto call_4_2 = memset@plt(call_4_1, 0, 104);
@@ -1596,8 +1724,8 @@ public:
             x0 = (int64_t)(call_4_2);
             x20 = (int64_t)(call_4_1);
         }
-        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->f32_38), s8); // 0xef892c
-        if ((((TimeMgr*)(x20))->m_curTime - this->f32_38) >= s8) {
+        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime), s8); // 0xef892c
+        if ((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime) >= s8) {
             goto loc_ef9508;
         }
         goto loc_ef9510;
@@ -1612,7 +1740,7 @@ public:
         auto call_96_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_96_1);
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(*(float*)((char*)(x22) + 0x3d0));
+        s8 = (float)(((ToadstoolProps*)(x22))->PFTongueWaitTimeSeconds);
         if (x20 == 0) {
             auto call_97_1 = operator_new@plt(104);
             auto call_97_2 = memset@plt(call_97_1, 0, 104);
@@ -1621,19 +1749,19 @@ public:
             x0 = (int64_t)(call_97_2);
             x20 = (int64_t)(call_97_1);
         }
-        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->f32_38), s8); // 0xef9110
-        if ((((TimeMgr*)(x20))->m_curTime - this->f32_38) >= s8) {
+        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime), s8); // 0xef9110
+        if ((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime) >= s8) {
             goto loc_ef9508;
         }
         goto loc_ef9510;
         loc_ef89a0:
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_currentTarget);
         if (x20 != 0) {
-            auto call_54_1 = sub_c36fe4();
+            auto call_54_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_54_2 = x20->vfunc_4(call_54_1);
             if (((vcall_54_2) & 1) != 0) {
                 auto call_55_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                RtObjectIdMgr_LookupHandle_0x14f39cc(call_55_1, (this + 72), /* sret_x8= */ &local_20);
+                RtObjectIdMgr_LookupHandle_0x14f39cc(call_55_1, &this->m_normalTongueStretcherComponent, /* sret_x8= */ &local_20);
                 auto call_55_3 = RtWeakPtr_IsNull_0x14d926c(&local_20);
                 x21 = (int64_t)(call_55_1);
                 if (((call_55_3) & 1) != 0) goto loc_ef92bc;
@@ -1649,7 +1777,7 @@ public:
         x22 = 0;
         loc_ef9308:
         x21 = (int64_t)(call_122_1);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 72));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_normalTongueStretcherComponent);
         auto call_126_2 = sub_8e07ec(x21);
         x0 = (int64_t)(call_126_2);
         if (((x0) & 1) != 0) {
@@ -1673,13 +1801,13 @@ public:
         }
         goto loc_ef9510;
         loc_ef89e8:
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_currentTarget);
         if (x20 != 0) {
-            auto call_60_1 = sub_c36fe4();
+            auto call_60_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_60_2 = x20->vfunc_4(call_60_1);
             if (((vcall_60_2) & 1) != 0) {
                 auto call_61_1 = RtObjectIdMgr_GetInstance_0x14ead90();
-                RtObjectIdMgr_LookupHandle_0x14f39cc(call_61_1, (this + 80), /* sret_x8= */ &local_20);
+                RtObjectIdMgr_LookupHandle_0x14f39cc(call_61_1, &this->m_plantfoodTongueStretcherComponent, /* sret_x8= */ &local_20);
                 auto call_61_3 = RtWeakPtr_IsNull_0x14d926c(&local_20);
                 x21 = (int64_t)(call_61_1);
                 if (((call_61_3) & 1) != 0) goto loc_ef93e4;
@@ -1695,7 +1823,7 @@ public:
         x22 = 0;
         loc_ef9430:
         x21 = (int64_t)(call_137_1);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 80));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plantfoodTongueStretcherComponent);
         auto call_141_2 = sub_8e07ec(x21);
         x0 = (int64_t)(call_141_2);
         if (((x0) & 1) != 0) {
@@ -1719,13 +1847,13 @@ public:
         }
         goto loc_ef9510;
         loc_ef8a30:
-        auto call_16_1 = sub_ef8168(this);
-        x20 = (int64_t)(call_16_1);
+        ToadstoolProps* props_16_1 = Get_ToadstoolProps_0xef8168(this);
+        x20 = (int64_t)(props_16_1);
         x21 = (int64_t)TimeMgr::GetInstance();
         auto call_18_1 = sub_efb114(this, 1, 0);
         x0 = (int64_t)(call_18_1);
         s8 = (float)(((TimeMgr*)(x21))->m_curTime);
-        s9 = (float)(this->f32_38);
+        s9 = (float)(this->m_animStartTime);
         if (((x0) & 1) != 0) {
             loc_ef8a90: // loop header
         } else {
@@ -1739,7 +1867,7 @@ public:
         goto loc_ef9508;
         loc_ef8a98:
         x21 = (int64_t)(call_20_1);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 72));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_normalTongueStretcherComponent);
         auto call_65_2 = sub_8e07ec(x21);
         x0 = (int64_t)(call_65_2);
         if (((x0) & 1) != 0) {
@@ -1747,16 +1875,16 @@ public:
             auto call_111_2 = sub_8e0764(x20);
             x0 = (int64_t)(call_111_2);
             if (((x0) & 1) != 0) {
-                auto call_112_1 = sub_5d8abc((this + 24));
-                x20 = (int64_t)((this + 24));
+                auto call_112_1 = sub_5d8abc(&this->m_currentTarget);
+                x20 = (int64_t)(&this->m_currentTarget);
                 if (((call_112_1) & 1) == 0) goto loc_ef90b0;
-                auto call_113_1 = sub_ef8168(this);
-                x21 = (int64_t)(call_113_1);
-                x22 = (int64_t)(this->ptr_28);
-                if (x22 == this->ptr_30) goto loc_ef9540;
+                ToadstoolProps* props_113_1 = Get_ToadstoolProps_0xef8168(this);
+                x21 = (int64_t)(props_113_1);
+                x22 = (int64_t)(this->m_previousTargetsHit_end);
+                if (x22 == this->m_previousTargetsHit_cap) goto loc_ef9540;
                 RtWeakPtr_InitNull_0x14d90dc(x22);
                 RtWeakPtr_CopyAssign_0x14d920c(x22, x20);
-                this->ptr_28 = (this->ptr_28 + 8);
+                this->m_previousTargetsHit_end = (this->m_previousTargetsHit_end + 8);
                 goto loc_ef954c;
             }
         }
@@ -1777,7 +1905,7 @@ public:
         auto call_101_1 = RtWeakPtr_Reset_0x14d9154(&local_18);
         x0 = (int64_t)(call_101_1);
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(*(float*)((char*)(x22) + 0x2d8));
+        s8 = (float)(((ToadstoolProps*)(x22))->NormalTongueWaitTimeSeconds);
         if (x20 == 0) {
             auto call_102_1 = operator_new@plt(104);
             auto call_102_2 = memset@plt(call_102_1, 0, 104);
@@ -1786,8 +1914,8 @@ public:
             x0 = (int64_t)(call_102_2);
             x20 = (int64_t)(call_102_1);
         }
-        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->f32_38), s8); // 0xef9174
-        if ((((TimeMgr*)(x20))->m_curTime - this->f32_38) >= s8) {
+        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime), s8); // 0xef9174
+        if ((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime) >= s8) {
             goto loc_ef9508;
         }
         goto loc_ef9510;
@@ -1795,13 +1923,13 @@ public:
         auto call_32_1 = sub_efb114(this, 0, 1);
         if (((call_32_1) & 1) != 0) {
             x20 = (int64_t)TimeMgr::GetInstance();
-            auto call_35_1 = sub_ef8168(this);
-            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, (this->f32_44 + *(float*)((char*)(call_35_1) + 0x1e4))); // 0xef8bfc
-            x0 = (int64_t)(call_35_1);
-            if (((TimeMgr*)(x20))->m_curTime <= (this->f32_44 + *(float*)((char*)(x0) + 0x1e4))) goto loc_ef9510;
+            ToadstoolProps* props_35_1 = Get_ToadstoolProps_0xef8168(this);
+            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, (this->m_biteTime + props_35_1->TimeBetweenBites)); // 0xef8bfc
+            x0 = (int64_t)(props_35_1);
+            if (((TimeMgr*)(x20))->m_curTime <= (this->m_biteTime + x0->TimeBetweenBites)) goto loc_ef9510;
             goto loc_ef8c04;
         }
-        this->i32_44 = 0;
+        this->m_biteTime = std::bit_cast<float>((int32_t)(0));
         goto loc_ef90b0;
         loc_ef8c0c:
         goto loc_ef8c10;
@@ -1816,7 +1944,7 @@ public:
         auto call_106_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
         x0 = (int64_t)(call_106_1);
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-        s8 = (float)(*(float*)((char*)(x22) + 0x2dc));
+        s8 = (float)(((ToadstoolProps*)(x22))->NormalChewTimeSeconds);
         if (x20 == 0) {
             auto call_107_1 = operator_new@plt(104);
             auto call_107_2 = memset@plt(call_107_1, 0, 104);
@@ -1825,8 +1953,8 @@ public:
             x0 = (int64_t)(call_107_2);
             x20 = (int64_t)(call_107_1);
         }
-        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->f32_38), s8); // 0xef91d8
-        if ((((TimeMgr*)(x20))->m_curTime - this->f32_38) >= s8) {
+        nzcv = arm64_fcmp_nzcv((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime), s8); // 0xef91d8
+        if ((((TimeMgr*)(x20))->m_curTime - this->m_animStartTime) >= s8) {
             goto loc_ef9508;
         }
         goto loc_ef9510;
@@ -1834,15 +1962,15 @@ public:
         PlantAnimRig* props_42_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x20 = (int64_t)(props_42_1);
         PlantAnimRig_Toadstool* cast_vcall_44_1 = rt_dynamic_cast<PlantAnimRig_Toadstool>((void*)(x20));
-        auto call_44_2 = sub_9dcbe8((((((int32_t)((cast_vcall_44_1 != nullptr))) & 1) != 0) ? x20 : 0), *(int32_t*)((char*)cast_vcall_44_1 + 0x428));
+        auto call_44_2 = sub_9dcbe8((((((int32_t)((cast_vcall_44_1 != nullptr))) & 1) != 0) ? x20 : 0), cast_vcall_44_1->m_currentAnimationHandle);
         x0 = (int64_t)(call_44_2);
         if (((x0) & 1) != 0) {
-            auto call_45_1 = sub_ef8168(this);
-            if (((int32_t)(this->i32_3c)) < ((int32_t)(*(int32_t*)((char*)(call_45_1) + 0x3c4)))) {
+            ToadstoolProps* props_45_1 = Get_ToadstoolProps_0xef8168(this);
+            if (((int32_t)(this->m_totalTargetsHit)) < ((int32_t)(props_45_1->PFMaxNumberOfTargets))) {
                 auto call_46_1 = sub_efb114(this, 1, 0);
                 if (((call_46_1) & 1) != 0) goto loc_ef8a90;
             }
-            if (((int32_t)(this->i32_40)) >= 1) {
+            if (((int32_t)(this->m_zombieKillCount)) >= 1) {
                 goto loc_ef9508;
             }
             goto loc_ef90b0;
@@ -1850,7 +1978,7 @@ public:
         goto loc_ef9510;
         loc_ef8d38:
         x21 = (int64_t)(call_49_1);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 80));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plantfoodTongueStretcherComponent);
         auto call_70_2 = sub_8e07ec(x21);
         x0 = (int64_t)(call_70_2);
         if (((x0) & 1) != 0) {
@@ -1858,17 +1986,17 @@ public:
             auto call_116_2 = sub_8e0764(x20);
             x0 = (int64_t)(call_116_2);
             if (((x0) & 1) != 0) {
-                auto call_117_1 = sub_5d8abc((this + 24));
-                x20 = (int64_t)((this + 24));
+                auto call_117_1 = sub_5d8abc(&this->m_currentTarget);
+                x20 = (int64_t)(&this->m_currentTarget);
                 if (((call_117_1) & 1) != 0) {
-                    auto call_118_1 = sub_ef8168(this);
-                    this->i32_3c = ((int32_t)((((int32_t)(this->i32_3c)) + 1)));
-                    x21 = (int64_t)(call_118_1);
-                    x22 = (int64_t)(this->ptr_28);
-                    if (x22 == this->ptr_30) goto loc_ef97bc;
+                    ToadstoolProps* props_118_1 = Get_ToadstoolProps_0xef8168(this);
+                    this->m_totalTargetsHit = ((int32_t)((((int32_t)(this->m_totalTargetsHit)) + 1)));
+                    x21 = (int64_t)(props_118_1);
+                    x22 = (int64_t)(this->m_previousTargetsHit_end);
+                    if (x22 == this->m_previousTargetsHit_cap) goto loc_ef97bc;
                     RtWeakPtr_InitNull_0x14d90dc(x22);
                     RtWeakPtr_CopyAssign_0x14d920c(x22, x20);
-                    this->ptr_28 = (this->ptr_28 + 8);
+                    this->m_previousTargetsHit_end = (this->m_previousTargetsHit_end + 8);
                     goto loc_ef97c8;
                 }
                 goto loc_ef9504;
@@ -1916,18 +2044,18 @@ public:
         if ((((int32_t)((((int32_t)x22) & ((int32_t)((((int32_t)(x0)) ^ 1)))))) & 1) != 0) goto loc_ef9510;
         goto loc_ef9504;
         loc_ef9540:
-        sub_c18990((this + 32), x20);
+        sub_c18990(&this->m_previousTargetsHit, x20);
         loc_ef954c:
-        this->i32_3c = ((int32_t)((((int32_t)(this->i32_3c)) + 1)));
+        this->m_totalTargetsHit = ((int32_t)((((int32_t)(this->m_totalTargetsHit)) + 1)));
         x22 = (int64_t)RtWeakPtr_Resolve(x20);
         if (x22 != 0) {
-            auto call_160_1 = sub_c36fe4();
+            auto call_160_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_160_2 = x22->vfunc_4(call_160_1);
             x22 = (int64_t)(((((vcall_160_2) & 1) != 0) ? x22 : 0));
         }
         x23 = (int64_t)RtWeakPtr_Resolve(x20);
         if (x23 != 0) {
-            auto call_166_1 = sub_8051ec();
+            auto call_166_1 = GridItem_getRtClass_0x8051ec();
             auto vcall_166_2 = x23->vfunc_4(call_166_1);
             if (((vcall_166_2) & 1) != 0) {
                 loc_ef9644: // loop header
@@ -1947,7 +2075,7 @@ public:
         }
         if (x22 == 0) goto loc_ef90b0;
         x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_ef96ac;
         }
@@ -1984,7 +2112,7 @@ public:
             }
         }
         x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_ef9764;
         }
@@ -1999,22 +2127,22 @@ public:
         if (((call_189_1) & 1) != 0) goto loc_ef90b0;
         sub_c4bbb4(x22, 1);
         sub_c40cc0(x22, 2, 0, 1.0f, 0.0f);
-        x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x170));
+        x8 = (int64_t)(((ToadstoolProps*)(x22))->ValidStages_cap);
         loc_ef9a28:
-        *(int32_t*)((char*)(x22) + 0x170) = ((int32_t)((((int32_t)x8) | 0x2000000)));
+        ((ToadstoolProps*)(x22))->ValidStages_cap = ((int32_t)((((int32_t)x8) | 0x2000000)));
         goto loc_ef9508;
         loc_ef97bc:
-        sub_c18990((this + 32), x20);
+        sub_c18990(&this->m_previousTargetsHit, x20);
         loc_ef97c8:
         x22 = (int64_t)RtWeakPtr_Resolve(x20);
         if (x22 != 0) {
-            auto call_197_1 = sub_c36fe4();
+            auto call_197_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_197_2 = x22->vfunc_4(call_197_1);
             x22 = (int64_t)(((((vcall_197_2) & 1) != 0) ? x22 : 0));
         }
         x23 = (int64_t)RtWeakPtr_Resolve(x20);
         if (x23 != 0) {
-            auto call_203_1 = sub_8051ec();
+            auto call_203_1 = GridItem_getRtClass_0x8051ec();
             auto vcall_203_2 = x23->vfunc_4(call_203_1);
             if (((vcall_203_2) & 1) != 0) {
                 loc_ef98b4: // loop header
@@ -2034,7 +2162,7 @@ public:
         }
         if (x22 == 0) goto loc_ef9504;
         x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_ef991c;
         }
@@ -2071,7 +2199,7 @@ public:
             }
         }
         x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_ef99d4;
         }
@@ -2086,7 +2214,7 @@ public:
         if (((call_226_1) & 1) != 0) goto loc_ef9504;
         sub_c4bbb4(x22, 1);
         sub_c40cc0(x22, 2, 0, 1.0f, 0.0f);
-        x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x170));
+        x8 = (int64_t)(((ToadstoolProps*)(x22))->ValidStages_cap);
         goto loc_ef9a28;
         loc_ef9a34:
         x22 = 0;
@@ -2337,7 +2465,7 @@ public:
         if (((call_26_1) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(x20);
             if (x21 != 0) {
-                auto call_46_1 = sub_c36fe4();
+                auto call_46_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_46_2 = x21->vfunc_4(call_46_1);
                 if (((vcall_46_2) & 1) != 0) {
                     sub_c4bbb4(x21, 0);
@@ -2571,11 +2699,11 @@ public:
     // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
     auto sub_efb284(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0;
-        auto call_0_1 = sub_ef8168();
-        x20 = (int64_t)(call_0_1);
+        ToadstoolProps* props_0_1 = Get_ToadstoolProps_0xef8168();
+        x20 = (int64_t)(props_0_1);
         x21 = (int64_t)(call_0_4);
-        x24 = (int64_t)(*(int64_t*)((char*)(call_0_1) + 0x1c8));
-        x25 = (int64_t)(*(int64_t*)((char*)(call_0_1) + 0x1d0));
+        x24 = (int64_t)(props_0_1->ZombieChewExcludelist);
+        x25 = (int64_t)(props_0_1->ZombieChewExcludelist_end);
         x19 = (int64_t)RtWeakPtr_Resolve((arg1 + 160));
         if (x25 != x24) {
             auto v5_1 = (((((int32_t)(*(uint8_t*)((char*)(x21) + 0x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x21) + 0x8)) >> 1) : *(int64_t*)((char*)(x21) + 0x10));
@@ -2614,7 +2742,7 @@ public:
             x19 = 1;
         } else {
             if (arg1 != 0) {
-                auto call_19_1 = sub_b304a8();
+                auto call_19_1 = ZombieGargantuar_getRtClass_0xb304a8();
                 auto vcall_19_2 = arg1->vfunc_4(call_19_1);
                 x19 = (int64_t)(((int32_t)(vcall_19_2)));
             }
@@ -2631,7 +2759,7 @@ public:
         x20 = (int64_t)(((int32_t)(arg1)));
         x21 = (int64_t)(props_0_1);
         PlantAnimRig_Toadstool* cast_vcall_2_1 = rt_dynamic_cast<PlantAnimRig_Toadstool>((void*)(x21));
-        auto call_2_2 = sub_9dcbe8((((((int32_t)((cast_vcall_2_1 != nullptr))) & 1) != 0) ? x21 : 0), *(int32_t*)((char*)cast_vcall_2_1 + 0x428));
+        auto call_2_2 = sub_9dcbe8((((((int32_t)((cast_vcall_2_1 != nullptr))) & 1) != 0) ? x21 : 0), cast_vcall_2_1->m_currentAnimationHandle);
         x0 = (int64_t)(call_2_2);
         if (((x0) & 1) == 0) {
             if (((int32_t)(*(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x148))) == 0) {
@@ -2649,8 +2777,8 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x20 = 0, x21 = 0, x22 = 0;
         float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s8 = 0.0f, s9 = 0.0f;
         int64_t local_10 = 0, local_8 = 0;
-        auto call_0_1 = sub_ef8168(arg0);
-        x0 = (int64_t)(call_0_1);
+        ToadstoolProps* props_0_1 = Get_ToadstoolProps_0xef8168(arg0);
+        x0 = (int64_t)(props_0_1);
         x9 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
         x20 = (int64_t)(((int32_t)(arg2)));
         x21 = (int64_t)(((int32_t)(arg1)));
@@ -2663,8 +2791,8 @@ public:
             x10 = (int64_t)(*(int32_t*)((char*)(x0) + 0x1f0));
             s0 = (float)((s0 + s1));
         } else {
-            auto call_2_1 = sub_ef8168(arg0, 9.0f, -200.0f, 0.015625f);
-            x8 = (int64_t)(((((int32_t)x21) == 1) ? (call_2_1 + 968) : (call_2_1 + 720)));
+            ToadstoolProps* props_2_1 = Get_ToadstoolProps_0xef8168(arg0, 9.0f, -200.0f, 0.015625f);
+            x8 = (int64_t)(((((int32_t)x21) == 1) ? (props_2_1 + 968) : (props_2_1 + 720)));
             s8 = (float)(((float)((int32_t)(((int32_t)(((int32_t)floorf(((s0 + -200.0f) * 0.015625f)))))))));
             s9 = (float)((9.0f - ((float)((int32_t)(((int32_t)(((int32_t)floorf(((s0 + -200.0f) * 0.015625f))))))))));
             if (((int32_t)x21) != 0) {
@@ -2764,7 +2892,7 @@ public:
                         if (((int32_t)x19) != ((int32_t)x20)) goto loc_efc050;
                     }
                     loc_efbe60:
-                    auto call_14_1 = sub_ef8168(arg0);
+                    ToadstoolProps* props_14_1 = Get_ToadstoolProps_0xef8168(arg0);
                     double fv14_2 = simd_pack_f32x2(((*(float*)((char*)(x24) + 0x18) + s11) * s12), ((*(float*)((char*)(x24) + 0x1c) + s9) / s10));
                     d0 = (double)(simd_frintm_2s(fv14_2)); // 0xefbe98
                     d0 = (double)(simd_fcvtzs_2s(d0)); // 0xefbe9c
@@ -2777,10 +2905,10 @@ public:
                     float vl14_5_x = ((simd_lane_f32(d0, 0) - simd_lane_f32(d1, 0)) * (simd_lane_f32(d0, 0) - simd_lane_f32(d1, 0)));
                     float vl14_6_y = ((simd_lane_f32(d0, 1) - simd_lane_f32(d1, 1)) * (simd_lane_f32(d0, 1) - simd_lane_f32(d1, 1)));
                     nzcv = arm64_fcmp_nzcv(sqrtf(((vl14_5_x + vl14_6_y) + 0.0f)), sqrtf(((vl14_5_x + vl14_6_y) + 0.0f))); // 0xefbee0
-                    x0 = (int64_t)(call_14_1);
+                    x0 = (int64_t)(props_14_1);
                     s0 = (float)(sqrtf(((vl14_5_x + vl14_6_y) + 0.0f)));
                     s1 = (float)(((vl14_5_x + vl14_6_y) + 0.0f));
-                    s15 = (float)(*(float*)(((((int32_t)x21) == 1) ? (call_14_1 + 968) : (call_14_1 + 720))));
+                    s15 = (float)(*(float*)(((((int32_t)x21) == 1) ? (props_14_1 + 968) : (props_14_1 + 720))));
                     if (!__overflow(s0, s0)) {
                         nzcv = arm64_fcmp_nzcv(s0, s15); // 0xefbee8
                         if (s0 <= s15) goto loc_efbf04;
@@ -2791,18 +2919,18 @@ public:
                     x0 = (int64_t)(call_17_1);
                     if (x0 <= s15) {
                         loc_efbf04:
-                        auto call_18_1 = sub_ef8168(arg0);
+                        ToadstoolProps* props_18_1 = Get_ToadstoolProps_0xef8168(arg0);
                         auto call_18_2 = sub_628734(x24, ((int32_t)floorf(((*(float*)((char*)(*(int64_t*)(x27)) + 0x1c) + s9) / s10))), ((*(float*)((char*)(*(int64_t*)(x27)) + 0x1c) + s9) / s10));
-                        auto v18_3 = (((int32_t)(*(int32_t*)((char*)(call_18_1) + 0x1e0))) + ((int32_t)(((int32_t)floorf(((*(float*)((char*)(*(int64_t*)(x27)) + 0x18) + s11) * s12))))));
+                        auto v18_3 = (((int32_t)(props_18_1->TongueOffRowRangeOffset)) + ((int32_t)(((int32_t)floorf(((*(float*)((char*)(*(int64_t*)(x27)) + 0x18) + s11) * s12))))));
                         auto v18_4 = (((int32_t)(call_18_2)) | ((int32_t)((((int32_t)(v18_3)) <= ((int32_t)(((int32_t)floorf(((*(float*)((char*)(x24) + 0x18) + s11) * s12)))))))));
                         x0 = (int64_t)(call_18_2);
                         if (((v18_4) & 1) != 0) {
                             auto call_19_1 = sub_efc484(arg0, x24);
                             x0 = (int64_t)(call_19_1);
                             if (((x0) & 1) != 0) {
-                                auto call_20_1 = sub_8051ec();
+                                auto call_20_1 = GridItem_getRtClass_0x8051ec();
                                 auto vcall_20_2 = x24->vfunc_4(call_20_1);
-                                auto call_20_3 = sub_c36fe4();
+                                auto call_20_3 = Zombie_getRtClass_0xc36fe4();
                                 auto vcall_20_4 = x24->vfunc_4(call_20_3);
                                 x0 = (int64_t)(vcall_20_4);
                                 x21 = (int64_t)(local_1c);
@@ -2891,7 +3019,7 @@ public:
         int64_t x8 = 0, x9 = 0, x20 = 0, x21 = 0;
         int64_t local_10 = 0, local_8 = 0;
         x8 = (int64_t)(*(int32_t*)((char*)(arg1) + 0x24));
-        x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x24));
+        x9 = (int64_t)(this->m_plant->m_teamFlags);
         x20 = (int64_t)(this);
         if ((((int32_t)(x9)) & (1ULL << 1)) != 0) {
             if ((((int32_t)x8) & 1) != 0) goto loc_efc5c4;
@@ -2939,20 +3067,20 @@ public:
         x0 = (int64_t)(call_0_1);
         x19 = (int64_t)(((int32_t)(arg1)));
         if (((x0) & 1) != 0) {
-            auto call_1_1 = sub_5d8abc((this + 24));
+            auto call_1_1 = sub_5d8abc(&this->m_currentTarget);
             if (((call_1_1) & 1) == 0) {
                 sub_efb114(this, ((int32_t)x19), 0);
             }
-            auto call_3_1 = sub_efd7f4(this, ((int32_t)x19), *(float*)((char*)(this->m_plant) + 0x1c), *(float*)((char*)(this->m_plant) + 0x20));
+            auto call_3_1 = sub_efd7f4(this, ((int32_t)x19), this->m_plant->m_position_mY, this->m_plant->m_position_mZ);
             auto call_3_2 = RtObjectIdMgr_GetInstance_0x14ead90();
             bool cond_3 = (((int32_t)x19) != 1);
             x19 = (int64_t)(call_3_2);
-            s8 = (float)((*(float*)((char*)(this->m_plant) + 0x1c) - *(float*)((char*)(this->m_plant) + 0x20)));
-            s9 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
+            s8 = (float)((this->m_plant->m_position_mY - this->m_plant->m_position_mZ));
+            s9 = (float)(this->m_plant->m_position);
             d10 = (double)(call_3_1);
             d11 = (double)(d1);
             if (!cond_3) {
-                RtObjectIdMgr_LookupHandle_0x14f39cc(x19, (this + 80), /* sret_x8= */ sp);
+                RtObjectIdMgr_LookupHandle_0x14f39cc(x19, &this->m_plantfoodTongueStretcherComponent, /* sret_x8= */ sp);
                 auto call_4_2 = RtWeakPtr_IsNull_0x14d926c(sp);
                 if (((call_4_2) & 1) != 0) goto loc_efd580;
                 auto call_5_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
@@ -2963,7 +3091,7 @@ public:
                 x19 = (int64_t)(call_6_1);
                 goto loc_efd584;
             }
-            RtObjectIdMgr_LookupHandle_0x14f39cc(x19, (this + 72), /* sret_x8= */ sp);
+            RtObjectIdMgr_LookupHandle_0x14f39cc(x19, &this->m_normalTongueStretcherComponent, /* sret_x8= */ sp);
             auto call_7_2 = RtWeakPtr_IsNull_0x14d926c(sp);
             if (((call_7_2) & 1) == 0) {
                 auto call_8_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
@@ -3055,9 +3183,9 @@ public:
             d8 = (double)(call_6_1);
             goto loc_efd914;
         }
-        auto call_7_1 = sub_ef8168(arg0, *(float*)((char*)(x8) + 0x18), 800.0f);
-        nzcv = arm64_fcmp_nzcv((800.0f - *(float*)((char*)(x8) + 0x18)), (*(float*)(((((int32_t)x21) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f)); // 0xefd90c
-        s8 = (float)((((800.0f - *(float*)((char*)(x8) + 0x18)) < (*(float*)(((((int32_t)x21) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f)) ? (800.0f - *(float*)((char*)(x8) + 0x18)) : (*(float*)(((((int32_t)x21) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f))); // 0xefd910
+        ToadstoolProps* props_7_1 = Get_ToadstoolProps_0xef8168(arg0, *(float*)((char*)(x8) + 0x18), 800.0f);
+        nzcv = arm64_fcmp_nzcv((800.0f - *(float*)((char*)(x8) + 0x18)), (*(float*)(((((int32_t)x21) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f)); // 0xefd90c
+        s8 = (float)((((800.0f - *(float*)((char*)(x8) + 0x18)) < (*(float*)(((((int32_t)x21) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f)) ? (800.0f - *(float*)((char*)(x8) + 0x18)) : (*(float*)(((((int32_t)x21) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f))); // 0xefd910
         loc_efd914:
         float fv8_1 = (*(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x1c) - *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x20));
         auto call_8_2 = sub_5d8abc(x20, fv8_1, *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x20));
@@ -3146,9 +3274,9 @@ public:
             d8 = (double)(call_6_1);
             goto loc_efdc0c;
         }
-        auto call_7_1 = sub_ef8168(arg0, *(float*)((char*)(x8) + 0x18), 800.0f);
-        nzcv = arm64_fcmp_nzcv((800.0f - *(float*)((char*)(x8) + 0x18)), (*(float*)(((((int32_t)x19) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f)); // 0xefdc04
-        s8 = (float)((((800.0f - *(float*)((char*)(x8) + 0x18)) < (*(float*)(((((int32_t)x19) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f)) ? (800.0f - *(float*)((char*)(x8) + 0x18)) : (*(float*)(((((int32_t)x19) == 1) ? (call_7_1 + 968) : (call_7_1 + 720))) * 64.0f))); // 0xefdc08
+        ToadstoolProps* props_7_1 = Get_ToadstoolProps_0xef8168(arg0, *(float*)((char*)(x8) + 0x18), 800.0f);
+        nzcv = arm64_fcmp_nzcv((800.0f - *(float*)((char*)(x8) + 0x18)), (*(float*)(((((int32_t)x19) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f)); // 0xefdc04
+        s8 = (float)((((800.0f - *(float*)((char*)(x8) + 0x18)) < (*(float*)(((((int32_t)x19) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f)) ? (800.0f - *(float*)((char*)(x8) + 0x18)) : (*(float*)(((((int32_t)x19) == 1) ? (props_7_1 + 968) : (props_7_1 + 720))) * 64.0f))); // 0xefdc08
         loc_efdc0c:
         float fv8_1 = (*(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x1c) - *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x20));
         auto call_8_2 = sub_efd7f4(arg0, ((int32_t)x19), *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x1c), *(float*)((char*)(*(int64_t*)((char*)(arg0) + 0x8)) + 0x20));
@@ -3222,26 +3350,7 @@ public:
         // 0xefdccc..0xefde80: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 28 basic blocks (1 unwind)
     }
 
-    // helper @ 0xefdfb0 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_efdfb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantAnimRig_Toadstool";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xefe078, 1072, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xefdfb0..0xefe070: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x12735f4 (20 bytes, 5 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x12735f4 (20 bytes, 5 instructions, role=helper_d1, classCallers=20)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_12735f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto v0_1 = (((int32_t)(*(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x198)) + ((int64_t)(int32_t)(((int32_t)(arg1))))))) != 0);
@@ -3249,7 +3358,7 @@ public:
         // 0x12735f4..0x1273608: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1273874 (44 bytes, 11 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x1273874 (44 bytes, 11 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_1273874(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -3511,13 +3620,6 @@ public:
         // 0x1274fc8..0x1275ad4: 707 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 21 stack-frame save/restore/adjust; 117 basic blocks (29 unwind)
     }
 
-    // helper @ 0x1279f70 (20 bytes, 5 instructions, role=helper_d2, classCallers=10)
-    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
-    static auto sub_1279f70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)(*(uint8_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x198)) + 0xd))) != 0);
-        // 0x1279f70..0x1279f84: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // helper @ 0x140461c (436 bytes, 109 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
     static auto sub_140461c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -3528,7 +3630,7 @@ public:
         x23 = (int64_t)(arg0);
         if (v0_1 != 0) {
             auto call_1_1 = sub_ce4d8c();
-            auto call_1_2 = sub_1230edc();
+            auto call_1_2 = Effect_PopAnim_getRtClass_0x1230edc();
             sub_aa1efc(call_1_1, call_1_2);
             sub_105cef0(arg0, /* sret_x8= */ &local_10);
             x23 = (int64_t)(call_1_5);

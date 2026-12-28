@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CheatGameSpringBeanLoader | VTable: 0x24a4e98 (7 virtual slots) | type_info 0x24a4ed0
+// Class: CheatGameSpringBeanLoader | VTable: 0x24a4e98 (7 virtual slots) | type_info 0x24a4ed0 | sizeof: 0x80 (128 bytes)
 // C++ name: CheatGameSpringBeanLoader
 // Inheritance (RTTI primary bases): CheatGameSpringBeanLoader -> CheatCommand -> Cheat -> Sexy::RtObject
 // Output group: other
@@ -22,10 +22,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258d498));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258d498) = call_1_1;
-            auto call_1_2 = sub_6a8990();
-            call_1_1->vfunc_8("CheatGameSpringBeanLoader", call_1_2, g_data_0x11d15ec);
+            auto call_1_2 = CheatCommand_getRtClass_0x6a8990();
+            call_1_1->vfunc_8("CheatGameSpringBeanLoader", call_1_2, &CheatGameSpringBeanLoader_construct_0x11d15ec);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258d498));
         }
         return x0;
@@ -94,6 +94,41 @@ public:
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
         // 0x11d57e8..0x11d588c: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x11d1524 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    static auto CheatGameSpringBeanLoader_getRtClass_0x11d1524(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258d498));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258d498) = call_1_1;
+            auto call_1_2 = CheatCommand_getRtClass_0x6a8990();
+            call_1_1->vfunc_8("CheatGameSpringBeanLoader", call_1_2, &CheatGameSpringBeanLoader_construct_0x11d15ec);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258d498));
+        }
+        return x0;
+        // 0x11d1524..0x11d1588: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11d15ec (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11bc930-11f72b0.asm | functions_cpp/libPVZ2_11bc930-11f72b0.cpp
+    auto CheatGameSpringBeanLoader_construct_0x11d15ec(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 255;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x68) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x70) = 0;
+        *(int64_t*)(call_0_1) = &vtable_CheatGameSpringBeanLoader;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x60) = 0;
+        return call_0_1;
+        // 0x11d15ec..0x11d1654: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24a4e98) ---

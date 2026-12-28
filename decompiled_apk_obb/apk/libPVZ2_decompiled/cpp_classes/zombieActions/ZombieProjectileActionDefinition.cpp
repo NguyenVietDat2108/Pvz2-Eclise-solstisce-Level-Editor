@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieProjectileActionDefinition | VTable: 0x24d9b18 (16 virtual slots) | type_info 0x24d9ba0
+// Class: ZombieProjectileActionDefinition | VTable: 0x24d9b18 (16 virtual slots) | type_info 0x24d9ba0 | sizeof: 0xb8 (184 bytes)
 // C++ name: ZombieProjectileActionDefinition
 // Inheritance (RTTI primary bases): ZombieProjectileActionDefinition -> ZombieActionDefinition -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: zombieActions (RTTI root ZombieActionDefinition)
@@ -8,20 +8,33 @@
 
 class ZombieProjectileActionDefinition : public ZombieActionDefinition {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_38; // +0x38
-    int64_t ptr_48; // +0x48
-    uint8_t u8_60; // +0x60
-    int64_t ptr_70; // +0x70
-    uint8_t u8_a0; // +0xa0
-    int64_t ptr_b0; // +0xb0
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int32_t Weight; // +0x28 (ZombieActionDefinition :: long, default=1)
+    int32_t RepeatMin; // +0x2c (ZombieActionDefinition :: long, default=0)
+    int32_t RepeatMax; // +0x30 (ZombieActionDefinition :: long, default=0)
+    bool CanPickAgain; // +0x34 (ZombieActionDefinition :: bool, default=false)
+    bool Invulnerable; // +0x35 (ZombieActionDefinition :: bool, default=false)
+    void* SoundOnStart; // +0x38 (ZombieActionDefinition :: std::string, default="")
+    char* SoundOnStart_data; // +0x48 (ZombieActionDefinition::SoundOnStart.__data_ :: char*)
+    int32_t Phase; // +0x50 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    int32_t PhaseAfter; // +0x54 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    uint64_t Projectile; // +0x58 (ZombieProjectileActionDefinition :: RtWeakPtr<RtObject>)
+    void* ProjectileSound; // +0x60 (ZombieProjectileActionDefinition :: std::string, default="")
+    char* ProjectileSound_data; // +0x70 (ZombieProjectileActionDefinition::ProjectileSound.__data_ :: char*)
+    float SpawnOffset; // +0x78 (ZombieProjectileActionDefinition :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float TimeBeforeFirst; // +0x84 (ZombieProjectileActionDefinition :: ValueRange, default={"Min":0,"Max":0})
+    float TimeBetween; // +0x8c (ZombieProjectileActionDefinition :: ValueRange, default={"Min":0,"Max":0})
+    float TimeBetweenBarrages; // +0x94 (ZombieProjectileActionDefinition :: ValueRange, default={"Min":0,"Max":0})
+    void* OverrideProjectileAnimation; // +0xa0 (ZombieProjectileActionDefinition :: std::string, default="")
+    char* OverrideProjectileAnimation_data; // +0xb0 (ZombieProjectileActionDefinition::OverrideProjectileAnimation.__data_ :: char*)
 
     // vtable[0] @ 0x1486734 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1486684(this);
+        return ZombieProjectileActionDefinition_getRtClass_0x1486684(this);
         // 0x1486734..0x1486738: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -37,21 +50,21 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieProjectileActionDefinition;
-        if (((this->u8_a0) & 1) != 0) {
-            operator_delete@plt(this->ptr_b0);
+        if (((this->OverrideProjectileAnimation) & 1) != 0) {
+            operator_delete@plt(this->OverrideProjectileAnimation_data);
         }
-        if (((this->u8_60) & 1) != 0) {
-            operator_delete@plt(this->ptr_70);
+        if (((this->ProjectileSound) & 1) != 0) {
+            operator_delete@plt(this->ProjectileSound_data);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 88));
+        RtWeakPtr_Reset_0x14d9154(&this->Projectile);
         this->vtable = &vtable_ZombieActionDefinition;
-        if (((this->u8_38) & 1) != 0) {
-            operator_delete@plt(this->ptr_48);
+        if (((this->SoundOnStart) & 1) != 0) {
+            operator_delete@plt(this->SoundOnStart_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -61,12 +74,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_1493b00;
             }
             x0 = (int64_t)(x20);
             loc_1493b00:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -93,69 +106,12 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1485ff8 (176 bytes, 44 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1485ff8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d00));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2595d00) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x2595cf8));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xcf8) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("ZombieActionHandler", call_2_2, g_data_0x14856c8);
-                sub_1485754();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcf8));
-            }
-            ((auto(*)(...))(x22))(x19, "ZombieProjectileActionHandler", x2, g_data_0x14860ac);
-            sub_1486148();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d00));
-        }
-        return x0;
-        // 0x1485ff8..0x14860a8: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1486148 (224 bytes, 56 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1486148(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ZombieProjectileActionHandler") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieProjectileActionHandler");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1486230, 40, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x1486148..0x1486228: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x1486548 (316 bytes, 79 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     static auto sub_1486548(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_10 = 0, local_8 = 0;
-        auto call_0_1 = sub_1485ff8(arg0);
+        auto call_0_1 = ZombieProjectileActionHandler_getRtClass_0x1485ff8(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 65, 1);
         RtWeakPtr_InitNull_0x14d90dc(&local_10);
         RtWeakPtr_CopyAssign_0x14d920c(&local_10, arg1);
@@ -179,36 +135,45 @@ public:
         // 0x1486548..0x1486684: 79 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (3 unwind)
     }
 
-    // helper @ 0x1486684 (176 bytes, 44 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x1486684 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1486684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieProjectileActionDefinition_getRtClass_0x1486684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595d08) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2595cf0));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xcf0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("ZombieActionDefinition", call_2_2, g_data_0x14849e8);
-                sub_1484a58();
+                auto call_2_2 = PropertySheetBase_getRtClass_0xd1faf8();
+                call_2_1->vfunc_8("ZombieActionDefinition", call_2_2, &ZombieActionDefinition_construct_0x14849e8);
+                ZombieActionDefinition_registerClass_0x1484a58();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcf0));
             }
-            ((auto(*)(...))(x22))(x19, "ZombieProjectileActionDefinition", x2, g_data_0x1486738);
-            sub_1486778();
+            ((auto(*)(...))(x22))(x19, "ZombieProjectileActionDefinition", x2, &ZombieProjectileActionDefinition_construct_0x1486738);
+            ZombieProjectileActionDefinition_registerClass_0x1486778();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d08));
         }
         return x0;
         // 0x1486684..0x1486734: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1486778 (216 bytes, 54 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x1486738 (64 bytes, 16 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1486778(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ZombieProjectileActionDefinition_construct_0x1486738(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(184);
+        sub_1486850();
+        return call_0_1;
+        // 0x1486738..0x1486778: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1486778 (216 bytes, 54 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto ZombieProjectileActionDefinition_registerClass_0x1486778(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -224,7 +189,7 @@ public:
                 *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieProjectileActionDefinition");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ZombieProjectileActionDefinition") + 0x10);
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1486960, 184, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieProjectileActionDefinition_buildSymbols_0x1486960, 184, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -234,6 +199,144 @@ public:
         }
         return x0;
         // 0x1486778..0x1486850: 54 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1486850 (264 bytes, 66 instructions, role=helper_d1, classCallers=3)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto sub_1486850(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int32_t*)((char*)(arg0) + 0x28) = 1;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(uint16_t*)((char*)(arg0) + 0x34) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x48) = 0;
+        *(int64_t*)((char*)(arg0) + 0x50) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        *(int64_t*)(arg0) = &vtable_ZombieProjectileActionDefinition;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 88));
+        *(int64_t*)((char*)(arg0) + 0xa0) = 0;
+        *(int64_t*)((char*)(arg0) + 0xa8) = 0;
+        *(int64_t*)((char*)(arg0) + 0xb0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x88) = 0;
+        *(int64_t*)((char*)(arg0) + 0x90) = 0;
+        *(int64_t*)((char*)(arg0) + 0x78) = 0;
+        *(int64_t*)((char*)(arg0) + 0x80) = 0;
+        *(int64_t*)((char*)(arg0) + 0x68) = 0;
+        *(int64_t*)((char*)(arg0) + 0x70) = 0;
+        *(int64_t*)((char*)(arg0) + 0x60) = 0;
+        *(int32_t*)((char*)(arg0) + 0x98) = 0;
+        return call_0_2;
+        // 0x1486850..0x1486958: 66 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1486960 (1512 bytes, 378 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto ZombieProjectileActionDefinition_buildSymbols_0x1486960(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_23 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0;
+        auto call_0_1 = ZombieProjectileActionDefinition_getRtClass_0x1486684(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = ZombieProjectileActionDefinition_getRtClass_0x1486684();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_30 = "ZombieActionDefinition";
+        auto vcall_0_4 = arg0->vfunc_11(&sso_30);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 30;
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 20;
+        local_28 = 0;
+        local_23 = 0;
+        sso_30 = "TimeBeforeFirst";
+        local_21 = 25959;
+        auto call_2_2 = sub_161b22c(arg0, &local_18);
+        arg0->vfunc_13(arg1, &sso_30, 132, call_2_2);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        sso_30 = "TimeBetween";
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 20;
+        local_28 = 0;
+        local_21 = 25959;
+        local_23 = 0;
+        auto call_6_1 = sub_161b22c(arg0, &local_18);
+        arg0->vfunc_13(arg1, &sso_30, 140, call_6_1);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        local_40 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 20;
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 38;
+        local_28 = 0;
+        sso_30 = "TimeBetweenBarrages";
+        local_21 = 25959;
+        local_23 = 0;
+        auto call_10_1 = sub_161b22c(arg0, &local_18);
+        arg0->vfunc_13(arg1, &sso_30, 148, call_10_1);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 20;
+        local_21 = 25964;
+        local_0 = 0;
+        local_0 = 38;
+        local_28 = 0;
+        std::string sso_18 = "Projectile";
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_14_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_14_3 = arg0->vfunc_10(3, call_14_2, 0);
+        x21 = (int64_t)(vcall_14_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 88, x21);
+        sso_30 = "ProjectileSound";
+        auto vcall_20_1 = arg0->vfunc_7(4, 1);
+        auto vcall_20_2 = arg0->vfunc_10(0, vcall_20_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 96, vcall_20_2);
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 22;
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 22;
+        sso_30 = "SpawnOffset";
+        sso_18 = "SexyVector3";
+        auto call_22_1 = sub_161b22c(arg0, &sso_18);
+        arg0->vfunc_13(arg1, &sso_30, 120, call_22_1);
+        auto call_26_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_26_1);
+        *(uint8_t*)((char*)(call_26_1) + 0x1b) = 0;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
+        *(__int128*)((char*)(call_26_1) + 0xb) = *(__int128*)((char*)("OverrideProjectileAnimation") + 0xb);
+        *(__int128*)(call_26_1) = *(__int128*)("OverrideProjectileAnimation");
+        auto vcall_26_2 = arg0->vfunc_7(4, 1);
+        auto vcall_26_3 = arg0->vfunc_10(0, vcall_26_2, 0);
+        auto vcall_26_4 = arg0->vfunc_13(arg1, &local_30, 160, vcall_26_3);
+        x0 = (int64_t)(vcall_26_4);
+        if (((local_30) & 1) != 0) {
+            auto call_27_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_27_1);
+        }
+        return x0;
+        // 0x1486960..0x1486f48: 378 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 52 basic blocks (6 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x24d9b18) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PowerupHolderUI | VTable: 0x2421250 (46 virtual slots) | type_info 0x2421420
+// Class: PowerupHolderUI | VTable: 0x2421250 (46 virtual slots) | type_info 0x2421420 | sizeof: 0x1a0 (416 bytes)
 // C++ name: PowerupHolderUI
 // Inheritance (RTTI primary bases): PowerupHolderUI -> UIWidget -> GameObject -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root UIWidget)
@@ -10,10 +10,27 @@
 
 class PowerupHolderUI : public UIWidget {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int32_t i32_60; // +0x60
-    int32_t i32_64; // +0x64
-    uint8_t u8_90; // +0x90
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_propertySheetName; // +0x38 (UIWidget :: std::wstring, default="")
+    uint64_t m_propertySheetPtr; // +0x50 (UIWidget :: RtWeakPtr<UIWidgetSheet>)
+    int32_t m_boundingRect; // +0x58 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boundingRect_mWidth; // +0x60 (UIWidget::m_boundingRect.mWidth :: int32_t)
+    int32_t m_boundingRect_mHeight; // +0x64 (UIWidget::m_boundingRect.mHeight :: int32_t)
+    int32_t m_overrideSelfAnchor; // +0x68 (UIWidget :: AnchorType, default="Invalid")
+    int32_t m_overrideParentAnchor; // +0x6c (UIWidget :: AnchorType, default="Invalid")
+    uint64_t m_parentPtr; // +0x70 (UIWidget :: RtWeakPtr<UIWidget>)
+    int64_t m_childIdList; // +0x78 (UIWidget :: std::vector<RtWeakPtr<>>, default=[])
+    int32_t m_flags; // +0x90 (UIWidget :: long, default=1)
+    float m_stateEnterTime; // +0x94 (UIWidget :: float)
+    float m_overridePositionOffset; // +0x98 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    float m_scaledPositionOffset; // +0xa0 (UIWidget :: SexyVector2, default={"x":0,"y":0})
+    bool m_positionOffsetOverriden; // +0xa8 (UIWidget :: bool, default=false)
+    uint8_t m_overrideInputPriority; // +0xa9 (UIWidget :: unsigned char, default=0)
+    bool m_inputPriorityOverriden; // +0xaa (UIWidget :: bool, default=false)
+    int64_t m_loadingResourcesList; // +0xb0 (UIWidget :: std::vector<std::string>, default=[])
+    uint64_t m_atlasImage; // +0xc8 (UIWidget :: RtWeakPtr<Image>)
+    int32_t m_atlasSrcRect; // +0xd0 (UIWidget :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
     uint8_t u8_19a; // +0x19a
 
     // vtable[0] @ 0xca3418 (100 bytes, 25 instructions)
@@ -23,10 +40,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582a28));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582a28) = call_1_1;
-            auto call_1_2 = sub_5bb1e0();
-            call_1_1->vfunc_8("PowerupHolderUI", call_1_2, g_data_0xca347c);
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("PowerupHolderUI", call_1_2, &PowerupHolderUI_construct_0xca347c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582a28));
         }
         return x0;
@@ -56,7 +73,7 @@ public:
         UIWidget_vfunc_13_0x5bd3f0(this);
         sub_154e9ac(arg1);
         sub_5bdd40(this, arg1);
-        if ((((int32_t)(this->u8_90)) & (1ULL << 2)) != 0) {
+        if ((((int32_t)(this->m_flags)) & (1ULL << 2)) != 0) {
             auto call_1_1 = sub_1482b60((this + 24));
             if (((call_1_1) & 1) == 0) goto loc_ca35ac;
         }
@@ -66,10 +83,10 @@ public:
         loc_ca35ac:
         if (((int32_t)(this->u8_19a)) != 0) {
             auto call_4_1 = sub_5e7aa4(g_data_0x2582a00);
-            sub_15506a8(arg1, call_4_1, 0, 0, this->i32_60, this->i32_64);
+            sub_15506a8(arg1, call_4_1, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
         } else {
             auto call_5_1 = sub_5e7aa4(g_data_0x25829d8);
-            sub_15506a8(arg1, call_5_1, 0, 0, this->i32_60, this->i32_64);
+            sub_15506a8(arg1, call_5_1, 0, 0, this->m_boundingRect_mWidth, this->m_boundingRect_mHeight);
         }
         auto call_6_1 = sub_154eb48(arg1);
         x0 = (int64_t)(call_6_1);
@@ -78,76 +95,70 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x145ec00 (224 bytes, 56 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_145ec00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
-        x0 = (int64_t)(arg0);
-        x1 = (int64_t)(arg1);
-        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x8))) != 0) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(x1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x1)) >> 1) : *(int64_t*)((char*)(x1) + 0x8));
-            x8 = (int64_t)(*(uint8_t*)(x1));
-            x19 = (int64_t)(v1_1);
-            if (x19 == 0) goto loc_145eccc;
-            x21 = (int64_t)(*(int64_t*)((char*)(x0) + 0x10));
-            x22 = (int64_t)(*(int64_t*)((char*)(x0) + 0x18));
-            if (x22 != x21) {
-                x20 = (int64_t)((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)));
-                do {
-                    auto v4_1 = (((((int32_t)(*(uint8_t*)(x21))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(x21)) >> 1) : *(int64_t*)((char*)(x21) + 0x8));
-                    x8 = (int64_t)(*(uint8_t*)(x21));
-                    x9 = (int64_t)(((uint64_t)(*(uint8_t*)(x21)) >> 1));
-                    if (v4_1 == x19) {
-                        if ((((int32_t)x8) & 1) == 0) {
-                            x8 = (int64_t)((x21 + 1));
-                            x9 = (int64_t)((-x9));
-                            x10 = (int64_t)(x20);
-                            do {
-                                if (((int32_t)(*(uint8_t*)(x8))) != ((int32_t)(*(uint8_t*)(x10)))) goto loc_145ecac;
-                                x8 = (int64_t)((x8 + 1));
-                                x9 = (int64_t)((x9 + 1));
-                                x10 = (int64_t)((x10 + 1));
-                            } while (x9 != 0);
-                            goto loc_145ecb8;
-                        }
-                        auto call_10_1 = memcmp@plt(*(int64_t*)((char*)(x21) + 0x10), x20, x19);
-                        if (((int32_t)(call_10_1)) == 0) goto loc_145ecb8;
-                    }
-                    loc_145ecac:
-                    x21 = (int64_t)((x21 + 24));
-                } while (x21 != x22);
-            }
-            loc_145ecb8:
-            x0 = (int64_t)((x22 == x21));
-            goto loc_145ecd0;
+    // helper @ 0xca33b4 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    static auto PowerupHolderUI_getRtClass_0xca33b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582a28));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582a28) = call_1_1;
+            auto call_1_2 = UIWidget_getRtClass_0x5bb1e0();
+            call_1_1->vfunc_8("PowerupHolderUI", call_1_2, &PowerupHolderUI_construct_0xca347c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582a28));
         }
-        x0 = 0;
-        loc_145ecd0:
         return x0;
-        loc_145eccc:
-        x0 = 1;
-        goto loc_145ecd0;
-        // 0x145ec00..0x145ece0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 16 basic blocks (0 unwind)
+        // 0xca33b4..0xca3418: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1482b60 (92 bytes, 23 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1482b60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x8 = 0;
-        x8 = (int64_t)(*(int64_t*)(&g_data_0x2569da0));
-        if (x8 == 0) {
-            auto call_1_1 = operator_new@plt(40);
-            *(int64_t*)(call_1_1) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x8) = 0;
-            *(int64_t*)(&g_data_0x2569da0) = call_1_1;
-            *(int64_t*)((char*)(call_1_1) + 0x18) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x20) = 0;
-            *(int64_t*)(call_1_1) = &vtable_TutorialInputManager;
-            *(int64_t*)((char*)(call_1_1) + 0x10) = 0;
-            x8 = (int64_t)(call_1_1);
-        }
-        return sub_145ec00(x8, (arg0 + 8));
-        // 0x1482b60..0x1482bbc: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    // helper @ 0xca347c (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_construct_0xca347c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(416);
+        sub_5bcd64();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_PowerupHolderUI + 400)), 1, (&vtable_PowerupHolderUI + 448));
+        *(int64_t*)(call_0_1) = &vtable_PowerupHolderUI;
+        *(__int128*)((char*)(call_0_1) + 0x10) = fv0_3;
+        *(uint8_t*)((char*)(call_0_1) + 0x19a) = 0;
+        return call_0_1;
+        // 0xca347c..0xca34e4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xca3650 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_0x10_vfunc_2_0xca3650(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PowerupHolderUI_vfunc_13_0xca3534((this - 16));
+        // 0xca3650..0xca3658: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xca3860 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_0x10_vfunc_0_0xca3860(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return UIWidget_vfunc_2_0x5bd120((this - 16));
+        // 0xca3860..0xca3868: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xca3868 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_0x10_vfunc_1_0xca3868(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        UIWidget_vfunc_2_0x5bd120((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xca3868..0xca3890: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xca3890 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_0x18_vfunc_0_0xca3890(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return UIWidget_vfunc_2_0x5bd120((this - 24));
+        // 0xca3890..0xca3898: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xca3898 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto PowerupHolderUI_0x18_vfunc_1_0xca3898(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        UIWidget_vfunc_2_0x5bd120((this - 24));
+        return operator_delete@plt((this - 24));
+        // 0xca3898..0xca38c0: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (46 slots of 0x2421250) ---

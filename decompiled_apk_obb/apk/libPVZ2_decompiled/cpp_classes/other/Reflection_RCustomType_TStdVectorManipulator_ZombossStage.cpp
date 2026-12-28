@@ -315,6 +315,43 @@ public:
         // 0xc15428..0xc15524: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
+    // helper @ 0xc15524 (256 bytes, 64 instructions, role=helper_d4, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    static auto sub_c15524(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)(arg0) = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg1) + 0x8) - *(int64_t*)(arg1)));
+        x22 = (int64_t)(arg1);
+        if (x0 != 0) {
+            x20 = (int64_t)(((int64_t)(x0) >> 3));
+            if (((uint64_t)(x20) >> 61) != 0) goto loc_c155b8;
+            auto call_2_1 = operator_new@plt(x0);
+            *(int64_t*)(arg0) = call_2_1;
+            *(int64_t*)((char*)(arg0) + 0x8) = call_2_1;
+            *(int64_t*)((char*)(arg0) + 0x10) = (call_2_1 + (x20 << 3));
+            x0 = (int64_t)(call_2_1);
+            x20 = (int64_t)(*(int64_t*)(arg1));
+            x21 = (int64_t)(call_2_1);
+            x22 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
+            if (x20 != x22) {
+                do {
+                    RtWeakPtr_InitNull_0x14d90dc(x21);
+                    auto call_3_2 = RtWeakPtr_CopyAssign_0x14d920c(x21, x20);
+                    *(int64_t*)((char*)(arg0) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x8) + 8);
+                    x0 = (int64_t)(call_3_2);
+                    x20 = (int64_t)((x20 + 8));
+                    x21 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x8) + 8));
+                } while (x22 != x20);
+            }
+        }
+        return x0;
+        loc_c155b8:
+        throw_length_error_0x5ac8b8(arg0);
+        // 0xc15524..0xc15624: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
     // --- Complete Virtual Slot Table (4 slots of 0x241a3e8) ---
     //   [0] 0x5b243c  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorI12ZombossStageEE
     //   [1] 0xc14da4  own implementation (rendered above); introduced by N10Reflection11RCustomType21TStdVectorManipulatorI12ZombossStageEE; deleting destructor (calls operator delete)

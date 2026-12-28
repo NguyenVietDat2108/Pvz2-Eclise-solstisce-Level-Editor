@@ -204,7 +204,7 @@ public:
         // 0x1028858..0x1028a9c: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 29 basic blocks (3 unwind)
     }
 
-    // helper @ 0x1028a9c (264 bytes, 66 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x1028a9c (264 bytes, 66 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     static auto sub_1028a9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x24 = 0, x25 = 0, x26 = 0;

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorSyncSpinner | VTable: 0x2423d80 (107 virtual slots) | type_info 0x2424160
+// Class: AdaptorSyncSpinner | VTable: 0x2423d80 (107 virtual slots) | type_info 0x2424160 | sizeof: 0x120 (288 bytes)
 // C++ name: AdaptorSyncSpinner
 // Inheritance (RTTI primary bases): AdaptorSyncSpinner -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -23,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2583070) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorSyncSpinner", call_1_2, g_data_0xce8ee8);
-            sub_ce8f74();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorSyncSpinner", call_1_2, &AdaptorSyncSpinner_construct_0xce8ee8);
+            AdaptorSyncSpinner_registerClass_0xce8f74();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
         }
         return x0;
@@ -204,16 +204,51 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xce4da0 (20 bytes, 5 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xce4da0 (20 bytes, 5 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    auto sub_ce4da0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_ce4da0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return *(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9b8);
         // 0xce4da0..0xce4db4: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xce8f74 (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xce8e18 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce8f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorSyncSpinner_getRtClass_0xce8e18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583070) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorSyncSpinner", call_1_2, &AdaptorSyncSpinner_construct_0xce8ee8);
+            AdaptorSyncSpinner_registerClass_0xce8f74();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
+        }
+        return x0;
+        // 0xce8e18..0xce8e80: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce8ee8 (140 bytes, 35 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorSyncSpinner_construct_0xce8ee8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(288);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        *(int64_t*)(call_0_1) = &vtable_AdaptorSyncSpinner;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        auto call_0_4 = sub_ce4da0();
+        sub_12c62fc(call_0_4, 0);
+        sub_ce4da0();
+        sub_12c6f24();
+        return call_0_1;
+        // 0xce8ee8..0xce8f74: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xce8f74 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto AdaptorSyncSpinner_registerClass_0xce8f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -222,12 +257,98 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "AdaptorSyncSpinner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xce9044, 288, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &AdaptorSyncSpinner_buildSymbols_0xce9044, 288, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xce8f74..0xce903c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xce9044 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto AdaptorSyncSpinner_buildSymbols_0xce9044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_0_1 = arg0->vfunc_11(sp);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0x70) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorSyncSpinner", call_3_2, &AdaptorSyncSpinner_construct_0xce8ee8);
+            AdaptorSyncSpinner_registerClass_0xce8f74();
+            x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0x70));
+        }
+        auto call_4_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_4_1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0x70));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0x70) = call_5_1;
+            auto call_5_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_5_1->vfunc_8("AdaptorSyncSpinner", call_5_2, &AdaptorSyncSpinner_construct_0xce8ee8);
+            auto call_5_4 = AdaptorSyncSpinner_registerClass_0xce8f74();
+            x0 = (int64_t)(call_5_4);
+            x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0x70));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0xce9044..0xce91cc: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xce9264 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorSyncSpinner_0xb8_vfunc_0_0xce9264(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        this->vtable = fv0_1;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorSyncSpinner;
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 0xb8));
+        // 0xce9264..0xce928c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce928c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorSyncSpinner_0xc0_vfunc_0_0xce928c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorSyncSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        return HotUIAdaptor_vfunc_2_0x81c200((this - 0xc0));
+        // 0xce928c..0xce92b4: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce92fc (76 bytes, 19 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorSyncSpinner_0xb8_vfunc_1_0xce92fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        this->vtable = fv0_1;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorSyncSpinner;
+        HotUIAdaptor_vfunc_2_0x81c200((this - 0xb8));
+        return operator_delete@plt((this - 0xb8));
+        // 0xce92fc..0xce9348: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce9348 (76 bytes, 19 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorSyncSpinner_0xc0_vfunc_1_0xce9348(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorSyncSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        HotUIAdaptor_vfunc_2_0x81c200((this - 0xc0));
+        return operator_delete@plt((this - 0xc0));
+        // 0xce9348..0xce9394: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12c62fc (8 bytes, 2 instructions, role=helper_d1, classCallers=10)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12c62fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x10c) = ((int32_t)(arg1));
+        return;
+        // 0x12c62fc..0x12c6304: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (107 slots of 0x2423d80) ---

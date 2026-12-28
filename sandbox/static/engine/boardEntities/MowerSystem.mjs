@@ -11,6 +11,7 @@ import { triggerObjectiveFail } from "../levelModules/ChallengeSystem.mjs";
 import { spawnPartDropGuaranteed } from "../anim/EffectsSystem.mjs";
 import { EASING_CURVE, evalEasingCurve } from "../core/EasingCurves.mjs";
 import { isInDeepWater, splashIntoDeepWater } from "./DeepWater.mjs";
+import { cppMowerHit } from "../zombies/ZombieCppDeathBridge.mjs";
 
 // LawnMower::vfunc_29 (0xc6a08c) and sub_c69770 (0xc69770)
 const MOWER_BASELINE_BU = 244.0; // row * 76 + 222 + 22
@@ -167,6 +168,10 @@ export function stepMowers(sim, dt, ch, caches) {
           const explWhenMowed = Boolean(z.explodesWhenMowed || z.mowDestroyImmediately || zProps.ExplodesWhenMowed);
           const normWhenMowed = Boolean(z.normalDeathWhenMowed || zProps.NormalDeathWhenMowed);
 
+          // C++ core (?engine=cpp): Zombie::vfunc_74 (0xc485ac) with the mower flag selects the ported death state:
+          // ExplodesWhenMowed removes the zombie, NormalDeathWhenMowed enters the die state, otherwise vfunc_141
+          // (mowed pose, head drop through vfunc_82) runs; the squash below keeps drawing it.
+          cppMowerHit(z);
           if (explWhenMowed) {
             sim._dropZombieLootAndScoreOnce(z);
             sim.zombies.splice(j, 1);
@@ -191,7 +196,7 @@ export function stepMowers(sim, dt, ch, caches) {
             z.hp = 0;
             z.armorHp = 0;
             sim.mowedZombies = sim.mowedZombies || [];
-            sim.mowedZombies.push({
+           sim.mowedZombies.push({
               ...z,
               mowedDown: true,
               mowerRef: m,
@@ -204,7 +209,7 @@ export function stepMowers(sim, dt, ch, caches) {
               armDropped: true,
               elapsed: 0,
               dur: 0.38,
-            });
+           });
             sim.zombies.splice(j, 1);
           }
         }

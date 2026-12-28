@@ -106,6 +106,23 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x197a2ac (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    static auto sub_197a2ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != 0) {
+            x19 = (int64_t)(x0);
+            if (*(int64_t*)(x19) != 0) {
+                auto call_2_1 = EA_Nimble_getEnv@plt();
+                call_2_1->vfunc_22(*(int64_t*)(x19));
+            }
+            return operator_delete@plt(x19);
+        }
+        return x0;
+        // 0x197a2ac..0x197a2fc: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
     // helper @ 0x199e960 (664 bytes, 166 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
     static auto sub_199e960(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

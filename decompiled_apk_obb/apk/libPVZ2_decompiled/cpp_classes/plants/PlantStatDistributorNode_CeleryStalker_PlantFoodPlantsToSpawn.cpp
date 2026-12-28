@@ -43,7 +43,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e35ad4();
+            auto call_1_1 = CeleryStalkerProps_getRtClass_0xe35ad4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -58,7 +58,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e35ad4();
+            auto call_1_1 = CeleryStalkerProps_getRtClass_0xe35ad4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -73,7 +73,7 @@ public:
         x1 = (int64_t)(arg1);
         x19 = (int64_t)(((int32_t)(arg3)));
         if (x1 != 0) {
-            auto call_1_1 = sub_e35ad4();
+            auto call_1_1 = CeleryStalkerProps_getRtClass_0xe35ad4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x1 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         }
@@ -128,43 +128,6 @@ public:
         }
         return x0;
         // 0x12069d0..0x1206a04: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe35ad4 (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    auto sub_e35ad4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25863e8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25863e8) = call_1_1;
-            auto call_1_2 = sub_60fcd0();
-            call_1_1->vfunc_8("CeleryStalkerProps", call_1_2, g_data_0xe35ba4);
-            sub_e35c04();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25863e8));
-        }
-        return x0;
-        // 0xe35ad4..0xe35b3c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xe35c04 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e35c04(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "CeleryStalkerProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe35cd4, 472, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xe35c04..0xe35ccc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (8 slots of 0x24a9d98) ---

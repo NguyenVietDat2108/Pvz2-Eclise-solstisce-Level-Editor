@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantWintermint | VTable: 0x2470aa8 (127 virtual slots) | type_info 0x2470ea0
+// Class: PlantWintermint | VTable: 0x2470aa8 (127 virtual slots) | type_info 0x2470ea0 | sizeof: 0x38 (56 bytes)
 // C++ name: PlantWintermint
 // Inheritance (RTTI primary bases): PlantWintermint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,15 +8,18 @@
 
 class PlantWintermint : public PlantEmpowermint {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int32_t i32_2c; // +0x2c
+    int32_t m_powerUpFlags; // +0x10 (PlantEmpowermint :: long, default=0)
+    int32_t m_powerUpRegionRect; // +0x14 (PlantEmpowermint :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_state; // +0x28 (PlantEmpowermint :: long)
+    float m_activeEndTime; // +0x2c (PlantEmpowermint :: float)
+    uint64_t m_powerUpRegion; // +0x30 (PlantEmpowermint :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0xf5cf2c (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_f5ce7c(this);
+        return PlantWintermint_getRtClass_0xf5ce7c(this);
         // 0xf5cf2c..0xf5cf30: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -38,9 +41,9 @@ public:
     // vtable[7] @ 0xf5d5b4 (60 bytes, 15 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_10 = 16;
+        this->m_powerUpFlags = 16;
         auto vcall_0_1 = this->vfunc_124(10) /* PlantEmpowermint::vfunc_124 */;
-        this->i32_2c = 0x7f7fffff;
+        this->m_activeEndTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return vcall_0_1;
         // 0xf5d5b4..0xf5d5f0: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -53,36 +56,53 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf5ce7c (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf5ce7c (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f5ce7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantWintermint_getRtClass_0xf5ce7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587728));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587728) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25876f8));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x6f8) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, g_data_0xf58514);
-                sub_f5858c();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, &PlantEmpowermint_construct_0xf58514);
+                PlantEmpowermint_registerClass_0xf5858c();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
             }
-            ((auto(*)(...))(x22))(x19, "PlantWintermint", x2, g_data_0xf5cf30);
-            sub_f5cfb8();
+            ((auto(*)(...))(x22))(x19, "PlantWintermint", x2, &PlantWintermint_construct_0xf5cf30);
+            PlantWintermint_registerClass_0xf5cfb8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587728));
         }
         return x0;
         // 0xf5ce7c..0xf5cf2c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf5cfb8 (196 bytes, 49 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf5cf30 (136 bytes, 34 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5cfb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantWintermint_construct_0xf5cf30(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 1;
+        *(int64_t*)(call_0_1) = &vtable_PlantEmpowermint;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 48));
+        *(int64_t*)(call_0_1) = &vtable_PlantWintermint;
+        return call_0_1;
+        // 0xf5cf30..0xf5cfb8: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xf5cfb8 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantWintermint_registerClass_0xf5cfb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -91,7 +111,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantWintermint";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf5d084, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantWintermint_buildSymbols_0xf5d084, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -99,23 +119,22 @@ public:
         // 0xf5cfb8..0xf5d07c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf5d2f0 (196 bytes, 49 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xf5d084 (244 bytes, 61 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5d2f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "WintermintProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf5d3bc, 0x200, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+    static auto PlantWintermint_buildSymbols_0xf5d084(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantWintermint_getRtClass_0xf5ce7c(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantWintermint_getRtClass_0xf5ce7c();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantEmpowermint";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
         return x0;
-        // 0xf5d2f0..0xf5d3b4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf5d084..0xf5d178: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0xf5d5f4 (588 bytes, 147 instructions, role=helper_d1, classCallers=1)
@@ -132,12 +151,12 @@ public:
                 RtWeakPtr_CopyAssign_0x14d920c(sp, x19);
                 x21 = (int64_t)RtWeakPtr_Resolve(sp);
                 if (x21 != 0) {
-                    auto call_6_1 = sub_c36fe4();
+                    auto call_6_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_6_2 = x21->vfunc_4(call_6_1);
                     if (((vcall_6_2) & 1) != 0) {
                         x21 = (int64_t)RtWeakPtr_Resolve(sp);
-                        auto call_11_2 = sub_f5d840(this);
-                        sub_c40cc0(x21, 0, this->m_plant, *(float*)((char*)(call_11_2) + 0x1fc), 0.0f);
+                        WintermintProps* props_11_2 = Get_WintermintProps_0xf5d840(this);
+                        sub_c40cc0(x21, 0, this->m_plant, props_11_2->ChillDuration, 0.0f);
                     }
                 }
                 auto call_12_1 = RtWeakPtr_Reset_0x14d9154(sp);
@@ -165,7 +184,7 @@ public:
 
     // helper @ 0xf5d840 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5d840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_WintermintProps_0xf5d840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {

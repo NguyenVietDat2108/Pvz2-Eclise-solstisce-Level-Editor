@@ -52,6 +52,25 @@ public:
         // 0x16636c8..0x16636cc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x16636cc (28 bytes, 7 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
+    auto AdProviderNullImpl_0x140_vfunc_0_0x16636cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_AdProviderNullImpl;
+        *(int64_t*)(&g_data_0x25a4620) = 0;
+        return;
+        // 0x16636cc..0x16636e8: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x16636e8 (36 bytes, 9 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
+    auto AdProviderNullImpl_0x140_vfunc_1_0x16636e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        this->vtable = &vtable_Sexy_LazySingleton_AdProviderNullImpl;
+        *(int64_t*)(&g_data_0x25a4620) = 0;
+        return operator_delete@plt((this - 320));
+        // 0x16636e8..0x166370c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (12 slots of 0x24e1b98) ---
     //   [0] 0x1663688  own implementation (rendered above); introduced by AdProvider
     //   [1] 0x16636a4  own implementation (rendered above); introduced by AdProvider; deleting destructor (calls operator delete)

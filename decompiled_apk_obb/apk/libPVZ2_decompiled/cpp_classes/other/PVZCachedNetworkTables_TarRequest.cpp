@@ -106,15 +106,6 @@ public:
         // 0xd1b094..0xd1b120: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x153c804 (16 bytes, 4 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_152e4f8-1568f30.asm | functions_cpp/libPVZ2_152e4f8-1568f30.cpp
-    static auto sub_153c804(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto v0_1 = ((*(int64_t*)((char*)(arg0) + 0x10) == *(int64_t*)((char*)(arg0) + 0x8)) ? 0 : *(int64_t*)((char*)(arg0) + 0x8));
-        return v0_1;
-        // 0x153c804..0x153c814: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (12 slots of 0x2428148) ---
     //   [0] 0xd1aebc  own implementation (rendered above); introduced by PVZCachedNetworkTables::BaseRequest; deleting destructor (calls operator delete)
     //   [1] 0xd1af10  own implementation (rendered above); introduced by PVZCachedNetworkTables::BaseRequest; deleting destructor (calls operator delete)

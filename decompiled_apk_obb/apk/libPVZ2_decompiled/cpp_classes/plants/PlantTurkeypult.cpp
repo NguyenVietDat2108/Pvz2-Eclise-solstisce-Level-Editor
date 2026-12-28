@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantTurkeypult | VTable: 0x247eaf8 (121 virtual slots) | type_info 0x247eec0
+// Class: PlantTurkeypult | VTable: 0x247eaf8 (121 virtual slots) | type_info 0x247eec0 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantTurkeypult
 // Inheritance (RTTI primary bases): PlantTurkeypult -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,11 +18,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587ef8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantTurkeypult", call_1_2, g_data_0xfc2fbc);
-            sub_fc300c();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTurkeypult", call_1_2, &PlantTurkeypult_construct_0xfc2fbc);
+            PlantTurkeypult_registerClass_0xfc300c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
         }
         return x0;
@@ -50,13 +50,13 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_8 = 0;
         this->vfunc_20(1, 0, /* sret_x8= */ &local_58) /* PlantFramework::vfunc_20 */;
-        auto call_0_2 = sub_fc36b4(this);
+        TurkeypultProps* props_0_2 = Get_TurkeypultProps_0xfc36b4(this);
         auto call_0_3 = sub_7c7d94(local_58, local_60);
-        auto v0_4 = ((((int32_t)(*(int32_t*)((char*)(call_0_2) + 0x1fc))) < ((int32_t)(((uint64_t)((x8 - x21)) >> 3)))) ? ((int32_t)(*(int32_t*)((char*)(call_0_2) + 0x1fc))) : ((int32_t)(((uint64_t)((x8 - x21)) >> 3))));
+        auto v0_4 = ((((int32_t)(*(int32_t*)((char*)(props_0_2) + 0x1fc))) < ((int32_t)(((uint64_t)((x8 - x21)) >> 3)))) ? ((int32_t)(*(int32_t*)((char*)(props_0_2) + 0x1fc))) : ((int32_t)(((uint64_t)((x8 - x21)) >> 3))));
         x0 = (int64_t)(call_0_3);
         x8 = (int64_t)(v0_4);
         x19 = (int64_t)(this);
-        x20 = (int64_t)(call_0_2);
+        x20 = (int64_t)(props_0_2);
         if (((int32_t)(x8)) >= 1) {
             local_18 = (int64_t)((x20 + 480));
             local_10 = (int64_t)(((int32_t)(x8)));
@@ -68,10 +68,10 @@ public:
                 x21 = (int64_t)RtWeakPtr_Resolve((x21 + x27));
                 local_40 = (int64_t)(*(int64_t*)((char*)(x21) + 0x18));
                 local_48 = (int64_t)(((int32_t)(*(int32_t*)((char*)(x21) + 0x20))));
-                *(int32_t*)((char*)(this->m_plant) + 0x108) = ((int32_t)x22);
+                this->m_plant->m_currentPlantActionIdx = ((int32_t)x22);
                 x21 = (int64_t)RtWeakPtr_Resolve(&local_50);
                 if (x21 != 0) {
-                    auto call_11_1 = sub_c36fe4();
+                    auto call_11_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_11_2 = x21->vfunc_4(call_11_1);
                     if (((vcall_11_2) & 1) != 0) {
                         auto call_12_1 = RtObjectIdMgr_GetInstance_0x14ead90();
@@ -129,10 +129,10 @@ public:
                 if (((local_20) & 1) != 0) {
                     operator_delete@plt(local_30);
                 }
-                auto call_35_1 = sub_fc36b4(this);
-                sub_ca2ae4(x21, &local_40, (call_35_1 + 576));
+                TurkeypultProps* props_35_1 = Get_TurkeypultProps_0xfc36b4(this);
+                sub_ca2ae4(x21, &local_40, (props_35_1 + 576));
                 RtWeakPtr_CopyAssign_0x14d920c((x21 + 304), &local_50);
-                *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+                this->m_plant->m_currentPlantActionIdx = -1;
                 auto call_35_4 = RtWeakPtr_Reset_0x14d9154(&local_50);
                 x0 = (int64_t)(call_35_4);
                 x22 = 1;
@@ -184,14 +184,14 @@ public:
             this->vfunc_16() /* PlantTurkeypult::vfunc_16 */;
             x19 = 0;
         } else {
-            auto call_2_1 = sub_fc36b4(this);
+            TurkeypultProps* props_2_1 = Get_TurkeypultProps_0xfc36b4(this);
             auto call_2_2 = sub_1276144(this->m_plant, arg1, ((int32_t)x22));
             local_48 = 0;
             local_50 = 0;
             local_40 = 0;
             x19 = (int64_t)(call_2_2);
-            x21 = (int64_t)(call_2_1);
-            if ((((int32_t)(*(uint8_t*)((char*)(x21) + 0x1c8))) & 1) == 0) {
+            x21 = (int64_t)(props_2_1);
+            if (((x21->TurkeyTypeToSpawn) & 1) == 0) {
                 local_50 = (int64_t)(*(int64_t*)((char*)((x21 + 456)) + 0x10));
                 *(__int128*)(&local_40) = *(__int128*)((x21 + 456));
             } else {
@@ -227,7 +227,7 @@ public:
             this->vfunc_74(((int32_t)x22), /* sret_x8= */ &local_8) /* PlantFramework::vfunc_74 */;
             this->vfunc_21(&local_8, ((int32_t)x22), &local_20, /* sret_x8= */ &local_38) /* PlantFramework::vfunc_21 */;
             *(double*)(&local_10) = 2.1219957954e-314;
-            local_8 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0xbc))));
+            local_8 = (int64_t)(((int32_t)(this->m_plant->m_column)));
             this->vfunc_24(&local_8, ((int32_t)x22), /* sret_x8= */ &local_30) /* PlantFramework::vfunc_24 */;
             local_20 = 0;
             local_28 = 0;
@@ -261,7 +261,7 @@ public:
                 x22 = (int64_t)(call_22_1);
                 goto loc_fc3570;
             }
-            *(float*)(&local_20) = (*(float*)((char*)(this->m_plant) + 0x18) + 600.0f);
+            *(float*)(&local_20) = (this->m_plant->m_position + 600.0f);
             local_24 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x1c))));
             local_28 = 0;
             loc_fc3594:
@@ -282,8 +282,8 @@ public:
         *(float*)(&local_28) = s2;
         s0 = (float)(vcall_24_2);
         if (((int32_t)(*(uint8_t*)((char*)(x21) + 0x238))) != 0) {
-            nzcv = arm64_fcmp_nzcv(s0, *(float*)((char*)(this->m_plant) + 0x18)); // 0xfc352c
-            s1 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
+            nzcv = arm64_fcmp_nzcv(s0, this->m_plant->m_position); // 0xfc352c
+            s1 = (float)(this->m_plant->m_position);
             if (s0 < s1) {
                 *(float*)(&local_20) = (s1 + 32.0f);
             }
@@ -347,7 +347,7 @@ public:
         // 0x7c7d94..0x7c7eac: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
-    // helper @ 0xca2ae4 (620 bytes, 155 instructions, role=helper_d1, classCallers=7)
+    // helper @ 0xca2ae4 (620 bytes, 155 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
     static auto sub_ca2ae4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -398,28 +398,37 @@ public:
         // 0xca2ae4..0xca2d50: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 17 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xfc27dc (196 bytes, 49 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0xfc2eec (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fc27dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantTurkeypult_getRtClass_0xfc2eec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "TurkeypultProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfc2a68, 640, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587ef8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTurkeypult", call_1_2, &PlantTurkeypult_construct_0xfc2fbc);
+            PlantTurkeypult_registerClass_0xfc300c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
         }
         return x0;
-        // 0xfc27dc..0xfc28a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xfc2eec..0xfc2f54: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xfc300c (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xfc2fbc (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    static auto sub_fc300c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantTurkeypult_construct_0xfc2fbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantTurkeypult;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xfc2fbc..0xfc300c: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xfc300c (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto PlantTurkeypult_registerClass_0xfc300c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -428,7 +437,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantTurkeypult";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xfc30d8, 16, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantTurkeypult_buildSymbols_0xfc30d8, 16, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -436,9 +445,43 @@ public:
         // 0xfc300c..0xfc30d0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xfc30d8 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
+    static auto PlantTurkeypult_buildSymbols_0xfc30d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587ef8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantTurkeypult", call_1_2, &PlantTurkeypult_construct_0xfc2fbc);
+            PlantTurkeypult_registerClass_0xfc300c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587ef8) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantTurkeypult", call_3_2, &PlantTurkeypult_construct_0xfc2fbc);
+            PlantTurkeypult_registerClass_0xfc300c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587ef8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xfc30d8..0xfc3260: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
     // helper @ 0xfc36b4 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f9be78-0fd6848.asm | functions_cpp/libPVZ2_0f9be78-0fd6848.cpp
-    auto sub_fc36b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_TurkeypultProps_0xfc36b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {

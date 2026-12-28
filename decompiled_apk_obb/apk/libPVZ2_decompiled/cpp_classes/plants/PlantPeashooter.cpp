@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantPeashooter | VTable: 0x244bcf8 (121 virtual slots) | type_info 0x244c0c0
+// Class: PlantPeashooter | VTable: 0x244bcf8 (121 virtual slots) | type_info 0x244c0c0 | sizeof: 0x30 (48 bytes)
 // C++ name: PlantPeashooter
 // Inheritance (RTTI primary bases): PlantPeashooter -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,8 +8,9 @@
 
 class PlantPeashooter : public PlantFramework {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
+    // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
+    int64_t m_plantfood; // +0x10 (PlantPeashooter :: PeashooterPlantfood, default={"m_shotsPerSecond":0,"m_startTime":0,"m_shotsFired":0,"m_shotTotal":0,"m_backwardsProjectiles":false})
 
     // vtable[0] @ 0xe1e81c (104 bytes, 26 instructions)
     // strings: ["PlantPeashooter"]
@@ -18,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25861d0) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantPeashooter", call_1_2, g_data_0xe1e884);
-            sub_e1e8ec();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPeashooter", call_1_2, &PlantPeashooter_construct_0xe1e884);
+            PlantPeashooter_registerClass_0xe1e8ec();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
         }
         return x0;
@@ -64,11 +65,11 @@ public:
         float s8 = 0.0f;
         double d8 = 0.0;
         int64_t local_10 = 0, local_8 = 0;
-        local_10 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+        local_10 = (int64_t)(this->m_plant->m_position);
         x21 = (int64_t)(call_0_3);
-        s8 = (float)(*(float*)((char*)(this->m_plant) + 0x98));
+        s8 = (float)(this->m_plant->m_baseScale);
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
-        sub_7d7d1c((this + 16), x19, &local_10, (*(int64_t*)((char*)(x21) + 0x98) + 120), d8);
+        sub_7d7d1c(&this->m_plantfood, x19, &local_10, (*(int64_t*)((char*)(x21) + 0x98) + 120), d8);
         auto call_4_3 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_4_3);
         return x0;
@@ -86,14 +87,26 @@ public:
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         PlantFramework_vfunc_41_0x7c8834(this);
-        auto call_0_2 = sub_e1ef70(this);
+        PeashooterProps* props_0_2 = Get_PeashooterProps_0xe1ef70(this);
         PlantAnimRig* props_0_3 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         auto vcall_0_4 = props_0_3->vfunc_49(0);
-        return sub_7d7c80((this + 16), *(int32_t*)((char*)(call_0_2) + 0x1c4), *(float*)((char*)(call_0_2) + 0x54), vcall_0_4, vcall_0_4);
+        return sub_7d7c80(&this->m_plantfood, props_0_2->PlantFoodProjectileCount, props_0_2->PlantFoodDurationSeconds, vcall_0_4, vcall_0_4);
         // 0xe1ef10..0xe1ef70: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x7d7c70 (16 bytes, 4 instructions, role=helper_d1, classCallers=7)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_7d7c70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x14) = 0;
+        *(int32_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = 0;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x10) = 0;
+        return;
+        // 0x7d7c70..0x7d7c80: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x7d7c80 (136 bytes, 34 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
     static auto sub_7d7c80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -349,28 +362,38 @@ public:
         // 0xca1db4..0xca1de8: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe1e4e0 (196 bytes, 49 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0xe1e7b4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1e4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantPeashooter_getRtClass_0xe1e7b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PeashooterProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe1e5ac, 456, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25861d0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPeashooter", call_1_2, &PlantPeashooter_construct_0xe1e884);
+            PlantPeashooter_registerClass_0xe1e8ec();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
         }
         return x0;
-        // 0xe1e4e0..0xe1e5a4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xe1e7b4..0xe1e81c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe1e8ec (308 bytes, 77 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xe1e884 (104 bytes, 26 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1e8ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantPeashooter_construct_0xe1e884(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantPeashooter;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        sub_7d7c70((call_0_1 + 16));
+        return call_0_1;
+        // 0xe1e884..0xe1e8ec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xe1e8ec (308 bytes, 77 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantPeashooter_registerClass_0xe1e8ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         if (call_0_1 != 0) {
@@ -378,7 +401,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PeashooterPlantfood";
-                x0->vfunc_5(sp, g_data_0xe1ea28, 28, 0);
+                x0->vfunc_5(sp, &PeashooterPlantfood_buildSymbols_0xe1ea28, 28, 0);
             }
         }
         auto call_4_1 = sub_1624024();
@@ -388,7 +411,7 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 sso_0 = "PlantPeashooter";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe1ecc4, 48, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &PlantPeashooter_buildSymbols_0xe1ecc4, 48, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
@@ -396,9 +419,71 @@ public:
         // 0xe1e8ec..0xe1ea20: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
+    // helper @ 0xe1ea28 (668 bytes, 167 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PeashooterPlantfood_buildSymbols_0xe1ea28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        std::string sso_0 = "m_shotsPerSecond";
+        auto vcall_0_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_1);
+        sso_0 = "m_startTime";
+        auto vcall_2_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 4, vcall_2_1);
+        sso_0 = "m_shotsFired";
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 8, vcall_4_1);
+        sso_0 = "m_shotTotal";
+        auto vcall_6_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 12, vcall_6_1);
+        sso_0 = "m_backwardsProjectiles";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 16, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0xe1ea28..0xe1ecc4: 167 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 19 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xe1ecc4 (580 bytes, 145 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantPeashooter_buildSymbols_0xe1ecc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25861d0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantPeashooter", call_1_2, &PlantPeashooter_construct_0xe1e884);
+            PlantPeashooter_registerClass_0xe1e8ec();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25861d0) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantPeashooter", call_3_2, &PlantPeashooter_construct_0xe1e884);
+            PlantPeashooter_registerClass_0xe1e8ec();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25861d0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_plantfood";
+        std::string sso_8 = "PeashooterPlantfood";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, &sso_20, 16, call_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xe1ecc4..0xe1ef08: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
+    }
+
     // helper @ 0xe1ef70 (348 bytes, 87 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1ef70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_PeashooterProps_0xe1ef70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantBoostPropertySheet | VTable: 0x23bccc0 (14 virtual slots) | type_info 0x23bcd30
+// Class: PlantBoostPropertySheet | VTable: 0x23bccc0 (14 virtual slots) | type_info 0x23bcd30 | sizeof: 0x90 (144 bytes)
 // C++ name: PlantBoostPropertySheet
 // Inheritance (RTTI primary bases): PlantBoostPropertySheet -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,17 +8,19 @@
 
 class PlantBoostPropertySheet : public PropertySheetBase {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_30; // +0x30
-    int64_t ptr_40; // +0x40
-    uint8_t u8_48; // +0x48
-    int64_t ptr_58; // +0x58
-    uint8_t u8_60; // +0x60
-    int64_t ptr_70; // +0x70
-    uint8_t u8_78; // +0x78
-    int64_t ptr_88; // +0x88
+    // Member Fields (12 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int32_t Type; // +0x28 (PlantBoostPropertySheet :: PlantBoostType, default="none")
+    void* Name; // +0x30 (PlantBoostPropertySheet :: std::string, default="")
+    char* Name_data; // +0x40 (PlantBoostPropertySheet::Name.__data_ :: char*)
+    void* Description; // +0x48 (PlantBoostPropertySheet :: std::string, default="")
+    char* Description_data; // +0x58 (PlantBoostPropertySheet::Description.__data_ :: char*)
+    void* DetailDescription; // +0x60 (PlantBoostPropertySheet :: std::string, default="")
+    char* DetailDescription_data; // +0x70 (PlantBoostPropertySheet::DetailDescription.__data_ :: char*)
+    void* HarvestImage; // +0x78 (PlantBoostPropertySheet :: std::string, default="")
+    char* HarvestImage_data; // +0x88 (PlantBoostPropertySheet::HarvestImage.__data_ :: char*)
 
     // vtable[0] @ 0x9d31f8 (104 bytes, 26 instructions)
     // strings: ["PlantBoostPropertySheet"]
@@ -27,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f50));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2575f50) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("PlantBoostPropertySheet", call_1_2, g_data_0x9d3260);
-            sub_9d32cc();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("PlantBoostPropertySheet", call_1_2, &PlantBoostPropertySheet_construct_0x9d3260);
+            PlantBoostPropertySheet_registerClass_0x9d32cc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f50));
         }
         return x0;
@@ -50,20 +52,20 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantBoostPropertySheet;
-        if (((this->u8_78) & 1) == 0) {
-            if (((this->u8_60) & 1) != 0) goto loc_9d3e0c;
+        if (((this->HarvestImage) & 1) == 0) {
+            if (((this->DetailDescription) & 1) != 0) goto loc_9d3e0c;
             loc_9d3d98: // loop header
-            if (((this->u8_48) & 1) != 0) goto loc_9d3e1c;
+            if (((this->Description) & 1) != 0) goto loc_9d3e1c;
             loc_9d3da0: // loop header
-            if (((this->u8_30) & 1) != 0) {
+            if (((this->Name) & 1) != 0) {
                 loc_9d3da8: // loop header
-                operator_delete@plt(this->ptr_40);
+                operator_delete@plt(this->Name_data);
             }
             loc_9d3db0: // loop header
             this->vtable = &vtable_PropertySheetBase;
-            x20 = (int64_t)(this->ptr_10);
+            x20 = (int64_t)(this->ScaledProps);
             if (x20 == 0) goto loc_9d3e3c;
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 == x20) goto loc_9d3e30;
             x21 = (int64_t)(x8);
             do {
@@ -73,22 +75,22 @@ public:
                 }
                 x8 = (int64_t)(x21);
             } while (x20 != x8);
-            x0 = (int64_t)(this->ptr_10);
+            x0 = (int64_t)(this->ScaledProps);
             goto loc_9d3e34;
         }
-        operator_delete@plt(this->ptr_88);
-        if (((this->u8_60) & 1) == 0) goto loc_9d3d98;
+        operator_delete@plt(this->HarvestImage_data);
+        if (((this->DetailDescription) & 1) == 0) goto loc_9d3d98;
         loc_9d3e0c:
-        operator_delete@plt(this->ptr_70);
-        if (((this->u8_48) & 1) == 0) goto loc_9d3da0;
+        operator_delete@plt(this->DetailDescription_data);
+        if (((this->Description) & 1) == 0) goto loc_9d3da0;
         loc_9d3e1c:
-        operator_delete@plt(this->ptr_58);
-        if (((this->u8_30) & 1) != 0) goto loc_9d3da8;
+        operator_delete@plt(this->Description_data);
+        if (((this->Name) & 1) != 0) goto loc_9d3da8;
         goto loc_9d3db0;
         loc_9d3e30:
         x0 = (int64_t)(x20);
         loc_9d3e34:
-        this->ptr_18 = x20;
+        this->ScaledProps_end = x20;
         operator_delete@plt(x0);
         loc_9d3e3c:
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -104,9 +106,41 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9d32cc (1584 bytes, 396 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x9d3190 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9d32cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantBoostPropertySheet_getRtClass_0x9d3190(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f50));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2575f50) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("PlantBoostPropertySheet", call_1_2, &PlantBoostPropertySheet_construct_0x9d3260);
+            PlantBoostPropertySheet_registerClass_0x9d32cc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575f50));
+        }
+        return x0;
+        // 0x9d3190..0x9d31f8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9d3260 (108 bytes, 27 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    auto PlantBoostPropertySheet_construct_0x9d3260(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(144);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantBoostPropertySheet;
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 0;
+        memset@plt((call_0_1 + 48), 0, 96);
+        return call_0_1;
+        // 0x9d3260..0x9d32cc: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9d32cc (1584 bytes, 396 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    static auto PlantBoostPropertySheet_registerClass_0x9d32cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_8 = 0;
@@ -265,7 +299,7 @@ public:
                 *(int64_t*)((char*)(call_45_1) + 0xf) = *(int64_t*)((char*)("PlantBoostPropertySheet") + 0xf);
                 *(__int128*)(call_45_1) = *(__int128*)("PlantBoostPropertySheet");
                 *(uint8_t*)((char*)(call_45_1) + 0x17) = 0;
-                auto vcall_45_2 = x19->vfunc_5(&local_20, g_data_0x9d3904, 144, 0);
+                auto vcall_45_2 = x19->vfunc_5(&local_20, &PlantBoostPropertySheet_buildSymbols_0x9d3904, 144, 0);
                 x0 = (int64_t)(vcall_45_2);
                 if (((local_20) & 1) != 0) {
                     auto call_46_1 = operator_delete@plt(local_30);
@@ -275,6 +309,77 @@ public:
         }
         return x0;
         // 0x9d32cc..0x9d38fc: 396 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 74 basic blocks (10 unwind)
+    }
+
+    // helper @ 0x9d3904 (1120 bytes, 280 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
+    static auto PlantBoostPropertySheet_buildSymbols_0x9d3904(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2575f50));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xf50) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("PlantBoostPropertySheet", call_1_2, &PlantBoostPropertySheet_construct_0x9d3260);
+            PlantBoostPropertySheet_registerClass_0x9d32cc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf50));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf50));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xf50) = call_3_1;
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_3_1->vfunc_8("PlantBoostPropertySheet", call_3_2, &PlantBoostPropertySheet_construct_0x9d3260);
+            PlantBoostPropertySheet_registerClass_0x9d32cc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xf50));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PropertySheetBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 8;
+        local_30 = 0;
+        local_21 = 0x65707954;
+        local_25 = 0;
+        std::string sso_8 = "PlantBoostType";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &local_20, 40, call_6_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 8;
+        local_21 = 0x656d614e;
+        local_25 = 0;
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        arg0->vfunc_13(arg1, &local_20, 48, vcall_10_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "Description";
+        auto vcall_12_1 = arg0->vfunc_7(4, 1);
+        auto vcall_12_2 = arg0->vfunc_10(0, vcall_12_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 72, vcall_12_2);
+        sso_20 = "DetailDescription";
+        auto vcall_14_1 = arg0->vfunc_7(4, 1);
+        auto vcall_14_2 = arg0->vfunc_10(0, vcall_14_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 96, vcall_14_2);
+        sso_20 = "HarvestImage";
+        auto vcall_16_1 = arg0->vfunc_7(4, 1);
+        auto vcall_16_2 = arg0->vfunc_10(0, vcall_16_1, 0);
+        auto vcall_16_3 = arg0->vfunc_13(arg1, &sso_20, 120, vcall_16_2);
+        x0 = (int64_t)(vcall_16_3);
+        return x0;
+        // 0x9d3904..0x9d3d64: 280 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 31 basic blocks (5 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x23bccc0) ---

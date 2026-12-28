@@ -114,20 +114,6 @@ public:
         // 0x14e28ac..0x14e28c4: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 3 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1632074 (76 bytes, 19 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
-    static auto sub_1632074(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int32_t*)((char*)(arg0) + 0x48) = 1;
-        *(int64_t*)((char*)(arg0) + 0x38) = *(int64_t*)((char*)(arg0) + 0x30);
-        *(int64_t*)((char*)(arg0) + 0x60) = *(int64_t*)((char*)(arg0) + 0x58);
-        *(int64_t*)((char*)(arg0) + 0x70) = 0;
-        sub_153cb10(arg0);
-        auto call_0_2 = sub_153c814(arg0);
-        *(int64_t*)((char*)(arg0) + 0x50) = ((int32_t)(call_0_2));
-        return call_0_2;
-        // 0x1632074..0x16320c0: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
     // --- Complete Virtual Slot Table (2 slots of 0x24e93f8) ---
     //   [0] 0x1738db0  own implementation (rendered above); introduced by Sexy::ResumableRequestInfo; deleting destructor (calls operator delete)
     //   [1] 0x1738eec  own implementation (rendered above); introduced by Sexy::ResumableRequestInfo; deleting destructor (calls operator delete)

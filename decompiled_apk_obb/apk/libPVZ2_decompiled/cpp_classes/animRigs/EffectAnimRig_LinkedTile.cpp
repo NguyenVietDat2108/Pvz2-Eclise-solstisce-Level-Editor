@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EffectAnimRig_LinkedTile | VTable: 0x249b508 (32 virtual slots) | type_info 0x249b650
+// Class: EffectAnimRig_LinkedTile | VTable: 0x249b508 (32 virtual slots) | type_info 0x249b650 | sizeof: 0x250 (592 bytes)
 // C++ name: EffectAnimRig_LinkedTile
 // Inheritance (RTTI primary bases): EffectAnimRig_LinkedTile -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,8 +9,28 @@
 
 class EffectAnimRig_LinkedTile : public PopAnimRig {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    uint8_t u8_249; // +0x249
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    bool m_plantOnTile; // +0x249 (EffectAnimRig_LinkedTile :: bool)
 
     // vtable[0] @ 0x1140b08 (104 bytes, 26 instructions)
     // strings: ["EffectAnimRig_LinkedTile"]
@@ -19,11 +39,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258bfc0) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("EffectAnimRig_LinkedTile", call_1_2, g_data_0x1140b70);
-            sub_1140bc8();
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_LinkedTile", call_1_2, &EffectAnimRig_LinkedTile_construct_0x1140b70);
+            EffectAnimRig_LinkedTile_registerClass_0x1140bc8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
         }
         return x0;
@@ -49,7 +69,7 @@ public:
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
     virtual auto vfunc_21(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PopAnimRig_vfunc_21_0x9deb38(this);
-        this->u8_249 = 0;
+        this->m_plantOnTile = 0;
         return call_0_1;
         // 0x1140eb0..0x1140ed4: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -101,9 +121,37 @@ public:
         // 0x9ddfd4..0x9de098: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1140bc8 (224 bytes, 56 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x1140aa0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1140bc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EffectAnimRig_LinkedTile_getRtClass_0x1140aa0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bfc0) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_LinkedTile", call_1_2, &EffectAnimRig_LinkedTile_construct_0x1140b70);
+            EffectAnimRig_LinkedTile_registerClass_0x1140bc8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        }
+        return x0;
+        // 0x1140aa0..0x1140b08: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1140b70 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto EffectAnimRig_LinkedTile_construct_0x1140b70(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(592);
+        sub_9d9c4c();
+        *(int64_t*)(call_0_1) = &vtable_EffectAnimRig_LinkedTile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_EffectAnimRig_LinkedTile + 288);
+        return call_0_1;
+        // 0x1140b70..0x1140bc8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1140bc8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto EffectAnimRig_LinkedTile_registerClass_0x1140bc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -119,7 +167,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("EffectAnimRig_LinkedTile") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("EffectAnimRig_LinkedTile");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1140cb0, 592, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &EffectAnimRig_LinkedTile_buildSymbols_0x1140cb0, 592, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -129,6 +177,43 @@ public:
         }
         return x0;
         // 0x1140bc8..0x1140ca8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1140cb0 (512 bytes, 128 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto EffectAnimRig_LinkedTile_buildSymbols_0x1140cb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bfc0) = call_1_1;
+            auto call_1_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_1_1->vfunc_8("EffectAnimRig_LinkedTile", call_1_2, &EffectAnimRig_LinkedTile_construct_0x1140b70);
+            EffectAnimRig_LinkedTile_registerClass_0x1140bc8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258bfc0) = call_3_1;
+            auto call_3_2 = PopAnimRig_getRtClass_0x9d8dac();
+            call_3_1->vfunc_8("EffectAnimRig_LinkedTile", call_3_2, &EffectAnimRig_LinkedTile_construct_0x1140b70);
+            EffectAnimRig_LinkedTile_registerClass_0x1140bc8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258bfc0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PopAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_plantOnTile";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 585, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x1140cb0..0x1140eb0: 128 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0x1140ed4 (396 bytes, 99 instructions, role=helper_d1, classCallers=3)
@@ -166,6 +251,21 @@ public:
         }
         return x0;
         // 0x1140ed4..0x1141060: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 13 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x1141450 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto EffectAnimRig_LinkedTile_0x10_vfunc_0_0x1141450(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        // 0x1141450..0x1141458: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1141458 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto EffectAnimRig_LinkedTile_0x10_vfunc_1_0x1141458(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x1141458..0x1141480: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (32 slots of 0x249b508) ---

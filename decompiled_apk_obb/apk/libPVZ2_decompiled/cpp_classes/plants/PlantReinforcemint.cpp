@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantReinforcemint | VTable: 0x2471428 (127 virtual slots) | type_info 0x2471820
+// Class: PlantReinforcemint | VTable: 0x2471428 (127 virtual slots) | type_info 0x2471820 | sizeof: 0x38 (56 bytes)
 // C++ name: PlantReinforcemint
 // Inheritance (RTTI primary bases): PlantReinforcemint -> PlantEmpowermint -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,15 +8,18 @@
 
 class PlantReinforcemint : public PlantEmpowermint {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int32_t i32_2c; // +0x2c
+    int32_t m_powerUpFlags; // +0x10 (PlantEmpowermint :: long, default=0)
+    int32_t m_powerUpRegionRect; // +0x14 (PlantEmpowermint :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_state; // +0x28 (PlantEmpowermint :: long)
+    float m_activeEndTime; // +0x2c (PlantEmpowermint :: float)
+    uint64_t m_powerUpRegion; // +0x30 (PlantEmpowermint :: RtWeakPtr<RtObject>)
 
     // vtable[0] @ 0xf5e324 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_f5e274(this);
+        return PlantReinforcemint_getRtClass_0xf5e274(this);
         // 0xf5e324..0xf5e328: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -38,9 +41,9 @@ public:
     // vtable[7] @ 0xf5eaa4 (60 bytes, 15 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_10 = 64;
+        this->m_powerUpFlags = 64;
         auto vcall_0_1 = this->vfunc_124(10) /* PlantEmpowermint::vfunc_124 */;
-        this->i32_2c = 0x7f7fffff;
+        this->m_activeEndTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return vcall_0_1;
         // 0xf5eaa4..0xf5eae0: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -85,7 +88,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6a0ba4 (292 bytes, 73 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x6a0ba4 (292 bytes, 73 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_6a0ba4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -107,36 +110,53 @@ public:
         // 0x6a0ba4..0x6a0cc8: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
     }
 
-    // helper @ 0xf5e274 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf5e274 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f5e274(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantReinforcemint_getRtClass_0xf5e274(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587748));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587748) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x25876f8));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0x6f8) = call_2_1;
-                auto call_2_2 = sub_7c6f38();
-                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, g_data_0xf58514);
-                sub_f5858c();
+                auto call_2_2 = PlantFramework_getRtClass_0x7c6f38();
+                call_2_1->vfunc_8("PlantEmpowermint", call_2_2, &PlantEmpowermint_construct_0xf58514);
+                PlantEmpowermint_registerClass_0xf5858c();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
             }
-            ((auto(*)(...))(x22))(x19, "PlantReinforcemint", x2, g_data_0xf5e328);
-            sub_f5e3b0();
+            ((auto(*)(...))(x22))(x19, "PlantReinforcemint", x2, &PlantReinforcemint_construct_0xf5e328);
+            PlantReinforcemint_registerClass_0xf5e3b0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587748));
         }
         return x0;
         // 0xf5e274..0xf5e324: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf5e3b0 (200 bytes, 50 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0xf5e328 (136 bytes, 34 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5e3b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantReinforcemint_construct_0xf5e328(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int32_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x24) = 1;
+        *(int64_t*)(call_0_1) = &vtable_PlantEmpowermint;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 48));
+        *(int64_t*)(call_0_1) = &vtable_PlantReinforcemint;
+        return call_0_1;
+        // 0xf5e328..0xf5e3b0: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xf5e3b0 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto PlantReinforcemint_registerClass_0xf5e3b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -145,7 +165,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantReinforcemint";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf5e480, 56, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantReinforcemint_buildSymbols_0xf5e480, 56, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -153,23 +173,22 @@ public:
         // 0xf5e3b0..0xf5e478: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xf5e6fc (200 bytes, 50 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xf5e480 (244 bytes, 61 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5e6fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ReinforcemintProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf5e7cc, 520, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
+    static auto PlantReinforcemint_buildSymbols_0xf5e480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PlantReinforcemint_getRtClass_0xf5e274(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PlantReinforcemint_getRtClass_0xf5e274();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PlantEmpowermint";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
         return x0;
-        // 0xf5e6fc..0xf5e7c4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf5e480..0xf5e574: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0xf5ec54 (572 bytes, 143 instructions, role=helper_d1, classCallers=1)
@@ -202,17 +221,17 @@ public:
             auto vcall_5_1 = x20->vfunc_98(0);
             x0 = (int64_t)(vcall_5_1);
             if (((x0) & 1) != 0) {
-                auto call_6_1 = sub_f5ee90(this);
-                auto call_6_2 = sub_6a0ba4(x20, *(float*)((char*)(call_6_1) + 0x200));
+                ReinforcemintProps* props_6_1 = Get_ReinforcemintProps_0xf5ee90(this);
+                auto call_6_2 = sub_6a0ba4(x20, props_6_1->KnockbackDistance);
                 *(float*)(&local_0) = call_6_2;
                 *(float*)(&local_4) = s1;
                 *(float*)(&local_8) = s2;
                 nzcv = arm64_fcmp_nzcv(call_6_2, *(float*)((char*)(x20) + 0x18)); // 0xf5ed18
                 x0 = (int64_t)(call_6_2);
-                x21 = (int64_t)(call_6_1);
+                x21 = (int64_t)(props_6_1);
                 if (x0 > *(float*)((char*)(x20) + 0x18)) {
                     auto call_7_1 = sub_ce4d8c();
-                    auto call_7_2 = sub_69e624();
+                    auto call_7_2 = ZombieTosserSubSystem_getRtClass_0x69e624();
                     auto call_7_3 = sub_aab864(call_7_1, call_7_2);
                     sub_14d90e4(&local_10, 0);
                     local_28 = 0;
@@ -255,7 +274,7 @@ public:
 
     // helper @ 0xf5ee90 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f5ee90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_ReinforcemintProps_0xf5ee90(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {

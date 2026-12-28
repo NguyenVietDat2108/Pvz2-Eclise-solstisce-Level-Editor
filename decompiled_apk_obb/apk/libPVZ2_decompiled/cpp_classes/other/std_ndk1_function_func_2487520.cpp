@@ -86,37 +86,9 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xb304a8 (104 bytes, 26 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
-    static auto sub_b304a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257bdc0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieGargantuar", call_1_2, g_data_0xb538a8);
-            sub_b53900();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
-        }
-        return x0;
-        // 0xb304a8..0xb30510: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xc4d4cc (84 bytes, 21 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c4d4cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_0 = 0;
-        sub_10b035c(/* sret_x8= */ sp);
-        x0 = (int64_t)(((uint64_t)(((int32_t)(local_0))) < (uint64_t)(9)));
-        return x0;
-        // 0xc4d4cc..0xc4d520: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
     // helper @ 0xea0724 (348 bytes, 87 instructions, role=helper_d3, classCallers=2)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_ea0724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_GrimroseProps_0xea0724(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -176,11 +148,11 @@ public:
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     static auto sub_ea0bdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0;
-        auto call_0_1 = sub_ea0724();
-        x20 = (int64_t)(call_0_1);
+        GrimroseProps* props_0_1 = Get_GrimroseProps_0xea0724();
+        x20 = (int64_t)(props_0_1);
         x21 = (int64_t)(call_0_4);
-        x24 = (int64_t)(*(int64_t*)((char*)(call_0_1) + 0x2a8));
-        x25 = (int64_t)(*(int64_t*)((char*)(call_0_1) + 0x2b0));
+        x24 = (int64_t)(props_0_1->ZombieDeathExcludeList);
+        x25 = (int64_t)(props_0_1->ZombieDeathExcludeList_end);
         x19 = (int64_t)RtWeakPtr_Resolve((arg1 + 160));
         if (x25 != x24) {
             auto v5_1 = (((((int32_t)(*(uint8_t*)((char*)(x21) + 0x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x21) + 0x8)) >> 1) : *(int64_t*)((char*)(x21) + 0x10));
@@ -222,13 +194,13 @@ public:
             return (((int32_t)x19) & 1);
         }
         if (arg1 == 0) goto loc_ea0d38;
-        auto call_21_1 = sub_b304a8();
+        auto call_21_1 = ZombieGargantuar_getRtClass_0xb304a8();
         auto vcall_21_2 = arg1->vfunc_4(call_21_1);
         if (((vcall_21_2) & 1) != 0) goto loc_ea0d34;
-        auto call_22_1 = sub_adcdfc();
+        auto call_22_1 = ZombieZombossMech_getRtClass_0xadcdfc();
         auto vcall_22_2 = arg1->vfunc_4(call_22_1);
         if (((vcall_22_2) & 1) != 0) goto loc_ea0d34;
-        auto call_23_1 = sub_b6eac8();
+        auto call_23_1 = ZombieGeneralBase_getRtClass_0xb6eac8();
         auto vcall_23_2 = arg1->vfunc_4(call_23_1);
         x19 = (int64_t)(((int32_t)(vcall_23_2)));
         goto loc_ea0d38;

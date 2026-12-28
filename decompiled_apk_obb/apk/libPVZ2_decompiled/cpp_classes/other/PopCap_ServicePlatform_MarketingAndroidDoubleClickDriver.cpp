@@ -10,8 +10,9 @@
 
 class PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver : public PopCap_ServicePlatform_IMarketingDoubleClickDriver {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
     int64_t ptr_10; // +0x10
+    int64_t ptr_18; // +0x18
     int64_t ptr_20; // +0x20
     int64_t ptr_28; // +0x28
     int64_t ptr_30; // +0x30
@@ -285,7 +286,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd24354 (360 bytes, 90 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0xd24354 (360 bytes, 90 instructions, role=helper_d1, classCallers=11)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
     static auto sub_d24354(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0;
@@ -403,7 +404,7 @@ public:
         // 0x14a5204..0x14a52b4: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x14a52c8 (1056 bytes, 264 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x14a52c8 (1056 bytes, 264 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     static auto sub_14a52c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
@@ -702,6 +703,138 @@ public:
         __android_log_print@plt(6, "JavaMethod", "no jobject to call %s", x4);
         goto loc_14c8a34;
         // 0x14c8900..0x14c8a6c: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14c8d60 (240 bytes, 60 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver_0x18_vfunc_2_0x14c8d60(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_14b54e0(g_data_0x2598060, arg1, arg2, "LoadAd", "(Ljava/lang/String;)V");
+        sub_14b54e0(g_data_0x2598088, arg1, arg2, "ShowAd", "()Z");
+        sub_14b54e0(g_data_0x25980b0, arg1, arg2, "SetTestAdsEnabled", "(Z)V");
+        sub_14b54e0(g_data_0x25980d8, arg1, arg2, "AreTestAdsEnabled", "()Z");
+        sub_14b54e0(g_data_0x2598100, arg1, arg2, "SetTargetingEnabled", "(Z)V");
+        return sub_14b54e0(g_data_0x2598128, arg1, arg2, "SetAgeVerified", "(Z)V");
+        // 0x14c8d60..0x14c8e50: 60 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14c8ee0 (328 bytes, 82 instructions, role=table_helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    static auto sub_14c8ee0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0;
+        int64_t local_4 = 0;
+        __android_log_print@plt(3, "PCSP::MarketingDoubleClickDriver.Native", "OnNotifyAdLoadedHook");
+        x19 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg2) + 0x28)) + 0x30));
+        x20 = (int64_t)(((int32_t)(arg3)));
+        x21 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x28));
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_2_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_2_1 + 1);
+            } while (0 != 0);
+        }
+        x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0x20));
+        if (x0 != 0) {
+            local_4 = (int64_t)(((int32_t)(((((int32_t)x20) & 255) != 0))));
+            x0->vfunc_6(&local_4);
+            x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0x20));
+            if (x21 != x0) {
+                if (x0 == 0) goto loc_14c8f88;
+                x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x28));
+                goto loc_14c8f84;
+            }
+            x8 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + 0x20));
+            loc_14c8f84:
+            auto vcall_8_1 = ((auto(*)(...))(x8))(x0);
+            x0 = (int64_t)(vcall_8_1);
+            loc_14c8f88:
+            *(int64_t*)((char*)(x21) + 0x20) = 0;
+        }
+        if (x19 != 0) {
+            x8 = (int64_t)((x19 + 8));
+            do {
+                uint64_t excl_12_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_12_1 - 1);
+                x9 = (int64_t)(excl_12_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x19->vfunc_2();
+                auto call_14_2 = std_shared_weak_count_release_weak@plt(x19);
+                x0 = (int64_t)(call_14_2);
+            }
+        }
+        return x0;
+        // 0x14c8ee0..0x14c9028: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 23 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x14c9264 (144 bytes, 36 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver_0x18_vfunc_3_0x14c9264(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        memcpy@plt(sp, 0x1c4b426, 72);
+        auto call_0_2 = sub_14b5474(arg2);
+        arg1->vfunc_215(call_0_2, sp, 3);
+        auto call_0_4 = sub_14b50c8(arg1);
+        x0 = (int64_t)(call_0_4);
+        return x0;
+        // 0x14c9264..0x14c92f4: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14c941c (152 bytes, 38 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver_0x18_vfunc_0_0x14c941c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver;
+        this->vtable = (&vtable_PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver + 128);
+        x20 = (int64_t)(this->ptr_18);
+        x21 = (int64_t)((this - 0x18));
+        if (x20 != 0) {
+            x8 = (int64_t)((x20 + 8));
+            do {
+                uint64_t excl_2_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_2_1 - 1);
+                x9 = (int64_t)(excl_2_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x20->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x20);
+            }
+        }
+        PopCap_ServicePlatform_JavaBase_vfunc_0_0x14b565c(this);
+        x0 = (int64_t)(this->ptr_10);
+        if (x0 != 0) {
+            return std_shared_weak_count_release_weak@plt();
+        }
+        return x0;
+        // 0x14c941c..0x14c94b4: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x14c94b4 (144 bytes, 36 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
+    auto PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver_0x18_vfunc_1_0x14c94b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x19 = 0, x21 = 0;
+        *(int64_t*)((this - 0x18)) = &vtable_PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver;
+        this->vtable = (&vtable_PopCap_ServicePlatform_MarketingAndroidDoubleClickDriver + 128);
+        x19 = (int64_t)((this - 0x18));
+        x21 = (int64_t)(this->ptr_18);
+        if (x21 != 0) {
+            x8 = (int64_t)((x21 + 8));
+            do {
+                uint64_t excl_2_1 = *(volatile uint64_t*)(x8);
+                *(volatile uint64_t*)(x8) = (excl_2_1 - 1);
+                x9 = (int64_t)(excl_2_1);
+            } while (0 != 0);
+            if (x9 == 0) {
+                x21->vfunc_2();
+                std_shared_weak_count_release_weak@plt(x21);
+            }
+        }
+        PopCap_ServicePlatform_JavaBase_vfunc_0_0x14b565c(this);
+        if (this->ptr_10 != 0) {
+            std_shared_weak_count_release_weak@plt();
+        }
+        return operator_delete@plt(this);
+        // 0x14c94b4..0x14c9544: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (12 slots of 0x24dc600) ---

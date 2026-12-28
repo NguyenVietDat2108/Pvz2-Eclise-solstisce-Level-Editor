@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAloe | VTable: 0x2454548 (121 virtual slots) | type_info 0x2454910
+// Class: PlantAloe | VTable: 0x2454548 (121 virtual slots) | type_info 0x2454910 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantAloe
 // Inheritance (RTTI primary bases): PlantAloe -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,7 +10,7 @@ class PlantAloe : public PlantFramework {
 public:
     // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
+    float m_canHealAfterTime; // +0x10 (PlantAloe :: float)
 
     // vtable[0] @ 0xe64510 (104 bytes, 26 instructions)
     // strings: ["PlantAloe"]
@@ -19,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25866c0) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantAloe", call_1_2, g_data_0xe64578);
-            sub_e645c8();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAloe", call_1_2, &PlantAloe_construct_0xe64578);
+            PlantAloe_registerClass_0xe645c8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
         }
         return x0;
@@ -51,7 +51,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_10 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        this->m_canHealAfterTime = ((TimeMgr*)(x20))->m_curTime;
         return x0;
         // 0xe64890..0xe648f4: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -78,8 +78,8 @@ public:
         x0 = (int64_t)(vcall_0_1);
         if (((x0) & 1) == 0) {
             x8 = (int64_t)(this->m_plant);
-            x9 = (int64_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c));
-            if (((int32_t)(*(int32_t*)((char*)(x8) + 0x9c))) != 8) {
+            x9 = (int64_t)(this->m_plant->m_state);
+            if (((int32_t)(x8->m_state)) != 8) {
                 if (((int32_t)x9) != 4) goto loc_e64aec;
                 x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad20));
                 if (x0 == 0) {
@@ -97,8 +97,8 @@ public:
                 goto loc_e64ae4;
             }
             x20 = (int64_t)TimeMgr::GetInstance();
-            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_10); // 0xe64ad8
-            if (((TimeMgr*)(x20))->m_curTime >= this->f32_10) {
+            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_canHealAfterTime); // 0xe64ad8
+            if (((TimeMgr*)(x20))->m_curTime >= this->m_canHealAfterTime) {
                 loc_e64ae4:
                 auto call_12_1 = sub_e64be8(this);
                 x0 = (int64_t)(call_12_1);
@@ -120,7 +120,7 @@ public:
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         sub_1274648(this->m_plant);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 5;
+        this->m_plant->m_state = 5;
         return PlantFramework_vfunc_41_0x7c8834(this);
         // 0xe648f4..0xe64928: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -129,7 +129,7 @@ public:
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = PlantFramework_vfunc_42_0x7c8cc4(this);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 4;
+        this->m_plant->m_state = 4;
         return call_0_1;
         // 0xe64928..0xe64954: 11 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -161,7 +161,7 @@ public:
                 x26 = -1;
                 do {
                     if (((int32_t)((((int32_t)x26) | ((int32_t)x24)))) != 0) {
-                        local_48 = (int64_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc))) + ((int32_t)x26)))));
+                        local_48 = (int64_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc))) + ((int32_t)x26)))));
                         x0 = (int64_t)(*(int64_t*)((char*)(x25) + 0xd20));
                         if (x0 == 0) {
                             operator_new@plt(8);
@@ -246,7 +246,7 @@ public:
             } while (cond_38);
             goto loc_e655c8;
         }
-        local_20 = (int64_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(*(int32_t*)((char*)(this->m_plant) + 0xb8)) + 0xbc))) + 1))));
+        local_20 = (int64_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(this->m_plant->m_row) + 0xbc))) + 1))));
         sub_e65ce8(this, &local_20);
         x0 = 1;
         goto loc_e655c8;
@@ -290,28 +290,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe63fc8 (196 bytes, 49 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0xe644a8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e63fc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAloe_getRtClass_0xe644a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AloeProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe64094, 0x200, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25866c0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAloe", call_1_2, &PlantAloe_construct_0xe64578);
+            PlantAloe_registerClass_0xe645c8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
         }
         return x0;
-        // 0xe63fc8..0xe6408c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xe644a8..0xe64510: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe645c8 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe64578 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e645c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantAloe_construct_0xe64578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantAloe;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xe64578..0xe645c8: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe645c8 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    static auto PlantAloe_registerClass_0xe645c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -320,12 +329,49 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantAloe";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe64694, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantAloe_buildSymbols_0xe64694, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xe645c8..0xe6468c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe64694 (508 bytes, 127 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    static auto PlantAloe_buildSymbols_0xe64694(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25866c0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAloe", call_1_2, &PlantAloe_construct_0xe64578);
+            PlantAloe_registerClass_0xe645c8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25866c0) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantAloe", call_3_2, &PlantAloe_construct_0xe64578);
+            PlantAloe_registerClass_0xe645c8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25866c0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_canHealAfterTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 16, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xe64694..0xe64890: 127 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0xe64b28 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
@@ -358,7 +404,7 @@ public:
     auto sub_e64be8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
         int64_t local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_8 = 0, local_90 = 0, local_98 = 0, local_a8 = 0;
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = ((int32_t)(arg1));
+        this->m_plant->m_state = ((int32_t)(arg1));
         x0 = (int64_t)(this->m_plant);
         x8 = (int64_t)((((int32_t)(arg1)) - 4));
         x19 = (int64_t)(this);
@@ -396,8 +442,8 @@ public:
         goto loc_e64dfc;
         loc_e64cfc:
         x20 = (int64_t)TimeMgr::GetInstance();
-        auto call_10_1 = sub_e64f54(this);
-        this->f32_10 = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(call_10_1) + 0x1c4));
+        AloeProps* props_10_1 = Get_AloeProps_0xe64f54(this);
+        this->m_canHealAfterTime = (((TimeMgr*)(x20))->m_curTime + props_10_1->HealCooldown);
         PlantAnimRig* props_10_2 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         RtWeakPtr_InitNull_0x14d90dc(&local_28);
         RtWeakPtr_CopyAssign_0x14d920c(&local_28, &this->m_plant->m_thisPtr);
@@ -416,7 +462,7 @@ public:
 
     // helper @ 0xe64f54 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e64f54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_AloeProps_0xe64f54(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 312));
         if (x19 != 0) {
@@ -545,7 +591,7 @@ public:
         x19 = (int64_t)(arg1);
         x20 = (int64_t)(this);
         if (((call_0_1) & 1) != 0) {
-            sub_e64f54(this);
+            Get_AloeProps_0xe64f54(this);
             x21 = (int64_t)(call_1_2);
             x20 = (int64_t)RtWeakPtr_Resolve(arg1);
             auto call_5_2 = sub_1364888((x20 + 472), x21);
@@ -574,12 +620,12 @@ public:
         x21 = (int64_t)(call_0_2);
         x20 = (int64_t)RtWeakPtr_Resolve(arg1);
         if ((((int32_t)x20) & 1) != 0) {
-            auto call_5_1 = sub_e64f54(this);
-            auto call_5_2 = sub_12746f8(x21, *(float*)((char*)(call_5_1) + 0x1d0));
+            AloeProps* props_5_1 = Get_AloeProps_0xe64f54(this);
+            auto call_5_2 = sub_12746f8(x21, props_5_1->PFTargetHPHealPercent);
             x0 = (int64_t)(call_5_2);
         } else {
-            auto call_6_1 = sub_e64f54(this);
-            auto vcall_6_2 = x21->vfunc_38(*(float*)((char*)(call_6_1) + 0x1cc));
+            AloeProps* props_6_1 = Get_AloeProps_0xe64f54(this);
+            auto vcall_6_2 = x21->vfunc_38(props_6_1->TargetHPHealAmount);
             x0 = (int64_t)(vcall_6_2);
         }
         return x0;
@@ -709,10 +755,9 @@ public:
         loc_e66174:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         auto call_12_2 = sub_12714b0(x20);
-        auto call_12_3 = sub_e64f54(arg0);
-        nzcv = arm64_fcmp_nzcv(s8, (*(float*)((char*)(call_12_3) + 0x1c8) * ((float)((int32_t)(((int32_t)(((int32_t)(call_12_2))))))))); // 0xe6619c
-        auto v12_4 = (s8 <= (*(float*)((char*)(call_12_3) + 0x1c8) * ((float)((int32_t)(((int32_t)(((int32_t)(call_12_2)))))))));
-        x19 = (int64_t)(v12_4);
+        AloeProps* props_12_3 = Get_AloeProps_0xe64f54(arg0);
+        nzcv = arm64_fcmp_nzcv(s8, (props_12_3->TargetHPTriggerPercent * ((float)((int32_t)(((int32_t)(((int32_t)(call_12_2))))))))); // 0xe6619c
+        x19 = (int64_t)((s8 <= (props_12_3->TargetHPTriggerPercent * ((float)((int32_t)(((int32_t)(((int32_t)(call_12_2))))))))));
         goto loc_e661a4;
         // 0xe6605c..0xe66210: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
     }
@@ -755,7 +800,7 @@ public:
         // 0x1274878..0x1274888: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x127c2c0 (132 bytes, 33 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0x127c2c0 (132 bytes, 33 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
     static auto sub_127c2c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
@@ -785,7 +830,7 @@ public:
         // 0x127c2c0..0x127c344: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1364888 (444 bytes, 111 instructions, role=helper_d2, classCallers=13)
+    // helper @ 0x1364888 (444 bytes, 111 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
     static auto sub_1364888(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0;

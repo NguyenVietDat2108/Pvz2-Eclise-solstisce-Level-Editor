@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SunDropperWaveAction | VTable: 0x24c0c68 (18 virtual slots) | type_info 0x24c0d00
+// Class: SunDropperWaveAction | VTable: 0x24c0c68 (18 virtual slots) | type_info 0x24c0d00 | sizeof: 0x20 (32 bytes)
 // C++ name: SunDropperWaveAction
 // Inheritance (RTTI primary bases): SunDropperWaveAction -> WaveAction -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveAction)
@@ -8,9 +8,11 @@
 
 class SunDropperWaveAction : public WaveAction {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_18; // +0x18
-    float f32_1c; // +0x1c
+    // Member Fields (4 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (WaveAction :: RtWeakPtr<RtObject>)
+    int32_t m_totalSunDroppedSoFar; // +0x18 (SunDropperWaveAction :: long)
+    float m_lastSunDroppedTime; // +0x1c (SunDropperWaveAction :: float)
 
     // vtable[0] @ 0x13014dc (104 bytes, 26 instructions)
     // strings: ["SunDropperWaveAction"]
@@ -19,11 +21,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
-            auto call_1_2 = sub_8cd1d8();
-            call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, g_data_0x1301544);
-            sub_13015bc();
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            SunDropperWaveAction_registerClass_0x13015bc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
         }
         return x0;
@@ -51,7 +53,7 @@ public:
     // vtable[13] @ 0x1301900 (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->ptr_18 = 0x7f7fffff00000000;
+        this->m_totalSunDroppedSoFar = 0x7f7fffff00000000;
         return sub_8cd6a0(this);
         // 0x1301900..0x1301910: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -65,10 +67,10 @@ public:
         float s0 = 0.0f;
         auto call_0_1 = sub_13019fc(this);
         x0 = (int64_t)(call_0_1);
-        if (((int32_t)(this->i32_18)) < ((int32_t)(*(int32_t*)((char*)(x0) + 0x58)))) {
+        if (((int32_t)(this->m_totalSunDroppedSoFar)) < ((int32_t)(*(int32_t*)((char*)(x0) + 0x58)))) {
             x20 = (int64_t)TimeMgr::GetInstance();
-            nzcv = arm64_fcmp_nzcv(this->f32_1c, 3.4028235e+38f); // 0x130197c
-            s0 = (float)(this->f32_1c);
+            nzcv = arm64_fcmp_nzcv(this->m_lastSunDroppedTime, 3.4028235e+38f); // 0x130197c
+            s0 = (float)(this->m_lastSunDroppedTime);
             if (s0 != 3.4028235e+38f) {
                 nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, (s0 + 0.1f)); // 0x1301994
                 if (((TimeMgr*)(x20))->m_curTime <= (s0 + 0.1f)) {
@@ -78,7 +80,7 @@ public:
             }
             sub_ce4d8c();
             auto call_5_2 = sub_ab5ae8();
-            this->i32_18 = ((int32_t)((((int32_t)(this->i32_18)) + 50)));
+            this->m_totalSunDroppedSoFar = ((int32_t)((((int32_t)(this->m_totalSunDroppedSoFar)) + 50)));
             x0 = (int64_t)(call_5_2);
             x20 = (int64_t)(*(int64_t*)((char*)(x21) + 0x10));
             if (x20 == 0) {
@@ -89,7 +91,7 @@ public:
                 x0 = (int64_t)(call_6_2);
                 x20 = (int64_t)(call_6_1);
             }
-            this->i32_1c = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+            this->m_lastSunDroppedTime = ((TimeMgr*)(x20))->m_curTime;
         }
         goto loc_13019ec;
         // 0x1301910..0x13019fc: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
@@ -103,53 +105,14 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x64e250 (464 bytes, 116 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_64e250(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;
-        auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(arg0);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, arg1, /* sret_x8= */ sp);
-        auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
-        x20 = (int64_t)(arg1);
-        x21 = (int64_t)(call_0_1);
-        if (((call_0_3) & 1) == 0) {
-            auto call_1_1 = RtWeakPtr_GetTableId_0x14d9178(sp);
-            auto call_1_2 = RtObjectIdMgr_GetTable_0x14f31a4(x21, ((int32_t)(call_1_1)));
-            x0 = (int64_t)(call_1_2);
-            if (x0 != 0) {
-                auto call_2_1 = RtDbTable_ResolveWeakPtr_0x14ede00(x0, sp);
-                x21 = (int64_t)(call_2_1);
-                goto loc_64e2c8;
-            }
-        }
-        x21 = 0;
-        loc_64e2c8:
-        RtWeakPtr_Reset_0x14d9154(sp);
-        x8 = (int64_t)(*(uint8_t*)((char*)(x21) + 0xe8));
-        if (((x8) & 1) == 0) {
-            if (((uint64_t)(x8) >> 1) != 0) goto loc_64e2ec;
-            goto loc_64e35c;
-        }
-        if (*(int64_t*)((char*)(x21) + 0xf0) != 0) {
-            loc_64e2ec:
-            x22 = (int64_t)(call_8_1);
-            x21 = (int64_t)RtWeakPtr_Resolve(arg1);
-            sub_abb968(x21, (x22 + 232));
-        }
-        loc_64e35c:
-        RtWeakPtr_CopyAssign_0x14d920c((arg0 + 128), arg1);
-        x20 = (int64_t)TimeMgr::GetInstance();
-        *(int32_t*)((char*)(arg0) + 0x8c) = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        sub_64e420(arg0);
-        sub_64e628(arg0);
-        sub_64e76c(arg0, 0);
-        auto vcall_15_4 = arg0->vfunc_53();
-        x0 = (int64_t)(vcall_15_4);
-        return x0;
-        // 0x64e250..0x64e420: 116 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
+    // helper @ 0x5fe6b8 (4 bytes, 1 instructions, role=helper_d2, classCallers=5)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6b8..0x5fe6bc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x650704 (204 bytes, 51 instructions, role=helper_d2, classCallers=10)
+    // helper @ 0x650704 (204 bytes, 51 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     static auto sub_650704(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
@@ -259,7 +222,7 @@ public:
         // 0x8cd8f4..0x8cda4c: 86 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 27 basic blocks (1 unwind)
     }
 
-    // helper @ 0xab5ae8 (556 bytes, 139 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xab5ae8 (556 bytes, 139 instructions, role=helper_d1, classCallers=4)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_ab5ae8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
@@ -334,9 +297,38 @@ public:
         // 0xab5ae8..0xab5d14: 139 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
     }
 
-    // helper @ 0x13015bc (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x1301474 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_13015bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SunDropperWaveAction_getRtClass_0x1301474(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            SunDropperWaveAction_registerClass_0x13015bc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        }
+        return x0;
+        // 0x1301474..0x13014dc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1301544 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    auto SunDropperWaveAction_construct_0x1301544(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(32);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_WaveAction;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_SunDropperWaveAction;
+        return call_0_1;
+        // 0x1301544..0x13015bc: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x13015bc (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto SunDropperWaveAction_registerClass_0x13015bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -345,7 +337,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SunDropperWaveAction";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1301690, 32, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SunDropperWaveAction_buildSymbols_0x1301690, 32, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -353,12 +345,52 @@ public:
         // 0x13015bc..0x1301688: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0x1301690 (624 bytes, 156 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
+    static auto SunDropperWaveAction_buildSymbols_0x1301690(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2590bc8) = call_1_1;
+            auto call_1_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_1_1->vfunc_8("SunDropperWaveAction", call_1_2, &SunDropperWaveAction_construct_0x1301544);
+            SunDropperWaveAction_registerClass_0x13015bc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2590bc8) = call_3_1;
+            auto call_3_2 = WaveAction_getRtClass_0x8cd1d8();
+            call_3_1->vfunc_8("SunDropperWaveAction", call_3_2, &SunDropperWaveAction_construct_0x1301544);
+            SunDropperWaveAction_registerClass_0x13015bc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2590bc8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "WaveAction";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_totalSunDroppedSoFar";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_6_2);
+        sso_0 = "m_lastSunDroppedTime";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 28, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
+        return x0;
+        // 0x1301690..0x1301900: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
+    }
+
     // helper @ 0x13019fc (188 bytes, 47 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     auto sub_13019fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 16), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_propertySheetPtr, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(call_0_1);
         if (((call_0_3) & 1) == 0) {

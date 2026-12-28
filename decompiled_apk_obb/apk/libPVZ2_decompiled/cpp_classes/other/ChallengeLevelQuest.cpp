@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ChallengeLevelQuest | VTable: 0x24d2e20 (44 virtual slots) | type_info 0x24d2f80
+// Class: ChallengeLevelQuest | VTable: 0x24d2e20 (44 virtual slots) | type_info 0x24d2f80 | sizeof: 0xa0 (160 bytes)
 // C++ name: ChallengeLevelQuest
 // Inheritance (RTTI primary bases): ChallengeLevelQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,17 @@
 
 class ChallengeLevelQuest : public Quest {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
+    // Member Fields (13 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+    int64_t m_awardSet; // +0x80 (ChallengeLevelQuest :: GeneralAwardSet, default={"Awards":[]})
     int64_t ptr_88; // +0x88
     int64_t ptr_90; // +0x90
     int64_t ptr_98; // +0x98
@@ -21,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593fb0) = call_1_1;
-            auto call_1_2 = sub_1314120();
-            call_1_1->vfunc_8("ChallengeLevelQuest", call_1_2, g_data_0x140f120);
-            sub_140f184();
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("ChallengeLevelQuest", call_1_2, &ChallengeLevelQuest_construct_0x140f120);
+            ChallengeLevelQuest_registerClass_0x140f184();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
         }
         return x0;
@@ -44,7 +53,7 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
         this->vtable = &vtable_ChallengeLevelQuest;
-        this->ptr_80 = &vtable_GeneralAwardSet;
+        this->m_awardSet = &vtable_GeneralAwardSet;
         x20 = (int64_t)(this->ptr_88);
         if (x20 != 0) {
             x21 = (int64_t)(this->ptr_90);
@@ -76,7 +85,7 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
         this->vtable = &vtable_ChallengeLevelQuest;
-        this->ptr_80 = &vtable_GeneralAwardSet;
+        this->m_awardSet = &vtable_GeneralAwardSet;
         x20 = (int64_t)(this->ptr_88);
         if (x20 != 0) {
             x21 = (int64_t)(this->ptr_90);
@@ -113,13 +122,13 @@ public:
         x20 = (int64_t)(call_0_2);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x20 != 0) {
-            auto call_5_1 = sub_6c2910();
+            auto call_5_1 = ChallengeLevelQuestData_getRtClass_0x6c2910();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             x20 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x20 : 0));
         }
         RtWeakPtr_Reset_0x14d9154(&local_8);
-        auto call_6_2 = GeneralAwardSet_vfunc_10_0x7f0a88((this + 128));
-        x19 = (int64_t)((this + 128));
+        auto call_6_2 = GeneralAwardSet_vfunc_10_0x7f0a88(&this->m_awardSet);
+        x19 = (int64_t)(&this->m_awardSet);
         if (((call_6_2) & 1) == 0) {
             if (((int32_t)(*(int32_t*)((char*)(x20) + 0x19c))) != -1) goto loc_140f9b8;
         }
@@ -140,7 +149,7 @@ public:
         sub_1314adc(this, /* sret_x8= */ &local_68);
         x20 = (int64_t)RtWeakPtr_Resolve(&local_68);
         if (x20 != 0) {
-            auto call_5_1 = sub_6c2910();
+            auto call_5_1 = ChallengeLevelQuestData_getRtClass_0x6c2910();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             x20 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x20 : 0));
         }
@@ -213,9 +222,9 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0;
         auto call_0_1 = sub_8bf6fc(this);
-        auto call_0_2 = GeneralAwardSet_vfunc_10_0x7f0a88((this + 128));
+        auto call_0_2 = GeneralAwardSet_vfunc_10_0x7f0a88(&this->m_awardSet);
         x20 = (int64_t)(call_0_1);
-        x21 = (int64_t)((this + 128));
+        x21 = (int64_t)(&this->m_awardSet);
         x22 = (int64_t)(((int32_t)(arg1)));
         if (((call_0_2) & 1) == 0) {
             if ((((int32_t)x22) & 1) == 0) {
@@ -267,7 +276,7 @@ public:
         x20 = (int64_t)(call_0_2);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
         if (x20 != 0) {
-            auto call_5_1 = sub_6c2910();
+            auto call_5_1 = ChallengeLevelQuestData_getRtClass_0x6c2910();
             auto vcall_5_2 = x20->vfunc_4(call_5_1);
             x21 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x20 : 0));
         } else {
@@ -348,6 +357,13 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x5fe6f8 (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto sub_5fe6f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5fe6f8..0x5fe6fc: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // helper @ 0x68364c (564 bytes, 141 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_68364c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -927,90 +943,40 @@ public:
         // 0x68528c..0x6853f0: 89 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 20 basic blocks (0 unwind)
     }
 
-    // helper @ 0x6c2910 (176 bytes, 44 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c2910(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256d5f0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256d5f0) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256d5d0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x5d0) = call_2_1;
-                auto call_2_2 = sub_1639f80();
-                call_2_1->vfunc_8("QuestData", call_2_2, g_data_0x6bd6fc);
-                sub_6bd704();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x5d0));
-            }
-            ((auto(*)(...))(x22))(x19, "ChallengeLevelQuestData", x2, g_data_0x6c29c4);
-            sub_6c2ab0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256d5f0));
-        }
-        return x0;
-        // 0x6c2910..0x6c29c0: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x6c2ab0 (224 bytes, 56 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6c2ab0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("ChallengeLevelQuestData") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("ChallengeLevelQuestData");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6c2b98, 440, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x6c2ab0..0x6c2b90: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1315400 (376 bytes, 94 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
-    static auto sub_1315400(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0;
-        int64_t local_8 = 0;
-        auto call_0_1 = sub_5d8abc((arg0 + 104));
-        x19 = (int64_t)(arg0);
-        if (((call_0_1) & 1) != 0) {
-            x19 = (int64_t)((arg0 + 112));
-        } else {
-            auto call_2_1 = sub_d6f850();
-            sub_d730c8(call_2_1, (arg0 + 16), /* sret_x8= */ &local_8);
-            x20 = (int64_t)(call_2_3);
-            x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 112));
-            sub_14d91c8((x20 + 104), &local_8);
-            RtWeakPtr_Reset_0x14d9154(&local_8);
-        }
-        x20 = (int64_t)RtWeakPtr_Resolve(x19);
-        auto call_11_2 = sub_5d8abc((x19 + 104));
-        x0 = (int64_t)(call_11_2);
-        return (((int32_t)x0) & 1);
-        // 0x1315400..0x1315578: 94 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 20 basic blocks (3 unwind)
-    }
-
-    // helper @ 0x140f184 (200 bytes, 50 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x140f050 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
-    static auto sub_140f184(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ChallengeLevelQuest_getRtClass_0x140f050(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593fb0) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("ChallengeLevelQuest", call_1_2, &ChallengeLevelQuest_construct_0x140f120);
+            ChallengeLevelQuest_registerClass_0x140f184();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        }
+        return x0;
+        // 0x140f050..0x140f0b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x140f120 (100 bytes, 25 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    auto ChallengeLevelQuest_construct_0x140f120(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5d632c();
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x98) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ChallengeLevelQuest;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = &vtable_GeneralAwardSet;
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        return call_0_1;
+        // 0x140f120..0x140f184: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x140f184 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto ChallengeLevelQuest_registerClass_0x140f184(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -1019,12 +985,166 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ChallengeLevelQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x140f254, 160, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ChallengeLevelQuest_buildSymbols_0x140f254, 160, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x140f184..0x140f24c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x140f254 (580 bytes, 145 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto ChallengeLevelQuest_buildSymbols_0x140f254(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593fb0) = call_1_1;
+            auto call_1_2 = Quest_getRtClass_0x1314120();
+            call_1_1->vfunc_8("ChallengeLevelQuest", call_1_2, &ChallengeLevelQuest_construct_0x140f120);
+            ChallengeLevelQuest_registerClass_0x140f184();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593fb0) = call_3_1;
+            auto call_3_2 = Quest_getRtClass_0x1314120();
+            call_3_1->vfunc_8("ChallengeLevelQuest", call_3_2, &ChallengeLevelQuest_construct_0x140f120);
+            ChallengeLevelQuest_registerClass_0x140f184();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593fb0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 10;
+        local_30 = 0;
+        auto vcall_4_1 = arg0->vfunc_11(&local_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 20;
+        local_8 = 0;
+        local_8 = 30;
+        std::string sso_20 = "m_awardSet";
+        std::string sso_8 = "GeneralAwardSet";
+        auto call_6_2 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, &sso_20, 128, call_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0x140f254..0x140f498: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x140fcb0 (464 bytes, 116 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_140fcb0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x2 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0;
+        int64_t local_8 = 0;
+        x0 = (int64_t)(arg0);
+        if (((int32_t)(*(int32_t*)((char*)(x0) + 0x8))) <= 1) {
+            auto vcall_1_1 = arg0->vfunc_43();
+            x0 = (int64_t)(vcall_1_1);
+            if (((x0) & 1) != 0) {
+                sub_1314adc(arg0, /* sret_x8= */ &local_8);
+                x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
+                if (x20 != 0) {
+                    auto call_7_1 = ChallengeLevelQuestData_getRtClass_0x6c2910();
+                    auto vcall_7_2 = x20->vfunc_4(call_7_1);
+                    x20 = (int64_t)(((((vcall_7_2) & 1) != 0) ? x20 : 0));
+                }
+                RtWeakPtr_Reset_0x14d9154(&local_8);
+                auto call_8_2 = sub_ce4d8c();
+                auto v8_3 = (((((int32_t)(*(uint8_t*)((call_8_2 + 0xe8)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((call_8_2 + 0xe8))) >> 1) : *(int64_t*)((char*)(call_8_2) + 0xf0));
+                auto v8_4 = (((((int32_t)(*(uint8_t*)((char*)(x20) + 0x1a0))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x20) + 0x1a0)) >> 1) : *(int64_t*)((char*)(x20) + 0x1a8));
+                x0 = (int64_t)(call_8_2);
+                x2 = (int64_t)(v8_3);
+                x8 = (int64_t)((call_8_2 + 0xe8));
+                x9 = (int64_t)(*(uint8_t*)((call_8_2 + 0xe8)));
+                x10 = (int64_t)(((uint64_t)(*(uint8_t*)((call_8_2 + 0xe8))) >> 1));
+                x11 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1a0));
+                if (x2 == v8_4) {
+                    x0 = (int64_t)((((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x0) + 0xf8) : (x8 + 1)));
+                    x1 = (int64_t)((((((int32_t)x11) & 1) != 0) ? *(int64_t*)((char*)(x20) + 0x1b0) : ((x20 + 416) + 1)));
+                    if ((((int32_t)x9) & 1) == 0) {
+                        if (x2 == 0) goto loc_140fe18;
+                        x8 = (int64_t)((x8 + 1));
+                        x9 = (int64_t)((-x10));
+                        do {
+                            if (((int32_t)(*(uint8_t*)(x8))) != ((int32_t)(*(uint8_t*)(x1)))) goto loc_140fe28;
+                            x1 = (int64_t)((x1 + 1));
+                            x8 = (int64_t)((x8 + 1));
+                            x9 = (int64_t)((x9 + 1));
+                        } while (x9 != 0);
+                        goto loc_140fe18;
+                    }
+                    if (x2 != 0) {
+                        auto call_16_1 = memcmp@plt();
+                        x0 = (int64_t)(call_16_1);
+                        if (((int32_t)(x0)) != 0) goto loc_140fe28;
+                    }
+                    loc_140fe18:
+                    sub_13155d0(arg0);
+                    sub_d6f850();
+                    auto call_17_3 = sub_d73e2c();
+                    x0 = (int64_t)(call_17_3);
+                }
+            }
+        }
+        loc_140fe28:
+        return x0;
+        // 0x140fcb0..0x140fe80: 116 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 24 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x140fe80 (256 bytes, 64 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_140fe80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        int64_t local_8 = 0;
+        sub_1314adc(/* sret_x8= */ &local_8);
+        x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
+        if (x19 != 0) {
+            auto call_5_1 = ChallengeLevelQuestData_getRtClass_0x6c2910();
+            x19->vfunc_4(call_5_1);
+        }
+        RtWeakPtr_Reset_0x14d9154(&local_8);
+        auto call_6_2 = sub_ce4d8c();
+        x0 = (int64_t)(call_6_2);
+        return x0;
+        // 0x140fe80..0x140ff80: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1410058 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_1410058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0x1410058..0x1410074: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1410074 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1408b88-14437ac.asm | functions_cpp/libPVZ2_1408b88-14437ac.cpp
+    static auto sub_1410074(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x1410074..0x1410090: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (44 slots of 0x24d2e20) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HollyBarrierLeaf | VTable: 0x2440b40 (121 virtual slots) | type_info 0x246ff20
+// Class: HollyBarrierLeaf | VTable: 0x2440b40 (121 virtual slots) | type_info 0x246ff20 | sizeof: 0x20 (32 bytes)
 // C++ name: HollyBarrierLeaf
 // Inheritance (RTTI primary bases): HollyBarrierLeaf -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,10 +10,10 @@ class HollyBarrierLeaf : public PlantFramework {
 public:
     // Member Fields (5 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    float f32_14; // +0x14
-    int32_t i32_18; // +0x18
-    float f32_1c; // +0x1c
+    int32_t m_damagePhase; // +0x10 (HollyBarrierLeaf :: long)
+    float m_damage; // +0x14 (HollyBarrierLeaf :: float)
+    float m_lastAttack; // +0x18 (HollyBarrierLeaf :: float)
+    float m_maxHPOverride; // +0x1c (HollyBarrierLeaf :: float, default=0)
 
     // vtable[0] @ 0xf57318 (104 bytes, 26 instructions)
     // strings: ["HollyBarrierLeaf"]
@@ -22,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25876e8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("HollyBarrierLeaf", call_1_2, g_data_0xf57380);
-            sub_f573d4();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("HollyBarrierLeaf", call_1_2, &HollyBarrierLeaf_construct_0xf57380);
+            HollyBarrierLeaf_registerClass_0xf573d4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
         }
         return x0;
@@ -56,11 +56,11 @@ public:
         int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0, local_9 = 0;
         x19 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_18 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        auto call_2_1 = sub_f579ac(this);
+        this->m_lastAttack = ((TimeMgr*)(x20))->m_curTime;
+        HollyBarrierLeafProps* props_2_1 = Get_HollyBarrierLeafProps_0xf579ac(this);
         PlantAnimRig* props_2_2 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x0 = (int64_t)(props_2_2);
-        if (((int32_t)(*(uint8_t*)((char*)(call_2_1) + 0x218))) != 0) {
+        if (((int32_t)(props_2_1->IsFromPlantFood)) != 0) {
             local_0 = 0;
             local_8 = 0;
             local_0 = 20;
@@ -96,8 +96,8 @@ public:
     virtual auto vfunc_29(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
         float s0 = 0.0f;
-        nzcv = arm64_fcmp_nzcv(this->f32_1c, 0.0f); // 0xf58188
-        s0 = (float)(this->f32_1c);
+        nzcv = arm64_fcmp_nzcv(this->m_maxHPOverride, 0.0f); // 0xf58188
+        s0 = (float)(this->m_maxHPOverride);
         if (s0 > 0.0f) {
             return ((int32_t)(s0));
         }
@@ -119,7 +119,7 @@ public:
         int64_t x0 = 0, x20 = 0, x22 = 0;
         float s8 = 0.0f, s9 = 0.0f;
         int64_t local_8 = 0;
-        s8 = (float)(this->f32_18);
+        s8 = (float)(this->m_lastAttack);
         x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         int64_t prev_x20_4 = x20;
         x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
@@ -140,8 +140,8 @@ public:
             x20 = (int64_t)RtWeakPtr_Resolve(sp);
             RtWeakPtr_Reset_0x14d9154(sp);
             auto vcall_11_3 = this->vfunc_58(0) /* PlantFramework::vfunc_58 */;
-            auto call_11_4 = sub_1272014(this->m_plant, 0, ((int32_t)(this->f32_14)), vcall_11_3, this->f32_14);
-            this->f32_18 = (*(float*)((char*)(*(int64_t*)((char*)(x20) + 0x98)) + 0x28) + this->f32_18);
+            auto call_11_4 = sub_1272014(this->m_plant, 0, ((int32_t)(this->m_damage)), vcall_11_3, this->m_damage);
+            this->m_lastAttack = (*(float*)((char*)(*(int64_t*)((char*)(x20) + 0x98)) + 0x28) + this->m_lastAttack);
             x0 = (int64_t)(call_11_4);
             if (((x0) & 1) != 0) {
                 auto call_12_1 = sub_f57db0(this);
@@ -155,7 +155,7 @@ public:
     // vtable[76] @ 0xf57fe0 (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     virtual auto vfunc_76(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return *(uint8_t*)((char*)(this->m_plant) + 0x148);
+        return this->m_plant->m_relocating;
         // 0xf57fe0..0xf57fec: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -203,28 +203,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xf56e78 (200 bytes, 50 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xf56788 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f56e78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HollyBarrierLeaf_getRtClass_0xf56788(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "HollyBarrierLeafProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf56f48, 544, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25876e8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("HollyBarrierLeaf", call_1_2, &HollyBarrierLeaf_construct_0xf57380);
+            HollyBarrierLeaf_registerClass_0xf573d4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
         }
         return x0;
-        // 0xf56e78..0xf56f40: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf56788..0xf567f0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf573d4 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xf57380 (84 bytes, 21 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    static auto sub_f573d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto HollyBarrierLeaf_construct_0xf57380(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(32);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_HollyBarrierLeaf;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x1c) = 0;
+        return call_0_1;
+        // 0xf57380..0xf573d4: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf573d4 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto HollyBarrierLeaf_registerClass_0xf573d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -233,7 +243,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HollyBarrierLeaf";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf5749c, 32, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HollyBarrierLeaf_buildSymbols_0xf5749c, 32, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -241,9 +251,61 @@ public:
         // 0xf573d4..0xf57494: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xf5749c (852 bytes, 213 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
+    static auto HollyBarrierLeaf_buildSymbols_0xf5749c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25876e8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("HollyBarrierLeaf", call_1_2, &HollyBarrierLeaf_construct_0xf57380);
+            HollyBarrierLeaf_registerClass_0xf573d4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25876e8) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("HollyBarrierLeaf", call_3_2, &HollyBarrierLeaf_construct_0xf57380);
+            HollyBarrierLeaf_registerClass_0xf573d4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25876e8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_lastAttack";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_6_2);
+        local_0 = 0;
+        local_10 = 0;
+        local_0 = 16;
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 20, vcall_8_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_0 = "m_damagePhase";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 16, vcall_10_1);
+        sso_0 = "m_maxHPOverride";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        auto vcall_12_2 = arg0->vfunc_13(arg1, sp, 28, vcall_12_1);
+        x0 = (int64_t)(vcall_12_2);
+        return x0;
+        // 0xf5749c..0xf577f0: 213 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
+    }
+
     // helper @ 0xf579ac (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
-    auto sub_f579ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_HollyBarrierLeafProps_0xf579ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -260,7 +322,7 @@ public:
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_2c = 0, local_4 = 0;
         sub_10b035c(this->m_plant, /* sret_x8= */ &local_28);
         auto call_0_2 = sub_ce4d8c();
-        auto call_0_3 = sub_1230edc();
+        auto call_0_3 = Effect_PopAnim_getRtClass_0x1230edc();
         sub_aa1efc(call_0_2, call_0_3);
         auto call_0_5 = operator_new@plt(32);
         local_10 = (int64_t)(call_0_5);
@@ -296,17 +358,17 @@ public:
     // listing: functions_asm/libPVZ2_0f268dc-0f61278.asm | functions_cpp/libPVZ2_0f268dc-0f61278.cpp
     auto sub_f580dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
-        auto call_0_1 = sub_f579ac(this);
+        HollyBarrierLeafProps* props_0_1 = Get_HollyBarrierLeafProps_0xf579ac(this);
         auto call_0_2 = sub_12714b0(this->m_plant);
         PlantAnimRig* props_0_3 = Plant_GetAnimRig_0x783f8c(this->m_plant);
-        auto call_0_4 = sub_13004bc((call_0_1 + 504), props_0_3, this->i32_10, *(float*)((char*)(this->m_plant) + 0xa4), ((float)((int32_t)(((int32_t)(call_0_2))))));
+        auto call_0_4 = sub_13004bc((props_0_1 + 504), props_0_3, this->m_damagePhase, this->m_plant->m_PlantHealth, ((float)((int32_t)(((int32_t)(call_0_2))))));
         x0 = (int64_t)(call_0_4);
-        x20 = (int64_t)((call_0_1 + 504));
+        x20 = (int64_t)((props_0_1 + 504));
         x21 = (int64_t)(((int32_t)(call_0_4)));
-        if (((int32_t)(((int32_t)(x0)))) == ((int32_t)(this->i32_10))) {
+        if (((int32_t)(((int32_t)(x0)))) == ((int32_t)(this->m_damagePhase))) {
             return x0;
         }
-        this->i32_10 = ((int32_t)x21);
+        this->m_damagePhase = ((int32_t)x21);
         PlantAnimRig* props_2_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         return sub_13008a0(x20, ((int32_t)x21), props_2_1);
         // 0xf580dc..0xf58184: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -388,7 +450,7 @@ public:
         // 0x1272014..0x1272260: 147 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 19 stack-frame save/restore/adjust; 45 basic blocks (1 unwind)
     }
 
-    // helper @ 0x13004bc (140 bytes, 35 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x13004bc (140 bytes, 35 instructions, role=helper_d2, classCallers=7)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_13004bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -430,7 +492,7 @@ public:
         // 0x13004bc..0x1300548: 35 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
     }
 
-    // helper @ 0x130059c (772 bytes, 193 instructions, role=helper_d3, classCallers=6)
+    // helper @ 0x130059c (772 bytes, 193 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_130059c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
@@ -563,7 +625,7 @@ public:
         // 0x130059c..0x13008a0: 193 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 17 stack-frame save/restore/adjust; 51 basic blocks (2 unwind)
     }
 
-    // helper @ 0x13008a0 (4 bytes, 1 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x13008a0 (4 bytes, 1 instructions, role=helper_d2, classCallers=5)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_13008a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return sub_130059c(arg0);

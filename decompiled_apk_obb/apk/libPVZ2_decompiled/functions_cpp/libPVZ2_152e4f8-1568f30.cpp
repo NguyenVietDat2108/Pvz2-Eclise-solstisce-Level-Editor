@@ -4721,7 +4721,7 @@ auto sub_15341b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599e28));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599e28) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("RenderEffectDefinition", call_1_2, g_data_0x153422c);
@@ -5207,7 +5207,7 @@ auto sub_1534bf8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599e40));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599e40) = call_1_1;
             auto call_1_2 = sub_174ca38();
             auto vcall_1_3 = call_1_1->vfunc_8("SysFont", call_1_2, g_data_0x1534cc0);
@@ -5225,7 +5225,7 @@ auto Sexy_SysFont_vfunc_0_0x1534c5c(void* arg0 = nullptr, void* arg1 = nullptr, 
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599e40));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599e40) = call_1_1;
             auto call_1_2 = sub_174ca38();
             auto vcall_1_3 = call_1_1->vfunc_8("SysFont", call_1_2, g_data_0x1534cc0);
@@ -14447,7 +14447,7 @@ auto sub_154076c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2599e98));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x2599e98) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("PopAnim", call_1_2, g_data_0x15407e4);
@@ -32731,14 +32731,14 @@ auto sub_155997c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x15 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_118 = 0, local_18 = 0;
         local_118 = (int64_t)(*(int64_t*)((char*)(__tp_idr_el0()) + 0x28));
-        auto call_0_1 = sub_155a14c(this);
+        auto call_0_1 = sub_155a14c(arg0);
         x0 = (int64_t)(call_0_1);
-        x22 = (int64_t)(this);
+        x22 = (int64_t)(arg0);
         x23 = (int64_t)(arg3);
         x24 = (int64_t)(arg2);
         if (arg1 != 0) {
             if (arg2 != 0) {
-                auto call_2_1 = sub_155a2e0(this, arg1, 0, 1);
+                auto call_2_1 = sub_155a2e0(arg0, arg1, 0, 1);
                 x19 = (int64_t)(call_2_1);
                 if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x18))) & 1) != 0) {
                     auto call_3_1 = sub_1730564("CPrsParser::RegisterNonTerminal: Rule \"%s\" is used by a terminal", arg1);
@@ -32755,11 +32755,11 @@ auto sub_155997c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
                 *(int64_t*)((char*)(call_4_1) + 0x38) = 0;
                 *(int64_t*)((char*)(call_4_1) + 0x18) = 0;
                 *(int64_t*)((char*)(call_4_1) + 0x20) = arg3;
-                auto vcall_4_5 = ((RtObject*)(*(int64_t*)((this + 581664))))->vfunc_6(*(int64_t*)((char*)(call_4_1) + 0x28), 0, 0, 0);
-                auto vcall_4_6 = ((RtObject*)(*(int64_t*)((this + 581664))))->vfunc_9(g_data_0x259d048, 1);
+                auto vcall_4_5 = ((RtObject*)(*(int64_t*)((arg0 + 581664))))->vfunc_6(*(int64_t*)((char*)(call_4_1) + 0x28), 0, 0, 0);
+                auto vcall_4_6 = ((RtObject*)(*(int64_t*)((arg0 + 581664))))->vfunc_9(g_data_0x259d048, 1);
                 x20 = (int64_t)(call_4_1);
                 x22 = (int64_t)(g_data_0x259d048);
-                x26 = (int64_t)((this + 581664));
+                x26 = (int64_t)((arg0 + 581664));
                 x27 = (int64_t)(0);
                 if (vcall_4_6 != 0) {
                     x19 = (int64_t)(g_data_0x259a048);
@@ -33109,10 +33109,10 @@ auto sub_155a14c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
 auto sub_155a2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0;
         x23 = (int64_t)(((int32_t)(arg3)));
-        x24 = (int64_t)((this + 32776));
-        x25 = (int64_t)(*(int64_t*)((this + 32776)));
+        x24 = (int64_t)((arg0 + 32776));
+        x25 = (int64_t)(*(int64_t*)((arg0 + 32776)));
         if (*(int64_t*)(x24) != 0) {
-            x20 = (int64_t)((this + 8));
+            x20 = (int64_t)((arg0 + 8));
             x26 = (int64_t)(0);
             loc_155a320: // loop header
             auto call_2_1 = strcmp@plt(arg1, *(int64_t*)(x20));
@@ -33134,7 +33134,7 @@ auto sub_155a2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             auto call_9_1 = sub_1730564("CPrsParser::MakeRule: Exceeded maximum rule count");
             x25 = (int64_t)(*(int64_t*)(x24));
         }
-        x20 = (int64_t)(((this + (x25 << 6)) + 0x8));
+        x20 = (int64_t)(((arg0 + (x25 << 6)) + 0x8));
         if (*(int64_t*)(x20) != 0) {
             auto call_11_1 = sub_1730544();
             *(int64_t*)(x20) = 0;
@@ -33145,10 +33145,10 @@ auto sub_155a2e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
             *(int64_t*)(x20) = call_13_2;
             auto call_13_3 = strcpy@plt(call_13_2, arg1);
         }
-        *(int64_t*)((char*)((this + (x25 << 6))) + 0x30) = 0;
-        *(int64_t*)((char*)((this + (x25 << 6))) + 0x38) = 0;
-        *(int64_t*)((char*)((this + (x25 << 6))) + 0x20) = 0;
-        *(int64_t*)((char*)((this + (x25 << 6))) + 0x28) = *(int64_t*)(x24);
+        *(int64_t*)((char*)((arg0 + (x25 << 6))) + 0x30) = 0;
+        *(int64_t*)((char*)((arg0 + (x25 << 6))) + 0x38) = 0;
+        *(int64_t*)((char*)((arg0 + (x25 << 6))) + 0x20) = 0;
+        *(int64_t*)((char*)((arg0 + (x25 << 6))) + 0x28) = *(int64_t*)(x24);
         *(int64_t*)(x24) = (*(int64_t*)(x24) + 1);
         if (arg2 != 0) {
             loc_155a3c4:

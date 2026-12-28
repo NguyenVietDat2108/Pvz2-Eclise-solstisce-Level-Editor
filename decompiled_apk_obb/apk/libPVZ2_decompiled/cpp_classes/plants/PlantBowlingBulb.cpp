@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantBowlingBulb | VTable: 0x2445f78 (121 virtual slots) | type_info 0x2446340
+// Class: PlantBowlingBulb | VTable: 0x2445f78 (121 virtual slots) | type_info 0x2446340 | sizeof: 0x38 (56 bytes)
 // C++ name: PlantBowlingBulb
 // Inheritance (RTTI primary bases): PlantBowlingBulb -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,11 +10,11 @@ class PlantBowlingBulb : public PlantFramework {
 public:
     // Member Fields (6 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_20; // +0x20
-    int64_t ptr_28; // +0x28
-    int32_t i32_30; // +0x30
+    float m_lastCoconutCreation; // +0x10 (PlantBowlingBulb :: float)
+    int64_t m_coconutOwned; // +0x18 (PlantBowlingBulb :: std::vector<long>, default=[])
+    int64_t m_coconutOwned_end; // +0x20 (PlantBowlingBulb::m_coconutOwned.__end_ :: int64_t)
+    int64_t m_coconutOwned_cap; // +0x28 (PlantBowlingBulb::m_coconutOwned.__end_cap_ :: int64_t)
+    int32_t m_currentRegenOrder; // +0x30 (PlantBowlingBulb :: BowlingBulbRegenOrder)
 
     // vtable[0] @ 0xdf3d90 (104 bytes, 26 instructions)
     // strings: ["PlantBowlingBulb"]
@@ -23,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586000) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantBowlingBulb", call_1_2, g_data_0xdf3df8);
-            sub_df3e50();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantBowlingBulb", call_1_2, &PlantBowlingBulb_construct_0xdf3df8);
+            PlantBowlingBulb_registerClass_0xdf3e50();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
         }
         return x0;
@@ -46,9 +46,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_PlantBowlingBulb;
-        x0 = (int64_t)(this->ptr_18);
+        x0 = (int64_t)(this->m_coconutOwned);
         if (x0 != 0) {
-            this->ptr_20 = x0;
+            this->m_coconutOwned_end = x0;
             operator_delete@plt(x0);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -60,9 +60,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_PlantBowlingBulb;
-        x0 = (int64_t)(this->ptr_18);
+        x0 = (int64_t)(this->m_coconutOwned);
         if (x0 != 0) {
-            this->ptr_20 = x0;
+            this->m_coconutOwned_end = x0;
             operator_delete@plt(x0);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
@@ -74,36 +74,28 @@ public:
     // strings: ["PlantAnimRig_BowlingBulb"]
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;
-        int64_t local_4 = 0;
-        auto call_0_1 = sub_df47d4(this);
+        int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;
+        BowlingBulbProps* props_0_1 = Get_BowlingBulbProps_0xdf47d4(this);
         x19 = (int64_t)(this);
-        if (((int32_t)(*(int32_t*)((char*)(call_0_1) + 0x1c4))) >= 1) {
-            x20 = (int64_t)((this + 24));
+        if (((int32_t)(props_0_1->MaxAmmo)) >= 1) {
+            x20 = (int64_t)(&this->m_coconutOwned);
             x22 = 0;
             x23 = 1;
             do {
-                local_4 = (int64_t)(((int32_t)x23));
-                x8 = (int64_t)(this->ptr_20);
-                if ((uint64_t)(x8) < (uint64_t)(this->ptr_28)) {
-                    *(int32_t*)(x8) = ((int32_t)x23);
-                    this->ptr_20 = (x8 + 0x4);
-                } else {
-                    sub_1032bec(x20, &local_4);
-                }
-                auto call_5_1 = sub_df47d4(this);
+                this->m_coconutOwned.push_back(((int32_t)x23));
+                BowlingBulbProps* props_5_1 = Get_BowlingBulbProps_0xdf47d4(this);
                 x22 = (int64_t)((((int32_t)x22) + 1));
-            } while (((int32_t)(x22)) < ((int32_t)(*(int32_t*)((char*)(call_5_1) + 0x1c4))));
+            } while (((int32_t)(x22)) < ((int32_t)(props_5_1->MaxAmmo)));
         }
         sub_df4930(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_10 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        auto call_8_1 = sub_df47d4(this);
-        this->i32_30 = ((int32_t)(*(int32_t*)((char*)(call_8_1) + 0x1cc)));
+        this->m_lastCoconutCreation = ((TimeMgr*)(x20))->m_curTime;
+        BowlingBulbProps* props_8_1 = Get_BowlingBulbProps_0xdf47d4(this);
+        this->m_currentRegenOrder = ((int32_t)(props_8_1->RegenOrder));
         PlantAnimRig* props_8_2 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x19 = (int64_t)(props_8_2);
         PlantAnimRig_BowlingBulb* cast_vcall_10_1 = rt_dynamic_cast<PlantAnimRig_BowlingBulb>((void*)(x19));
-        *(uint8_t*)((char*)cast_vcall_10_1 + 0x424) = 0;
+        cast_vcall_10_1->m_plantfoodBulbs = 0;
         x0 = (int64_t)((cast_vcall_10_1 != nullptr));
         return x0;
         // 0xdf465c..0xdf47d4: 94 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
@@ -135,8 +127,8 @@ public:
         int64_t local_0 = 0, local_20 = 0, local_48 = 0, local_50 = 0, local_8 = 0;
         x1 = (int64_t)(arg1);
         x2 = (int64_t)(arg2);
-        x8 = (int64_t)(this->ptr_18);
-        x9 = (int64_t)(*(int32_t*)(this->ptr_18));
+        x8 = (int64_t)(this->m_coconutOwned);
+        x9 = (int64_t)(*(int32_t*)(this->m_coconutOwned));
         if (((int32_t)(*(int32_t*)(x8))) != 2) {
             if (((int32_t)x9) != 1) goto loc_df5538;
             x9 = 0;
@@ -153,7 +145,7 @@ public:
             x21 = (int64_t)(((((int32_t)x9) == 2) ? 3 : ((int32_t)((((int32_t)((((int32_t)x9) == 1))) << 1)))));
         }
         *(int32_t*)((char*)(x8) + (x9 << 2)) = 0;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = ((int32_t)x21);
+        this->m_plant->m_currentPlantActionIdx = ((int32_t)x21);
         auto call_16_1 = sub_1276144(this->m_plant, x1, ((int32_t)x21));
         bool cond_16 = (((int32_t)x20) != 2);
         x20 = (int64_t)(call_16_1);
@@ -190,7 +182,7 @@ public:
         if (((int32_t)x21) != 0) {
             *(float*)((char*)(x20) + 0xec) = ((float)((int32_t)x21));
         }
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
+        this->m_plant->m_currentPlantActionIdx = -1;
         loc_df5728: // loop header
         return x20;
         loc_df5538:
@@ -229,9 +221,9 @@ public:
         float s0 = 0.0f;
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->ptr_20);
-        x9 = (int64_t)(this->ptr_18);
-        if (x0->ptr_18 != x0->ptr_20) {
+        x8 = (int64_t)(this->m_coconutOwned_end);
+        x9 = (int64_t)(this->m_coconutOwned);
+        if (x0->m_coconutOwned != x0->m_coconutOwned_end) {
             x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
             if ((uint64_t)(x10) < (uint64_t)(8)) {
                 x10 = 0;
@@ -279,9 +271,9 @@ public:
         float s0 = 0.0f;
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
         x20 = (int64_t)(((int32_t)(arg1)));
-        if (((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x9c))) == 4) {
-            x8 = (int64_t)(this->ptr_20);
-            x9 = (int64_t)(this->ptr_18);
+        if (((int32_t)(this->m_plant->m_state)) == 4) {
+            x8 = (int64_t)(this->m_coconutOwned_end);
+            x9 = (int64_t)(this->m_coconutOwned);
             if (x9 != x8) {
                 x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
                 if ((uint64_t)(x10) < (uint64_t)(8)) {
@@ -317,10 +309,10 @@ public:
                 } while (x8 != x9);
                 loc_df52c4:
                 if (((int32_t)x10) >= 1) {
-                    auto call_9_1 = sub_df47d4(this);
-                    x0 = (int64_t)(call_9_1);
-                    x8 = (int64_t)(this->ptr_20);
-                    x10 = (int64_t)(this->ptr_18);
+                    BowlingBulbProps* props_9_1 = Get_BowlingBulbProps_0xdf47d4(this);
+                    x0 = (int64_t)(props_9_1);
+                    x8 = (int64_t)(this->m_coconutOwned_end);
+                    x10 = (int64_t)(this->m_coconutOwned);
                     if (x10 == x8) goto loc_df541c;
                     x9 = (int64_t)(*(int32_t*)((char*)(x0) + 0x1c4));
                     x11 = (int64_t)(((uint64_t)(((x8 - 4) - x10)) >> 2));
@@ -415,12 +407,12 @@ public:
         float s0 = 0.0f, s8 = 0.0f;
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
         x0 = (int64_t)(this->m_plant);
-        if (((int32_t)(*(int32_t*)((char*)(x0) + 0x9c))) == 4) {
+        if (((int32_t)(x0->m_state)) == 4) {
             PlantAnimRig* props_1_1 = Plant_GetAnimRig_0x783f8c();
             x0 = (int64_t)(props_1_1);
-            if (((int32_t)(*(int32_t*)((char*)(x0) + 0x24c))) == 1) {
-                x8 = (int64_t)(this->ptr_20);
-                x9 = (int64_t)(this->ptr_18);
+            if (((int32_t)(x0->m_state)) == 1) {
+                x8 = (int64_t)(this->m_coconutOwned_end);
+                x9 = (int64_t)(this->m_coconutOwned);
                 if (x9 != x8) {
                     x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
                     if ((uint64_t)(x10) < (uint64_t)(8)) {
@@ -459,10 +451,10 @@ public:
                         return x0;
                     }
                 }
-                auto call_10_1 = sub_df47d4(this);
-                x0 = (int64_t)(call_10_1);
+                BowlingBulbProps* props_10_1 = Get_BowlingBulbProps_0xdf47d4(this);
+                x0 = (int64_t)(props_10_1);
                 x20 = (int64_t)(*(int64_t*)(&g_data_0x256a010));
-                s8 = (float)((*(float*)((char*)(call_10_1) + 0x1c8) + this->f32_10));
+                s8 = (float)((props_10_1->AmmoRefreshTime + this->m_lastCoconutCreation));
                 if (x20 == 0) {
                     auto call_11_1 = operator_new@plt(104);
                     auto call_11_2 = memset@plt(call_11_1, 0, 104);
@@ -480,12 +472,12 @@ public:
                         *(int64_t*)(call_14_1) = &vtable_TimeMgr;
                         x20 = (int64_t)(call_14_1);
                     }
-                    this->i32_10 = ((int32_t)(*(int32_t*)((char*)(x20) + 0x24)));
-                    auto call_15_1 = sub_df47d4(this);
-                    x0 = (int64_t)(call_15_1);
-                    x8 = (int64_t)(*(int32_t*)((char*)(call_15_1) + 0x1c4));
-                    x9 = (int64_t)(this->ptr_20);
-                    x10 = (int64_t)(this->ptr_18);
+                    this->m_lastCoconutCreation = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x24)))));
+                    BowlingBulbProps* props_15_1 = Get_BowlingBulbProps_0xdf47d4(this);
+                    x0 = (int64_t)(props_15_1);
+                    x8 = (int64_t)(props_15_1->MaxAmmo);
+                    x9 = (int64_t)(this->m_coconutOwned_end);
+                    x10 = (int64_t)(this->m_coconutOwned);
                     if (x10 != x9) {
                         x11 = (int64_t)((((uint64_t)(((x9 - 4) - x10)) >> 2) + 1));
                         if ((uint64_t)(x11) >= (uint64_t)(8)) goto loc_df4dc4;
@@ -541,8 +533,8 @@ public:
         int64_t x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x19 = 0;
         float s0 = 0.0f;
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
-        x8 = (int64_t)(this->ptr_20);
-        x9 = (int64_t)(this->ptr_18);
+        x8 = (int64_t)(this->m_coconutOwned_end);
+        x9 = (int64_t)(this->m_coconutOwned);
         if (x9 != x8) {
             x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
             if ((uint64_t)(x10) >= (uint64_t)(8)) goto loc_df61b0;
@@ -551,8 +543,8 @@ public:
         }
         x19 = 0;
         loc_df6214:
-        auto call_8_1 = sub_df47d4();
-        return (((int32_t)x19) < ((int32_t)(*(int32_t*)((char*)(call_8_1) + 0x1c4))));
+        BowlingBulbProps* props_8_1 = Get_BowlingBulbProps_0xdf47d4();
+        return (((int32_t)x19) < ((int32_t)(props_8_1->MaxAmmo)));
         loc_df61b0:
         int64_t prev_x9_4 = x9;
         x9 = (int64_t)((x9 + ((x10 & 0x7ffffffffffffff8) << 2)));
@@ -591,10 +583,10 @@ public:
         int64_t x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x20 = 0;
         double d0 = 0.0;
         PlantFramework_vfunc_41_0x7c8834(this);
-        auto call_0_2 = sub_df47d4(this);
-        x8 = (int64_t)(*(int32_t*)((char*)(call_0_2) + 0x1c4));
+        BowlingBulbProps* props_0_2 = Get_BowlingBulbProps_0xdf47d4(this);
+        x8 = (int64_t)(props_0_2->MaxAmmo);
         if (((int32_t)(x8)) >= 1) {
-            x9 = (int64_t)(this->ptr_18);
+            x9 = (int64_t)(this->m_coconutOwned);
             if ((uint64_t)(((int32_t)x8)) <= (uint64_t)(7)) {
                 x10 = 0;
             } else {
@@ -623,7 +615,7 @@ public:
         PlantAnimRig* props_8_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x20 = (int64_t)(props_8_1);
         PlantAnimRig_BowlingBulb* cast_vcall_10_1 = rt_dynamic_cast<PlantAnimRig_BowlingBulb>((void*)(x20));
-        *(uint8_t*)((char*)cast_vcall_10_1 + 0x424) = 1;
+        cast_vcall_10_1->m_plantfoodBulbs = 1;
         return sub_df4930(this);
         // 0xdf6230..0xdf6340: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
     }
@@ -631,9 +623,9 @@ public:
     // vtable[42] @ 0xdf613c (52 bytes, 13 instructions)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 4;
+        this->m_plant->m_state = 4;
         auto call_0_1 = PlantFramework_vfunc_42_0x7c8cc4(this);
-        *(int32_t*)((char*)(this->m_plant) + 0xd0) = 0;
+        this->m_plant->m_launchTime = 0;
         return call_0_1;
         // 0xdf613c..0xdf6170: 13 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -647,10 +639,10 @@ public:
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
         int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)(this->ptr_18);
-        x9 = (int64_t)(*(int32_t*)(this->ptr_18));
+        x8 = (int64_t)(this->m_coconutOwned);
+        x9 = (int64_t)(*(int32_t*)(this->m_coconutOwned));
         x19 = (int64_t)(this);
-        if (((int32_t)(*(int32_t*)(x0->ptr_18))) != 2) {
+        if (((int32_t)(*(int32_t*)(x0->m_coconutOwned))) != 2) {
             if (((int32_t)x9) != 1) goto loc_df5a0c;
             x20 = 0;
             goto loc_df5a10;
@@ -674,8 +666,8 @@ public:
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_28);
         RtWeakPtr_Reset_0x14d9154(&local_20);
-        x8 = (int64_t)(this->ptr_20);
-        x9 = (int64_t)(this->ptr_18);
+        x8 = (int64_t)(this->m_coconutOwned_end);
+        x9 = (int64_t)(this->m_coconutOwned);
         if (x9 != x8) {
             x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
             if ((uint64_t)(x10) >= (uint64_t)(8)) goto loc_df5bb4;
@@ -687,7 +679,7 @@ public:
         PlantAnimRig* props_31_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x19 = (int64_t)(props_31_1);
         PlantAnimRig_BowlingBulb* cast_vcall_33_1 = rt_dynamic_cast<PlantAnimRig_BowlingBulb>((void*)(x19));
-        *(uint8_t*)((char*)cast_vcall_33_1 + 0x424) = ((int32_t)x21);
+        cast_vcall_33_1->m_plantfoodBulbs = ((int32_t)x21);
         x0 = (int64_t)((cast_vcall_33_1 != nullptr));
         do {
             return x0;
@@ -759,10 +751,10 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x12 = 0, x13 = 0, x14 = 0, x15 = 0, x16 = 0;
         float s0 = 0.0f;
         double d0 = 0.0, d1 = 0.0, d2 = 0.0, d3 = 0.0, d4 = 0.0;
-        auto call_0_1 = sub_df47d4(this);
-        x0 = (int64_t)(call_0_1);
-        x8 = (int64_t)(this->ptr_20);
-        x10 = (int64_t)(this->ptr_18);
+        BowlingBulbProps* props_0_1 = Get_BowlingBulbProps_0xdf47d4(this);
+        x0 = (int64_t)(props_0_1);
+        x8 = (int64_t)(this->m_coconutOwned_end);
+        x10 = (int64_t)(this->m_coconutOwned);
         if (x10 != x8) {
             x9 = (int64_t)(*(int32_t*)((char*)(x0) + 0x1c4));
             x11 = (int64_t)(((uint64_t)(((x8 - 4) - x10)) >> 2));
@@ -864,10 +856,10 @@ public:
         }
         auto call_5_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)), "plantfood3", 10);
         if (((int32_t)(call_5_1)) == 0) {
-            auto call_6_1 = sub_df47d4(this);
-            x8 = (int64_t)(*(int32_t*)((char*)(call_6_1) + 0x1c4));
-            x9 = (int64_t)(this->ptr_20);
-            x10 = (int64_t)(this->ptr_18);
+            BowlingBulbProps* props_6_1 = Get_BowlingBulbProps_0xdf47d4(this);
+            x8 = (int64_t)(props_6_1->MaxAmmo);
+            x9 = (int64_t)(this->m_coconutOwned_end);
+            x10 = (int64_t)(this->m_coconutOwned);
             if (x10 == x9) goto loc_df6c4c;
             x11 = (int64_t)((((uint64_t)(((x9 - 4) - x10)) >> 2) + 1));
             if ((uint64_t)(x11) >= (uint64_t)(8)) goto loc_df6c5c;
@@ -876,8 +868,8 @@ public:
         }
         loc_df6b20: // loop header
         sub_df4930(this);
-        x8 = (int64_t)(this->ptr_20);
-        x9 = (int64_t)(this->ptr_18);
+        x8 = (int64_t)(this->m_coconutOwned_end);
+        x9 = (int64_t)(this->m_coconutOwned);
         if (x9 != x8) {
             x10 = (int64_t)((((uint64_t)(((x8 - 4) - x9)) >> 2) + 1));
             if ((uint64_t)(x10) >= (uint64_t)(8)) goto loc_df6b5c;
@@ -889,7 +881,7 @@ public:
         PlantAnimRig* props_23_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x19 = (int64_t)(props_23_1);
         PlantAnimRig_BowlingBulb* cast_vcall_25_1 = rt_dynamic_cast<PlantAnimRig_BowlingBulb>((void*)(x19));
-        *(uint8_t*)((char*)cast_vcall_25_1 + 0x424) = ((int32_t)x21);
+        cast_vcall_25_1->m_plantfoodBulbs = ((int32_t)x21);
         return (cast_vcall_25_1 != nullptr);
         loc_df6a64:
         auto call_9_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)), "reload2", 7);
@@ -899,7 +891,7 @@ public:
             if (((int32_t)(call_10_1)) != 0) goto loc_df6b20;
         }
         loc_df6aa0:
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 4;
+        this->m_plant->m_state = 4;
         PlantAnimRig* props_11_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         x20 = (int64_t)(props_11_1);
         PlantAnimRig_BowlingBulb* cast_vcall_13_1 = rt_dynamic_cast<PlantAnimRig_BowlingBulb>((void*)(x20));
@@ -990,9 +982,9 @@ public:
     // vtable[116] @ 0xdf4bf8 (40 bytes, 10 instructions)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
     virtual auto vfunc_116(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        auto call_0_1 = sub_df47d4(this);
-        this->i32_30 = ((int32_t)(*(int32_t*)((char*)(call_0_1) + 0x1cc)));
-        return call_0_1;
+        BowlingBulbProps* props_0_1 = Get_BowlingBulbProps_0xdf47d4(this);
+        this->m_currentRegenOrder = ((int32_t)(props_0_1->RegenOrder));
+        return props_0_1;
         // 0xdf4bf8..0xdf4c20: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -1076,28 +1068,40 @@ public:
         // 0x7d8838..0x7d8a80: 146 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 33 basic blocks (5 unwind)
     }
 
-    // helper @ 0xdf3934 (192 bytes, 48 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0xdf3d28 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    static auto sub_df3934(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantBowlingBulb_getRtClass_0xdf3d28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BowlingBulbProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xdf39fc, 464, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586000) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantBowlingBulb", call_1_2, &PlantBowlingBulb_construct_0xdf3df8);
+            PlantBowlingBulb_registerClass_0xdf3e50();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
         }
         return x0;
-        // 0xdf3934..0xdf39f4: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xdf3d28..0xdf3d90: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xdf3e50 (1192 bytes, 298 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xdf3df8 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    static auto sub_df3e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantBowlingBulb_construct_0xdf3df8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(56);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PlantBowlingBulb;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        return call_0_1;
+        // 0xdf3df8..0xdf3e50: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xdf3e50 (1192 bytes, 298 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto PlantBowlingBulb_registerClass_0xdf3e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_19 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
         local_0 = 0;
@@ -1252,7 +1256,7 @@ public:
             x0 = (int64_t)(call_36_1);
             if (x0 != 0) {
                 sso_18 = "PlantBowlingBulb";
-                auto vcall_37_1 = x0->vfunc_5(&sso_18, g_data_0xdf4300, 56, 0);
+                auto vcall_37_1 = x0->vfunc_5(&sso_18, &PlantBowlingBulb_buildSymbols_0xdf4300, 56, 0);
                 x0 = (int64_t)(vcall_37_1);
             }
         }
@@ -1260,9 +1264,63 @@ public:
         // 0xdf3e50..0xdf42f8: 298 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 64 basic blocks (8 unwind)
     }
 
+    // helper @ 0xdf4300 (860 bytes, 215 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
+    static auto PlantBowlingBulb_buildSymbols_0xdf4300(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586000) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantBowlingBulb", call_1_2, &PlantBowlingBulb_construct_0xdf3df8);
+            PlantBowlingBulb_registerClass_0xdf3e50();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586000) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantBowlingBulb", call_3_2, &PlantBowlingBulb_construct_0xdf3df8);
+            PlantBowlingBulb_registerClass_0xdf3e50();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586000));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_lastCoconutCreation";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 16, vcall_6_2);
+        sso_20 = "m_coconutOwned";
+        std::string sso_8 = "std::vector<int>";
+        auto call_8_1 = sub_5cfcd0(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &sso_20, 24, call_8_1);
+        local_30 = 0;
+        local_8 = 0;
+        local_8 = 42;
+        sso_20 = "m_currentRegenOrder";
+        local_20 = 38;
+        sso_8 = "BowlingBulbRegenOrder";
+        auto call_12_1 = sub_161b22c(arg0, &sso_8);
+        auto vcall_12_2 = arg0->vfunc_13(arg1, &local_20, 48, call_12_1);
+        x0 = (int64_t)(vcall_12_2);
+        if (((local_20) & 1) != 0) {
+            auto call_15_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_15_1);
+        }
+        return x0;
+        // 0xdf4300..0xdf465c: 215 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 26 basic blocks (1 unwind)
+    }
+
     // helper @ 0xdf47d4 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    auto sub_df47d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_BowlingBulbProps_0xdf47d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -1310,7 +1368,7 @@ public:
                         loc_df4a14:
                         *(uint8_t*)((char*)(x24) + x22) = 0;
                     }
-                    auto call_11_1 = sub_9db8d0(x20, &local_10, (((int32_t)(((int32_t*)(this->ptr_18))[x21 ])) != 0));
+                    auto call_11_1 = sub_9db8d0(x20, &local_10, (((int32_t)(((int32_t*)(this->m_coconutOwned))[x21 ])) != 0));
                     x0 = (int64_t)(call_11_1);
                     if (((local_10) & 1) != 0) {
                         auto call_12_1 = operator_delete@plt(local_20);
@@ -1352,10 +1410,10 @@ public:
     auto sub_df4f9c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x20 = 0, x21 = 0;
         int64_t local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0;
-        auto v0_1 = ((int32_t)(this->i32_30) / 9);
-        x8 = (int64_t)(this->i32_30);
-        x9 = (int64_t)(this->ptr_18);
-        x10 = (int64_t)((this->ptr_18 + (((int64_t)(int32_t)(((int32_t)(v0_1)))) << 2)));
+        auto v0_1 = ((int32_t)(this->m_currentRegenOrder) / 9);
+        x8 = (int64_t)(this->m_currentRegenOrder);
+        x9 = (int64_t)(this->m_coconutOwned);
+        x10 = (int64_t)((this->m_coconutOwned + (((int64_t)(int32_t)(((int32_t)(v0_1)))) << 2)));
         x20 = (int64_t)(v0_1);
         if (((int32_t)(*(int32_t*)((x9 + (((int64_t)(int32_t)(((int32_t)(x20)))) << 2))))) != 0) {
             auto v1_1 = ((int64_t)(int32_t)(((int32_t)((((int32_t)x8) - ((int32_t)((((int32_t)x20) + (((int32_t)x20) << 3)))))))) * (int64_t)(int32_t)(0x55555556));
@@ -1390,7 +1448,7 @@ public:
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_28);
         auto call_11_2 = RtWeakPtr_Reset_0x14d9154(&local_20);
-        *(int32_t*)((char*)(this->m_plant) + 0x9c) = 10;
+        this->m_plant->m_state = 10;
         x0 = (int64_t)(call_11_2);
         return x0;
         // 0xdf4f9c..0xdf520c: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 23 basic blocks (3 unwind)
@@ -1654,36 +1712,6 @@ public:
         loc_df68ac:
         return x0;
         // 0xdf65fc..0xdf69a4: 234 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 58 basic blocks (10 unwind)
-    }
-
-    // helper @ 0xdf6e10 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0dc62ec-0e00cac.asm | functions_cpp/libPVZ2_0dc62ec-0e00cac.cpp
-    static auto sub_df6e10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("PlantAnimRig_BowlingBulb") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("PlantAnimRig_BowlingBulb");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xdf6ef8, 1064, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xdf6e10..0xdf6ef0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0x1032bec (324 bytes, 81 instructions, role=helper_d1, classCallers=1)

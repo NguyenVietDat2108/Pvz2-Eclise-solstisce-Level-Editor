@@ -29671,7 +29671,7 @@ auto sub_16b85d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullpt
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a5d30));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a5d30) = call_1_1;
             auto call_1_2 = sub_1631774();
             auto vcall_1_3 = call_1_1->vfunc_8("PrimeFont", call_1_2, g_data_0x16b8648);

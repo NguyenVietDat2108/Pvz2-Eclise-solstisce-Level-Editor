@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkApplyCondition | VTable: 0x24c98b8 (21 virtual slots) | type_info 0x24c9960
+// Class: PennyPerkApplyCondition | VTable: 0x24c98b8 (21 virtual slots) | type_info 0x24c9960 | sizeof: 0x28 (40 bytes)
 // C++ name: PennyPerkApplyCondition
 // Inheritance (RTTI primary bases): PennyPerkApplyCondition -> PennyPerkTimedEffect -> PennyPerk -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,12 @@
 
 class PennyPerkApplyCondition : public PennyPerkTimedEffect {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_10; // +0x10
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_perkLevel; // +0x10 (PennyPerk :: long, default=0)
+    uint64_t m_props; // +0x18 (PennyPerk :: RtWeakPtr<PennyPerkProperties>)
+    bool m_activated; // +0x20 (PennyPerk :: bool, default=false)
+    float m_nextUpdateTime; // +0x24 (PennyPerkTimedEffect :: float)
 
     // vtable[0] @ 0x137951c (104 bytes, 26 instructions)
     // strings: ["PennyPerkApplyCondition"]
@@ -18,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591da0) = call_1_1;
-            auto call_1_2 = sub_1374a44();
-            call_1_1->vfunc_8("PennyPerkApplyCondition", call_1_2, g_data_0x1379584);
-            sub_1379604();
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkApplyCondition", call_1_2, &PennyPerkApplyCondition_construct_0x1379584);
+            PennyPerkApplyCondition_registerClass_0x1379604();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
         }
         return x0;
@@ -61,48 +65,22 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f;
         int64_t local_8 = 0;
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_props);
         auto call_4_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_4_2);
         x21 = (int64_t)TimeMgr::GetInstance();
         s0 = (float)(((TimeMgr*)(x21))->m_curTime);
-        s1 = (float)(*(float*)((char*)(*(int64_t*)((char*)(x20) + 0xb8)) + (this->i32_10 << 2)));
+        s1 = (float)(*(float*)((char*)(*(int64_t*)((char*)(x20) + 0xb8)) + (this->m_perkLevel << 2)));
         return (s0 + s1);
         // 0x1379fdc..0x137a11c: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6619ac (368 bytes, 92 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_6619ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_661b1c(arg0);
-        sub_1232824(call_0_1, arg1, 2);
-        sub_ac4638(call_0_1, 1);
-        *(int32_t*)((char*)(arg0) + 0x28) = 2;
-        x0 = (int64_t)((arg0 + 48));
-        if (x0 != arg1) {
-            auto v1_1 = (((((int32_t)(*(uint8_t*)(arg1))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)(arg1)) >> 1) : *(int64_t*)((char*)(arg1) + 0x8));
-            sub_5afa28(x0, (((((int32_t)(*(uint8_t*)(arg1))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x10) : (arg1 + 1)), v1_1);
-        }
-        *(float*)((char*)(arg0) + 0x48) = farg0;
-        *(float*)((char*)(arg0) + 0x4c) = farg1;
-        auto call_2_1 = sub_14ceebc();
-        auto v2_2 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_2_1) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
-        auto v2_3 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_2_1) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
-        auto v2_4 = *(int64_t*)((char*)(call_2_1) + (((*(int64_t*)((char*)(call_2_1) + 0x1380) + 1) - (((uint64_t)(v2_2) >> 1) * 624)) << 3));
-        auto v2_5 = *(int64_t*)((char*)(call_2_1) + (((*(int64_t*)((char*)(call_2_1) + 0x1380) + 397) - (((uint64_t)(v2_3) >> 1) * 624)) << 3));
-        auto v2_6 = ((v2_4 & 0x7ffffffe) | (*(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3)) & 0xffffffff80000000));
-        *(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3)) = ((((-((int32_t)((((int32_t)(v2_4)) & 1)))) & 0x9908b0df) ^ v2_5) ^ ((uint64_t)(v2_6) >> 1));
-        *(int64_t*)((char*)(call_2_1) + 0x1380) = ((*(int64_t*)((char*)(call_2_1) + 0x1380) + 1) - (((uint64_t)(v2_2) >> 1) * 624));
-        auto v2_7 = (((uint64_t)(*(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3))) >> 11) & 0xffffffff);
-        auto v2_8 = (0x9d2c5680 & ((v2_7 ^ *(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3))) << 7));
-        auto v2_9 = (0xefc60000 & ((v2_8 ^ (v2_7 ^ *(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3)))) << 15));
-        auto v2_10 = (v2_9 ^ (v2_8 ^ (v2_7 ^ *(int64_t*)((char*)(call_2_1) + (*(int64_t*)((char*)(call_2_1) + 0x1380) << 3)))));
-        float fv2_11 = ((*(float*)((char*)(arg0) + 0x4c) - *(float*)((char*)(arg0) + 0x48)) * ((((float)((uint64_t)((v2_10 ^ ((uint64_t)(v2_10) >> 18))))) * 2.3283064e-10f) + 0.0f));
-        *(float*)((char*)(arg0) + 0x50) = (*(float*)((char*)(arg0) + 0x48) + fv2_11);
-        return call_2_1;
-        // 0x6619ac..0x661b1c: 92 instructions, 0 as __asm__ (0 UNLIFTED_REG), 1 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    // helper @ 0xc35770 (4 bytes, 1 instructions, role=helper_d3, classCallers=10)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c35770(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xc35770..0xc35774: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xc41d3c (916 bytes, 229 instructions, role=helper_d2, classCallers=6)
@@ -206,55 +184,40 @@ public:
         // 0xc41d3c..0xc420d0: 229 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 45 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1374a44 (176 bytes, 44 instructions, role=helper_d1, classCallers=10)
+    // helper @ 0x13794b4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1374a44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d50));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591d50) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x2591d48));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xd48) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("PennyPerk", call_2_2, g_data_0x1374480);
-                sub_13744f0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd48));
-            }
-            ((auto(*)(...))(x22))(x19, "PennyPerkTimedEffect", x2, g_data_0x1374af8);
-            sub_1374b78();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d50));
-        }
-        return x0;
-        // 0x1374a44..0x1374af4: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1374b78 (204 bytes, 51 instructions, role=helper_d2, classCallers=10)
-    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1374b78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkApplyCondition_getRtClass_0x13794b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PennyPerkTimedEffect";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1374c4c, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591da0) = call_1_1;
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkApplyCondition", call_1_2, &PennyPerkApplyCondition_construct_0x1379584);
+            PennyPerkApplyCondition_registerClass_0x1379604();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
         }
         return x0;
-        // 0x1374b78..0x1374c44: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x13794b4..0x137951c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1379604 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1379584 (128 bytes, 32 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1379604(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PennyPerkApplyCondition_construct_0x1379584(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_PennyPerk;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x18));
+        *(uint8_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkApplyCondition;
+        return call_0_1;
+        // 0x1379584..0x1379604: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1379604 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto PennyPerkApplyCondition_registerClass_0x1379604(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -270,7 +233,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("PennyPerkApplyCondition") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("PennyPerkApplyCondition");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13796ec, 40, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PennyPerkApplyCondition_buildSymbols_0x13796ec, 40, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -282,6 +245,40 @@ public:
         // 0x1379604..0x13796e4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0x13796ec (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto PennyPerkApplyCondition_buildSymbols_0x13796ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591da0) = call_1_1;
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkApplyCondition", call_1_2, &PennyPerkApplyCondition_construct_0x1379584);
+            PennyPerkApplyCondition_registerClass_0x1379604();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2591da0) = call_3_1;
+            auto call_3_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_3_1->vfunc_8("PennyPerkApplyCondition", call_3_2, &PennyPerkApplyCondition_construct_0x1379584);
+            PennyPerkApplyCondition_registerClass_0x1379604();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2591da0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PennyPerkTimedEffect";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x13796ec..0x137987c: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
     // helper @ 0x1379880 (1884 bytes, 471 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
     auto sub_1379880(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -289,9 +286,9 @@ public:
         float s8 = 0.0f;
         double d8 = 0.0;
         int64_t local_10 = 0, local_18 = 0;
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_props);
         x8 = (int64_t)(*(int64_t*)((char*)(x20) + 0x118));
-        x9 = (int64_t)(this->i32_10);
+        x9 = (int64_t)(this->m_perkLevel);
         if ((uint64_t)(((int64_t)((*(int64_t*)((char*)(x20) + 0x120) - x8)) >> 2)) > (uint64_t)(x9)) {
             x10 = (int64_t)(*(int64_t*)((char*)(x20) + 0x130));
             if ((uint64_t)(((int64_t)((*(int64_t*)((char*)(x20) + 0x138) - x10)) >> 2)) > (uint64_t)(x9)) {
@@ -357,7 +354,7 @@ public:
                                                     if (((int32_t)(x8)) == 23) goto loc_1379d30;
                                                     if (((int32_t)x8) == 27) goto loc_1379ce4;
                                                     if (((int32_t)x8) == 57) goto loc_1379ec4;
-                                                    x8 = (int64_t)(this->i32_10);
+                                                    x8 = (int64_t)(this->m_perkLevel);
                                                     x9 = (int64_t)(*(int64_t*)((char*)(x20) + 0xd0));
                                                     if (x9 == *(int64_t*)((char*)(x20) + 0xd8)) goto loc_1379e04;
                                                     x26 = (int64_t)(*(int32_t*)((char*)(x9) + (x8 << 2)));

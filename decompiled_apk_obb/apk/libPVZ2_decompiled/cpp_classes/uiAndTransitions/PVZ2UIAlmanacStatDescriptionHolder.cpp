@@ -127,12 +127,46 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1692f08 (16 bytes, 4 instructions, role=helper_d1, classCallers=9)
-    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
-    static auto sub_1692f08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        *(int64_t*)(sret_x8) = *(int64_t*)((arg0 + 452));
+    // helper @ 0x5f8998 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=14)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto ProfilesDialog_0xb8_vfunc_2_0x5f8998(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
-        // 0x1692f08..0x1692f18: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+        // 0x5f8998..0x5f899c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x916810 (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto PVZ2UIAlmanacStatDescriptionHolder_0xb8_vfunc_0_0x916810(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xb8)) = &vtable_PVZ2UIAlmanacStatDescriptionHolder;
+        this->vtable = (&vtable_PVZ2UIAlmanacStatDescriptionHolder + 784);
+        Sexy_WidgetContainer_vfunc_16_0x163e40c((this - 0xb8), 1, 1);
+        return Sexy_Widget_vfunc_2_0x14cbea0((this - 0xb8));
+        // 0x916810..0x91686c: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9168cc (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto PVZ2UIAlmanacStatDescriptionHolder_0xb8_vfunc_1_0x9168cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0xb8)) = &vtable_PVZ2UIAlmanacStatDescriptionHolder;
+        this->vtable = (&vtable_PVZ2UIAlmanacStatDescriptionHolder + 784);
+        Sexy_WidgetContainer_vfunc_16_0x163e40c((this - 0xb8), 1, 1);
+        Sexy_Widget_vfunc_2_0x14cbea0((this - 0xb8));
+        return operator_delete@plt((this - 0xb8));
+        // 0x9168cc..0x916930: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x919dbc (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto PVZ2UIAlmanacStatDescriptionHolder_0xb8_vfunc_3_0x919dbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x919dbc..0x919dc0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x919dc0 (4 bytes, 1 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto PVZ2UIAlmanacStatDescriptionHolder_0xb8_vfunc_4_0x919dc0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x919dc0..0x919dc4: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x1692f18 (16 bytes, 4 instructions, role=helper_d1, classCallers=4)

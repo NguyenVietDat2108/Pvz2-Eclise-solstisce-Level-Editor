@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: QueuedActions | VTable: 0x24bc910 (7 virtual slots) | type_info 0x24bc9d0
+// Class: QueuedActions | VTable: 0x24bc910 (7 virtual slots) | type_info 0x24bc9d0 | sizeof: 0x58 (88 bytes)
 // C++ name: QueuedActions
 // Inheritance (RTTI primary bases): QueuedActions -> Sexy::RtObject
 // Output group: other
@@ -19,10 +19,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd80));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258fd80) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("QueuedActions", call_1_2, g_data_0x12ceaa0);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("QueuedActions", call_1_2, &QueuedActions_construct_0x12ceaa0);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd80));
         }
         return x0;
@@ -105,6 +105,42 @@ public:
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
         // 0x12cec14..0x12cecb4: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x12ce9d8 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto QueuedActions_getRtClass_0x12ce9d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd80));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fd80) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("QueuedActions", call_1_2, &QueuedActions_construct_0x12ceaa0);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd80));
+        }
+        return x0;
+        // 0x12ce9d8..0x12cea3c: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12ceaa0 (112 bytes, 28 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto QueuedActions_construct_0x12ceaa0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(88);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)(call_0_1) = &vtable_QueuedActions;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = &vtable_Sexy_Delegate0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x50) = 0;
+        return call_0_1;
+        // 0x12ceaa0..0x12ceb10: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24bc910) ---

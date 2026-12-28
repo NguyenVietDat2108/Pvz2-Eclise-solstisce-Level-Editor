@@ -78,7 +78,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x60) = x24;
                 *(int64_t*)((char*)(call_2_1) + 0x68) = (call_2_1 + 0x70);
                 *(int64_t*)((char*)(x22) + 0x520) = call_2_1;
-                auto call_2_3 = sub_1639f80();
+                auto call_2_3 = RtObject_getRtClass_0x1639f80();
                 Sexy_RtClass_vfunc_8_0x163ac20(call_2_1, "ResourceInfo", call_2_3, g_data_0x1640aec);
                 x2 = (int64_t)(*(int64_t*)((char*)(x22) + 0x520));
             }
@@ -88,6 +88,16 @@ public:
         }
         return x0;
         // 0x1641a14..0x1641b30: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1641b34 (80 bytes, 20 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1641b34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_164f978();
+        *(int64_t*)(call_0_1) = &vtable_Sexy_ResourceInfoTypes_PrimeFontRes;
+        return call_0_1;
+        // 0x1641b34..0x1641b84: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0x1641b84 (192 bytes, 48 instructions, role=helper_d3, classCallers=2)
@@ -135,7 +145,7 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a5d30));
         if (x0 == 0) {
-            auto call_1_1 = sub_1631720();
+            auto call_1_1 = ResourceClass_construct_0x1631720();
             *(int64_t*)(&g_data_0x25a5d30) = call_1_1;
             auto call_1_2 = sub_1631774();
             call_1_1->vfunc_8("PrimeFont", call_1_2, g_data_0x16b8648);
@@ -146,6 +156,37 @@ public:
         }
         return x0;
         // 0x16b85d0..0x16b8644: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x16b8648 (64 bytes, 16 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
+    static auto sub_16b8648(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(192);
+        sub_16b86b8();
+        return call_0_1;
+        // 0x16b8648..0x16b8688: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x16b86b8 (212 bytes, 53 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_168f714-16ca164.asm | functions_cpp/libPVZ2_168f714-16ca164.cpp
+    static auto sub_16b86b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)(arg0) = &vtable_Sexy_BaseResource;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x8));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 16));
+        *(float*)((char*)(arg0) + 0x78) = 1.0f;
+        *(float*)((char*)(arg0) + 0x7c) = 1.0f;
+        *(double*)((char*)(arg0) + 0x80) = simd_splat_imm(0xff000000ffffffff);
+        *(int32_t*)((char*)(arg0) + 0x88) = -1;
+        *(int64_t*)((char*)(arg0) + 0x58) = 0;
+        *(int64_t*)((char*)(arg0) + 0x68) = 0;
+        *(int64_t*)((char*)(arg0) + 0x70) = 0;
+        *(uint16_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = &vtable_Sexy_PrimeFont;
+        *(double*)((char*)(arg0) + 0x60) = 0.007812501972694008 /* rodata 0x1c5f720: f32x2={400.0f, 1.0f} */;
+        auto call_0_4 = sub_153c19c((arg0 + 144));
+        return call_0_4;
+        // 0x16b86b8..0x16b878c: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24e5c90) ---

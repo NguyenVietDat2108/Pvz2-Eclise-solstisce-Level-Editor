@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SunBombChallengeModule | VTable: 0x24989d8 (19 virtual slots) | type_info 0x2498a70
+// Class: SunBombChallengeModule | VTable: 0x24989d8 (19 virtual slots) | type_info 0x2498a70 | sizeof: 0x28 (40 bytes)
 // C++ name: SunBombChallengeModule
 // Inheritance (RTTI primary bases): SunBombChallengeModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModule)
@@ -8,10 +8,12 @@
 
 class SunBombChallengeModule : public LevelModule {
 public:
-    // Member Fields (3 RtClass / accessed offsets):
-    uint8_t u8_18; // +0x18
-    int32_t i32_1c; // +0x1c
-    int32_t i32_20; // +0x20
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+    bool m_tutorialActive; // +0x18 (SunBombChallengeModule :: bool)
+    int32_t m_totalExplodedBombs; // +0x1c (SunBombChallengeModule :: long)
+    int32_t m_consecutiveExplodedIneffectiveBombs; // +0x20 (SunBombChallengeModule :: long)
 
     // vtable[0] @ 0x1120640 (104 bytes, 26 instructions)
     // strings: ["SunBombChallengeModule"]
@@ -20,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b708));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b708) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("SunBombChallengeModule", call_1_2, g_data_0x11206a8);
-            sub_1120720();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("SunBombChallengeModule", call_1_2, &SunBombChallengeModule_construct_0x11206a8);
+            SunBombChallengeModule_registerClass_0x1120720();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b708));
         }
         return x0;
@@ -96,15 +98,145 @@ public:
         auto call_2_1 = sub_8bf6fc();
         std::string sso_0 = "nar_sunbomb_tutorial";
         auto call_2_2 = sub_1246048(call_2_1, sp);
-        this->u8_18 = ((int32_t)((((int32_t)((~((int32_t)(call_2_2))))) & 1)));
+        this->m_tutorialActive = ((int32_t)((((int32_t)((~((int32_t)(call_2_2))))) & 1)));
         x0 = (int64_t)(call_2_2);
-        this->i32_1c = 0;
-        this->i32_20 = 0;
+        this->m_totalExplodedBombs = 0;
+        this->m_consecutiveExplodedIneffectiveBombs = 0;
         return x0;
         // 0x1120ad4..0x1120bd8: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x64c398 (4 bytes, 1 instructions, role=helper_d1, classCallers=6)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_64c398(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x64c398..0x64c39c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x650914 (104 bytes, 26 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_650914(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        *(int32_t*)((char*)(arg0) + 0x168) = 0;
+        x0 = (int64_t)(arg0);
+        x20 = (int64_t)TimeMgr::GetInstance();
+        *(int32_t*)((char*)(arg0) + 0x16c) = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+        return x0;
+        // 0x650914..0x65097c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x731c28 (196 bytes, 49 instructions, role=helper_d3, classCallers=10)
+    // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
+    static auto sub_731c28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        sub_14d90fc(sp);
+        sub_68c4cc(arg0, sp, arg2);
+        RtWeakPtr_Reset_0x14d9154(sp);
+        *(int32_t*)((char*)(arg0) + 0x40) = 0;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = &vtable_Sexy_Delegate1_StandaloneEffect;
+        *(int64_t*)((char*)(arg0) + 0x28) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x50) = 0;
+        auto call_0_4 = sub_7329bc(arg0);
+        x0 = (int64_t)(call_0_4);
+        return x0;
+        // 0x731c28..0x731cec: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xa7f9f4 (232 bytes, 58 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a7f9f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 328));
+        return x19;
+        // 0xa7f9f4..0xa7fadc: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xa80360 (624 bytes, 156 instructions, role=helper_d3, classCallers=2)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a80360(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0;
+        int64_t local_10 = 0, local_18 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_8 = 0;
+        auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(arg0);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (arg0 + 464), /* sret_x8= */ &local_18);
+        auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(&local_18);
+        x20 = (int64_t)((arg0 + 464));
+        x21 = (int64_t)(call_0_1);
+        if (((call_0_3) & 1) == 0) {
+            auto call_1_1 = RtWeakPtr_GetTableId_0x14d9178(&local_18);
+            auto call_1_2 = RtObjectIdMgr_GetTable_0x14f31a4(x21, ((int32_t)(call_1_1)));
+            x0 = (int64_t)(call_1_2);
+            if (x0 != 0) {
+                auto call_2_1 = RtDbTable_ResolveWeakPtr_0x14ede00(x0, &local_18);
+                x21 = (int64_t)(call_2_1);
+                goto loc_a803d4;
+            }
+        }
+        x21 = 0;
+        loc_a803d4:
+        RtWeakPtr_Reset_0x14d9154(&local_18);
+        std::string sso_18 = "animation3";
+        sub_1232824(x21, &sso_18, 0);
+        x21 = (int64_t)RtWeakPtr_Resolve(x20);
+        RtWeakPtr_InitNull_0x14d90dc(&local_8);
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (arg0 + 8));
+        sub_14d90fc(&local_10, &local_8);
+        sso_18 = "onBeamAnimDone_Destroy";
+        sub_731c28(&local_30, &local_10, &sso_18);
+        sub_ac4644(x20, &local_30);
+        if (((local_38) & 1) != 0) {
+            operator_delete@plt(local_48);
+        }
+        RtWeakPtr_Reset_0x14d9154(&local_30);
+        RtWeakPtr_Reset_0x14d9154(&local_10);
+        auto call_14_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_14_2);
+        return x0;
+        // 0xa80360..0xa805d0: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 33 basic blocks (6 unwind)
+    }
+
+    // helper @ 0xa80618 (16 bytes, 4 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a80618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x1d8))) == 0);
+        // 0xa80618..0xa80628: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa80628 (456 bytes, 114 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a80628(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0;
+        int64_t local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_8 = 0;
+        sub_650914(arg0);
+        auto call_0_2 = sub_a7f9f4(arg0);
+        local_28 = 0;
+        local_18 = 12;
+        sub_1232824(call_0_2, &local_18, 0);
+        x20 = (int64_t)(call_0_2);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        RtWeakPtr_InitNull_0x14d90dc(&local_8);
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (arg0 + 8));
+        sub_14d90fc(&local_10, &local_8);
+        std::string sso_18 = "onAnimDone_Explode";
+        sub_731c28(&local_30, &local_10, &sso_18);
+        sub_ac4644(x20, &local_30);
+        if (((local_38) & 1) != 0) {
+            operator_delete@plt(local_48);
+        }
+        RtWeakPtr_Reset_0x14d9154(&local_30);
+        RtWeakPtr_Reset_0x14d9154(&local_10);
+        RtWeakPtr_Reset_0x14d9154(&local_8);
+        auto call_6_3 = sub_a80360(arg0);
+        *(uint8_t*)((char*)(arg0) + 0x1d8) = 1;
+        x0 = (int64_t)(call_6_3);
+        return x0;
+        // 0xa80628..0xa807f0: 114 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 20 basic blocks (3 unwind)
+    }
+
     // helper @ 0xaa4148 (56 bytes, 14 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa4148(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -120,9 +252,58 @@ public:
         // 0xaa4148..0xaa4180: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 2 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1120720 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xac4644 (128 bytes, 32 instructions, role=helper_d3, classCallers=10)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto sub_ac4644(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = RtWeakPtr_CopyAssign_0x14d920c((arg0 + 64));
+        x0 = (int64_t)(call_0_1);
+        if ((arg0 + 64) != arg1) {
+            auto v1_1 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x8))) & 1) != 0) ? *(int64_t*)((char*)(arg1) + 0x18) : ((arg1 + 8) + 1));
+            auto v1_2 = (((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x8))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(arg1) + 0x8)) >> 1) : *(int64_t*)((char*)(arg1) + 0x10));
+            auto call_1_3 = sub_5afa28((arg0 + 72), v1_1, v1_2);
+            x0 = (int64_t)(call_1_3);
+        }
+        *(__int128*)((char*)(arg0) + 0x74) = *(__int128*)((char*)(arg1) + 0x34);
+        *(__int128*)((char*)(arg0) + 0x68) = *(__int128*)((char*)(arg1) + 0x28);
+        *(int64_t*)((char*)(arg0) + 0x88) = *(int64_t*)((char*)(arg1) + 0x48);
+        *(uint8_t*)((char*)(arg0) + 0x90) = ((int32_t)(*(uint8_t*)((char*)(arg1) + 0x50)));
+        return *(__int128*)((char*)(arg1) + 0x28);
+        // 0xac4644..0xac46c4: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11205d8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1120720(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SunBombChallengeModule_getRtClass_0x11205d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b708));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b708) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("SunBombChallengeModule", call_1_2, &SunBombChallengeModule_construct_0x11206a8);
+            SunBombChallengeModule_registerClass_0x1120720();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b708));
+        }
+        return x0;
+        // 0x11205d8..0x1120640: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11206a8 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto SunBombChallengeModule_construct_0x11206a8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_LevelModule;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x10));
+        *(int64_t*)(call_0_1) = &vtable_SunBombChallengeModule;
+        return call_0_1;
+        // 0x11206a8..0x1120720: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1120720 (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto SunBombChallengeModule_registerClass_0x1120720(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -131,7 +312,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "SunBombChallengeModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x11207e8, 40, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &SunBombChallengeModule_buildSymbols_0x11207e8, 40, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -139,2008 +320,367 @@ public:
         // 0x1120720..0x11207e0: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1176220 (13572 bytes, 3393 instructions, role=helper_d3, classCallers=7)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1176220(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_68 = 0, local_70 = 0;
-        *(int64_t*)((arg0 + 0x10)) = 0;
-        *(int64_t*)(arg0) = &vtable_NarrationEventNameMapper;
-        *(int64_t*)((char*)(arg0) + 0x8) = (arg0 + 0x10);
-        *(int64_t*)((char*)(arg0) + 0x18) = 0;
-        local_60 = 0;
-        local_68 = 0;
-        local_50 = 0;
-        local_58 = (int64_t)(((char*)(&local_58) + 8));
-        local_40 = 0;
-        local_48 = 0;
-        auto call_0_1 = operator_new@plt(32, /* sret_x8= */ &local_58);
-        local_50 = (int64_t)(call_0_1);
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-        *(__int128*)((char*)(call_0_1) + 0x9) = *(__int128*)((char*)("nar_pirate_worldmap_intro") + 0x9);
-        *(__int128*)(call_0_1) = *(__int128*)("nar_pirate_worldmap_intro");
-        *(uint8_t*)((char*)(call_0_1) + 0x19) = 0;
-        auto call_0_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x20 = (int64_t)(((char*)(&local_58) + 8));
-        x21 = (int64_t)(*(int64_t*)(call_0_2));
-        x22 = (int64_t)(call_0_2);
-        if (x21 == 0) {
-            auto call_1_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_1_1) + 0x38) = 0;
-            *(int64_t*)(call_1_1) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_1_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_1_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_1_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_1_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_1_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 1;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_7_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_7_1);
-        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-        *(int64_t*)((char*)(call_7_1) + 0x10) = *(int64_t*)((char*)("nar_egypt_worldmap_intro") + 0x10);
-        *(__int128*)(call_7_1) = *(__int128*)("nar_egypt_worldmap_intro");
-        *(uint8_t*)((char*)(call_7_1) + 0x18) = 0;
-        auto call_7_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_7_2));
-        x22 = (int64_t)(call_7_2);
-        if (x21 == 0) {
-            auto call_8_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_8_1) + 0x38) = 0;
-            *(int64_t*)(call_8_1) = 0;
-            *(int64_t*)((char*)(call_8_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_8_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_8_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_8_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_8_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_8_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 2;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        std::string sso_40 = "nar_almanac_intro";
-        auto call_14_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_14_1));
-        x22 = (int64_t)(call_14_1);
-        if (x21 == 0) {
-            auto call_15_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_15_1) + 0x38) = 0;
-            *(int64_t*)(call_15_1) = 0;
-            *(int64_t*)((char*)(call_15_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_15_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_15_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_15_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_15_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_15_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 3;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_21_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_21_1);
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
-        *(__int128*)((char*)(call_21_1) + 0xa) = *(__int128*)((char*)("nar_challenge_branch_intro") + 0xa);
-        *(__int128*)(call_21_1) = *(__int128*)("nar_challenge_branch_intro");
-        *(uint8_t*)((char*)(call_21_1) + 0x1a) = 0;
-        auto call_21_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_21_2));
-        x22 = (int64_t)(call_21_2);
-        if (x21 == 0) {
-            auto call_22_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_22_1) + 0x38) = 0;
-            *(int64_t*)(call_22_1) = 0;
-            *(int64_t*)((char*)(call_22_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_22_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_22_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_22_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_22_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_22_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 4;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_store_intro";
-        auto call_28_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_28_1));
-        x22 = (int64_t)(call_28_1);
-        if (x21 == 0) {
-            auto call_29_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_29_1) + 0x38) = 0;
-            *(int64_t*)(call_29_1) = 0;
-            *(int64_t*)((char*)(call_29_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_29_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_29_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_29_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_29_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_29_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 5;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_35_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_35_1);
-        *(__int128*)((char*)(call_35_1) + 0x9) = *(__int128*)((char*)("nar_cowboy_worldmap_intro") + 0x9);
-        *(__int128*)(call_35_1) = *(__int128*)("nar_cowboy_worldmap_intro");
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_35_1) + 0x19) = 0;
-        auto call_35_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_35_2));
-        x22 = (int64_t)(call_35_2);
-        if (x21 == 0) {
-            auto call_36_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_36_1) + 0x38) = 0;
-            *(int64_t*)(call_36_1) = 0;
-            *(int64_t*)((char*)(call_36_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_36_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_36_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_36_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_36_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_36_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 6;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_yeti_intro";
-        auto call_42_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_42_1));
-        x22 = (int64_t)(call_42_1);
-        if (x21 == 0) {
-            auto call_43_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_43_1) + 0x38) = 0;
-            *(int64_t*)(call_43_1) = 0;
-            *(int64_t*)((char*)(call_43_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_43_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_43_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_43_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_43_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_43_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 7;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_stargate_intro";
-        auto call_49_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_49_1));
-        x22 = (int64_t)(call_49_1);
-        if (x21 == 0) {
-            auto call_50_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_50_1) + 0x38) = 0;
-            *(int64_t*)(call_50_1) = 0;
-            *(int64_t*)((char*)(call_50_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_50_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_50_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_50_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_50_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_50_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 8;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_egypt";
-        auto call_56_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_56_1));
-        x22 = (int64_t)(call_56_1);
-        if (x21 == 0) {
-            auto call_57_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_57_1) + 0x38) = 0;
-            *(int64_t*)(call_57_1) = 0;
-            *(int64_t*)((char*)(call_57_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_57_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_57_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_57_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_57_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_57_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 9;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_cowboy";
-        auto call_63_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_63_1));
-        x22 = (int64_t)(call_63_1);
-        if (x21 == 0) {
-            auto call_64_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_64_1) + 0x38) = 0;
-            *(int64_t*)(call_64_1) = 0;
-            *(int64_t*)((char*)(call_64_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_64_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_64_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_64_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_64_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_64_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 10;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_pirate";
-        auto call_70_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_70_1));
-        x22 = (int64_t)(call_70_1);
-        if (x21 == 0) {
-            auto call_71_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_71_1) + 0x38) = 0;
-            *(int64_t*)(call_71_1) = 0;
-            *(int64_t*)((char*)(call_71_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_71_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_71_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_71_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_71_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_71_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 11;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_egypt_star_intro";
-        auto call_77_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_77_1));
-        x22 = (int64_t)(call_77_1);
-        if (x21 == 0) {
-            auto call_78_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_78_1) + 0x38) = 0;
-            *(int64_t*)(call_78_1) = 0;
-            *(int64_t*)((char*)(call_78_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_78_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_78_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_78_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_78_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_78_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 12;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_powerups";
-        auto call_84_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_84_1));
-        x22 = (int64_t)(call_84_1);
-        if (x21 == 0) {
-            auto call_85_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_85_1) + 0x38) = 0;
-            *(int64_t*)(call_85_1) = 0;
-            *(int64_t*)((char*)(call_85_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_85_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_85_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_85_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_85_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_85_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 13;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_91_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_91_1);
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
-        *(__int128*)((char*)(call_91_1) + 0xe) = *(__int128*)((char*)("nar_cowboy_outro_zomboss_intro") + 0xe);
-        *(__int128*)(call_91_1) = *(__int128*)("nar_cowboy_outro_zomboss_intro");
-        *(uint8_t*)((char*)(call_91_1) + 0x1e) = 0;
-        auto call_91_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_91_2));
-        x22 = (int64_t)(call_91_2);
-        if (x21 == 0) {
-            auto call_92_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_92_1) + 0x38) = 0;
-            *(int64_t*)(call_92_1) = 0;
-            *(int64_t*)((char*)(call_92_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_92_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_92_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_92_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_92_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_92_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 14;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_98_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_98_1);
-        *(__int128*)((char*)(call_98_1) + 0x9) = *(__int128*)((char*)("nar_future_worldmap_intro") + 0x9);
-        *(__int128*)(call_98_1) = *(__int128*)("nar_future_worldmap_intro");
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_98_1) + 0x19) = 0;
-        auto call_98_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_98_2));
-        x22 = (int64_t)(call_98_2);
-        if (x21 == 0) {
-            auto call_99_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_99_1) + 0x38) = 0;
-            *(int64_t*)(call_99_1) = 0;
-            *(int64_t*)((char*)(call_99_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_99_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_99_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_99_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_99_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_99_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 15;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_future";
-        auto call_105_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_105_1));
-        x22 = (int64_t)(call_105_1);
-        if (x21 == 0) {
-            auto call_106_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_106_1) + 0x38) = 0;
-            *(int64_t*)(call_106_1) = 0;
-            *(int64_t*)((char*)(call_106_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_106_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_106_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_106_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_106_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_106_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 16;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_112_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_112_1);
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8ef90: i32x4={33, 0, 27, 0} */;
-        *(__int128*)((char*)(call_112_1) + 0xb) = *(__int128*)((char*)("nar_universe_intro_tutorial") + 0xb);
-        *(__int128*)(call_112_1) = *(__int128*)("nar_universe_intro_tutorial");
-        *(uint8_t*)((char*)(call_112_1) + 0x1b) = 0;
-        auto call_112_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_112_2));
-        x22 = (int64_t)(call_112_2);
-        if (x21 == 0) {
-            auto call_113_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_113_1) + 0x38) = 0;
-            *(int64_t*)(call_113_1) = 0;
-            *(int64_t*)((char*)(call_113_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_113_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_113_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_113_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_113_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_113_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 17;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_lod_intro";
-        auto call_119_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_119_1));
-        x22 = (int64_t)(call_119_1);
-        if (x21 == 0) {
-            auto call_120_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_120_1) + 0x38) = 0;
-            *(int64_t*)(call_120_1) = 0;
-            *(int64_t*)((char*)(call_120_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_120_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_120_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_120_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_120_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_120_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 18;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_lod_map_intro";
-        auto call_126_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_126_1));
-        x22 = (int64_t)(call_126_1);
-        if (x21 == 0) {
-            auto call_127_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_127_1) + 0x38) = 0;
-            *(int64_t*)(call_127_1) = 0;
-            *(int64_t*)((char*)(call_127_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_127_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_127_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_127_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_127_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_127_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 19;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_133_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_133_1);
-        *(int64_t*)((char*)(call_133_1) + 0x10) = *(int64_t*)((char*)("nar_lod_big_reward_intro") + 0x10);
-        *(__int128*)(call_133_1) = *(__int128*)("nar_lod_big_reward_intro");
-        *(__int128*)(&local_40) = *(__int128*)(&local_20);
-        *(uint8_t*)((char*)(call_133_1) + 0x18) = 0;
-        auto call_133_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_133_2));
-        x22 = (int64_t)(call_133_2);
-        if (x21 == 0) {
-            auto call_134_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_134_1) + 0x38) = 0;
-            *(int64_t*)(call_134_1) = 0;
-            *(int64_t*)((char*)(call_134_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_134_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_134_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_134_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_134_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_134_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 20;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_lod_map_outro";
-        auto call_140_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_140_1));
-        x22 = (int64_t)(call_140_1);
-        if (x21 == 0) {
-            auto call_141_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_141_1) + 0x38) = 0;
-            *(int64_t*)(call_141_1) = 0;
-            *(int64_t*)((char*)(call_141_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_141_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_141_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_141_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_141_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_141_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 21;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_lod_reward_intro";
-        auto call_147_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_147_1));
-        x22 = (int64_t)(call_147_1);
-        if (x21 == 0) {
-            auto call_148_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_148_1) + 0x38) = 0;
-            *(int64_t*)(call_148_1) = 0;
-            *(int64_t*)((char*)(call_148_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_148_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_148_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_148_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_148_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_148_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 22;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_lod_reset_intro";
-        auto call_154_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_154_1));
-        x22 = (int64_t)(call_154_1);
-        if (x21 == 0) {
-            auto call_155_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_155_1) + 0x38) = 0;
-            *(int64_t*)(call_155_1) = 0;
-            *(int64_t*)((char*)(call_155_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_155_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_155_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_155_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_155_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_155_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 23;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_fast_forward_fue";
-        auto call_161_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_161_1));
-        x22 = (int64_t)(call_161_1);
-        if (x21 == 0) {
-            auto call_162_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_162_1) + 0x38) = 0;
-            *(int64_t*)(call_162_1) = 0;
-            *(int64_t*)((char*)(call_162_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_162_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_162_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_162_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_162_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_162_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 24;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_more_levels_event";
-        auto call_168_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_168_1));
-        x22 = (int64_t)(call_168_1);
-        if (x21 == 0) {
-            auto call_169_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_169_1) + 0x38) = 0;
-            *(int64_t*)(call_169_1) = 0;
-            *(int64_t*)((char*)(call_169_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_169_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_169_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_169_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_169_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_169_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 25;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_175_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_175_1);
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8f160: i32x4={49, 0, 40, 0} */;
-        *(int64_t*)((char*)(call_175_1) + 0x20) = *(int64_t*)((char*)("nar_zen_garden_marigold_tutorial_started") + 0x20);
-        *(__int128*)(call_175_1) = *(__int128*)("nar_zen_garden_marigold_tutorial_started");
-        *(__int128*)((char*)(call_175_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_marigold_tutorial_started") + 0x10);
-        *(uint8_t*)((char*)(call_175_1) + 0x28) = 0;
-        auto call_175_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_175_2));
-        x22 = (int64_t)(call_175_2);
-        if (x21 == 0) {
-            auto call_176_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_176_1) + 0x38) = 0;
-            *(int64_t*)(call_176_1) = 0;
-            *(int64_t*)((char*)(call_176_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_176_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_176_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_176_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_176_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_176_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 26;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_182_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_182_1);
-        *(__int128*)((char*)(call_182_1) + 0xb) = *(__int128*)((char*)("nar_mower_purchase_tutorial") + 0xb);
-        *(__int128*)(call_182_1) = *(__int128*)("nar_mower_purchase_tutorial");
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_182_1) + 0x1b) = 0;
-        auto call_182_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_182_2));
-        x22 = (int64_t)(call_182_2);
-        if (x21 == 0) {
-            auto call_183_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_183_1) + 0x38) = 0;
-            *(int64_t*)(call_183_1) = 0;
-            *(int64_t*)((char*)(call_183_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_183_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_183_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_183_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_183_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_183_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 27;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_sprout_tutorial";
-        auto call_189_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_189_1));
-        x22 = (int64_t)(call_189_1);
-        if (x21 == 0) {
-            auto call_190_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_190_1) + 0x38) = 0;
-            *(int64_t*)(call_190_1) = 0;
-            *(int64_t*)((char*)(call_190_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_190_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_190_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_190_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_190_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_190_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 28;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_196_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_196_1);
-        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-        *(__int128*)((char*)(call_196_1) + 0xd) = *(__int128*)((char*)("nar_sprout_world_map_tutorial") + 0xd);
-        *(__int128*)(call_196_1) = *(__int128*)("nar_sprout_world_map_tutorial");
-        *(uint8_t*)((char*)(call_196_1) + 0x1d) = 0;
-        auto call_196_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_196_2));
-        x22 = (int64_t)(call_196_2);
-        if (x21 == 0) {
-            auto call_197_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_197_1) + 0x38) = 0;
-            *(int64_t*)(call_197_1) = 0;
-            *(int64_t*)((char*)(call_197_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_197_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_197_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_197_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_197_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_197_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 29;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_203_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_203_1);
-        *(uint8_t*)((char*)(call_203_1) + 0x20) = 0;
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
-        *(__int128*)(call_203_1) = *(__int128*)("nar_zen_garden_marigold_tutorial");
-        *(__int128*)((char*)(call_203_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_marigold_tutorial") + 0x10);
-        auto call_203_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_203_2));
-        x22 = (int64_t)(call_203_2);
-        if (x21 == 0) {
-            auto call_204_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_204_1) + 0x38) = 0;
-            *(int64_t*)(call_204_1) = 0;
-            *(int64_t*)((char*)(call_204_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_204_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_204_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_204_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_204_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_204_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 30;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_210_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_210_1);
-        *(__int128*)((char*)(call_210_1) + 0xb) = *(__int128*)((char*)("nar_zen_garden_bee_tutorial") + 0xb);
-        *(__int128*)(call_210_1) = *(__int128*)("nar_zen_garden_bee_tutorial");
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_210_1) + 0x1b) = 0;
-        auto call_210_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_210_2));
-        x22 = (int64_t)(call_210_2);
-        if (x21 == 0) {
-            auto call_211_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_211_1) + 0x38) = 0;
-            *(int64_t*)(call_211_1) = 0;
-            *(int64_t*)((char*)(call_211_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_211_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_211_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_211_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_211_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_211_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 31;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_217_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_217_1);
-        *(__int128*)(&local_10) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
-        *(int64_t*)((char*)(call_217_1) + 0x1e) = *(int64_t*)((char*)("nar_mower_first_level_restore_tutorial") + 0x1e);
-        *(__int128*)(call_217_1) = *(__int128*)("nar_mower_first_level_restore_tutorial");
-        *(__int128*)((char*)(call_217_1) + 0x10) = *(__int128*)((char*)("nar_mower_first_level_restore_tutorial") + 0x10);
-        *(uint8_t*)((char*)(call_217_1) + 0x26) = 0;
-        auto call_217_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_217_2));
-        x22 = (int64_t)(call_217_2);
-        if (x21 == 0) {
-            auto call_218_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_218_1) + 0x38) = 0;
-            *(int64_t*)(call_218_1) = 0;
-            *(int64_t*)((char*)(call_218_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_218_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_218_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_218_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_218_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_218_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 32;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_224_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_224_1);
-        *(__int128*)(&local_30) = *(__int128*)(&"1") /* rodata 0x1b9aab0: i32x4={49, 0, 39, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b9aab0: i32x4={49, 0, 39, 0} */;
-        *(int64_t*)((char*)(call_224_1) + 0x1f) = *(int64_t*)((char*)("nar_zen_garden_world_map_outro_tutorial") + 0x1f);
-        *(__int128*)(call_224_1) = *(__int128*)("nar_zen_garden_world_map_outro_tutorial");
-        *(__int128*)((char*)(call_224_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_world_map_outro_tutorial") + 0x10);
-        *(uint8_t*)((char*)(call_224_1) + 0x27) = 0;
-        auto call_224_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_224_2));
-        x22 = (int64_t)(call_224_2);
-        if (x21 == 0) {
-            auto call_225_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_225_1) + 0x38) = 0;
-            *(int64_t*)(call_225_1) = 0;
-            *(int64_t*)((char*)(call_225_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_225_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_225_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_225_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_225_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_225_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 33;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_sunbomb_tutorial";
-        auto call_231_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_231_1));
-        x22 = (int64_t)(call_231_1);
-        if (x21 == 0) {
-            auto call_232_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_232_1) + 0x38) = 0;
-            *(int64_t*)(call_232_1) = 0;
-            *(int64_t*)((char*)(call_232_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_232_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_232_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_232_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_232_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_232_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 34;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_238_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_238_1);
+    // helper @ 0x11207e8 (748 bytes, 187 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto SunBombChallengeModule_buildSymbols_0x11207e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b708));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x708) = call_1_1;
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("SunBombChallengeModule", call_1_2, &SunBombChallengeModule_construct_0x11206a8);
+            SunBombChallengeModule_registerClass_0x1120720();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x708));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x708));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x708) = call_3_1;
+            auto call_3_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_3_1->vfunc_8("SunBombChallengeModule", call_3_2, &SunBombChallengeModule_construct_0x11206a8);
+            SunBombChallengeModule_registerClass_0x1120720();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x708));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_tutorialActive";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, sp, 24, vcall_6_2);
+        sso_0 = "m_totalExplodedBombs";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 28, vcall_8_1);
+        auto call_10_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_10_1);
         *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
-        *(int64_t*)((char*)(call_238_1) + 0x1d) = *(int64_t*)((char*)("nar_zen_garden_boost_tutorial_started") + 0x1d);
-        *(__int128*)(call_238_1) = *(__int128*)("nar_zen_garden_boost_tutorial_started");
-        *(__int128*)((char*)(call_238_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_boost_tutorial_started") + 0x10);
-        *(uint8_t*)((char*)(call_238_1) + 0x25) = 0;
-        auto call_238_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_238_2));
-        x22 = (int64_t)(call_238_2);
-        if (x21 == 0) {
-            auto call_239_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_239_1) + 0x38) = 0;
-            *(int64_t*)(call_239_1) = 0;
-            *(int64_t*)((char*)(call_239_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_239_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_239_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_239_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_239_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_239_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
+        *(int64_t*)((char*)(call_10_1) + 0x1d) = *(int64_t*)((char*)("m_consecutiveExplodedIneffectiveBombs") + 0x1d);
+        *(__int128*)(call_10_1) = *(__int128*)("m_consecutiveExplodedIneffectiveBombs");
+        *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("m_consecutiveExplodedIneffectiveBombs") + 0x10);
+        *(uint8_t*)((char*)(call_10_1) + 0x25) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(6, 4);
+        auto vcall_10_3 = arg0->vfunc_13(arg1, sp, 32, vcall_10_2);
+        x0 = (int64_t)(vcall_10_3);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
         }
-        *(int32_t*)((char*)(x21) + 0x38) = 35;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_245_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_245_1);
-        *(__int128*)((char*)(call_245_1) + 0xd) = *(__int128*)((char*)("nar_zen_garden_boost_tutorial") + 0xd);
-        *(__int128*)(call_245_1) = *(__int128*)("nar_zen_garden_boost_tutorial");
-        *(__int128*)(&local_40) = *(__int128*)(&local_20);
-        *(uint8_t*)((char*)(call_245_1) + 0x1d) = 0;
-        auto call_245_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_245_2));
-        x22 = (int64_t)(call_245_2);
-        if (x21 == 0) {
-            auto call_246_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_246_1) + 0x38) = 0;
-            *(int64_t*)(call_246_1) = 0;
-            *(int64_t*)((char*)(call_246_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_246_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_246_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_246_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_246_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_246_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 36;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_252_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_252_1);
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b964e0: i32x4={49, 0, 45, 0} */;
-        *(__int128*)((char*)(call_252_1) + 0x1d) = *(__int128*)((char*)("nar_zen_garden_world_map_outro_boost_tutorial") + 0x1d);
-        *(__int128*)(call_252_1) = *(__int128*)("nar_zen_garden_world_map_outro_boost_tutorial");
-        *(__int128*)((char*)(call_252_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_world_map_outro_boost_tutorial") + 0x10);
-        *(uint8_t*)((char*)(call_252_1) + 0x2d) = 0;
-        auto call_252_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_252_2));
-        x22 = (int64_t)(call_252_2);
-        if (x21 == 0) {
-            auto call_253_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_253_1) + 0x38) = 0;
-            *(int64_t*)(call_253_1) = 0;
-            *(int64_t*)((char*)(call_253_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_253_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_253_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_253_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_253_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_253_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 37;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_259_1 = operator_new@plt(64);
-        local_50 = (int64_t)(call_259_1);
-        *(__int128*)(&local_40) = *(__int128*)(&"A") /* rodata 0x1ba0860: i32x4={65, 0, 48, 0} */;
-        *(__int128*)(call_259_1) = *(__int128*)("nar_zen_garden_first_viable_seedchooser_tutorial");
-        *(__int128*)((char*)(call_259_1) + 0x10) = *(__int128*)((char*)("nar_zen_garden_first_viable_seedchooser_tutorial") + 0x10);
-        *(__int128*)((char*)(call_259_1) + 0x20) = *(__int128*)((char*)("nar_zen_garden_first_viable_seedchooser_tutorial") + 0x20);
-        *(uint8_t*)((char*)(call_259_1) + 0x30) = 0;
-        auto call_259_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_259_2));
-        x22 = (int64_t)(call_259_2);
-        if (x21 == 0) {
-            auto call_260_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_260_1) + 0x38) = 0;
-            *(int64_t*)(call_260_1) = 0;
-            *(int64_t*)((char*)(call_260_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_260_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_260_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_260_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_260_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_260_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 38;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_dark";
-        auto call_266_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_266_1));
-        x22 = (int64_t)(call_266_1);
-        if (x21 == 0) {
-            auto call_267_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_267_1) + 0x38) = 0;
-            *(int64_t*)(call_267_1) = 0;
-            *(int64_t*)((char*)(call_267_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_267_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_267_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_267_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_267_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_267_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 39;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_beach";
-        auto call_273_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_273_1));
-        x22 = (int64_t)(call_273_1);
-        if (x21 == 0) {
-            auto call_274_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_274_1) + 0x38) = 0;
-            *(int64_t*)(call_274_1) = 0;
-            *(int64_t*)((char*)(call_274_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_274_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_274_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_274_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_274_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_274_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 40;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_minigame_intro";
-        auto call_280_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_280_1));
-        x22 = (int64_t)(call_280_1);
-        if (x21 == 0) {
-            auto call_281_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_281_1) + 0x38) = 0;
-            *(int64_t*)(call_281_1) = 0;
-            *(int64_t*)((char*)(call_281_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_281_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_281_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_281_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_281_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_281_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 41;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_287_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_287_1);
-        *(int64_t*)((char*)(call_287_1) + 0x1f) = *(int64_t*)((char*)("nar_powerup_tutorial_vasebreaker_reveal") + 0x1f);
-        *(__int128*)(call_287_1) = *(__int128*)("nar_powerup_tutorial_vasebreaker_reveal");
-        *(__int128*)((char*)(call_287_1) + 0x10) = *(__int128*)((char*)("nar_powerup_tutorial_vasebreaker_reveal") + 0x10);
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_287_1) + 0x27) = 0;
-        auto call_287_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_287_2));
-        x22 = (int64_t)(call_287_2);
-        if (x21 == 0) {
-            auto call_288_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_288_1) + 0x38) = 0;
-            *(int64_t*)(call_288_1) = 0;
-            *(int64_t*)((char*)(call_288_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_288_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_288_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_288_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_288_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_288_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 42;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_294_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_294_1);
-        *(int64_t*)((char*)(call_294_1) + 0x1e) = *(int64_t*)((char*)("nar_powerup_tutorial_vasebreaker_color") + 0x1e);
-        *(__int128*)(call_294_1) = *(__int128*)("nar_powerup_tutorial_vasebreaker_color");
-        *(__int128*)((char*)(call_294_1) + 0x10) = *(__int128*)((char*)("nar_powerup_tutorial_vasebreaker_color") + 0x10);
-        *(__int128*)(&local_40) = *(__int128*)(&local_10);
-        *(uint8_t*)((char*)(call_294_1) + 0x26) = 0;
-        auto call_294_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_294_2));
-        x22 = (int64_t)(call_294_2);
-        if (x21 == 0) {
-            auto call_295_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_295_1) + 0x38) = 0;
-            *(int64_t*)(call_295_1) = 0;
-            *(int64_t*)((char*)(call_295_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_295_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_295_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_295_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_295_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_295_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 43;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_301_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_301_1);
-        *(int64_t*)((char*)(call_301_1) + 0x1d) = *(int64_t*)((char*)("nar_powerup_tutorial_vasebreaker_move") + 0x1d);
-        *(__int128*)(call_301_1) = *(__int128*)("nar_powerup_tutorial_vasebreaker_move");
-        *(__int128*)((char*)(call_301_1) + 0x10) = *(__int128*)((char*)("nar_powerup_tutorial_vasebreaker_move") + 0x10);
-        *(__int128*)(&local_40) = *(__int128*)(&local_0);
-        *(uint8_t*)((char*)(call_301_1) + 0x25) = 0;
-        auto call_301_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_301_2));
-        x22 = (int64_t)(call_301_2);
-        if (x21 == 0) {
-            auto call_302_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_302_1) + 0x38) = 0;
-            *(int64_t*)(call_302_1) = 0;
-            *(int64_t*)((char*)(call_302_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_302_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_302_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_302_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_302_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_302_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 44;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_308_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_308_1);
-        *(int64_t*)((char*)(call_308_1) + 0x1f) = *(int64_t*)((char*)("nar_powerup_tutorial_vasebreaker_butter") + 0x1f);
-        *(__int128*)(call_308_1) = *(__int128*)("nar_powerup_tutorial_vasebreaker_butter");
-        *(__int128*)((char*)(call_308_1) + 0x10) = *(__int128*)((char*)("nar_powerup_tutorial_vasebreaker_butter") + 0x10);
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_308_1) + 0x27) = 0;
-        auto call_308_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_308_2));
-        x22 = (int64_t)(call_308_2);
-        if (x21 == 0) {
-            auto call_309_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_309_1) + 0x38) = 0;
-            *(int64_t*)(call_309_1) = 0;
-            *(int64_t*)((char*)(call_309_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_309_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_309_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_309_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_309_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_309_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 45;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_315_1 = operator_new@plt(48);
-        local_50 = (int64_t)(call_315_1);
-        *(uint8_t*)((char*)(call_315_1) + 0x22) = 108;
-        *(uint16_t*)((char*)(call_315_1) + 0x20) = 24937;
-        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
-        *(__int128*)(call_315_1) = *(__int128*)("nar_vasebreaker_first_time_tutorial");
-        *(__int128*)((char*)(call_315_1) + 0x10) = *(__int128*)((char*)("nar_vasebreaker_first_time_tutorial") + 0x10);
-        *(uint8_t*)((char*)(call_315_1) + 0x23) = 0;
-        auto call_315_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_315_2));
-        x22 = (int64_t)(call_315_2);
-        if (x21 == 0) {
-            auto call_316_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_316_1) + 0x38) = 0;
-            *(int64_t*)(call_316_1) = 0;
-            *(int64_t*)((char*)(call_316_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_316_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_316_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_316_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_316_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_316_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 46;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_iceage";
-        auto call_322_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_322_1));
-        x22 = (int64_t)(call_322_1);
-        if (x21 == 0) {
-            auto call_323_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_323_1) + 0x38) = 0;
-            *(int64_t*)(call_323_1) = 0;
-            *(int64_t*)((char*)(call_323_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_323_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_323_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_323_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_323_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_323_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 47;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_quest_intro";
-        auto call_329_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_329_1));
-        x22 = (int64_t)(call_329_1);
-        if (x21 == 0) {
-            auto call_330_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_330_1) + 0x38) = 0;
-            *(int64_t*)(call_330_1) = 0;
-            *(int64_t*)((char*)(call_330_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_330_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_330_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_330_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_330_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_330_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 48;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_lostcity";
-        auto call_336_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_336_1));
-        x22 = (int64_t)(call_336_1);
-        if (x21 == 0) {
-            auto call_337_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_337_1) + 0x38) = 0;
-            *(int64_t*)(call_337_1) = 0;
-            *(int64_t*)((char*)(call_337_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_337_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_337_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_337_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_337_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_337_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 49;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_eighties";
-        auto call_343_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_343_1));
-        x22 = (int64_t)(call_343_1);
-        if (x21 == 0) {
-            auto call_344_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_344_1) + 0x38) = 0;
-            *(int64_t*)(call_344_1) = 0;
-            *(int64_t*)((char*)(call_344_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_344_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_344_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_344_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_344_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_344_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 50;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_dino";
-        auto call_350_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_350_1));
-        x22 = (int64_t)(call_350_1);
-        if (x21 == 0) {
-            auto call_351_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_351_1) + 0x38) = 0;
-            *(int64_t*)(call_351_1) = 0;
-            *(int64_t*)((char*)(call_351_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_351_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_351_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_351_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_351_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_351_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 51;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_dgr_modern";
-        auto call_357_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_357_1));
-        x22 = (int64_t)(call_357_1);
-        if (x21 == 0) {
-            auto call_358_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_358_1) + 0x38) = 0;
-            *(int64_t*)(call_358_1) = 0;
-            *(int64_t*)((char*)(call_358_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_358_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_358_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_358_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_358_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_358_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 52;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_suggest_plant";
-        auto call_364_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_364_1));
-        x22 = (int64_t)(call_364_1);
-        if (x21 == 0) {
-            auto call_365_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_365_1) + 0x38) = 0;
-            *(int64_t*)(call_365_1) = 0;
-            *(int64_t*)((char*)(call_365_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_365_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_365_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_365_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_365_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_365_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 53;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_elder_quest_intro";
-        auto call_371_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_371_1));
-        x22 = (int64_t)(call_371_1);
-        if (x21 == 0) {
-            auto call_372_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_372_1) + 0x38) = 0;
-            *(int64_t*)(call_372_1) = 0;
-            *(int64_t*)((char*)(call_372_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_372_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_372_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_372_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_372_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_372_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 54;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_378_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_378_1);
-        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-        *(int64_t*)((char*)(call_378_1) + 0xf) = *(int64_t*)((char*)("nar_elder_almanac_intro") + 0xf);
-        *(__int128*)(call_378_1) = *(__int128*)("nar_elder_almanac_intro");
-        *(uint8_t*)((char*)(call_378_1) + 0x17) = 0;
-        auto call_378_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_378_2));
-        x22 = (int64_t)(call_378_2);
-        if (x21 == 0) {
-            auto call_379_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_379_1) + 0x38) = 0;
-            *(int64_t*)(call_379_1) = 0;
-            *(int64_t*)((char*)(call_379_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_379_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_379_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_379_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_379_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_379_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 55;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        local_40 = 0;
-        local_48 = 0;
-        local_50 = 0;
-        auto call_385_1 = operator_new@plt(32);
-        local_50 = (int64_t)(call_385_1);
-        *(int64_t*)((char*)(call_385_1) + 0xf) = *(int64_t*)((char*)("nar_elder_almanac_outro") + 0xf);
-        *(__int128*)(call_385_1) = *(__int128*)("nar_elder_almanac_outro");
-        *(__int128*)(&local_40) = *(__int128*)(&local_30);
-        *(uint8_t*)((char*)(call_385_1) + 0x17) = 0;
-        auto call_385_2 = sub_5ad2bc(&local_58, &local_70, &local_40);
-        x21 = (int64_t)(*(int64_t*)(call_385_2));
-        x22 = (int64_t)(call_385_2);
-        if (x21 == 0) {
-            auto call_386_1 = operator_new@plt(64);
-            local_48 = 0;
-            local_50 = 0;
-            local_40 = 0;
-            *(int32_t*)((char*)(call_386_1) + 0x38) = 0;
-            *(int64_t*)(call_386_1) = 0;
-            *(int64_t*)((char*)(call_386_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_386_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_386_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_386_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_386_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_386_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 56;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_elder_store_intro";
-        auto call_392_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_392_1));
-        x22 = (int64_t)(call_392_1);
-        if (x21 == 0) {
-            auto call_393_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_393_1) + 0x38) = 0;
-            *(int64_t*)(call_393_1) = 0;
-            *(int64_t*)((char*)(call_393_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_393_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_393_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_393_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_393_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_393_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 57;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_elder_store_outro";
-        auto call_399_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_399_1));
-        x22 = (int64_t)(call_399_1);
-        if (x21 == 0) {
-            auto call_400_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_400_1) + 0x38) = 0;
-            *(int64_t*)(call_400_1) = 0;
-            *(int64_t*)((char*)(call_400_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_400_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_400_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_400_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_400_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_400_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 58;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_joust_unlock";
-        auto call_406_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_406_1));
-        x22 = (int64_t)(call_406_1);
-        if (x21 == 0) {
-            auto call_407_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_407_1) + 0x38) = 0;
-            *(int64_t*)(call_407_1) = 0;
-            *(int64_t*)((char*)(call_407_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_407_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_407_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_407_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_407_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_407_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 59;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_joust_unlock_anim";
-        auto call_413_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_413_1));
-        x22 = (int64_t)(call_413_1);
-        if (x21 == 0) {
-            auto call_414_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_414_1) + 0x38) = 0;
-            *(int64_t*)(call_414_1) = 0;
-            *(int64_t*)((char*)(call_414_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_414_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_414_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_414_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_414_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_414_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 60;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_rift_unlock";
-        auto call_420_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_420_1));
-        x22 = (int64_t)(call_420_1);
-        if (x21 == 0) {
-            auto call_421_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_421_1) + 0x38) = 0;
-            *(int64_t*)(call_421_1) = 0;
-            *(int64_t*)((char*)(call_421_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_421_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_421_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_421_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_421_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_421_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 61;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "nar_rift_unlock_anim";
-        auto call_427_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_427_1));
-        x22 = (int64_t)(call_427_1);
-        if (x21 == 0) {
-            auto call_428_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_428_1) + 0x38) = 0;
-            *(int64_t*)(call_428_1) = 0;
-            *(int64_t*)((char*)(call_428_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_428_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_428_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_428_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_428_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_428_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 62;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        sso_40 = "calendar_unlock";
-        auto call_434_1 = sub_5ad2bc(&local_58, &local_70, &sso_40);
-        x21 = (int64_t)(*(int64_t*)(call_434_1));
-        x22 = (int64_t)(call_434_1);
-        if (x21 == 0) {
-            auto call_435_1 = operator_new@plt(64);
-            local_40 = 0;
-            *(int32_t*)((char*)(call_435_1) + 0x38) = 0;
-            *(int64_t*)(call_435_1) = 0;
-            *(int64_t*)((char*)(call_435_1) + 0x8) = 0;
-            *(int64_t*)((char*)(call_435_1) + 0x30) = local_50;
-            *(__int128*)((char*)(call_435_1) + 0x20) = *(__int128*)(&local_40);
-            *(int64_t*)((char*)(call_435_1) + 0x10) = local_70;
-            *(int64_t*)(x22) = call_435_1;
-            x8 = (int64_t)(*(int64_t*)(local_58));
-            x21 = (int64_t)(call_435_1);
-            if (x8 != 0) {
-                local_58 = (int64_t)(x8);
-            } else {
-            }
-            sub_5ad004(local_60);
-            local_68 = (int64_t)((local_68 + 1));
-        }
-        *(int32_t*)((char*)(x21) + 0x38) = 63;
-        if (((local_40) & 1) != 0) {
-            operator_delete@plt(local_50);
-        }
-        x0 = (int64_t)((arg0 + 8));
-        if (x0 != &local_58) {
-            sub_9f221c(x0, local_58, x20);
-        }
-        auto call_443_1 = sub_5ac5a0(&local_58, local_60);
-        x0 = (int64_t)(call_443_1);
         return x0;
-        // 0x1176220..0x1179724: 3393 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 539 basic blocks (86 unwind)
+        // 0x11207e8..0x1120ad4: 187 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1120d1c (500 bytes, 125 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1120d1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0;
+        float s8 = 0.0f, s9 = 0.0f;
+        double d8 = 0.0, d9 = 0.0;
+        int64_t local_0 = 0, local_10 = 0, local_8 = 0;
+        x0 = (int64_t)(arg0);
+        x19 = (int64_t)(arg0);
+        if (arg1 != 0) {
+            auto call_1_1 = CollectableSunBomb_getRtClass_0xa7ee68();
+            auto vcall_1_2 = arg1->vfunc_4(call_1_1);
+            x0 = (int64_t)(vcall_1_2);
+            if (((x0) & 1) != 0) {
+                if (((int32_t)(*(int32_t*)((char*)(arg1) + 0x1c8))) == 1) {
+                    auto call_3_1 = sub_a80618(arg1);
+                    x0 = (int64_t)(call_3_1);
+                    if (((x0) & 1) == 0) goto loc_1120e0c;
+                    sub_a80628(arg1);
+                    auto call_4_2 = operator_new@plt(48);
+                    local_10 = (int64_t)(call_4_2);
+                    *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+                    *(int64_t*)((char*)(call_4_2) + 0x1d) = *(int64_t*)((char*)("Play_Zomb_Future_SunBomb_Attack_Explo") + 0x1d);
+                    *(__int128*)(call_4_2) = *(__int128*)("Play_Zomb_Future_SunBomb_Attack_Explo");
+                    *(__int128*)((char*)(call_4_2) + 0x10) = *(__int128*)((char*)("Play_Zomb_Future_SunBomb_Attack_Explo") + 0x10);
+                    *(uint8_t*)((char*)(call_4_2) + 0x25) = 0;
+                    sub_10b0608(arg1, sp, 0.0f);
+                    s8 = (float)(*(float*)((char*)(arg1) + 0x18));
+                    s9 = (float)((*(float*)((char*)(arg1) + 0x1c) - *(float*)((char*)(arg1) + 0x20)));
+                    if (((local_0) & 1) != 0) {
+                        operator_delete@plt(local_10);
+                    }
+                    auto call_6_1 = sub_1120fc0(arg0, d8, d9);
+                    x0 = (int64_t)(call_6_1);
+                    if (((int32_t)(x0)) == 0) goto loc_1120e38;
+                    x8 = 0;
+                    goto loc_1120e40;
+                }
+                *(int32_t*)((char*)(arg0) + 0x20) = 0;
+            }
+        }
+        loc_1120e0c: // loop header
+        return x0;
+        loc_1120e38:
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x20))) + 1));
+        loc_1120e40:
+        *(int32_t*)((char*)(arg0) + 0x1c) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x1c))) + 1)));
+        *(int32_t*)((char*)(arg0) + 0x20) = ((int32_t)x8);
+        x9 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x1c));
+        if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x18))) == 0) goto loc_1120e0c;
+        if (((int32_t)x9) != 0) {
+            if (((int32_t)x8) < 3) goto loc_1120e0c;
+            auto call_15_1 = sub_ce4d8c();
+            local_0 = 0;
+            local_8 = 0;
+            local_10 = 0;
+            sub_5b5b84(sp, "[", 22);
+            auto call_15_3 = sub_aac008(call_15_1, sp, 9, 0);
+            x0 = (int64_t)(call_15_3);
+            goto loc_1120ed4;
+        }
+        auto call_16_1 = sub_ce4d8c();
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        sub_5b5b84(sp, "[", 25);
+        auto call_16_3 = sub_aac008(call_16_1, sp, 8, 0);
+        x0 = (int64_t)(call_16_3);
+        loc_1120ed4:
+        if (((local_0) & 1) == 0) goto loc_1120e0c;
+        auto call_18_1 = operator_delete@plt(local_10);
+        x0 = (int64_t)(call_18_1);
+        goto loc_1120e0c;
+        // 0x1120d1c..0x1120f10: 125 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 24 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1120f10 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1120f10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(arg0);
+        if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x18))) != 0) {
+            auto call_1_1 = sub_8bf6fc();
+            std::string sso_0 = "nar_sunbomb_tutorial";
+            auto call_1_2 = sub_1245e5c(call_1_1, sp);
+            x0 = (int64_t)(call_1_2);
+        }
+        return x0;
+        // 0x1120f10..0x1120fc0: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1120fc0 (1704 bytes, 426 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1120fc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        uint32_t nzcv = 0;
+        int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
+        float s8 = 0.0f;
+        double d8 = 0.0;
+        int64_t local_108 = 0, local_120 = 0, local_138 = 0, local_140 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_54 = 0, local_58 = 0, local_70 = 0, local_88 = 0, local_a0 = 0, local_b8 = 0, local_c0 = 0, local_d8 = 0, local_f0 = 0;
+        *(float*)(&local_50) = farg0;
+        *(float*)(&local_54) = farg1;
+        auto call_0_1 = sub_5f5ebc();
+        local_38 = 0;
+        local_40 = 0;
+        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(call_0_1) + 0x84), 0.0f); // 0x112100c
+        sub_86fae0(&local_38, (((int32_t)((*(float*)((char*)(call_0_1) + 0x84) > 0.0f))) << 5), &local_50, -1, -1, *(float*)((char*)(call_0_1) + 0x7c), *(float*)((char*)(call_0_1) + 0x84));
+        local_d8 = 0;
+        memset@plt(((char*)(&local_d8) + 16), 0, 108);
+        x8 = (int64_t)(local_38);
+        x19 = (int64_t)(call_0_1);
+        x26 = (int64_t)(__tp_idr_el0());
+        if (local_40 != x8) {
+            x21 = 0;
+            do {
+                x20 = (int64_t)(*(int64_t*)((char*)(x8) + (x21 << 3)));
+                if (x20 != 0) {
+                    auto call_3_1 = PlantGroup_getRtClass_0x133566c();
+                    auto vcall_3_2 = x20->vfunc_4(call_3_1);
+                    if (((vcall_3_2) & 1) != 0) {
+                        ((RtObject*)(*(int64_t*)((char*)(local_38) + (x21 << 3))))->vfunc_35(&local_d8);
+                    }
+                }
+                x8 = (int64_t)(local_38);
+                x21 = (int64_t)((x21 + 1));
+            } while ((uint64_t)(((int64_t)((local_40 - x8)) >> 3)) > (uint64_t)(x21));
+        }
+        nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x19) + 0x88), 0.0f); // 0x11210b8
+        sub_86fae0(&local_38, (((int32_t)((*(float*)((char*)(x19) + 0x88) > 0.0f))) << 1), &local_50, -1, -1, *(float*)((char*)(x19) + 0x80), *(float*)((char*)(x19) + 0x88));
+        local_58 = 0;
+        memset@plt(((char*)(&local_58) + 16), 0, 108);
+        x8 = (int64_t)(local_38);
+        x19 = 0;
+        if (local_40 == x8) {
+            loc_1121108: // loop header
+            x0 = (int64_t)(local_a0);
+            if (x0 != 0) {
+                loc_1121110: // loop header
+                operator_delete@plt(x0);
+            }
+            loc_1121118: // loop header
+            x0 = (int64_t)(local_88);
+            if (x0 != 0) {
+                operator_delete@plt(x0);
+            }
+            x0 = (int64_t)(local_70);
+            if (x0 != 0) {
+                operator_delete@plt(x0);
+            }
+            if (x20 == 0) goto loc_1121410;
+            x8 = (int64_t)(local_140);
+            if (x8 == x20) goto loc_1121404;
+            x21 = (int64_t)(x8);
+            do {
+                x21 = (int64_t)((x21 - 0x18));
+                if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                    operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                }
+                x8 = (int64_t)(x21);
+            } while (x20 != x8);
+            x0 = (int64_t)(local_138);
+            goto loc_1121408;
+        }
+        x19 = 0;
+        x20 = 0x2513288;
+        x25 = (int64_t)("mech_cone");
+        x27 = 0;
+        x28 = (int64_t)((&local_18 | 1));
+        s8 = (float)(100.0f);
+        do {
+            x21 = (int64_t)(*(int64_t*)((char*)(x8) + (x27 << 3)));
+            if (x21 != 0) {
+                auto call_22_1 = Zombie_getRtClass_0xc36fe4();
+                auto vcall_22_2 = x21->vfunc_4(call_22_1);
+                if (((vcall_22_2) & 1) != 0) {
+                    x21 = (int64_t)(*(int64_t*)((char*)(local_38) + (x27 << 3)));
+                    if (x21 != 0) {
+                        auto call_24_1 = ZombieMech_getRtClass_0xb45e24();
+                        auto vcall_24_2 = x21->vfunc_4(call_24_1);
+                        if (((vcall_24_2) & 1) != 0) {
+                            x22 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(local_38) + (x27 << 3)) + 160));
+                            auto v29_2 = (((((int32_t)(*(uint8_t*)((x22 + 0x8)))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((x22 + 0x8))) >> 1) : *(int64_t*)((char*)((x22 + 0x8)) + 0x8));
+                            x8 = (int64_t)((x22 + 0x8));
+                            x9 = (int64_t)(*(uint8_t*)((x22 + 0x8)));
+                            if (v29_2 == 9) {
+                                auto call_30_1 = memcmp@plt((((((int32_t)x9) & 1) != 0) ? *(int64_t*)((char*)(x22) + 0x18) : (x8 + 1)), x25, 9);
+                                x22 = (int64_t)((((int32_t)(call_30_1)) == 0));
+                                goto loc_11212b4;
+                            }
+                            RtWeakPtr_Reset_0x14d9154(&local_30);
+                        }
+                    }
+                    x22 = 0;
+                    loc_11212b4:
+                    x21->vfunc_35(&local_58);
+                    x19 = (int64_t)((((int32_t)x19) + 1));
+                    if (((int32_t)x22) != 0) {
+                        auto call_34_1 = sub_c56a54(x21, 9);
+                        if (((call_34_1) & 1) != 0) {
+                            auto call_35_1 = sub_8a52f4();
+                            local_28 = 0;
+                            local_18 = 0;
+                            auto call_35_2 = strlen@plt(*(int64_t*)(x20));
+                            x21 = (int64_t)(call_35_1);
+                            x22 = (int64_t)(*(int64_t*)(x20));
+                            x23 = (int64_t)(call_35_2);
+                            if ((uint64_t)(x23) >= (uint64_t)(-16)) goto loc_11214a4;
+                            if ((uint64_t)(x23) < (uint64_t)(23)) {
+                                local_18 = (int64_t)(((int32_t)((x23 << 1))));
+                                x24 = (int64_t)(x28);
+                                if (x23 != 0) goto loc_1121374;
+                                goto loc_1121384;
+                            }
+                            auto call_39_1 = operator_new@plt(((x23 + 16) & 0xfffffffffffffff0));
+                            local_18 = (int64_t)((((x23 + 16) & 0xfffffffffffffff0) | 1));
+                            int64_t prev_x19_39 = x19;
+                            x19 = (int64_t)(((int32_t)x19));
+                            x21 = (int64_t)(((int32_t)prev_x19_39));
+                            x24 = (int64_t)(call_39_1);
+                            loc_1121374:
+                            memcpy@plt(x24, x22, x23);
+                            loc_1121384:
+                            *(uint8_t*)((char*)(x24) + x23) = 0;
+                            sub_8a8538(x21, &local_18, d8);
+                            if (((local_18) & 1) != 0) {
+                                operator_delete@plt(local_28);
+                            }
+                            sub_8a52f4();
+                            sub_8a8674();
+                        }
+                    }
+                }
+            }
+            x8 = (int64_t)(local_38);
+            x27 = (int64_t)((x27 + 1));
+        } while ((uint64_t)(((int64_t)((local_40 - x8)) >> 3)) > (uint64_t)(x27));
+        if (x20 == 0) goto loc_1121108;
+        x8 = (int64_t)(local_c0);
+        if (x8 != x20) {
+            x21 = (int64_t)(x8);
+            do {
+                x21 = (int64_t)((x21 - 0x18));
+                if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
+                    operator_delete@plt(*(int64_t*)((char*)(x8) - 0x8));
+                }
+                x8 = (int64_t)(x21);
+            } while (x20 != x8);
+            x0 = (int64_t)(local_b8);
+            goto loc_112148c;
+        }
+        x0 = (int64_t)(x20);
+        loc_112148c:
+        operator_delete@plt(x0);
+        x0 = (int64_t)(local_a0);
+        if (x0 != 0) goto loc_1121110;
+        goto loc_1121118;
+        loc_1121404:
+        x0 = (int64_t)(x20);
+        loc_1121408:
+        operator_delete@plt(x0);
+        loc_1121410:
+        x0 = (int64_t)(local_120);
+        if (x0 != 0) {
+            operator_delete@plt(x0);
+        }
+        x0 = (int64_t)(local_108);
+        if (x0 != 0) {
+            operator_delete@plt(x0);
+        }
+        x0 = (int64_t)(local_f0);
+        if (x0 != 0) {
+            operator_delete@plt(x0);
+        }
+        x0 = (int64_t)(local_38);
+        if (x0 != 0) {
+            local_40 = (int64_t)(x0);
+            operator_delete@plt(x0);
+        }
+        return ((int32_t)x19);
+        loc_11214a4:
+        throw_length_error_0x5ac64c(&local_18);
+        // 0x1120fc0..0x1121668: 426 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 32 stack-frame save/restore/adjust; 121 basic blocks (9 unwind)
+    }
+
+    // helper @ 0x1121730 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1121730(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x1121730..0x112174c: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112174c (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_112174c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0x112174c..0x1121768: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (19 slots of 0x24989d8) ---

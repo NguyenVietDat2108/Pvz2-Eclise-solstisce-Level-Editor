@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: Sexy::ResourceGroup | VTable: 0x24e0568 (7 virtual slots) | type_info 0x24e0b50
+// Class: Sexy::ResourceGroup | VTable: 0x24e0568 (7 virtual slots) | type_info 0x24e0b50 | sizeof: 0x98 (152 bytes)
 // C++ name: Sexy::ResourceGroup
 // Inheritance (RTTI primary bases): Sexy::ResourceGroup -> Sexy::RtObject
 // Output group: other
@@ -24,10 +24,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4570));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25a4570) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("ResourceGroup", call_1_2, g_data_0x16422fc);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ResourceGroup", call_1_2, &ResourceGroup_construct_0x16422fc);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4570));
         }
         return x0;
@@ -71,6 +71,60 @@ public:
         Sexy_ResourceGroup_vfunc_2_0x1642408(this);
         return operator_delete@plt(this);
         // 0x1642490..0x16424b4: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x1642234 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto ResourceGroup_getRtClass_0x1642234(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4570));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25a4570) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ResourceGroup", call_1_2, &ResourceGroup_construct_0x16422fc);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25a4570));
+        }
+        return x0;
+        // 0x1642234..0x1642298: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x16422fc (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    auto ResourceGroup_construct_0x16422fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        sub_1642344();
+        return call_0_1;
+        // 0x16422fc..0x164233c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1642344 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
+    static auto sub_1642344(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(uint16_t*)((char*)(arg0) + 0x10) = 0;
+        *(int32_t*)((char*)(arg0) + 0x14) = 0;
+        *(int32_t*)((char*)(arg0) + 0x18) = 0;
+        *(int32_t*)((char*)(arg0) + 0x20) = 0;
+        *(int64_t*)((char*)(arg0) + 0x58) = 0;
+        *(int64_t*)((char*)(arg0) + 0x60) = 0;
+        *(int64_t*)((char*)(arg0) + 0x48) = 0;
+        *(int64_t*)((char*)(arg0) + 0x50) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        *(int32_t*)((char*)(arg0) + 0x68) = 0;
+        *(int64_t*)(arg0) = &vtable_Sexy_ResourceGroup;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((char*)(arg0) + 0x28) = g_data_0x1c48058;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 112));
+        *(int64_t*)((arg0 + 0x80)) = 0;
+        *(int64_t*)((char*)((arg0 + 0x80)) + 0x8) = 0;
+        *(int64_t*)((char*)((arg0 + 0x80)) - 0x8) = (arg0 + 0x80);
+        *(uint8_t*)((char*)((arg0 + 0x80)) + 0x10) = 0;
+        return call_0_2;
+        // 0x1642344..0x1642408: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24e0568) ---

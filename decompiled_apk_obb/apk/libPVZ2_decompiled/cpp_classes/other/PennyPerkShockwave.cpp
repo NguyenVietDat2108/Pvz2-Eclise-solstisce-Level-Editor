@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkShockwave | VTable: 0x237bfd8 (21 virtual slots) | type_info 0x237c080
+// Class: PennyPerkShockwave | VTable: 0x237bfd8 (21 virtual slots) | type_info 0x237c080 | sizeof: 0x28 (40 bytes)
 // C++ name: PennyPerkShockwave
 // Inheritance (RTTI primary bases): PennyPerkShockwave -> PennyPerkTimedEffect -> PennyPerk -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,12 @@
 
 class PennyPerkShockwave : public PennyPerkTimedEffect {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int32_t i32_10; // +0x10
+    // Member Fields (5 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_perkLevel; // +0x10 (PennyPerk :: long, default=0)
+    uint64_t m_props; // +0x18 (PennyPerk :: RtWeakPtr<PennyPerkProperties>)
+    bool m_activated; // +0x20 (PennyPerk :: bool, default=false)
+    float m_nextUpdateTime; // +0x24 (PennyPerkTimedEffect :: float)
 
     // vtable[0] @ 0x5fc31c (104 bytes, 26 instructions)
     // strings: ["PennyPerkShockwave"]
@@ -18,11 +22,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256ad08) = call_1_1;
-            auto call_1_2 = sub_1374a44();
-            call_1_1->vfunc_8("PennyPerkShockwave", call_1_2, g_data_0x5fc384);
-            sub_5fc3d4();
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkShockwave", call_1_2, &PennyPerkShockwave_construct_0x5fc384);
+            PennyPerkShockwave_registerClass_0x5fc3d4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
         }
         return x0;
@@ -57,20 +61,47 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         float s0 = 0.0f, s1 = 0.0f;
         int64_t local_8 = 0;
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 24));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_props);
         auto call_4_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_4_2);
         x21 = (int64_t)TimeMgr::GetInstance();
         s0 = (float)(((TimeMgr*)(x21))->m_curTime);
-        s1 = (float)(*(float*)((char*)(*(int64_t*)((char*)(x20) + 0xb8)) + (this->i32_10 << 2)));
+        s1 = (float)(*(float*)((char*)(*(int64_t*)((char*)(x20) + 0xb8)) + (this->m_perkLevel << 2)));
         return (s0 + s1);
         // 0x5fcac0..0x5fcc00: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5fc3d4 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5fc2b4 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_5fc3d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkShockwave_getRtClass_0x5fc2b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad08) = call_1_1;
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkShockwave", call_1_2, &PennyPerkShockwave_construct_0x5fc384);
+            PennyPerkShockwave_registerClass_0x5fc3d4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        }
+        return x0;
+        // 0x5fc2b4..0x5fc31c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5fc384 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    auto PennyPerkShockwave_construct_0x5fc384(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_137497c();
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkShockwave;
+        return call_0_1;
+        // 0x5fc384..0x5fc3d4: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5fc3d4 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto PennyPerkShockwave_registerClass_0x5fc3d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -79,12 +110,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PennyPerkShockwave";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x5fc4a4, 40, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PennyPerkShockwave_buildSymbols_0x5fc4a4, 40, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x5fc3d4..0x5fc49c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5fc4a4 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
+    static auto PennyPerkShockwave_buildSymbols_0x5fc4a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad08) = call_1_1;
+            auto call_1_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_1_1->vfunc_8("PennyPerkShockwave", call_1_2, &PennyPerkShockwave_construct_0x5fc384);
+            PennyPerkShockwave_registerClass_0x5fc3d4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ad08) = call_3_1;
+            auto call_3_2 = PennyPerkTimedEffect_getRtClass_0x1374a44();
+            call_3_1->vfunc_8("PennyPerkShockwave", call_3_2, &PennyPerkShockwave_construct_0x5fc384);
+            PennyPerkShockwave_registerClass_0x5fc3d4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ad08));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PennyPerkTimedEffect";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x5fc4a4..0x5fc634: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x5fc638 (1160 bytes, 290 instructions, role=helper_d1, classCallers=1)
@@ -99,7 +164,7 @@ public:
         *(__int128*)(&local_30) = *(__int128*)("ShockwavePerkProjectileDefault");
         local_20 = (int64_t)(&vtable_PVZDB);
         local_18 = (int64_t)(&vtable_Sexy_Event0);
-        x20 = (int64_t)((this + 24));
+        x20 = (int64_t)(&this->m_props);
         x21 = (int64_t)(g_data_0x1c48058);
         x25 = 198;
         x26 = -1;
@@ -170,9 +235,9 @@ public:
             x22 = 0;
             loc_5fc950:
             RtWeakPtr_Reset_0x14d9154(&local_60);
-            *(int32_t*)((char*)(x22) + 0x24) = 1;
-            *(uint8_t*)((char*)(x22) + 0xe8) = 1;
-            *(int32_t*)((char*)(x22) + 0x174) = ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x23) + 0xd0)) + (this->i32_10 << 2))));
+            ((PennyPerkShockwaveProjectile*)(x22))->m_teamFlags = 1;
+            ((PennyPerkShockwaveProjectile*)(x22))->m_mirrored = 1;
+            std::bit_cast<int32_t>(((PennyPerkShockwaveProjectile*)(x22))->m_knockbackDistance) = ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x23) + 0xd0)) + (this->m_perkLevel << 2))));
             auto call_16_2 = RtWeakPtr_Reset_0x14d9154(&local_c0);
             x0 = (int64_t)(call_16_2);
             int64_t prev_x19_16 = x19;
@@ -211,80 +276,16 @@ public:
         // 0x5fcc00..0x5fcd18: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 5 basic blocks (1 unwind)
     }
 
-    // helper @ 0x5fd1e0 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_5fd1e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("PennyPerkShockwaveProjectile") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("PennyPerkShockwaveProjectile");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x5fd2c8, 376, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x5fd1e0..0x5fd2c0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1374a44 (176 bytes, 44 instructions, role=helper_d1, classCallers=10)
+    // helper @ 0x137497c (84 bytes, 21 instructions, role=helper_d1, classCallers=8)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1374a44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d50));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2591d50) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x2591d48));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xd48) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("PennyPerk", call_2_2, g_data_0x1374480);
-                sub_13744f0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd48));
-            }
-            ((auto(*)(...))(x22))(x19, "PennyPerkTimedEffect", x2, g_data_0x1374af8);
-            sub_1374b78();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d50));
-        }
-        return x0;
-        // 0x1374a44..0x1374af4: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1374b78 (204 bytes, 51 instructions, role=helper_d2, classCallers=10)
-    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1374b78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PennyPerkTimedEffect";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1374c4c, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1374b78..0x1374c44: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_137497c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)(arg0) = &vtable_PennyPerk;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x18));
+        *(uint8_t*)((char*)(arg0) + 0x20) = 0;
+        *(int32_t*)((char*)(arg0) + 0x10) = 0;
+        return call_0_2;
+        // 0x137497c..0x13749d0: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (21 slots of 0x237bfd8) ---

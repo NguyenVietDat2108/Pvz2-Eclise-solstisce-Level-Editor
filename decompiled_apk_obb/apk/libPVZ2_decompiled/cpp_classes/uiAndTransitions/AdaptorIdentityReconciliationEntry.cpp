@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorIdentityReconciliationEntry | VTable: 0x23af440 (101 virtual slots) | type_info 0x23af7f0
+// Class: AdaptorIdentityReconciliationEntry | VTable: 0x23af440 (101 virtual slots) | type_info 0x23af7f0 | sizeof: 0x170 (368 bytes)
 // C++ name: AdaptorIdentityReconciliationEntry
 // Inheritance (RTTI primary bases): AdaptorIdentityReconciliationEntry -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -27,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25735b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25735b0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorIdentityReconciliationEntry", call_1_2, g_data_0x9043dc);
-            sub_9044a4();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorIdentityReconciliationEntry", call_1_2, &AdaptorIdentityReconciliationEntry_construct_0x9043dc);
+            AdaptorIdentityReconciliationEntry_registerClass_0x9044a4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25735b0));
         }
         return x0;
@@ -404,7 +404,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x751f30 (252 bytes, 63 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x751f30 (252 bytes, 63 instructions, role=helper_d3, classCallers=6)
     // listing: functions_asm/libPVZ2_071dbd0-07585dc.asm | functions_cpp/libPVZ2_071dbd0-07585dc.cpp
     static auto sub_751f30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0;
@@ -459,7 +459,14 @@ public:
         // 0x751f30..0x75202c: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 1 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
     }
 
-    // helper @ 0x81c668 (16 bytes, 4 instructions, role=helper_d1, classCallers=12)
+    // helper @ 0x76e774 (4 bytes, 1 instructions, role=helper_d1, classCallers=7)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto sub_76e774(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x76e774..0x76e778: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x81c668 (16 bytes, 4 instructions, role=helper_d1, classCallers=73)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_81c668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -471,9 +478,53 @@ public:
         // 0x81c668..0x81c678: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9044a4 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x90430c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
-    static auto sub_9044a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto AdaptorIdentityReconciliationEntry_getRtClass_0x90430c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25735b0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25735b0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorIdentityReconciliationEntry", call_1_2, &AdaptorIdentityReconciliationEntry_construct_0x9043dc);
+            AdaptorIdentityReconciliationEntry_registerClass_0x9044a4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25735b0));
+        }
+        return x0;
+        // 0x90430c..0x904374: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9043dc (200 bytes, 50 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_construct_0x9043dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_81c094();
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorIdentityReconciliationEntry + 840)), 1, (&vtable_AdaptorIdentityReconciliationEntry + 928));
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int32_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorIdentityReconciliationEntry;
+        *(__int128*)((call_0_1 + 300)) = *(__int128*)(&g_data_0x1bb6b80) /* rodata 0x1bb6b80: i32x4={1, 1, 0, -1} */;
+        *(int64_t*)((call_0_1 + 316)) = -1;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x148) = 18;
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)((call_0_1 + 329)) = *(int64_t*)("UNDEFINED");
+        *(uint8_t*)((char*)(call_0_1) + 0x151) = 68;
+        *(uint8_t*)((char*)(call_0_1) + 0x152) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(uint16_t*)((char*)(call_0_1) + 0x168) = 1;
+        return call_0_1;
+        // 0x9043dc..0x9044a4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9044a4 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto AdaptorIdentityReconciliationEntry_registerClass_0x9044a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -490,7 +541,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorIdentityReconciliationEntry");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("AdaptorIdentityReconciliationEntry") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x90458c, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorIdentityReconciliationEntry_buildSymbols_0x90458c, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -500,6 +551,42 @@ public:
         }
         return x0;
         // 0x9044a4..0x904584: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x90458c (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    static auto AdaptorIdentityReconciliationEntry_buildSymbols_0x90458c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_0_1 = arg0->vfunc_11(sp);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x20 = (int64_t)(arg0);
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25735b0));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0x5b0) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorIdentityReconciliationEntry", call_3_2, &AdaptorIdentityReconciliationEntry_construct_0x9043dc);
+            AdaptorIdentityReconciliationEntry_registerClass_0x9044a4();
+            x0 = (int64_t)(*(int64_t*)((char*)(x21) + 0x5b0));
+        }
+        auto call_4_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_4_1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0x5b0));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x21) + 0x5b0) = call_5_1;
+            auto call_5_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_5_1->vfunc_8("AdaptorIdentityReconciliationEntry", call_5_2, &AdaptorIdentityReconciliationEntry_construct_0x9043dc);
+            auto call_5_4 = AdaptorIdentityReconciliationEntry_registerClass_0x9044a4();
+            x0 = (int64_t)(call_5_4);
+            x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0x5b0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x90458c..0x904714: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0x904798 (20 bytes, 5 instructions, role=helper_d1, classCallers=1)
@@ -512,6 +599,36 @@ public:
         }
         return operator_delete@plt(*(int64_t*)((char*)(x0) + 0x40));
         // 0x904798..0x9047ac: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9047ac (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_0xb8_vfunc_0_0x9047ac(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorIdentityReconciliationEntry_vfunc_2_0x904714((this - 184));
+        // 0x9047ac..0x9047b4: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9047b4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_0xc0_vfunc_0_0x9047b4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorIdentityReconciliationEntry_vfunc_2_0x904714((this - 192));
+        // 0x9047b4..0x9047bc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x9047e0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_0xb8_vfunc_1_0x9047e0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorIdentityReconciliationEntry_vfunc_2_0x904714((this - 184));
+        return operator_delete@plt((this - 184));
+        // 0x9047e0..0x904808: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x904808 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_0xc0_vfunc_1_0x904808(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        AdaptorIdentityReconciliationEntry_vfunc_2_0x904714((this - 192));
+        return operator_delete@plt((this - 192));
+        // 0x904808..0x904830: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x904cbc (1028 bytes, 257 instructions, role=helper_d1, classCallers=3)
@@ -594,7 +711,7 @@ public:
         // 0x904cbc..0x9050c0: 257 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 57 basic blocks (6 unwind)
     }
 
-    // helper @ 0x905824 (596 bytes, 149 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x905824 (596 bytes, 149 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
     static auto sub_905824(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0;
@@ -684,7 +801,7 @@ public:
         // 0x905824..0x905a78: 149 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 34 basic blocks (3 unwind)
     }
 
-    // helper @ 0x905a78 (1588 bytes, 397 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x905a78 (1588 bytes, 397 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
     static auto sub_905a78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
@@ -790,7 +907,7 @@ public:
         // 0x905a78..0x9060ac: 397 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 89 basic blocks (22 unwind)
     }
 
-    // helper @ 0x9060ac (768 bytes, 192 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x9060ac (768 bytes, 192 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
     static auto sub_9060ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0;
@@ -863,6 +980,13 @@ public:
         if (((local_40) & 1) != 0) goto loc_9062c4;
         goto loc_9062cc;
         // 0x9060ac..0x9063ac: 192 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 48 basic blocks (5 unwind)
+    }
+
+    // helper @ 0x906568 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
+    auto AdaptorIdentityReconciliationEntry_0xb8_vfunc_4_0x906568(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorIdentityReconciliationEntry_vfunc_94_0x9063b8((this - 184));
+        // 0x906568..0x906570: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x23af440) ---

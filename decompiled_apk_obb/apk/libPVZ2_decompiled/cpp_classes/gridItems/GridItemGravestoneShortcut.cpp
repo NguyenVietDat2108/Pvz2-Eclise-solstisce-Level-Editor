@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemGravestoneShortcut | VTable: 0x23cb9d0 (70 virtual slots) | type_info 0x23cbc30
+// Class: GridItemGravestoneShortcut | VTable: 0x23cb9d0 (70 virtual slots) | type_info 0x23cbc30 | sizeof: 0x170 (368 bytes)
 // C++ name: GridItemGravestoneShortcut
 // Inheritance (RTTI primary bases): GridItemGravestoneShortcut -> GridItemGravestone -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,9 +9,30 @@
 
 class GridItemGravestoneShortcut : public GridItemGravestone {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
+    // Member Fields (23 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int64_t ptr_148; // +0x148
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    int32_t m_state; // +0x140 (GridItemGravestone :: long)
+    int32_t m_currDamageState; // +0x144 (GridItemGravestone :: long)
+    int64_t m_groundEffect; // +0x148 (GridItemGravestone :: EntityComponent_GroundEffect)
+    float m_stateTime; // +0x160 (GridItemGravestone :: float)
+    float m_stateDuration; // +0x164 (GridItemGravestone :: float)
+    float m_eatenProgress; // +0x168 (GridItemGravestone :: float)
+    int32_t m_damageStates; // +0x16c (GridItemGravestone :: long)
 
     // vtable[0] @ 0xac0e80 (104 bytes, 26 instructions)
     // strings: ["GridItemGravestoneShortcut"]
@@ -20,11 +41,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25781b8) = call_1_1;
-            auto call_1_2 = sub_12663d4();
-            call_1_1->vfunc_8("GridItemGravestoneShortcut", call_1_2, g_data_0xac0ee8);
-            sub_ac0f70();
+            auto call_1_2 = GridItemGravestone_getRtClass_0x12663d4();
+            call_1_1->vfunc_8("GridItemGravestoneShortcut", call_1_2, &GridItemGravestoneShortcut_construct_0xac0ee8);
+            GridItemGravestoneShortcut_registerClass_0xac0f70();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
         }
         return x0;
@@ -43,18 +64,49 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_GridItemGravestone;
         this->ptr_10 = (&vtable_GridItemGravestone + 592);
-        this->ptr_148 = &vtable_EntityComponent_GroundEffect;
+        this->m_groundEffect = &vtable_EntityComponent_GroundEffect;
         RtWeakPtr_Reset_0x14d9154((this + 344));
-        Sexy_RtObject_vfunc_2_0x163b344((this + 328));
+        Sexy_RtObject_vfunc_2_0x163b344(&this->m_groundEffect);
         GridItemAnimation_vfunc_2_0x76d350(this);
         return operator_delete@plt(this);
         // 0xac11e4..0xac1248: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xac0f70 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xac0e18 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
-    static auto sub_ac0f70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemGravestoneShortcut_getRtClass_0xac0e18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25781b8) = call_1_1;
+            auto call_1_2 = GridItemGravestone_getRtClass_0x12663d4();
+            call_1_1->vfunc_8("GridItemGravestoneShortcut", call_1_2, &GridItemGravestoneShortcut_construct_0xac0ee8);
+            GridItemGravestoneShortcut_registerClass_0xac0f70();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        }
+        return x0;
+        // 0xac0e18..0xac0e80: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xac0ee8 (136 bytes, 34 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    auto GridItemGravestoneShortcut_construct_0xac0ee8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_76d2f8();
+        *(int64_t*)(call_0_1) = &vtable_GridItemGravestone;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemGravestone + 592);
+        sub_13eeea8((call_0_1 + 328));
+        *(int64_t*)(call_0_1) = &vtable_GridItemGravestoneShortcut;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemGravestoneShortcut + 592);
+        return call_0_1;
+        // 0xac0ee8..0xac0f70: 34 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xac0f70 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto GridItemGravestoneShortcut_registerClass_0xac0f70(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -70,7 +122,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("GridItemGravestoneShortcut") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("GridItemGravestoneShortcut");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xac1058, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GridItemGravestoneShortcut_buildSymbols_0xac1058, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -80,6 +132,72 @@ public:
         }
         return x0;
         // 0xac0f70..0xac1050: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xac1058 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    static auto GridItemGravestoneShortcut_buildSymbols_0xac1058(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25781b8) = call_1_1;
+            auto call_1_2 = GridItemGravestone_getRtClass_0x12663d4();
+            call_1_1->vfunc_8("GridItemGravestoneShortcut", call_1_2, &GridItemGravestoneShortcut_construct_0xac0ee8);
+            GridItemGravestoneShortcut_registerClass_0xac0f70();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25781b8) = call_3_1;
+            auto call_3_2 = GridItemGravestone_getRtClass_0x12663d4();
+            call_3_1->vfunc_8("GridItemGravestoneShortcut", call_3_2, &GridItemGravestoneShortcut_construct_0xac0ee8);
+            GridItemGravestoneShortcut_registerClass_0xac0f70();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25781b8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GridItemGravestone";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xac1058..0xac11e4: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xac1248 (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    auto GridItemGravestoneShortcut_0x10_vfunc_0_0xac1248(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemGravestone;
+        this->vtable = (&vtable_GridItemGravestone + 592);
+        this->ptr_138 = &vtable_EntityComponent_GroundEffect;
+        RtWeakPtr_Reset_0x14d9154((this + 328));
+        Sexy_RtObject_vfunc_2_0x163b344((this + 312));
+        return GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        // 0xac1248..0xac12a4: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xac12a4 (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
+    auto GridItemGravestoneShortcut_0x10_vfunc_1_0xac12a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemGravestone;
+        this->vtable = (&vtable_GridItemGravestone + 592);
+        this->ptr_138 = &vtable_EntityComponent_GroundEffect;
+        RtWeakPtr_Reset_0x14d9154((this + 328));
+        Sexy_RtObject_vfunc_2_0x163b344((this + 312));
+        GridItemAnimation_vfunc_2_0x76d350((this - 0x10));
+        return operator_delete@plt((this - 0x10));
+        // 0xac12a4..0xac1308: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1267be8 (20 bytes, 5 instructions, role=secondary_vtable, classCallers=10)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    auto GridItemGravestoneSunOnDestruction_0x10_vfunc_3_0x1267be8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb938(401000, this->i32_114, 0);
+        // 0x1267be8..0x1267bfc: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (70 slots of 0x23cb9d0) ---

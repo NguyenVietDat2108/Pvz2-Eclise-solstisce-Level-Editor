@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BeachStageEventZombieSpawnerProps | VTable: 0x24ba018 (16 virtual slots) | type_info 0x24ba0a0
+// Class: BeachStageEventZombieSpawnerProps | VTable: 0x24ba018 (16 virtual slots) | type_info 0x24ba0a0 | sizeof: 0xa0 (160 bytes)
 // C++ name: BeachStageEventZombieSpawnerProps
 // Inheritance (RTTI primary bases): BeachStageEventZombieSpawnerProps -> ZombieSpawnerActionProps -> WaveActionProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root WaveActionProperties)
@@ -8,11 +8,21 @@
 
 class BeachStageEventZombieSpawnerProps : public ZombieSpawnerActionProps {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    uint8_t u8_70; // +0x70
-    int64_t ptr_80; // +0x80
-    uint8_t u8_88; // +0x88
-    int64_t ptr_98; // +0x98
+    // Member Fields (14 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int64_t NotificationEvents; // +0x40 (WaveActionProperties :: std::vector<std::string>, default=[])
+    int32_t GroupSize; // +0x58 (BeachStageEventZombieSpawnerProps :: long, default=1)
+    int32_t ZombieCount; // +0x5c (BeachStageEventZombieSpawnerProps :: long, default=1)
+    float TimeBetweenGroups; // +0x60 (BeachStageEventZombieSpawnerProps :: float, default=1)
+    float TimeBeforeFullSpawn; // +0x64 (BeachStageEventZombieSpawnerProps :: float, default=3.4028235e+38)
+    int32_t ColumnStart; // +0x68 (BeachStageEventZombieSpawnerProps :: long, default=5)
+    int32_t ColumnEnd; // +0x6c (BeachStageEventZombieSpawnerProps :: long, default=8)
+    void* ZombieName; // +0x70 (BeachStageEventZombieSpawnerProps :: std::string, default="")
+    char* ZombieName_data; // +0x80 (BeachStageEventZombieSpawnerProps::ZombieName.__data_ :: char*)
+    void* WaveStartMessage; // +0x88 (BeachStageEventZombieSpawnerProps :: std::string, default="[WARNING_LOW_TIDE]")
+    char* WaveStartMessage_data; // +0x98 (BeachStageEventZombieSpawnerProps::WaveStartMessage.__data_ :: char*)
 
     // vtable[0] @ 0x12b51d8 (104 bytes, 26 instructions)
     // strings: ["BeachStageEventZombieSpawnerProps"]
@@ -21,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258f6f8) = call_1_1;
-            auto call_1_2 = sub_8d0554();
-            call_1_1->vfunc_8("BeachStageEventZombieSpawnerProps", call_1_2, g_data_0x12b5240);
-            sub_12b5280();
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("BeachStageEventZombieSpawnerProps", call_1_2, &BeachStageEventZombieSpawnerProps_construct_0x12b5240);
+            BeachStageEventZombieSpawnerProps_registerClass_0x12b5280();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f8));
         }
         return x0;
@@ -43,11 +53,11 @@ public:
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_BeachStageEventZombieSpawnerProps;
-        if (((this->u8_88) & 1) != 0) {
-            operator_delete@plt(this->ptr_98);
+        if (((this->WaveStartMessage) & 1) != 0) {
+            operator_delete@plt(this->WaveStartMessage_data);
         }
-        if (((this->u8_70) & 1) != 0) {
-            operator_delete@plt(this->ptr_80);
+        if (((this->ZombieName) & 1) != 0) {
+            operator_delete@plt(this->ZombieName_data);
         }
         return WaveActionProperties_vfunc_2_0x5e4e58(this);
         // 0x12b5d14..0x12b5d64: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
@@ -57,11 +67,11 @@ public:
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_BeachStageEventZombieSpawnerProps;
-        if (((this->u8_88) & 1) != 0) {
-            operator_delete@plt(this->ptr_98);
+        if (((this->WaveStartMessage) & 1) != 0) {
+            operator_delete@plt(this->WaveStartMessage_data);
         }
-        if (((this->u8_70) & 1) != 0) {
-            operator_delete@plt(this->ptr_80);
+        if (((this->ZombieName) & 1) != 0) {
+            operator_delete@plt(this->ZombieName_data);
         }
         WaveActionProperties_vfunc_2_0x5e4e58(this);
         return operator_delete@plt(this);
@@ -75,11 +85,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258f6f0) = call_1_1;
-            auto call_1_2 = sub_8d025c();
-            call_1_1->vfunc_8("BeachStageEventZombieSpawner", call_1_2, g_data_0x12b3d40);
-            sub_12b3dc0();
+            auto call_1_2 = ZombieSpawnerAction_getRtClass_0x8d025c();
+            call_1_1->vfunc_8("BeachStageEventZombieSpawner", call_1_2, &BeachStageEventZombieSpawner_construct_0x12b3d40);
+            BeachStageEventZombieSpawner_registerClass_0x12b3dc0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f0));
         }
         return x0;
@@ -175,66 +185,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8d0610 (224 bytes, 56 instructions, role=helper_d2, classCallers=13)
-    // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
-    static auto sub_8d0610(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieSpawnerActionProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x8d06f8, 88, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8d0610..0x8d06f0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x12b3dc0 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12b3dc0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("BeachStageEventZombieSpawner") + 0xc);
-                *(__int128*)(call_2_1) = *(__int128*)("BeachStageEventZombieSpawner");
-                *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12b3ea8, 64, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x12b3dc0..0x12b3ea0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x12b4a60 (268 bytes, 67 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
     static auto sub_12b4a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -289,9 +239,35 @@ public:
         // 0x12b4a60..0x12b4b6c: 67 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x12b5280 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x12b5170 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
-    static auto sub_12b5280(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto BeachStageEventZombieSpawnerProps_getRtClass_0x12b5170(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258f6f8) = call_1_1;
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("BeachStageEventZombieSpawnerProps", call_1_2, &BeachStageEventZombieSpawnerProps_construct_0x12b5240);
+            BeachStageEventZombieSpawnerProps_registerClass_0x12b5280();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258f6f8));
+        }
+        return x0;
+        // 0x12b5170..0x12b51d8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12b5240 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto BeachStageEventZombieSpawnerProps_construct_0x12b5240(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_12b5360();
+        return call_0_1;
+        // 0x12b5240..0x12b5280: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b5280 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto BeachStageEventZombieSpawnerProps_registerClass_0x12b5280(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -308,7 +284,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("BeachStageEventZombieSpawnerProps");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("BeachStageEventZombieSpawnerProps") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x12b542c, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &BeachStageEventZombieSpawnerProps_buildSymbols_0x12b542c, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -318,6 +294,95 @@ public:
         }
         return x0;
         // 0x12b5280..0x12b5360: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b5360 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12b5360(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        memset@plt((arg0 + 16), 0, 72);
+        *(double*)((char*)(arg0) + 0x58) = simd_splat_imm(0x100000001);
+        *(double*)((char*)(arg0) + 0x60) = 1.4044472580335308e+306;
+        *(int64_t*)(arg0) = &vtable_BeachStageEventZombieSpawnerProps;
+        *(int64_t*)((char*)(arg0) + 0x90) = 0;
+        *(int64_t*)((char*)(arg0) + 0x98) = 0;
+        *(double*)((char*)(arg0) + 0x68) = 1.697596633e-313;
+        *(int64_t*)((arg0 + 0x70)) = 0;
+        *(int64_t*)((arg0 + 0x88)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x78) = 0;
+        *(int64_t*)((char*)(arg0) + 0x80) = 0;
+        auto call_0_3 = sub_5afa28((arg0 + 0x88), "[WARNING_LOW_TIDE]", 18);
+        return call_0_3;
+        // 0x12b5360..0x12b5424: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12b542c (1360 bytes, 340 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto BeachStageEventZombieSpawnerProps_buildSymbols_0x12b542c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258f6f8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x6f8) = call_1_1;
+            auto call_1_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_1_1->vfunc_8("BeachStageEventZombieSpawnerProps", call_1_2, &BeachStageEventZombieSpawnerProps_construct_0x12b5240);
+            BeachStageEventZombieSpawnerProps_registerClass_0x12b5280();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x6f8) = call_3_1;
+            auto call_3_2 = ZombieSpawnerActionProps_getRtClass_0x8d0554();
+            call_3_1->vfunc_8("BeachStageEventZombieSpawnerProps", call_3_2, &BeachStageEventZombieSpawnerProps_construct_0x12b5240);
+            BeachStageEventZombieSpawnerProps_registerClass_0x12b5280();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x6f8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0x10) = *(int64_t*)((char*)("ZombieSpawnerActionProps") + 0x10);
+        *(__int128*)(call_4_1) = *(__int128*)("ZombieSpawnerActionProps");
+        *(uint8_t*)((char*)(call_4_1) + 0x18) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_0 = "GroupSize";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 88, vcall_6_2);
+        sso_0 = "ZombieCount";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 92, vcall_8_1);
+        sso_0 = "TimeBetweenGroups";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 96, vcall_10_1);
+        sso_0 = "TimeBeforeFullSpawn";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, sp, 100, vcall_12_1);
+        sso_0 = "ColumnStart";
+        auto vcall_14_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 104, vcall_14_1);
+        sso_0 = "ColumnEnd";
+        auto vcall_16_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 108, vcall_16_1);
+        sso_0 = "ZombieName";
+        auto vcall_18_1 = arg0->vfunc_7(4, 1);
+        auto vcall_18_2 = arg0->vfunc_10(0, vcall_18_1, 0);
+        arg0->vfunc_13(arg1, sp, 112, vcall_18_2);
+        sso_0 = "WaveStartMessage";
+        auto vcall_20_1 = arg0->vfunc_7(4, 1);
+        auto vcall_20_2 = arg0->vfunc_10(0, vcall_20_1, 0);
+        auto vcall_20_3 = arg0->vfunc_13(arg1, sp, 136, vcall_20_2);
+        x0 = (int64_t)(vcall_20_3);
+        return x0;
+        // 0x12b542c..0x12b597c: 340 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 35 basic blocks (7 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x24ba018) ---

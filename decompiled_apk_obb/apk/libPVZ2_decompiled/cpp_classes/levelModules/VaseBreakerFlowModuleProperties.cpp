@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: VaseBreakerFlowModuleProperties | VTable: 0x242bb98 (18 virtual slots) | type_info 0x242bc30
+// Class: VaseBreakerFlowModuleProperties | VTable: 0x242bb98 (18 virtual slots) | type_info 0x242bc30 | sizeof: 0x80 (128 bytes)
 // C++ name: VaseBreakerFlowModuleProperties
 // Inheritance (RTTI primary bases): VaseBreakerFlowModuleProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,14 @@
 
 class VaseBreakerFlowModuleProperties : public LevelModuleProperties {
 public:
+    // Member Fields (6 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+
     // vtable[0] @ 0xd48718 (104 bytes, 26 instructions)
     // strings: ["VaseBreakerFlowModuleProperties"]
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
@@ -15,11 +23,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25844e8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("VaseBreakerFlowModuleProperties", call_1_2, g_data_0xd48780);
-            sub_d487d0();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("VaseBreakerFlowModuleProperties", call_1_2, &VaseBreakerFlowModuleProperties_construct_0xd48780);
+            VaseBreakerFlowModuleProperties_registerClass_0xd487d0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
         }
         return x0;
@@ -48,11 +56,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25844f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25844f0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("VaseBreakerFlowModule", call_1_2, g_data_0xd48b14);
-            sub_d48bc4();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("VaseBreakerFlowModule", call_1_2, &VaseBreakerFlowModule_construct_0xd48b14);
+            VaseBreakerFlowModule_registerClass_0xd48bc4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25844f0));
         }
         return x0;
@@ -60,9 +68,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xd487d0 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd486b0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d487d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto VaseBreakerFlowModuleProperties_getRtClass_0xd486b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25844e8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("VaseBreakerFlowModuleProperties", call_1_2, &VaseBreakerFlowModuleProperties_construct_0xd48780);
+            VaseBreakerFlowModuleProperties_registerClass_0xd487d0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
+        }
+        return x0;
+        // 0xd486b0..0xd48718: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd48780 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    auto VaseBreakerFlowModuleProperties_construct_0xd48780(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_VaseBreakerFlowModuleProperties;
+        return call_0_1;
+        // 0xd48780..0xd487d0: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd487d0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
+    static auto VaseBreakerFlowModuleProperties_registerClass_0xd487d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -78,7 +113,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("VaseBreakerFlowModuleProperties") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("VaseBreakerFlowModuleProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd488b8, 128, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &VaseBreakerFlowModuleProperties_buildSymbols_0xd488b8, 128, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -90,23 +125,38 @@ public:
         // 0xd487d0..0xd488b0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xd48bc4 (200 bytes, 50 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xd488b8 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0d161dc-0d50c64.asm | functions_cpp/libPVZ2_0d161dc-0d50c64.cpp
-    static auto sub_d48bc4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "VaseBreakerFlowModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd48c94, 56, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    static auto VaseBreakerFlowModuleProperties_buildSymbols_0xd488b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25844e8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("VaseBreakerFlowModuleProperties", call_1_2, &VaseBreakerFlowModuleProperties_construct_0xd48780);
+            VaseBreakerFlowModuleProperties_registerClass_0xd487d0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25844e8) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("VaseBreakerFlowModuleProperties", call_3_2, &VaseBreakerFlowModuleProperties_construct_0xd48780);
+            VaseBreakerFlowModuleProperties_registerClass_0xd487d0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25844e8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0xd48bc4..0xd48c8c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xd488b8..0xd48a44: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x242bb98) ---

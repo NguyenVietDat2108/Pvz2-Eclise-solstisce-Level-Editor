@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BouncingAndRollingProjectile | VTable: 0x2421e78 (54 virtual slots) | type_info 0x2422060
+// Class: BouncingAndRollingProjectile | VTable: 0x2421e78 (54 virtual slots) | type_info 0x2422060 | sizeof: 0x178 (376 bytes)
 // C++ name: BouncingAndRollingProjectile
 // Inheritance (RTTI primary bases): BouncingAndRollingProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,12 +9,53 @@
 
 class BouncingAndRollingProjectile : public Projectile {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
-    float f32_1c; // +0x1c
-    int32_t i32_90; // +0x90
-    float f32_94; // +0x94
-    int32_t i32_98; // +0x98
-    int32_t i32_174; // +0x174
+    // Member Fields (46 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity_mY; // +0x94 (Projectile::m_velocity.mY :: float)
+    float m_velocity_mZ; // +0x98 (Projectile::m_velocity.mZ :: float)
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    int32_t m_lastRowHit; // +0x174 (BouncingAndRollingProjectile :: long, default=-1)
 
     // vtable[0] @ 0xca80f0 (104 bytes, 26 instructions)
     // strings: ["BouncingAndRollingProjectile"]
@@ -23,11 +64,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582c18) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("BouncingAndRollingProjectile", call_1_2, g_data_0xca8158);
-            sub_ca81b8();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("BouncingAndRollingProjectile", call_1_2, &BouncingAndRollingProjectile_construct_0xca8158);
+            BouncingAndRollingProjectile_registerClass_0xca81b8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
         }
         return x0;
@@ -72,19 +113,19 @@ public:
         }
         sub_10b035c(arg1, /* sret_x8= */ &local_18);
         x8 = (int64_t)(local_1c);
-        if (((int32_t)(x8)) == ((int32_t)(this->i32_174))) {
+        if (((int32_t)(x8)) == ((int32_t)(this->m_lastRowHit))) {
             x21 = 0;
         } else {
-            this->i32_174 = ((int32_t)x8);
-            nzcv = arm64_fcmp_nzcv(this->f32_94, 0.0f); // 0xca8670
-            local_8 = (int64_t)(((int32_t)(this->i32_90)));
-            *(float*)(&local_c) = this->f32_94;
-            local_10 = (int64_t)(((int32_t)(this->i32_98)));
-            s0 = (float)(this->f32_94);
+            this->m_lastRowHit = ((int32_t)x8);
+            nzcv = arm64_fcmp_nzcv(this->m_velocity_mY, 0.0f); // 0xca8670
+            local_8 = (int64_t)(((int32_t)(this->m_velocity)));
+            *(float*)(&local_c) = this->m_velocity_mY;
+            local_10 = (int64_t)(((int32_t)(this->m_velocity_mZ)));
+            s0 = (float)(this->m_velocity_mY);
             if (s0 == 0.0f) {
                 sub_14cd32c(&local_20);
                 sub_14cd340(&local_20);
-                sub_6b03c8(&local_20, (-*(float*)((char*)(x21) + 0x280)));
+                sub_6b03c8(&local_20, (-((BouncingAndRollingProjectileProps*)(x21))->BounceAngleInRadians));
                 auto call_7_4 = sub_14cd38c(&local_20, &local_8);
                 *(float*)(&local_8) = call_7_4;
                 *(float*)(&local_c) = s1;
@@ -92,10 +133,10 @@ public:
                 x8 = (int64_t)(local_1c);
                 if (((int32_t)(x8)) != 3) {
                     if (((int32_t)x8) != 1) goto loc_ca86e4;
-                    s8 = (float)(*(float*)((char*)(x21) + 0x284));
+                    s8 = (float)(((BouncingAndRollingProjectileProps*)(x21))->BounceOutwardTendency);
                     goto loc_ca86e8;
                 }
-                s8 = (float)((1.0f - *(float*)((char*)(x21) + 0x284)));
+                s8 = (float)((1.0f - ((BouncingAndRollingProjectileProps*)(x21))->BounceOutwardTendency));
                 loc_ca86e8:
                 auto call_12_1 = sub_14ceebc();
                 auto v12_2 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_12_1) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
@@ -123,9 +164,9 @@ public:
             s1 = (float)(1.0f);
             loc_ca8800:
             *(float*)(&local_c) = (s1 * fabsf(s0));
-            this->f32_94 = (s1 * fabsf(s0));
-            this->i32_90 = ((int32_t)(local_8));
-            this->i32_98 = ((int32_t)(local_10));
+            this->m_velocity_mY = (s1 * fabsf(s0));
+            this->m_velocity = std::bit_cast<float>((int32_t)(((int32_t)(local_8))));
+            this->m_velocity_mZ = std::bit_cast<float>((int32_t)(((int32_t)(local_10))));
             auto call_18_1 = Projectile_vfunc_35_0xc9f50c(this, arg1);
             this->vfunc_53(arg1) /* BouncingAndRollingProjectile::vfunc_53 */;
             x21 = (int64_t)(((int32_t)(call_18_1)));
@@ -149,18 +190,18 @@ public:
         float s0 = 0.0f;
         auto call_0_1 = Projectile_vfunc_40_0xc9f010(this);
         x0 = (int64_t)(call_0_1);
-        x8 = (int64_t)(((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))));
+        x8 = (int64_t)(((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))));
         if ((((int32_t)(x8)) & (1ULL << 31)) == 0) {
             if (((int32_t)x8) < 5) {
                 loc_ca88d8:
                 return x0;
             }
-            s0 = (float)((-fabsf(this->f32_94)));
+            s0 = (float)((-fabsf(this->m_velocity_mY)));
             goto loc_ca88d4;
         }
-        s0 = (float)(fabsf(this->f32_94));
+        s0 = (float)(fabsf(this->m_velocity_mY));
         loc_ca88d4:
-        this->f32_94 = s0;
+        this->m_velocity_mY = s0;
         goto loc_ca88d8;
         // 0xca887c..0xca88e4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
     }
@@ -173,40 +214,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xca7d20 (224 bytes, 56 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0xca8088 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
-    static auto sub_ca7d20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x20) = 115;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("BouncingAndRollingProjectileProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("BouncingAndRollingProjectileProps") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x21) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xca7e08, 648, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto BouncingAndRollingProjectile_getRtClass_0xca8088(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582c18) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("BouncingAndRollingProjectile", call_1_2, &BouncingAndRollingProjectile_construct_0xca8158);
+            BouncingAndRollingProjectile_registerClass_0xca81b8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
         }
         return x0;
-        // 0xca7d20..0xca7e00: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xca8088..0xca80f0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xca81b8 (224 bytes, 56 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xca8158 (96 bytes, 24 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
-    static auto sub_ca81b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto BouncingAndRollingProjectile_construct_0xca8158(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(376);
+        sub_c9ca4c();
+        *(int64_t*)(call_0_1) = &vtable_BouncingAndRollingProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_BouncingAndRollingProjectile + 464);
+        *(int32_t*)((char*)(call_0_1) + 0x174) = -1;
+        return call_0_1;
+        // 0xca8158..0xca81b8: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xca81b8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    static auto BouncingAndRollingProjectile_registerClass_0xca81b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -222,7 +261,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xc) = *(__int128*)((char*)("BouncingAndRollingProjectile") + 0xc);
                 *(__int128*)(call_2_1) = *(__int128*)("BouncingAndRollingProjectile");
                 *(uint8_t*)((char*)(call_2_1) + 0x1c) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xca82a0, 376, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &BouncingAndRollingProjectile_buildSymbols_0xca82a0, 376, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -232,6 +271,58 @@ public:
         }
         return x0;
         // 0xca81b8..0xca8298: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xca82a0 (516 bytes, 129 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    static auto BouncingAndRollingProjectile_buildSymbols_0xca82a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582c18) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("BouncingAndRollingProjectile", call_1_2, &BouncingAndRollingProjectile_construct_0xca8158);
+            BouncingAndRollingProjectile_registerClass_0xca81b8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582c18) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("BouncingAndRollingProjectile", call_3_2, &BouncingAndRollingProjectile_construct_0xca8158);
+            BouncingAndRollingProjectile_registerClass_0xca81b8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582c18));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_lastRowHit";
+        auto vcall_6_2 = arg0->vfunc_7(6, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 372, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xca82a0..0xca84a4: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xca8938 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto BouncingAndRollingProjectile_0x10_vfunc_0_0xca8938(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return Projectile_vfunc_2_0xc9cd10((this - 16));
+        // 0xca8938..0xca8940: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xca8940 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c9eb70-0cdb4ec.asm | functions_cpp/libPVZ2_0c9eb70-0cdb4ec.cpp
+    auto BouncingAndRollingProjectile_0x10_vfunc_1_0xca8940(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Projectile_vfunc_2_0xc9cd10((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xca8940..0xca8968: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x14cd38c (84 bytes, 21 instructions, role=helper_d1, classCallers=14)

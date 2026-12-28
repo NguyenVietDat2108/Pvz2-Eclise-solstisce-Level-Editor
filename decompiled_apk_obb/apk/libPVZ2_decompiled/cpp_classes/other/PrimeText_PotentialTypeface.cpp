@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PrimeText_PotentialTypeface | VTable: 0x2399b30 (7 virtual slots) | type_info 0x2399b70
+// Class: PrimeText_PotentialTypeface | VTable: 0x2399b30 (7 virtual slots) | type_info 0x2399b70 | sizeof: 0x70 (112 bytes)
 // C++ name: PrimeText_PotentialTypeface
 // Inheritance (RTTI primary bases): PrimeText_PotentialTypeface -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: other
@@ -8,13 +8,18 @@
 
 class PrimeText_PotentialTypeface : public ObjectTypeDescriptor {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    uint8_t u8_8; // +0x8
-    int64_t ptr_18; // +0x18
-    uint8_t u8_20; // +0x20
-    int64_t ptr_30; // +0x30
-    uint8_t u8_50; // +0x50
-    int64_t ptr_60; // +0x60
+    // Member Fields (11 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    char* TypeName_data; // +0x18 (ObjectTypeDescriptor::TypeName.__data_ :: char*)
+    void* Font; // +0x20 (PrimeText_PotentialTypeface :: std::string, default="")
+    char* Font_data; // +0x30 (PrimeText_PotentialTypeface::Font.__data_ :: char*)
+    int32_t Size; // +0x38 (PrimeText_PotentialTypeface :: long, default=0)
+    int32_t Color; // +0x3c (PrimeText_PotentialTypeface :: Color::PredefinedColor, default="White")
+    int32_t Effect; // +0x40 (PrimeText_PotentialTypeface :: TypefaceEffect, default=0)
+    int32_t EffectColor; // +0x44 (PrimeText_PotentialTypeface :: Color::PredefinedColor, default="White")
+    bool Smooth; // +0x48 (PrimeText_PotentialTypeface :: bool, default=false)
+    void* FontIfShrunk; // +0x50 (PrimeText_PotentialTypeface :: std::string, default="")
+    char* FontIfShrunk_data; // +0x60 (PrimeText_PotentialTypeface::FontIfShrunk.__data_ :: char*)
 
     // vtable[0] @ 0x78c5fc (104 bytes, 26 instructions)
     // strings: ["PrimeText_PotentialTypeface"]
@@ -23,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25702e0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25702e0) = call_1_1;
-            auto call_1_2 = sub_9c69dc();
-            call_1_1->vfunc_8("PrimeText_PotentialTypeface", call_1_2, g_data_0x78c664);
-            sub_78c6a4();
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("PrimeText_PotentialTypeface", call_1_2, &PrimeText_PotentialTypeface_construct_0x78c664);
+            PrimeText_PotentialTypeface_registerClass_0x78c6a4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25702e0));
         }
         return x0;
@@ -45,15 +50,15 @@ public:
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PrimeText_PotentialTypeface;
-        if (((this->u8_50) & 1) != 0) {
-            operator_delete@plt(this->ptr_60);
+        if (((this->FontIfShrunk) & 1) != 0) {
+            operator_delete@plt(this->FontIfShrunk_data);
         }
-        if (((this->u8_20) & 1) != 0) {
-            operator_delete@plt(this->ptr_30);
+        if (((this->Font) & 1) != 0) {
+            operator_delete@plt(this->Font_data);
         }
         this->vtable = &vtable_ObjectTypeDescriptor;
-        if (((this->u8_8) & 1) != 0) {
-            operator_delete@plt(this->ptr_18);
+        if (((this->TypeName) & 1) != 0) {
+            operator_delete@plt(this->TypeName_data);
         }
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0x78e760..0x78e7d0: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -63,15 +68,15 @@ public:
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_PrimeText_PotentialTypeface;
-        if (((this->u8_50) & 1) != 0) {
-            operator_delete@plt(this->ptr_60);
+        if (((this->FontIfShrunk) & 1) != 0) {
+            operator_delete@plt(this->FontIfShrunk_data);
         }
-        if (((this->u8_20) & 1) != 0) {
-            operator_delete@plt(this->ptr_30);
+        if (((this->Font) & 1) != 0) {
+            operator_delete@plt(this->Font_data);
         }
         this->vtable = &vtable_ObjectTypeDescriptor;
-        if (((this->u8_8) & 1) != 0) {
-            operator_delete@plt(this->ptr_18);
+        if (((this->TypeName) & 1) != 0) {
+            operator_delete@plt(this->TypeName_data);
         }
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
@@ -79,9 +84,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x78c6a4 (3960 bytes, 990 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x78c594 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_78c6a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PrimeText_PotentialTypeface_getRtClass_0x78c594(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25702e0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25702e0) = call_1_1;
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("PrimeText_PotentialTypeface", call_1_2, &PrimeText_PotentialTypeface_construct_0x78c664);
+            PrimeText_PotentialTypeface_registerClass_0x78c6a4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25702e0));
+        }
+        return x0;
+        // 0x78c594..0x78c5fc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x78c664 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    auto PrimeText_PotentialTypeface_construct_0x78c664(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(112);
+        sub_78d61c();
+        return call_0_1;
+        // 0x78c664..0x78c6a4: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x78c6a4 (3960 bytes, 990 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto PrimeText_PotentialTypeface_registerClass_0x78c6a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_25 = 0, local_27 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
         local_20 = 0;
@@ -591,7 +622,7 @@ public:
                 *(__int128*)((char*)(call_120_1) + 0xb) = *(__int128*)((char*)("PrimeText_PotentialTypeface") + 0xb);
                 *(__int128*)(call_120_1) = *(__int128*)("PrimeText_PotentialTypeface");
                 *(uint8_t*)((char*)(call_120_1) + 0x1b) = 0;
-                auto vcall_120_2 = x19->vfunc_5(&local_20, g_data_0x78d708, 112, 0);
+                auto vcall_120_2 = x19->vfunc_5(&local_20, &PrimeText_PotentialTypeface_buildSymbols_0x78d708, 112, 0);
                 x0 = (int64_t)(vcall_120_2);
                 if (((local_20) & 1) != 0) {
                     auto call_121_1 = operator_delete@plt(local_30);
@@ -601,6 +632,142 @@ public:
         }
         return x0;
         // 0x78c6a4..0x78d61c: 990 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 176 basic blocks (27 unwind)
+    }
+
+    // helper @ 0x78d61c (228 bytes, 57 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto sub_78d61c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((arg0 + 0x20)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x28) = 0;
+        *(int64_t*)((char*)(arg0) + 0x30) = 0;
+        *(int64_t*)(arg0) = &vtable_PrimeText_PotentialTypeface;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        *(int64_t*)((arg0 + 0x50)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x58) = 0;
+        *(int64_t*)((char*)(arg0) + 0x60) = 0;
+        sub_5afa28((arg0 + 0x20), g_data_0x1c7dc30, 0);
+        *(uint8_t*)((char*)(arg0) + 0x48) = 0;
+        *(__int128*)((char*)(arg0) + 0x38) = *(__int128*)(&g_data_0x1ba6d00) /* rodata 0x1ba6d00: i32x4={0, 1, 0, 1} */;
+        auto call_0_3 = sub_5afa28((arg0 + 0x50), g_data_0x1c7dc30, 0);
+        *(int64_t*)((char*)(arg0) + 0x68) = 0;
+        return call_0_3;
+        // 0x78d61c..0x78d700: 57 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x78d708 (1372 bytes, 343 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto PrimeText_PotentialTypeface_buildSymbols_0x78d708(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_19 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_35 = 0, local_37 = 0, local_38 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25702e0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x2e0) = call_1_1;
+            auto call_1_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_1_1->vfunc_8("PrimeText_PotentialTypeface", call_1_2, &PrimeText_PotentialTypeface_construct_0x78c664);
+            PrimeText_PotentialTypeface_registerClass_0x78c6a4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x2e0) = call_3_1;
+            auto call_3_2 = ObjectTypeDescriptor_getRtClass_0x9c69dc();
+            call_3_1->vfunc_8("PrimeText_PotentialTypeface", call_3_2, &PrimeText_PotentialTypeface_construct_0x78c664);
+            PrimeText_PotentialTypeface_registerClass_0x78c6a4();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x2e0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "ObjectTypeDescriptor";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        local_30 = 8;
+        local_31 = 0x746e6f46;
+        local_35 = 0;
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &local_30, 32, vcall_6_3);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 0;
+        local_38 = 0;
+        local_40 = 0;
+        local_30 = 8;
+        local_31 = 0x657a6953;
+        local_35 = 0;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_30, 56, vcall_8_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 10;
+        local_35 = 114;
+        local_40 = 0;
+        local_31 = 0x6f6c6f43;
+        local_18 = 44;
+        *(__int128*)(&local_0) = *(__int128*)("Color::PredefinedColor");
+        std::string sso_18 = "Color::PredefinedColor";
+        auto call_10_1 = sub_161b22c(arg0, &sso_18);
+        arg0->vfunc_13(arg1, &local_30, 60, call_10_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 12;
+        local_35 = 29795;
+        local_38 = 0;
+        local_40 = 0;
+        local_31 = 0x65666645;
+        local_28 = 0;
+        local_18 = 28;
+        local_37 = 0;
+        sso_18 = "TypefaceEffect";
+        auto call_14_1 = sub_161b22c(arg0, &sso_18);
+        arg0->vfunc_13(arg1, &local_30, 64, call_14_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        local_30 = 0;
+        local_38 = 0;
+        local_30 = 22;
+        local_40 = 0;
+        local_18 = 44;
+        sso_30 = "EffectColor";
+        *(__int128*)(&local_19) = *(__int128*)(&local_0);
+        auto call_18_1 = sub_161b22c(arg0, &local_18);
+        arg0->vfunc_13(arg1, &sso_30, 68, call_18_1);
+        if (((local_18) & 1) != 0) {
+            operator_delete@plt(local_28);
+        }
+        local_38 = 0;
+        local_40 = 0;
+        local_30 = 12;
+        local_35 = 26740;
+        local_31 = 0x6f6f6d53;
+        local_37 = 0;
+        auto vcall_22_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_30, 72, vcall_22_1);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        sso_30 = "FontIfShrunk";
+        auto vcall_24_1 = arg0->vfunc_7(4, 1);
+        auto vcall_24_2 = arg0->vfunc_10(0, vcall_24_1, 0);
+        auto vcall_24_3 = arg0->vfunc_13(arg1, &sso_30, 80, vcall_24_2);
+        x0 = (int64_t)(vcall_24_3);
+        return x0;
+        // 0x78d708..0x78dc64: 343 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 41 basic blocks (5 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x2399b30) ---

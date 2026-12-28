@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieInstantTargetAttackActionHandler | VTable: 0x24da0f8 (21 virtual slots) | type_info 0x24da1a0
+// Class: ZombieInstantTargetAttackActionHandler | VTable: 0x24da0f8 (21 virtual slots) | type_info 0x24da1a0 | sizeof: 0x50 (80 bytes)
 // C++ name: ZombieInstantTargetAttackActionHandler
 // Inheritance (RTTI primary bases): ZombieInstantTargetAttackActionHandler -> ZombieProjectileLaunchActionHandler -> ZombieProjectileActionHandler -> ZombieActionHandler -> GameObject -> Sexy::RtObject
 // Output group: zombieActions (RTTI root ZombieActionHandler)
@@ -8,10 +8,16 @@
 
 class ZombieInstantTargetAttackActionHandler : public ZombieProjectileLaunchActionHandler {
 public:
+    // Member Fields (4 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_definition; // +0x10 (ZombieActionHandler :: RtWeakPtr<RtObject>)
+    uint64_t m_zombie; // +0x18 (ZombieActionHandler :: RtWeakPtr<RtObject>)
+    bool m_done; // +0x20 (ZombieActionHandler :: bool, default=false)
+
     // vtable[0] @ 0x149024c (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_149019c(this);
+        return ZombieInstantTargetAttackActionHandler_getRtClass_0x149019c(this);
         // 0x149024c..0x1490250: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -68,7 +74,7 @@ public:
                 x0 = (int64_t)(call_2_2);
                 x19 = (int64_t)(call_2_2);
                 if (x0 != 0) {
-                    auto call_3_1 = sub_c36fe4();
+                    auto call_3_1 = Zombie_getRtClass_0xc36fe4();
                     auto vcall_3_2 = x19->vfunc_4(call_3_1);
                     x0 = (int64_t)(vcall_3_2);
                     if (((x0) & 1) != 0) {
@@ -85,50 +91,13 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x870fa4 (40 bytes, 10 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x870fa4 (40 bytes, 10 instructions, role=helper_d3, classCallers=5)
     // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
     static auto sub_870fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(int64_t*)(arg0) = &vtable_EntityFinder_BoardEntitySorter_Closest_WeightNewRows;
         *(int64_t*)((char*)(arg0) + 0x8) = *(int64_t*)(arg1);
         return sub_870fcc((arg0 + 16), arg2);
         // 0x870fa4..0x870fcc: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x870fcc (256 bytes, 64 instructions, role=helper_d2, classCallers=13)
-    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
-    static auto sub_870fcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
-        *(int64_t*)((char*)(arg0) + 0x8) = 0;
-        *(int64_t*)((char*)(arg0) + 0x10) = 0;
-        *(int64_t*)(arg0) = 0;
-        x0 = (int64_t)((*(int64_t*)((char*)(arg1) + 0x8) - *(int64_t*)(arg1)));
-        x22 = (int64_t)(arg1);
-        if (x0 != 0) {
-            x20 = (int64_t)(((int64_t)(x0) >> 3));
-            if (((uint64_t)(x20) >> 61) != 0) goto loc_871060;
-            auto call_2_1 = operator_new@plt(x0);
-            *(int64_t*)(arg0) = call_2_1;
-            *(int64_t*)((char*)(arg0) + 0x8) = call_2_1;
-            *(int64_t*)((char*)(arg0) + 0x10) = (call_2_1 + (x20 << 3));
-            x0 = (int64_t)(call_2_1);
-            x20 = (int64_t)(*(int64_t*)(arg1));
-            x21 = (int64_t)(call_2_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(arg1) + 0x8));
-            if (x20 != x22) {
-                do {
-                    RtWeakPtr_InitNull_0x14d90dc(x21);
-                    auto call_3_2 = RtWeakPtr_CopyAssign_0x14d920c(x21, x20);
-                    *(int64_t*)((char*)(arg0) + 0x8) = (*(int64_t*)((char*)(arg0) + 0x8) + 8);
-                    x0 = (int64_t)(call_3_2);
-                    x20 = (int64_t)((x20 + 8));
-                    x21 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x8) + 8));
-                } while (x22 != x20);
-            }
-        }
-        return x0;
-        loc_871060:
-        throw_length_error_0x5ac8b8(arg0);
-        // 0x870fcc..0x8710cc: 64 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
     // helper @ 0xc30714 (280 bytes, 70 instructions, role=helper_d2, classCallers=6)
@@ -238,7 +207,7 @@ public:
         x19 = (int64_t)(arg1);
         x21 = (int64_t)(vcall_0_1);
         if (x21 != 0) {
-            auto call_1_1 = sub_133566c();
+            auto call_1_1 = PlantGroup_getRtClass_0x133566c();
             auto vcall_1_2 = x21->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) goto loc_c416d0;
         }
@@ -262,7 +231,7 @@ public:
             do {
                 x22 = (int64_t)(*(int64_t*)(x24));
                 if (x22 != 0) {
-                    auto call_7_1 = sub_133566c();
+                    auto call_7_1 = PlantGroup_getRtClass_0x133566c();
                     auto vcall_7_2 = x22->vfunc_4(call_7_1);
                     if (((vcall_7_2) & 1) != 0) {
                         auto call_8_1 = sub_1338ae8(x22);
@@ -359,7 +328,7 @@ public:
         // 0xc41478..0xc41840: 242 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 24 stack-frame save/restore/adjust; 60 basic blocks (5 unwind)
     }
 
-    // helper @ 0xc41840 (188 bytes, 47 instructions, role=helper_d3, classCallers=6)
+    // helper @ 0xc41840 (188 bytes, 47 instructions, role=helper_d3, classCallers=7)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c41840(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
@@ -384,7 +353,7 @@ public:
         // 0xc41840..0xc418fc: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (1 unwind)
     }
 
-    // helper @ 0xc593c0 (324 bytes, 81 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xc593c0 (324 bytes, 81 instructions, role=helper_d3, classCallers=5)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c593c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -434,7 +403,7 @@ public:
         // 0xc593c0..0xc59504: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc59504 (1372 bytes, 343 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0xc59504 (1372 bytes, 343 instructions, role=helper_d3, classCallers=5)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c59504(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
@@ -627,6 +596,198 @@ public:
         // 0xc59504..0xc59a60: 343 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 25 stack-frame save/restore/adjust; 72 basic blocks (4 unwind)
     }
 
+    // helper @ 0xc59a60 (284 bytes, 71 instructions, role=helper_d4, classCallers=5)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c59a60(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        auto vcall_0_1 = arg3->vfunc_2(*(int64_t*)(arg1), *(int64_t*)(arg0));
+        auto vcall_0_2 = arg3->vfunc_2(*(int64_t*)(arg2), *(int64_t*)(arg1));
+        x0 = (int64_t)(vcall_0_2);
+        if ((((int32_t)(((int32_t)(vcall_0_1)))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)(arg0));
+            if ((((int32_t)x0) & 1) == 0) goto loc_c59b20;
+            *(int64_t*)(arg0) = *(int64_t*)(arg2);
+            *(int64_t*)(arg2) = x2;
+            x0 = 1;
+            goto loc_c59b68;
+        }
+        if ((((int32_t)x0) & 1) != 0) {
+            *(int64_t*)(arg1) = *(int64_t*)(arg2);
+            *(int64_t*)(arg2) = *(int64_t*)(arg1);
+            auto vcall_4_1 = arg3->vfunc_2(*(int64_t*)(arg1), *(int64_t*)(arg0));
+            if (((vcall_4_1) & 1) != 0) {
+                *(int64_t*)(arg0) = *(int64_t*)(arg1);
+                *(int64_t*)(arg1) = *(int64_t*)(arg0);
+                loc_c59b54:
+                x0 = 2;
+                goto loc_c59b68;
+            }
+            loc_c59b5c:
+            x0 = 1;
+            goto loc_c59b68;
+        }
+        x0 = 0;
+        loc_c59b68:
+        return x0;
+        loc_c59b20:
+        *(int64_t*)(arg0) = *(int64_t*)(arg1);
+        *(int64_t*)(arg1) = x2;
+        auto vcall_6_1 = arg3->vfunc_2(*(int64_t*)(arg2));
+        if (((vcall_6_1) & 1) != 0) {
+            *(int64_t*)(arg1) = *(int64_t*)(arg2);
+            *(int64_t*)(arg2) = *(int64_t*)(arg1);
+            goto loc_c59b54;
+        }
+        goto loc_c59b5c;
+        // 0xc59a60..0xc59b7c: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc59b7c (444 bytes, 111 instructions, role=helper_d4, classCallers=5)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c59b7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        auto call_0_1 = sub_c59a60(arg0, arg1, arg2, arg5);
+        auto vcall_0_2 = arg5->vfunc_2(*(int64_t*)(arg3), *(int64_t*)(arg2));
+        x19 = (int64_t)(((int32_t)(call_0_1)));
+        if (((vcall_0_2) & 1) != 0) {
+            *(int64_t*)(arg2) = *(int64_t*)(arg3);
+            *(int64_t*)(arg3) = *(int64_t*)(arg2);
+            auto vcall_1_1 = arg5->vfunc_2(*(int64_t*)(arg2), *(int64_t*)(arg1));
+            if (((vcall_1_1) & 1) != 0) {
+                *(int64_t*)(arg1) = *(int64_t*)(arg2);
+                *(int64_t*)(arg2) = *(int64_t*)(arg1);
+                auto vcall_2_1 = arg5->vfunc_2(*(int64_t*)(arg1), *(int64_t*)(arg0));
+                if (((vcall_2_1) & 1) == 0) goto loc_c59c4c;
+                *(int64_t*)(arg0) = *(int64_t*)(arg1);
+                *(int64_t*)(arg1) = *(int64_t*)(arg0);
+                x19 = (int64_t)((((int32_t)x19) + 3));
+                goto loc_c59c50;
+            }
+            x19 = (int64_t)((((int32_t)x19) + 1));
+        }
+        loc_c59c50:
+        auto vcall_6_1 = arg5->vfunc_2(*(int64_t*)(arg4), *(int64_t*)(arg3));
+        if (((vcall_6_1) & 1) != 0) {
+            *(int64_t*)(arg3) = *(int64_t*)(arg4);
+            *(int64_t*)(arg4) = *(int64_t*)(arg3);
+            auto vcall_7_1 = arg5->vfunc_2(*(int64_t*)(arg3), *(int64_t*)(arg2));
+            if (((vcall_7_1) & 1) != 0) {
+                *(int64_t*)(arg2) = *(int64_t*)(arg3);
+                *(int64_t*)(arg3) = *(int64_t*)(arg2);
+                auto vcall_8_1 = arg5->vfunc_2(*(int64_t*)(arg2), *(int64_t*)(arg1));
+                if (((vcall_8_1) & 1) == 0) goto loc_c59d10;
+                *(int64_t*)(arg1) = *(int64_t*)(arg2);
+                *(int64_t*)(arg2) = *(int64_t*)(arg1);
+                auto vcall_9_1 = arg5->vfunc_2(*(int64_t*)(arg1), *(int64_t*)(arg0));
+                if (((vcall_9_1) & 1) == 0) goto loc_c59d18;
+                *(int64_t*)(arg0) = *(int64_t*)(arg1);
+                *(int64_t*)(arg1) = *(int64_t*)(arg0);
+                x19 = (int64_t)((((int32_t)x19) + 4));
+                goto loc_c59d1c;
+            }
+            x19 = (int64_t)((((int32_t)x19) + 1));
+        }
+        loc_c59d1c:
+        return ((int32_t)x19);
+        loc_c59c4c:
+        x19 = (int64_t)((((int32_t)x19) + 2));
+        goto loc_c59c50;
+        loc_c59d10:
+        x19 = (int64_t)((((int32_t)x19) + 2));
+        goto loc_c59d1c;
+        loc_c59d18:
+        x19 = (int64_t)((((int32_t)x19) + 3));
+        goto loc_c59d1c;
+        // 0xc59b7c..0xc59d38: 111 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc59d38 (540 bytes, 135 instructions, role=helper_d4, classCallers=5)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto sub_c59d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
+        x8 = (int64_t)(((int64_t)((arg1 - arg0)) >> 3));
+        if ((uint64_t)(x8) <= (uint64_t)(5)) {
+            x0 = 1;
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1be14b4) + (x8 << 2)) + g_data_0x1be14b4)))))) { // jump table @ 0x1be14b4
+                case 0: case 1: goto loc_c59f38;
+                case 2: goto loc_c59d88;
+                case 3: goto loc_c59e70;
+                case 4: goto loc_c59ea8;
+                case 5: goto loc_c59e88;
+                default: goto loc_c59db8;
+            }
+            loc_c59f38:
+            return x0;
+        }
+        loc_c59db8:
+        sub_c59a60(arg0, (arg0 + 8), (arg0 + 16), arg2);
+        x8 = (int64_t)((arg0 + 24));
+        x22 = (int64_t)((arg0 + 16));
+        if (x8 != arg1) {
+            x24 = 0;
+            x25 = 0;
+            do {
+                auto vcall_6_1 = arg2->vfunc_2(*(int64_t*)(x8), *(int64_t*)(x22));
+                x22 = (int64_t)(x8);
+                if (((vcall_6_1) & 1) != 0) {
+                    x23 = (int64_t)(*(int64_t*)(x22));
+                    x27 = (int64_t)(x24);
+                    loc_c59e0c: // loop header
+                    *(int64_t*)((char*)((arg0 + x27)) + 0x18) = *(int64_t*)((char*)((arg0 + x27)) + 0x10);
+                    x26 = (int64_t)((arg0 + x27));
+                    if (x27 != -16) {
+                        auto vcall_9_1 = arg2->vfunc_2(x23, *(int64_t*)((char*)(x26) + 0x8));
+                        x27 = (int64_t)((x27 - 8));
+                        if (((vcall_9_1) & 1) != 0) goto loc_c59e0c;
+                    }
+                    *(int64_t*)((char*)(x26) + 0x10) = x23;
+                    x0 = (int64_t)(((x22 + 8) == arg1));
+                    x25 = (int64_t)((((int32_t)x25) + 1));
+                    if (((int32_t)(x25)) == 8) goto loc_c59f38;
+                }
+                x8 = (int64_t)((x22 + 8));
+                x24 = (int64_t)((x24 + 8));
+            } while (x8 != arg1);
+        }
+        loc_c59f34:
+        x0 = 1;
+        goto loc_c59f38;
+        loc_c59d88:
+        auto vcall_2_1 = arg2->vfunc_2(*(int64_t*)((char*)(arg1) - 0x8), *(int64_t*)(arg0));
+        if (((vcall_2_1) & 1) != 0) {
+            *(int64_t*)(arg0) = *(int64_t*)((char*)(arg1) - 0x8);
+            *(int64_t*)((char*)(arg1) - 0x8) = *(int64_t*)(arg0);
+        }
+        goto loc_c59f34;
+        loc_c59e70:
+        sub_c59a60(arg0, (arg0 + 8), (arg1 - 8), arg2);
+        goto loc_c59f34;
+        loc_c59e88:
+        sub_c59b7c(arg0, (arg0 + 8), (arg0 + 16), (arg0 + 24), (arg1 - 8), arg2);
+        goto loc_c59f34;
+        loc_c59ea8:
+        sub_c59a60(arg0, (arg0 + 8), (arg0 + 16), arg2);
+        auto vcall_15_2 = arg2->vfunc_2(*(int64_t*)((char*)(arg1) - 0x8), *(int64_t*)((char*)(arg0) + 0x10));
+        x22 = (int64_t)((arg0 + 8));
+        x23 = (int64_t)((arg0 + 16));
+        if (((vcall_15_2) & 1) != 0) {
+            *(int64_t*)(x23) = *(int64_t*)((char*)(arg1) - 0x8);
+            *(int64_t*)((char*)(arg1) - 0x8) = *(int64_t*)(x23);
+            auto vcall_16_1 = arg2->vfunc_2(*(int64_t*)(x23), *(int64_t*)(x22));
+            if (((vcall_16_1) & 1) != 0) {
+                *(int64_t*)((char*)(arg0) + 0x8) = *(int64_t*)((char*)(arg0) + 0x10);
+                *(int64_t*)((char*)(arg0) + 0x10) = *(int64_t*)((char*)(arg0) + 0x8);
+                auto vcall_17_1 = arg2->vfunc_2(*(int64_t*)((char*)(arg0) + 0x10), *(int64_t*)(arg0));
+                if (((vcall_17_1) & 1) != 0) {
+                    *(int64_t*)(arg0) = *(int64_t*)((char*)(arg0) + 0x8);
+                    *(int64_t*)((char*)(arg0) + 0x8) = *(int64_t*)(arg0);
+                }
+            }
+        }
+        goto loc_c59f34;
+        // 0xc59d38..0xc59f54: 135 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 21 basic blocks (0 unwind)
+    }
+
     // helper @ 0x11024d4 (496 bytes, 124 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
     static auto sub_11024d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -727,22 +888,58 @@ public:
         // 0x11024d4..0x11026c4: 124 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (2 unwind)
     }
 
-    // helper @ 0x115159c (172 bytes, 43 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_115159c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        RtWeakPtr_CopyAssign_0x14d920c((arg0 + 32), arg2);
-        RtWeakPtr_InitNull_0x14d90dc(sp);
-        RtWeakPtr_CopyAssign_0x14d920c(sp, arg1);
-        sub_1151648(arg0, sp);
-        RtWeakPtr_Reset_0x14d9154(sp);
-        auto vcall_0_6 = arg0->vfunc_15();
-        x0 = (int64_t)(vcall_0_6);
-        return x0;
-        // 0x115159c..0x1151648: 43 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 4 basic blocks (1 unwind)
+    // helper @ 0x1274910 (308 bytes, 77 instructions, role=helper_d4, classCallers=12)
+    // listing: functions_asm/libPVZ2_126e0c0-12a8b50.asm | functions_cpp/libPVZ2_126e0c0-12a8b50.cpp
+    static auto sub_1274910(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x20 = 0;
+        if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x128))) == 0) {
+            auto vcall_1_1 = ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x80)))->vfunc_87();
+            if (((vcall_1_1) & 1) == 0) {
+                if (*(int64_t*)(&g_data_0x256a0d0) != 0) {
+                    if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x148))) != 0) {
+                        loc_1274a34:
+                        return 0;
+                    }
+                    loc_1274950: // loop header
+                    if ((((int32_t)(*(uint8_t*)((char*)(arg0) + 0x28))) & (1ULL << 2)) != 0) goto loc_1274a34;
+                    x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x1e0));
+                    x20 = (int64_t)((arg0 + 400));
+                    if (((int32_t)(*(uint8_t*)(x8))) != 0) {
+                        x20->vfunc_3();
+                        *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x1e0)) = 0;
+                        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x1e0));
+                    }
+                    if (((int32_t)(*(uint8_t*)((char*)(x8) + 0x1))) != 0) goto loc_1274a34;
+                    auto vcall_8_1 = ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x80)))->vfunc_61();
+                    if (((vcall_8_1) & 1) == 0) goto loc_1274a34;
+                    x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x1e0));
+                    if (((int32_t)(*(uint8_t*)(x8))) != 0) {
+                        x20->vfunc_3();
+                        *(uint8_t*)(*(int64_t*)((char*)(arg0) + 0x1e0)) = 0;
+                        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x1e0));
+                    }
+                    if (((int32_t)(*(uint8_t*)((char*)(x8) + 0x1))) != 0) goto loc_1274a34;
+                    return ((RtObject*)(*(int64_t*)((char*)(arg0) + 0x80)))->vfunc_63();
+                }
+                auto call_13_1 = operator_new@plt(64);
+                *(int64_t*)(call_13_1) = &vtable_CheatManager;
+                *(int64_t*)((call_13_1 + 0x10)) = 0;
+                *(int64_t*)((char*)(call_13_1) + 0x8) = (call_13_1 + 0x10);
+                *(int64_t*)((call_13_1 + 0x28)) = 0;
+                *(int64_t*)((char*)(x20) + 0xd0) = call_13_1;
+                *(int32_t*)((char*)(call_13_1) + 0x38) = 1;
+                *(int64_t*)((char*)(call_13_1) + 0x30) = 0;
+                *(int64_t*)((char*)(call_13_1) + 0x18) = 0;
+                *(int64_t*)((char*)(call_13_1) + 0x20) = (call_13_1 + 0x28);
+                *(uint8_t*)((char*)(call_13_1) + 0x3c) = 0;
+                if (((int32_t)(*(uint8_t*)((char*)(arg0) + 0x148))) == 0) goto loc_1274950;
+            }
+        }
+        goto loc_1274a34;
+        // 0x1274910..0x1274a44: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1338ae8 (228 bytes, 57 instructions, role=helper_d3, classCallers=8)
+    // helper @ 0x1338ae8 (228 bytes, 57 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
     static auto sub_1338ae8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0;
@@ -765,93 +962,20 @@ public:
         // 0x1338ae8..0x1338bcc: 57 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1485ff8 (176 bytes, 44 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x1487648 (180 bytes, 45 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1485ff8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d00));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2595d00) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x2595cf8));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xcf8) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("ZombieActionHandler", call_2_2, g_data_0x14856c8);
-                sub_1485754();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xcf8));
-            }
-            ((auto(*)(...))(x22))(x19, "ZombieProjectileActionHandler", x2, g_data_0x14860ac);
-            sub_1486148();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d00));
-        }
-        return x0;
-        // 0x1485ff8..0x14860a8: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1486148 (224 bytes, 56 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1486148(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ZombieProjectileActionHandler") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieProjectileActionHandler");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1486230, 40, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x1486148..0x1486228: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1487560 (232 bytes, 58 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1487560(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(uint8_t*)((char*)(call_2_1) + 0x22) = 114;
-                *(uint16_t*)((char*)(call_2_1) + 0x20) = 25964;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieProjectileLaunchActionHandler");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ZombieProjectileLaunchActionHandler") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1487704, 56, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x1487560..0x1487648: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_1487648(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)(arg0) = &vtable_ZombieActionHandler;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x10));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 24));
+        *(uint8_t*)((char*)(arg0) + 0x20) = 0;
+        *(int32_t*)((char*)(arg0) + 0x24) = 0;
+        *(int64_t*)((char*)(arg0) + 0x28) = 0;
+        *(int64_t*)(arg0) = &vtable_ZombieProjectileLaunchActionHandler;
+        auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 48));
+        return call_0_4;
+        // 0x1487648..0x14876fc: 45 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
     }
 
     // helper @ 0x1487a10 (508 bytes, 127 instructions, role=helper_d1, classCallers=2)
@@ -906,36 +1030,49 @@ public:
         // 0x1487a10..0x1487c0c: 127 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 24 stack-frame save/restore/adjust; 31 basic blocks (2 unwind)
     }
 
-    // helper @ 0x149019c (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x149019c (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_149019c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieInstantTargetAttackActionHandler_getRtClass_0x149019c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d58));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2595d58) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2595d10));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xd10) = call_2_1;
-                auto call_2_2 = sub_1485ff8();
-                call_2_1->vfunc_8("ZombieProjectileLaunchActionHandler", call_2_2, g_data_0x1487520);
-                sub_1487560();
+                auto call_2_2 = ZombieProjectileActionHandler_getRtClass_0x1485ff8();
+                call_2_1->vfunc_8("ZombieProjectileLaunchActionHandler", call_2_2, &ZombieProjectileLaunchActionHandler_construct_0x1487520);
+                ZombieProjectileLaunchActionHandler_registerClass_0x1487560();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd10));
             }
-            ((auto(*)(...))(x22))(x19, "ZombieInstantTargetAttackActionHandler", x2, g_data_0x1490250);
-            sub_1490308();
+            ((auto(*)(...))(x22))(x19, "ZombieInstantTargetAttackActionHandler", x2, &ZombieInstantTargetAttackActionHandler_construct_0x1490250);
+            ZombieInstantTargetAttackActionHandler_registerClass_0x1490308();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2595d58));
         }
         return x0;
         // 0x149019c..0x149024c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1490308 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x1490250 (184 bytes, 46 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1490308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ZombieInstantTargetAttackActionHandler_construct_0x1490250(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(80);
+        sub_1487648();
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombieInstantTargetAttackActionHandler;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 72));
+        return call_0_1;
+        // 0x1490250..0x1490308: 46 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1490308 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto ZombieInstantTargetAttackActionHandler_registerClass_0x1490308(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -952,7 +1089,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieInstantTargetAttackActionHandler");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ZombieInstantTargetAttackActionHandler") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x26) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x14903f0, 80, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieInstantTargetAttackActionHandler_buildSymbols_0x14903f0, 80, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -964,11 +1101,40 @@ public:
         // 0x1490308..0x14903e8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0x14903f0 (268 bytes, 67 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
+    static auto ZombieInstantTargetAttackActionHandler_buildSymbols_0x14903f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        auto call_0_1 = ZombieInstantTargetAttackActionHandler_getRtClass_0x149019c(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = ZombieInstantTargetAttackActionHandler_getRtClass_0x149019c();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        auto call_0_4 = operator_new@plt(48);
+        local_10 = (int64_t)(call_0_4);
+        *(uint8_t*)((char*)(call_0_4) + 0x22) = 114;
+        *(uint16_t*)((char*)(call_0_4) + 0x20) = 25964;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_0_4) = *(__int128*)("ZombieProjectileLaunchActionHandler");
+        *(__int128*)((char*)(call_0_4) + 0x10) = *(__int128*)((char*)("ZombieProjectileLaunchActionHandler") + 0x10);
+        *(uint8_t*)((char*)(call_0_4) + 0x23) = 0;
+        auto vcall_0_5 = arg0->vfunc_11(sp);
+        auto vcall_0_6 = vcall_0_5->vfunc_13();
+        x21 = (int64_t)(vcall_0_6);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x14903f0..0x14904fc: 67 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
     // helper @ 0x1490614 (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
     auto sub_1490614(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
-        x19 = (int64_t)RtWeakPtr_Resolve((this + 16));
+        x19 = (int64_t)RtWeakPtr_Resolve(&this->m_definition);
         return x19;
         // 0x1490614..0x14906fc: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 11 basic blocks (2 unwind)
     }

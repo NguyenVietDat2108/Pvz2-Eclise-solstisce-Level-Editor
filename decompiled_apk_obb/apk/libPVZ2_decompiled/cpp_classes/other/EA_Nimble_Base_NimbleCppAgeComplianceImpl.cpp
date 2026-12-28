@@ -688,6 +688,27 @@ public:
         // 0x1957fdc..0x1958110: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
     }
 
+    // helper @ 0x195835c (176 bytes, 44 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppAgeComplianceImpl_0x8_vfunc_2_0x195835c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        auto call_0_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_0_1);
+        *(uint8_t*)((char*)(call_0_1) + 0x19) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_0_1) + 0x9) = *(__int128*)((char*)("NimbleGameIsChildDirected") + 0x9);
+        *(__int128*)(call_0_1) = *(__int128*)("NimbleGameIsChildDirected");
+        auto call_0_2 = EA_Nimble_Base_NimbleCppApplicationConfiguration_getConfigValue@plt(sp, (this + 16));
+        x0 = (int64_t)(call_0_2);
+        if (((local_0) & 1) != 0) {
+            auto call_1_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_1_1);
+        }
+        return x0;
+        // 0x195835c..0x195840c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
     // helper @ 0x19586e8 (1656 bytes, 414 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
     auto sub_19586e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -948,6 +969,13 @@ public:
         x0->vfunc_3(&local_20);
         goto loc_1958f04;
         // 0x1958d60..0x19590dc: 223 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 54 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x195913c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppAgeComplianceImpl_0x8_vfunc_3_0x195913c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return EA_Nimble_Base_NimbleCppAgeComplianceImpl_vfunc_13_0x195840c((this - 8));
+        // 0x195913c..0x1959144: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x1959dbc (552 bytes, 138 instructions, role=helper_d2, classCallers=2)
@@ -1367,6 +1395,27 @@ public:
         *(int64_t*)(call_16_1) = (vtable_for_std_bad_function_call + 16);
         __cxa_throw@plt(call_16_1, typeinfo_for_std_bad_function_call, std_exception_exception_dtor);
         // 0x195b060..0x195b214: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 25 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1962dfc (64 bytes, 16 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppAgeComplianceImpl_0x8_vfunc_0_0x1962dfc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_Base_NimbleCppAgeComplianceImpl), 1, (&vtable_EA_Nimble_Base_NimbleCppAgeComplianceImpl + 128));
+        *(__int128*)((char*)(this) - 0x8) = fv0_1;
+        std_recursive_mutex_recursive_mutex_dtor@plt((this + 56));
+        return EA_Nimble_Json_Value_Value_dtor@plt((this + 32));
+        // 0x1962dfc..0x1962e3c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1962e3c (72 bytes, 18 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    auto EA_Nimble_Base_NimbleCppAgeComplianceImpl_0x8_vfunc_1_0x1962e3c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>(&vtable_EA_Nimble_Base_NimbleCppAgeComplianceImpl), 1, (&vtable_EA_Nimble_Base_NimbleCppAgeComplianceImpl + 128));
+        *(__int128*)((this - 0x8)) = fv0_1;
+        std_recursive_mutex_recursive_mutex_dtor@plt(((this - 0x8) + 64));
+        EA_Nimble_Json_Value_Value_dtor@plt(((this - 0x8) + 40));
+        return operator_delete@plt((this - 0x8));
+        // 0x1962e3c..0x1962e84: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x24f9398) ---

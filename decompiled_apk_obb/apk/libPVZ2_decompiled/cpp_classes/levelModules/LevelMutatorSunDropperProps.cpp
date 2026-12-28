@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: LevelMutatorSunDropperProps | VTable: 0x2390508 (18 virtual slots) | type_info 0x23905a0
+// Class: LevelMutatorSunDropperProps | VTable: 0x2390508 (18 virtual slots) | type_info 0x23905a0 | sizeof: 0x88 (136 bytes)
 // C++ name: LevelMutatorSunDropperProps
 // Inheritance (RTTI primary bases): LevelMutatorSunDropperProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,6 +8,15 @@
 
 class LevelMutatorSunDropperProps : public LevelModuleProperties {
 public:
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    uint64_t LevelModuleOverride; // +0x80 (LevelMutatorSunDropperProps :: RtWeakPtr<>)
+
     // vtable[0] @ 0x6f84cc (104 bytes, 26 instructions)
     // strings: ["LevelMutatorSunDropperProps"]
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
@@ -15,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256e030) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("LevelMutatorSunDropperProps", call_1_2, g_data_0x6f8534);
-            sub_6f859c();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorSunDropperProps", call_1_2, &LevelMutatorSunDropperProps_construct_0x6f8534);
+            LevelMutatorSunDropperProps_registerClass_0x6f859c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
         }
         return x0;
@@ -61,10 +70,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256e038));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256e038) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("LevelMutatorSunDropperModule", call_1_2, g_data_0x6f8d7c);
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("LevelMutatorSunDropperModule", call_1_2, &LevelMutatorSunDropperModule_construct_0x6f8d7c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256e038));
         }
         return x0;
@@ -78,7 +87,7 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_50 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_50, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_50, &this->DifficultyProps);
         *(int64_t*)(sret_x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
         *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
@@ -87,9 +96,9 @@ public:
         if (((call_0_3) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(&local_50);
             sub_14cfd1c((x21 + 40), /* sret_x8= */ &local_38);
-            x20 = (int64_t)RtWeakPtr_Resolve((this + 128));
+            x20 = (int64_t)RtWeakPtr_Resolve(&this->LevelModuleOverride);
             if (x20 != 0) {
-                auto call_10_1 = sub_77dc9c();
+                auto call_10_1 = SunDropperProperties_getRtClass_0x77dc9c();
                 auto vcall_10_2 = x20->vfunc_4(call_10_1);
                 if (((vcall_10_2) & 1) != 0) {
                     sub_14d5980("%", ((double)(*(float*)((char*)(x20) + 0x7c))), /* sret_x8= */ sp);
@@ -133,7 +142,7 @@ public:
         int64_t x0 = 0, x20 = 0;
         int64_t local_10 = 0, local_18 = 0, local_1f = 0, local_8 = 0;
         RtWeakPtr_InitNull_0x14d90dc(&local_8);
-        RtWeakPtr_CopyAssign_0x14d920c(&local_8, (this + 64));
+        RtWeakPtr_CopyAssign_0x14d920c(&local_8, &this->DifficultyProps);
         local_1f = 0;
         local_18 = 0;
         auto call_0_3 = sub_5d8abc(&local_8);
@@ -171,9 +180,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6f859c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x6f8464 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
-    static auto sub_6f859c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto LevelMutatorSunDropperProps_getRtClass_0x6f8464(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e030) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorSunDropperProps", call_1_2, &LevelMutatorSunDropperProps_construct_0x6f8534);
+            LevelMutatorSunDropperProps_registerClass_0x6f859c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
+        }
+        return x0;
+        // 0x6f8464..0x6f84cc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x6f8534 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    auto LevelMutatorSunDropperProps_construct_0x6f8534(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(136);
+        sub_5f5ad8();
+        *(int64_t*)(call_0_1) = &vtable_LevelMutatorSunDropperProps;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x80));
+        return call_0_1;
+        // 0x6f8534..0x6f859c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x6f859c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorSunDropperProps_registerClass_0x6f859c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -189,7 +226,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("LevelMutatorSunDropperProps") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("LevelMutatorSunDropperProps");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x6f8684, 136, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &LevelMutatorSunDropperProps_buildSymbols_0x6f8684, 136, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -201,40 +238,41 @@ public:
         // 0x6f859c..0x6f867c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x77dc9c (104 bytes, 26 instructions, role=helper_d1, classCallers=1)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77dc9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256fed8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("SunDropperProperties", call_1_2, g_data_0x77dd6c);
-            sub_77ddc8();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256fed8));
+    // helper @ 0x6f8684 (516 bytes, 129 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto LevelMutatorSunDropperProps_buildSymbols_0x6f8684(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e030) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("LevelMutatorSunDropperProps", call_1_2, &LevelMutatorSunDropperProps_construct_0x6f8534);
+            LevelMutatorSunDropperProps_registerClass_0x6f859c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
         }
-        return x0;
-        // 0x77dc9c..0x77dd04: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x77ddc8 (204 bytes, 51 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
-    static auto sub_77ddc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "SunDropperProperties";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x77de9c, 144, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256e030) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("LevelMutatorSunDropperProps", call_3_2, &LevelMutatorSunDropperProps_construct_0x6f8534);
+            LevelMutatorSunDropperProps_registerClass_0x6f859c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256e030));
         }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "LevelModuleOverride";
+        auto vcall_6_2 = arg0->vfunc_10(3, 0, 0);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 128, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
         return x0;
-        // 0x77ddc8..0x77de94: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x6f8684..0x6f8888: 129 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x2390508) ---

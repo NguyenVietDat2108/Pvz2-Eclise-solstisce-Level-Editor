@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GravestoneProperties | VTable: 0x23a1620 (18 virtual slots) | type_info 0x23a16b0
+// Class: GravestoneProperties | VTable: 0x23a1620 (18 virtual slots) | type_info 0x23a16b0 | sizeof: 0xc0 (192 bytes)
 // C++ name: GravestoneProperties
 // Inheritance (RTTI primary bases): GravestoneProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,11 +8,21 @@
 
 class GravestoneProperties : public LevelModuleProperties {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    uint8_t u8_80; // +0x80
-    int64_t ptr_90; // +0x90
-    int64_t ptr_a8; // +0xa8
-    int64_t ptr_b0; // +0xb0
+    // Member Fields (14 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    void* GravestoneTypeName; // +0x80 (GravestoneProperties :: std::string, default="")
+    char* GravestoneTypeName_data; // +0x90 (GravestoneProperties::GravestoneTypeName.__data_ :: char*)
+    int32_t GravestoneCount; // +0x98 (GravestoneProperties :: long, default=0)
+    bool GravestoneCountIncludesForceSpawns; // +0x9c (GravestoneProperties :: bool, default=false)
+    int32_t SpawnColumnStart; // +0xa0 (GravestoneProperties :: long, default=0)
+    int32_t SpawnColumnEnd; // +0xa4 (GravestoneProperties :: long, default=0)
+    int64_t ForceSpawnData; // +0xa8 (GravestoneProperties :: std::vector<GravestoneForceSpawnData>, default=[])
+    int64_t ForceSpawnData_end; // +0xb0 (GravestoneProperties::ForceSpawnData.__end_ :: int64_t)
 
     // vtable[0] @ 0x811850 (104 bytes, 26 instructions)
     // strings: ["GravestoneProperties"]
@@ -21,11 +31,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25718b0) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("GravestoneProperties", call_1_2, g_data_0x8118b8);
-            sub_8118f8();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("GravestoneProperties", call_1_2, &GravestoneProperties_construct_0x8118b8);
+            GravestoneProperties_registerClass_0x8118f8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b0));
         }
         return x0;
@@ -44,9 +54,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_GravestoneProperties;
-        x20 = (int64_t)(this->ptr_a8);
+        x20 = (int64_t)(this->ForceSpawnData);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_b0);
+            x8 = (int64_t)(this->ForceSpawnData_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -56,16 +66,16 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_a8);
+                x0 = (int64_t)(this->ForceSpawnData);
                 goto loc_813d3c;
             }
             x0 = (int64_t)(x20);
             loc_813d3c:
-            this->ptr_b0 = x20;
+            this->ForceSpawnData_end = x20;
             operator_delete@plt(x0);
         }
-        if (((this->u8_80) & 1) != 0) {
-            operator_delete@plt(this->ptr_90);
+        if (((this->GravestoneTypeName) & 1) != 0) {
+            operator_delete@plt(this->GravestoneTypeName_data);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
         // 0x813cd8..0x813d68: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
@@ -76,9 +86,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_GravestoneProperties;
-        x20 = (int64_t)(this->ptr_a8);
+        x20 = (int64_t)(this->ForceSpawnData);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_b0);
+            x8 = (int64_t)(this->ForceSpawnData_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -88,16 +98,16 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_a8);
+                x0 = (int64_t)(this->ForceSpawnData);
                 goto loc_813dcc;
             }
             x0 = (int64_t)(x20);
             loc_813dcc:
-            this->ptr_b0 = x20;
+            this->ForceSpawnData_end = x20;
             operator_delete@plt(x0);
         }
-        if (((this->u8_80) & 1) != 0) {
-            operator_delete@plt(this->ptr_90);
+        if (((this->GravestoneTypeName) & 1) != 0) {
+            operator_delete@plt(this->GravestoneTypeName_data);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
         return operator_delete@plt(this);
@@ -115,8 +125,8 @@ public:
         x19 = (int64_t)(arg1);
         x20 = (int64_t)(this);
         x24 = (int64_t)(__tp_idr_el0());
-        x25 = (int64_t)(this->ptr_a8);
-        if (x20->ptr_a8 != x20->ptr_b0) {
+        x25 = (int64_t)(this->ForceSpawnData);
+        if (x20->ForceSpawnData != x20->ForceSpawnData_end) {
             local_10 = (int64_t)(&vtable_ObjectTypeDirectory_GridItemType);
             x23 = (int64_t)(&local_20);
             x26 = 0;
@@ -265,11 +275,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25718c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25718c0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("GravestoneModule", call_1_2, g_data_0x813570);
-            sub_8135e8();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("GravestoneModule", call_1_2, &GravestoneModule_construct_0x813570);
+            GravestoneModule_registerClass_0x8135e8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25718c0));
         }
         return x0;
@@ -277,9 +287,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8118f8 (340 bytes, 85 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x8117e8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_8118f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GravestoneProperties_getRtClass_0x8117e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25718b0) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("GravestoneProperties", call_1_2, &GravestoneProperties_construct_0x8118b8);
+            GravestoneProperties_registerClass_0x8118f8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25718b0));
+        }
+        return x0;
+        // 0x8117e8..0x811850: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x8118b8 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto GravestoneProperties_construct_0x8118b8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(192);
+        sub_811a4c();
+        return call_0_1;
+        // 0x8118b8..0x8118f8: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x8118f8 (340 bytes, 85 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto GravestoneProperties_registerClass_0x8118f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -293,7 +329,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("GravestoneForceSpawnData") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("GravestoneForceSpawnData");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                x19->vfunc_5(sp, g_data_0x811b40, 32, 0);
+                x19->vfunc_5(sp, &GravestoneForceSpawnData_buildSymbols_0x811b40, 32, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -306,7 +342,7 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 std::string sso_0 = "GravestoneProperties";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x811d0c, 192, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &GravestoneProperties_buildSymbols_0x811d0c, 192, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
@@ -314,9 +350,148 @@ public:
         // 0x8118f8..0x811a4c: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
-    // helper @ 0x81275c (528 bytes, 132 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x811a4c (236 bytes, 59 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    auto sub_81275c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+    static auto sub_811a4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_5f5ad8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x88) = 0;
+        *(int64_t*)((char*)(arg0) + 0x90) = 0;
+        *(int64_t*)(arg0) = &vtable_GravestoneProperties;
+        *(int64_t*)((arg0 + 0x80)) = 0;
+        *(int64_t*)((arg0 + 0xa8)) = 0;
+        *(int64_t*)((char*)(arg0) + 0xb0) = 0;
+        *(int64_t*)((char*)(arg0) + 0xb8) = 0;
+        auto call_0_2 = sub_5afa28((arg0 + 0x80), g_data_0x1c7dc30, 0);
+        *(int32_t*)((char*)(arg0) + 0x98) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x9c) = 0;
+        *(int64_t*)((char*)(arg0) + 0xa0) = 0;
+        return call_0_2;
+        // 0x811a4c..0x811b38: 59 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x811b40 (460 bytes, 115 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto GravestoneForceSpawnData_buildSymbols_0x811b40(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_0 = 0, local_1 = 0, local_10 = 0, local_5 = 0, local_8 = 0;
+        local_0 = 0;
+        local_8 = 0;
+        local_0 = 16;
+        local_10 = 0;
+        local_1 = 0x656d614e65707954;
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, sp, 0, vcall_0_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 88;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, sp, 24, vcall_2_1);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        local_0 = 10;
+        local_1 = 0x64697247;
+        local_5 = 89;
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        auto vcall_4_2 = arg0->vfunc_13(arg1, sp, 28, vcall_4_1);
+        x0 = (int64_t)(vcall_4_2);
+        if (((local_0) & 1) != 0) {
+            auto call_5_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_5_1);
+        }
+        return x0;
+        // 0x811b40..0x811d0c: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x811d0c (1216 bytes, 304 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto GravestoneProperties_buildSymbols_0x811d0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25718b0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x8b0) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("GravestoneProperties", call_1_2, &GravestoneProperties_construct_0x8118b8);
+            GravestoneProperties_registerClass_0x8118f8();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x8b0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x8b0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x8b0) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("GravestoneProperties", call_3_2, &GravestoneProperties_construct_0x8118b8);
+            GravestoneProperties_registerClass_0x8118f8();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x8b0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "GravestoneTypeName";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &sso_20, 128, vcall_6_3);
+        sso_20 = "GravestoneCount";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 152, vcall_8_1);
+        auto call_10_1 = operator_new@plt(48);
+        local_30 = (int64_t)(call_10_1);
+        *(uint16_t*)((char*)(call_10_1) + 0x20) = 29550;
+        *(__int128*)(&local_20) = *(__int128*)(&"1") /* rodata 0x1b8ec00: i32x4={49, 0, 34, 0} */;
+        *(__int128*)(call_10_1) = *(__int128*)("GravestoneCountIncludesForceSpawns");
+        *(__int128*)((char*)(call_10_1) + 0x10) = *(__int128*)((char*)("GravestoneCountIncludesForceSpawns") + 0x10);
+        *(uint8_t*)((char*)(call_10_1) + 0x22) = 0;
+        auto vcall_10_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_20, 156, vcall_10_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "SpawnColumnStart";
+        auto vcall_12_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 160, vcall_12_1);
+        sso_20 = "SpawnColumnEnd";
+        auto vcall_14_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 164, vcall_14_1);
+        sso_20 = "ForceSpawnData";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_16_1 = operator_new@plt(48);
+        local_10 = (int64_t)(call_16_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+        *(int64_t*)((char*)(call_16_1) + 0x1d) = *(int64_t*)((char*)("std::vector<GravestoneForceSpawnData>") + 0x1d);
+        *(__int128*)(call_16_1) = *(__int128*)("std::vector<GravestoneForceSpawnData>");
+        *(__int128*)((char*)(call_16_1) + 0x10) = *(__int128*)((char*)("std::vector<GravestoneForceSpawnData>") + 0x10);
+        *(uint8_t*)((char*)(call_16_1) + 0x25) = 0;
+        auto call_16_2 = sub_813f94(arg0, sp);
+        auto vcall_16_3 = arg0->vfunc_13(arg1, &sso_20, 168, call_16_2);
+        x0 = (int64_t)(vcall_16_3);
+        if (((local_0) & 1) != 0) {
+            auto call_17_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_17_1);
+        }
+        return x0;
+        // 0x811d0c..0x8121cc: 304 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 36 basic blocks (7 unwind)
+    }
+
+    // helper @ 0x81275c (528 bytes, 132 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto sub_81275c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0;
         int64_t local_8 = 0;
         *(int64_t*)(sret_x8) = 0;
@@ -325,9 +500,9 @@ public:
         *(uint8_t*)(sret_x8) = 32;
         *(__int128*)((char*)(sret_x8) + 0x1) = *(__int128*)("gravestone_egypt");
         *(uint8_t*)((char*)(sret_x8) + 0x11) = 0;
-        x0 = (int64_t)(this);
-        x8 = (int64_t)((this + 0x80));
-        x9 = (int64_t)(*(uint8_t*)((this + 0x80)));
+        x0 = (int64_t)(arg0);
+        x8 = (int64_t)((arg0 + 0x80));
+        x9 = (int64_t)(*(uint8_t*)((arg0 + 0x80)));
         if ((((int32_t)(*(uint8_t*)((x0 + 0x80)))) & 1) == 0) {
             if (((uint64_t)(x9) >> 1) == 0) goto loc_8127e8;
             loc_8127b8: // loop header
@@ -361,26 +536,25 @@ public:
         // 0x81275c..0x81296c: 132 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 32 basic blocks (5 unwind)
     }
 
-    // helper @ 0x8135e8 (192 bytes, 48 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x813f94 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
-    static auto sub_8135e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GravestoneModule";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x8136b0, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    static auto sub_813f94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_GravestoneForceSpawnData;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
         }
-        return x0;
-        // 0x8135e8..0x8136a8: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return x19;
+        // 0x813f94..0x814068: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
-    // helper @ 0x822d38 (436 bytes, 109 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x822d38 (436 bytes, 109 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
     static auto sub_822d38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0, x22 = 0;

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ArcadeTooltipAdaptor | VTable: 0x23872e0 (101 virtual slots) | type_info 0x2387aa0
+// Class: ArcadeTooltipAdaptor | VTable: 0x23872e0 (101 virtual slots) | type_info 0x2387aa0 | sizeof: 0x150 (336 bytes)
 // C++ name: ArcadeTooltipAdaptor
 // Inheritance (RTTI primary bases): ArcadeTooltipAdaptor -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,7 +10,8 @@
 
 class ArcadeTooltipAdaptor : public HotUIAdaptor {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
+    // Member Fields (11 RtClass / accessed offsets):
+    uint8_t u8_80; // +0x80
     __int128 u8_b8; // +0xb8
     int64_t ptr_e8; // +0xe8
     int32_t i32_110; // +0x110
@@ -29,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256ceb0) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("ArcadeTooltipAdaptor", call_1_2, g_data_0x69c2cc);
-            sub_69c350();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("ArcadeTooltipAdaptor", call_1_2, &ArcadeTooltipAdaptor_construct_0x69c2cc);
+            ArcadeTooltipAdaptor_registerClass_0x69c350();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
         }
         return x0;
@@ -140,9 +141,47 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x69c350 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x69c1fc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_69c350(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ArcadeTooltipAdaptor_getRtClass_0x69c1fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ceb0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("ArcadeTooltipAdaptor", call_1_2, &ArcadeTooltipAdaptor_construct_0x69c2cc);
+            ArcadeTooltipAdaptor_registerClass_0x69c350();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        }
+        return x0;
+        // 0x69c1fc..0x69c264: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69c2cc (132 bytes, 33 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ArcadeTooltipAdaptor_construct_0x69c2cc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(336);
+        sub_81c094();
+        *(int64_t*)(call_0_1) = &vtable_ArcadeTooltipAdaptor;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_ArcadeTooltipAdaptor + 840)), 1, (&vtable_ArcadeTooltipAdaptor + 928));
+        *(int64_t*)((char*)(call_0_1) + 0x140) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int64_t*)((char*)(call_0_1) + 0x110) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x118) = 0;
+        *(int32_t*)(&g_data_0x256ceb8) = ((int32_t)((((int32_t)(*(int32_t*)(&g_data_0x256ceb8))) + 1)));
+        return call_0_1;
+        // 0x69c2cc..0x69c350: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69c350 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ArcadeTooltipAdaptor_registerClass_0x69c350(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -151,12 +190,131 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ArcadeTooltipAdaptor";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x69c424, 336, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ArcadeTooltipAdaptor_buildSymbols_0x69c424, 336, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x69c350..0x69c41c: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69c424 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ArcadeTooltipAdaptor_buildSymbols_0x69c424(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ceb0) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("ArcadeTooltipAdaptor", call_1_2, &ArcadeTooltipAdaptor_construct_0x69c2cc);
+            ArcadeTooltipAdaptor_registerClass_0x69c350();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256ceb0) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("ArcadeTooltipAdaptor", call_3_2, &ArcadeTooltipAdaptor_construct_0x69c2cc);
+            ArcadeTooltipAdaptor_registerClass_0x69c350();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256ceb0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x69c424..0x69c5b4: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69c790 (116 bytes, 29 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ArcadeTooltipAdaptor_0xb8_vfunc_0_0x69c790(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_ArcadeTooltipAdaptor + 840)), 1, (&vtable_ArcadeTooltipAdaptor + 928));
+        *(int64_t*)((this - 0xb8)) = &vtable_ArcadeTooltipAdaptor;
+        this->vtable = fv0_1;
+        *(int32_t*)(&g_data_0x256ceb8) = ((int32_t)((((int32_t)(*(int32_t*)(&g_data_0x256ceb8))) - 1)));
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_80) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x148));
+        }
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x120))) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x130));
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(x19);
+        // 0x69c790..0x69c804: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69c804 (116 bytes, 29 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ArcadeTooltipAdaptor_0xc0_vfunc_0_0x69c804(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_ArcadeTooltipAdaptor;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_ArcadeTooltipAdaptor + 840)), 1, (&vtable_ArcadeTooltipAdaptor + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        *(int32_t*)(&g_data_0x256ceb8) = ((int32_t)((((int32_t)(*(int32_t*)(&g_data_0x256ceb8))) - 1)));
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x138))) & 1) != 0) {
+            operator_delete@plt(this->ptr_148);
+        }
+        if (((this->u8_120) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
+        }
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0x69c804..0x69c878: 29 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69c8f4 (124 bytes, 31 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ArcadeTooltipAdaptor_0xb8_vfunc_1_0x69c8f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_ArcadeTooltipAdaptor + 840)), 1, (&vtable_ArcadeTooltipAdaptor + 928));
+        *(int64_t*)((this - 0xb8)) = &vtable_ArcadeTooltipAdaptor;
+        this->vtable = fv0_1;
+        *(int32_t*)(&g_data_0x256ceb8) = ((int32_t)((((int32_t)(*(int32_t*)(&g_data_0x256ceb8))) - 1)));
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_80) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x148));
+        }
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x120))) & 1) != 0) {
+            operator_delete@plt(*(int64_t*)((char*)(x19) + 0x130));
+        }
+        HotUIAdaptor_vfunc_2_0x81c200(x19);
+        return operator_delete@plt(x19);
+        // 0x69c8f4..0x69c970: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69c970 (124 bytes, 31 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ArcadeTooltipAdaptor_0xc0_vfunc_1_0x69c970(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_ArcadeTooltipAdaptor;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_ArcadeTooltipAdaptor + 840)), 1, (&vtable_ArcadeTooltipAdaptor + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        *(int32_t*)(&g_data_0x256ceb8) = ((int32_t)((((int32_t)(*(int32_t*)(&g_data_0x256ceb8))) - 1)));
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x138))) & 1) != 0) {
+            operator_delete@plt(this->ptr_148);
+        }
+        if (((this->u8_120) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
+        }
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0x69c970..0x69c9ec: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x69cd9c (4 bytes, 1 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto sub_69cd9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_81c54c(arg0);
+        // 0x69cd9c..0x69cda0: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0x69cda0 (644 bytes, 161 instructions, role=helper_d1, classCallers=1)
@@ -246,6 +404,19 @@ public:
         x0 = (int64_t)(vcall_4_1);
         return x0;
         // 0x69d024..0x69d140: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x69d738 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto sub_69d738(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0x69d738..0x69d754: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x23872e0) ---

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: SeedChooserPriorityList | VTable: 0x23b8040 (14 virtual slots) | type_info 0x23b80b0
+// Class: SeedChooserPriorityList | VTable: 0x23b8040 (14 virtual slots) | type_info 0x23b80b0 | sizeof: 0x70 (112 bytes)
 // C++ name: SeedChooserPriorityList
 // Inheritance (RTTI primary bases): SeedChooserPriorityList -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,15 +8,16 @@
 
 class SeedChooserPriorityList : public PropertySheetBase {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    int64_t ptr_28; // +0x28
-    int64_t ptr_30; // +0x30
-    int64_t ptr_40; // +0x40
-    int64_t ptr_48; // +0x48
-    int64_t ptr_58; // +0x58
-    int64_t ptr_60; // +0x60
+    // Member Fields (9 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int64_t ClassicList; // +0x28 (SeedChooserPriorityList :: std::vector<std::string>, default=[])
+    int64_t ClassicList_end; // +0x30 (SeedChooserPriorityList::ClassicList.__end_ :: int64_t)
+    int64_t FeatureList; // +0x40 (SeedChooserPriorityList :: std::vector<std::string>, default=[])
+    int64_t FeatureList_end; // +0x48 (SeedChooserPriorityList::FeatureList.__end_ :: int64_t)
+    int64_t PromoList; // +0x58 (SeedChooserPriorityList :: std::vector<std::string>, default=[])
+    int64_t PromoList_end; // +0x60 (SeedChooserPriorityList::PromoList.__end_ :: int64_t)
 
     // vtable[0] @ 0x970fe8 (104 bytes, 26 instructions)
     // strings: ["SeedChooserPriorityList"]
@@ -25,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2574ba0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2574ba0) = call_1_1;
-            auto call_1_2 = sub_d1faf8();
-            call_1_1->vfunc_8("SeedChooserPriorityList", call_1_2, g_data_0x971050);
-            sub_9710b8();
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("SeedChooserPriorityList", call_1_2, &SeedChooserPriorityList_construct_0x971050);
+            SeedChooserPriorityList_registerClass_0x9710b8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2574ba0));
         }
         return x0;
@@ -48,9 +49,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_SeedChooserPriorityList;
-        x20 = (int64_t)(this->ptr_58);
+        x20 = (int64_t)(this->PromoList);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_60);
+            x8 = (int64_t)(this->PromoList_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -60,17 +61,17 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_58);
+                x0 = (int64_t)(this->PromoList);
                 goto loc_98cda0;
             }
             x0 = (int64_t)(x20);
             loc_98cda0:
-            this->ptr_60 = x20;
+            this->PromoList_end = x20;
             operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_40);
+        x20 = (int64_t)(this->FeatureList);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_48);
+            x8 = (int64_t)(this->FeatureList_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -80,17 +81,17 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_40);
+                x0 = (int64_t)(this->FeatureList);
                 goto loc_98cde8;
             }
             x0 = (int64_t)(x20);
             loc_98cde8:
-            this->ptr_48 = x20;
+            this->FeatureList_end = x20;
             operator_delete@plt(x0);
         }
-        x20 = (int64_t)(this->ptr_28);
+        x20 = (int64_t)(this->ClassicList);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_30);
+            x8 = (int64_t)(this->ClassicList_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -100,18 +101,18 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_28);
+                x0 = (int64_t)(this->ClassicList);
                 goto loc_98ce30;
             }
             x0 = (int64_t)(x20);
             loc_98ce30:
-            this->ptr_30 = x20;
+            this->ClassicList_end = x20;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -121,12 +122,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_98ce88;
             }
             x0 = (int64_t)(x20);
             loc_98ce88:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -142,9 +143,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9710b8 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x970f80 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
-    static auto sub_9710b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto SeedChooserPriorityList_getRtClass_0x970f80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2574ba0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2574ba0) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("SeedChooserPriorityList", call_1_2, &SeedChooserPriorityList_construct_0x971050);
+            SeedChooserPriorityList_registerClass_0x9710b8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2574ba0));
+        }
+        return x0;
+        // 0x970f80..0x970fe8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x971050 (104 bytes, 26 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    auto SeedChooserPriorityList_construct_0x971050(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(112);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_SeedChooserPriorityList;
+        memset@plt((call_0_1 + 40), 0, 72);
+        return call_0_1;
+        // 0x971050..0x9710b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9710b8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto SeedChooserPriorityList_registerClass_0x9710b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -160,7 +192,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("SeedChooserPriorityList") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("SeedChooserPriorityList");
                 *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x9711a0, 112, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &SeedChooserPriorityList_buildSymbols_0x9711a0, 112, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -170,6 +202,90 @@ public:
         }
         return x0;
         // 0x9710b8..0x971198: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x9711a0 (964 bytes, 241 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0968d40-09a387c.asm | functions_cpp/libPVZ2_0968d40-09a387c.cpp
+    static auto SeedChooserPriorityList_buildSymbols_0x9711a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_28 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2574ba0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xba0) = call_1_1;
+            auto call_1_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_1_1->vfunc_8("SeedChooserPriorityList", call_1_2, &SeedChooserPriorityList_construct_0x971050);
+            SeedChooserPriorityList_registerClass_0x9710b8();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xba0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xba0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xba0) = call_3_1;
+            auto call_3_2 = PropertySheetBase_getRtClass_0xd1faf8();
+            call_3_1->vfunc_8("SeedChooserPriorityList", call_3_2, &SeedChooserPriorityList_construct_0x971050);
+            SeedChooserPriorityList_registerClass_0x9710b8();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xba0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_40 = "PropertySheetBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_40 = "ClassicList";
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_30 = (int64_t)(call_6_2);
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(&local_0) = *(__int128*)("std::vector<std::string>");
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_6_2) + 0x18) = 0;
+        auto call_6_3 = sub_5c2ba8(arg0, &local_20);
+        arg0->vfunc_13(arg1, &sso_40, 40, call_6_3);
+        x21 = (int64_t)(*(int64_t*)((char*)("std::vector<std::string>") + 0x10));
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_40 = "FeatureList";
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        auto call_10_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_10_1);
+        *(int64_t*)((char*)(call_10_1) + 0x10) = x21;
+        *(uint8_t*)((char*)(call_10_1) + 0x18) = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&local_10);
+        *(__int128*)(call_10_1) = *(__int128*)(&local_0);
+        auto call_10_2 = sub_5c2ba8(arg0, &local_20);
+        arg0->vfunc_13(arg1, &sso_40, 64, call_10_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_40 = "PromoList";
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        auto call_14_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_14_1);
+        *(int64_t*)((char*)(call_14_1) + 0x10) = x21;
+        *(uint8_t*)((char*)(call_14_1) + 0x18) = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&local_10);
+        *(__int128*)(call_14_1) = *(__int128*)(&local_0);
+        auto call_14_2 = sub_5c2ba8(arg0, &local_20);
+        auto vcall_14_3 = arg0->vfunc_13(arg1, &sso_40, 88, call_14_2);
+        x0 = (int64_t)(vcall_14_3);
+        if (((local_20) & 1) != 0) {
+            auto call_15_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_15_1);
+        }
+        return x0;
+        // 0x9711a0..0x971564: 241 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 32 basic blocks (3 unwind)
     }
 
     // --- Complete Virtual Slot Table (14 slots of 0x23b8040) ---

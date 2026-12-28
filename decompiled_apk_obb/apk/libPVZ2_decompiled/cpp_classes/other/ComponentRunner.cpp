@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ComponentRunner | VTable: 0x23807f0 (22 virtual slots) | type_info 0x2380a40
+// Class: ComponentRunner | VTable: 0x23807f0 (22 virtual slots) | type_info 0x2380a40 | sizeof: 0x58 (88 bytes)
 // C++ name: ComponentRunner
 // Inheritance (RTTI primary bases): ComponentRunner -> ComponentRunnerBase -> ComponentBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,11 +8,14 @@
 
 class ComponentRunner : public ComponentRunnerBase {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
-    uint8_t u8_10; // +0x10
-    int64_t ptr_20; // +0x20
-    int64_t ptr_40; // +0x40
-    int64_t ptr_48; // +0x48
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_name; // +0x10 (ComponentBase :: std::string, default="")
+    char* m_name_data; // +0x20 (ComponentBase::m_name.__data_ :: char*)
+    int32_t m_state; // +0x28 (ComponentBase :: long, default=0)
+    uint64_t m_owner; // +0x30 (ComponentBase :: RtWeakPtr<RtObject>)
+    int64_t m_components; // +0x40 (ComponentRunner :: std::vector<RtWeakPtr<RtObject>>, default=[])
+    int64_t m_components_end; // +0x48 (ComponentRunner::m_components.__end_ :: int64_t)
 
     // vtable[0] @ 0x63e7d0 (104 bytes, 26 instructions)
     // strings: ["ComponentRunner"]
@@ -21,11 +24,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b630) = call_1_1;
-            auto call_1_2 = sub_63e4e0();
-            call_1_1->vfunc_8("ComponentRunner", call_1_2, g_data_0x63e838);
-            sub_63e8d8();
+            auto call_1_2 = ComponentRunnerBase_getRtClass_0x63e4e0();
+            call_1_1->vfunc_8("ComponentRunner", call_1_2, &ComponentRunner_construct_0x63e838);
+            ComponentRunner_registerClass_0x63e8d8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
         }
         return x0;
@@ -45,26 +48,26 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ComponentRunner;
         ComponentRunner_vfunc_17_0x63f6f8(this);
-        x21 = (int64_t)(this->ptr_40);
+        x21 = (int64_t)(this->m_components);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_48);
+            x20 = (int64_t)(this->m_components_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_40);
+                x0 = (int64_t)(this->m_components);
                 goto loc_63ecf0;
             }
             x0 = (int64_t)(x21);
             loc_63ecf0:
-            this->ptr_48 = x21;
+            this->m_components_end = x21;
             operator_delete@plt(x0);
         }
         this->vtable = &vtable_ComponentBase;
-        RtWeakPtr_Reset_0x14d9154((this + 48));
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        RtWeakPtr_Reset_0x14d9154(&this->m_owner);
+        if (((this->m_name) & 1) != 0) {
+            operator_delete@plt(this->m_name_data);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
         // 0x63ec94..0x63ed50: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (1 unwind)
@@ -98,8 +101,8 @@ public:
         int64_t x0 = 0, x20 = 0, x22 = 0;
         int64_t local_8 = 0;
         x0 = (int64_t)(this);
-        x20 = (int64_t)(this->ptr_40);
-        if (x0->ptr_40 != x0->ptr_48) {
+        x20 = (int64_t)(this->m_components);
+        if (x0->m_components != x0->m_components_end) {
             do {
                 x22 = (int64_t)RtWeakPtr_Resolve(x20);
                 if (((int32_t)(*(int32_t*)((char*)(x22) + 0x28))) == 1) {
@@ -109,7 +112,7 @@ public:
                 auto call_11_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
                 x0 = (int64_t)(call_11_1);
                 x20 = (int64_t)((x20 + 8));
-            } while (x20 != this->ptr_48);
+            } while (x20 != this->m_components_end);
         }
         return x0;
         // 0x63f3b4..0x63f548: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (3 unwind)
@@ -128,9 +131,9 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x23 = 0;
         auto vcall_0_1 = this->vfunc_20() /* ComponentRunner::vfunc_20 */;
         x0 = (int64_t)(vcall_0_1);
-        x20 = (int64_t)(this->ptr_40);
-        x23 = (int64_t)(this->ptr_48);
-        if (x20 != x23) {
+        x20 = (int64_t)(this->m_components);
+        x23 = (int64_t)(this->m_components_end);
+        if (x20 != x20_end) {
             do {
                 auto call_1_1 = sub_5d8abc(x20);
                 x0 = (int64_t)(call_1_1);
@@ -141,9 +144,9 @@ public:
                 }
                 x20 = (int64_t)((x20 + 8));
             } while (x23 != x20);
-            x20 = (int64_t)(this->ptr_40);
-            x21 = (int64_t)(this->ptr_48);
-            if (x21 != x20) {
+            x20 = (int64_t)(this->m_components);
+            x21 = (int64_t)(this->m_components_end);
+            if (x20_end != x20) {
                 do {
                     auto call_9_1 = RtWeakPtr_Reset_0x14d9154((x21 - 8));
                     x0 = (int64_t)(call_9_1);
@@ -151,7 +154,7 @@ public:
                 } while (x20 != x21);
             }
         }
-        this->ptr_48 = x20;
+        this->m_components_end = x20;
         return x0;
         // 0x63f6f8..0x63f814: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
@@ -159,14 +162,14 @@ public:
     // vtable[18] @ 0x63ef50 (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_18(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return ((uint64_t)((this->ptr_48 - this->ptr_40)) >> 3);
+        return ((uint64_t)((this->m_components_end - this->m_components)) >> 3);
         // 0x63ef50..0x63ef60: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // vtable[19] @ 0x63ef60 (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_19(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (this->ptr_40 == this->ptr_48);
+        return (this->m_components == this->m_components_end);
         // 0x63ef60..0x63ef70: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -176,9 +179,9 @@ public:
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0;
         int64_t local_8 = 0;
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_40);
-        x22 = (int64_t)(this->ptr_48);
-        if (x0->ptr_40 != x0->ptr_48) {
+        x19 = (int64_t)(this->m_components);
+        x22 = (int64_t)(this->m_components_end);
+        if (x0->m_components != x0->m_components_end) {
             x23 = 2;
             do {
                 RtWeakPtr_InitNull_0x14d90dc(&local_8);
@@ -210,9 +213,9 @@ public:
         int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_10 = 0, local_8 = 0;
         x0 = (int64_t)(this);
-        x19 = (int64_t)(this->ptr_40);
-        x22 = (int64_t)(this->ptr_48);
-        if (x0->ptr_40 != x0->ptr_48) {
+        x19 = (int64_t)(this->m_components);
+        x22 = (int64_t)(this->m_components_end);
+        if (x0->m_components != x0->m_components_end) {
             x23 = 1;
             x24 = 2;
             do {
@@ -260,55 +263,45 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x63e4e0 (176 bytes, 44 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x63e768 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_63e4e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b628));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256b628) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256b620));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0x620) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("ComponentBase", call_2_2, g_data_0x63dfd8);
-                sub_63e060();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0x620));
-            }
-            ((auto(*)(...))(x22))(x19, "ComponentRunnerBase", x2, g_data_0x63e594);
-            sub_63e59c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b628));
-        }
-        return x0;
-        // 0x63e4e0..0x63e590: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x63e59c (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_63e59c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ComponentRunner_getRtClass_0x63e768(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentRunnerBase";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x63e66c, 64, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b630) = call_1_1;
+            auto call_1_2 = ComponentRunnerBase_getRtClass_0x63e4e0();
+            call_1_1->vfunc_8("ComponentRunner", call_1_2, &ComponentRunner_construct_0x63e838);
+            ComponentRunner_registerClass_0x63e8d8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
         }
         return x0;
-        // 0x63e59c..0x63e664: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x63e768..0x63e7d0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x63e8d8 (196 bytes, 49 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x63e838 (160 bytes, 40 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_63e8d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto ComponentRunner_construct_0x63e838(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(88);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ComponentBase;
+        *(int64_t*)((call_0_1 + 0x10)) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x28) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 48));
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ComponentRunner;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        return call_0_1;
+        // 0x63e838..0x63e8d8: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x63e8d8 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto ComponentRunner_registerClass_0x63e8d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -317,12 +310,62 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "ComponentRunner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x63e9a4, 88, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &ComponentRunner_buildSymbols_0x63e9a4, 88, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x63e8d8..0x63e99c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x63e9a4 (620 bytes, 155 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto ComponentRunner_buildSymbols_0x63e9a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b630) = call_1_1;
+            auto call_1_2 = ComponentRunnerBase_getRtClass_0x63e4e0();
+            call_1_1->vfunc_8("ComponentRunner", call_1_2, &ComponentRunner_construct_0x63e838);
+            ComponentRunner_registerClass_0x63e8d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b630) = call_3_1;
+            auto call_3_2 = ComponentRunnerBase_getRtClass_0x63e4e0();
+            call_3_1->vfunc_8("ComponentRunner", call_3_2, &ComponentRunner_construct_0x63e838);
+            ComponentRunner_registerClass_0x63e8d8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256b630));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "ComponentRunnerBase";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_components";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x20) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<RtWeakPtr<RtObject>>");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<RtObject>>") + 0x10);
+        auto call_6_3 = sub_63fcbc(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 64, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0x63e9a4..0x63ec10: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
     // helper @ 0x63ed50 (108 bytes, 27 instructions, role=helper_d1, classCallers=1)
@@ -356,9 +399,9 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_10 = 0, local_8 = 0;
         x0 = (int64_t)(this);
-        x21 = (int64_t)(this->ptr_40);
-        x22 = (int64_t)(this->ptr_48);
-        if (x0->ptr_40 != x0->ptr_48) {
+        x21 = (int64_t)(this->m_components);
+        x22 = (int64_t)(this->m_components_end);
+        if (x0->m_components != x0->m_components_end) {
             x24 = 1;
             do {
                 x20 = (int64_t)RtWeakPtr_Resolve(x21);
@@ -379,8 +422,8 @@ public:
                 }
                 x21 = (int64_t)((x21 + 8));
             } while (x22 != x21);
-            x20 = (int64_t)(this->ptr_40);
-            if (this->ptr_48 != x20) goto loc_63f190;
+            x20 = (int64_t)(this->m_components);
+            if (x20_end != x20) goto loc_63f190;
             loc_63f15c: // loop header
             return x0;
         }
@@ -405,7 +448,7 @@ public:
             goto loc_63f240;
         }
         x22 = (int64_t)((x20 + 8));
-        x24 = (int64_t)(this->ptr_48);
+        x24 = (int64_t)(this->m_components_end);
         if (x22 != x24) {
             x0 = (int64_t)(x20);
             do {
@@ -414,7 +457,7 @@ public:
                 x0 = (int64_t)((x0 + 8));
                 x21 = (int64_t)((prev_x0_35 + 8));
             } while (x21 != x24);
-            x22 = (int64_t)(this->ptr_48);
+            x22 = (int64_t)(this->m_components_end);
             if (x22 != x21) goto loc_63f2ac;
             goto loc_63f330;
         }
@@ -424,11 +467,11 @@ public:
         x22 = (int64_t)((x22 - 8));
         if (x21 != x22) goto loc_63f2ac;
         loc_63f330:
-        this->ptr_48 = x21;
+        this->m_components_end = x21;
         loc_63f334:
         auto call_56_1 = RtWeakPtr_Reset_0x14d9154(&local_8);
         x0 = (int64_t)(call_56_1);
-        if (this->ptr_48 != x20) goto loc_63f190;
+        if (this->m_components_end != x20) goto loc_63f190;
         goto loc_63f15c;
         loc_63f23c:
         x21 = 0;
@@ -438,7 +481,7 @@ public:
             x21 = (int64_t)RtWeakPtr_Resolve(&local_8);
         sub_8aeb28(x21);
         x22 = (int64_t)((x20 + 8));
-        x24 = (int64_t)(this->ptr_48);
+        x24 = (int64_t)(this->m_components_end);
         if (x22 != x24) {
             x0 = (int64_t)(x20);
             do {
@@ -447,7 +490,7 @@ public:
                 x0 = (int64_t)((x0 + 8));
                 x21 = (int64_t)((prev_x0_50 + 8));
             } while (x21 != x24);
-            x22 = (int64_t)(this->ptr_48);
+            x22 = (int64_t)(this->m_components_end);
             if (x22 != x21) goto loc_63f31c;
             goto loc_63f330;
         }

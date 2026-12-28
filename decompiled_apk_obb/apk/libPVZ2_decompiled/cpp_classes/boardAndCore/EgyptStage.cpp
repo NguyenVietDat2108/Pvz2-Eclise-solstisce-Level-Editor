@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: EgyptStage | VTable: 0x2420e70 (28 virtual slots) | type_info 0x2420f50
+// Class: EgyptStage | VTable: 0x2420e70 (28 virtual slots) | type_info 0x2420f50 | sizeof: 0xa8 (168 bytes)
 // C++ name: EgyptStage
 // Inheritance (RTTI primary bases): EgyptStage -> StageModule -> LevelModule -> GameObject -> Sexy::RtObject
 // Output group: boardAndCore (RTTI root StageModule)
@@ -8,6 +8,21 @@
 
 class EgyptStage : public StageModule {
 public:
+    // Member Fields (13 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_propertySheetPtr; // +0x10 (LevelModule :: RtWeakPtr<RtObject>)
+    bool m_sendAlternateHugeWaveEvent; // +0x18 (StageModule :: bool)
+    void* m_musicTriggerOverride; // +0x20 (StageModule :: std::string, default="")
+    bool m_shouldStopMusic; // +0x50 (StageModule :: bool)
+    bool m_shouldStartMusic; // +0x51 (StageModule :: bool)
+    bool m_startMusicOnLastStandStart; // +0x52 (StageModule :: bool)
+    int32_t m_musicState; // +0x54 (StageModule :: long)
+    bool m_suppressMusicStateChangeEvents; // +0x58 (StageModule :: bool)
+    int32_t m_lastWaveIntroMusic; // +0x5c (StageModule :: long, default=-1)
+    uint64_t m_backImage; // +0x60 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageRight; // +0x68 (StageModule :: RtWeakPtr<RtObject>)
+    uint64_t m_backImageLeft; // +0x70 (StageModule :: RtWeakPtr<RtObject>)
+
     // vtable[0] @ 0xc98b30 (104 bytes, 26 instructions)
     // strings: ["EgyptStage"]
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
@@ -15,11 +30,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582988) = call_1_1;
-            auto call_1_2 = sub_8201fc();
-            call_1_1->vfunc_8("EgyptStage", call_1_2, g_data_0xc98b98);
-            sub_c98be8();
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("EgyptStage", call_1_2, &EgyptStage_construct_0xc98b98);
+            EgyptStage_registerClass_0xc98be8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
         }
         return x0;
@@ -73,9 +88,36 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xc98be8 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xc98ac8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c98be8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto EgyptStage_getRtClass_0xc98ac8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582988) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("EgyptStage", call_1_2, &EgyptStage_construct_0xc98b98);
+            EgyptStage_registerClass_0xc98be8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        }
+        return x0;
+        // 0xc98ac8..0xc98b30: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc98b98 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    auto EgyptStage_construct_0xc98b98(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(168);
+        sub_820c10();
+        *(int64_t*)(call_0_1) = &vtable_EgyptStage;
+        return call_0_1;
+        // 0xc98b98..0xc98be8: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc98be8 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto EgyptStage_registerClass_0xc98be8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -84,12 +126,145 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "EgyptStage";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xc98cb8, 168, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &EgyptStage_buildSymbols_0xc98cb8, 168, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xc98be8..0xc98cb0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc98cb8 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto EgyptStage_buildSymbols_0xc98cb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582988) = call_1_1;
+            auto call_1_2 = StageModule_getRtClass_0x8201fc();
+            call_1_1->vfunc_8("EgyptStage", call_1_2, &EgyptStage_construct_0xc98b98);
+            EgyptStage_registerClass_0xc98be8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582988) = call_3_1;
+            auto call_3_2 = StageModule_getRtClass_0x8201fc();
+            call_3_1->vfunc_8("EgyptStage", call_3_2, &EgyptStage_construct_0xc98b98);
+            EgyptStage_registerClass_0xc98be8();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582988));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "StageModule";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xc98cb8..0xc98e44: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc99304 (324 bytes, 81 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c99304(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        int64_t local_8 = 0;
+        auto call_0_1 = sub_ce4d8c();
+        x19 = (int64_t)RtWeakPtr_Resolve((call_0_1 + 984));
+        auto call_4_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_4_2);
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(x19) + 0x74))) - 1));
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(6)) {
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1be7190) + (x8 << 2)) + g_data_0x1be7190)))))) { // jump table @ 0x1be7190
+                case 0: {
+                    break;
+                }
+                case 1: {
+                    break;
+                }
+                case 2: {
+                    break;
+                }
+                case 3: {
+                    break;
+                }
+                case 4: {
+                    break;
+                }
+                case 5: {
+                    break;
+                }
+                case 6: {
+                    break;
+                }
+                default: goto loc_c993f8;
+            }
+            auto call_13_1 = sub_8c538c();
+            x0 = (int64_t)(call_13_1);
+        }
+        loc_c993f8:
+        return x0;
+        // 0xc99304..0xc99448: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xc99448 (324 bytes, 81 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c99448(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0;
+        int64_t local_8 = 0;
+        auto call_0_1 = sub_ce4d8c();
+        x19 = (int64_t)RtWeakPtr_Resolve((call_0_1 + 984));
+        auto call_4_2 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_4_2);
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(x19) + 0x74))) - 1));
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(6)) {
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1be71ac) + (x8 << 2)) + g_data_0x1be71ac)))))) { // jump table @ 0x1be71ac
+                case 0: {
+                    break;
+                }
+                case 1: {
+                    break;
+                }
+                case 2: {
+                    break;
+                }
+                case 3: {
+                    break;
+                }
+                case 4: {
+                    break;
+                }
+                case 5: {
+                    break;
+                }
+                case 6: {
+                    break;
+                }
+                default: goto loc_c9953c;
+            }
+            auto call_13_1 = sub_8c538c();
+            x0 = (int64_t)(call_13_1);
+        }
+        loc_c9953c:
+        return x0;
+        // 0xc99448..0xc9958c: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xc9963c (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c9963c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x1 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x1 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x1));
+        }
+        return ((auto(*)(...))(x1))(x0);
+        // 0xc9963c..0xc99658: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (28 slots of 0x2420e70) ---

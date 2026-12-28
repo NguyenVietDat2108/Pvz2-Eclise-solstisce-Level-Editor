@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorZenGardenBoostSelector | VTable: 0x2426a30 (101 virtual slots) | type_info 0x2426de0
+// Class: AdaptorZenGardenBoostSelector | VTable: 0x2426a30 (101 virtual slots) | type_info 0x2426de0 | sizeof: 0x170 (368 bytes)
 // C++ name: AdaptorZenGardenBoostSelector
 // Inheritance (RTTI primary bases): AdaptorZenGardenBoostSelector -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,9 +10,11 @@
 
 class AdaptorZenGardenBoostSelector : public HotUIAdaptor {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (6 RtClass / accessed offsets):
+    uint8_t u8_60; // +0x60
     __int128 u8_b8; // +0xb8
     int64_t ptr_e8; // +0xe8
+    int64_t m_boostSelectedDelegate; // +0x110 (AdaptorZenGardenBoostSelector :: RtReflectionDelegateBase)
     uint8_t u8_118; // +0x118
     int64_t ptr_128; // +0x128
 
@@ -23,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2583630) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorZenGardenBoostSelector", call_1_2, g_data_0xd091dc);
-            sub_d0921c();
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorZenGardenBoostSelector", call_1_2, &AdaptorZenGardenBoostSelector_construct_0xd091dc);
+            AdaptorZenGardenBoostSelector_registerClass_0xd0921c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
         }
         return x0;
@@ -51,7 +53,7 @@ public:
         if (((this->u8_118) & 1) != 0) {
             operator_delete@plt(this->ptr_128);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 272));
+        RtWeakPtr_Reset_0x14d9154(&this->m_boostSelectedDelegate);
         return HotUIAdaptor_vfunc_2_0x81c200(this);
         // 0xd09640..0xd096a4: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -66,7 +68,7 @@ public:
         if (((this->u8_118) & 1) != 0) {
             operator_delete@plt(this->ptr_128);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 272));
+        RtWeakPtr_Reset_0x14d9154(&this->m_boostSelectedDelegate);
         HotUIAdaptor_vfunc_2_0x81c200(this);
         return operator_delete@plt(this);
         // 0xd09770..0xd097dc: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -103,9 +105,9 @@ public:
             x24 = (int64_t)((((int32_t)(x20)) - 1));
             x25 = (int64_t)(*(int64_t*)((char*)(call_5_2) + 0x120));
             if ((uint64_t)(((int64_t)((*(int64_t*)((char*)(call_5_2) + 0x128) - x25)) >> 4)) > (uint64_t)(x24)) {
-                sub_d0ab38((this + 272));
-                auto call_6_2 = sub_14d9170((this + 272));
-                x21 = (int64_t)((this + 272));
+                sub_d0ab38(&this->m_boostSelectedDelegate);
+                auto call_6_2 = sub_14d9170(&this->m_boostSelectedDelegate);
+                x21 = (int64_t)(&this->m_boostSelectedDelegate);
                 if (call_6_2 != 0) {
                     x20 = (int64_t)RtWeakPtr_Resolve(x21);
                     x20 = (int64_t)(((x20 == 0) ? 0 : (this + 304)));
@@ -216,34 +218,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xc6f2f8 (280 bytes, 70 instructions, role=helper_d2, classCallers=15)
-    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
-    static auto sub_c6f2f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
+    // helper @ 0xd0910c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto AdaptorZenGardenBoostSelector_getRtClass_0xd0910c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_40 = 0;
-        sub_14cf18c((arg0 + 8), /* sret_x8= */ &local_30);
-        sub_14d5764("[%s]", ((((local_30) & 1) == 0) ? (&local_30 | 1) : local_40), /* sret_x8= */ sp);
-        if (((local_30) & 1) != 0) {
-            operator_delete@plt(local_40);
-        }
-        sub_14cf60c(sp, /* sret_x8= */ &local_18);
-        auto call_2_2 = sub_14a2e4c(&local_18, /* sret_x8= */ sret_x8);
-        x0 = (int64_t)(call_2_2);
-        if (((local_18) & 1) != 0) {
-            auto call_3_1 = operator_delete@plt(local_28);
-            x0 = (int64_t)(call_3_1);
-        }
-        if (((local_0) & 1) != 0) {
-            auto call_5_1 = operator_delete@plt(local_10);
-            x0 = (int64_t)(call_5_1);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583630) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorZenGardenBoostSelector", call_1_2, &AdaptorZenGardenBoostSelector_construct_0xd091dc);
+            AdaptorZenGardenBoostSelector_registerClass_0xd0921c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
         }
         return x0;
-        // 0xc6f2f8..0xc6f410: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 18 basic blocks (3 unwind)
+        // 0xd0910c..0xd09174: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd0921c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xd091dc (64 bytes, 16 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_d0921c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto AdaptorZenGardenBoostSelector_construct_0xd091dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_d09580();
+        return call_0_1;
+        // 0xd091dc..0xd0921c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd0921c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto AdaptorZenGardenBoostSelector_registerClass_0xd0921c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -259,7 +262,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("AdaptorZenGardenBoostSelector") + 0xd);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorZenGardenBoostSelector");
                 *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xd09304, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorZenGardenBoostSelector_buildSymbols_0xd09304, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -269,6 +272,157 @@ public:
         }
         return x0;
         // 0xd0921c..0xd092fc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xd09304 (636 bytes, 159 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto AdaptorZenGardenBoostSelector_buildSymbols_0xd09304(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583630) = call_1_1;
+            auto call_1_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_1_1->vfunc_8("AdaptorZenGardenBoostSelector", call_1_2, &AdaptorZenGardenBoostSelector_construct_0xd091dc);
+            AdaptorZenGardenBoostSelector_registerClass_0xd0921c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2583630) = call_3_1;
+            auto call_3_2 = HotUIAdaptor_getRtClass_0x81bcec();
+            call_3_1->vfunc_8("AdaptorZenGardenBoostSelector", call_3_2, &AdaptorZenGardenBoostSelector_construct_0xd091dc);
+            AdaptorZenGardenBoostSelector_registerClass_0xd0921c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2583630));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "HotUIAdaptor";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_30 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        local_0 = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("m_boostSelectedDelegate") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("m_boostSelectedDelegate");
+        local_10 = 0;
+        auto call_6_3 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_3);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_6_3) + 0x10) = *(int64_t*)((char*)("RtReflectionDelegateBase") + 0x10);
+        *(__int128*)(call_6_3) = *(__int128*)("RtReflectionDelegateBase");
+        *(uint8_t*)((char*)(call_6_3) + 0x18) = 0;
+        auto call_6_4 = sub_161b22c(arg0, sp);
+        auto vcall_6_5 = arg0->vfunc_13(arg1, &local_20, 272, call_6_4);
+        x0 = (int64_t)(vcall_6_5);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0xd09304..0xd09580: 159 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xd09580 (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_d09580(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_81c094(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorZenGardenBoostSelector + 840)), 1, (&vtable_AdaptorZenGardenBoostSelector + 928));
+        *(int64_t*)(arg0) = &vtable_AdaptorZenGardenBoostSelector;
+        *(__int128*)((char*)(arg0) + 0xb8) = fv0_2;
+        sub_14d90e4((arg0 + 272), 0);
+        *(int64_t*)((char*)(arg0) + 0x118) = 0;
+        *(int64_t*)((char*)(arg0) + 0x120) = 0;
+        *(int64_t*)((char*)(arg0) + 0x140) = 0;
+        *(int64_t*)((char*)(arg0) + 0x148) = 0;
+        *(int32_t*)((char*)(arg0) + 0x150) = 0;
+        *(uint8_t*)((char*)(arg0) + 0x160) = 0;
+        *(int64_t*)((char*)(arg0) + 0x128) = 0;
+        *(int64_t*)((char*)(arg0) + 0x130) = &vtable_Sexy_Delegate1_int;
+        *(int64_t*)((char*)(arg0) + 0x138) = 0;
+        auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 360));
+        return call_0_4;
+        // 0xd09580..0xd09640: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xd096a4 (104 bytes, 26 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorZenGardenBoostSelector_0xb8_vfunc_0_0xd096a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorZenGardenBoostSelector + 840)), 1, (&vtable_AdaptorZenGardenBoostSelector + 928));
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorZenGardenBoostSelector;
+        this->vtable = fv0_1;
+        RtWeakPtr_Reset_0x14d9154((this + 176));
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_60) & 1) != 0) {
+            operator_delete@plt(this->ptr_128);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 272));
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xd096a4..0xd0970c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd0970c (100 bytes, 25 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorZenGardenBoostSelector_0xc0_vfunc_0_0xd0970c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorZenGardenBoostSelector;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorZenGardenBoostSelector + 840)), 1, (&vtable_AdaptorZenGardenBoostSelector + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        RtWeakPtr_Reset_0x14d9154(((this - 0xc0) + 360));
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x118))) & 1) != 0) {
+            operator_delete@plt(this->ptr_128);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 272));
+        return HotUIAdaptor_vfunc_2_0x81c200(this);
+        // 0xd0970c..0xd09770: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd097dc (112 bytes, 28 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorZenGardenBoostSelector_0xb8_vfunc_1_0xd097dc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorZenGardenBoostSelector + 840)), 1, (&vtable_AdaptorZenGardenBoostSelector + 928));
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorZenGardenBoostSelector;
+        this->vtable = fv0_1;
+        RtWeakPtr_Reset_0x14d9154((this + 176));
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_60) & 1) != 0) {
+            operator_delete@plt(this->ptr_128);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 272));
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xd097dc..0xd0984c: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd0984c (108 bytes, 27 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorZenGardenBoostSelector_0xc0_vfunc_1_0xd0984c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorZenGardenBoostSelector;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorZenGardenBoostSelector + 840)), 1, (&vtable_AdaptorZenGardenBoostSelector + 928));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        RtWeakPtr_Reset_0x14d9154(((this - 0xc0) + 360));
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x118))) & 1) != 0) {
+            operator_delete@plt(this->ptr_128);
+        }
+        RtWeakPtr_Reset_0x14d9154((this + 272));
+        HotUIAdaptor_vfunc_2_0x81c200(this);
+        return operator_delete@plt(this);
+        // 0xd0984c..0xd098b8: 27 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xd09968 (840 bytes, 210 instructions, role=helper_d1, classCallers=1)
@@ -325,6 +479,13 @@ public:
         if (((local_0) & 1) != 0) goto loc_d09b50;
         goto loc_d09b58;
         // 0xd09968..0xd09cb0: 210 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 47 basic blocks (6 unwind)
+    }
+
+    // helper @ 0xd09f74 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    auto AdaptorZenGardenBoostSelector_0xb8_vfunc_4_0xd09f74(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return AdaptorZenGardenBoostSelector_vfunc_94_0xd09cfc((this - 184));
+        // 0xd09f74..0xd09f7c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // helper @ 0xd0a36c (684 bytes, 171 instructions, role=helper_d2, classCallers=1)
@@ -527,97 +688,6 @@ public:
         loc_d0ac38:
         return x0;
         // 0xd0ab38..0xd0ac7c: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 13 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1175f5c (376 bytes, 94 instructions, role=helper_d3, classCallers=9)
-    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1175f5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x19 = 0, x20 = 0, x21 = 0;
-        x0 = (int64_t)(arg0);
-        x1 = (int64_t)(arg1);
-        x9 = (int64_t)((arg0 + 16));
-        x10 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
-        x19 = (int64_t)(sret_x8);
-        if (*(int64_t*)((char*)(x0) + 0x8) != (x0 + 16)) {
-            loc_1175f80: // loop header
-            if (((int32_t)(*(int32_t*)((char*)(x10) + 0x38))) == ((int32_t)x1)) goto loc_1176048;
-            x8 = (int64_t)(*(int64_t*)((char*)(x10) + 0x8));
-            if (x8 != 0) {
-                do {
-                    int64_t prev_x8_3 = x8;
-                    x8 = (int64_t)(*(int64_t*)(x8));
-                    x10 = (int64_t)(prev_x8_3);
-                } while (x10 != 0);
-                goto loc_1175fd0;
-            }
-            x8 = (int64_t)((x10 + 0x10));
-            x11 = (int64_t)(*(int64_t*)((x10 + 0x10)));
-            if (*(int64_t*)(*(int64_t*)(x8)) != x10) {
-                do {
-                    bool cond_6 = (*(int64_t*)(*(int64_t*)((*(int64_t*)(x8) + 0x10))) != *(int64_t*)(x8));
-                    int64_t prev_x8_6 = x8;
-                    x8 = (int64_t)((*(int64_t*)(x8) + 0x10));
-                    x10 = (int64_t)(*(int64_t*)((*(int64_t*)(prev_x8_6) + 0x10)));
-                } while (cond_6);
-                loc_1175fd0:
-                if (x10 != x9) goto loc_1175f80;
-                goto loc_1175fe8;
-            }
-            x10 = (int64_t)(x11);
-            if (x10 != x9) goto loc_1175f80;
-        }
-        loc_1175fe8:
-        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        *(int64_t*)(sret_x8) = 0;
-        if ((((int32_t)(*(uint8_t*)(&g_data_0x258ca80))) & 1) == 0) {
-            *(int64_t*)((char*)(sret_x8) + 0x10) = *(int64_t*)((char*)(g_data_0x258ca80) + 0x10);
-            *(__int128*)(sret_x8) = *(__int128*)(g_data_0x258ca80);
-        } else {
-            x8 = (int64_t)(g_data_0x258ca80);
-            x20 = (int64_t)(*(int64_t*)((char*)(g_data_0x258ca80) + 0x8));
-            if ((uint64_t)(*(int64_t*)((char*)(x8) + 0x8)) >= (uint64_t)(-16)) goto loc_11760cc;
-            x21 = (int64_t)(*(int64_t*)((char*)(x8) + 0x10));
-            if ((uint64_t)(x20) < (uint64_t)(23)) {
-                loc_1176038: // loop header
-                *(uint8_t*)(sret_x8) = ((int32_t)((x20 << 1)));
-                x19 = (int64_t)((sret_x8 + 0x1));
-                if (x20 != 0) goto loc_11760a8;
-                goto loc_11760b8;
-            }
-            loc_1176088:
-            auto call_20_1 = operator_new@plt(((x20 + 16) & 0xfffffffffffffff0));
-            *(int64_t*)((char*)(sret_x8) + 0x8) = x20;
-            *(int64_t*)((char*)(sret_x8) + 0x10) = call_20_1;
-            *(int64_t*)(sret_x8) = (((x20 + 16) & 0xfffffffffffffff0) | 1);
-            x19 = (int64_t)(call_20_1);
-            loc_11760a8:
-            auto call_21_1 = memcpy@plt(x19, x21, x20);
-            x0 = (int64_t)(call_21_1);
-            loc_11760b8:
-            *(uint8_t*)((char*)(x19) + x20) = 0;
-        }
-        loc_11760bc:
-        return x0;
-        loc_1176048:
-        *(int64_t*)((char*)(sret_x8) + 0x8) = 0;
-        *(int64_t*)((char*)(sret_x8) + 0x10) = 0;
-        *(int64_t*)(sret_x8) = 0;
-        x8 = (int64_t)((x10 + 0x20));
-        if ((((int32_t)(*(uint8_t*)(x8))) & 1) == 0) {
-            *(int64_t*)((char*)(sret_x8) + 0x10) = *(int64_t*)((char*)(x8) + 0x10);
-            *(__int128*)(sret_x8) = *(__int128*)(x8);
-        } else {
-            x20 = (int64_t)(*(int64_t*)((char*)(x10) + 0x28));
-            if ((uint64_t)(x20) >= (uint64_t)(-16)) goto loc_11760cc;
-            x21 = (int64_t)(*(int64_t*)((char*)(x10) + 0x30));
-            if ((uint64_t)(x20) < (uint64_t)(23)) goto loc_1176038;
-            goto loc_1176088;
-        }
-        goto loc_11760bc;
-        loc_11760cc:
-        throw_length_error_0x5ac64c(sret_x8);
-        // 0x1175f5c..0x11760d4: 94 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 25 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (101 slots of 0x2426a30) ---

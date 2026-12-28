@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantMiniPeashooter | VTable: 0x2475e78 (121 virtual slots) | type_info 0x2476240
+// Class: PlantMiniPeashooter | VTable: 0x2475e78 (121 virtual slots) | type_info 0x2476240 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantMiniPeashooter
 // Inheritance (RTTI primary bases): PlantMiniPeashooter -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,11 +18,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2587858) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantMiniPeashooter", call_1_2, g_data_0xf766d8);
-            sub_f76728();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMiniPeashooter", call_1_2, &PlantMiniPeashooter_construct_0xf766d8);
+            PlantMiniPeashooter_registerClass_0xf76728();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
         }
         return x0;
@@ -66,14 +66,13 @@ public:
             }
             auto vcall_4_1 = ((RtObject*)(this->m_plant))->vfunc_48();
             auto call_4_2 = sub_9bc3f4(x21, vcall_4_1);
-            auto call_4_3 = sub_f770bc(this);
-            auto v4_4 = (((int32_t)(*(int32_t*)((char*)(call_4_3) + 0x1c4))) * ((int32_t)(*(int32_t*)((char*)(call_4_3) + 0x1c8))));
-            x0 = (int64_t)(call_4_3);
-            x8 = (int64_t)(*(int32_t*)((char*)(call_4_3) + 0x1c8));
-            x9 = (int64_t)(*(int32_t*)((char*)(call_4_3) + 0x1c4));
+            MiniPeashooterProps* props_4_3 = Get_MiniPeashooterProps_0xf770bc(this);
+            x0 = (int64_t)(props_4_3);
+            x8 = (int64_t)(props_4_3->MaxDamageTier);
+            x9 = (int64_t)(props_4_3->MiniPeasNeededBetweenTiers);
             x21 = (int64_t)(((int32_t)(call_4_2)));
             s8 = (float)(*(float*)((char*)(x19) + 0xec));
-            if (((int32_t)(v4_4)) < ((int32_t)(x21))) {
+            if (((int32_t)((((int32_t)(x0->MiniPeasNeededBetweenTiers)) * ((int32_t)(x0->MaxDamageTier))))) < ((int32_t)(x21))) {
                 s0 = (float)(*(float*)((char*)(x0) + 0x1d0));
                 s1 = (float)(*(float*)((char*)(x0) + 0x1cc));
                 s2 = (float)(((float)((int32_t)x8)));
@@ -118,7 +117,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9bc3f4 (752 bytes, 188 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x9bc3f4 (752 bytes, 188 instructions, role=helper_d1, classCallers=5)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9bc3f4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x20 = 0;
@@ -199,7 +198,7 @@ public:
         // 0x9bc3f4..0x9bc6e4: 188 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 38 basic blocks (8 unwind)
     }
 
-    // helper @ 0x9bc6e4 (1004 bytes, 251 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x9bc6e4 (1004 bytes, 251 instructions, role=helper_d2, classCallers=4)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9bc6e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0;
@@ -296,7 +295,7 @@ public:
         // 0x9bc6e4..0x9bcad0: 251 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 58 basic blocks (9 unwind)
     }
 
-    // helper @ 0x9bceac (520 bytes, 130 instructions, role=helper_d3, classCallers=6)
+    // helper @ 0x9bceac (520 bytes, 130 instructions, role=helper_d3, classCallers=9)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9bceac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -364,28 +363,37 @@ public:
         // 0x9bceac..0x9bd0b4: 130 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 28 basic blocks (3 unwind)
     }
 
-    // helper @ 0xf761cc (200 bytes, 50 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xf76608 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f761cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantMiniPeashooter_getRtClass_0xf76608(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "MiniPeashooterProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf7629c, 472, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587858) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMiniPeashooter", call_1_2, &PlantMiniPeashooter_construct_0xf766d8);
+            PlantMiniPeashooter_registerClass_0xf76728();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
         }
         return x0;
-        // 0xf761cc..0xf76294: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xf76608..0xf76670: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xf76728 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xf766d8 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    static auto sub_f76728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantMiniPeashooter_construct_0xf766d8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantMiniPeashooter;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xf766d8..0xf76728: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf76728 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantMiniPeashooter_registerClass_0xf76728(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -394,12 +402,46 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantMiniPeashooter";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf767f8, 16, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantMiniPeashooter_buildSymbols_0xf767f8, 16, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xf76728..0xf767f0: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xf767f8 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
+    static auto PlantMiniPeashooter_buildSymbols_0xf767f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587858) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMiniPeashooter", call_1_2, &PlantMiniPeashooter_construct_0xf766d8);
+            PlantMiniPeashooter_registerClass_0xf76728();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2587858) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantMiniPeashooter", call_3_2, &PlantMiniPeashooter_construct_0xf766d8);
+            PlantMiniPeashooter_registerClass_0xf76728();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2587858));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xf767f8..0xf76980: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xf76988 (340 bytes, 85 instructions, role=helper_d3, classCallers=1)
@@ -640,7 +682,7 @@ public:
 
     // helper @ 0xf770bc (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0f61278-0f9be78.asm | functions_cpp/libPVZ2_0f61278-0f9be78.cpp
-    auto sub_f770bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_MiniPeashooterProps_0xf770bc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {

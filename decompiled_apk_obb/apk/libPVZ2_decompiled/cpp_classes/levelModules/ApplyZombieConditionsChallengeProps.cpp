@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ApplyZombieConditionsChallengeProps | VTable: 0x2495398 (18 virtual slots) | type_info 0x2495430
+// Class: ApplyZombieConditionsChallengeProps | VTable: 0x2495398 (18 virtual slots) | type_info 0x2495430 | sizeof: 0xa0 (160 bytes)
 // C++ name: ApplyZombieConditionsChallengeProps
 // Inheritance (RTTI primary bases): ApplyZombieConditionsChallengeProps -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,12 +8,18 @@
 
 class ApplyZombieConditionsChallengeProps : public LevelModuleProperties {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
-    int32_t i32_7c; // +0x7c
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
-    uint8_t u8_98; // +0x98
-    uint8_t u8_99; // +0x99
+    // Member Fields (11 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int32_t NumZombieConditionsToApply; // +0x7c (ApplyZombieConditionsChallengeProps :: long, default=0)
+    int64_t ConditionToInflict; // +0x80 (ApplyZombieConditionsChallengeProps :: std::vector<ZombieConditions>, default=[])
+    int64_t ConditionToInflict_end; // +0x88 (ApplyZombieConditionsChallengeProps::ConditionToInflict.__end_ :: int64_t)
+    bool IncludeBurnedToAsh; // +0x98 (ApplyZombieConditionsChallengeProps :: bool, default=false)
+    bool IncludeElectrified; // +0x99 (ApplyZombieConditionsChallengeProps :: bool, default=false)
 
     // vtable[0] @ 0x10ecc90 (104 bytes, 26 instructions)
     // strings: ["ApplyZombieConditionsChallengeProps"]
@@ -22,11 +28,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258afc8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258afc8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("ApplyZombieConditionsChallengeProps", call_1_2, g_data_0x10eccf8);
-            sub_10ecd58();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ApplyZombieConditionsChallengeProps", call_1_2, &ApplyZombieConditionsChallengeProps_construct_0x10eccf8);
+            ApplyZombieConditionsChallengeProps_registerClass_0x10ecd58();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258afc8));
         }
         return x0;
@@ -45,9 +51,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_ApplyZombieConditionsChallengeProps;
-        x0 = (int64_t)(this->ptr_80);
+        x0 = (int64_t)(this->ConditionToInflict);
         if (x0 != 0) {
-            this->ptr_88 = x0;
+            this->ConditionToInflict_end = x0;
             operator_delete@plt(x0);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -59,9 +65,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         this->vtable = &vtable_ApplyZombieConditionsChallengeProps;
-        x0 = (int64_t)(this->ptr_80);
+        x0 = (int64_t)(this->ConditionToInflict);
         if (x0 != 0) {
-            this->ptr_88 = x0;
+            this->ConditionToInflict_end = x0;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -76,11 +82,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258afd0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258afd0) = call_1_1;
-            auto call_1_2 = sub_788e2c();
-            call_1_1->vfunc_8("ApplyZombieConditionsChallenge", call_1_2, g_data_0x10ed2e4);
-            sub_10ed324();
+            auto call_1_2 = Challenge_getRtClass_0x788e2c();
+            call_1_1->vfunc_8("ApplyZombieConditionsChallenge", call_1_2, &ApplyZombieConditionsChallenge_construct_0x10ed2e4);
+            ApplyZombieConditionsChallenge_registerClass_0x10ed324();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258afd0));
         }
         return x0;
@@ -93,7 +99,7 @@ public:
     virtual auto vfunc_15(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_40 = 0, local_48 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0;
-        sub_14d5980("%", this->i32_7c, /* sret_x8= */ &local_60);
+        sub_14d5980("%", this->NumZombieConditionsToApply, /* sret_x8= */ &local_60);
         local_48 = 0;
         local_50 = 0;
         local_58 = 0;
@@ -105,9 +111,9 @@ public:
             auto call_1_1 = operator_delete@plt(local_58);
             x0 = (int64_t)(call_1_1);
         }
-        x8 = (int64_t)(this->ptr_80);
-        if (this->ptr_88 == x8) {
-            if (((int32_t)(this->u8_98)) == 0) goto loc_10ee2e4;
+        x8 = (int64_t)(this->ConditionToInflict);
+        if (x8_end == x8) {
+            if (((int32_t)(this->IncludeBurnedToAsh)) == 0) goto loc_10ee2e4;
             local_30 = 0;
             local_38 = 0;
             local_40 = 0;
@@ -157,7 +163,7 @@ public:
         }
         return x0;
         loc_10ee2e4:
-        if (((int32_t)(this->u8_99)) != 0) {
+        if (((int32_t)(this->IncludeElectrified)) != 0) {
             local_30 = 0;
             local_38 = 0;
             local_40 = 0;
@@ -203,6 +209,24 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x6cb92c (212 bytes, 53 instructions, role=helper_d1, classCallers=8)
+    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
+    static auto sub_6cb92c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ZombieConditions;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x6cb92c..0x6cba00: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
     // helper @ 0xa5b9cc (400 bytes, 100 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a5b9cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
@@ -263,9 +287,40 @@ public:
         // 0xa5b9cc..0xa5bb5c: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (1 unwind)
     }
 
-    // helper @ 0x10ecd58 (232 bytes, 58 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10ecc28 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
-    static auto sub_10ecd58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ApplyZombieConditionsChallengeProps_getRtClass_0x10ecc28(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258afc8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258afc8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ApplyZombieConditionsChallengeProps", call_1_2, &ApplyZombieConditionsChallengeProps_construct_0x10eccf8);
+            ApplyZombieConditionsChallengeProps_registerClass_0x10ecd58();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258afc8));
+        }
+        return x0;
+        // 0x10ecc28..0x10ecc90: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10eccf8 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    auto ApplyZombieConditionsChallengeProps_construct_0x10eccf8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(160);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x8c) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x84) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x92) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ApplyZombieConditionsChallengeProps;
+        *(int64_t*)((char*)(call_0_1) + 0x7c) = 0;
+        return call_0_1;
+        // 0x10eccf8..0x10ecd58: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10ecd58 (232 bytes, 58 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
+    static auto ApplyZombieConditionsChallengeProps_registerClass_0x10ecd58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -283,7 +338,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("ApplyZombieConditionsChallengeProps");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ApplyZombieConditionsChallengeProps") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10ece48, 160, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ApplyZombieConditionsChallengeProps_buildSymbols_0x10ece48, 160, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -295,37 +350,73 @@ public:
         // 0x10ecd58..0x10ece40: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x10ed324 (224 bytes, 56 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x10ece48 (972 bytes, 243 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_10c1d90-10fcc38.asm | functions_cpp/libPVZ2_10c1d90-10fcc38.cpp
-    static auto sub_10ed324(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xe) = *(__int128*)((char*)("ApplyZombieConditionsChallenge") + 0xe);
-                *(__int128*)(call_2_1) = *(__int128*)("ApplyZombieConditionsChallenge");
-                *(uint8_t*)((char*)(call_2_1) + 0x1e) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10ed4ac, 48, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto ApplyZombieConditionsChallengeProps_buildSymbols_0x10ece48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258afc8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xfc8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("ApplyZombieConditionsChallengeProps", call_1_2, &ApplyZombieConditionsChallengeProps_construct_0x10eccf8);
+            ApplyZombieConditionsChallengeProps_registerClass_0x10ecd58();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc8));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xfc8) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("ApplyZombieConditionsChallengeProps", call_3_2, &ApplyZombieConditionsChallengeProps_construct_0x10eccf8);
+            ApplyZombieConditionsChallengeProps_registerClass_0x10ecd58();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xfc8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_30 = (int64_t)(call_6_2);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_6_2) + 0xa) = *(__int128*)((char*)("NumZombieConditionsToApply") + 0xa);
+        *(__int128*)(call_6_2) = *(__int128*)("NumZombieConditionsToApply");
+        *(uint8_t*)((char*)(call_6_2) + 0x1a) = 0;
+        auto vcall_6_3 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 124, vcall_6_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "ConditionToInflict";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_8_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_8_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_8_1) + 0xd) = *(__int128*)((char*)("std::vector<ZombieConditions>") + 0xd);
+        *(__int128*)(call_8_1) = *(__int128*)("std::vector<ZombieConditions>");
+        *(uint8_t*)((char*)(call_8_1) + 0x1d) = 0;
+        auto call_8_2 = sub_6cb92c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 128, call_8_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "IncludeBurnedToAsh";
+        auto vcall_12_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_20, 152, vcall_12_1);
+        sso_20 = "IncludeElectrified";
+        auto vcall_14_1 = arg0->vfunc_7(3, 1);
+        auto vcall_14_2 = arg0->vfunc_13(arg1, &sso_20, 153, vcall_14_1);
+        x0 = (int64_t)(vcall_14_2);
         return x0;
-        // 0x10ed324..0x10ed404: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x10ece48..0x10ed214: 243 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
     }
 
-    // helper @ 0x1622dd8 (28 bytes, 7 instructions, role=helper_d2, classCallers=5)
+    // helper @ 0x1622dd8 (28 bytes, 7 instructions, role=helper_d2, classCallers=12)
     // listing: functions_asm/libPVZ2_16198e4-1654d6c.asm | functions_cpp/libPVZ2_16198e4-1654d6c.cpp
     static auto sub_1622dd8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return ((RtObject*)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg0) + 0x70)) + 0xa8)))->vfunc_4(arg0);

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: InitialZombieProperties | VTable: 0x24b44d8 (18 virtual slots) | type_info 0x24b4570
+// Class: InitialZombieProperties | VTable: 0x24b44d8 (18 virtual slots) | type_info 0x24b4570 | sizeof: 0x98 (152 bytes)
 // C++ name: InitialZombieProperties
 // Inheritance (RTTI primary bases): InitialZombieProperties -> LevelModuleProperties -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: levelModules (RTTI root LevelModuleProperties)
@@ -8,9 +8,15 @@
 
 class InitialZombieProperties : public LevelModuleProperties {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_80; // +0x80
-    int64_t ptr_88; // +0x88
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ResourceGroupNames; // +0x28 (LevelModuleProperties :: std::vector<std::string>, default=[])
+    uint64_t DifficultyProps; // +0x40 (LevelModuleProperties :: RtWeakPtr<>)
+    void* IconImage; // +0x48 (LevelModuleProperties :: std::string, default="")
+    void* IconText; // +0x60 (LevelModuleProperties :: std::string, default="")
+    int64_t InitialZombiePlacements; // +0x80 (InitialZombieProperties :: std::vector<ZombiePlacementProperties>, default=[])
+    int64_t InitialZombiePlacements_end; // +0x88 (InitialZombieProperties::InitialZombiePlacements.__end_ :: int64_t)
 
     // vtable[0] @ 0x125a288 (104 bytes, 26 instructions)
     // strings: ["InitialZombieProperties"]
@@ -19,11 +25,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258e2c8) = call_1_1;
-            auto call_1_2 = sub_11c7604();
-            call_1_1->vfunc_8("InitialZombieProperties", call_1_2, g_data_0x125a2f0);
-            sub_125a348();
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialZombieProperties", call_1_2, &InitialZombieProperties_construct_0x125a2f0);
+            ZombiePlacementProperties_registerClass_0x125a348();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
         }
         return x0;
@@ -42,9 +48,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialZombieProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialZombiePlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialZombiePlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -54,12 +60,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialZombiePlacements);
                 goto loc_125af40;
             }
             x0 = (int64_t)(x20);
             loc_125af40:
-            this->ptr_88 = x20;
+            this->InitialZombiePlacements_end = x20;
             operator_delete@plt(x0);
         }
         return LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -71,9 +77,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_InitialZombieProperties;
-        x20 = (int64_t)(this->ptr_80);
+        x20 = (int64_t)(this->InitialZombiePlacements);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_88);
+            x8 = (int64_t)(this->InitialZombiePlacements_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -83,12 +89,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_80);
+                x0 = (int64_t)(this->InitialZombiePlacements);
                 goto loc_125afc0;
             }
             x0 = (int64_t)(x20);
             loc_125afc0:
-            this->ptr_88 = x20;
+            this->InitialZombiePlacements_end = x20;
             operator_delete@plt(x0);
         }
         LevelModuleProperties_vfunc_2_0x5f50ac(this);
@@ -103,9 +109,9 @@ public:
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x26 = 0, x27 = 0, x28 = 0;
         int64_t local_10 = 0, local_20 = 0, local_38 = 0, local_40 = 0, local_50 = 0, local_58 = 0, local_60 = 0, local_70 = 0, local_78 = 0, local_80 = 0, local_90 = 0, local_a0 = 0;
         x0 = (int64_t)(this);
-        x25 = (int64_t)(this->ptr_80);
-        x26 = (int64_t)(this->ptr_88);
-        if (x0->ptr_80 != x0->ptr_88) {
+        x25 = (int64_t)(this->InitialZombiePlacements);
+        x26 = (int64_t)(this->InitialZombiePlacements_end);
+        if (x0->InitialZombiePlacements != x0->InitialZombiePlacements_end) {
             *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
             *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
             local_38 = (int64_t)(&vtable_ObjectTypeDirectory_ZombieType);
@@ -284,11 +290,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258e2c0) = call_1_1;
-            auto call_1_2 = sub_10b8ccc();
-            call_1_1->vfunc_8("InitialZombiePlacer", call_1_2, g_data_0x1259c64);
-            sub_1259cdc();
+            auto call_1_2 = LevelModule_getRtClass_0x10b8ccc();
+            call_1_1->vfunc_8("InitialZombiePlacer", call_1_2, &InitialZombiePlacer_construct_0x1259c64);
+            InitialZombiePlacer_registerClass_0x1259cdc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c0));
         }
         return x0;
@@ -296,28 +302,39 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1259cdc (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x125a220 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
-    static auto sub_1259cdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto InitialZombieProperties_getRtClass_0x125a220(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "InitialZombiePlacer";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1259dac, 24, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e2c8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialZombieProperties", call_1_2, &InitialZombieProperties_construct_0x125a2f0);
+            ZombiePlacementProperties_registerClass_0x125a348();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
         }
         return x0;
-        // 0x1259cdc..0x1259da4: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x125a220..0x125a288: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x125a348 (352 bytes, 88 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x125a2f0 (88 bytes, 22 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
-    static auto sub_125a348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto InitialZombieProperties_construct_0x125a2f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(152);
+        sub_5f5ad8();
+        *(int64_t*)((char*)(call_0_1) + 0x88) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x90) = 0;
+        *(int64_t*)(call_0_1) = &vtable_InitialZombieProperties;
+        *(int64_t*)((char*)(call_0_1) + 0x80) = 0;
+        return call_0_1;
+        // 0x125a2f0..0x125a348: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x125a348 (352 bytes, 88 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto ZombiePlacementProperties_registerClass_0x125a348(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -331,7 +348,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ZombiePlacementProperties") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombiePlacementProperties");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                x19->vfunc_5(sp, g_data_0x125a4b0, 40, 0);
+                x19->vfunc_5(sp, &ZombiePlacementProperties_buildSymbols_0x125a4b0, 40, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -350,7 +367,7 @@ public:
                 *(int64_t*)((char*)(call_6_1) + 0xf) = *(int64_t*)((char*)("InitialZombieProperties") + 0xf);
                 *(__int128*)(call_6_1) = *(__int128*)("InitialZombieProperties");
                 *(uint8_t*)((char*)(call_6_1) + 0x17) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x125a734, 152, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &InitialZombieProperties_buildSymbols_0x125a734, 152, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -360,6 +377,139 @@ public:
         }
         return x0;
         // 0x125a348..0x125a4a8: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x125a4b0 (644 bytes, 161 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto ZombiePlacementProperties_buildSymbols_0x125a4b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_20 = 0, local_21 = 0, local_25 = 0, local_28 = 0, local_29 = 0, local_30 = 0;
+        local_20 = 0;
+        local_28 = 0;
+        local_20 = 16;
+        local_30 = 0;
+        local_21 = 0x656d614e65707954;
+        local_29 = 0;
+        auto vcall_0_1 = arg0->vfunc_7(4, 1);
+        auto vcall_0_2 = arg0->vfunc_10(0, vcall_0_1, 0);
+        arg0->vfunc_13(arg1, &local_20, 0, vcall_0_2);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 10;
+        local_21 = 0x64697247;
+        local_25 = 88;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 24, vcall_2_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 10;
+        local_21 = 0x64697247;
+        local_25 = 89;
+        auto vcall_4_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 28, vcall_4_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        std::string sso_20 = "Condition";
+        local_20 = 18;
+        local_30 = 0;
+        local_29 = 110;
+        std::string sso_8 = "ZombieConditions";
+        auto call_6_1 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_2 = arg0->vfunc_13(arg1, &local_20, 32, call_6_1);
+        x0 = (int64_t)(vcall_6_2);
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x125a4b0..0x125a734: 161 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 21 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x125a734 (632 bytes, 158 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto InitialZombieProperties_buildSymbols_0x125a734(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e2c8) = call_1_1;
+            auto call_1_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_1_1->vfunc_8("InitialZombieProperties", call_1_2, &InitialZombieProperties_construct_0x125a2f0);
+            ZombiePlacementProperties_registerClass_0x125a348();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258e2c8) = call_3_1;
+            auto call_3_2 = LevelModuleProperties_getRtClass_0x11c7604();
+            call_3_1->vfunc_8("InitialZombieProperties", call_3_2, &InitialZombieProperties_construct_0x125a2f0);
+            ZombiePlacementProperties_registerClass_0x125a348();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258e2c8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "LevelModuleProperties";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        local_30 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        local_0 = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("InitialZombiePlacements") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("InitialZombiePlacements");
+        local_10 = 0;
+        auto call_6_3 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_3);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8f180: i32x4={49, 0, 38, 0} */;
+        *(int64_t*)((char*)(call_6_3) + 0x1e) = *(int64_t*)((char*)("std::vector<ZombiePlacementProperties>") + 0x1e);
+        *(__int128*)(call_6_3) = *(__int128*)("std::vector<ZombiePlacementProperties>");
+        *(__int128*)((char*)(call_6_3) + 0x10) = *(__int128*)((char*)("std::vector<ZombiePlacementProperties>") + 0x10);
+        *(uint8_t*)((char*)(call_6_3) + 0x26) = 0;
+        auto call_6_4 = sub_125b04c(arg0, sp);
+        auto vcall_6_5 = arg0->vfunc_13(arg1, &local_20, 128, call_6_4);
+        x0 = (int64_t)(vcall_6_5);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x125a734..0x125a9ac: 158 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x125b04c (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto sub_125b04c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_ZombiePlacementProperties;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x125b04c..0x125b120: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24b44d8) ---

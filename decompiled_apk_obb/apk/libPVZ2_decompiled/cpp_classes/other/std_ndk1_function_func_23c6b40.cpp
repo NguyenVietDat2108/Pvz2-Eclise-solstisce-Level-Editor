@@ -78,6 +78,14 @@ public:
         // 0xa58ea0..0xa58eac: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0xdb9704 (4 bytes, 1 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
+    static auto sub_db9704(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0xdb9704..0xdb9708: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
     // --- Complete Virtual Slot Table (9 slots of 0x23c6af8) ---
     //   [0] 0x7201d4  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN21AccountDeletionSystem22requestAccountDeletionEvE3$_0NS_9allocatorIS3_EEFvvEEE
     //   [1] 0xa58e24  own implementation (rendered above); introduced by NSt6__ndk110__function6__funcIZN21AccountDeletionSystem22requestAccountDeletionEvE3$_0NS_9allocatorIS3_EEFvvEEE; deleting destructor (calls operator delete)

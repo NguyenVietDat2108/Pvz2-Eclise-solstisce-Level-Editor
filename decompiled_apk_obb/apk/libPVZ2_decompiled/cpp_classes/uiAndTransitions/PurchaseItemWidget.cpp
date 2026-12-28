@@ -267,14 +267,14 @@ public:
         // 0x8fa03c..0x8fa044: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x8fafa8 (108 bytes, 27 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x8fafa8 (108 bytes, 27 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_08f3948-092e350.asm | functions_cpp/libPVZ2_08f3948-092e350.cpp
-    auto sub_8fafa8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_8fafa8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(this);
+        x0 = (int64_t)(arg0);
         if (arg1 != 0) {
-            sub_8fafa8(this, *(int64_t*)(arg1));
-            sub_8fafa8(this, *(int64_t*)((char*)(arg1) + 0x8));
+            sub_8fafa8(arg0, *(int64_t*)(arg1));
+            sub_8fafa8(arg0, *(int64_t*)((char*)(arg1) + 0x8));
             if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x38))) & 1) != 0) {
                 operator_delete@plt(*(int64_t*)((char*)(arg1) + 0x48));
             }

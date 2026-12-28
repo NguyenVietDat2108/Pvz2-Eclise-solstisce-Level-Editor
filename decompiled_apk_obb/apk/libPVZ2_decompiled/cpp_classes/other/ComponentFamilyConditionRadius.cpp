@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ComponentFamilyConditionRadius | VTable: 0x24a26c0 (26 virtual slots) | type_info 0x24a2790
+// Class: ComponentFamilyConditionRadius | VTable: 0x24a26c0 (26 virtual slots) | type_info 0x24a2790 | sizeof: 0x350 (848 bytes)
 // C++ name: ComponentFamilyConditionRadius
 // Inheritance (RTTI primary bases): ComponentFamilyConditionRadius -> ComponentConditionRadius -> ComponentRadiusBurst -> ComponentBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,13 +8,26 @@
 
 class ComponentFamilyConditionRadius : public ComponentConditionRadius {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
-    uint8_t u8_10; // +0x10
-    int64_t ptr_20; // +0x20
+    // Member Fields (23 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    void* m_name; // +0x10 (ComponentBase :: std::string, default="")
+    char* m_name_data; // +0x20 (ComponentBase::m_name.__data_ :: char*)
+    int32_t m_state; // +0x28 (ComponentBase :: long, default=0)
+    uint64_t m_owner; // +0x30 (ComponentBase :: RtWeakPtr<RtObject>)
+    bool m_isOriginDisplaced; // +0x39 (ComponentRadiusBurst :: bool, default=false)
+    int64_t m_displacedOrigin; // +0x3c (ComponentRadiusBurst :: Point, default={"mX":-1,"mY":-1})
+    int64_t m_gridOrigin; // +0x44 (ComponentRadiusBurst :: Point, default={"mX":0,"mY":0})
+    int64_t m_completionCallback; // +0x50 (ComponentRadiusBurst :: RtReflectionDelegateBase)
     uint8_t u8_58; // +0x58
     int64_t ptr_68; // +0x68
+    int64_t m_props; // +0xa8 (ComponentRadiusBurst :: ComponentRadiusBurstProps)
+    float m_nextPropagateTime; // +0x160 (ComponentRadiusBurst :: float, default=3.4028235e+38)
+    float m_nextApplyTime; // +0x164 (ComponentRadiusBurst :: float, default=3.4028235e+38)
+    float m_nextAnimationStartTime; // +0x168 (ComponentRadiusBurst :: float, default=3.4028235e+38)
+    int64_t m_condition_props; // +0x178 (ComponentConditionRadius :: ComponentConditionRadiusProps)
     int64_t ptr_238; // +0x238
     int64_t ptr_240; // +0x240
+    int64_t m_condition_family_props; // +0x258 (ComponentFamilyConditionRadius :: ComponentFamilyConditionRadiusProps)
     int64_t ptr_318; // +0x318
     int64_t ptr_320; // +0x320
     int64_t ptr_338; // +0x338
@@ -27,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258cd60) = call_1_1;
-            auto call_1_2 = sub_8aed0c();
-            call_1_1->vfunc_8("ComponentFamilyConditionRadius", call_1_2, g_data_0x1195048);
-            sub_1195144();
+            auto call_1_2 = ComponentConditionRadius_getRtClass_0x8aed0c();
+            call_1_1->vfunc_8("ComponentFamilyConditionRadius", call_1_2, &ComponentFamilyConditionRadius_construct_0x1195048);
+            ComponentFamilyConditionRadiusProps_registerClass_0x1195144();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
         }
         return x0;
@@ -75,24 +88,24 @@ public:
             this->ptr_320 = x0;
             operator_delete@plt(x0);
         }
-        sub_77dba4((this + 600));
+        sub_77dba4(&this->m_condition_family_props);
         this->vtable = &vtable_ComponentConditionRadius;
         x0 = (int64_t)(this->ptr_238);
         if (x0 != 0) {
             this->ptr_240 = x0;
             operator_delete@plt(x0);
         }
-        sub_77dba4((this + 376));
+        sub_77dba4(&this->m_condition_props);
         this->vtable = &vtable_ComponentRadiusBurst;
-        sub_77dba4((this + 168));
+        sub_77dba4(&this->m_props);
         if (((this->u8_58) & 1) != 0) {
             operator_delete@plt(this->ptr_68);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 80));
+        RtWeakPtr_Reset_0x14d9154(&this->m_completionCallback);
         this->vtable = &vtable_ComponentBase;
-        RtWeakPtr_Reset_0x14d9154((this + 48));
-        if (((this->u8_10) & 1) != 0) {
-            operator_delete@plt(this->ptr_20);
+        RtWeakPtr_Reset_0x14d9154(&this->m_owner);
+        if (((this->m_name) & 1) != 0) {
+            operator_delete@plt(this->m_name_data);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
         // 0x1195bf4..0x1195d0c: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
@@ -183,6 +196,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x77c290 (316 bytes, 79 instructions, role=helper_d2, classCallers=4)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    static auto sub_77c290(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(int64_t*)(arg0) = &vtable_ComponentBase;
+        *(int64_t*)((arg0 + 0x10)) = 0;
+        *(int32_t*)((char*)(arg0) + 0x28) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 48));
+        *(uint8_t*)((char*)(arg0) + 0x39) = 0;
+        *(int64_t*)(arg0) = &vtable_ComponentRadiusBurst;
+        *(__int128*)((char*)(arg0) + 0x3c) = *(__int128*)(&g_data_0x1b98630) /* rodata 0x1b98630: i32x4={-1, -1, 0, 0} */;
+        sub_14d90e4((arg0 + 80), 0);
+        *(int64_t*)((arg0 + 0x58)) = 0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x8) = 0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x10) = 0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x28) = 0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x30) = 0;
+        *(int32_t*)((char*)((arg0 + 0x58)) + 0x38) = 0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x18) = &vtable_Sexy_Delegate0;
+        *(int64_t*)((char*)((arg0 + 0x58)) + 0x20) = 0;
+        *(uint8_t*)((char*)((arg0 + 0x58)) + 0x48) = 0;
+        auto call_0_4 = sub_77da60(((arg0 + 0x58) + 80));
+        *(int32_t*)((char*)(arg0) + 0x170) = 0;
+        *(int32_t*)((char*)(arg0) + 0x168) = 0x7f7fffff;
+        *(double*)((char*)(arg0) + 0x160) = simd_splat_gpr(0x7f7fffff);
+        *(int32_t*)((char*)(arg0) + 0x16c) = 0;
+        return call_0_4;
+        // 0x77c290..0x77c3cc: 79 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 9 basic blocks (2 unwind)
+    }
+
     // helper @ 0x89eb6c (2068 bytes, 517 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_89eb6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1039,110 +1084,55 @@ public:
         // 0x89fde4..0x8a0160: 223 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 34 basic blocks (0 unwind)
     }
 
-    // helper @ 0x8aed0c (104 bytes, 26 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x8aef7c (176 bytes, 44 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_8aed0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572d78));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572d78) = call_1_1;
-            auto call_1_2 = sub_1123990();
-            call_1_1->vfunc_8("ComponentConditionRadius", call_1_2, g_data_0x8aeddc);
-            sub_8aee1c();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572d78));
-        }
-        return x0;
-        // 0x8aed0c..0x8aed74: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    static auto sub_8aef7c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_77c290(arg0);
+        *(int64_t*)(arg0) = &vtable_ComponentConditionRadius;
+        auto call_0_2 = sub_77da60((arg0 + 376));
+        *(uint8_t*)((char*)(arg0) + 0x250) = 0;
+        *(__int128*)((char*)(arg0) + 0x230) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x240) = 0.0;
+        return call_0_2;
+        // 0x8aef7c..0x8af02c: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
     }
 
-    // helper @ 0x8aee1c (352 bytes, 88 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_8aee1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("ComponentConditionRadiusProps") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentConditionRadiusProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                x19->vfunc_5(sp, g_data_0x8af034, 224, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_6_1) + 0x10) = *(int64_t*)((char*)("ComponentConditionRadius") + 0x10);
-                *(__int128*)(call_6_1) = *(__int128*)("ComponentConditionRadius");
-                *(uint8_t*)((char*)(call_6_1) + 0x18) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x8af35c, 600, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0x8aee1c..0x8aef7c: 88 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1123a68 (340 bytes, 85 instructions, role=helper_d3, classCallers=6)
-    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_1123a68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ComponentRadiusBurstProps") + 0x9);
-                *(__int128*)(call_2_1) = *(__int128*)("ComponentRadiusBurstProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                x19->vfunc_5(sp, g_data_0x1123bc4, 184, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ComponentRadiusBurst";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x112438c, 376, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0x1123a68..0x1123bbc: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1195144 (360 bytes, 90 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x1194f78 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
-    static auto sub_1195144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ComponentFamilyConditionRadius_getRtClass_0x1194f78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cd60) = call_1_1;
+            auto call_1_2 = ComponentConditionRadius_getRtClass_0x8aed0c();
+            call_1_1->vfunc_8("ComponentFamilyConditionRadius", call_1_2, &ComponentFamilyConditionRadius_construct_0x1195048);
+            ComponentFamilyConditionRadiusProps_registerClass_0x1195144();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        }
+        return x0;
+        // 0x1194f78..0x1194fe0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1195048 (252 bytes, 63 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    auto ComponentFamilyConditionRadius_construct_0x1195048(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(848);
+        sub_8aef7c();
+        *(int64_t*)(call_0_1) = &vtable_ComponentFamilyConditionRadius;
+        sub_77da60((call_0_1 + 600));
+        *(uint8_t*)((char*)(call_0_1) + 0x330) = 0;
+        *(__int128*)((char*)(call_0_1) + 0x310) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x320) = 0.0;
+        *(__int128*)((char*)(call_0_1) + 0x340) = 0.0;
+        *(int64_t*)((char*)(call_0_1) + 0x338) = 0;
+        return call_0_1;
+        // 0x1195048..0x1195144: 63 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 10 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1195144 (360 bytes, 90 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto ComponentFamilyConditionRadiusProps_registerClass_0x1195144(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -1158,7 +1148,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("ComponentFamilyConditionRadiusProps");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("ComponentFamilyConditionRadiusProps") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x23) = 0;
-                x19->vfunc_5(sp, g_data_0x11952b4, 248, 0);
+                x19->vfunc_5(sp, &ComponentFamilyConditionRadiusProps_buildSymbols_0x11952b4, 248, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -1177,7 +1167,7 @@ public:
                 *(__int128*)((char*)(call_6_1) + 0xe) = *(__int128*)((char*)("ComponentFamilyConditionRadius") + 0xe);
                 *(__int128*)(call_6_1) = *(__int128*)("ComponentFamilyConditionRadius");
                 *(uint8_t*)((char*)(call_6_1) + 0x1e) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x1195480, 848, 0);
+                auto vcall_6_2 = x19->vfunc_5(sp, &ComponentFamilyConditionRadius_buildSymbols_0x1195480, 848, 0);
                 x0 = (int64_t)(vcall_6_2);
                 if (((local_0) & 1) != 0) {
                     auto call_7_1 = operator_delete@plt(local_10);
@@ -1187,6 +1177,114 @@ public:
         }
         return x0;
         // 0x1195144..0x11952ac: 90 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11952b4 (460 bytes, 115 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto ComponentFamilyConditionRadiusProps_buildSymbols_0x11952b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        auto call_0_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_0_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
+        *(__int128*)((char*)(call_0_1) + 0xd) = *(__int128*)((char*)("ComponentConditionRadiusProps") + 0xd);
+        *(__int128*)(call_0_1) = *(__int128*)("ComponentConditionRadiusProps");
+        *(uint8_t*)((char*)(call_0_1) + 0x1d) = 0;
+        auto vcall_0_2 = arg0->vfunc_11(&local_20);
+        auto vcall_0_3 = vcall_0_2->vfunc_13();
+        x21 = (int64_t)(vcall_0_3);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_20 = "AffectedFamilies";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_2_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_2_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_2_2) + 0x10) = *(int64_t*)((char*)("std::vector<std::string>") + 0x10);
+        *(__int128*)(call_2_2) = *(__int128*)("std::vector<std::string>");
+        *(uint8_t*)((char*)(call_2_2) + 0x18) = 0;
+        auto call_2_3 = sub_5c2ba8(arg0, sp);
+        auto vcall_2_4 = arg0->vfunc_13(arg1, &sso_20, 224, call_2_3);
+        x0 = (int64_t)(vcall_2_4);
+        if (((local_0) & 1) != 0) {
+            auto call_3_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_3_1);
+        }
+        return x0;
+        // 0x11952b4..0x1195480: 115 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 16 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1195480 (648 bytes, 162 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11728d0-11bc930.asm | functions_cpp/libPVZ2_11728d0-11bc930.cpp
+    static auto ComponentFamilyConditionRadius_buildSymbols_0x1195480(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cd60) = call_1_1;
+            auto call_1_2 = ComponentConditionRadius_getRtClass_0x8aed0c();
+            call_1_1->vfunc_8("ComponentFamilyConditionRadius", call_1_2, &ComponentFamilyConditionRadius_construct_0x1195048);
+            ComponentFamilyConditionRadiusProps_registerClass_0x1195144();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258cd60) = call_3_1;
+            auto call_3_2 = ComponentConditionRadius_getRtClass_0x8aed0c();
+            call_3_1->vfunc_8("ComponentFamilyConditionRadius", call_3_2, &ComponentFamilyConditionRadius_construct_0x1195048);
+            ComponentFamilyConditionRadiusProps_registerClass_0x1195144();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258cd60));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_40 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0x10) = *(int64_t*)((char*)("ComponentConditionRadius") + 0x10);
+        *(__int128*)(call_4_1) = *(__int128*)("ComponentConditionRadius");
+        *(uint8_t*)((char*)(call_4_1) + 0x18) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_30);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        auto call_6_2 = operator_new@plt(32);
+        *(__int128*)(&local_30) = *(__int128*)(&local_0);
+        local_40 = (int64_t)(call_6_2);
+        *(uint8_t*)((char*)(call_6_2) + 0x18) = 0;
+        local_10 = 0;
+        *(int64_t*)((char*)(call_6_2) + 0x10) = *(int64_t*)((char*)("m_condition_family_props") + 0x10);
+        *(__int128*)(call_6_2) = *(__int128*)("m_condition_family_props");
+        local_20 = 0;
+        auto call_6_3 = operator_new@plt(48);
+        local_20 = (int64_t)(call_6_3);
+        *(uint8_t*)((char*)(call_6_3) + 0x22) = 115;
+        *(uint16_t*)((char*)(call_6_3) + 0x20) = 28783;
+        *(__int128*)(&local_10) = *(__int128*)(&"1") /* rodata 0x1b8ebf0: i32x4={49, 0, 35, 0} */;
+        *(__int128*)(call_6_3) = *(__int128*)("ComponentFamilyConditionRadiusProps");
+        *(__int128*)((char*)(call_6_3) + 0x10) = *(__int128*)((char*)("ComponentFamilyConditionRadiusProps") + 0x10);
+        *(uint8_t*)((char*)(call_6_3) + 0x23) = 0;
+        auto call_6_4 = sub_161b22c(arg0, &local_10);
+        auto vcall_6_5 = arg0->vfunc_13(arg1, &local_30, 600, call_6_4);
+        x0 = (int64_t)(vcall_6_5);
+        if (((local_10) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_20);
+            x0 = (int64_t)(call_7_1);
+        }
+        if (((local_30) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_40);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x1195480..0x1195708: 162 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
     // helper @ 0x1195b14 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)

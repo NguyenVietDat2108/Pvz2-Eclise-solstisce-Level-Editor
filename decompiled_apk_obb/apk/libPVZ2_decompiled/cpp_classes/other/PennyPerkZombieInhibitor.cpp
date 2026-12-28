@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PennyPerkZombieInhibitor | VTable: 0x24c9378 (15 virtual slots) | type_info 0x24c93f0
+// Class: PennyPerkZombieInhibitor | VTable: 0x24c9378 (15 virtual slots) | type_info 0x24c93f0 | sizeof: 0x28 (40 bytes)
 // C++ name: PennyPerkZombieInhibitor
 // Inheritance (RTTI primary bases): PennyPerkZombieInhibitor -> PennyPerk -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,10 +8,16 @@
 
 class PennyPerkZombieInhibitor : public PennyPerk {
 public:
+    // Member Fields (4 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_perkLevel; // +0x10 (PennyPerk :: long, default=0)
+    uint64_t m_props; // +0x18 (PennyPerk :: RtWeakPtr<PennyPerkProperties>)
+    bool m_activated; // +0x20 (PennyPerk :: bool, default=false)
+
     // vtable[0] @ 0x1377e38 (4 bytes, 1 instructions)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
     virtual auto vfunc_0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return sub_1377d88(this);
+        return PennyPerkZombieInhibitor_getRtClass_0x1377d88(this);
         // 0x1377e38..0x1377e3c: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -33,36 +39,50 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1377d88 (176 bytes, 44 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x1377d88 (176 bytes, 44 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    auto sub_1377d88(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PennyPerkZombieInhibitor_getRtClass_0x1377d88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d90));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2591d90) = call_1_1;
             x2 = (int64_t)(*(int64_t*)(&g_data_0x2591d48));
             x19 = (int64_t)(call_1_1);
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
             if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
+                auto call_2_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x23) + 0xd48) = call_2_1;
-                auto call_2_2 = sub_8add74();
-                call_2_1->vfunc_8("PennyPerk", call_2_2, g_data_0x1374480);
-                sub_13744f0();
+                auto call_2_2 = GameObject_getRtClass_0x8add74();
+                call_2_1->vfunc_8("PennyPerk", call_2_2, &PennyPerk_construct_0x1374480);
+                PennyPerk_registerClass_0x13744f0();
                 x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd48));
             }
-            ((auto(*)(...))(x22))(x19, "PennyPerkZombieInhibitor", x2, g_data_0x1377e3c);
-            sub_1377ebc();
+            ((auto(*)(...))(x22))(x19, "PennyPerkZombieInhibitor", x2, &PennyPerkZombieInhibitor_construct_0x1377e3c);
+            PennyPerkZombieInhibitor_registerClass_0x1377ebc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2591d90));
         }
         return x0;
         // 0x1377d88..0x1377e38: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1377ebc (224 bytes, 56 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x1377e3c (128 bytes, 32 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
-    static auto sub_1377ebc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PennyPerkZombieInhibitor_construct_0x1377e3c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)(call_0_1) = &vtable_PennyPerk;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 0x18));
+        *(uint8_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)(call_0_1) = &vtable_PennyPerkZombieInhibitor;
+        return call_0_1;
+        // 0x1377e3c..0x1377ebc: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1377ebc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto PennyPerkZombieInhibitor_registerClass_0x1377ebc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -78,7 +98,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("PennyPerkZombieInhibitor") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("PennyPerkZombieInhibitor");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1377fa4, 40, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &PennyPerkZombieInhibitor_buildSymbols_0x1377fa4, 40, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -88,6 +108,24 @@ public:
         }
         return x0;
         // 0x1377ebc..0x1377f9c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1377fa4 (248 bytes, 62 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
+    static auto PennyPerkZombieInhibitor_buildSymbols_0x1377fa4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0;
+        auto call_0_1 = PennyPerkZombieInhibitor_getRtClass_0x1377d88(arg0);
+        sub_163b0dc(call_0_1, arg1);
+        auto call_0_3 = PennyPerkZombieInhibitor_getRtClass_0x1377d88();
+        *(int64_t*)((char*)(arg1) + 0x88) = call_0_3;
+        std::string sso_0 = "PennyPerk";
+        auto vcall_0_4 = arg0->vfunc_11(sp);
+        auto vcall_0_5 = vcall_0_4->vfunc_13();
+        x21 = (int64_t)(vcall_0_5);
+        auto vcall_2_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_2_1);
+        return x0;
+        // 0x1377fa4..0x137809c: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (15 slots of 0x24c9378) ---

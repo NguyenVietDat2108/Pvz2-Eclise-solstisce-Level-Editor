@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemGridRegionAreaOfEffectTrap | VTable: 0x241cdd8 (73 virtual slots) | type_info 0x241d050
+// Class: GridItemGridRegionAreaOfEffectTrap | VTable: 0x241cdd8 (73 virtual slots) | type_info 0x241d050 | sizeof: 0x168 (360 bytes)
 // C++ name: GridItemGridRegionAreaOfEffectTrap
 // Inheritance (RTTI primary bases): GridItemGridRegionAreaOfEffectTrap -> GridItemTriggerTile -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,18 +9,31 @@
 
 class GridItemGridRegionAreaOfEffectTrap : public GridItemTriggerTile {
 public:
-    // Member Fields (11 RtClass / accessed offsets):
+    // Member Fields (24 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    float f32_18; // +0x18
-    float f32_1c; // +0x1c
-    int32_t i32_24; // +0x24
-    int32_t i32_120; // +0x120
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
     int32_t i32_124; // +0x124
-    float f32_144; // +0x144
-    int32_t i32_148; // +0x148
-    int64_t ptr_150; // +0x150
-    int64_t ptr_158; // +0x158
-    int64_t ptr_160; // +0x160
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    float m_nextTriggerTime; // +0x140 (GridItemTriggerTile :: float)
+    float m_nextSpawnTime; // +0x144 (GridItemGridRegionAreaOfEffectTrap :: float)
+    int32_t m_currentState; // +0x148 (GridItemGridRegionAreaOfEffectTrap :: long)
+    int64_t m_gridLocationsLeftToSpawn; // +0x150 (GridItemGridRegionAreaOfEffectTrap :: std::vector<Sexy::Point>, default=[])
+    int64_t m_gridLocationsLeftToSpawn_end; // +0x158 (GridItemGridRegionAreaOfEffectTrap::m_gridLocationsLeftToSpawn.__end_ :: int64_t)
+    int64_t m_gridLocationsLeftToSpawn_cap; // +0x160 (GridItemGridRegionAreaOfEffectTrap::m_gridLocationsLeftToSpawn.__end_cap_ :: int64_t)
 
     // vtable[0] @ 0xc32334 (104 bytes, 26 instructions)
     // strings: ["GridItemGridRegionAreaOfEffectTrap"]
@@ -29,11 +42,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2582008) = call_1_1;
-            auto call_1_2 = sub_a83588();
-            call_1_1->vfunc_8("GridItemGridRegionAreaOfEffectTrap", call_1_2, g_data_0xc3239c);
-            sub_c323fc();
+            auto call_1_2 = GridItemTriggerTile_getRtClass_0xa83588();
+            call_1_1->vfunc_8("GridItemGridRegionAreaOfEffectTrap", call_1_2, &GridItemGridRegionAreaOfEffectTrap_construct_0xc3239c);
+            GridItemGridRegionAreaOfEffectTrap_registerClass_0xc323fc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
         }
         return x0;
@@ -53,9 +66,9 @@ public:
         int64_t x0 = 0;
         this->vtable = &vtable_GridItemGridRegionAreaOfEffectTrap;
         this->ptr_10 = (&vtable_GridItemGridRegionAreaOfEffectTrap + 616);
-        x0 = (int64_t)(this->ptr_150);
+        x0 = (int64_t)(this->m_gridLocationsLeftToSpawn);
         if (x0 != 0) {
-            this->ptr_158 = x0;
+            this->m_gridLocationsLeftToSpawn_end = x0;
             operator_delete@plt(x0);
         }
         return GridItemAnimation_vfunc_2_0x76d350(this);
@@ -68,9 +81,9 @@ public:
         int64_t x0 = 0;
         this->vtable = &vtable_GridItemGridRegionAreaOfEffectTrap;
         this->ptr_10 = (&vtable_GridItemGridRegionAreaOfEffectTrap + 616);
-        x0 = (int64_t)(this->ptr_150);
+        x0 = (int64_t)(this->m_gridLocationsLeftToSpawn);
         if (x0 != 0) {
-            this->ptr_158 = x0;
+            this->m_gridLocationsLeftToSpawn_end = x0;
             operator_delete@plt(x0);
         }
         GridItemAnimation_vfunc_2_0x76d350(this);
@@ -88,7 +101,7 @@ public:
         int64_t local_10 = 0, local_20 = 0;
         auto call_0_1 = GridItemAnimation_vfunc_29_0x76da44(this);
         x0 = (int64_t)(call_0_1);
-        x8 = (int64_t)(this->i32_148);
+        x8 = (int64_t)(this->m_currentState);
         if (((int32_t)(x8)) != 2) {
             if (((int32_t)x8) != 1) {
                 if (((int32_t)x8) != 0) goto loc_c32e50;
@@ -106,27 +119,27 @@ public:
                 x0 = (int64_t)(call_7_1);
                 goto loc_c32e50;
             }
-            auto call_8_1 = sub_c329fc(this);
-            x0 = (int64_t)(call_8_1);
-            x20 = (int64_t)(call_8_1);
-            x24 = (int64_t)(this->ptr_158);
-            if (this->ptr_150 == x24) goto loc_c32d9c;
+            GridItemGridRegionAreaOfEffectTrapProps* props_8_1 = Get_GridItemGridRegionAreaOfEffectTrapProps_0xc329fc(this);
+            x0 = (int64_t)(props_8_1);
+            x20 = (int64_t)(props_8_1);
+            x24 = (int64_t)(this->m_gridLocationsLeftToSpawn_end);
+            if (this->m_gridLocationsLeftToSpawn == x24) goto loc_c32d9c;
             x21 = (int64_t)TimeMgr::GetInstance();
-            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x21))->m_curTime, this->f32_144); // 0xc32c50
-            if (((TimeMgr*)(x21))->m_curTime < this->f32_144) goto loc_c32e50;
-            auto v12_1 = (((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->i32_120))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->i32_120))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->i32_120)))))));
+            nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x21))->m_curTime, this->m_nextSpawnTime); // 0xc32c50
+            if (((TimeMgr*)(x21))->m_curTime < this->m_nextSpawnTime) goto loc_c32e50;
+            auto v12_1 = (((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->m_gridLocation))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->m_gridLocation))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x8))) - ((int32_t)(this->m_gridLocation)))))));
             auto v12_2 = (((((int32_t)(*(int32_t*)((char*)(x24) - 0x4))) - ((int32_t)(this->i32_124))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x4))) - ((int32_t)(this->i32_124))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x24) - 0x4))) - ((int32_t)(this->i32_124)))))));
             x25 = (int64_t)(((((int32_t)(v12_1)) < ((int32_t)(v12_2))) ? ((int32_t)(v12_2)) : ((int32_t)(v12_1))));
             loc_c32c7c: // loop header
-            auto call_13_1 = sub_c329fc(this);
+            GridItemGridRegionAreaOfEffectTrapProps* props_13_1 = Get_GridItemGridRegionAreaOfEffectTrapProps_0xc329fc(this);
             auto call_13_2 = sub_ce4d8c();
-            auto call_13_3 = sub_aa2a78(call_13_2, (call_13_1 + 304), *(int32_t*)((char*)(x24) - 0x8), *(int32_t*)((char*)(x24) - 0x4));
-            this->ptr_158 = (this->ptr_158 - 8);
+            auto call_13_3 = sub_aa2a78(call_13_2, (props_13_1 + 304), *(int32_t*)((char*)(x24) - 0x8), *(int32_t*)((char*)(x24) - 0x4));
+            this->m_gridLocationsLeftToSpawn_end = (this->m_gridLocationsLeftToSpawn_end - 8);
             x0 = (int64_t)(call_13_3);
-            x8 = (int64_t)(this->ptr_158);
-            x24 = (int64_t)((this->ptr_158 - 8));
-            if (this->ptr_150 != (x8 - 8)) {
-                auto v14_1 = (((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->i32_120))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->i32_120))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->i32_120)))))));
+            x8 = (int64_t)(this->m_gridLocationsLeftToSpawn_end);
+            x24 = (int64_t)((this->m_gridLocationsLeftToSpawn_end - 8));
+            if (this->m_gridLocationsLeftToSpawn != (x8 - 8)) {
+                auto v14_1 = (((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->m_gridLocation))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->m_gridLocation))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0x10))) - ((int32_t)(this->m_gridLocation)))))));
                 auto v14_2 = (((((int32_t)(*(int32_t*)((char*)(x8) - 0xc))) - ((int32_t)(this->i32_124))) >= 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0xc))) - ((int32_t)(this->i32_124))))) : (-((int32_t)((((int32_t)(*(int32_t*)((char*)(x8) - 0xc))) - ((int32_t)(this->i32_124)))))));
                 if (((int32_t)(((((int32_t)(v14_1)) < ((int32_t)(v14_2))) ? ((int32_t)(v14_2)) : ((int32_t)(v14_1))))) <= ((int32_t)x25)) goto loc_c32c7c;
                 goto loc_c32ce8;
@@ -142,15 +155,15 @@ public:
                 x0 = (int64_t)(call_18_2);
                 x21 = (int64_t)(call_18_1);
             }
-            this->f32_144 = (((TimeMgr*)(x21))->m_curTime + *(float*)((char*)(x20) + 0x168));
+            this->m_nextSpawnTime = (((TimeMgr*)(x21))->m_curTime + *(float*)((char*)(x20) + 0x168));
             goto loc_c32e50;
         }
         auto call_20_1 = sub_a839e4(this);
         x0 = (int64_t)(call_20_1);
         if (((x0) & 1) != 0) {
-            x20 = (int64_t)RtWeakPtr_Resolve((this + 312));
+            x20 = (int64_t)RtWeakPtr_Resolve(&this->m_animRig);
             if (x20 != 0) {
-                auto call_27_1 = sub_dc50f0();
+                auto call_27_1 = EffectAnimRig_SwitchTile_getRtClass_0xdc50f0();
                 auto vcall_27_2 = x20->vfunc_4(call_27_1);
                 x20 = (int64_t)(((((vcall_27_2) & 1) != 0) ? x20 : 0));
             }
@@ -167,14 +180,14 @@ public:
                 auto call_29_1 = operator_delete@plt(local_20);
                 x0 = (int64_t)(call_29_1);
             }
-            this->i32_148 = 0;
+            this->m_currentState = 0;
         }
         loc_c32e50:
         return x0;
         loc_c32d9c:
-        this->i32_148 = 2;
+        this->m_currentState = 2;
         auto call_24_1 = sub_a83f4c(this);
-        this->i32_144 = 0x7f7fffff;
+        this->m_nextSpawnTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
         x0 = (int64_t)(call_24_1);
         goto loc_c32e50;
         // 0xc32b58..0xc32ee8: 228 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 42 basic blocks (3 unwind)
@@ -192,16 +205,16 @@ public:
     virtual auto vfunc_61(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
         GridItemTriggerTile_vfunc_61_0xa83d10(this);
-        auto call_0_2 = sub_c329fc(this);
-        this->i32_24 = 3;
-        x19 = (int64_t)(call_0_2);
+        GridItemGridRegionAreaOfEffectTrapProps* props_0_2 = Get_GridItemGridRegionAreaOfEffectTrapProps_0xc329fc(this);
+        this->m_teamFlags = 3;
+        x19 = (int64_t)(props_0_2);
         x20 = (int64_t)(this);
         x21 = (int64_t)TimeMgr::GetInstance();
-        this->i32_148 = 0;
-        this->i32_144 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x21))->m_curTime)));
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 312));
+        this->m_currentState = 0;
+        this->m_nextSpawnTime = ((TimeMgr*)(x21))->m_curTime;
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_animRig);
         if (x20 != 0) {
-            auto call_7_1 = sub_dc50f0();
+            auto call_7_1 = EffectAnimRig_SwitchTile_getRtClass_0xdc50f0();
             auto vcall_7_2 = x20->vfunc_4(call_7_1);
             x20 = (int64_t)(((((vcall_7_2) & 1) != 0) ? x20 : 0));
         }
@@ -218,7 +231,7 @@ public:
         int64_t x0 = 0;
         auto call_0_1 = sub_a839e4(this);
         if (((call_0_1) & 1) != 0) {
-            x0 = (int64_t)((((int32_t)(this->i32_148)) == 0));
+            x0 = (int64_t)((((int32_t)(this->m_currentState)) == 0));
         } else {
             x0 = 0;
         }
@@ -233,18 +246,18 @@ public:
     virtual auto vfunc_72(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x20 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
         int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_c329fc(this);
-        auto v0_2 = (((int32_t)(((int32_t)floorf(((this->f32_18 + -200.0f) * 0.015625f))))) - ((int32_t)(*(int32_t*)((char*)(call_0_1) + 0x160))));
-        auto v0_3 = (((int32_t)(*(int32_t*)((char*)(call_0_1) + 0x160))) + ((int32_t)(((int32_t)floorf(((this->f32_18 + -200.0f) * 0.015625f))))));
-        auto v0_4 = (((int32_t)(*(int32_t*)((char*)(call_0_1) + 0x164))) + ((int32_t)(((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))))));
-        x8 = (int64_t)(*(int32_t*)((char*)(call_0_1) + 0x164));
-        x9 = (int64_t)(((int32_t)floorf(((this->f32_1c + -160.0f) / 76.0f))));
+        GridItemGridRegionAreaOfEffectTrapProps* props_0_1 = Get_GridItemGridRegionAreaOfEffectTrapProps_0xc329fc(this);
+        auto v0_2 = (((int32_t)(((int32_t)floorf(((this->m_position + -200.0f) * 0.015625f))))) - ((int32_t)(props_0_1->ColumnRadius)));
+        auto v0_3 = (((int32_t)(props_0_1->ColumnRadius)) + ((int32_t)(((int32_t)floorf(((this->m_position + -200.0f) * 0.015625f))))));
+        auto v0_4 = (((int32_t)(props_0_1->RowRadius)) + ((int32_t)(((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))))));
+        x8 = (int64_t)(props_0_1->RowRadius);
+        x9 = (int64_t)(((int32_t)floorf(((this->m_position_mY + -160.0f) / 76.0f))));
         x22 = (int64_t)(((((int32_t)(v0_3)) < 8) ? ((int32_t)(v0_3)) : 8));
         x23 = (int64_t)((((int32_t)(v0_2)) & (~((int32_t)(((int32_t)(v0_2))) >> 31))));
         x24 = (int64_t)(((((int32_t)(v0_4)) < 4) ? ((int32_t)(v0_4)) : 4));
         if (((int32_t)(x23)) <= ((int32_t)(x22))) {
             auto v1_1 = (((int32_t)((((int32_t)x9) - ((int32_t)x8)))) & (~((int32_t)(((int32_t)((((int32_t)x9) - ((int32_t)x8))))) >> 31)));
-            x20 = (int64_t)((this + 336));
+            x20 = (int64_t)(&this->m_gridLocationsLeftToSpawn);
             x25 = (int64_t)(v1_1);
             x26 = (int64_t)((((int32_t)(v1_1)) - 1));
             do {
@@ -253,11 +266,11 @@ public:
                     do {
                         local_0 = (int64_t)(((int32_t)x23));
                         x8 = (int64_t)((((int32_t)x27) + 1));
-                        x9 = (int64_t)(this->ptr_158);
-                        if ((uint64_t)(x9) < (uint64_t)(this->ptr_160)) {
+                        x9 = (int64_t)(this->m_gridLocationsLeftToSpawn_end);
+                        if ((uint64_t)(x9) < (uint64_t)(this->m_gridLocationsLeftToSpawn_cap)) {
                             *(int32_t*)(x9) = ((int32_t)x23);
                             *(int32_t*)((char*)(x9) + 0x4) = ((int32_t)x8);
-                            this->ptr_158 = (x9 + 8);
+                            this->m_gridLocationsLeftToSpawn_end = (x9 + 8);
                         } else {
                             sub_9bcc84(x20, sp);
                         }
@@ -268,13 +281,13 @@ public:
                 x23 = (int64_t)((((int32_t)x23) + 1));
             } while (cond_7);
         }
-        sub_c33470(this->ptr_150, this->ptr_158, sp);
+        sub_c33470(this->m_gridLocationsLeftToSpawn, this->m_gridLocationsLeftToSpawn_end, sp);
         x20 = (int64_t)TimeMgr::GetInstance();
-        this->i32_148 = 1;
-        this->i32_144 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 312));
+        this->m_currentState = 1;
+        this->m_nextSpawnTime = ((TimeMgr*)(x20))->m_curTime;
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_animRig);
         if (x20 != 0) {
-            auto call_15_1 = sub_dc50f0();
+            auto call_15_1 = EffectAnimRig_SwitchTile_getRtClass_0xdc50f0();
             auto vcall_15_2 = x20->vfunc_4(call_15_1);
             x20 = (int64_t)(((((vcall_15_2) & 1) != 0) ? x20 : 0));
         }
@@ -296,7 +309,32 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa0eb5c (272 bytes, 68 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x709ff8 (212 bytes, 53 instructions, role=helper_d1, classCallers=10)
+    // listing: functions_asm/libPVZ2_06e3150-071dbd0.asm | functions_cpp/libPVZ2_06e3150-071dbd0.cpp
+    static auto sub_709ff8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_Sexy_Point;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x709ff8..0x70a0cc: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x76e578 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=8)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    auto GridItemCrater_0x10_vfunc_3_0x76e578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb948(this->i32_114, (-((int32_t)(this->i32_110))));
+        // 0x76e578..0x76e588: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa0eb5c (272 bytes, 68 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
     static auto sub_a0eb5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -348,89 +386,6 @@ public:
         // 0xa0eb5c..0xa0ec6c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (0 unwind)
     }
 
-    // helper @ 0xa82f64 (104 bytes, 26 instructions, role=helper_d2, classCallers=6)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a82f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ec0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2577ec0) = call_1_1;
-            auto call_1_2 = sub_76c644();
-            call_1_1->vfunc_8("GridItemTriggerTileProps", call_1_2, g_data_0xa83034);
-            sub_a83074();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ec0));
-        }
-        return x0;
-        // 0xa82f64..0xa82fcc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa83074 (224 bytes, 56 instructions, role=helper_d3, classCallers=8)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a83074(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("GridItemTriggerTileProps") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemTriggerTileProps");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xa83218, 304, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xa83074..0xa83154: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xa83588 (104 bytes, 26 instructions, role=helper_d1, classCallers=8)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a83588(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ec8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2577ec8) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("GridItemTriggerTile", call_1_2, g_data_0xa83658);
-            sub_a836b0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577ec8));
-        }
-        return x0;
-        // 0xa83588..0xa835f0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa836b0 (200 bytes, 50 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a836b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GridItemTriggerTile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa83780, 328, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa836b0..0xa83778: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xa839e4 (108 bytes, 27 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a839e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -444,7 +399,7 @@ public:
 
     // helper @ 0xa83bb4 (348 bytes, 87 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a83bb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto Get_GridItemTriggerTileProps_0xa83bb4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 296));
         if (x19 != 0) {
@@ -464,7 +419,7 @@ public:
             do {
                 x19 = (int64_t)(*(int64_t*)(x20));
                 if (x19 == 0) goto loc_a83f38;
-                auto call_2_1 = sub_c36fe4();
+                auto call_2_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_2_2 = x19->vfunc_4(call_2_1);
                 if (((vcall_2_2) & 1) == 0) goto loc_a83f38;
                 auto call_3_1 = sub_c3e430(x19);
@@ -488,9 +443,9 @@ public:
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a83f4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
-        auto call_0_1 = sub_a83bb4(arg0);
-        x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)(call_0_1);
+        GridItemTriggerTileProps* props_0_1 = Get_GridItemTriggerTileProps_0xa83bb4(arg0);
+        x0 = (int64_t)(props_0_1);
+        x20 = (int64_t)(props_0_1);
         x21 = (int64_t)TimeMgr::GetInstance();
         *(float*)((char*)(arg0) + 0x140) = (((TimeMgr*)(x21))->m_curTime + *(float*)((char*)(x20) + 0x128));
         return (((TimeMgr*)(x21))->m_curTime + *(float*)((char*)(x20) + 0x128));
@@ -538,7 +493,7 @@ public:
         // 0xaa2a78..0xaa2bd0: 86 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
-    // helper @ 0xaa2bd0 (320 bytes, 80 instructions, role=helper_d2, classCallers=11)
+    // helper @ 0xaa2bd0 (320 bytes, 80 instructions, role=helper_d2, classCallers=13)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aa2bd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0;
@@ -562,40 +517,40 @@ public:
         // 0xaa2bd0..0xaa2d10: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
     }
 
-    // helper @ 0xc31de0 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xc322cc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c31de0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b9aab0: i32x4={49, 0, 39, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x1f) = *(int64_t*)((char*)("GridItemGridRegionAreaOfEffectTrapProps") + 0x1f);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemGridRegionAreaOfEffectTrapProps");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemGridRegionAreaOfEffectTrapProps") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x27) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xc31ec8, 368, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto GridItemGridRegionAreaOfEffectTrap_getRtClass_0xc322cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582008) = call_1_1;
+            auto call_1_2 = GridItemTriggerTile_getRtClass_0xa83588();
+            call_1_1->vfunc_8("GridItemGridRegionAreaOfEffectTrap", call_1_2, &GridItemGridRegionAreaOfEffectTrap_construct_0xc3239c);
+            GridItemGridRegionAreaOfEffectTrap_registerClass_0xc323fc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
         }
         return x0;
-        // 0xc31de0..0xc31ec0: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xc322cc..0xc32334: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc323fc (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xc3239c (96 bytes, 24 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    static auto sub_c323fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto GridItemGridRegionAreaOfEffectTrap_construct_0xc3239c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(360);
+        sub_76d2f8();
+        *(int64_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x160) = 0;
+        *(int64_t*)(call_0_1) = &vtable_GridItemGridRegionAreaOfEffectTrap;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemGridRegionAreaOfEffectTrap + 616);
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        return call_0_1;
+        // 0xc3239c..0xc323fc: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc323fc (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto GridItemGridRegionAreaOfEffectTrap_registerClass_0xc323fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -612,7 +567,7 @@ public:
                 *(__int128*)(call_2_1) = *(__int128*)("GridItemGridRegionAreaOfEffectTrap");
                 *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("GridItemGridRegionAreaOfEffectTrap") + 0x10);
                 *(uint8_t*)((char*)(call_2_1) + 0x22) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xc324e4, 360, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &GridItemGridRegionAreaOfEffectTrap_buildSymbols_0xc324e4, 360, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -624,9 +579,74 @@ public:
         // 0xc323fc..0xc324dc: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xc324e4 (856 bytes, 214 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    static auto GridItemGridRegionAreaOfEffectTrap_buildSymbols_0xc324e4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582008) = call_1_1;
+            auto call_1_2 = GridItemTriggerTile_getRtClass_0xa83588();
+            call_1_1->vfunc_8("GridItemGridRegionAreaOfEffectTrap", call_1_2, &GridItemGridRegionAreaOfEffectTrap_construct_0xc3239c);
+            GridItemGridRegionAreaOfEffectTrap_registerClass_0xc323fc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2582008) = call_3_1;
+            auto call_3_2 = GridItemTriggerTile_getRtClass_0xa83588();
+            call_3_1->vfunc_8("GridItemGridRegionAreaOfEffectTrap", call_3_2, &GridItemGridRegionAreaOfEffectTrap_construct_0xc3239c);
+            GridItemGridRegionAreaOfEffectTrap_registerClass_0xc323fc();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2582008));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "GridItemTriggerTile";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_nextSpawnTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 324, vcall_6_2);
+        sso_20 = "m_currentState";
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 328, vcall_8_1);
+        auto call_10_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_10_1);
+        *(uint8_t*)((char*)(call_10_1) + 0x1a) = 0;
+        local_0 = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_10_1) + 0xa) = *(__int128*)((char*)("m_gridLocationsLeftToSpawn") + 0xa);
+        *(__int128*)(call_10_1) = *(__int128*)("m_gridLocationsLeftToSpawn");
+        local_10 = 0;
+        auto call_10_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_10_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_10_2) + 0x10) = *(int64_t*)((char*)("std::vector<Sexy::Point>") + 0x10);
+        *(__int128*)(call_10_2) = *(__int128*)("std::vector<Sexy::Point>");
+        *(uint8_t*)((char*)(call_10_2) + 0x18) = 0;
+        auto call_10_3 = sub_709ff8(arg0, sp);
+        auto vcall_10_4 = arg0->vfunc_13(arg1, &local_20, 336, call_10_3);
+        x0 = (int64_t)(vcall_10_4);
+        if (((local_0) & 1) != 0) {
+            auto call_11_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_11_1);
+        }
+        if (((local_20) & 1) != 0) {
+            auto call_13_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_13_1);
+        }
+        return x0;
+        // 0xc324e4..0xc3283c: 214 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 27 basic blocks (4 unwind)
+    }
+
     // helper @ 0xc329fc (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
-    auto sub_c329fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_GridItemGridRegionAreaOfEffectTrapProps_0xc329fc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((this + 296));
         if (x19 != 0) {
@@ -634,6 +654,39 @@ public:
         }
         return x19;
         // 0xc329fc..0xc32b58: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xc333d0 (76 bytes, 19 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto GridItemGridRegionAreaOfEffectTrap_0x10_vfunc_0_0xc333d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemGridRegionAreaOfEffectTrap;
+        this->vtable = (&vtable_GridItemGridRegionAreaOfEffectTrap + 616);
+        x0 = (int64_t)(this->ptr_140);
+        x19 = (int64_t)((this - 0x10));
+        if (x0 != 0) {
+            this->ptr_158 = x0;
+            operator_delete@plt(x0);
+        }
+        return GridItemAnimation_vfunc_2_0x76d350(this);
+        // 0xc333d0..0xc3341c: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc3341c (84 bytes, 21 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
+    auto GridItemGridRegionAreaOfEffectTrap_0x10_vfunc_1_0xc3341c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_GridItemGridRegionAreaOfEffectTrap;
+        this->vtable = (&vtable_GridItemGridRegionAreaOfEffectTrap + 616);
+        x0 = (int64_t)(this->ptr_140);
+        x19 = (int64_t)((this - 0x10));
+        if (x0 != 0) {
+            this->ptr_158 = x0;
+            operator_delete@plt(x0);
+        }
+        GridItemAnimation_vfunc_2_0x76d350(this);
+        return operator_delete@plt(this);
+        // 0xc3341c..0xc33470: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xc33470 (1660 bytes, 415 instructions, role=helper_d1, classCallers=1)
@@ -1152,58 +1205,11 @@ public:
         // 0xc33fb8..0xc341d8: 136 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc4d664 (16 bytes, 4 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0xc4d664 (16 bytes, 4 instructions, role=helper_d2, classCallers=8)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c4d664(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return (((int32_t)(*(int32_t*)((char*)(arg0) + 0xb0))) == 8);
         // 0xc4d664..0xc4d674: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xdc50f0 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
-    static auto sub_dc50f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25857b0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25857b0) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("EffectAnimRig_SwitchTile", call_1_2, g_data_0xdc51c0);
-            sub_dc5230();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25857b0));
-        }
-        return x0;
-        // 0xdc50f0..0xdc5158: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xdc5230 (224 bytes, 56 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0d8b960-0dc62ec.asm | functions_cpp/libPVZ2_0d8b960-0dc62ec.cpp
-    static auto sub_dc5230(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("EffectAnimRig_SwitchTile") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("EffectAnimRig_SwitchTile");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xdc5318, 640, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xdc5230..0xdc5310: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // helper @ 0xdc5600 (272 bytes, 68 instructions, role=helper_d1, classCallers=2)
@@ -1267,7 +1273,42 @@ public:
         // 0xdc5778..0xdc57e0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x12f94a8 (720 bytes, 180 instructions, role=helper_d3, classCallers=6)
+    // helper @ 0x1231f5c (652 bytes, 163 instructions, role=helper_d4, classCallers=14)
+    // listing: functions_asm/libPVZ2_1231d4c-126e0c0.asm | functions_cpp/libPVZ2_1231d4c-126e0c0.cpp
+    static auto sub_1231f5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;
+        int64_t local_10 = 0, local_8 = 0;
+        sub_105cef0(arg1, /* sret_x8= */ &local_8);
+        x21 = (int64_t)(call_0_2);
+        x20 = (int64_t)RtWeakPtr_Resolve(&local_8);
+        auto call_4_2 = RtObjectIdMgr_GetInstance_0x14d925c((arg0 + 176));
+        x21 = (int64_t)((arg0 + 176));
+        if (((call_4_2) & 1) != 0) {
+            x23 = (int64_t)RtWeakPtr_Resolve(x21);
+            if (x23 != 0) {
+                x23 = (int64_t)RtWeakPtr_Resolve(x21);
+                sub_8aeb28(x23);
+                sub_14d90e4(&local_10, 0);
+                sub_14d91c8(x21, &local_10);
+                RtWeakPtr_Reset_0x14d9154(&local_10);
+            }
+        }
+        auto call_15_1 = sub_163a83c((((((int32_t)(*(uint8_t*)(arg2))) & 1) != 0) ? *(int64_t*)((char*)(arg2) + 0x10) : (arg2 + 1)));
+        auto call_15_2 = sub_9da144(x22, call_15_1);
+        RtWeakPtr_InitNull_0x14d90dc(sp);
+        RtWeakPtr_CopyAssign_0x14d920c(sp, (call_15_2 + 8));
+        sub_14d90fc(&local_10, sp);
+        sub_14d91c8(x21, &local_10);
+        RtWeakPtr_Reset_0x14d9154(&local_10);
+        RtWeakPtr_Reset_0x14d9154(sp);
+        sub_12321e8(arg0);
+        auto call_15_10 = RtWeakPtr_Reset_0x14d9154(&local_8);
+        x0 = (int64_t)(call_15_10);
+        return x0;
+        // 0x1231f5c..0x12321e8: 163 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 34 basic blocks (10 unwind)
+    }
+
+    // helper @ 0x12f94a8 (720 bytes, 180 instructions, role=helper_d3, classCallers=13)
     // listing: functions_asm/libPVZ2_12e3598-131e110.asm | functions_cpp/libPVZ2_12e3598-131e110.cpp
     static auto sub_12f94a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -1317,8 +1358,8 @@ public:
             if (((int32_t)(*(int32_t*)((char*)(x24) + 0x88))) == 0) goto loc_12f96ec;
         }
         auto call_15_1 = sub_ce4d8c();
-        auto call_15_2 = sub_abb580(call_15_1, *(int32_t*)((char*)(x24) + 0x84), *(int32_t*)((char*)(x24) + 0x88), 0.0f);
-        x0 = (int64_t)(call_15_2);
+        ShakeBoard* props_15_2 = Get_ShakeBoard_0xabb580(call_15_1, *(int32_t*)((char*)(x24) + 0x84), *(int32_t*)((char*)(x24) + 0x88), 0.0f);
+        x0 = (int64_t)(props_15_2);
         loc_12f96ec:
         return x0;
         // 0x12f94a8..0x12f9778: 180 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 27 basic blocks (3 unwind)

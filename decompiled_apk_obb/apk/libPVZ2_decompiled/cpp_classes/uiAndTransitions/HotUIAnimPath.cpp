@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: HotUIAnimPath | VTable: 0x249bff8 (104 virtual slots) | type_info 0x249c340
+// Class: HotUIAnimPath | VTable: 0x249bff8 (104 virtual slots) | type_info 0x249c340 | sizeof: 0x2b8 (696 bytes)
 // C++ name: HotUIAnimPath
 // Inheritance (RTTI primary bases): HotUIAnimPath -> HotUIAnim -> HotUIWidget -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -8,7 +8,18 @@
 
 class HotUIAnimPath : public HotUIAnim {
 public:
-    // Member Fields (8 RtClass / accessed offsets):
+    // Member Fields (19 RtClass / accessed offsets):
+    bool m_anchorDirty; // +0xb6 (HotUIWidget :: bool, default=false)
+    bool m_layoutDirty; // +0xb7 (HotUIWidget :: bool, default=true)
+    uint64_t m_thisPtr; // +0xb8 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    uint64_t m_propertySheetPtr; // +0xc0 (HotUIWidget :: RtWeakPtr<HotUIWidgetProperties>)
+    bool m_anchorDescriptorOverriden; // +0xc8 (HotUIWidget :: bool, default=false)
+    int64_t m_anchorDescriptor; // +0xd0 (HotUIWidget :: AnchorDescriptor)
+    uint64_t m_anchorParent; // +0x128 (HotUIWidget :: RtWeakPtr<HotUIWidget>)
+    int64_t m_anchorChildren; // +0x130 (HotUIWidget :: std::vector<RtWeakPtr<HotUIWidget>>, default=[])
+    bool m_resourceGroupsLoaded; // +0x148 (HotUIWidget :: bool, default=false)
+    int64_t m_resourceGroups; // +0x150 (HotUIWidget :: std::vector<std::string>, default=[])
+    float m_darkenBackgroundPct; // +0x168 (HotUIWidget :: float, default=0)
     __int128 u8_210; // +0x210
     __int128 u8_220; // +0x220
     int32_t i32_230; // +0x230
@@ -25,11 +36,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258c300) = call_1_1;
-            auto call_1_2 = sub_6aee74();
-            call_1_1->vfunc_8("HotUIAnimPath", call_1_2, g_data_0x11503a0);
-            sub_1150434();
+            auto call_1_2 = HotUIAnim_getRtClass_0x6aee74();
+            call_1_1->vfunc_8("HotUIAnimPath", call_1_2, &HotUIAnimPath_construct_0x11503a0);
+            HotUIAnimPath_registerClass_0x1150434();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
         }
         return x0;
@@ -155,45 +166,54 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x6aee74 (104 bytes, 26 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x6af234 (124 bytes, 31 instructions, role=helper_d1, classCallers=2)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6aee74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256d2d8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256d2d8) = call_1_1;
-            auto call_1_2 = sub_8b9b80();
-            call_1_1->vfunc_8("HotUIAnim", call_1_2, g_data_0x6aef44);
-            sub_6aefdc();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256d2d8));
-        }
-        return x0;
-        // 0x6aee74..0x6aeedc: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    static auto sub_6af234(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_69d3dc(arg0);
+        *(int64_t*)(arg0) = &vtable_HotUIAnim;
+        sub_14cd32c((arg0 + 528));
+        sub_14cd340((arg0 + 528));
+        auto call_0_4 = memset@plt((arg0 + 568), 0, 80);
+        *(uint8_t*)((char*)(arg0) + 0x28c) = 0;
+        *(int32_t*)((char*)(arg0) + 0x288) = 0x3f800000;
+        *(double*)((char*)(arg0) + 0x290) = 0.0f;
+        return call_0_4;
+        // 0x6af234..0x6af2b0: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0x6aefdc (196 bytes, 49 instructions, role=helper_d2, classCallers=7)
-    // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
-    static auto sub_6aefdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "HotUIAnim";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x6af0a8, 664, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x6aefdc..0x6af0a0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1150434 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x11502d0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1150434(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto HotUIAnimPath_getRtClass_0x11502d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c300) = call_1_1;
+            auto call_1_2 = HotUIAnim_getRtClass_0x6aee74();
+            call_1_1->vfunc_8("HotUIAnimPath", call_1_2, &HotUIAnimPath_construct_0x11503a0);
+            HotUIAnimPath_registerClass_0x1150434();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        }
+        return x0;
+        // 0x11502d0..0x1150338: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11503a0 (148 bytes, 37 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    auto HotUIAnimPath_construct_0x11503a0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(696);
+        sub_6af234();
+        *(int64_t*)(call_0_1) = &vtable_HotUIAnimPath;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 664));
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 672));
+        *(__int128*)((call_0_1 + 680)) = 0.0;
+        return call_0_1;
+        // 0x11503a0..0x1150434: 37 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
+    }
+
+    // helper @ 0x1150434 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIAnimPath_registerClass_0x1150434(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -202,7 +222,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "HotUIAnimPath";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1150504, 696, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &HotUIAnimPath_buildSymbols_0x1150504, 696, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -210,7 +230,41 @@ public:
         // 0x1150434..0x11504fc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x14ce714 (368 bytes, 92 instructions, role=helper_d1, classCallers=6)
+    // helper @ 0x1150504 (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
+    static auto HotUIAnimPath_buildSymbols_0x1150504(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c300) = call_1_1;
+            auto call_1_2 = HotUIAnim_getRtClass_0x6aee74();
+            call_1_1->vfunc_8("HotUIAnimPath", call_1_2, &HotUIAnimPath_construct_0x11503a0);
+            HotUIAnimPath_registerClass_0x1150434();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258c300) = call_3_1;
+            auto call_3_2 = HotUIAnim_getRtClass_0x6aee74();
+            call_3_1->vfunc_8("HotUIAnimPath", call_3_2, &HotUIAnimPath_construct_0x11503a0);
+            HotUIAnimPath_registerClass_0x1150434();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258c300));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "HotUIAnim";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1150504..0x115068c: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x14ce714 (368 bytes, 92 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_14b8b78-14f38d0.asm | functions_cpp/libPVZ2_14b8b78-14f38d0.cpp
     static auto sub_14ce714(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0;

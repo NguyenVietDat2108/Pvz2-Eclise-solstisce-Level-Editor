@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantGarlic | VTable: 0x244f488 (121 virtual slots) | type_info 0x244f850
+// Class: PlantGarlic | VTable: 0x244f488 (121 virtual slots) | type_info 0x244f850 | sizeof: 0x18 (24 bytes)
 // C++ name: PlantGarlic
 // Inheritance (RTTI primary bases): PlantGarlic -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -10,7 +10,7 @@ class PlantGarlic : public PlantFramework {
 public:
     // Member Fields (2 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    int32_t i32_10; // +0x10
+    float m_timeToStartGas; // +0x10 (PlantGarlic :: float)
 
     // vtable[0] @ 0xe3a308 (104 bytes, 26 instructions)
     // strings: ["PlantGarlic"]
@@ -19,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586408) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantGarlic", call_1_2, g_data_0xe3a370);
-            sub_e3a3c0();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGarlic", call_1_2, &PlantGarlic_construct_0xe3a370);
+            PlantGarlic_registerClass_0xe3a3c0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
         }
         return x0;
@@ -48,7 +48,7 @@ public:
     // vtable[7] @ 0xe3a684 (12 bytes, 3 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->i32_10 = 0x7f7fffff;
+        this->m_timeToStartGas = std::bit_cast<float>((int32_t)(0x7f7fffff));
         return;
         // 0xe3a684..0xe3a690: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -60,11 +60,11 @@ public:
         int64_t x0 = 0, x20 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_10); // 0xe3b450
-        if (((TimeMgr*)(x20))->m_curTime >= this->f32_10) {
+        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_timeToStartGas); // 0xe3b450
+        if (((TimeMgr*)(x20))->m_curTime >= this->m_timeToStartGas) {
             sub_e3b480(this);
             auto call_3_2 = sub_e3b6bc(this);
-            this->i32_10 = 0x7f7fffff;
+            this->m_timeToStartGas = std::bit_cast<float>((int32_t)(0x7f7fffff));
             x0 = (int64_t)(call_3_2);
         }
         return x0;
@@ -84,9 +84,9 @@ public:
         int64_t x20 = 0;
         PlantFramework_vfunc_41_0x7c8834(this);
         x20 = (int64_t)TimeMgr::GetInstance();
-        auto call_2_1 = sub_e3adf8(this);
-        this->f32_10 = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(call_2_1) + 0x298));
-        return call_2_1;
+        GarlicStateInfo* props_2_1 = Get_GarlicStateInfo_0xe3adf8(this);
+        this->m_timeToStartGas = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(props_2_1) + 0x298));
+        return props_2_1;
         // 0xe3b7d0..0xe3b850: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
@@ -98,7 +98,7 @@ public:
         int64_t local_10 = 0, local_8 = 0;
         x19 = (int64_t)(arg1);
         if (x19 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x22 = (int64_t)(((((vcall_1_2) & 1) != 0) ? arg1 : 0));
         } else {
@@ -106,11 +106,11 @@ public:
         }
         x19 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         if (*(int64_t*)(&g_data_0x2586418) == 0) {
-            auto call_4_1 = sub_163a068();
+            auto call_4_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0x418) = call_4_1;
-            auto call_4_2 = sub_d84eec();
-            call_4_1->vfunc_8("GarlicSubsystem", call_4_2, g_data_0xe3c1d4);
-            sub_e3c214();
+            auto call_4_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_4_1->vfunc_8("GarlicSubsystem", call_4_2, &GarlicSubsystem_construct_0xe3c1d4);
+            GarlicSubsystem_registerClass_0xe3c214();
         }
         auto call_5_1 = sub_aab864(x19);
         x19 = (int64_t)(call_5_1);
@@ -146,9 +146,9 @@ public:
         if (((x0) & 1) != 0) {
             if ((((int32_t)(*(uint8_t*)((char*)(arg1) + 0x12))) & 1) != 0) {
                 sub_e3aca0(x0, x22, /* sret_x8= */ &local_8);
-                auto call_2_2 = sub_e3adf8(this);
-                *(__int128*)(&local_18) = *(__int128*)((call_2_2 + 456));
-                x21 = (int64_t)(call_2_2);
+                GarlicStateInfo* props_2_2 = Get_GarlicStateInfo_0xe3adf8(this);
+                *(__int128*)(&local_18) = *(__int128*)((props_2_2 + 456));
+                x21 = (int64_t)(props_2_2);
                 if (((char*)(&local_8) + 16) != (x21 + 456)) {
                     auto v3_1 = (((((int32_t)(*(uint8_t*)((char*)(x21) + 0x1e0))) & 1) != 0) ? *(int64_t*)((char*)(x21) + 0x1f0) : ((x21 + 480) + 1));
                     auto v3_2 = (((((int32_t)(*(uint8_t*)((char*)(x21) + 0x1e0))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x21) + 0x1e0)) >> 1) : *(int64_t*)((char*)(x21) + 0x1e8));
@@ -162,11 +162,11 @@ public:
                 }
                 x21 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                 if (*(int64_t*)(&g_data_0x2586418) == 0) {
-                    auto call_5_1 = sub_163a068();
+                    auto call_5_1 = RtClass_construct_0x163a068();
                     *(int64_t*)((char*)(x24) + 0x418) = call_5_1;
-                    auto call_5_2 = sub_d84eec();
-                    call_5_1->vfunc_8("GarlicSubsystem", call_5_2, g_data_0xe3c1d4);
-                    sub_e3c214();
+                    auto call_5_2 = GameSubSystem_getRtClass_0xd84eec();
+                    call_5_1->vfunc_8("GarlicSubsystem", call_5_2, &GarlicSubsystem_construct_0xe3c1d4);
+                    GarlicSubsystem_registerClass_0xe3c214();
                 }
                 auto call_6_1 = sub_aab864(x21);
                 sub_e3af54(call_6_1, &local_8);
@@ -215,37 +215,37 @@ public:
         // 0xc4ceb4..0xc4cec8: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe395fc (308 bytes, 77 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xe3a2a0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e395fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantGarlic_getRtClass_0xe3a2a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GarlicStateInfo";
-                x0->vfunc_5(sp, g_data_0xe39914, 104, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                sso_0 = "GarlicProps";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe39de0, 752, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586408) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGarlic", call_1_2, &PlantGarlic_construct_0xe3a370);
+            PlantGarlic_registerClass_0xe3a3c0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
         }
         return x0;
-        // 0xe395fc..0xe39730: 77 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+        // 0xe3a2a0..0xe3a308: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe3a3c0 (200 bytes, 50 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe3a370 (80 bytes, 20 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e3a3c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto PlantGarlic_construct_0xe3a370(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(24);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantGarlic;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xe3a370..0xe3a3c0: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe3a3c0 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantGarlic_registerClass_0xe3a3c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -254,12 +254,49 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantGarlic";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe3a490, 24, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantGarlic_buildSymbols_0xe3a490, 24, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xe3a3c0..0xe3a488: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe3a490 (500 bytes, 125 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantGarlic_buildSymbols_0xe3a490(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586408) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantGarlic", call_1_2, &PlantGarlic_construct_0xe3a370);
+            PlantGarlic_registerClass_0xe3a3c0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586408) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantGarlic", call_3_2, &PlantGarlic_construct_0xe3a370);
+            PlantGarlic_registerClass_0xe3a3c0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586408));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_timeToStartGas";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 16, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xe3a490..0xe3a684: 125 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0xe3a804 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
@@ -296,11 +333,11 @@ public:
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_20 = 0;
         x19 = (int64_t)(arg1);
         if (x19 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
-                auto call_2_1 = sub_e3adf8(this);
-                auto call_2_2 = sub_1365acc((call_2_1 + 672), arg1);
+                GarlicStateInfo* props_2_1 = Get_GarlicStateInfo_0xe3adf8(this);
+                auto call_2_2 = sub_1365acc((props_2_1 + 672), arg1);
                 if (((call_2_2) & 1) != 0) {
                     RtWeakPtr_InitNull_0x14d90dc(&local_18);
                     RtWeakPtr_CopyAssign_0x14d920c(&local_18, (arg1 + 8));
@@ -353,7 +390,7 @@ public:
 
     // helper @ 0xe3adf8 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    auto sub_e3adf8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_GarlicStateInfo_0xe3adf8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -446,11 +483,11 @@ public:
         x19 = (int64_t)(arg1);
         x20 = (int64_t)(arg0);
         if (x19 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
-                auto call_2_1 = sub_e3adf8(arg0);
-                auto call_2_2 = sub_1365acc((call_2_1 + 712), arg1);
+                GarlicStateInfo* props_2_1 = Get_GarlicStateInfo_0xe3adf8(arg0);
+                auto call_2_2 = sub_1365acc((props_2_1 + 712), arg1);
                 if (((call_2_2) & 1) != 0) {
                     RtWeakPtr_InitNull_0x14d90dc(&local_18);
                     RtWeakPtr_CopyAssign_0x14d920c(&local_18, (arg1 + 8));
@@ -492,7 +529,7 @@ public:
         int64_t x0 = 0, x19 = 0, x21 = 0;
         float s8 = 0.0f, s9 = 0.0f, s10 = 0.0f;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0, local_4 = 0;
-        auto call_0_1 = sub_1230edc(this);
+        auto call_0_1 = Effect_PopAnim_getRtClass_0x1230edc(this);
         sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         auto call_0_3 = operator_new@plt(48);
         local_10 = (int64_t)(call_0_3);
@@ -503,9 +540,9 @@ public:
         *(uint8_t*)((char*)(call_0_3) + 0x24) = 0;
         sub_105cef0(sp, /* sret_x8= */ &local_18);
         x21 = (int64_t)(call_0_5);
-        s8 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
-        s9 = (float)(*(float*)((char*)(this->m_plant) + 0x1c));
-        s10 = (float)(*(float*)((char*)(this->m_plant) + 0x20));
+        s8 = (float)(this->m_plant->m_position);
+        s9 = (float)(this->m_plant->m_position_mY);
+        s10 = (float)(this->m_plant->m_position_mZ);
         x19 = (int64_t)RtWeakPtr_Resolve(&local_18);
         sub_123251c(x19, x21, 0);
         RtWeakPtr_Reset_0x14d9154(&local_18);
@@ -532,9 +569,9 @@ public:
         int64_t local_0 = 0, local_18 = 0, local_20 = 0, local_8 = 0;
         local_0 = 0;
         local_8 = 0;
-        local_18 = (int64_t)(((int32_t)(((int32_t)floorf(((*(float*)((char*)(this->m_plant) + 0x18) + -200.0f) * 0.015625f))))));
+        local_18 = (int64_t)(((int32_t)(((int32_t)floorf(((this->m_plant->m_position + -200.0f) * 0.015625f))))));
         *(double*)(&local_20) = 2.1219957954e-314;
-        sub_86f180(sp, 2, &local_18, 2.1219957954e-314, ((*(float*)((char*)(this->m_plant) + 0x1c) + -160.0f) / 76.0f), *(float*)((char*)(this->m_plant) + 0x18), *(float*)((char*)(this->m_plant) + 0x1c));
+        sub_86f180(sp, 2, &local_18, 2.1219957954e-314, ((this->m_plant->m_position_mY + -160.0f) / 76.0f), this->m_plant->m_position, this->m_plant->m_position_mY);
         x0 = (int64_t)(local_0);
         if (local_8 != x0) {
             x21 = 0;
@@ -564,9 +601,9 @@ public:
         x20 = (int64_t)(arg1);
         if (((x0) & 1) != 0) {
             sub_e3aca0(x0, arg1, /* sret_x8= */ &local_8);
-            auto call_1_2 = sub_e3adf8(arg0);
-            *(__int128*)(&local_18) = *(__int128*)((char*)(call_1_2) + 0x230);
-            x19 = (int64_t)(call_1_2);
+            GarlicStateInfo* props_1_2 = Get_GarlicStateInfo_0xe3adf8(arg0);
+            *(__int128*)(&local_18) = *(__int128*)((char*)(props_1_2) + 0x230);
+            x19 = (int64_t)(props_1_2);
             if (((char*)(&local_8) + 16) != (x19 + 560)) {
                 auto v2_1 = (((((int32_t)(*(uint8_t*)((char*)(x19) + 0x248))) & 1) != 0) ? *(int64_t*)((char*)(x19) + 0x258) : ((x19 + 584) + 1));
                 auto v2_2 = (((((int32_t)(*(uint8_t*)((char*)(x19) + 0x248))) & 1) == 0) ? ((uint64_t)(*(uint8_t*)((char*)(x19) + 0x248)) >> 1) : *(int64_t*)((char*)(x19) + 0x250));
@@ -580,11 +617,11 @@ public:
             }
             x19 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
             if (*(int64_t*)(&g_data_0x2586418) == 0) {
-                auto call_4_1 = sub_163a068();
+                auto call_4_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x22) + 0x418) = call_4_1;
-                auto call_4_2 = sub_d84eec();
-                call_4_1->vfunc_8("GarlicSubsystem", call_4_2, g_data_0xe3c1d4);
-                sub_e3c214();
+                auto call_4_2 = GameSubSystem_getRtClass_0xd84eec();
+                call_4_1->vfunc_8("GarlicSubsystem", call_4_2, &GarlicSubsystem_construct_0xe3c1d4);
+                GarlicSubsystem_registerClass_0xe3c214();
             }
             auto call_5_1 = sub_aab864(x19);
             sub_e3af54(call_5_1, &local_8);
@@ -608,45 +645,6 @@ public:
         if (((local_30) & 1) != 0) goto loc_e3b9c8;
         goto loc_e3b9d0;
         // 0xe3b850..0xe3ba80: 140 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 23 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xe3c214 (332 bytes, 83 instructions, role=helper_d1, classCallers=5)
-    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e3c214(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GarlicSubsystem";
-                x0->vfunc_5(sp, g_data_0xe3c368, 56, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
-                *(__int128*)((char*)(call_6_1) + 0xa) = *(__int128*)((char*)("GarlicAffectedZombieRecord") + 0xa);
-                *(__int128*)(call_6_1) = *(__int128*)("GarlicAffectedZombieRecord");
-                *(uint8_t*)((char*)(call_6_1) + 0x1a) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0xe3c5e0, 128, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0xe3c214..0xe3c360: 83 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
     }
 
     // helper @ 0xe3cca4 (272 bytes, 68 instructions, role=helper_d2, classCallers=2)
@@ -802,7 +800,7 @@ public:
         // 0x102acf4..0x102ad9c: 42 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 13 basic blocks (0 unwind)
     }
 
-    // helper @ 0x102ad9c (596 bytes, 149 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x102ad9c (596 bytes, 149 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     static auto sub_102ad9c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0;
@@ -957,7 +955,7 @@ public:
         // 0x103498c..0x1034b40: 109 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
     }
 
-    // helper @ 0x1365acc (444 bytes, 111 instructions, role=helper_d2, classCallers=9)
+    // helper @ 0x1365acc (444 bytes, 111 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_1358a9c-13936ec.asm | functions_cpp/libPVZ2_1358a9c-13936ec.cpp
     static auto sub_1365acc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x19 = 0, x20 = 0, x21 = 0, x23 = 0, x24 = 0;

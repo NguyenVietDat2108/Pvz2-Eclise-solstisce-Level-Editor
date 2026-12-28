@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: KnockbackZombiesQuest | VTable: 0x2498e70 (43 virtual slots) | type_info 0x2498fd0
+// Class: KnockbackZombiesQuest | VTable: 0x2498e70 (43 virtual slots) | type_info 0x2498fd0 | sizeof: 0x80 (128 bytes)
 // C++ name: KnockbackZombiesQuest
 // Inheritance (RTTI primary bases): KnockbackZombiesQuest -> BaseActionCountQuest -> Quest -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,18 @@
 
 class KnockbackZombiesQuest : public BaseActionCountQuest {
 public:
+    // Member Fields (10 RtClass / accessed offsets):
+    int32_t Status; // +0x8 (Quest :: long, default=0)
+    void* QuestID; // +0x10 (Quest :: std::string, default="")
+    int64_t QuestIssueDate; // +0x28 (Quest :: __int64)
+    void* QuestIssueDateString; // +0x30 (Quest :: std::string, default="")
+    int32_t QuestToastProgression; // +0x48 (Quest :: long, default=0)
+    int64_t QuestCompletionTime; // +0x50 (Quest :: __int64)
+    int64_t QuestLastPlayTime; // +0x58 (Quest :: __int64)
+    int64_t QuestEndTimeDisplayFallback; // +0x60 (Quest :: __int64, default=0)
+    uint64_t m_thisPtr; // +0x70 (Quest :: RtWeakPtr<RtObject>)
+    int32_t m_actionCountRemaining; // +0x7c (BaseActionCountQuest :: long, default=0)
+
     // vtable[0] @ 0x1127924 (104 bytes, 26 instructions)
     // strings: ["KnockbackZombiesQuest"]
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
@@ -15,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258b7f0) = call_1_1;
-            auto call_1_2 = sub_800640();
-            call_1_1->vfunc_8("KnockbackZombiesQuest", call_1_2, g_data_0x112798c);
-            sub_11279e0();
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("KnockbackZombiesQuest", call_1_2, &KnockbackZombiesQuest_construct_0x112798c);
+            KnockbackZombiesQuest_registerClass_0x11279e0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
         }
         return x0;
@@ -70,9 +82,47 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x11279e0 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0x800be0 (28 bytes, 7 instructions, role=helper_d2, classCallers=11)
+    // listing: functions_asm/libPVZ2_07ce074-0808a14.asm | functions_cpp/libPVZ2_07ce074-0808a14.cpp
+    static auto sub_800be0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(uint8_t*)((char*)(arg0) + 0x78) = 1;
+        auto v0_1 = (((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x7c))) - ((int32_t)(arg1))))) & (~((int32_t)(((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x7c))) - ((int32_t)(arg1)))))) >> 31)));
+        *(int32_t*)((char*)(arg0) + 0x7c) = ((int32_t)(v0_1));
+        return sub_13156d0(arg0);
+        // 0x800be0..0x800bfc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x11278bc (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
-    static auto sub_11279e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto KnockbackZombiesQuest_getRtClass_0x11278bc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b7f0) = call_1_1;
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("KnockbackZombiesQuest", call_1_2, &KnockbackZombiesQuest_construct_0x112798c);
+            KnockbackZombiesQuest_registerClass_0x11279e0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        }
+        return x0;
+        // 0x11278bc..0x1127924: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x112798c (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    auto KnockbackZombiesQuest_construct_0x112798c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(128);
+        sub_5d632c();
+        *(int32_t*)((char*)(call_0_1) + 0x7c) = 0;
+        *(int64_t*)(call_0_1) = &vtable_KnockbackZombiesQuest;
+        return call_0_1;
+        // 0x112798c..0x11279e0: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x11279e0 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto KnockbackZombiesQuest_registerClass_0x11279e0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -81,12 +131,120 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "KnockbackZombiesQuest";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1127ab0, 128, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &KnockbackZombiesQuest_buildSymbols_0x1127ab0, 128, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x11279e0..0x1127aa8: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1127ab0 (400 bytes, 100 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto KnockbackZombiesQuest_buildSymbols_0x1127ab0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b7f0) = call_1_1;
+            auto call_1_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_1_1->vfunc_8("KnockbackZombiesQuest", call_1_2, &KnockbackZombiesQuest_construct_0x112798c);
+            KnockbackZombiesQuest_registerClass_0x11279e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258b7f0) = call_3_1;
+            auto call_3_2 = BaseActionCountQuest_getRtClass_0x800640();
+            call_3_1->vfunc_8("KnockbackZombiesQuest", call_3_2, &KnockbackZombiesQuest_construct_0x112798c);
+            KnockbackZombiesQuest_registerClass_0x11279e0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x258b7f0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "BaseActionCountQuest";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0x1127ab0..0x1127c40: 100 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1127cdc (56 bytes, 14 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1127cdc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        auto call_0_1 = sub_1127d14(arg0);
+        x0 = (int64_t)(call_0_1);
+        if (((x0) & 1) != 0) {
+            return sub_800be0(arg0, 1);
+        }
+        return x0;
+        // 0x1127cdc..0x1127d14: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1127d14 (348 bytes, 87 instructions, role=helper_d2, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1127d14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0;
+        int64_t local_8 = 0;
+        sub_1314adc(/* sret_x8= */ &local_8);
+        x20 = (int64_t)(call_0_2);
+        x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
+        if (x20 != 0) {
+            auto call_5_1 = KnockbackZombiesQuestData_getRtClass_0x6c4f34();
+            auto vcall_5_2 = x20->vfunc_4(call_5_1);
+            x20 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x20 : 0));
+        }
+        RtWeakPtr_Reset_0x14d9154(&local_8);
+        if ((uint64_t)(((int32_t)x19)) <= (uint64_t)(4)) {
+            switch (((uint32_t)(((int32_t)x19)))) { // jump table @ 0x1c16744
+                case 0: {
+                    x8 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1d0));
+                    break;
+                }
+                case 1: {
+                    x8 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1d1));
+                    break;
+                }
+                case 2: {
+                    x8 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1d2));
+                    break;
+                }
+                case 3: {
+                    x8 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1d3));
+                    break;
+                }
+                case 4: {
+                    x8 = (int64_t)(*(uint8_t*)((char*)(x20) + 0x1d4));
+                    break;
+                }
+                default: goto loc_1127e34;
+            }
+            x0 = (int64_t)((((int32_t)x8) != 0));
+            loc_1127e10: // loop header
+            return x0;
+        }
+        loc_1127e34:
+        x0 = 0;
+        goto loc_1127e10;
+        // 0x1127d14..0x1127e70: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x1127ec0 (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_10fcc38-11375d8.asm | functions_cpp/libPVZ2_10fcc38-11375d8.cpp
+    static auto sub_1127ec0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x1127ec0..0x1127edc: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (43 slots of 0x2498e70) ---

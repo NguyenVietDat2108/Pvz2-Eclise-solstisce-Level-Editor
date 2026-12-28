@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantElectricBlueberry | VTable: 0x2467a18 (121 virtual slots) | type_info 0x2467de0
+// Class: PlantElectricBlueberry | VTable: 0x2467a18 (121 virtual slots) | type_info 0x2467de0 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantElectricBlueberry
 // Inheritance (RTTI primary bases): PlantElectricBlueberry -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,10 +18,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25872c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25872c0) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantElectricBlueberry", call_1_2, g_data_0xf0a5a4);
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantElectricBlueberry", call_1_2, &PlantElectricBlueberry_construct_0xf0a5a4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25872c0));
         }
         return x0;
@@ -84,7 +84,7 @@ public:
         return x0;
         loc_f0a680:
         x20 = (int64_t)TimeMgr::GetInstance();
-        *(float*)((char*)(this->m_plant) + 0xd0) = (((TimeMgr*)(x20))->m_curTime + 1.0f);
+        this->m_plant->m_launchTime = (((TimeMgr*)(x20))->m_curTime + 1.0f);
         x0 = 0;
         goto loc_f0a6d0;
         // 0xf0a650..0xf0a6e0: 36 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -166,7 +166,7 @@ public:
     virtual auto vfunc_110(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0;
         if (arg1 != 0) {
-            auto call_1_1 = sub_b6eac8();
+            auto call_1_1 = ZombieGeneralBase_getRtClass_0xb6eac8();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             x8 = (int64_t)((((int32_t)(vcall_1_2)) ^ 1));
         } else {
@@ -191,42 +191,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa46b84 (104 bytes, 26 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a46b84(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25777c0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25777c0) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("CloudBase", call_1_2, g_data_0xa46c54);
-            sub_a46c94();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25777c0));
-        }
-        return x0;
-        // 0xa46b84..0xa46bec: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa46c94 (196 bytes, 49 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
-    static auto sub_a46c94(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "CloudBase";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xa46d60, 216, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xa46c94..0xa46d58: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0xa47794 (536 bytes, 134 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_0a196ec-0a540e0.asm | functions_cpp/libPVZ2_0a196ec-0a540e0.cpp
     static auto sub_a47794(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -252,13 +216,13 @@ public:
         auto call_4_1 = RtWeakPtr_Reset_0x14d9154(&local_10);
         x0 = (int64_t)(call_4_1);
         if (x21 != 0) {
-            auto call_5_1 = sub_126b964();
+            auto call_5_1 = Plant_getRtClass_0x126b964();
             auto vcall_5_2 = x21->vfunc_4(call_5_1);
             x0 = (int64_t)(vcall_5_2);
             if (((x0) & 1) != 0) {
                 x21 = (int64_t)RtWeakPtr_Resolve(arg1);
                 if (x20 != 0) {
-                    auto call_11_1 = sub_126b964();
+                    auto call_11_1 = Plant_getRtClass_0x126b964();
                     auto vcall_11_2 = x20->vfunc_4(call_11_1);
                     x20 = (int64_t)(((((vcall_11_2) & 1) != 0) ? x20 : 0));
                 }
@@ -273,6 +237,33 @@ public:
         }
         return x0;
         // 0xa47794..0xa479ac: 134 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 30 basic blocks (5 unwind)
+    }
+
+    // helper @ 0xf0a4dc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    static auto PlantElectricBlueberry_getRtClass_0xf0a4dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25872c0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25872c0) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantElectricBlueberry", call_1_2, &PlantElectricBlueberry_construct_0xf0a5a4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25872c0));
+        }
+        return x0;
+        // 0xf0a4dc..0xf0a540: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xf0a5a4 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
+    auto PlantElectricBlueberry_construct_0xf0a5a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantElectricBlueberry;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xf0a5a4..0xf0a5f4: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // helper @ 0xf0a6e0 (488 bytes, 122 instructions, role=helper_d1, classCallers=1)
@@ -291,7 +282,7 @@ public:
             do {
                 x23 = (int64_t)(*(int64_t*)(x20));
                 if (x23 != 0) {
-                    auto call_3_1 = sub_1160a10();
+                    auto call_3_1 = GridItemZombieConditionTarget_getRtClass_0x1160a10();
                     auto vcall_3_2 = x23->vfunc_4(call_3_1);
                     if (((vcall_3_2) & 1) != 0) {
                         auto vcall_4_1 = x23->vfunc_48();
@@ -348,11 +339,11 @@ public:
         x20 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25872f8));
         if (x0 == 0) {
-            auto call_5_1 = sub_163a068();
+            auto call_5_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x24) + 0x2f8) = call_5_1;
-            auto call_5_2 = sub_a46b84();
-            call_5_1->vfunc_8("BlueberryZapCloud", call_5_2, g_data_0xf0bd20);
-            sub_f0bd8c();
+            auto call_5_2 = CloudBase_getRtClass_0xa46b84();
+            call_5_1->vfunc_8("BlueberryZapCloud", call_5_2, &BlueberryZapCloud_construct_0xf0bd20);
+            BlueberryZapCloud_registerClass_0xf0bd8c();
             x0 = (int64_t)(*(int64_t*)((char*)(x24) + 0x2f8));
         }
         auto call_6_1 = sub_8ae4cc(x0, 66, 1);
@@ -363,9 +354,9 @@ public:
         sub_a47794(call_6_1, &local_18);
         RtWeakPtr_Reset_0x14d9154(&local_18);
         RtWeakPtr_Reset_0x14d9154(sp);
-        local_0 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+        local_0 = (int64_t)(this->m_plant->m_position);
         sub_628058(call_6_1, sp);
-        sub_10b013c(call_6_1, *(int32_t*)((char*)(this->m_plant) + 0x24));
+        sub_10b013c(call_6_1, this->m_plant->m_teamFlags);
         x20 = (int64_t)(call_6_1);
         if (((int32_t)x21) != 0) {
             if (((int32_t)x21) != 1) goto loc_f0ab88;
@@ -431,89 +422,6 @@ public:
         }
         return x20;
         // 0xf0a990..0xf0ad10: 224 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 35 basic blocks (3 unwind)
-    }
-
-    // helper @ 0xf0bd8c (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0eeb990-0f268dc.asm | functions_cpp/libPVZ2_0eeb990-0f268dc.cpp
-    static auto sub_f0bd8c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BlueberryZapCloud";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xf0be58, 248, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xf0bd8c..0xf0be50: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x1160a10 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1160a10(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x258c730));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x258c730) = call_1_1;
-            auto call_1_2 = sub_133de20();
-            call_1_1->vfunc_8("GridItemZombieConditionTarget", call_1_2, g_data_0x1160ae0);
-            sub_1160b38();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x258c730));
-        }
-        return x0;
-        // 0x1160a10..0x1160a78: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1160b38 (224 bytes, 56 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_11375d8-11728d0.asm | functions_cpp/libPVZ2_11375d8-11728d0.cpp
-    static auto sub_1160b38(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8f170: i32x4={33, 0, 29, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xd) = *(__int128*)((char*)("GridItemZombieConditionTarget") + 0xd);
-                *(__int128*)(call_2_1) = *(__int128*)("GridItemZombieConditionTarget");
-                *(uint8_t*)((char*)(call_2_1) + 0x1d) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x1160c20, 416, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x1160b38..0x1160c18: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x133de20 (104 bytes, 26 instructions, role=helper_d3, classCallers=15)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_133de20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x25914a0) = call_1_1;
-            auto call_1_2 = sub_1328a54();
-            call_1_1->vfunc_8("GridItemBoardEntityConditionTarget", call_1_2, g_data_0x133def0);
-            sub_133df90();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x25914a0));
-        }
-        return x0;
-        // 0x133de20..0x133de88: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (121 slots of 0x2467a18) ---

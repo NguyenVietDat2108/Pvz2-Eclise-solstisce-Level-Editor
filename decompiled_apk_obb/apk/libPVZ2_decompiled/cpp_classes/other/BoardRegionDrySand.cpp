@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: BoardRegionDrySand | VTable: 0x23a11f8 (18 virtual slots) | type_info 0x23a1290
+// Class: BoardRegionDrySand | VTable: 0x23a11f8 (18 virtual slots) | type_info 0x23a1290 | sizeof: 0x28 (40 bytes)
 // C++ name: BoardRegionDrySand
 // Inheritance (RTTI primary bases): BoardRegionDrySand -> BoardRegion -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,6 +8,11 @@
 
 class BoardRegionDrySand : public BoardRegion {
 public:
+    // Member Fields (3 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int32_t m_flags; // +0x10 (BoardRegion :: long, default=0)
+    float m_region; // +0x14 (BoardRegion :: FRect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+
     // vtable[0] @ 0x80dad0 (100 bytes, 25 instructions)
     // strings: ["BoardRegionDrySand"]
     // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
@@ -15,10 +20,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25717b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25717b0) = call_1_1;
-            auto call_1_2 = sub_1464b0c();
-            call_1_1->vfunc_8("BoardRegionDrySand", call_1_2, g_data_0x80db34);
+            auto call_1_2 = BoardRegion_getRtClass_0x1464b0c();
+            call_1_1->vfunc_8("BoardRegionDrySand", call_1_2, &BoardRegionDrySand_construct_0x80db34);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25717b0));
         }
         return x0;
@@ -74,40 +79,42 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x1464b0c (104 bytes, 26 instructions, role=helper_d1, classCallers=6)
-    // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_1464b0c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x80da6c (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    static auto BoardRegionDrySand_getRtClass_0x80da6c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b90));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25717b0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2595b90) = call_1_1;
-            auto call_1_2 = sub_8add74();
-            call_1_1->vfunc_8("BoardRegion", call_1_2, g_data_0x1464bdc);
-            sub_1464c34();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595b90));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25717b0) = call_1_1;
+            auto call_1_2 = BoardRegion_getRtClass_0x1464b0c();
+            call_1_1->vfunc_8("BoardRegionDrySand", call_1_2, &BoardRegionDrySand_construct_0x80db34);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25717b0));
         }
         return x0;
-        // 0x1464b0c..0x1464b74: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x80da6c..0x80dad0: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1464c34 (200 bytes, 50 instructions, role=helper_d2, classCallers=7)
+    // helper @ 0x80db34 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0808a14-08436c4.asm | functions_cpp/libPVZ2_0808a14-08436c4.cpp
+    auto BoardRegionDrySand_construct_0x80db34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_146516c();
+        *(int64_t*)(call_0_1) = &vtable_BoardRegionDrySand;
+        return call_0_1;
+        // 0x80db34..0x80db84: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x146516c (56 bytes, 14 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_14437ac-147e1e0.asm | functions_cpp/libPVZ2_14437ac-147e1e0.cpp
-    static auto sub_1464c34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "BoardRegion";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1464d04, 40, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1464c34..0x1464cfc: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    static auto sub_146516c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_8ae3a8(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = &vtable_BoardRegion;
+        *(int32_t*)((char*)(arg0) + 0x20) = 0;
+        return call_0_1;
+        // 0x146516c..0x14651a4: 14 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x23a11f8) ---

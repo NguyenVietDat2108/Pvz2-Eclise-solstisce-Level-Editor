@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantTypeGraveBuster | VTable: 0x244d8c8 (18 virtual slots) | type_info 0x244d960
+// Class: PlantTypeGraveBuster | VTable: 0x244d8c8 (18 virtual slots) | type_info 0x244d960 | sizeof: 0x118 (280 bytes)
 // C++ name: PlantTypeGraveBuster
 // Inheritance (RTTI primary bases): PlantTypeGraveBuster -> PlantType -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: plants (RTTI root PlantType)
@@ -8,6 +8,30 @@
 
 class PlantTypeGraveBuster : public PlantType {
 public:
+    // Member Fields (22 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    void* PlantFramework; // +0x20 (PlantType :: std::string, default="")
+    void* AnimRigClass; // +0x38 (PlantType :: std::string, default="")
+    void* PopAnim; // +0x50 (PlantType :: std::string, default="")
+    uint64_t Properties; // +0x68 (PlantType :: RtWeakPtr<PlantPropertySheet>)
+    bool Enabled; // +0x70 (PlantType :: bool, default=true)
+    bool Premium; // +0x71 (PlantType :: bool, default=false)
+    int64_t Families; // +0x78 (PlantType :: std::vector<std::string>, default=[])
+    int32_t MasteryType; // +0x90 (PlantType :: PlantMasteryFocusType)
+    void* HomeWorld; // +0x98 (PlantType :: std::string, default="")
+    void* AlmanacBackdropName; // +0xb0 (PlantType :: std::string, default="")
+    float SeedChooserVerticalOffset; // +0xc8 (PlantType :: float, default=0.75)
+    float SeedChooserBigVerticalOffset; // +0xcc (PlantType :: float, default=0.35)
+    float SeedChooserBigHorizontalOffset; // +0xd0 (PlantType :: float, default=0)
+    float SeedChooserBigScale; // +0xd4 (PlantType :: float, default=1.4)
+    int32_t BundleVerticalOffset; // +0xdc (PlantType :: long, default=80)
+    bool HideInPlantViewers; // +0xe0 (PlantType :: bool, default=false)
+    bool DenyPlantfoodCooldownReset; // +0xe1 (PlantType :: bool, default=false)
+    bool CannotBeImitated; // +0xe2 (PlantType :: bool, default=false)
+    float SeasonsVerticalOffset; // +0xe4 (PlantType :: float, default=0)
+    int64_t PlantResourceGroups; // +0xe8 (PlantType :: std::vector<std::string>, default=[])
+    int64_t PlantPreviewResourceGroups; // +0x100 (PlantType :: std::vector<std::string>, default=[])
+
     // vtable[0] @ 0xe2b740 (100 bytes, 25 instructions)
     // strings: ["PlantTypeGraveBuster"]
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
@@ -15,10 +39,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25862e8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25862e8) = call_1_1;
-            auto call_1_2 = sub_c6bb70();
-            call_1_1->vfunc_8("PlantTypeGraveBuster", call_1_2, g_data_0xe2b7a4);
+            auto call_1_2 = PlantType_getRtClass_0xc6bb70();
+            call_1_1->vfunc_8("PlantTypeGraveBuster", call_1_2, &PlantTypeGraveBuster_construct_0xe2b7a4);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25862e8));
         }
         return x0;
@@ -86,26 +110,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9ba0b4 (244 bytes, 61 instructions, role=helper_d1, classCallers=15)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9ba0b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_8 = 0;
-        auto call_0_1 = sub_9b9c18();
-        x0 = (int64_t)(call_0_1);
-        x19 = (int64_t)(((int32_t)(arg2)));
-        if (x0 != 0) {
-            sub_1336704(x0, ((int32_t)x19), /* sret_x8= */ &local_8);
-            x19 = (int64_t)RtWeakPtr_Resolve(&local_8);
-            RtWeakPtr_Reset_0x14d9154(&local_8);
-            goto loc_9ba150;
-        }
-        x19 = 0;
-        loc_9ba150:
-        return x19;
-        // 0x9ba0b4..0x9ba1a8: 61 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
-    }
-
     // helper @ 0xafb7f8 (248 bytes, 62 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0ac94b4-0b04034.asm | functions_cpp/libPVZ2_0ac94b4-0b04034.cpp
     static auto sub_afb7f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -115,7 +119,7 @@ public:
             do {
                 x20 = (int64_t)(*(int64_t*)(x19));
                 if (x20 != 0) {
-                    auto call_2_1 = sub_12663d4();
+                    auto call_2_1 = GridItemGravestone_getRtClass_0x12663d4();
                     auto vcall_2_2 = x20->vfunc_4(call_2_1);
                     if (((vcall_2_2) & 1) != 0) goto loc_afb880;
                 }
@@ -136,30 +140,58 @@ public:
         // 0xafb7f8..0xafb8f0: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1336704 (292 bytes, 73 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
-    static auto sub_1336704(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0;
-        auto call_0_1 = RtWeakPtr_InitNull_0x14d90dc(sret_x8);
-        x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)(((int32_t)(arg1)));
-        x21 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x88));
-        x24 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x90));
-        if (x21 != x24) {
-            loc_1336744: // loop header
-            RtWeakPtr_CopyAssign_0x14d920c(sret_x8, x21);
-            x22 = (int64_t)RtWeakPtr_Resolve(sret_x8);
-            x0 = (int64_t)(call_5_1);
-            if (((int32_t)(*(int32_t*)((char*)(x22) + 0x140))) != ((int32_t)x20)) {
-                RtWeakPtr_Reset_0x14d9154(sret_x8);
-                auto call_6_2 = RtWeakPtr_InitNull_0x14d90dc(sret_x8);
-                x0 = (int64_t)(call_6_2);
-                x21 = (int64_t)((x21 + 8));
-                if (x24 != x21) goto loc_1336744;
-            }
+    // helper @ 0xc6d080 (304 bytes, 76 instructions, role=helper_d1, classCallers=13)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c6d080(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = &vtable_PlantType;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        memset@plt((arg0 + 32), 0, 72);
+        auto call_0_3 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 104));
+        *(uint16_t*)((char*)(arg0) + 0x70) = 1;
+        *(int64_t*)((char*)(arg0) + 0xd8) = 0x503ecccccd;
+        *(int64_t*)((char*)(arg0) + 0x78) = 0;
+        *(uint16_t*)((char*)(arg0) + 0xe0) = 0;
+        *(uint8_t*)((char*)(arg0) + 0xe2) = 0;
+        *(int32_t*)((char*)(arg0) + 0x114) = 0;
+        *(__int128*)((char*)(arg0) + 0x80) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xb8) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xa8) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x98) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xf4) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xe4) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xc8) = *(__int128*)(&g_data_0x1be2f00) /* rodata 0x1be2f00: f32x4={0.75f, 0.35f, 0.0f, 1.4f} */;
+        *(__int128*)((arg0 + 260)) = 0.0;
+        return call_0_3;
+        // 0xc6d080..0xc6d1b0: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe2b6dc (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantTypeGraveBuster_getRtClass_0xe2b6dc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25862e8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25862e8) = call_1_1;
+            auto call_1_2 = PlantType_getRtClass_0xc6bb70();
+            call_1_1->vfunc_8("PlantTypeGraveBuster", call_1_2, &PlantTypeGraveBuster_construct_0xe2b7a4);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25862e8));
         }
         return x0;
-        // 0x1336704..0x1336828: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (2 unwind)
+        // 0xe2b6dc..0xe2b740: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe2b7a4 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto PlantTypeGraveBuster_construct_0xe2b7a4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(280);
+        sub_c6d080();
+        *(int64_t*)(call_0_1) = &vtable_PlantTypeGraveBuster;
+        return call_0_1;
+        // 0xe2b7a4..0xe2b7f4: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x244d8c8) ---

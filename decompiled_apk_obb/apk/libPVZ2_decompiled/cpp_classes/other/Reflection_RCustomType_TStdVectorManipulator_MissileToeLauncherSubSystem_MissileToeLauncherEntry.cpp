@@ -204,7 +204,7 @@ public:
         // 0x102fc14..0x102fe58: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 18 stack-frame save/restore/adjust; 29 basic blocks (3 unwind)
     }
 
-    // helper @ 0x102fe58 (264 bytes, 66 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x102fe58 (264 bytes, 66 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
     static auto sub_102fe58(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x24 = 0, x25 = 0, x26 = 0;

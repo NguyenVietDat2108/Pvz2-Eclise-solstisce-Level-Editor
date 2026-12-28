@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: AdaptorEmailRegistrationSpinner | VTable: 0x2379510 (107 virtual slots) | type_info 0x23798f0
+// Class: AdaptorEmailRegistrationSpinner | VTable: 0x2379510 (107 virtual slots) | type_info 0x23798f0 | sizeof: 0x170 (368 bytes)
 // C++ name: AdaptorEmailRegistrationSpinner
 // Inheritance (RTTI primary bases): AdaptorEmailRegistrationSpinner -> AdaptorSyncSpinner -> HotUIAdaptor -> Sexy::Widget -> Sexy::WidgetContainer -> Sexy::RtObject
 // Output group: uiAndTransitions (RTTI root Sexy::Widget)
@@ -10,7 +10,8 @@
 
 class AdaptorEmailRegistrationSpinner : public AdaptorSyncSpinner {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
+    // Member Fields (7 RtClass / accessed offsets):
+    uint8_t u8_68; // +0x68
     __int128 u8_b8; // +0xb8
     uint8_t u8_120; // +0x120
     int64_t ptr_128; // +0x128
@@ -25,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256a598) = call_1_1;
-            auto call_1_2 = sub_ce8e18();
-            call_1_1->vfunc_8("AdaptorEmailRegistrationSpinner", call_1_2, g_data_0x5dbdbc);
-            sub_5dbe5c();
+            auto call_1_2 = AdaptorSyncSpinner_getRtClass_0xce8e18();
+            call_1_1->vfunc_8("AdaptorEmailRegistrationSpinner", call_1_2, &AdaptorEmailRegistrationSpinner_construct_0x5dbdbc);
+            AdaptorEmailRegistrationSpinner_registerClass_0x5dbe5c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
         }
         return x0;
@@ -139,9 +140,55 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x5dbe5c (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x5dbce8 (4 bytes, 1 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
-    static auto sub_5dbe5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto sub_5dbce8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return;
+        // 0x5dbce8..0x5dbcec: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dbcec (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto AdaptorEmailRegistrationSpinner_getRtClass_0x5dbcec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a598) = call_1_1;
+            auto call_1_2 = AdaptorSyncSpinner_getRtClass_0xce8e18();
+            call_1_1->vfunc_8("AdaptorEmailRegistrationSpinner", call_1_2, &AdaptorEmailRegistrationSpinner_construct_0x5dbdbc);
+            AdaptorEmailRegistrationSpinner_registerClass_0x5dbe5c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
+        }
+        return x0;
+        // 0x5dbcec..0x5dbd54: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dbdbc (160 bytes, 40 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_construct_0x5dbdbc(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(368);
+        sub_ce91cc();
+        *(int64_t*)((char*)(call_0_1) + 0x160) = g_data_0x5dc6b0;
+        *(int64_t*)(call_0_1) = &vtable_AdaptorEmailRegistrationSpinner;
+        *(int64_t*)((char*)(call_0_1) + 0x130) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x138) = &vtable_Sexy_Delegate0;
+        double fv0_3 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEmailRegistrationSpinner + 888)), 1, (&vtable_AdaptorEmailRegistrationSpinner + 976));
+        *(int64_t*)((char*)(call_0_1) + 0x150) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x158) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x120) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x128) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x140) = g_data_0x5dbce8;
+        *(int64_t*)((char*)(call_0_1) + 0x148) = 0;
+        *(__int128*)((char*)(call_0_1) + 0xb8) = fv0_3;
+        *(int32_t*)((char*)(call_0_1) + 0x168) = 10000;
+        return call_0_1;
+        // 0x5dbdbc..0x5dbe5c: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x5dbe5c (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto AdaptorEmailRegistrationSpinner_registerClass_0x5dbe5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -157,7 +204,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("AdaptorEmailRegistrationSpinner") + 0xf);
                 *(__int128*)(call_2_1) = *(__int128*)("AdaptorEmailRegistrationSpinner");
                 *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x5dbf44, 368, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &AdaptorEmailRegistrationSpinner_buildSymbols_0x5dbf44, 368, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -169,40 +216,145 @@ public:
         // 0x5dbe5c..0x5dbf3c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xce8e18 (104 bytes, 26 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce8e18(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2583070) = call_1_1;
-            auto call_1_2 = sub_81bcec();
-            call_1_1->vfunc_8("AdaptorSyncSpinner", call_1_2, g_data_0xce8ee8);
-            sub_ce8f74();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2583070));
+    // helper @ 0x5dbf44 (396 bytes, 99 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    static auto AdaptorEmailRegistrationSpinner_buildSymbols_0x5dbf44(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a598) = call_1_1;
+            auto call_1_2 = AdaptorSyncSpinner_getRtClass_0xce8e18();
+            call_1_1->vfunc_8("AdaptorEmailRegistrationSpinner", call_1_2, &AdaptorEmailRegistrationSpinner_construct_0x5dbdbc);
+            AdaptorEmailRegistrationSpinner_registerClass_0x5dbe5c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256a598) = call_3_1;
+            auto call_3_2 = AdaptorSyncSpinner_getRtClass_0xce8e18();
+            call_3_1->vfunc_8("AdaptorEmailRegistrationSpinner", call_3_2, &AdaptorEmailRegistrationSpinner_construct_0x5dbdbc);
+            AdaptorEmailRegistrationSpinner_registerClass_0x5dbe5c();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a598));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "AdaptorSyncSpinner";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0xce8e18..0xce8e80: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0x5dbf44..0x5dc0d0: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xce8f74 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
-    static auto sub_ce8f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AdaptorSyncSpinner";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xce9044, 288, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x5dc2f0 (84 bytes, 21 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_0xb8_vfunc_0_0x5dc2f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorEmailRegistrationSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEmailRegistrationSpinner + 888)), 1, (&vtable_AdaptorEmailRegistrationSpinner + 976));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_68) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
         }
-        return x0;
-        // 0xce8f74..0xce903c: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        return AdaptorSyncSpinner_vfunc_2_0xce923c(this);
+        // 0x5dc2f0..0x5dc344: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dc344 (84 bytes, 21 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_0xc0_vfunc_0_0x5dc344(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorEmailRegistrationSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEmailRegistrationSpinner + 888)), 1, (&vtable_AdaptorEmailRegistrationSpinner + 976));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x120))) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
+        }
+        return AdaptorSyncSpinner_vfunc_2_0xce923c(this);
+        // 0x5dc344..0x5dc398: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dc3f4 (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_0xb8_vfunc_1_0x5dc3f4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xb8)) = &vtable_AdaptorEmailRegistrationSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEmailRegistrationSpinner + 888)), 1, (&vtable_AdaptorEmailRegistrationSpinner + 976));
+        this->vtable = fv0_1;
+        x19 = (int64_t)((this - 0xb8));
+        if (((this->u8_68) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
+        }
+        AdaptorSyncSpinner_vfunc_2_0xce923c(this);
+        return operator_delete@plt(this);
+        // 0x5dc3f4..0x5dc450: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dc450 (92 bytes, 23 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_0xc0_vfunc_1_0x5dc450(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        *(int64_t*)((this - 0xc0)) = &vtable_AdaptorEmailRegistrationSpinner;
+        double fv0_1 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorEmailRegistrationSpinner + 888)), 1, (&vtable_AdaptorEmailRegistrationSpinner + 976));
+        *(__int128*)((char*)((this - 0xc0)) + 0xb8) = fv0_1;
+        x19 = (int64_t)((this - 0xc0));
+        if ((((int32_t)(*(uint8_t*)((char*)(x19) + 0x120))) & 1) != 0) {
+            operator_delete@plt(this->ptr_130);
+        }
+        AdaptorSyncSpinner_vfunc_2_0xce923c(this);
+        return operator_delete@plt(this);
+        // 0x5dc450..0x5dc4ac: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x5dc4f0 (60 bytes, 15 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_05bd8d4-05f852c.asm | functions_cpp/libPVZ2_05bd8d4-05f852c.cpp
+    auto AdaptorEmailRegistrationSpinner_0xb8_vfunc_4_0x5dc4f0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(this);
+        if (((int32_t)(arg1)) != 0) {
+            return x0;
+        }
+        ((RtObject*)(((x0 - 184) + 312)))->vfunc_44();
+        return ((RtObject*)((x0 - 184)))->vfunc_101();
+        // 0x5dc4f0..0x5dc52c: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 4 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce4da0 (20 bytes, 5 instructions, role=helper_d2, classCallers=11)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce4da0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return *(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9b8);
+        // 0xce4da0..0xce4db4: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xce91cc (112 bytes, 28 instructions, role=helper_d1, classCallers=6)
+    // listing: functions_asm/libPVZ2_0cdb4ec-0d161dc.asm | functions_cpp/libPVZ2_0cdb4ec-0d161dc.cpp
+    static auto sub_ce91cc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_81c094(arg0);
+        double fv0_2 = simd_insert_u64(std::bit_cast<double>((&vtable_AdaptorSyncSpinner + 888)), 1, (&vtable_AdaptorSyncSpinner + 976));
+        *(int64_t*)(arg0) = &vtable_AdaptorSyncSpinner;
+        *(__int128*)((char*)(arg0) + 0xb8) = fv0_2;
+        *(int64_t*)((char*)(arg0) + 0x110) = 0;
+        *(int64_t*)((char*)(arg0) + 0x118) = 0;
+        auto call_0_3 = sub_ce4da0();
+        sub_12c62fc(call_0_3, 0);
+        sub_ce4da0();
+        auto call_0_6 = sub_12c6f24();
+        return call_0_6;
+        // 0xce91cc..0xce923c: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x12c62fc (8 bytes, 2 instructions, role=helper_d2, classCallers=10)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto sub_12c62fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        *(int32_t*)((char*)(arg0) + 0x10c) = ((int32_t)(arg1));
+        return;
+        // 0x12c62fc..0x12c6304: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (107 slots of 0x2379510) ---

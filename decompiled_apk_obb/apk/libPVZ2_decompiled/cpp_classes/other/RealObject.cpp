@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: RealObject | VTable: 0x248ff00 (33 virtual slots) | type_info 0x2490040
+// Class: RealObject | VTable: 0x248ff00 (33 virtual slots) | type_info 0x2490040 | sizeof: 0x30 (48 bytes)
 // C++ name: RealObject
 // Inheritance (RTTI primary bases): RealObject -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -10,12 +10,14 @@
 
 class RealObject : public GameObject {
 public:
-    // Member Fields (5 RtClass / accessed offsets):
+    // Member Fields (7 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    float f32_1c; // +0x1c
-    int32_t i32_20; // +0x20
-    uint8_t u8_28; // +0x28
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
 
     // vtable[0] @ 0x10af928 (104 bytes, 26 instructions)
     // strings: ["RealObject"]
@@ -24,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258a338));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258a338) = call_1_1;
-            auto call_1_2 = sub_8add74();
-            call_1_1->vfunc_8("RealObject", call_1_2, g_data_0x10af990);
-            sub_10af9d0();
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("RealObject", call_1_2, &RealObject_construct_0x10af990);
+            RealObject_registerClass_0x10af9d0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258a338));
         }
         return x0;
@@ -82,8 +84,8 @@ public:
     // vtable[13] @ 0x10b07f4 (20 bytes, 5 instructions)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->ptr_18 = *(int64_t*)(arg1);
-        this->i32_20 = ((int32_t)(*(int32_t*)((char*)(arg1) + 0x8)));
+        this->m_position = *(int64_t*)(arg1);
+        this->m_position_mZ = std::bit_cast<float>((int32_t)(((int32_t)(*(int32_t*)((char*)(arg1) + 0x8)))));
         return;
         // 0x10b07f4..0x10b0808: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -94,7 +96,7 @@ public:
     virtual auto vfunc_14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         int64_t local_10 = 0, local_38 = 0, local_40 = 0, local_8 = 0;
-        if ((((int32_t)(this->u8_28)) & (1ULL << 2)) == 0) {
+        if ((((int32_t)(this->m_realObjectFlags)) & (1ULL << 2)) == 0) {
             auto vcall_1_1 = ((RtObject*)((this + 0x10)))->vfunc_3();
             *(__int128*)(&local_40) = *(__int128*)(&"x") /* rodata 0x1b96530: i32x4={120, 0, 1, 0} */;
             local_38 = (int64_t)(&vtable_Sexy_Delegate1_Sexy_Graphics);
@@ -122,7 +124,7 @@ public:
     // vtable[16] @ 0x6290bc (16 bytes, 4 instructions)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
     virtual auto vfunc_16(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return ((((int32_t)(this->u8_28)) & 4) == 0);
+        return ((((int32_t)(this->m_realObjectFlags)) & 4) == 0);
         // 0x6290bc..0x6290cc: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -151,8 +153,8 @@ public:
         int64_t local_8 = 0;
         x0 = (int64_t)(this);
         x20 = (int64_t)(((int32_t)(arg1)));
-        if ((((int32_t)(x0->u8_28)) & (1ULL << 1)) == 0) {
-            local_8 = (int64_t)(this->ptr_18);
+        if ((((int32_t)(x0->m_realObjectFlags)) & (1ULL << 1)) == 0) {
+            local_8 = (int64_t)(this->m_position);
             auto vcall_1_1 = this->vfunc_18() /* RealObject::vfunc_18 */;
             x0 = (int64_t)(vcall_1_1);
             s8 = (float)(0.0f);
@@ -167,10 +169,10 @@ public:
                 }
             }
             if ((((int32_t)x20) & 1) != 0) {
-                nzcv = arm64_fcmp_nzcv(this->f32_20, s8); // 0x10b05d0
-                if (this->f32_20 >= s8) goto loc_10b05dc;
+                nzcv = arm64_fcmp_nzcv(this->m_position_mZ, s8); // 0x10b05d0
+                if (this->m_position_mZ >= s8) goto loc_10b05dc;
             }
-            this->f32_20 = s8;
+            this->m_position_mZ = s8;
         }
         loc_10b05dc:
         return x0;
@@ -181,8 +183,8 @@ public:
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
     virtual auto vfunc_20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         *(double*)((char*)(sret_x8) + 0x8) = simd_splat_imm(0x100000001);
-        *(int32_t*)(sret_x8) = ((int32_t)(((int32_t)(this->f32_18))));
-        *(int32_t*)((char*)(sret_x8) + 0x4) = ((int32_t)(((int32_t)((this->f32_1c - this->f32_20)))));
+        *(int32_t*)(sret_x8) = ((int32_t)(((int32_t)(this->m_position))));
+        *(int32_t*)((char*)(sret_x8) + 0x4) = ((int32_t)(((int32_t)((this->m_position_mY - this->m_position_mZ)))));
         return;
         // 0x10b03a0..0x10b03c4: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -257,7 +259,7 @@ public:
     virtual auto vfunc_30(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         x0 = (int64_t)(this);
-        if (((x0->u8_28) & 1) == 0) {
+        if (((x0->m_realObjectFlags) & 1) == 0) {
             return x0;
         }
         auto call_2_1 = sub_6d0dd4(*(int64_t*)(0x25a4618), 1.0f, (*(float*)((char*)(x0) + 0x1c) + -395.0f), -400.0f, -395.0f);
@@ -313,7 +315,7 @@ public:
         // 0xa38e60..0xa38e78: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xaadadc (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xaadadc (212 bytes, 53 instructions, role=helper_d1, classCallers=3)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_aadadc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x19 = 0;
@@ -335,9 +337,35 @@ public:
         // 0xaadadc..0xaadbb0: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 13 basic blocks (2 unwind)
     }
 
-    // helper @ 0x10af9d0 (200 bytes, 50 instructions, role=helper_d1, classCallers=5)
+    // helper @ 0x10af8c0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10af9d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto RealObject_getRtClass_0x10af8c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a338));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a338) = call_1_1;
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("RealObject", call_1_2, &RealObject_construct_0x10af990);
+            RealObject_registerClass_0x10af9d0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258a338));
+        }
+        return x0;
+        // 0x10af8c0..0x10af928: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10af990 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto RealObject_construct_0x10af990(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        sub_10afdcc();
+        return call_0_1;
+        // 0x10af990..0x10af9d0: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10af9d0 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto RealObject_registerClass_0x10af9d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -346,12 +374,131 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "RealObject";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x10afaa0, 48, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &RealObject_buildSymbols_0x10afaa0, 48, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0x10af9d0..0x10afa98: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10afaa0 (812 bytes, 203 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto RealObject_buildSymbols_0x10afaa0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        std::string sso_20 = "GameObject";
+        auto vcall_0_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a338));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x338) = call_3_1;
+            auto call_3_2 = GameObject_getRtClass_0x8add74();
+            call_3_1->vfunc_8("RealObject", call_3_2, &RealObject_construct_0x10af990);
+            RealObject_registerClass_0x10af9d0();
+            x0 = (int64_t)(*(int64_t*)((char*)(x23) + 0x338));
+        }
+        sub_163b0dc(x0, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x338));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x338) = call_5_1;
+            auto call_5_2 = GameObject_getRtClass_0x8add74();
+            call_5_1->vfunc_8("RealObject", call_5_2, &RealObject_construct_0x10af990);
+            RealObject_registerClass_0x10af9d0();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x338));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        sso_20 = "m_position";
+        std::string sso_8 = "SexyVector3";
+        auto call_6_1 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &sso_20, 24, call_6_1);
+        sso_20 = "m_teamFlags";
+        auto vcall_10_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &sso_20, 36, vcall_10_1);
+        sso_20 = "m_realObjectFlags";
+        auto vcall_12_1 = arg0->vfunc_7(6, 4);
+        auto vcall_12_2 = arg0->vfunc_13(arg1, &sso_20, 40, vcall_12_1);
+        x0 = (int64_t)(vcall_12_2);
+        return x0;
+        // 0x10afaa0..0x10afdcc: 203 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 25 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x10afdcc (248 bytes, 62 instructions, role=shared_helper_d1, classCallers=311)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto sub_10afdcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0;
+        sub_8ae3a8(arg0);
+        *(int32_t*)((char*)(arg0) + 0x28) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(int64_t*)(arg0) = &vtable_RealObject;
+        *(int64_t*)((char*)(arg0) + 0x10) = (&vtable_RealObject + 296);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
+        if (x8 == 0) {
+            auto call_1_1 = operator_new@plt(72);
+            memset@plt(call_1_1, 0, 72);
+            *(int64_t*)(call_1_1) = &vtable_AudioMgr;
+            *(int64_t*)((call_1_1 + 0x18)) = 0;
+            *(int64_t*)(&g_data_0x256a180) = call_1_1;
+            *(int64_t*)((char*)(call_1_1) + 0x20) = 0;
+            *(int64_t*)((char*)(call_1_1) + 0x10) = (call_1_1 + 0x18);
+            auto call_1_3 = operator_new@plt(16);
+            *(int32_t*)(call_1_3) = 0;
+            *(int64_t*)((char*)(call_1_3) + 0x8) = 0;
+            __atomic_store_n((uint64_t*)((call_1_1 + 56)), call_1_3, __ATOMIC_RELEASE);
+            __atomic_store_n((uint64_t*)((call_1_1 + 48)), call_1_3, __ATOMIC_RELEASE);
+            *(int64_t*)((char*)(call_1_1) + 0x28) = call_1_3;
+            *(int64_t*)((char*)(call_1_1) + 0x40) = 0;
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
+        }
+        auto call_2_1 = sub_a38e48(x8, arg0);
+        return call_2_1;
+        // 0x10afdcc..0x10afec4: 62 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x10affb4 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto RealObject_0x10_vfunc_0_0x10affb4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return RealObject_vfunc_2_0x10afec4((this - 16));
+        // 0x10affb4..0x10affbc: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10affe0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto RealObject_0x10_vfunc_1_0x10affe0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        RealObject_vfunc_2_0x10afec4((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x10affe0..0x10b0008: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10b0118 (12 bytes, 3 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto sub_10b0118(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return arg0->vfunc_28();
+        // 0x10b0118..0x10b0124: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10b0130 (12 bytes, 3 instructions, role=secondary_vtable_shared, classCallers=76)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto PennyPerkShockwaveProjectile_0x10_vfunc_2_0x10b0130(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ((RtObject*)((this - 0x10)))->vfunc_27();
+        // 0x10b0130..0x10b013c: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10b080c (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto sub_10b080c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x10b080c..0x10b0828: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (33 slots of 0x248ff00) ---

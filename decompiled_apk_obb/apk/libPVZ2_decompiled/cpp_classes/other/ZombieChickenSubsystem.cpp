@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieChickenSubsystem | VTable: 0x2386c60 (15 virtual slots) | type_info 0x2386ce0
+// Class: ZombieChickenSubsystem | VTable: 0x2386c60 (15 virtual slots) | type_info 0x2386ce0 | sizeof: 0x28 (40 bytes)
 // C++ name: ZombieChickenSubsystem
 // Inheritance (RTTI primary bases): ZombieChickenSubsystem -> GameSubSystem -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,9 +8,10 @@
 
 class ZombieChickenSubsystem : public GameSubSystem {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
+    // Member Fields (3 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t m_chickenings; // +0x10 (ZombieChickenSubsystem :: std::vector<Chickening>, default=[])
+    int64_t m_chickenings_end; // +0x18 (ZombieChickenSubsystem::m_chickenings.__end_ :: int64_t)
 
     // vtable[0] @ 0x696cb4 (104 bytes, 26 instructions)
     // strings: ["ZombieChickenSubsystem"]
@@ -19,11 +20,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256cc98) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("ZombieChickenSubsystem", call_1_2, g_data_0x696d1c);
-            sub_696d74();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieChickenSubsystem", call_1_2, &ZombieChickenSubsystem_construct_0x696d1c);
+            ZombieChickenSubsystem_registerClass_0x696d74();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
         }
         return x0;
@@ -42,9 +43,9 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieChickenSubsystem;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->m_chickenings);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->m_chickenings_end);
             if (x8 != x20) {
                 do {
                     x21 = (int64_t)((x8 - 72));
@@ -53,12 +54,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_chickenings);
                 goto loc_698330;
             }
             x0 = (int64_t)(x20);
             loc_698330:
-            this->ptr_18 = x20;
+            this->m_chickenings_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -70,9 +71,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieChickenSubsystem;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->m_chickenings);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->m_chickenings_end);
             if (x8 != x20) {
                 do {
                     x21 = (int64_t)((x8 - 72));
@@ -81,12 +82,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->m_chickenings);
                 goto loc_6983b0;
             }
             x0 = (int64_t)(x20);
             loc_6983b0:
-            this->ptr_18 = x20;
+            this->m_chickenings_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -103,9 +104,9 @@ public:
         float s0 = 0.0f, s8 = 0.0f, s9 = 0.0f, s10 = 0.0f, s11 = 0.0f;
         int64_t local_10 = 0, local_30 = 0;
         x0 = (int64_t)(this);
-        x8 = (int64_t)((((int64_t)((this->ptr_18 - this->ptr_10)) >> 3) * 0x8e38e38e38e38e39));
-        x23 = (int64_t)(this->ptr_10);
-        if (((int32_t)((((int64_t)((x0->ptr_18 - x0->ptr_10)) >> 3) * 0x8e38e38e38e38e39))) >= 1) {
+        x8 = (int64_t)((((int64_t)((this->m_chickenings_end - this->m_chickenings)) >> 3) * 0x8e38e38e38e38e39));
+        x23 = (int64_t)(this->m_chickenings);
+        if (((int32_t)((((int64_t)((x0->m_chickenings_end - x0->m_chickenings)) >> 3) * 0x8e38e38e38e38e39))) >= 1) {
             *(__int128*)(&local_10) = *(__int128*)(&g_data_0x1b98fe0) /* rodata 0x1b98fe0: i32x4={0, 0, 2, 0} */;
             x24 = (int64_t)(((int32_t)(x8)));
             x26 = (int64_t)(&vtable_TimeMgr);
@@ -128,7 +129,7 @@ public:
             nzcv = arm64_fcmp_nzcv(*(float*)((char*)(x20) + 0x24), *(float*)((char*)((x23 + (x27 * x28))) + 0xc)); // 0x697774
             if (*(float*)((char*)(x20) + 0x24) > *(float*)((char*)((x23 + (x27 * x28))) + 0xc)) {
                 x8 = (int64_t)(((x23 + (x27 * x28)) + 72));
-                x9 = (int64_t)(this->ptr_18);
+                x9 = (int64_t)(this->m_chickenings_end);
                 x21 = (int64_t)((x23 + (x27 * x28)));
                 if (x8 != x9) {
                     x22 = (int64_t)((x9 - 72));
@@ -153,7 +154,7 @@ public:
                         x0 = (int64_t)(call_11_1);
                         x21 = (int64_t)((x21 + 72));
                     } while (x22 != x21);
-                    x8 = (int64_t)(this->ptr_18);
+                    x8 = (int64_t)(this->m_chickenings_end);
                     if (x8 == x21) goto loc_697838;
                 }
                 do {
@@ -165,7 +166,7 @@ public:
                     x8 = (int64_t)(x20);
                 } while (x21 != x8);
                 loc_697838:
-                this->ptr_18 = x21;
+                this->m_chickenings_end = x21;
                 if (x24 >= 2) goto loc_697730;
                 goto loc_697af0;
             }
@@ -232,16 +233,46 @@ public:
         loc_697af0:
         return x0;
         loc_697730: // loop header
-        x23 = (int64_t)(this->ptr_10);
+        x23 = (int64_t)(this->m_chickenings);
         x24 = (int64_t)(x27);
         goto loc_697738;
         // 0x697684..0x697b3c: 302 instructions, 0 as __asm__ (0 UNLIFTED_REG), 3 hint/nop, 25 stack-frame save/restore/adjust; 28 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x696d74 (304 bytes, 76 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x696c4c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
-    static auto sub_696d74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieChickenSubsystem_getRtClass_0x696c4c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cc98) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieChickenSubsystem", call_1_2, &ZombieChickenSubsystem_construct_0x696d1c);
+            ZombieChickenSubsystem_registerClass_0x696d74();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        }
+        return x0;
+        // 0x696c4c..0x696cb4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x696d1c (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    auto ZombieChickenSubsystem_construct_0x696d1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(40);
+        sub_8ae3a8();
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZombieChickenSubsystem;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        return call_0_1;
+        // 0x696d1c..0x696d74: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x696d74 (304 bytes, 76 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ZombieChickenSubsystem_registerClass_0x696d74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         if (call_0_1 != 0) {
@@ -249,7 +280,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "Chickening";
-                x0->vfunc_5(sp, g_data_0x696eac, 72, 0);
+                x0->vfunc_5(sp, &Chickening_buildSymbols_0x696eac, 72, 0);
             }
         }
         auto call_4_1 = sub_1624024();
@@ -259,12 +290,156 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 sso_0 = "ZombieChickenSubsystem";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0x697414, 40, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &ZombieChickenSubsystem_buildSymbols_0x697414, 40, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
         return x0;
         // 0x696d74..0x696ea4: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x696eac (1384 bytes, 346 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto Chickening_buildSymbols_0x696eac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        int64_t local_20 = 0, local_21 = 0, local_28 = 0, local_29 = 0, local_30 = 0;
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 6;
+        local_21 = 0x776f52;
+        auto vcall_0_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 0, vcall_0_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 22530;
+        auto vcall_2_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 4, vcall_2_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        std::string sso_20 = "NextChickenTime";
+        auto vcall_4_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 8, vcall_4_1);
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 14;
+        local_21 = 0x656d6954646e45;
+        auto vcall_6_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_20, 12, vcall_6_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 8;
+        local_21 = 0x6d616554;
+        auto vcall_8_1 = arg0->vfunc_7(6, 4);
+        arg0->vfunc_13(arg1, &local_20, 16, vcall_8_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "ChickenTypeName";
+        auto vcall_10_1 = arg0->vfunc_7(4, 1);
+        auto vcall_10_2 = arg0->vfunc_10(0, vcall_10_1, 0);
+        arg0->vfunc_13(arg1, &sso_20, 24, vcall_10_2);
+        sso_20 = "Condition";
+        local_20 = 18;
+        local_30 = 0;
+        local_29 = 110;
+        std::string sso_8 = "ZombieConditions";
+        auto call_12_1 = sub_161b22c(arg0, &sso_8);
+        arg0->vfunc_13(arg1, &local_20, 64, call_12_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 16;
+        local_21 = 0x6e6f697461727544;
+        local_29 = 0;
+        auto vcall_16_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_20, 48, vcall_16_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "DurationVariance";
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 52, vcall_18_1);
+        local_20 = 0;
+        local_28 = 0;
+        local_30 = 0;
+        local_20 = 16;
+        local_21 = 0x6c61767265746e49;
+        local_29 = 0;
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_20, 56, vcall_20_1);
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "IntervalVariance";
+        auto vcall_22_1 = arg0->vfunc_7(8, 4);
+        auto vcall_22_2 = arg0->vfunc_13(arg1, &sso_20, 60, vcall_22_1);
+        x0 = (int64_t)(vcall_22_2);
+        return x0;
+        // 0x696eac..0x697414: 346 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 42 basic blocks (9 unwind)
+    }
+
+    // helper @ 0x697414 (624 bytes, 156 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto ZombieChickenSubsystem_buildSymbols_0x697414(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cc98) = call_1_1;
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("ZombieChickenSubsystem", call_1_2, &ZombieChickenSubsystem_construct_0x696d1c);
+            ZombieChickenSubsystem_registerClass_0x696d74();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256cc98) = call_3_1;
+            auto call_3_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_3_1->vfunc_8("ZombieChickenSubsystem", call_3_2, &ZombieChickenSubsystem_construct_0x696d1c);
+            ZombieChickenSubsystem_registerClass_0x696d74();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x256cc98));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "GameSubSystem";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_chickenings";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(32);
+        local_10 = (int64_t)(call_6_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_6_2) + 0xf) = *(int64_t*)((char*)("std::vector<Chickening>") + 0xf);
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<Chickening>");
+        *(uint8_t*)((char*)(call_6_2) + 0x17) = 0;
+        auto call_6_3 = sub_6983d4(arg0, sp);
+        auto vcall_6_4 = arg0->vfunc_13(arg1, &sso_20, 16, call_6_3);
+        x0 = (int64_t)(vcall_6_4);
+        if (((local_0) & 1) != 0) {
+            auto call_7_1 = operator_delete@plt(local_10);
+            x0 = (int64_t)(call_7_1);
+        }
+        return x0;
+        // 0x697414..0x697684: 156 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 20 basic blocks (2 unwind)
     }
 
     // helper @ 0x697b3c (568 bytes, 142 instructions, role=helper_d1, classCallers=2)
@@ -324,7 +499,25 @@ public:
         // 0x697b3c..0x697d74: 142 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 19 basic blocks (2 unwind)
     }
 
-    // helper @ 0xab02f8 (304 bytes, 76 instructions, role=helper_d2, classCallers=12)
+    // helper @ 0x6983d4 (212 bytes, 53 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
+    static auto sub_6983d4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_Chickening;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x6983d4..0x6984a8: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xab02f8 (304 bytes, 76 instructions, role=helper_d2, classCallers=17)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_ab02f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x20 = 0;

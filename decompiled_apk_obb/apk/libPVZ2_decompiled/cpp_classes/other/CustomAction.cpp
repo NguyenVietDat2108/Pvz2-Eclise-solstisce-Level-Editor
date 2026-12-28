@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: CustomAction | VTable: 0x24bc958 (10 virtual slots) | type_info 0x24bc9b0
+// Class: CustomAction | VTable: 0x24bc958 (10 virtual slots) | type_info 0x24bc9b0 | sizeof: 0x10 (16 bytes)
 // C++ name: CustomAction
 // Inheritance (RTTI primary bases): CustomAction -> Sexy::RtObject
 // Output group: other
@@ -15,10 +15,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd78));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258fd78) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("CustomAction", call_1_2, g_data_0x12ce97c);
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("CustomAction", call_1_2, &CustomAction_construct_0x12ce97c);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd78));
         }
         return x0;
@@ -70,6 +70,34 @@ public:
     virtual auto vfunc_9(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x5d4c40..0x5d4c44: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x12ce8b4 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    static auto CustomAction_getRtClass_0x12ce8b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd78));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258fd78) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("CustomAction", call_1_2, &CustomAction_construct_0x12ce97c);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258fd78));
+        }
+        return x0;
+        // 0x12ce8b4..0x12ce918: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x12ce97c (84 bytes, 21 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_12a8b50-12e3598.asm | functions_cpp/libPVZ2_12a8b50-12e3598.cpp
+    auto CustomAction_construct_0x12ce97c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_CustomAction;
+        *(uint16_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0x12ce97c..0x12ce9d0: 21 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (10 slots of 0x24bc958) ---

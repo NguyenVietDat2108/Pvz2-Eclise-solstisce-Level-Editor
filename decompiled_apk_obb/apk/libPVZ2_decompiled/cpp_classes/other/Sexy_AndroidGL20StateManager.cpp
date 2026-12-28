@@ -596,7 +596,7 @@ public:
         // 0x1676228..0x167636c: 81 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x167636c (280 bytes, 70 instructions, role=helper_d3, classCallers=3)
+    // helper @ 0x167636c (280 bytes, 70 instructions, role=helper_d3, classCallers=4)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_167636c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x1 = 0, x3 = 0, x8 = 0, x9 = 0, x10 = 0, x23 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
@@ -651,7 +651,7 @@ public:
         // 0x167636c..0x1676484: 70 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1676484 (312 bytes, 78 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x1676484 (312 bytes, 78 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_1676484(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x26 = 0;
@@ -794,7 +794,7 @@ public:
         // 0x16765bc..0x16767b4: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 35 basic blocks (0 unwind)
     }
 
-    // helper @ 0x16768c8 (504 bytes, 126 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x16768c8 (504 bytes, 126 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_16768c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x10 = 0, x11 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x25 = 0, x27 = 0, x28 = 0;
@@ -941,6 +941,28 @@ public:
         *(uint8_t*)((char*)(*(int64_t*)(x0)) + 0x1f0) = 1;
         return x0;
         // 0x17cc3c4..0x17cc400: 15 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17cc400 (68 bytes, 17 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17cc400(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0;
+        x0 = (int64_t)(arg0);
+        x1 = (int64_t)(arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x18));
+        if (*(int64_t*)((char*)(x0) + 0x18) != x0) {
+            if ((((int32_t)x1) & 1) != 0) {
+                *(int64_t*)((char*)(x0) + 0x80) = *(int64_t*)((char*)(x0) + 0x38);
+                *(__int128*)((char*)(x0) + 0x70) = *(__int128*)((char*)(x0) + 0x28);
+            }
+            *(int64_t*)((char*)(x8) + 0x20) = *(int64_t*)((char*)(x0) + 0x20);
+            *(int64_t*)((char*)(*(int64_t*)((char*)(x0) + 0x20)) + 0x18) = x8;
+            *(int64_t*)((char*)(x0) + 0x18) = x0;
+            *(int64_t*)((char*)(x0) + 0x20) = x0;
+            *(uint8_t*)((char*)(*(int64_t*)(x0)) + 0x1f0) = 1;
+        }
+        return x0;
+        // 0x17cc400..0x17cc444: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // helper @ 0x17cc444 (408 bytes, 102 instructions, role=helper_d1, classCallers=5)
@@ -1497,6 +1519,73 @@ public:
         // 0x17ce1d8..0x17ce388: 108 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 10 stack-frame save/restore/adjust; 26 basic blocks (0 unwind)
     }
 
+    // helper @ 0x17d1560 (152 bytes, 38 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d1560(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x20 = 0;
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0xc));
+        if (((int32_t)(x8)) != 2) {
+            if (((int32_t)x8) != 1) {
+                loc_17d15e4:
+                return 1;
+            }
+            *(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x368) = *(int64_t*)((char*)(arg0) + 0x30);
+            x8 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x30));
+            x9 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2b8))) + 0x30));
+            x20 = (int64_t)(*(int64_t*)(arg0));
+            if (x8 != 0) {
+                *(int64_t*)((char*)(x8) + 0x28) = (((((int32_t)x9) & 1) == 0) ? (x8 + 12) : x8);
+                glUseProgram@plt(*(int32_t*)((((((int32_t)x9) & 1) == 0) ? (x8 + 12) : x8)));
+                glUniformMatrix4fv@plt(*(int32_t*)((char*)((((((int32_t)x9) & 1) == 0) ? (x8 + 12) : x8)) + 0x4), 1, 0, (x20 + 880));
+                *(int32_t*)((char*)((((((int32_t)x9) & 1) == 0) ? (x8 + 12) : x8)) + 0x8) = ((int32_t)(*(int32_t*)((char*)(x20) + 0x3b0)));
+            }
+        }
+        sub_17cc400(arg0, 0);
+        goto loc_17d15e4;
+        // 0x17d1560..0x17d15f8: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d15f8 (448 bytes, 112 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d15f8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x20 = 0, x21 = 0, x23 = 0;
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0xc));
+        x23 = (int64_t)(*(int64_t*)(arg0));
+        if (((int32_t)(x8)) != 14) {
+            if (((int32_t)x8) != 0) goto loc_17d1788;
+            sub_17cc3b0(*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2f0)) + 0x18));
+            sub_17cc444(*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2f0)) + 0x18), sp);
+            sub_17cc3c4(*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2f0)) + 0x18));
+            goto loc_17d177c;
+        }
+        glActiveTexture@plt((((int32_t)(*(int32_t*)((char*)(arg0) + 0x10))) + 33984));
+        x20 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+        x21 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x10));
+        if (((int32_t)(x20)) != 0) {
+            auto v4_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x168) + (x21 * 184))) + 0x30);
+            glBindTexture@plt(((int32_t)(v4_1)), ((int32_t)x20));
+            auto v4_3 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x180) + (x21 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v4_1)), 10242, v4_3);
+            auto v4_5 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x198) + (x21 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v4_1)), 10243, v4_5);
+            auto v4_7 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x1c8) + (x21 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v4_1)), 10240, v4_7);
+            auto v4_9 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x1b0) + (x21 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v4_1)), 10241, v4_9);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x180) + (x21 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x198) + (x21 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x1c8) + (x21 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x23) + 0x2b8)) + 0x1b0) + (x21 * 184)), 1);
+        } else {
+            glBindTexture@plt(3553, *(int32_t*)((char*)(x23) + 0x3b4));
+        }
+        loc_17d177c:
+        sub_17cc400(arg0, 0);
+        loc_17d1788:
+        return 1;
+        // 0x17d15f8..0x17d17b8: 112 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
+    }
+
     // helper @ 0x17d18d0 (1404 bytes, 351 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
     auto sub_17d18d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1939,6 +2028,276 @@ public:
         *(int64_t*)(x1) = *(int64_t*)((char*)(x1) + 0x8);
         return x0;
         // 0x17d2efc..0x17d303c: 80 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 6 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d303c (272 bytes, 68 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d303c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x9 = 0, x19 = 0;
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0xc))) - 7));
+        x9 = (int64_t)(*(int32_t*)((char*)(arg0) + 0xc));
+        x19 = (int64_t)(arg0);
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(18)) {
+            x9 = (int64_t)(g_data_0x1c7de00);
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1c7de00) + (x8 << 2)) + g_data_0x1c7de00)))))) { // jump table @ 0x1c7de00
+                case 0: goto loc_17d30c8;
+                case 1: case 2: case 3: case 4: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 15: goto loc_17d3130;
+                case 7: goto loc_17d30dc;
+                case 12: case 13: goto loc_17d3070;
+                case 16: goto loc_17d30ec;
+                case 17: case 18: goto loc_17d313c;
+                default: goto loc_17d30a4;
+            }
+            loc_17d30c8:
+            if (((int32_t)(*(int32_t*)((char*)(arg0) + 0x30))) == 0) goto loc_17d311c;
+            glEnable@plt(2929);
+            goto loc_17d3130;
+        }
+        loc_17d30a4:
+        if (((int32_t)x9) == 168) {
+            glColorMask@plt((((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))) >> 3) & 0x1), (((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))) >> 2) & 0x1), (((uint32_t)(((int32_t)(*(int32_t*)((char*)(arg0) + 0x30)))) >> 1) & 0x1), (((int32_t)(*(int32_t*)((char*)(arg0) + 0x30))) & 1));
+        }
+        loc_17d3130:
+        loc_17d3138:
+        sub_17cc400();
+        loc_17d313c:
+        return 1;
+        loc_17d3070:
+        sub_17d36c8(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x1f8)) + 0xdd8), *(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x1f8)) + 0xe90));
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x1f8) + 3496), 1);
+        goto loc_17d3138;
+        loc_17d30dc:
+        if (((int32_t)(*(int32_t*)((char*)(arg0) + 0x30))) != 0) {
+        } else {
+        }
+        glDepthMask@plt();
+        goto loc_17d3130;
+        loc_17d30ec:
+        x8 = (int64_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x30))) - 1));
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(6)) {
+            glDepthFunc@plt(*(int32_t*)((char*)(g_data_0x1c7e640) + (((int64_t)(int32_t)(((int32_t)x8))) << 2)));
+        } else {
+            glDepthFunc@plt(519);
+        }
+        goto loc_17d3130;
+        loc_17d311c:
+        glDisable@plt(2929);
+        goto loc_17d3130;
+        // 0x17d303c..0x17d314c: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 18 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d314c (856 bytes, 214 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d314c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0;
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0xc));
+        x19 = (int64_t)(arg0);
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(19)) {
+            x20 = (int64_t)(*(int64_t*)(arg0));
+            x22 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x10));
+            switch (((uint32_t)(((int32_t)((*(int32_t*)((char*)(g_data_0x1c7de4c) + (x8 << 2)) + g_data_0x1c7de4c)))))) { // jump table @ 0x1c7de4c
+                case 0: case 1: case 2: case 5: case 6: case 7: case 8: case 9: case 10: case 13: case 15: goto loc_17d3404;
+                case 3: goto loc_17d318c;
+                case 4: goto loc_17d31ac;
+                case 11: goto loc_17d31cc;
+                case 12: goto loc_17d3228;
+                case 14: goto loc_17d3244;
+                case 16: goto loc_17d3340;
+                case 17: goto loc_17d3370;
+                case 18: goto loc_17d33a0;
+                case 19: goto loc_17d33d0;
+                default: goto loc_17d3404;
+            }
+        }
+        loc_17d3404: // loop header
+        x0 = (int64_t)(arg0);
+        loc_17d3408: // loop header
+        sub_17cc400(x0, 0);
+        return 1;
+        loc_17d318c:
+        if (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x108)) + 0x30))) == 0) {
+            if (((int32_t)(*(int32_t*)((char*)(arg0) + 0x30))) == 0) goto loc_17d347c;
+            glUseProgram@plt();
+        }
+        goto loc_17d3404;
+        loc_17d31ac:
+        if (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x108)) + 0x30))) == 1) {
+            glUseProgram@plt(*(int32_t*)((char*)(arg0) + 0x30));
+        }
+        goto loc_17d3404;
+        loc_17d31cc:
+        x8 = (int64_t)(*(int64_t*)((char*)(x20) + 0x2b8));
+        if (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(x8) + 0x108)) + 0x30))) == 1) {
+            sub_17cc3c4(*(int64_t*)(*(int64_t*)((char*)(x20) + 0x288)));
+            sub_17cc3c4(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x288)) + 0x18));
+            sub_17cc3c4(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x288)) + 0x30));
+            sub_17cc3c4(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x60));
+            sub_17d34a4(*(int64_t*)(*(int64_t*)((char*)(x20) + 0x288)));
+        } else {
+            sub_17cc3c4(*(int64_t*)((char*)(x8) + 0x48));
+            sub_17cc3c4(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x288)) + 0x108));
+        }
+        sub_17d34a4();
+        x0 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x108));
+        goto loc_17d3408;
+        loc_17d3228:
+        x19 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+        if (((int32_t)(x19)) != 0) {
+            glEnable@plt(2884);
+            if ((((int32_t)x19) & 1) != 0) goto loc_17d3470;
+            goto loc_17d3494;
+        }
+        glDisable@plt(2884);
+        loc_17d3498:
+        x0 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x120));
+        goto loc_17d3408;
+        loc_17d3244:
+        glActiveTexture@plt((((int32_t)x22) + 33984));
+        x21 = (int64_t)(*(int32_t*)((char*)(arg0) + 0x30));
+        if (((int32_t)(x21)) != 0) {
+            auto v13_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x168) + (x22 * 184))) + 0x30);
+            glBindTexture@plt(((int32_t)(v13_1)), ((int32_t)x21));
+            auto v13_3 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x180) + (x22 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v13_1)), 10242, v13_3);
+            auto v13_5 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x198) + (x22 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v13_1)), 10243, v13_5);
+            auto v13_7 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x1c8) + (x22 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v13_1)), 10240, v13_7);
+            auto v13_9 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x1b0) + (x22 * 184))) + 0x30);
+            glTexParameteri@plt(((int32_t)(v13_1)), 10241, v13_9);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x180) + (x22 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x198) + (x22 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x1c8) + (x22 * 184)), 1);
+            sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x1b0) + (x22 * 184)), 1);
+            goto loc_17d3404;
+        }
+        glBindTexture@plt(3553, 0);
+        goto loc_17d3404;
+        loc_17d3340:
+        auto v14_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x168) + (x22 * 184))) + 0x30);
+        glActiveTexture@plt((((int32_t)x22) + 33984));
+        x20 = (int64_t)(v14_1);
+        loc_17d33fc:
+        glTexParameteri@plt(((int32_t)x20));
+        goto loc_17d3404;
+        loc_17d3370:
+        auto v15_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x168) + (x22 * 184))) + 0x30);
+        glActiveTexture@plt((((int32_t)x22) + 33984));
+        x20 = (int64_t)(v15_1);
+        goto loc_17d33fc;
+        loc_17d33a0:
+        auto v16_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x168) + (x22 * 184))) + 0x30);
+        glActiveTexture@plt((((int32_t)x22) + 33984));
+        x20 = (int64_t)(v16_1);
+        goto loc_17d33fc;
+        loc_17d33d0:
+        auto v17_1 = *(int32_t*)((char*)((*(int64_t*)((char*)(*(int64_t*)((char*)(x20) + 0x2b8)) + 0x168) + (x22 * 184))) + 0x30);
+        glActiveTexture@plt((((int32_t)x22) + 33984));
+        x20 = (int64_t)(v17_1);
+        goto loc_17d33fc;
+        loc_17d3470:
+        if ((((int32_t)x19) & (1ULL << 1)) == 0) {
+        } else {
+        }
+        loc_17d3494:
+        glCullFace@plt();
+        goto loc_17d3498;
+        loc_17d347c:
+        x20->vfunc_16();
+        goto loc_17d3404;
+        // 0x17d314c..0x17d34a4: 214 instructions, 0 as __asm__ (0 UNLIFTED_REG), 4 hint/nop, 9 stack-frame save/restore/adjust; 31 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d34a4 (152 bytes, 38 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d34a4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x8 = 0, x19 = 0;
+        x8 = (int64_t)(*(int32_t*)((char*)(arg0) + 0xc));
+        x19 = (int64_t)(*(int64_t*)(arg0));
+        if (((int32_t)(x8)) != 11) {
+            if (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)((char*)(x19) + 0x2b8)) + 0x108)) + 0x30))) == 0) {
+                goto loc_17d3528;
+            }
+        }
+        sub_17cc400(*(int64_t*)((char*)(*(int64_t*)((char*)(x19) + 0x288)) + ((x8 + (x8 << 1)) << 3)), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x19) + 0x288)) + ((x8 + (x8 << 1)) << 3)) + 184), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)((char*)(x19) + 0x288)) + ((x8 + (x8 << 1)) << 3)) + 368), 1);
+        loc_17d3528:
+        sub_17cc400();
+        return 1;
+        // 0x17d34a4..0x17d353c: 38 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d353c (204 bytes, 51 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d353c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_17cc400(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0) + 184), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0) + 368), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0) + 552), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0) + 736), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0) + 920), 1);
+        glViewport@plt(((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0x30))), ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0xe8))), ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0x1a0))), ((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0x258))));
+        glDepthRangef@plt(*(float*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0x310), *(float*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2a0)) + 0x3c8));
+        return 1;
+        // 0x17d353c..0x17d3608: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d3608 (184 bytes, 46 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d3608(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0, x20 = 0, x21 = 0, x22 = 0;
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0) + 184), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0) + 368), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0) + 552), 1);
+        sub_17cc400((*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0) + 736), 1);
+        sub_17cc400(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0), 1);
+        x19 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0)) + 0xe8));
+        x20 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0)) + 0x1a0));
+        x21 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0)) + 0x258));
+        x22 = (int64_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0)) + 0x310));
+        if (((int32_t)(*(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x2d0)) + 0x30))) != 0) {
+            glEnable@plt();
+        } else {
+            glDisable@plt();
+        }
+        glScissor@plt(((int32_t)x19), ((int32_t)x20), ((int32_t)x21), ((int32_t)x22));
+        return 1;
+        // 0x17d3608..0x17d36c0: 46 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 4 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d36c0 (8 bytes, 2 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d36c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return 1;
+        // 0x17d36c0..0x17d36c8: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x17d36c8 (132 bytes, 33 instructions, role=helper_d2, classCallers=2)
+    // listing: functions_asm/libPVZ2_17b8b58-17f3508.asm | functions_cpp/libPVZ2_17b8b58-17f3508.cpp
+    static auto sub_17d36c8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x1 = 0, x8 = 0, x19 = 0, x20 = 0;
+        x1 = (int64_t)(arg1);
+        x8 = (int64_t)((((int32_t)(arg0)) - 1));
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(10)) {
+            x19 = (int64_t)(*(int32_t*)((char*)(g_data_0x1c7e660) + (((int64_t)(int32_t)(((int32_t)x8))) << 2)));
+        } else {
+            x19 = 1;
+        }
+        x8 = (int64_t)((((int32_t)x1) - 1));
+        if ((uint64_t)(((int32_t)(x8))) <= (uint64_t)(10)) {
+            x20 = (int64_t)(*(int32_t*)((char*)(g_data_0x1c7e660) + (((int64_t)(int32_t)(((int32_t)x8))) << 2)));
+        } else {
+            x20 = 1;
+        }
+        glBlendFunc@plt(((int32_t)x19), ((int32_t)x20));
+        if (((int32_t)x19) == 1) {
+            if (((int32_t)x20) == 0) {
+                return glDisable@plt(3042);
+            }
+        }
+        return glEnable@plt(3042);
+        // 0x17d36c8..0x17d374c: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 10 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (19 slots of 0x24ec960) ---

@@ -423,6 +423,57 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
+    // helper @ 0x1980044 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    static auto sub_1980044(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != 0) {
+            x19 = (int64_t)(x0);
+            if (*(int64_t*)(x19) != 0) {
+                auto call_2_1 = EA_Nimble_getEnv@plt();
+                call_2_1->vfunc_22(*(int64_t*)(x19));
+            }
+            return operator_delete@plt(x19);
+        }
+        return x0;
+        // 0x1980044..0x1980094: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1980eb8 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    static auto sub_1980eb8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != 0) {
+            x19 = (int64_t)(x0);
+            if (*(int64_t*)(x19) != 0) {
+                auto call_2_1 = EA_Nimble_getEnv@plt();
+                call_2_1->vfunc_22(*(int64_t*)(x19));
+            }
+            return operator_delete@plt(x19);
+        }
+        return x0;
+        // 0x1980eb8..0x1980f08: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1980f08 (80 bytes, 20 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_1954770-198f134.asm | functions_cpp/libPVZ2_1954770-198f134.cpp
+    static auto sub_1980f08(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        x0 = (int64_t)(arg0);
+        if (x0 != 0) {
+            x19 = (int64_t)(x0);
+            if (*(int64_t*)(x19) != 0) {
+                auto call_2_1 = EA_Nimble_getEnv@plt();
+                call_2_1->vfunc_22(*(int64_t*)(x19));
+            }
+            return operator_delete@plt(x19);
+        }
+        return x0;
+        // 0x1980f08..0x1980f58: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (1 unwind)
+    }
+
     // helper @ 0x19a0860 (644 bytes, 161 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_198f134-19c9b28.asm | functions_cpp/libPVZ2_198f134-19c9b28.cpp
     static auto sub_19a0860(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {

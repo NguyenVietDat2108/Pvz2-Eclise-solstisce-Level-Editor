@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: TentAnimRig | VTable: 0x23d65f8 (33 virtual slots) | type_info 0x2407870
+// Class: TentAnimRig | VTable: 0x23d65f8 (33 virtual slots) | type_info 0x2407870 | sizeof: 0x250 (592 bytes)
 // C++ name: TentAnimRig
 // Inheritance (RTTI primary bases): TentAnimRig -> GravestoneAnimRig -> PopAnimRig -> GameObject -> Sexy::RtObject
 // Output group: animRigs (RTTI root PopAnimRig)
@@ -9,9 +9,29 @@
 
 class TentAnimRig : public GravestoneAnimRig {
 public:
-    // Member Fields (2 RtClass / accessed offsets):
-    uint8_t u8_249; // +0x249
-    uint8_t u8_24a; // +0x24a
+    // Member Fields (22 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_saturation; // +0x18 (PopAnimRig :: float)
+    uint64_t m_selfPtr; // +0x28 (PopAnimRig :: RtWeakPtr<RtObject>)
+    int32_t m_activeAnim; // +0x30 (PopAnimRig :: long, default=-1)
+    void* m_activeAnimBaseLabel; // +0x38 (PopAnimRig :: std::string, default="")
+    int32_t m_activeAnimPlayStyle; // +0x50 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimSeqEndCount; // +0x54 (PopAnimRig :: long, default=0)
+    int64_t m_animRandomDistribution; // +0x58 (PopAnimRig :: std::vector<long>, default=[])
+    int32_t m_activeAnimSelectMethod; // +0x70 (PopAnimRig :: long, default=0)
+    int32_t m_activeAnimLastPlayedVariation; // +0x74 (PopAnimRig :: long, default=-1)
+    uint64_t m_audioObject; // +0x78 (PopAnimRig :: RtWeakPtr<RtObject>)
+    bool m_manageDeletion; // +0x80 (PopAnimRig :: bool, default=false)
+    bool m_mirrorX; // +0x81 (PopAnimRig :: bool)
+    bool m_disabled; // +0x82 (PopAnimRig :: bool)
+    bool m_useShaderOverrideColor; // +0x83 (PopAnimRig :: bool, default=false)
+    int64_t m_shaderOverrideColor; // +0x88 (PopAnimRig :: Color, default={"mRed":0,"mGreen":0,"mBlue":0,"mAlpha":255})
+    int64_t m_serialOnAnimStopped; // +0x138 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnLoopingAnimContinued; // +0x190 (PopAnimRig :: RtReflectionDelegateBase)
+    int64_t m_serialOnPopAnimCommand; // +0x1e8 (PopAnimRig :: RtReflectionDelegateBase)
+    bool m_registeredInAudioMgr; // +0x240 (PopAnimRig :: bool)
+    bool m_inIntroAnim; // +0x249 (TentAnimRig :: bool, default=false)
+    bool m_isDying; // +0x24a (TentAnimRig :: bool, default=false)
 
     // vtable[0] @ 0xba89b8 (104 bytes, 26 instructions)
     // strings: ["TentAnimRig"]
@@ -20,11 +40,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x257d8f8) = call_1_1;
-            auto call_1_2 = sub_1496360();
-            call_1_1->vfunc_8("TentAnimRig", call_1_2, g_data_0xba8a20);
-            sub_ba8a80();
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("TentAnimRig", call_1_2, &TentAnimRig_construct_0xba8a20);
+            TentAnimRig_registerClass_0xba8a80();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
         }
         return x0;
@@ -51,9 +71,9 @@ public:
     virtual auto vfunc_22(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         int64_t local_0 = 0, local_10 = 0, local_18 = 0;
-        this->u8_249 = 0;
+        this->m_inIntroAnim = 0;
         x0 = (int64_t)(this);
-        if (((int32_t)(x0->u8_24a)) == 0) {
+        if (((int32_t)(x0->m_isDying)) == 0) {
             local_0 = 0;
             local_0 = 8;
             local_10 = 0;
@@ -93,7 +113,7 @@ public:
                     x23 = (int64_t)((x23 + 1));
                 } while ((uint64_t)((((int64_t)((*(int64_t*)((char*)(x21) + 0x8) - x8)) >> 3) * x25)) > (uint64_t)(x23));
             }
-            if (((int32_t)(this->u8_249)) != 0) {
+            if (((int32_t)(this->m_inIntroAnim)) != 0) {
                 local_78 = 0;
                 local_80 = 0;
                 local_78 = 10;
@@ -228,9 +248,38 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xba8a80 (200 bytes, 50 instructions, role=helper_d1, classCallers=2)
+    // helper @ 0xba8950 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
-    static auto sub_ba8a80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto TentAnimRig_getRtClass_0xba8950(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257d8f8) = call_1_1;
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("TentAnimRig", call_1_2, &TentAnimRig_construct_0xba8a20);
+            TentAnimRig_registerClass_0xba8a80();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
+        }
+        return x0;
+        // 0xba8950..0xba89b8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xba8a20 (96 bytes, 24 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    auto TentAnimRig_construct_0xba8a20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(592);
+        sub_9d9c4c();
+        *(int64_t*)(call_0_1) = &vtable_TentAnimRig;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_TentAnimRig + 296);
+        *(uint16_t*)((call_0_1 + 585)) = 0;
+        return call_0_1;
+        // 0xba8a20..0xba8a80: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xba8a80 (200 bytes, 50 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    static auto TentAnimRig_registerClass_0xba8a80(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -239,7 +288,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "TentAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xba8b50, 592, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &TentAnimRig_buildSymbols_0xba8b50, 592, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -247,40 +296,59 @@ public:
         // 0xba8a80..0xba8b48: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1496360 (104 bytes, 26 instructions, role=helper_d1, classCallers=11)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1496360(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2595e90));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2595e90) = call_1_1;
-            auto call_1_2 = sub_9d8dac();
-            call_1_1->vfunc_8("GravestoneAnimRig", call_1_2, g_data_0x1496430);
-            sub_1496488();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2595e90));
+    // helper @ 0xba8b50 (620 bytes, 155 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    static auto TentAnimRig_buildSymbols_0xba8b50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257d8f8) = call_1_1;
+            auto call_1_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_1_1->vfunc_8("TentAnimRig", call_1_2, &TentAnimRig_construct_0xba8a20);
+            TentAnimRig_registerClass_0xba8a80();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257d8f8) = call_3_1;
+            auto call_3_2 = GravestoneAnimRig_getRtClass_0x1496360();
+            call_3_1->vfunc_8("TentAnimRig", call_3_2, &TentAnimRig_construct_0xba8a20);
+            TentAnimRig_registerClass_0xba8a80();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257d8f8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GravestoneAnimRig";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_inIntroAnim";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, sp, 585, vcall_6_2);
+        sso_0 = "m_isDying";
+        auto vcall_8_1 = arg0->vfunc_7(3, 1);
+        auto vcall_8_2 = arg0->vfunc_13(arg1, sp, 586, vcall_8_1);
+        x0 = (int64_t)(vcall_8_2);
         return x0;
-        // 0x1496360..0x14963c8: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0xba8b50..0xba8dbc: 155 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 17 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1496488 (196 bytes, 49 instructions, role=helper_d2, classCallers=11)
-    // listing: functions_asm/libPVZ2_147e1e0-14b8b78.asm | functions_cpp/libPVZ2_147e1e0-14b8b78.cpp
-    static auto sub_1496488(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "GravestoneAnimRig";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x1496554, 592, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x1496488..0x149654c: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    // helper @ 0xc0cb14 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto TentAnimRig_0x10_vfunc_0_0xc0cb14(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        // 0xc0cb14..0xc0cb1c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc0cb1c (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto TentAnimRig_0x10_vfunc_1_0xc0cb1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        PopAnimRig_vfunc_2_0x9d9ee8((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xc0cb1c..0xc0cb44: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (33 slots of 0x23d65f8) ---

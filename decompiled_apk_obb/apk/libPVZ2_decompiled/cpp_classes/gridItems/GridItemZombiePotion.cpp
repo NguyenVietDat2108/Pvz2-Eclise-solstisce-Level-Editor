@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: GridItemZombiePotion | VTable: 0x242f540 (68 virtual slots) | type_info 0x242f830
+// Class: GridItemZombiePotion | VTable: 0x242f540 (68 virtual slots) | type_info 0x242f830 | sizeof: 0x148 (328 bytes)
 // C++ name: GridItemZombiePotion
 // Inheritance (RTTI primary bases): GridItemZombiePotion -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,13 +9,25 @@
 
 class GridItemZombiePotion : public GridItemAnimation {
 public:
-    // Member Fields (6 RtClass / accessed offsets):
-    double f64_18; // +0x18
-    float f32_1c; // +0x1c
-    float f32_20; // +0x20
-    float f32_118; // +0x118
-    int32_t i32_11c; // +0x11c
-    uint8_t u8_140; // +0x140
+    // Member Fields (18 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_position_mY; // +0x1c (RealObject::m_position.mY :: float)
+    float m_position_mZ; // +0x20 (RealObject::m_position.mZ :: float)
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    bool m_spawned; // +0x140 (GridItemZombiePotion :: bool, default=false)
 
     // vtable[0] @ 0xd8226c (104 bytes, 26 instructions)
     // strings: ["GridItemZombiePotion"]
@@ -24,11 +36,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2584f20) = call_1_1;
-            auto call_1_2 = sub_76cdbc();
-            call_1_1->vfunc_8("GridItemZombiePotion", call_1_2, g_data_0xd822d4);
-            sub_d82330();
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemZombiePotion", call_1_2, &GridItemZombiePotion_construct_0xd822d4);
+            GridItemZombiePotion_registerClass_0xd82330();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
         }
         return x0;
@@ -58,14 +70,14 @@ public:
         int64_t local_0 = 0, local_20 = 0, local_28 = 0, local_30 = 0;
         auto call_0_1 = GridItemAnimation_vfunc_29_0x76da44(this);
         x0 = (int64_t)(call_0_1);
-        if (((int32_t)(this->u8_140)) == 0) {
+        if (((int32_t)(this->m_spawned)) == 0) {
             auto call_1_1 = sub_ce4d8c();
             x0 = (int64_t)(call_1_1);
             if (((int32_t)(*(uint8_t*)((char*)(x0) + 0x310))) != 0) {
                 RtWeakPtr_InitNull_0x14d90dc(&local_20);
-                RtWeakPtr_CopyAssign_0x14d920c(&local_20, (this + 312));
+                RtWeakPtr_CopyAssign_0x14d920c(&local_20, &this->m_animRig);
                 auto call_2_3 = RtObjectIdMgr_GetInstance_0x14d925c(&local_20);
-                x20 = (int64_t)((this + 312));
+                x20 = (int64_t)(&this->m_animRig);
                 if (((call_2_3) & 1) != 0) {
                     auto call_3_1 = RtObjectIdMgr_GetInstance_0x14ead90();
                     RtObjectIdMgr_LookupHandle_0x14f39cc(call_3_1, &local_20, /* sret_x8= */ sp);
@@ -94,7 +106,7 @@ public:
         auto call_8_2 = RtWeakPtr_Reset_0x14d9154(&local_20);
         x0 = (int64_t)(call_8_2);
         if (x21 != 0) {
-            this->u8_140 = 1;
+            this->m_spawned = 1;
             x20 = (int64_t)RtWeakPtr_Resolve(x20);
             local_0 = 0;
             local_0 = 18;
@@ -125,46 +137,46 @@ public:
             if ((x8 & 0x70000) == 0) goto loc_d82bf0;
             x21 = (int64_t)(*(int64_t*)(arg1));
             if (x21 == 0) goto loc_d82bf0;
-            auto call_3_1 = sub_c36fe4();
+            auto call_3_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_3_2 = x21->vfunc_4(call_3_1);
             x0 = (int64_t)(vcall_3_2);
             if (((x0) & 1) == 0) goto loc_d82bf0;
-            nzcv = arm64_fcmp_nzcv(this->f32_118, 0.0f); // 0xd82928
-            s0 = (float)(this->f32_118);
+            nzcv = arm64_fcmp_nzcv(this->m_health, 0.0f); // 0xd82928
+            s0 = (float)(this->m_health);
             if (s0 < 0.0f) goto loc_d82e80;
             nzcv = arm64_fcmp_nzcv((s0 - *(float*)((char*)(arg1) + 0x8)), 0.0f); // 0xd82938
             if ((s0 - *(float*)((char*)(arg1) + 0x8)) >= 0.0f) goto loc_d82e80;
-            auto call_6_1 = sub_d8267c(this);
-            x8 = (int64_t)(*(int64_t*)((char*)(call_6_1) + 0x100));
-            x21 = (int64_t)(call_6_1);
+            ZombiePotionProps* props_6_1 = Get_ZombiePotionProps_0xd8267c(this);
+            x8 = (int64_t)(props_6_1->EffectStacks);
+            x21 = (int64_t)(props_6_1);
             x22 = (int64_t)(*(int64_t*)(arg1));
-            if (*(int64_t*)((char*)(x21) + 0x108) != x8) goto loc_d82c20;
+            if (x8_end != x8) goto loc_d82c20;
             x9 = 0;
             x23 = -1;
             goto loc_d82c54;
         }
         GridItem_vfunc_35_0x806840(this, arg1);
-        auto call_8_2 = sub_d8267c(this);
+        ZombiePotionProps* props_8_2 = Get_ZombiePotionProps_0xd8267c(this);
         auto call_8_3 = sub_ce4d8c();
-        auto call_8_4 = sub_1230edc();
+        auto call_8_4 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_8_5 = sub_aa1efc(call_8_3, call_8_4);
-        sub_105cef0((call_8_2 + 376), /* sret_x8= */ &local_20);
+        sub_105cef0((props_8_2 + 376), /* sret_x8= */ &local_20);
         x22 = (int64_t)(call_8_5);
         x23 = (int64_t)(call_8_7);
         x21 = (int64_t)RtWeakPtr_Resolve(&local_20);
         sub_123251c(x22, x23, 0);
         sub_12325f8(x22, 1);
         auto call_12_4 = sub_6d0dc0(*(int64_t*)(0x25a4618), 0xfffffff1);
-        double fv12_5 = simd_pack_f32x2((0.0f + this->f32_18), (((float)((int32_t)(((int32_t)(call_12_4))))) + this->f32_1c));
-        *(float*)(&local_8) = (0.0f + this->f32_18);
-        *(float*)(&local_c) = (((float)((int32_t)(((int32_t)(call_12_4))))) + this->f32_1c);
-        *(float*)(&local_10) = (this->f32_20 + 0.0f);
-        sub_ac46dc(x22, &local_8, -1, fv12_5, (this->f32_20 + 0.0f), simd_pack_f32x2(0.0f, ((float)((int32_t)(((int32_t)(call_12_4)))))));
+        double fv12_5 = simd_pack_f32x2((0.0f + this->m_position), (((float)((int32_t)(((int32_t)(call_12_4))))) + this->m_position_mY));
+        *(float*)(&local_8) = (0.0f + this->m_position);
+        *(float*)(&local_c) = (((float)((int32_t)(((int32_t)(call_12_4))))) + this->m_position_mY);
+        *(float*)(&local_10) = (this->m_position_mZ + 0.0f);
+        sub_ac46dc(x22, &local_8, -1, fv12_5, (this->m_position_mZ + 0.0f), simd_pack_f32x2(0.0f, ((float)((int32_t)(((int32_t)(call_12_4)))))));
         std::string sso_8 = "animation";
         sub_1232824(x22, &sso_8, 2);
         x19 = (int64_t)(*(int64_t*)(arg1));
         if (x19 != 0) {
-            auto call_15_1 = sub_b304a8();
+            auto call_15_1 = ZombieGargantuar_getRtClass_0xb304a8();
             auto vcall_15_2 = x19->vfunc_4(call_15_1);
             if (((vcall_15_2) & 1) != 0) {
                 x8 = (int64_t)(*(int64_t*)(&g_data_0x256a180));
@@ -237,7 +249,7 @@ public:
             }
             sub_c40cc0(x22, *(int32_t*)((char*)(x8) + (x24 << 2)), 0, 3.4028235e+38f, 0.0f);
             auto call_31_2 = sub_ce4d8c();
-            auto call_31_3 = sub_1230edc();
+            auto call_31_3 = Effect_PopAnim_getRtClass_0x1230edc();
             sub_aa1efc(call_31_2, call_31_3);
             sub_105cef0((x21 + 352), /* sret_x8= */ &local_20);
             x24 = (int64_t)(call_31_6);
@@ -245,11 +257,11 @@ public:
             sub_123251c(x23, x24, 0);
             sub_12325f8(x23, 1);
             auto call_35_4 = sub_6d0dc0(*(int64_t*)(0x25a4618), 0xfffffff1);
-            double fv35_5 = simd_pack_f32x2((0.0f + this->f32_18), (((float)((int32_t)(((int32_t)(call_35_4))))) + this->f32_1c));
-            *(float*)(&local_8) = (0.0f + this->f32_18);
-            *(float*)(&local_c) = (((float)((int32_t)(((int32_t)(call_35_4))))) + this->f32_1c);
-            *(float*)(&local_10) = (this->f32_20 + 0.0f);
-            sub_ac46dc(x23, &local_8, -1, fv35_5, (this->f32_20 + 0.0f), simd_pack_f32x2(0.0f, ((float)((int32_t)(((int32_t)(call_35_4)))))));
+            double fv35_5 = simd_pack_f32x2((0.0f + this->m_position), (((float)((int32_t)(((int32_t)(call_35_4))))) + this->m_position_mY));
+            *(float*)(&local_8) = (0.0f + this->m_position);
+            *(float*)(&local_c) = (((float)((int32_t)(((int32_t)(call_35_4))))) + this->m_position_mY);
+            *(float*)(&local_10) = (this->m_position_mZ + 0.0f);
+            sub_ac46dc(x23, &local_8, -1, fv35_5, (this->m_position_mZ + 0.0f), simd_pack_f32x2(0.0f, ((float)((int32_t)(((int32_t)(call_35_4)))))));
             auto vcall_35_7 = x22->vfunc_44();
             *(int32_t*)((char*)(x23) + 0x1c) = ((int32_t)((((int32_t)(vcall_35_7)) + 1)));
             sso_8 = "animation";
@@ -294,11 +306,11 @@ public:
     virtual auto vfunc_50(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
-                auto call_2_1 = sub_d8267c(this);
-                auto call_2_2 = sub_c3e44c(arg1, *(int32_t*)((char*)(*(int64_t*)((char*)(call_2_1) + 0x108)) - 0x4));
+                ZombiePotionProps* props_2_1 = Get_ZombiePotionProps_0xd8267c(this);
+                auto call_2_2 = sub_c3e44c(arg1, *(int32_t*)((char*)(props_2_1->EffectStacks_end) - 0x4));
                 if (((call_2_2) & 1) != 0) {
                     x0 = 0;
                     goto loc_d82838;
@@ -343,54 +355,54 @@ public:
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
     virtual auto vfunc_61(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         GridItemAnimation_vfunc_61_0x76d4dc(this);
-        this->u8_140 = 0;
+        this->m_spawned = 0;
         sub_76d7f8(this);
-        auto call_0_3 = sub_d8267c(this);
-        this->i32_11c = ((int32_t)(*(int32_t*)((char*)(call_0_3) + 0x28)));
+        ZombiePotionProps* props_0_3 = Get_ZombiePotionProps_0xd8267c(this);
+        this->m_healthMax = props_0_3->Hitpoints;
         return sub_10b013c(this, 3);
         // 0xd82638..0xd8267c: 17 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xb304a8 (104 bytes, 26 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_0b04034-0b3ea3c.asm | functions_cpp/libPVZ2_0b04034-0b3ea3c.cpp
-    static auto sub_b304a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x76e578 (16 bytes, 4 instructions, role=secondary_vtable, classCallers=8)
+    // listing: functions_asm/libPVZ2_07585dc-07935e8.asm | functions_cpp/libPVZ2_07585dc-07935e8.cpp
+    auto GridItemCrater_0x10_vfunc_3_0x76e578(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb948(this->i32_114, (-((int32_t)(this->i32_110))));
+        // 0x76e578..0x76e588: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd82204 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto GridItemZombiePotion_getRtClass_0xd82204(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257bdc0) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieGargantuar", call_1_2, g_data_0xb538a8);
-            sub_b53900();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257bdc0));
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584f20) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemZombiePotion", call_1_2, &GridItemZombiePotion_construct_0xd822d4);
+            GridItemZombiePotion_registerClass_0xd82330();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
         }
         return x0;
-        // 0xb304a8..0xb30510: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        // 0xd82204..0xd8226c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xd81c1c (196 bytes, 49 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0xd822d4 (92 bytes, 23 instructions, role=construct, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d81c1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombiePotionProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd81ce8, 400, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0xd81c1c..0xd81ce0: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    auto GridItemZombiePotion_construct_0xd822d4(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(328);
+        sub_76d2f8();
+        *(int64_t*)(call_0_1) = &vtable_GridItemZombiePotion;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_GridItemZombiePotion + 576);
+        *(uint8_t*)((char*)(call_0_1) + 0x140) = 0;
+        return call_0_1;
+        // 0xd822d4..0xd82330: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
-    // helper @ 0xd82330 (204 bytes, 51 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0xd82330 (204 bytes, 51 instructions, role=register, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    static auto sub_d82330(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto GridItemZombiePotion_registerClass_0xd82330(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -399,7 +411,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "GridItemZombiePotion";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xd82404, 328, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &GridItemZombiePotion_buildSymbols_0xd82404, 328, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -407,9 +419,46 @@ public:
         // 0xd82330..0xd823fc: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xd82404 (504 bytes, 126 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto GridItemZombiePotion_buildSymbols_0xd82404(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584f20) = call_1_1;
+            auto call_1_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_1_1->vfunc_8("GridItemZombiePotion", call_1_2, &GridItemZombiePotion_construct_0xd822d4);
+            GridItemZombiePotion_registerClass_0xd82330();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2584f20) = call_3_1;
+            auto call_3_2 = GridItemAnimation_getRtClass_0x76cdbc();
+            call_3_1->vfunc_8("GridItemZombiePotion", call_3_2, &GridItemZombiePotion_construct_0xd822d4);
+            GridItemZombiePotion_registerClass_0xd82330();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2584f20));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "GridItemAnimation";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_0 = "m_spawned";
+        auto vcall_6_2 = arg0->vfunc_7(3, 1);
+        auto vcall_6_3 = arg0->vfunc_13(arg1, sp, 320, vcall_6_2);
+        x0 = (int64_t)(vcall_6_3);
+        return x0;
+        // 0xd82404..0xd825fc: 126 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
     // helper @ 0xd8267c (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
-    auto sub_d8267c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_ZombiePotionProps_0xd8267c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve((this + 296));
         if (x19 != 0) {
@@ -417,6 +466,55 @@ public:
         }
         return x19;
         // 0xd8267c..0xd827d8: 87 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xd83190 (388 bytes, 97 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto sub_d83190(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0;
+        int64_t local_0 = 0, local_30 = 0, local_8 = 0;
+        x19 = (int64_t)RtWeakPtr_Resolve((arg0 + 312));
+        std::string sso_18 = "animation2";
+        local_8 = 0;
+        local_0 = 0;
+        x19->vfunc_13(&sso_18, 1, 0, sp);
+        x0 = (int64_t)(local_0);
+        if (x0 != 0) {
+            local_8 = (int64_t)(x0);
+            operator_delete@plt(x0);
+        }
+        auto call_8_1 = RtWeakPtr_Reset_0x14d9154(&local_30);
+        x0 = (int64_t)(call_8_1);
+        return x0;
+        // 0xd83190..0xd83314: 97 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 19 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xd8347c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto GridItemZombiePotion_0x10_vfunc_0_0xd8347c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        // 0xd8347c..0xd83484: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd83484 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    auto GridItemZombiePotion_0x10_vfunc_1_0xd83484(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xd83484..0xd834ac: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xd834ac (28 bytes, 7 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0d50c64-0d8b960.asm | functions_cpp/libPVZ2_0d50c64-0d8b960.cpp
+    static auto sub_d834ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
+        }
+        return ((auto(*)(...))(x2))(x0);
+        // 0xd834ac..0xd834c8: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (68 slots of 0x242f540) ---

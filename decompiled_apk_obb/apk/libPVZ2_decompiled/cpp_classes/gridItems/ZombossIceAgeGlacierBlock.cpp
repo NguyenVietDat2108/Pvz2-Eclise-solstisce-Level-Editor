@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombossIceAgeGlacierBlock | VTable: 0x24035a8 (71 virtual slots) | type_info 0x2403810
+// Class: ZombossIceAgeGlacierBlock | VTable: 0x24035a8 (71 virtual slots) | type_info 0x2403810 | sizeof: 0x160 (352 bytes)
 // C++ name: ZombossIceAgeGlacierBlock
 // Inheritance (RTTI primary bases): ZombossIceAgeGlacierBlock -> GridItemBreakableTarget -> GridItemAnimation -> GridItem -> BoardEntity -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: gridItems (RTTI root GridItem)
@@ -9,6 +9,29 @@
 
 class ZombossIceAgeGlacierBlock : public GridItemBreakableTarget {
 public:
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (GridItem :: AttachedEffectManager, default={"m_nodes":[]})
+    int32_t m_collisionRect; // +0x58 (BoardEntity :: Rect, default={"mX":0,"mY":0,"mWidth":0,"mHeight":0})
+    int32_t m_boardEntityFlags; // +0x68 (BoardEntity :: long, default=0)
+    uint64_t m_componentRunner; // +0x70 (BoardEntity :: RtWeakPtr<ComponentRunner>)
+    int64_t m_conditionTracker; // +0x80 (GridItem :: GridItemConditionTracker)
+    uint64_t m_type; // +0x110 (GridItem :: RtWeakPtr<RtObject>)
+    float m_health; // +0x118 (GridItem :: float)
+    float m_healthMax; // +0x11c (GridItem :: float)
+    int64_t m_gridLocation; // +0x120 (GridItem :: Point, default={"mX":0,"mY":0})
+    bool m_hasLinkedAnimRig; // +0x130 (GridItemAnimation :: bool, default=false)
+    uint64_t m_animRig; // +0x138 (GridItemAnimation :: RtWeakPtr<RtObject>)
+    float m_lastTookDamage; // +0x150 (GridItemBreakableTarget :: float)
+    bool m_playingTakeDamageAnim; // +0x154 (GridItemBreakableTarget :: bool, default=false)
+    bool m_playingDeathAnim; // +0x155 (GridItemBreakableTarget :: bool, default=false)
+    bool m_hasPlayedFinalBreakEffect; // +0x156 (GridItemBreakableTarget :: bool, default=false)
+    bool m_isControlled; // +0x157 (GridItemBreakableTarget :: bool, default=false)
+    int32_t m_damagePhase; // +0x158 (GridItemBreakableTarget :: long, default=-1)
+
     // vtable[0] @ 0xb924e0 (104 bytes, 26 instructions)
     // strings: ["ZombossIceAgeGlacierBlock"]
     // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
@@ -16,11 +39,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x257ce70) = call_1_1;
-            auto call_1_2 = sub_1328a54();
-            call_1_1->vfunc_8("ZombossIceAgeGlacierBlock", call_1_2, g_data_0xb92548);
-            sub_b925a0();
+            auto call_1_2 = GridItemBreakableTarget_getRtClass_0x1328a54();
+            call_1_1->vfunc_8("ZombossIceAgeGlacierBlock", call_1_2, &ZombossIceAgeGlacierBlock_construct_0xb92548);
+            ZombossIceAgeGlacierBlock_registerClass_0xb925a0();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
         }
         return x0;
@@ -59,9 +82,37 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xb925a0 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xb92478 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
-    static auto sub_b925a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombossIceAgeGlacierBlock_getRtClass_0xb92478(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ce70) = call_1_1;
+            auto call_1_2 = GridItemBreakableTarget_getRtClass_0x1328a54();
+            call_1_1->vfunc_8("ZombossIceAgeGlacierBlock", call_1_2, &ZombossIceAgeGlacierBlock_construct_0xb92548);
+            ZombossIceAgeGlacierBlock_registerClass_0xb925a0();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        }
+        return x0;
+        // 0xb92478..0xb924e0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xb92548 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    auto ZombossIceAgeGlacierBlock_construct_0xb92548(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(352);
+        sub_13294e8();
+        *(int64_t*)(call_0_1) = &vtable_ZombossIceAgeGlacierBlock;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ZombossIceAgeGlacierBlock + 600);
+        return call_0_1;
+        // 0xb92548..0xb925a0: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xb925a0 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    static auto ZombossIceAgeGlacierBlock_registerClass_0xb925a0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -77,7 +128,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0x9) = *(__int128*)((char*)("ZombossIceAgeGlacierBlock") + 0x9);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombossIceAgeGlacierBlock");
                 *(uint8_t*)((char*)(call_2_1) + 0x19) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xb92688, 352, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombossIceAgeGlacierBlock_buildSymbols_0xb92688, 352, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -87,6 +138,83 @@ public:
         }
         return x0;
         // 0xb925a0..0xb92680: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xb92688 (404 bytes, 101 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0b79470-0bb40f0.asm | functions_cpp/libPVZ2_0b79470-0bb40f0.cpp
+    static auto ZombossIceAgeGlacierBlock_buildSymbols_0xb92688(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ce70) = call_1_1;
+            auto call_1_2 = GridItemBreakableTarget_getRtClass_0x1328a54();
+            call_1_1->vfunc_8("ZombossIceAgeGlacierBlock", call_1_2, &ZombossIceAgeGlacierBlock_construct_0xb92548);
+            ZombossIceAgeGlacierBlock_registerClass_0xb925a0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x257ce70) = call_3_1;
+            auto call_3_2 = GridItemBreakableTarget_getRtClass_0x1328a54();
+            call_3_1->vfunc_8("ZombossIceAgeGlacierBlock", call_3_2, &ZombossIceAgeGlacierBlock_construct_0xb92548);
+            ZombossIceAgeGlacierBlock_registerClass_0xb925a0();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x257ce70));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_4_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("GridItemBreakableTarget") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("GridItemBreakableTarget");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(sp);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
+        return x0;
+        // 0xb92688..0xb9281c: 101 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xc0b90c (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto ZombossIceAgeGlacierBlock_0x10_vfunc_0_0xc0b90c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        // 0xc0b90c..0xc0b914: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xc0b914 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_0beeb40-0c2961c.asm | functions_cpp/libPVZ2_0beeb40-0c2961c.cpp
+    auto ZombossIceAgeGlacierBlock_0x10_vfunc_1_0xc0b914(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        GridItemAnimation_vfunc_2_0x76d350((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0xc0b914..0xc0b93c: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13294e8 (80 bytes, 20 instructions, role=helper_d1, classCallers=14)
+    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
+    static auto sub_13294e8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = sub_76d2f8(arg0);
+        *(int64_t*)(arg0) = &vtable_GridItemBreakableTarget;
+        *(int64_t*)((char*)(arg0) + 0x10) = (&vtable_GridItemBreakableTarget + 600);
+        *(__int128*)((char*)(arg0) + 0x140) = *(__int128*)(&g_data_0x1c2a010) /* rodata 0x1c2a010: f32x4={0.0f, 0.0f, 1.0f, 1.0f} */;
+        *(double*)((arg0 + 340)) = simd_splat_imm(0xffffffff00000000);
+        return call_0_1;
+        // 0x13294e8..0x1329538: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1329550 (24 bytes, 6 instructions, role=secondary_vtable, classCallers=6)
+    // listing: functions_asm/libPVZ2_131e110-1358a9c.asm | functions_cpp/libPVZ2_131e110-1358a9c.cpp
+    auto GridItemEntityTargeting_0x10_vfunc_3_0x1329550(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return sub_abb938(401000, this->i32_114, (-((int32_t)(this->i32_110))));
+        // 0x1329550..0x1329568: 6 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (71 slots of 0x24035a8) ---

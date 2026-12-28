@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: DangerRoomSandstormDesigner | VTable: 0x2491280 (23 virtual slots) | type_info 0x2491340
+// Class: DangerRoomSandstormDesigner | VTable: 0x2491280 (23 virtual slots) | type_info 0x2491340 | sizeof: 0x60 (96 bytes)
 // C++ name: DangerRoomSandstormDesigner
 // Inheritance (RTTI primary bases): DangerRoomSandstormDesigner -> DangerRoomLevelDesigner -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,17 +8,31 @@
 
 class DangerRoomSandstormDesigner : public DangerRoomLevelDesigner {
 public:
-    // Member Fields (11 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_28; // +0x28
-    float f32_2c; // +0x2c
-    float f32_30; // +0x30
-    float f32_34; // +0x34
-    uint8_t u8_38; // +0x38
-    float f32_3c; // +0x3c
-    float f32_40; // +0x40
-    uint8_t u8_44; // +0x44
+    // Member Fields (25 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    uint8_t BaseSandstormCount; // +0x28 (DangerRoomSandstormDesigner :: unsigned char, default=0)
+    float BaseSandstormCountPerLevel; // +0x2c (DangerRoomSandstormDesigner :: float, default=0.5)
+    float MinSandstormCountPerLevel; // +0x30 (DangerRoomSandstormDesigner :: float, default=0.1)
+    float MaxSandstormsPerFlagWave; // +0x34 (DangerRoomSandstormDesigner :: float, default=4)
+    uint8_t BaseSandstormZombiesCount; // +0x38 (DangerRoomSandstormDesigner :: unsigned char, default=1)
+    float BaseSandstormZombiesCountPerLevel; // +0x3c (DangerRoomSandstormDesigner :: float, default=1)
+    float MinSandstormZombiesCountPerLevel; // +0x40 (DangerRoomSandstormDesigner :: float, default=0.2)
+    uint8_t MaxSandstormZombies; // +0x44 (DangerRoomSandstormDesigner :: unsigned char, default=20)
+    uint8_t MinStartingSandstormSpawnCol; // +0x45 (DangerRoomSandstormDesigner :: unsigned char, default=2)
+    uint8_t MaxStartingSandstormSpawnCol; // +0x46 (DangerRoomSandstormDesigner :: unsigned char, default=9)
+    float MaxStartingSandstormSpawnColOffsetPerLevel; // +0x48 (DangerRoomSandstormDesigner :: float, default=-0.5)
+    uint8_t MinEndingSandstormSpawnCol; // +0x4c (DangerRoomSandstormDesigner :: unsigned char, default=5)
+    uint8_t MaxEndingSandstormSpawnCol; // +0x4d (DangerRoomSandstormDesigner :: unsigned char, default=9)
+    float MaxEndingSandstormSpawnColOffsetPerLevel; // +0x50 (DangerRoomSandstormDesigner :: float, default=-0.2)
+    bool UseBandedSandstormSpawnColumns; // +0x54 (DangerRoomSandstormDesigner :: bool, default=false)
+    uint8_t MinSpawnColumnBandCenter; // +0x55 (DangerRoomSandstormDesigner :: unsigned char, default=2)
+    uint8_t MaxSpawnColumnBandCenter; // +0x56 (DangerRoomSandstormDesigner :: unsigned char, default=8)
+    uint8_t MinSpawnColumnBandWidth; // +0x57 (DangerRoomSandstormDesigner :: unsigned char, default=2)
+    uint8_t MaxSpawnColumnBandWidth; // +0x58 (DangerRoomSandstormDesigner :: unsigned char, default=5)
+    uint8_t MinSpawnColumn; // +0x59 (DangerRoomSandstormDesigner :: unsigned char, default=0)
+    uint8_t MaxSpawnColumn; // +0x5a (DangerRoomSandstormDesigner :: unsigned char, default=8)
     uint8_t u8_5b; // +0x5b
 
     // vtable[0] @ 0x10be680 (104 bytes, 26 instructions)
@@ -28,11 +42,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x258a4c0));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x258a4c0) = call_1_1;
-            auto call_1_2 = sub_1315e98();
-            call_1_1->vfunc_8("DangerRoomSandstormDesigner", call_1_2, g_data_0x10be6e8);
-            sub_10be7ac();
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomSandstormDesigner", call_1_2, &DangerRoomSandstormDesigner_construct_0x10be6e8);
+            DangerRoomSandstormDesigner_registerClass_0x10be7ac();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x258a4c0));
         }
         return x0;
@@ -51,9 +65,9 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -63,12 +77,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_10bfba4;
             }
             x0 = (int64_t)(x20);
             loc_10bfba4:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         GameObject_vfunc_2_0x8ae3f4(this);
@@ -85,25 +99,25 @@ public:
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_8 = 0;
         s0 = (float)(simd_scvtf(*(float*)(arg1))); // 0x10bf45c
         auto v0_1 = ((int32_t)(((int32_t)(*(int32_t*)((char*)(arg2) + 0x60)))) / (int32_t)(((int32_t)(*(int32_t*)((char*)(arg2) + 0x40)))));
-        s1 = (float)(simd_ucvtf(this->u8_28)); // 0x10bf478
-        auto v0_2 = ((((int32_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->f32_34))))))) > ((int32_t)(((int32_t)(((this->f32_30 * s0) + s1)))))) ? ((int32_t)(((int32_t)(((this->f32_30 * s0) + s1))))) : ((int32_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->f32_34))))))));
-        auto v0_3 = ((((int32_t)(((int32_t)((this->f32_2c * s0))))) < ((int32_t)(((int32_t)((this->f32_34 * ((float)((int32_t)(((int32_t)(v0_1))))))))))) ? ((int32_t)(((int32_t)((this->f32_2c * s0))))) : ((int32_t)(((int32_t)((this->f32_34 * ((float)((int32_t)(((int32_t)(v0_1)))))))))));
+        s1 = (float)(simd_ucvtf(this->BaseSandstormCount)); // 0x10bf478
+        auto v0_2 = ((((int32_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->MaxSandstormsPerFlagWave))))))) > ((int32_t)(((int32_t)(((this->MinSandstormCountPerLevel * s0) + s1)))))) ? ((int32_t)(((int32_t)(((this->MinSandstormCountPerLevel * s0) + s1))))) : ((int32_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->MaxSandstormsPerFlagWave))))))));
+        auto v0_3 = ((((int32_t)(((int32_t)((this->BaseSandstormCountPerLevel * s0))))) < ((int32_t)(((int32_t)((this->MaxSandstormsPerFlagWave * ((float)((int32_t)(((int32_t)(v0_1))))))))))) ? ((int32_t)(((int32_t)((this->BaseSandstormCountPerLevel * s0))))) : ((int32_t)(((int32_t)((this->MaxSandstormsPerFlagWave * ((float)((int32_t)(((int32_t)(v0_1)))))))))));
         auto v0_4 = (((int32_t)((1 - ((int32_t)(v0_2))))) + ((int32_t)(((((int32_t)(v0_2)) < ((int32_t)(v0_3))) ? ((int32_t)(v0_3)) : ((int32_t)(v0_2))))));
-        auto call_0_5 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), v0_4, (this->f32_2c * s0), ((this->f32_30 * s0) + s1), (this->f32_34 * ((float)((int32_t)(((int32_t)(v0_1)))))), this->f32_34);
+        auto call_0_5 = sub_1557fc0(*(int64_t*)((char*)(arg1) + 0x8), v0_4, (this->BaseSandstormCountPerLevel * s0), ((this->MinSandstormCountPerLevel * s0) + s1), (this->MaxSandstormsPerFlagWave * ((float)((int32_t)(((int32_t)(v0_1)))))), this->MaxSandstormsPerFlagWave);
         x0 = (int64_t)(call_0_5);
         x21 = (int64_t)(((int32_t)(call_0_5)));
         x22 = (int64_t)(this);
-        x24 = (int64_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->f32_34))))));
-        x25 = (int64_t)(((int32_t)(((this->f32_30 * s0) + s1))));
+        x24 = (int64_t)((((int32_t)(v0_1)) * ((int32_t)(((int32_t)(this->MaxSandstormsPerFlagWave))))));
+        x25 = (int64_t)(((int32_t)(((this->MinSandstormCountPerLevel * s0) + s1))));
         x26 = (int64_t)((((int32_t)(v0_2)) + ((int32_t)(((int32_t)(call_0_5))))));
         if (((int32_t)((((int32_t)(v0_2)) + ((int32_t)(((int32_t)(x0))))))) >= 1) {
             *(double*)(&local_30) = 1.90979621187e-313;
             s1 = (float)(simd_scvtf(*(float*)(arg1))); // 0x10bf4fc
-            s0 = (float)(simd_ucvtf(this->u8_38)); // 0x10bf500
-            auto v1_1 = ((((int32_t)(((int32_t)(((this->f32_40 * s1) + s0))))) < ((int32_t)(this->u8_44))) ? ((int32_t)(((int32_t)(((this->f32_40 * s1) + s0))))) : ((int32_t)(this->u8_44)));
-            auto v1_2 = ((((int32_t)(((int32_t)((this->f32_3c * s1))))) < ((int32_t)(this->u8_44))) ? ((int32_t)(((int32_t)((this->f32_3c * s1))))) : ((int32_t)(this->u8_44)));
+            s0 = (float)(simd_ucvtf(this->BaseSandstormZombiesCount)); // 0x10bf500
+            auto v1_1 = ((((int32_t)(((int32_t)(((this->MinSandstormZombiesCountPerLevel * s1) + s0))))) < ((int32_t)(this->MaxSandstormZombies))) ? ((int32_t)(((int32_t)(((this->MinSandstormZombiesCountPerLevel * s1) + s0))))) : ((int32_t)(this->MaxSandstormZombies)));
+            auto v1_2 = ((((int32_t)(((int32_t)((this->BaseSandstormZombiesCountPerLevel * s1))))) < ((int32_t)(this->MaxSandstormZombies))) ? ((int32_t)(((int32_t)((this->BaseSandstormZombiesCountPerLevel * s1))))) : ((int32_t)(this->MaxSandstormZombies)));
             local_28 = (int64_t)(((int32_t)(v1_1)));
-            sub_10bf794(this, arg1, &local_28, (this->f32_3c * s1), s1, (this->f32_40 * s1));
+            sub_10bf794(this, arg1, &local_28, (this->BaseSandstormZombiesCountPerLevel * s1), s1, (this->MinSandstormZombiesCountPerLevel * s1));
             sub_10bf888(&local_28, *(int64_t*)((char*)(arg1) + 0x8), /* sret_x8= */ &local_10);
             x0 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)((char*)(arg2) + 0x30)) - 0x10));
             x27 = (int64_t)(*(int64_t*)((char*)(arg2) + 0x30));
@@ -192,7 +206,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=11)
+    // helper @ 0x8db024 (496 bytes, 124 instructions, role=helper_d1, classCallers=12)
     // listing: functions_asm/libPVZ2_08b8dfc-08f3948.asm | functions_cpp/libPVZ2_08b8dfc-08f3948.cpp
     static auto sub_8db024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x9 = 0, x19 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0, x26 = 0;
@@ -259,116 +273,51 @@ public:
         // 0x8db024..0x8db214: 124 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 16 stack-frame save/restore/adjust; 26 basic blocks (3 unwind)
     }
 
-    // helper @ 0xa7359c (104 bytes, 26 instructions, role=helper_d2, classCallers=1)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a7359c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2577d88) = call_1_1;
-            auto call_1_2 = sub_8d0554();
-            call_1_1->vfunc_8("StormZombieSpawnerProps", call_1_2, g_data_0xa7366c);
-            sub_a736f0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d88));
-        }
-        return x0;
-        // 0xa7359c..0xa73604: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xa736f0 (828 bytes, 207 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a736f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x8 = 0, x19 = 0, x21 = 0;
-        int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_30 = 0, local_38 = 0, local_8 = 0;
-        local_20 = 0;
-        local_20 = 18;
-        local_30 = 0;
-        local_8 = 0;
-        local_10 = 0;
-        local_18 = 0;
-        std::string sso_20 = "sandstorm";
-        local_38 = 0;
-        sub_5baa34(&local_8, &sso_20);
-        sso_20 = "snowstorm";
-        local_38 = 1;
-        x8 = (int64_t)(local_10);
-        if ((uint64_t)(x8) < (uint64_t)(local_18)) {
-            *(int64_t*)((char*)(x8) + 0x10) = local_30;
-            *(__int128*)(x8) = *(__int128*)(&sso_20);
-            local_20 = 0;
-            *(int32_t*)((char*)(x8) + 0x18) = ((int32_t)(local_38));
-            local_10 = (int64_t)((local_10 + 32));
-        } else {
-            sub_5baa34(&local_8, &local_20);
-            if (((local_20) & 1) != 0) {
-                operator_delete@plt(local_30);
-            }
-        }
-        auto call_6_1 = sub_1624024();
-        if (call_6_1 != 0) {
-            auto call_7_1 = sub_162413c();
-            x0 = (int64_t)(call_7_1);
-            if (x0 != 0) {
-                sso_20 = "StormType";
-                x0->vfunc_6(&sso_20, &local_8, 0);
-            }
-        }
-        if (x19 != 0) {
-            x8 = (int64_t)(local_10);
-            if (x8 != x19) {
-                x21 = (int64_t)(x8);
-                do {
-                    x21 = (int64_t)((x21 - 0x20));
-                    if ((((int32_t)(*(uint8_t*)(x21))) & 1) != 0) {
-                        operator_delete@plt(*(int64_t*)((char*)(x8) - 0x10));
-                    }
-                    x8 = (int64_t)(x21);
-                } while (x19 != x8);
-                x0 = (int64_t)(local_8);
-                goto loc_a73888;
-            }
-            x0 = (int64_t)(x19);
-            loc_a73888:
-            operator_delete@plt(x0);
-        }
-        auto call_19_1 = sub_1624024();
-        if (call_19_1 != 0) {
-            auto call_20_1 = sub_162413c();
-            x0 = (int64_t)(call_20_1);
-            if (x0 != 0) {
-                sso_20 = "StormZombieInstruction";
-                x0->vfunc_5(&sso_20, g_data_0xa73a34, 16, 0);
-            }
-        }
-        auto call_23_1 = sub_1624024();
-        x0 = (int64_t)(call_23_1);
-        if (x0 != 0) {
-            auto call_24_1 = sub_162413c();
-            x0 = (int64_t)(call_24_1);
-            x19 = (int64_t)(call_24_1);
-            if (x0 != 0) {
-                auto call_25_1 = operator_new@plt(32);
-                local_30 = (int64_t)(call_25_1);
-                *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_25_1) + 0xf) = *(int64_t*)((char*)("StormZombieSpawnerProps") + 0xf);
-                *(__int128*)(call_25_1) = *(__int128*)("StormZombieSpawnerProps");
-                *(uint8_t*)((char*)(call_25_1) + 0x17) = 0;
-                auto vcall_25_2 = x19->vfunc_5(&local_20, g_data_0xa73c44, 144, 0);
-                x0 = (int64_t)(vcall_25_2);
-                if (((local_20) & 1) != 0) {
-                    auto call_26_1 = operator_delete@plt(local_30);
-                    x0 = (int64_t)(call_26_1);
-                }
-            }
-        }
-        return x0;
-        // 0xa736f0..0xa73a2c: 207 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 49 basic blocks (4 unwind)
-    }
-
-    // helper @ 0x10be7ac (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x10be618 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10be7ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto DangerRoomSandstormDesigner_getRtClass_0x10be618(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x258a4c0));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x258a4c0) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomSandstormDesigner", call_1_2, &DangerRoomSandstormDesigner_construct_0x10be6e8);
+            DangerRoomSandstormDesigner_registerClass_0x10be7ac();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x258a4c0));
+        }
+        return x0;
+        // 0x10be618..0x10be680: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x10be6e8 (196 bytes, 49 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    auto DangerRoomSandstormDesigner_construct_0x10be6e8(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(96);
+        sub_8ae3a8();
+        *(int32_t*)((char*)(call_0_1) + 0x34) = 0x40800000;
+        *(uint8_t*)((char*)(call_0_1) + 0x38) = 1;
+        *(float*)((char*)(call_0_1) + 0x2c) = 0.5f;
+        *(float*)((char*)(call_0_1) + 0x30) = 0.1f;
+        *(uint16_t*)((char*)(call_0_1) + 0x44) = 532;
+        *(uint8_t*)((char*)(call_0_1) + 0x46) = 9;
+        *(int32_t*)((char*)(call_0_1) + 0x48) = 0xbf000000;
+        *(uint16_t*)((char*)(call_0_1) + 0x4c) = 2309;
+        *(int64_t*)((char*)(call_0_1) + 0x50) = 0x2080200be4ccccd;
+        *(int64_t*)(call_0_1) = &vtable_DangerRoomSandstormDesigner;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(uint8_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(double*)((char*)(call_0_1) + 0x3c) = 1.3411048258027414e-8 /* rodata 0x1c11e18: f32x2={1.0f, 0.2f} */;
+        *(int32_t*)((char*)(call_0_1) + 0x58) = 0x3080005;
+        return call_0_1;
+        // 0x10be6e8..0x10be7ac: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10be7ac (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto DangerRoomSandstormDesigner_registerClass_0x10be7ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -384,7 +333,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xb) = *(__int128*)((char*)("DangerRoomSandstormDesigner") + 0xb);
                 *(__int128*)(call_2_1) = *(__int128*)("DangerRoomSandstormDesigner");
                 *(uint8_t*)((char*)(call_2_1) + 0x1b) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x10be894, 96, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &DangerRoomSandstormDesigner_buildSymbols_0x10be894, 96, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -394,6 +343,256 @@ public:
         }
         return x0;
         // 0x10be7ac..0x10be88c: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x10be894 (2944 bytes, 736 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
+    static auto DangerRoomSandstormDesigner_buildSymbols_0x10be894(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x258a4c0));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x4c0) = call_1_1;
+            auto call_1_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_1_1->vfunc_8("DangerRoomSandstormDesigner", call_1_2, &DangerRoomSandstormDesigner_construct_0x10be6e8);
+            DangerRoomSandstormDesigner_registerClass_0x10be7ac();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x4c0));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x4c0));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x4c0) = call_3_1;
+            auto call_3_2 = DangerRoomLevelDesigner_getRtClass_0x1315e98();
+            call_3_1->vfunc_8("DangerRoomSandstormDesigner", call_3_2, &DangerRoomSandstormDesigner_construct_0x10be6e8);
+            DangerRoomSandstormDesigner_registerClass_0x10be7ac();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x4c0));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        auto call_4_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_4_1);
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
+        *(int64_t*)((char*)(call_4_1) + 0xf) = *(int64_t*)((char*)("DangerRoomLevelDesigner") + 0xf);
+        *(__int128*)(call_4_1) = *(__int128*)("DangerRoomLevelDesigner");
+        *(uint8_t*)((char*)(call_4_1) + 0x17) = 0;
+        auto vcall_4_2 = arg0->vfunc_11(&local_40);
+        auto vcall_4_3 = vcall_4_2->vfunc_13();
+        x21 = (int64_t)(vcall_4_3);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        arg0->vfunc_12(arg1, x21, 0);
+        std::string sso_40 = "BaseSandstormCount";
+        auto vcall_6_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &sso_40, 40, vcall_6_2);
+        auto call_8_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_8_1);
+        *(__int128*)(&local_30) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da60: i32x4={33, 0, 26, 0} */;
+        *(__int128*)((char*)(call_8_1) + 0xa) = *(__int128*)((char*)("BaseSandstormCountPerLevel") + 0xa);
+        *(__int128*)(call_8_1) = *(__int128*)("BaseSandstormCountPerLevel");
+        *(uint8_t*)((char*)(call_8_1) + 0x1a) = 0;
+        auto vcall_8_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 44, vcall_8_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_10_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_10_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_10_1) + 0x9) = *(__int128*)((char*)("MinSandstormCountPerLevel") + 0x9);
+        *(__int128*)(call_10_1) = *(__int128*)("MinSandstormCountPerLevel");
+        *(uint8_t*)((char*)(call_10_1) + 0x19) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        auto vcall_10_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 48, vcall_10_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_12_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_12_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_12_1) + 0x10) = *(int64_t*)((char*)("MaxSandstormsPerFlagWave") + 0x10);
+        *(__int128*)(call_12_1) = *(__int128*)("MaxSandstormsPerFlagWave");
+        *(uint8_t*)((char*)(call_12_1) + 0x18) = 0;
+        *(__int128*)(&local_10) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        auto vcall_12_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 52, vcall_12_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_14_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_14_1);
+        *(__int128*)((char*)(call_14_1) + 0x9) = *(__int128*)((char*)("BaseSandstormZombiesCount") + 0x9);
+        *(__int128*)(call_14_1) = *(__int128*)("BaseSandstormZombiesCount");
+        *(__int128*)(&local_40) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_14_1) + 0x19) = 0;
+        auto vcall_14_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 56, vcall_14_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_16_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_16_1);
+        *(uint8_t*)((char*)(call_16_1) + 0x20) = 108;
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8cac0: i32x4={49, 0, 33, 0} */;
+        *(__int128*)(call_16_1) = *(__int128*)("BaseSandstormZombiesCountPerLevel");
+        *(__int128*)((char*)(call_16_1) + 0x10) = *(__int128*)((char*)("BaseSandstormZombiesCountPerLevel") + 0x10);
+        *(uint8_t*)((char*)(call_16_1) + 0x21) = 0;
+        auto vcall_16_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 60, vcall_16_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_18_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_18_1);
+        *(uint8_t*)((char*)(call_18_1) + 0x20) = 0;
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8e390: i32x4={49, 0, 32, 0} */;
+        *(__int128*)(call_18_1) = *(__int128*)("MinSandstormZombiesCountPerLevel");
+        *(__int128*)((char*)(call_18_1) + 0x10) = *(__int128*)((char*)("MinSandstormZombiesCountPerLevel") + 0x10);
+        auto vcall_18_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 64, vcall_18_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "MaxSandstormZombies";
+        auto vcall_20_1 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &sso_40, 68, vcall_20_1);
+        auto call_22_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_22_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
+        *(__int128*)((char*)(call_22_1) + 0xc) = *(__int128*)((char*)("MinStartingSandstormSpawnCol") + 0xc);
+        *(__int128*)(call_22_1) = *(__int128*)("MinStartingSandstormSpawnCol");
+        *(uint8_t*)((char*)(call_22_1) + 0x1c) = 0;
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cbe0: i32x4={33, 0, 28, 0} */;
+        auto vcall_22_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 69, vcall_22_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_24_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_24_1);
+        *(__int128*)((char*)(call_24_1) + 0xc) = *(__int128*)((char*)("MaxStartingSandstormSpawnCol") + 0xc);
+        *(__int128*)(call_24_1) = *(__int128*)("MaxStartingSandstormSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_0);
+        *(uint8_t*)((char*)(call_24_1) + 0x1c) = 0;
+        auto vcall_24_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 70, vcall_24_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_26_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_26_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b9d6e0: i32x4={49, 0, 42, 0} */;
+        *(__int128*)((char*)(call_26_1) + 0x1a) = *(__int128*)((char*)("MaxStartingSandstormSpawnColOffsetPerLevel") + 0x1a);
+        *(__int128*)(call_26_1) = *(__int128*)("MaxStartingSandstormSpawnColOffsetPerLevel");
+        *(__int128*)((char*)(call_26_1) + 0x10) = *(__int128*)((char*)("MaxStartingSandstormSpawnColOffsetPerLevel") + 0x10);
+        *(uint8_t*)((char*)(call_26_1) + 0x2a) = 0;
+        auto vcall_26_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 72, vcall_26_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_28_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_28_1);
+        *(__int128*)((char*)(call_28_1) + 0xa) = *(__int128*)((char*)("MinEndingSandstormSpawnCol") + 0xa);
+        *(__int128*)(call_28_1) = *(__int128*)("MinEndingSandstormSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_30);
+        *(uint8_t*)((char*)(call_28_1) + 0x1a) = 0;
+        auto vcall_28_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 76, vcall_28_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_30_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_30_1);
+        *(__int128*)((char*)(call_30_1) + 0xa) = *(__int128*)((char*)("MaxEndingSandstormSpawnCol") + 0xa);
+        *(__int128*)(call_30_1) = *(__int128*)("MaxEndingSandstormSpawnCol");
+        *(__int128*)(&local_40) = *(__int128*)(&local_30);
+        *(uint8_t*)((char*)(call_30_1) + 0x1a) = 0;
+        auto vcall_30_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 77, vcall_30_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_32_1 = operator_new@plt(48);
+        local_50 = (int64_t)(call_32_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"1") /* rodata 0x1b8f160: i32x4={49, 0, 40, 0} */;
+        *(int64_t*)((char*)(call_32_1) + 0x20) = *(int64_t*)((char*)("MaxEndingSandstormSpawnColOffsetPerLevel") + 0x20);
+        *(__int128*)(call_32_1) = *(__int128*)("MaxEndingSandstormSpawnColOffsetPerLevel");
+        *(__int128*)((char*)(call_32_1) + 0x10) = *(__int128*)((char*)("MaxEndingSandstormSpawnColOffsetPerLevel") + 0x10);
+        *(uint8_t*)((char*)(call_32_1) + 0x28) = 0;
+        auto vcall_32_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 80, vcall_32_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_34_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_34_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8ce60: i32x4={33, 0, 30, 0} */;
+        *(__int128*)((char*)(call_34_1) + 0xe) = *(__int128*)((char*)("UseBandedSandstormSpawnColumns") + 0xe);
+        *(__int128*)(call_34_1) = *(__int128*)("UseBandedSandstormSpawnColumns");
+        *(uint8_t*)((char*)(call_34_1) + 0x1e) = 0;
+        auto vcall_34_2 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_40, 84, vcall_34_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_36_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_36_1);
+        *(int64_t*)((char*)(call_36_1) + 0x10) = *(int64_t*)((char*)("MinSpawnColumnBandCenter") + 0x10);
+        *(__int128*)(call_36_1) = *(__int128*)("MinSpawnColumnBandCenter");
+        *(__int128*)(&local_40) = *(__int128*)(&local_10);
+        *(uint8_t*)((char*)(call_36_1) + 0x18) = 0;
+        auto vcall_36_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 85, vcall_36_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_38_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_38_1);
+        *(int64_t*)((char*)(call_38_1) + 0x10) = *(int64_t*)((char*)("MaxSpawnColumnBandCenter") + 0x10);
+        *(__int128*)(call_38_1) = *(__int128*)("MaxSpawnColumnBandCenter");
+        *(__int128*)(&local_40) = *(__int128*)(&local_10);
+        *(uint8_t*)((char*)(call_38_1) + 0x18) = 0;
+        auto vcall_38_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 86, vcall_38_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_40_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_40_1);
+        *(int64_t*)((char*)(call_40_1) + 0xf) = *(int64_t*)((char*)("MinSpawnColumnBandWidth") + 0xf);
+        *(__int128*)(call_40_1) = *(__int128*)("MinSpawnColumnBandWidth");
+        *(__int128*)(&local_40) = *(__int128*)(&local_20);
+        *(uint8_t*)((char*)(call_40_1) + 0x17) = 0;
+        auto vcall_40_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 87, vcall_40_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        auto call_42_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_42_1);
+        *(int64_t*)((char*)(call_42_1) + 0xf) = *(int64_t*)((char*)("MaxSpawnColumnBandWidth") + 0xf);
+        *(__int128*)(call_42_1) = *(__int128*)("MaxSpawnColumnBandWidth");
+        *(__int128*)(&local_40) = *(__int128*)(&local_20);
+        *(uint8_t*)((char*)(call_42_1) + 0x17) = 0;
+        auto vcall_42_2 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &local_40, 88, vcall_42_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "MinSpawnColumn";
+        auto vcall_44_1 = arg0->vfunc_7(7, 1);
+        arg0->vfunc_13(arg1, &sso_40, 89, vcall_44_1);
+        sso_40 = "MaxSpawnColumn";
+        auto vcall_46_1 = arg0->vfunc_7(7, 1);
+        auto vcall_46_2 = arg0->vfunc_13(arg1, &sso_40, 90, vcall_46_1);
+        x0 = (int64_t)(vcall_46_2);
+        return x0;
+        // 0x10be894..0x10bf414: 736 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 74 basic blocks (20 unwind)
     }
 
     // helper @ 0x10bf794 (244 bytes, 61 instructions, role=helper_d1, classCallers=1)
@@ -436,7 +635,7 @@ public:
     static auto sub_10bf888(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_8 = 0;
-        auto call_0_1 = sub_a7359c(arg0);
+        auto call_0_1 = StormZombieSpawnerProps_getRtClass_0xa7359c(arg0);
         auto call_0_2 = sub_8ae4cc(call_0_1, 79, 1);
         *(int64_t*)((char*)(call_0_2) + 0x80) = *(int64_t*)((char*)(arg0) + 0x8);
         auto call_0_3 = sub_1557fc0(arg1, 4);

@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantTypeIntensiveCarrot | VTable: 0x24503b8 (18 virtual slots) | type_info 0x2450450
+// Class: PlantTypeIntensiveCarrot | VTable: 0x24503b8 (18 virtual slots) | type_info 0x2450450 | sizeof: 0x118 (280 bytes)
 // C++ name: PlantTypeIntensiveCarrot
 // Inheritance (RTTI primary bases): PlantTypeIntensiveCarrot -> PlantType -> ObjectTypeDescriptor -> Sexy::RtObject
 // Output group: plants (RTTI root PlantType)
@@ -8,8 +8,30 @@
 
 class PlantTypeIntensiveCarrot : public PlantType {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    int64_t ptr_18; // +0x18
+    // Member Fields (23 RtClass / accessed offsets):
+    void* TypeName; // +0x8 (ObjectTypeDescriptor :: std::string, default="")
+    char* TypeName_data; // +0x18 (ObjectTypeDescriptor::TypeName.__data_ :: char*)
+    void* PlantFramework; // +0x20 (PlantType :: std::string, default="")
+    void* AnimRigClass; // +0x38 (PlantType :: std::string, default="")
+    void* PopAnim; // +0x50 (PlantType :: std::string, default="")
+    uint64_t Properties; // +0x68 (PlantType :: RtWeakPtr<PlantPropertySheet>)
+    bool Enabled; // +0x70 (PlantType :: bool, default=true)
+    bool Premium; // +0x71 (PlantType :: bool, default=false)
+    int64_t Families; // +0x78 (PlantType :: std::vector<std::string>, default=[])
+    int32_t MasteryType; // +0x90 (PlantType :: PlantMasteryFocusType)
+    void* HomeWorld; // +0x98 (PlantType :: std::string, default="")
+    void* AlmanacBackdropName; // +0xb0 (PlantType :: std::string, default="")
+    float SeedChooserVerticalOffset; // +0xc8 (PlantType :: float, default=0.75)
+    float SeedChooserBigVerticalOffset; // +0xcc (PlantType :: float, default=0.35)
+    float SeedChooserBigHorizontalOffset; // +0xd0 (PlantType :: float, default=0)
+    float SeedChooserBigScale; // +0xd4 (PlantType :: float, default=1.4)
+    int32_t BundleVerticalOffset; // +0xdc (PlantType :: long, default=80)
+    bool HideInPlantViewers; // +0xe0 (PlantType :: bool, default=false)
+    bool DenyPlantfoodCooldownReset; // +0xe1 (PlantType :: bool, default=false)
+    bool CannotBeImitated; // +0xe2 (PlantType :: bool, default=false)
+    float SeasonsVerticalOffset; // +0xe4 (PlantType :: float, default=0)
+    int64_t PlantResourceGroups; // +0xe8 (PlantType :: std::vector<std::string>, default=[])
+    int64_t PlantPreviewResourceGroups; // +0x100 (PlantType :: std::vector<std::string>, default=[])
 
     // vtable[0] @ 0xe459e4 (100 bytes, 25 instructions)
     // strings: ["PlantTypeIntensiveCarrot"]
@@ -18,10 +40,10 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586460));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586460) = call_1_1;
-            auto call_1_2 = sub_c6bb70();
-            call_1_1->vfunc_8("PlantTypeIntensiveCarrot", call_1_2, g_data_0xe45a48);
+            auto call_1_2 = PlantType_getRtClass_0xc6bb70();
+            call_1_1->vfunc_8("PlantTypeIntensiveCarrot", call_1_2, &PlantTypeIntensiveCarrot_construct_0xe45a48);
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586460));
         }
         return x0;
@@ -51,11 +73,11 @@ public:
         PlantType_vfunc_7_0xc6d2a8();
         x19 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         if (*(int64_t*)(&g_data_0x2586448) == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586448) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("IntensiveCarrotRevivalSubsystem", call_1_2, g_data_0xe42084);
-            sub_e420c4();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("IntensiveCarrotRevivalSubsystem", call_1_2, &IntensiveCarrotRevivalSubsystem_construct_0xe42084);
+            IntensiveCarrotRevivalSubsystem_registerClass_0xe420c4();
         }
         return sub_aab864(x19);
         // 0xe45d94..0xe45e14: 32 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -70,11 +92,11 @@ public:
         x22 = (int64_t)(this);
         x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         if (*(int64_t*)(&g_data_0x2586448) == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586448) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("IntensiveCarrotRevivalSubsystem", call_1_2, g_data_0xe42084);
-            sub_e420c4();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("IntensiveCarrotRevivalSubsystem", call_1_2, &IntensiveCarrotRevivalSubsystem_construct_0xe42084);
+            IntensiveCarrotRevivalSubsystem_registerClass_0xe420c4();
         }
         auto call_2_1 = sub_aab864(x23);
         x0 = (int64_t)(call_2_1);
@@ -101,7 +123,7 @@ public:
             x11 = (int64_t)((this + 0x8));
             x12 = (int64_t)(*(uint8_t*)((this + 0x8)));
             if (x2 == v11_3) {
-                x1 = (int64_t)((((((int32_t)x12) & 1) != 0) ? this->ptr_18 : (x11 + 1)));
+                x1 = (int64_t)((((((int32_t)x12) & 1) != 0) ? this->TypeName_data : (x11 + 1)));
                 if ((((int32_t)x10) & 1) == 0) {
                     if (x2 == 0) goto loc_e45cc8;
                     x8 = (int64_t)((x8 + 1));
@@ -156,34 +178,58 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xe420c4 (224 bytes, 56 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0xc6d080 (304 bytes, 76 instructions, role=helper_d1, classCallers=13)
+    // listing: functions_asm/libPVZ2_0c64004-0c9eb70.asm | functions_cpp/libPVZ2_0c64004-0c9eb70.cpp
+    static auto sub_c6d080(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = &vtable_PlantType;
+        *(int64_t*)((char*)(arg0) + 0x8) = 0;
+        memset@plt((arg0 + 32), 0, 72);
+        auto call_0_3 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 104));
+        *(uint16_t*)((char*)(arg0) + 0x70) = 1;
+        *(int64_t*)((char*)(arg0) + 0xd8) = 0x503ecccccd;
+        *(int64_t*)((char*)(arg0) + 0x78) = 0;
+        *(uint16_t*)((char*)(arg0) + 0xe0) = 0;
+        *(uint8_t*)((char*)(arg0) + 0xe2) = 0;
+        *(int32_t*)((char*)(arg0) + 0x114) = 0;
+        *(__int128*)((char*)(arg0) + 0x80) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xb8) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xa8) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x98) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xf4) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xe4) = 0.0;
+        *(__int128*)((char*)(arg0) + 0xc8) = *(__int128*)(&g_data_0x1be2f00) /* rodata 0x1be2f00: f32x4={0.75f, 0.35f, 0.0f, 1.4f} */;
+        *(__int128*)((arg0 + 260)) = 0.0;
+        return call_0_3;
+        // 0xc6d080..0xc6d1b0: 76 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe45980 (100 bytes, 25 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
-    static auto sub_e420c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8cdc0: i32x4={33, 0, 31, 0} */;
-                *(__int128*)((char*)(call_2_1) + 0xf) = *(__int128*)((char*)("IntensiveCarrotRevivalSubsystem") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("IntensiveCarrotRevivalSubsystem");
-                *(uint8_t*)((char*)(call_2_1) + 0x1f) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xe421ac, 88, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
+    static auto PlantTypeIntensiveCarrot_getRtClass_0xe45980(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586460));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586460) = call_1_1;
+            auto call_1_2 = PlantType_getRtClass_0xc6bb70();
+            call_1_1->vfunc_8("PlantTypeIntensiveCarrot", call_1_2, &PlantTypeIntensiveCarrot_construct_0xe45a48);
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586460));
         }
         return x0;
-        // 0xe420c4..0xe421a4: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xe45980..0xe459e4: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe45a48 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e3b6bc-0e76424.asm | functions_cpp/libPVZ2_0e3b6bc-0e76424.cpp
+    auto PlantTypeIntensiveCarrot_construct_0xe45a48(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(280);
+        sub_c6d080();
+        *(int64_t*)(call_0_1) = &vtable_PlantTypeIntensiveCarrot;
+        return call_0_1;
+        // 0xe45a48..0xe45a98: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (18 slots of 0x24503b8) ---

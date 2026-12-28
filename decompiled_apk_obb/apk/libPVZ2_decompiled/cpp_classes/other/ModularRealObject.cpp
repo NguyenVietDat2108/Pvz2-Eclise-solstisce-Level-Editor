@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ModularRealObject | VTable: 0x239b650 (35 virtual slots) | type_info 0x239b7a0
+// Class: ModularRealObject | VTable: 0x239b650 (35 virtual slots) | type_info 0x239b7a0 | sizeof: 0x50 (80 bytes)
 // C++ name: ModularRealObject
 // Inheritance (RTTI primary bases): ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -9,9 +9,13 @@
 
 class ModularRealObject : public RealObject {
 public:
-    // Member Fields (4 RtClass / accessed offsets):
+    // Member Fields (8 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    int64_t ptr_30; // +0x30
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
     int64_t ptr_38; // +0x38
     int64_t ptr_40; // +0x40
 
@@ -22,11 +26,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a00));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2570a00) = call_1_1;
-            auto call_1_2 = sub_10af8c0();
-            call_1_1->vfunc_8("ModularRealObject", call_1_2, g_data_0x7beb38);
-            sub_7bebbc();
+            auto call_1_2 = RealObject_getRtClass_0x10af8c0();
+            call_1_1->vfunc_8("ModularRealObject", call_1_2, &ModularRealObject_construct_0x7beb38);
+            ModularRealObject_registerClass_0x7bebbc();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a00));
         }
         return x0;
@@ -47,9 +51,9 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0;
         this->vtable = &vtable_ModularRealObject;
         this->ptr_10 = (&vtable_ModularRealObject + 312);
-        AttachedEffectManager_vfunc_7_0x66308c((this + 48));
-        this->ptr_30 = &vtable_AttachedEffectManager;
-        x20 = (int64_t)((this + 48));
+        AttachedEffectManager_vfunc_7_0x66308c(&this->m_attachedEffects);
+        this->m_attachedEffects = &vtable_AttachedEffectManager;
+        x20 = (int64_t)(&this->m_attachedEffects);
         x22 = (int64_t)(this->ptr_38);
         if (x22 != 0) {
             x21 = (int64_t)(this->ptr_40);
@@ -82,7 +86,7 @@ public:
     // vtable[12] @ 0x7befe8 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     virtual auto vfunc_12(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return AttachedEffectManager_vfunc_7_0x66308c((this + 48));
+        return AttachedEffectManager_vfunc_7_0x66308c(&this->m_attachedEffects);
         // 0x7befe8..0x7beff0: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -104,7 +108,7 @@ public:
     // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
     virtual auto vfunc_34(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x20 = 0;
-        x19 = (int64_t)((this + 48));
+        x19 = (int64_t)(&this->m_attachedEffects);
         x20 = (int64_t)TimeMgr::GetInstance();
         return sub_662354(x19, ((TimeMgr*)(x20))->m_deltaTime);
         // 0x7bf704..0x7bf768: 25 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -118,9 +122,42 @@ public:
         // 0x662354..0x662360: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x10af9d0 (200 bytes, 50 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_1087404-10c1d90.asm | functions_cpp/libPVZ2_1087404-10c1d90.cpp
-    static auto sub_10af9d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    // helper @ 0x7bea68 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto ModularRealObject_getRtClass_0x7bea68(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a00));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2570a00) = call_1_1;
+            auto call_1_2 = RealObject_getRtClass_0x10af8c0();
+            call_1_1->vfunc_8("ModularRealObject", call_1_2, &ModularRealObject_construct_0x7beb38);
+            ModularRealObject_registerClass_0x7bebbc();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a00));
+        }
+        return x0;
+        // 0x7bea68..0x7bead0: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7beb38 (132 bytes, 33 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ModularRealObject_construct_0x7beb38(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(80);
+        sub_10afdcc();
+        *(int64_t*)(call_0_1) = &vtable_ModularRealObject;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_ModularRealObject + 312);
+        Sexy_RtObject_InitVtable_0x1639f68((call_0_1 + 48));
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x30) = &vtable_AttachedEffectManager;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        return call_0_1;
+        // 0x7beb38..0x7bebbc: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0x7bebbc (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto ModularRealObject_registerClass_0x7bebbc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -128,13 +165,87 @@ public:
             auto call_1_1 = sub_162413c();
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
-                std::string sso_0 = "RealObject";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x10afaa0, 48, 0);
+                std::string sso_0 = "ModularRealObject";
+                auto vcall_2_1 = x0->vfunc_5(sp, &ModularRealObject_buildSymbols_0x7bec88, 80, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
-        // 0x10af9d0..0x10afa98: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x7bebbc..0x7bec80: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7bec88 (580 bytes, 145 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    static auto ModularRealObject_buildSymbols_0x7bec88(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_20 = 0, local_30 = 0, local_8 = 0;
+        std::string sso_20 = "RealObject";
+        auto vcall_0_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_0_2 = vcall_0_1->vfunc_13();
+        x21 = (int64_t)(vcall_0_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2570a00));
+        if (x0 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xa00) = call_3_1;
+            auto call_3_2 = RealObject_getRtClass_0x10af8c0();
+            call_3_1->vfunc_8("ModularRealObject", call_3_2, &ModularRealObject_construct_0x7beb38);
+            ModularRealObject_registerClass_0x7bebbc();
+            x0 = (int64_t)(*(int64_t*)((char*)(x23) + 0xa00));
+        }
+        sub_163b0dc(x0, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xa00));
+        if (x8 == 0) {
+            auto call_5_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xa00) = call_5_1;
+            auto call_5_2 = RealObject_getRtClass_0x10af8c0();
+            call_5_1->vfunc_8("ModularRealObject", call_5_2, &ModularRealObject_construct_0x7beb38);
+            ModularRealObject_registerClass_0x7bebbc();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xa00));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        local_30 = 0;
+        local_8 = 0;
+        local_8 = 42;
+        sso_20 = "m_attachedEffects";
+        local_20 = 34;
+        std::string sso_8 = "AttachedEffectManager";
+        auto call_6_1 = sub_161b22c(arg0, &sso_8);
+        auto vcall_6_2 = arg0->vfunc_13(arg1, &local_20, 48, call_6_1);
+        x0 = (int64_t)(vcall_6_2);
+        if (((local_20) & 1) != 0) {
+            auto call_9_1 = operator_delete@plt(local_30);
+            x0 = (int64_t)(call_9_1);
+        }
+        return x0;
+        // 0x7bec88..0x7beecc: 145 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 18 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x7bef94 (8 bytes, 2 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ModularRealObject_0x10_vfunc_0_0x7bef94(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        return ModularRealObject_vfunc_2_0x7beecc((this - 16));
+        // 0x7bef94..0x7bef9c: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x7befc0 (40 bytes, 10 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_07935e8-07ce074.asm | functions_cpp/libPVZ2_07935e8-07ce074.cpp
+    auto ModularRealObject_0x10_vfunc_1_0x7befc0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        ModularRealObject_vfunc_2_0x7beecc((this - 16));
+        return operator_delete@plt((this - 16));
+        // 0x7befc0..0x7befe8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13eeea8 (88 bytes, 22 instructions, role=shared_helper_d1, classCallers=223)
+    // listing: functions_asm/libPVZ2_13ce1a8-1408b88.asm | functions_cpp/libPVZ2_13ce1a8-1408b88.cpp
+    static auto sub_13eeea8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        Sexy_RtObject_InitVtable_0x1639f68(arg0);
+        *(int64_t*)(arg0) = &vtable_EntityComponent_GroundEffect;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 0x10));
+        *(uint8_t*)((char*)(arg0) + 0x8) = 0;
+        *(int32_t*)((char*)(arg0) + 0xc) = -1;
+        return call_0_2;
+        // 0x13eeea8..0x13eef00: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (35 slots of 0x239b650) ---

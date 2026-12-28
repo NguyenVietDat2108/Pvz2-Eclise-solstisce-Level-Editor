@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: WizardFingerGameObject | VTable: 0x2380ed0 (13 virtual slots) | type_info 0x2380f40
+// Class: WizardFingerGameObject | VTable: 0x2380ed0 (13 virtual slots) | type_info 0x2380f40 | sizeof: 0x48 (72 bytes)
 // C++ name: WizardFingerGameObject
 // Inheritance (RTTI primary bases): WizardFingerGameObject -> GameObject -> Sexy::RtObject
 // Output group: other
@@ -8,8 +8,17 @@
 
 class WizardFingerGameObject : public GameObject {
 public:
-    // Member Fields (1 RtClass / accessed offsets):
-    uint8_t u8_38; // +0x38
+    // Member Fields (10 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    bool m_active; // +0x10 (WizardFingerGameObject :: bool, default=false)
+    float m_touchLocation; // +0x14 (WizardFingerGameObject :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_effectBack; // +0x20 (WizardFingerGameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_effectFront; // +0x28 (WizardFingerGameObject :: RtWeakPtr<RtObject>)
+    uint64_t m_effectTop; // +0x30 (WizardFingerGameObject :: RtWeakPtr<RtObject>)
+    bool m_playingAttack; // +0x38 (WizardFingerGameObject :: bool, default=false)
+    float m_damageDPS; // +0x3c (WizardFingerGameObject :: float, default=0)
+    float m_minZombieDamagePctAsDPS; // +0x40 (WizardFingerGameObject :: float, default=0)
+    float m_maxDamageDPS; // +0x44 (WizardFingerGameObject :: float, default=0)
 
     // vtable[0] @ 0x6459b4 (104 bytes, 26 instructions)
     // strings: ["WizardFingerGameObject"]
@@ -18,11 +27,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x256b698));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x256b698) = call_1_1;
-            auto call_1_2 = sub_8add74();
-            call_1_1->vfunc_8("WizardFingerGameObject", call_1_2, g_data_0x645a1c);
-            sub_645a5c();
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("WizardFingerGameObject", call_1_2, &WizardFingerGameObject_construct_0x645a1c);
+            WizardFingerGameObject_registerClass_0x645a5c();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x256b698));
         }
         return x0;
@@ -40,8 +49,8 @@ public:
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_WizardFingerGameObject;
-        RtWeakPtr_Reset_0x14d9154((this + 48));
-        RtWeakPtr_Reset_0x14d9154((this + 40));
+        RtWeakPtr_Reset_0x14d9154(&this->m_effectTop);
+        RtWeakPtr_Reset_0x14d9154(&this->m_effectFront);
         RtWeakPtr_Reset_0x14d9154((this + 0x20));
         return GameObject_vfunc_2_0x8ae3f4(this);
         // 0x649234..0x649280: 19 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
@@ -51,8 +60,8 @@ public:
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         this->vtable = &vtable_WizardFingerGameObject;
-        RtWeakPtr_Reset_0x14d9154((this + 48));
-        RtWeakPtr_Reset_0x14d9154((this + 40));
+        RtWeakPtr_Reset_0x14d9154(&this->m_effectTop);
+        RtWeakPtr_Reset_0x14d9154(&this->m_effectFront);
         RtWeakPtr_Reset_0x14d9154((this + 0x20));
         GameObject_vfunc_2_0x8ae3f4(this);
         return operator_delete@plt(this);
@@ -68,18 +77,18 @@ public:
         float s8 = 0.0f;
         double d8 = 0.0;
         int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_48 = 0, local_50 = 0;
-        auto call_0_1 = sub_1230edc(this);
+        auto call_0_1 = Effect_PopAnim_getRtClass_0x1230edc(this);
         auto call_0_2 = sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8), call_0_1);
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
         RtWeakPtr_CopyAssign_0x14d920c(&local_50, (call_0_2 + 8));
         sub_14d90fc(&local_30, &local_50);
-        sub_14d91c8((this + 32), &local_30);
+        sub_14d91c8(&this->m_effectBack, &local_30);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_50);
         x20 = (int64_t)(this);
         x21 = (int64_t)(call_0_9);
         x25 = 0x2593760;
-        x19 = (int64_t)RtWeakPtr_Resolve((this + 32));
+        x19 = (int64_t)RtWeakPtr_Resolve(&this->m_effectBack);
         auto call_4_2 = operator_new@plt(48);
         local_40 = (int64_t)(call_4_2);
         *(uint16_t*)((char*)(call_4_2) + 0x20) = 18254;
@@ -107,16 +116,16 @@ public:
         sub_ac5370(x21, 1);
         x21 = (int64_t)RtWeakPtr_Resolve(x19);
         sub_ac4638(x21, 0);
-        auto call_28_3 = sub_1230edc();
+        auto call_28_3 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_28_4 = sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(x25)) + 0x9a8), call_28_3);
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
         RtWeakPtr_CopyAssign_0x14d920c(&local_50, (call_28_4 + 8));
         sub_14d90fc(&local_30, &local_50);
-        sub_14d91c8((this + 40), &local_30);
+        sub_14d91c8(&this->m_effectFront, &local_30);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_50);
         x22 = (int64_t)(call_28_11);
-        x21 = (int64_t)RtWeakPtr_Resolve((this + 40));
+        x21 = (int64_t)RtWeakPtr_Resolve(&this->m_effectFront);
         auto call_32_2 = operator_new@plt(48);
         local_40 = (int64_t)(call_32_2);
         *(uint16_t*)((char*)(call_32_2) + 0x20) = 18254;
@@ -144,17 +153,17 @@ public:
         sub_ac4638(x22, 0);
         x22 = (int64_t)RtWeakPtr_Resolve(x21);
         sub_ac5370(x21, 1);
-        this->u8_38 = 0;
-        auto call_56_3 = sub_1230edc();
+        this->m_playingAttack = 0;
+        auto call_56_3 = Effect_PopAnim_getRtClass_0x1230edc();
         auto call_56_4 = sub_aa1efc(*(int64_t*)((char*)(*(int64_t*)(x25)) + 0x9a8), call_56_3);
         RtWeakPtr_InitNull_0x14d90dc(&local_50);
         RtWeakPtr_CopyAssign_0x14d920c(&local_50, (call_56_4 + 8));
         sub_14d90fc(&local_30, &local_50);
-        sub_14d91c8((this + 48), &local_30);
+        sub_14d91c8(&this->m_effectTop, &local_30);
         RtWeakPtr_Reset_0x14d9154(&local_30);
         RtWeakPtr_Reset_0x14d9154(&local_50);
         x21 = (int64_t)(call_56_11);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 48));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_effectTop);
         auto call_60_2 = operator_new@plt(48);
         local_40 = (int64_t)(call_60_2);
         *(uint16_t*)((char*)(call_60_2) + 0x20) = 18254;
@@ -196,7 +205,7 @@ public:
     virtual auto vfunc_12(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0, x20 = 0;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
-        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, (this + 32), /* sret_x8= */ sp);
+        RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, &this->m_effectBack, /* sret_x8= */ sp);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(sp);
         x19 = (int64_t)(this);
         x20 = (int64_t)(call_0_1);
@@ -214,9 +223,9 @@ public:
         loc_646fec:
         RtWeakPtr_Reset_0x14d9154(sp);
         sub_8aeb28(x20);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 40));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_effectFront);
         sub_8aeb28(x20);
-        x20 = (int64_t)RtWeakPtr_Resolve((this + 48));
+        x20 = (int64_t)RtWeakPtr_Resolve(&this->m_effectTop);
         auto call_12_2 = sub_8aeb28(x19);
         x0 = (int64_t)(call_12_2);
         return x0;
@@ -224,9 +233,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x645a5c (192 bytes, 48 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x64594c (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
-    static auto sub_645a5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto WizardFingerGameObject_getRtClass_0x64594c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x256b698));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x256b698) = call_1_1;
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("WizardFingerGameObject", call_1_2, &WizardFingerGameObject_construct_0x645a1c);
+            WizardFingerGameObject_registerClass_0x645a5c();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x256b698));
+        }
+        return x0;
+        // 0x64594c..0x6459b4: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x645a1c (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    auto WizardFingerGameObject_construct_0x645a1c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(72);
+        sub_645b1c();
+        return call_0_1;
+        // 0x645a1c..0x645a5c: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x645a5c (192 bytes, 48 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto WizardFingerGameObject_registerClass_0x645a5c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -235,7 +270,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "WizardFingerGameObject";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x645bc8, 72, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &WizardFingerGameObject_buildSymbols_0x645bc8, 72, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -243,64 +278,156 @@ public:
         // 0x645a5c..0x645b1c: 48 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1664f64 (72 bytes, 18 instructions, role=helper_d2, classCallers=9)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1664f64(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        auto vcall_0_1 = arg0->vfunc_24(*(int64_t*)((char*)(*(int64_t*)(&g_data_0x25a4628)) + 0x10), 0);
-        x0 = 0;
-        x19 = (int64_t)(*(int64_t*)(&g_data_0x25a4628));
-        if (((int32_t)((((int32_t)(vcall_0_1)) & 255))) != 1) {
-            x0 = (int64_t)(*(int64_t*)((char*)(x19) + 0x10));
-        }
-        return x0;
-        // 0x1664f64..0x1664fac: 18 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    // helper @ 0x645b1c (164 bytes, 41 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto sub_645b1c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(uint8_t*)((char*)(arg0) + 0x10) = 0;
+        *(int32_t*)((char*)(arg0) + 0x14) = 0;
+        *(int32_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)(arg0) = &vtable_WizardFingerGameObject;
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 32));
+        RtWeakPtr_InitNull_0x14d90dc((arg0 + 40));
+        auto call_0_4 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 48));
+        *(uint8_t*)((char*)(arg0) + 0x38) = 0;
+        *(int32_t*)((char*)(arg0) + 0x3c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        return call_0_4;
+        // 0x645b1c..0x645bc0: 41 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 6 basic blocks (3 unwind)
     }
 
-    // helper @ 0x1668f74 (160 bytes, 40 instructions, role=helper_d2, classCallers=14)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1668f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_10 = 0, local_130 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_98 = 0, local_c0 = 0, local_d0 = 0, local_e8 = 0;
-        *(__int128*)(&local_70) = farg6;
-        *(__int128*)(&local_80) = farg7;
-        *(__int128*)(&local_50) = farg4;
-        *(__int128*)(&local_60) = farg5;
-        *(__int128*)(&local_30) = farg2;
-        *(__int128*)(&local_40) = farg3;
-        *(__int128*)(&local_10) = farg0;
-        *(__int128*)(&local_20) = farg1;
-        local_98 = (int64_t)(arg3);
-        local_e8 = (int64_t)(&local_130);
-        *(__int128*)(&local_c0) = *(__int128*)(&local_e8);
-        *(__int128*)(&local_d0) = *(__int128*)((char*)(&local_e8) + 0x10);
-        auto vcall_0_1 = arg0->vfunc_38(arg1, arg2, &local_c0);
-        x0 = (int64_t)(vcall_0_1);
-        return x0;
-        // 0x1668f74..0x1669014: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1674d14 (96 bytes, 24 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1674d14(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0;
-        x20 = 0x25a4628;
-        if (*(int64_t*)(x20) != 0) {
-            auto call_1_1 = sub_1664e60();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 == 0) {
-                loc_1674d68:
-                return x0;
-            }
-            auto call_2_1 = sub_1664f64(x19);
-            auto call_2_2 = sub_1668f74(x19, call_2_1, *(int64_t*)((char*)(*(int64_t*)(x20)) + 0xc0));
-            x0 = (int64_t)(((((int32_t)(call_2_2)) & 255) != 0));
-            goto loc_1674d68;
+    // helper @ 0x645bc8 (1916 bytes, 479 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0632ff4-066dab0.asm | functions_cpp/libPVZ2_0632ff4-066dab0.cpp
+    static auto WizardFingerGameObject_buildSymbols_0x645bc8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_11 = 0, local_18 = 0, local_20 = 0, local_21 = 0, local_28 = 0, local_30 = 0, local_31 = 0, local_38 = 0, local_40 = 0, local_50 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x256b698));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x698) = call_1_1;
+            auto call_1_2 = GameObject_getRtClass_0x8add74();
+            call_1_1->vfunc_8("WizardFingerGameObject", call_1_2, &WizardFingerGameObject_construct_0x645a1c);
+            WizardFingerGameObject_registerClass_0x645a5c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x698));
         }
-        x0 = 0;
-        goto loc_1674d68;
-        // 0x1674d14..0x1674d74: 24 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x698));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0x698) = call_3_1;
+            auto call_3_2 = GameObject_getRtClass_0x8add74();
+            call_3_1->vfunc_8("WizardFingerGameObject", call_3_2, &WizardFingerGameObject_construct_0x645a1c);
+            WizardFingerGameObject_registerClass_0x645a5c();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0x698));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_40 = "GameObject";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_40);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_40 = "m_touchLocation";
+        std::string sso_28 = "SexyVector2";
+        auto call_6_2 = sub_161b22c(arg0, &sso_28);
+        arg0->vfunc_13(arg1, &sso_40, 20, call_6_2);
+        local_28 = 0;
+        local_30 = 0;
+        local_28 = 24;
+        local_31 = 0x6b636142;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 38;
+        local_38 = 0;
+        local_20 = 0;
+        local_21 = 0x3e7463;
+        sso_28 = "m_effectBack";
+        std::string sso_10 = "RtWeakPtr<RtObject>";
+        *(__int128*)(&local_0) = *(__int128*)("RtWeakPtr<RtObject>");
+        sub_161b388(&sso_10, /* sret_x8= */ &local_40);
+        auto call_10_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_10_3 = arg0->vfunc_10(3, call_10_2, 0);
+        x21 = (int64_t)(vcall_10_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 32, x21);
+        local_20 = 0;
+        local_28 = 0;
+        local_28 = 26;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 38;
+        local_21 = 0x3e7463;
+        sso_28 = "m_effectFront";
+        *(__int128*)(&local_11) = *(__int128*)(&local_0);
+        sub_161b388(&local_10, /* sret_x8= */ &local_40);
+        auto call_16_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_16_3 = arg0->vfunc_10(3, call_16_2, 0);
+        x21 = (int64_t)(vcall_16_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 40, x21);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        local_28 = 0;
+        local_30 = 0;
+        local_28 = 22;
+        local_31 = 0x706f54;
+        local_10 = 0;
+        local_18 = 0;
+        local_10 = 38;
+        local_38 = 0;
+        local_20 = 0;
+        local_21 = 0x3e7463;
+        sso_28 = "m_effectTop";
+        *(__int128*)(&local_11) = *(__int128*)(&local_0);
+        sub_161b388(&local_10, /* sret_x8= */ &local_40);
+        auto call_22_2 = sub_161b22c(arg0, &local_40);
+        auto vcall_22_3 = arg0->vfunc_10(3, call_22_2, 0);
+        x21 = (int64_t)(vcall_22_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_28, 48, x21);
+        if (((local_10) & 1) != 0) {
+            operator_delete@plt(local_20);
+        }
+        sso_40 = "m_playingAttack";
+        auto vcall_28_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_40, 56, vcall_28_1);
+        local_40 = 0;
+        local_50 = 0;
+        local_40 = 16;
+        auto vcall_30_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &local_40, 16, vcall_30_1);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "m_damageDPS";
+        auto vcall_32_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_40, 60, vcall_32_1);
+        auto call_34_1 = operator_new@plt(32);
+        local_50 = (int64_t)(call_34_1);
+        *(__int128*)(&local_40) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_34_1) + 0x9) = *(__int128*)((char*)("m_minZombieDamagePctAsDPS") + 0x9);
+        *(__int128*)(call_34_1) = *(__int128*)("m_minZombieDamagePctAsDPS");
+        *(uint8_t*)((char*)(call_34_1) + 0x19) = 0;
+        auto vcall_34_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &local_40, 64, vcall_34_2);
+        if (((local_40) & 1) != 0) {
+            operator_delete@plt(local_50);
+        }
+        sso_40 = "m_maxDamageDPS";
+        auto vcall_36_1 = arg0->vfunc_7(8, 4);
+        auto vcall_36_2 = arg0->vfunc_13(arg1, &sso_40, 68, vcall_36_1);
+        x0 = (int64_t)(vcall_36_2);
+        return x0;
+        // 0x645bc8..0x646344: 479 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 66 basic blocks (9 unwind)
     }
 
     // --- Complete Virtual Slot Table (13 slots of 0x2380ed0) ---

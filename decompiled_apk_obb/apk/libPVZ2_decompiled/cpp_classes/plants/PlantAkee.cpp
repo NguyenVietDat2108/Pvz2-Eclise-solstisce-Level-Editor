@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantAkee | VTable: 0x2457e48 (121 virtual slots) | type_info 0x2458210
+// Class: PlantAkee | VTable: 0x2457e48 (121 virtual slots) | type_info 0x2458210 | sizeof: 0x10 (16 bytes)
 // C++ name: PlantAkee
 // Inheritance (RTTI primary bases): PlantAkee -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -18,11 +18,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x25867c8) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantAkee", call_1_2, g_data_0xe7f3d0);
-            sub_e7f420();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAkee", call_1_2, &PlantAkee_construct_0xe7f3d0);
+            PlantAkee_registerClass_0xe7f420();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
         }
         return x0;
@@ -91,8 +91,8 @@ public:
             this->vfunc_74(0, /* sret_x8= */ &local_10) /* PlantFramework::vfunc_74 */;
             this->vfunc_21(&local_10, 0, &local_20, /* sret_x8= */ &local_8) /* PlantFramework::vfunc_21 */;
             *(double*)(&local_18) = 2.1219957954e-314;
-            local_10 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0xbc))));
-            local_14 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0xb8))));
+            local_10 = (int64_t)(((int32_t)(this->m_plant->m_column)));
+            local_14 = (int64_t)(((int32_t)(this->m_plant->m_row)));
             this->vfunc_24(&local_10, ((int32_t)x21), /* sret_x8= */ &local_20) /* PlantFramework::vfunc_24 */;
             x21 = (int64_t)(call_2_6);
             x20 = (int64_t)RtWeakPtr_Resolve(&local_20);
@@ -115,13 +115,13 @@ public:
                 goto loc_e80b00;
             }
             if (x21 != 0) {
-                auto call_11_1 = sub_e80c20(this);
-                auto vcall_11_2 = x21->vfunc_58(*(float*)((char*)(call_11_1) + 0x1c4));
+                AkeeProps* props_11_1 = Get_AkeeProps_0xe80c20(this);
+                auto vcall_11_2 = x21->vfunc_58(props_11_1->ProjectileTimeOfFlight);
                 *(float*)(&local_10) = vcall_11_2;
                 *(float*)(&local_14) = s1;
                 *(float*)(&local_18) = s2;
             } else {
-                *(float*)(&local_10) = (*(float*)((char*)(this->m_plant) + 0x18) + 600.0f);
+                *(float*)(&local_10) = (this->m_plant->m_position + 600.0f);
                 local_14 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x1c))));
                 local_18 = 0;
             }
@@ -134,13 +134,13 @@ public:
         x21 = 0;
         loc_e80b00:
         RtWeakPtr_Reset_0x14d9154(&local_20);
-        auto call_13_2 = sub_e80c20(this);
-        auto vcall_13_3 = x21->vfunc_90(*(float*)((char*)(call_13_2) + 0x1c4));
+        AkeeProps* props_13_2 = Get_AkeeProps_0xe80c20(this);
+        auto vcall_13_3 = x21->vfunc_90(props_13_2->ProjectileTimeOfFlight);
         *(float*)(&local_10) = vcall_13_3;
         *(float*)(&local_14) = s1;
         *(float*)(&local_18) = s2;
-        nzcv = arm64_fcmp_nzcv(vcall_13_3, *(float*)((char*)(this->m_plant) + 0x18)); // 0xe80b34
-        s1 = (float)(*(float*)((char*)(this->m_plant) + 0x18));
+        nzcv = arm64_fcmp_nzcv(vcall_13_3, this->m_plant->m_position); // 0xe80b34
+        s1 = (float)(this->m_plant->m_position);
         if (vcall_13_3 < s1) {
             *(float*)(&local_10) = (s1 + 32.0f);
         }
@@ -156,7 +156,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9b17d0 (40 bytes, 10 instructions, role=helper_d3, classCallers=13)
+    // helper @ 0x9b17d0 (40 bytes, 10 instructions, role=helper_d3, classCallers=16)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9b17d0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto v0_1 = (((uint64_t)(((int32_t)(((int32_t)floorf(((farg0 + -200.0f) * 0.015625f)))))) <= (uint64_t)(8)) ? ((int32_t)(((int32_t)floorf(((farg0 + -200.0f) * 0.015625f))))) : (~0));
@@ -164,9 +164,37 @@ public:
         // 0x9b17d0..0x9b17f8: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe7f420 (196 bytes, 49 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe7f300 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e7f420(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantAkee_getRtClass_0xe7f300(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25867c8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAkee", call_1_2, &PlantAkee_construct_0xe7f3d0);
+            PlantAkee_registerClass_0xe7f420();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
+        }
+        return x0;
+        // 0xe7f300..0xe7f368: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe7f3d0 (80 bytes, 20 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    auto PlantAkee_construct_0xe7f3d0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(16);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantAkee;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        return call_0_1;
+        // 0xe7f3d0..0xe7f420: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe7f420 (196 bytes, 49 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto PlantAkee_registerClass_0xe7f420(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -175,7 +203,7 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantAkee";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe7f4ec, 16, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &PlantAkee_buildSymbols_0xe7f4ec, 16, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
@@ -183,28 +211,43 @@ public:
         // 0xe7f420..0xe7f4e4: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
-    // helper @ 0xe7f7b4 (196 bytes, 49 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0xe7f4ec (392 bytes, 98 instructions, role=buildSymbols, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e7f7b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "AkeeProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe7f880, 472, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    static auto PlantAkee_buildSymbols_0xe7f4ec(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25867c8) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantAkee", call_1_2, &PlantAkee_construct_0xe7f3d0);
+            PlantAkee_registerClass_0xe7f420();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
         }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x25867c8) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantAkee", call_3_2, &PlantAkee_construct_0xe7f3d0);
+            PlantAkee_registerClass_0xe7f420();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x25867c8));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_0 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(sp);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        auto vcall_6_1 = arg0->vfunc_12(arg1, x21, 0);
+        x0 = (int64_t)(vcall_6_1);
         return x0;
-        // 0xe7f7b4..0xe7f878: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0xe7f4ec..0xe7f674: 98 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
     // helper @ 0xe80c20 (348 bytes, 87 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    auto sub_e80c20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    auto Get_AkeeProps_0xe80c20(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
@@ -219,9 +262,9 @@ public:
     auto sub_e80d7c(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         int64_t local_4 = 0;
-        auto call_0_1 = sub_e80c20(this);
-        auto call_0_2 = sub_e80c20(this);
-        auto call_0_3 = sub_14ceebc((*(float*)((char*)(call_0_2) + 0x1c8) * farg0));
+        AkeeProps* props_0_1 = Get_AkeeProps_0xe80c20(this);
+        AkeeProps* props_0_2 = Get_AkeeProps_0xe80c20(this);
+        auto call_0_3 = sub_14ceebc((props_0_2->ProjectileLobHeight * farg0));
         auto v0_4 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_3) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_5 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_3) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_6 = *(int64_t*)((char*)(call_0_3) + (((*(int64_t*)((char*)(call_0_3) + 0x1380) + 1) - (((uint64_t)(v0_4) >> 1) * 624)) << 3));
@@ -233,12 +276,12 @@ public:
         auto v0_10 = (0x9d2c5680 & ((v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3))) << 7));
         auto v0_11 = (0xefc60000 & ((v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))) << 15));
         auto v0_12 = (v0_11 ^ (v0_10 ^ (v0_9 ^ *(int64_t*)((char*)(call_0_3) + (*(int64_t*)((char*)(call_0_3) + 0x1380) << 3)))));
-        float fv0_13 = (fmaxf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f) - fminf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f));
-        float fv0_14 = (fminf((*(float*)((char*)(call_0_2) + 0x1c8) * farg0), 0.0f) + (fv0_13 * (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f)));
-        auto call_0_15 = sub_e80c20(this, fv0_14, (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f));
-        auto call_0_16 = sub_e80c20(this);
-        auto call_0_17 = sub_14ceebc((*(float*)((char*)(call_0_16) + 0x1c4) * farg1));
-        float fv0_18 = (fmaxf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f) - fminf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f));
+        float fv0_13 = (fmaxf((props_0_2->ProjectileLobHeight * farg0), 0.0f) - fminf((props_0_2->ProjectileLobHeight * farg0), 0.0f));
+        float fv0_14 = (fminf((props_0_2->ProjectileLobHeight * farg0), 0.0f) + (fv0_13 * (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f)));
+        AkeeProps* props_0_15 = Get_AkeeProps_0xe80c20(this, fv0_14, (((float)((uint64_t)((v0_12 ^ ((uint64_t)(v0_12) >> 18))))) * 2.3283064e-10f));
+        AkeeProps* props_0_16 = Get_AkeeProps_0xe80c20(this);
+        auto call_0_17 = sub_14ceebc((props_0_16->ProjectileTimeOfFlight * farg1));
+        float fv0_18 = (fmaxf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f) - fminf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f));
         auto v0_19 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_17) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_20 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_0_17) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v0_21 = *(int64_t*)((char*)(call_0_17) + (((*(int64_t*)((char*)(call_0_17) + 0x1380) + 1) - (((uint64_t)(v0_19) >> 1) * 624)) << 3));
@@ -250,14 +293,14 @@ public:
         auto v0_25 = (0x9d2c5680 & ((v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3))) << 7));
         auto v0_26 = (0xefc60000 & ((v0_25 ^ (v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3)))) << 15));
         auto v0_27 = (v0_26 ^ (v0_25 ^ (v0_24 ^ *(int64_t*)((char*)(call_0_17) + (*(int64_t*)((char*)(call_0_17) + 0x1380) << 3)))));
-        float fv0_28 = (fminf((*(float*)((char*)(call_0_16) + 0x1c4) * farg1), 0.0f) + (fv0_18 * (((float)((uint64_t)((v0_27 ^ ((uint64_t)(v0_27) >> 18))))) * 2.3283064e-10f)));
+        float fv0_28 = (fminf((props_0_16->ProjectileTimeOfFlight * farg1), 0.0f) + (fv0_18 * (((float)((uint64_t)((v0_27 ^ ((uint64_t)(v0_27) >> 18))))) * 2.3283064e-10f)));
         sub_10b035c(this->m_plant, fv0_28, (((float)((uint64_t)((v0_27 ^ ((uint64_t)(v0_27) >> 18))))) * 2.3283064e-10f), /* sret_x8= */ sp);
-        *(float*)((char*)(arg1) + 0x174) = (*(float*)((char*)(call_0_1) + 0x1c8) + fv0_14);
-        *(float*)((char*)(arg1) + 0x178) = (*(float*)((char*)(call_0_15) + 0x1c4) + fv0_28);
+        *(float*)((char*)(arg1) + 0x174) = (props_0_1->ProjectileLobHeight + fv0_14);
+        *(float*)((char*)(arg1) + 0x178) = (props_0_15->ProjectileTimeOfFlight + fv0_28);
         *(int32_t*)((char*)(arg1) + 0x184) = ((int32_t)(local_4));
-        auto call_0_30 = sub_e80c20(this);
-        *(int32_t*)((char*)(arg1) + 0x188) = ((int32_t)(*(int32_t*)((char*)(call_0_30) + 0x1cc)));
-        auto call_0_31 = sub_ca2d50(arg1, arg2, (*(float*)((char*)(call_0_1) + 0x1c8) + fv0_14), (*(float*)((char*)(call_0_15) + 0x1c4) + fv0_28));
+        AkeeProps* props_0_30 = Get_AkeeProps_0xe80c20(this);
+        *(int32_t*)((char*)(arg1) + 0x188) = ((int32_t)(props_0_30->NormalProjectileBounceCount));
+        auto call_0_31 = sub_ca2d50(arg1, arg2, (props_0_1->ProjectileLobHeight + fv0_14), (props_0_15->ProjectileTimeOfFlight + fv0_28));
         x0 = (int64_t)(call_0_31);
         return x0;
         // 0xe80d7c..0xe81010: 165 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 21 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -321,7 +364,7 @@ public:
                         loc_e811c0:
                         auto call_6_1 = sub_9b17d0(*(float*)((char*)(x22) + 0x18));
                         if (((int32_t)(call_6_1)) <= 8) {
-                            auto call_7_1 = sub_c36fe4();
+                            auto call_7_1 = Zombie_getRtClass_0xc36fe4();
                             auto vcall_7_2 = x22->vfunc_4(call_7_1);
                             if (((vcall_7_2) & 1) != 0) {
                                 auto call_8_1 = sub_c56a54(x22, 9);
@@ -335,7 +378,7 @@ public:
                                 RtWeakPtr_Reset_0x14d9154(sp);
                                 if ((((int32_t)(((int32_t)(vcall_9_5)))) & 1) == 0) goto loc_e812b8;
                             }
-                            auto call_10_1 = sub_8051ec();
+                            auto call_10_1 = GridItem_getRtClass_0x8051ec();
                             auto vcall_10_2 = x22->vfunc_4(call_10_1);
                             if (((vcall_10_2) & 1) != 0) {
                                 x8 = (int64_t)(*(int32_t*)((char*)(x22) + 0x24));
@@ -380,7 +423,7 @@ public:
         *(float*)(&local_0) = farg0;
         *(float*)(&local_4) = farg1;
         *(float*)(&local_8) = farg2;
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = 1;
+        this->m_plant->m_currentPlantActionIdx = 1;
         auto call_0_1 = RtObjectIdMgr_GetInstance_0x14ead90(this);
         RtObjectIdMgr_LookupHandle_0x14f39cc(call_0_1, arg1, /* sret_x8= */ &local_10);
         auto call_0_3 = RtWeakPtr_IsNull_0x14d926c(&local_10);
@@ -401,7 +444,7 @@ public:
         loc_e81594:
         RtWeakPtr_Reset_0x14d9154(&local_10);
         if (x23 != 0) {
-            auto call_5_1 = sub_c36fe4();
+            auto call_5_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_5_2 = x23->vfunc_4(call_5_1);
             x1 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x23 : 0));
         } else {
@@ -409,9 +452,9 @@ public:
         }
         auto call_7_1 = sub_1276144(x22, x1, 1);
         *(int64_t*)((char*)(call_7_1) + 0xf8) = (*(int64_t*)((char*)(call_7_1) + 0xf8) | 0x1000);
-        auto call_7_2 = sub_e80c20(this);
-        auto call_7_3 = sub_e80c20(this);
-        auto call_7_4 = sub_14ceebc(*(float*)((char*)(call_7_3) + 0x1c8));
+        AkeeProps* props_7_2 = Get_AkeeProps_0xe80c20(this);
+        AkeeProps* props_7_3 = Get_AkeeProps_0xe80c20(this);
+        auto call_7_4 = sub_14ceebc(props_7_3->ProjectileLobHeight);
         auto v7_5 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_4) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v7_6 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_4) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
         auto v7_7 = *(int64_t*)((char*)(call_7_4) + (((*(int64_t*)((char*)(call_7_4) + 0x1380) + 1) - (((uint64_t)(v7_5) >> 1) * 624)) << 3));
@@ -419,37 +462,36 @@ public:
         auto v7_9 = ((v7_7 & 0x7ffffffe) | (*(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)) & 0xffffffff80000000));
         *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)) = ((((-((int32_t)((((int32_t)(v7_7)) & 1)))) & 0x9908b0df) ^ v7_8) ^ ((uint64_t)(v7_9) >> 1));
         *(int64_t*)((char*)(call_7_4) + 0x1380) = ((*(int64_t*)((char*)(call_7_4) + 0x1380) + 1) - (((uint64_t)(v7_5) >> 1) * 624));
-        float fv7_10 = (fmaxf(*(float*)((char*)(call_7_3) + 0x1c8), 0.0f) - fminf(*(float*)((char*)(call_7_3) + 0x1c8), 0.0f));
-        auto v7_11 = (((uint64_t)(*(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3))) >> 11) & 0xffffffff);
-        auto v7_12 = (0x9d2c5680 & ((v7_11 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3))) << 7));
-        auto v7_13 = (0xefc60000 & ((v7_12 ^ (v7_11 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)))) << 15));
-        auto v7_14 = (v7_13 ^ (v7_12 ^ (v7_11 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)))));
-        float fv7_15 = (fminf(*(float*)((char*)(call_7_3) + 0x1c8), 0.0f) + (fv7_10 * (((float)((uint64_t)((v7_14 ^ ((uint64_t)(v7_14) >> 18))))) * 2.3283064e-10f)));
-        auto call_7_16 = sub_e80c20(this, fv7_15, (((float)((uint64_t)((v7_14 ^ ((uint64_t)(v7_14) >> 18))))) * 2.3283064e-10f));
-        auto call_7_17 = sub_e80c20(this);
-        auto call_7_18 = sub_14ceebc((*(float*)((char*)(call_7_17) + 0x1c4) * 0.15f), 0.15f);
-        float fv7_19 = (fmaxf((*(float*)((char*)(call_7_17) + 0x1c4) * 0.15f), 0.0f) - fminf((*(float*)((char*)(call_7_17) + 0x1c4) * 0.15f), 0.0f));
-        auto v7_20 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_18) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
-        auto v7_21 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_18) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
-        auto v7_22 = *(int64_t*)((char*)(call_7_18) + (((*(int64_t*)((char*)(call_7_18) + 0x1380) + 1) - (((uint64_t)(v7_20) >> 1) * 624)) << 3));
-        auto v7_23 = *(int64_t*)((char*)(call_7_18) + (((*(int64_t*)((char*)(call_7_18) + 0x1380) + 397) - (((uint64_t)(v7_21) >> 1) * 624)) << 3));
-        auto v7_24 = ((v7_22 & 0x7ffffffe) | (*(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3)) & 0xffffffff80000000));
-        *(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3)) = ((((-((int32_t)((((int32_t)(v7_22)) & 1)))) & 0x9908b0df) ^ v7_23) ^ ((uint64_t)(v7_24) >> 1));
-        *(int64_t*)((char*)(call_7_18) + 0x1380) = ((*(int64_t*)((char*)(call_7_18) + 0x1380) + 1) - (((uint64_t)(v7_20) >> 1) * 624));
-        *(float*)((char*)(call_7_1) + 0x174) = (*(float*)((char*)(call_7_2) + 0x1c8) + fv7_15);
-        auto v7_25 = (((uint64_t)(*(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3))) >> 11) & 0xffffffff);
-        auto v7_26 = (0x9d2c5680 & ((v7_25 ^ *(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3))) << 7));
-        auto v7_27 = (0xefc60000 & ((v7_26 ^ (v7_25 ^ *(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3)))) << 15));
-        auto v7_28 = (v7_27 ^ (v7_26 ^ (v7_25 ^ *(int64_t*)((char*)(call_7_18) + (*(int64_t*)((char*)(call_7_18) + 0x1380) << 3)))));
-        float fv7_29 = (fminf((*(float*)((char*)(call_7_17) + 0x1c4) * 0.15f), 0.0f) + (fv7_19 * (((float)((uint64_t)((v7_28 ^ ((uint64_t)(v7_28) >> 18))))) * 2.3283064e-10f)));
-        *(float*)((char*)(call_7_1) + 0x178) = (*(float*)((char*)(call_7_16) + 0x1c4) + fv7_29);
+        auto v7_10 = (((uint64_t)(*(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3))) >> 11) & 0xffffffff);
+        auto v7_11 = (0x9d2c5680 & ((v7_10 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3))) << 7));
+        auto v7_12 = (0xefc60000 & ((v7_11 ^ (v7_10 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)))) << 15));
+        auto v7_13 = (v7_12 ^ (v7_11 ^ (v7_10 ^ *(int64_t*)((char*)(call_7_4) + (*(int64_t*)((char*)(call_7_4) + 0x1380) << 3)))));
+        float fv7_14 = ((fmaxf(props_7_3->ProjectileLobHeight, 0.0f) - fminf(props_7_3->ProjectileLobHeight, 0.0f)) * (((float)((uint64_t)((v7_13 ^ ((uint64_t)(v7_13) >> 18))))) * 2.3283064e-10f));
+        AkeeProps* props_7_15 = Get_AkeeProps_0xe80c20(this, (fminf(props_7_3->ProjectileLobHeight, 0.0f) + fv7_14), (((float)((uint64_t)((v7_13 ^ ((uint64_t)(v7_13) >> 18))))) * 2.3283064e-10f));
+        AkeeProps* props_7_16 = Get_AkeeProps_0xe80c20(this);
+        auto call_7_17 = sub_14ceebc((props_7_16->ProjectileTimeOfFlight * 0.15f), 0.15f);
+        float fv7_18 = (fmaxf((props_7_16->ProjectileTimeOfFlight * 0.15f), 0.0f) - fminf((props_7_16->ProjectileTimeOfFlight * 0.15f), 0.0f));
+        auto v7_19 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_17) + 0x1380) + 1)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
+        auto v7_20 = ((uint64_t)(((unsigned __int128)(uint64_t)(((uint64_t)((*(int64_t*)((char*)(call_7_17) + 0x1380) + 397)) >> 4)) * (unsigned __int128)(uint64_t)(0xd20d20d20d20d21)) >> 64));
+        auto v7_21 = *(int64_t*)((char*)(call_7_17) + (((*(int64_t*)((char*)(call_7_17) + 0x1380) + 1) - (((uint64_t)(v7_19) >> 1) * 624)) << 3));
+        auto v7_22 = *(int64_t*)((char*)(call_7_17) + (((*(int64_t*)((char*)(call_7_17) + 0x1380) + 397) - (((uint64_t)(v7_20) >> 1) * 624)) << 3));
+        auto v7_23 = ((v7_21 & 0x7ffffffe) | (*(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3)) & 0xffffffff80000000));
+        *(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3)) = ((((-((int32_t)((((int32_t)(v7_21)) & 1)))) & 0x9908b0df) ^ v7_22) ^ ((uint64_t)(v7_23) >> 1));
+        *(int64_t*)((char*)(call_7_17) + 0x1380) = ((*(int64_t*)((char*)(call_7_17) + 0x1380) + 1) - (((uint64_t)(v7_19) >> 1) * 624));
+        *(float*)((char*)(call_7_1) + 0x174) = (props_7_2->ProjectileLobHeight + (fminf(props_7_3->ProjectileLobHeight, 0.0f) + fv7_14));
+        auto v7_24 = (((uint64_t)(*(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3))) >> 11) & 0xffffffff);
+        auto v7_25 = (0x9d2c5680 & ((v7_24 ^ *(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3))) << 7));
+        auto v7_26 = (0xefc60000 & ((v7_25 ^ (v7_24 ^ *(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3)))) << 15));
+        auto v7_27 = (v7_26 ^ (v7_25 ^ (v7_24 ^ *(int64_t*)((char*)(call_7_17) + (*(int64_t*)((char*)(call_7_17) + 0x1380) << 3)))));
+        float fv7_28 = (fminf((props_7_16->ProjectileTimeOfFlight * 0.15f), 0.0f) + (fv7_18 * (((float)((uint64_t)((v7_27 ^ ((uint64_t)(v7_27) >> 18))))) * 2.3283064e-10f)));
+        *(float*)((char*)(call_7_1) + 0x178) = (props_7_15->ProjectileTimeOfFlight + fv7_28);
         *(int32_t*)((char*)(call_7_1) + 0x184) = ((int32_t)x21);
-        auto call_7_30 = sub_e80c20(this, fv7_29, (((float)((uint64_t)((v7_28 ^ ((uint64_t)(v7_28) >> 18))))) * 2.3283064e-10f));
-        *(int32_t*)((char*)(call_7_1) + 0x188) = ((int32_t)(*(int32_t*)((char*)(call_7_30) + 0x1d0)));
-        sub_ca2d50(call_7_1, sp, (*(float*)((char*)(call_7_2) + 0x1c8) + fv7_15), (*(float*)((char*)(call_7_16) + 0x1c4) + fv7_29));
-        auto call_7_32 = RtWeakPtr_CopyAssign_0x14d920c((call_7_1 + 304), arg2);
-        *(int32_t*)((char*)(this->m_plant) + 0x108) = -1;
-        x0 = (int64_t)(call_7_32);
+        AkeeProps* props_7_29 = Get_AkeeProps_0xe80c20(this, fv7_28, (((float)((uint64_t)((v7_27 ^ ((uint64_t)(v7_27) >> 18))))) * 2.3283064e-10f));
+        *(int32_t*)((char*)(call_7_1) + 0x188) = ((int32_t)(props_7_29->PFProjectileBounceCount));
+        sub_ca2d50(call_7_1, sp, (props_7_2->ProjectileLobHeight + (fminf(props_7_3->ProjectileLobHeight, 0.0f) + fv7_14)), (props_7_15->ProjectileTimeOfFlight + fv7_28));
+        auto call_7_31 = RtWeakPtr_CopyAssign_0x14d920c((call_7_1 + 304), arg2);
+        this->m_plant->m_currentPlantActionIdx = -1;
+        x0 = (int64_t)(call_7_31);
         return x0;
         // 0xe814ec..0xe81854: 218 instructions, 0 as __asm__ (0 UNLIFTED_REG), 2 hint/nop, 21 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }

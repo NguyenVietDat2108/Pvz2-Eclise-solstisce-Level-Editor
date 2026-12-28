@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: PlantMagnetShroom | VTable: 0x244a7e8 (122 virtual slots) | type_info 0x244abc0
+// Class: PlantMagnetShroom | VTable: 0x244a7e8 (122 virtual slots) | type_info 0x244abc0 | sizeof: 0x58 (88 bytes)
 // C++ name: PlantMagnetShroom
 // Inheritance (RTTI primary bases): PlantMagnetShroom -> PlantFramework -> Sexy::RtObject
 // Output group: plants (RTTI root PlantFramework)
@@ -8,18 +8,19 @@
 
 class PlantMagnetShroom : public PlantFramework {
 public:
-    // Member Fields (11 RtClass / accessed offsets):
+    // Member Fields (12 RtClass / accessed offsets):
     Plant* m_plant; // +0x8 (PlantFramework :: Plant*)
-    float f32_10; // +0x10
-    int32_t i32_14; // +0x14
-    uint8_t u8_18; // +0x18
+    float m_nextTargetSearchTime; // +0x10 (PlantMagnetShroom :: float)
+    float m_startThrowingTime; // +0x14 (PlantMagnetShroom :: float)
+    bool m_doneWithPlantfood; // +0x18 (PlantMagnetShroom :: bool)
+    int64_t m_pulledEntity; // +0x20 (PlantMagnetShroom :: MagnetShroomPulledEntity)
     int64_t ptr_28; // +0x28
     int32_t i32_30; // +0x30
-    int64_t ptr_38; // +0x38
-    int64_t ptr_40; // +0x40
-    int64_t ptr_48; // +0x48
-    int64_t ptr_50; // +0x50
-    int32_t i32_54; // +0x54
+    int64_t m_plantfoodPulledEntities; // +0x38 (PlantMagnetShroom :: std::vector<MagnetShroomPulledEntity>, default=[])
+    int64_t m_plantfoodPulledEntities_end; // +0x40 (PlantMagnetShroom::m_plantfoodPulledEntities.__end_ :: int64_t)
+    int64_t m_plantfoodPulledEntities_cap; // +0x48 (PlantMagnetShroom::m_plantfoodPulledEntities.__end_cap_ :: int64_t)
+    float m_stateStartTime; // +0x50 (PlantMagnetShroom :: float)
+    int32_t MagnetShroomState; // +0x54 (PlantMagnetShroom :: long)
 
     // vtable[0] @ 0xe15b98 (104 bytes, 26 instructions)
     // strings: ["PlantMagnetShroom"]
@@ -28,11 +29,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586178) = call_1_1;
-            auto call_1_2 = sub_7c6f38();
-            call_1_1->vfunc_8("PlantMagnetShroom", call_1_2, g_data_0xe15c00);
-            sub_e15c78();
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMagnetShroom", call_1_2, &PlantMagnetShroom_construct_0xe15c00);
+            PlantMagnetShroom_registerClass_0xe15c78();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
         }
         return x0;
@@ -51,23 +52,23 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantMagnetShroom;
-        x21 = (int64_t)(this->ptr_38);
+        x21 = (int64_t)(this->m_plantfoodPulledEntities);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_40);
+            x20 = (int64_t)(this->m_plantfoodPulledEntities_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 24));
                     x20 = (int64_t)((x20 - 24));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_38);
+                x0 = (int64_t)(this->m_plantfoodPulledEntities);
                 goto loc_10133fc;
             }
             x0 = (int64_t)(x21);
             loc_10133fc:
-            this->ptr_40 = x21;
+            this->m_plantfoodPulledEntities_end = x21;
             operator_delete@plt(x0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 32));
+        RtWeakPtr_Reset_0x14d9154(&this->m_pulledEntity);
         return Sexy_RtObject_vfunc_2_0x163b344(this);
         // 0x10133a4..0x1013420: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
@@ -77,23 +78,23 @@ public:
     virtual auto vfunc_3(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_PlantMagnetShroom;
-        x21 = (int64_t)(this->ptr_38);
+        x21 = (int64_t)(this->m_plantfoodPulledEntities);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_40);
+            x20 = (int64_t)(this->m_plantfoodPulledEntities_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 24));
                     x20 = (int64_t)((x20 - 24));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_38);
+                x0 = (int64_t)(this->m_plantfoodPulledEntities);
                 goto loc_1013478;
             }
             x0 = (int64_t)(x21);
             loc_1013478:
-            this->ptr_40 = x21;
+            this->m_plantfoodPulledEntities_end = x21;
             operator_delete@plt(x0);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 32));
+        RtWeakPtr_Reset_0x14d9154(&this->m_pulledEntity);
         Sexy_RtObject_vfunc_2_0x163b344(this);
         return operator_delete@plt(this);
         // 0x1013420..0x10134a4: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
@@ -102,9 +103,9 @@ public:
     // vtable[7] @ 0xe16648 (36 bytes, 9 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_7(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        this->ptr_50 = 0x7f7fffff;
-        this->i32_14 = 0x7f7fffff;
-        this->u8_18 = 0;
+        this->m_stateStartTime = 0x7f7fffff;
+        this->m_startThrowingTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+        this->m_doneWithPlantfood = 0;
         return this->vfunc_121(0, 1) /* PlantMagnetShroom::vfunc_121 */;
         // 0xe16648..0xe1666c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
@@ -112,7 +113,8 @@ public:
     // vtable[28] @ 0xe1682c (28 bytes, 7 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_28(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return (((int32_t)(((uint64_t)((this->ptr_40 - this->ptr_38)) >> 3))) * 0xaaaaaaab);
+        auto v0_1 = (((int32_t)(((uint64_t)((this->m_plantfoodPulledEntities_end - this->m_plantfoodPulledEntities)) >> 3))) * 0xaaaaaaab);
+        return v0_1;
         // 0xe1682c..0xe16848: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -120,11 +122,11 @@ public:
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_31(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0;
-        auto call_0_1 = sub_e168ac(this, (this + 32));
+        auto call_0_1 = sub_e168ac(this, &this->m_pulledEntity);
         x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)(this->ptr_38);
-        x21 = (int64_t)(this->ptr_40);
-        if (x20 != x21) {
+        x20 = (int64_t)(this->m_plantfoodPulledEntities);
+        x21 = (int64_t)(this->m_plantfoodPulledEntities_end);
+        if (x20 != x20_end) {
             do {
                 auto call_1_1 = sub_e168ac(this, x20);
                 x0 = (int64_t)(call_1_1);
@@ -138,14 +140,14 @@ public:
     // vtable[36] @ 0xe16848 (20 bytes, 5 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_36(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return this->vfunc_121(this->i32_54, 2) /* PlantMagnetShroom::vfunc_121 */;
+        return this->vfunc_121(this->MagnetShroomState, 2) /* PlantMagnetShroom::vfunc_121 */;
         // 0xe16848..0xe1685c: 5 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
     // vtable[37] @ 0xe19878 (8 bytes, 2 instructions)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_37(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        return this->u8_18;
+        return this->m_doneWithPlantfood;
         // 0xe19878..0xe19880: 2 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -161,11 +163,11 @@ public:
     virtual auto vfunc_41(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x1 = 0;
         PlantFramework_vfunc_41_0x7c8834(this);
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 3;
+        this->MagnetShroomState = 3;
         return this->vfunc_121(3, 1) /* PlantMagnetShroom::vfunc_121 */;
         // 0xe1981c..0xe19878: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
@@ -174,11 +176,11 @@ public:
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     virtual auto vfunc_42(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x1 = 0;
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 0;
+        this->MagnetShroomState = 0;
         this->vfunc_121(0, 1) /* PlantMagnetShroom::vfunc_121 */;
         return PlantFramework_vfunc_42_0x7c8cc4(this);
         // 0xe19880..0xe198dc: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
@@ -192,11 +194,11 @@ public:
         x2 = (int64_t)(arg2);
         if (((arg1) & 1) != 0) {
             if ((((int32_t)x2) & 1) == 0) {
-                auto call_2_1 = sub_e168ac(this, (this + 32));
+                auto call_2_1 = sub_e168ac(this, &this->m_pulledEntity);
                 x0 = (int64_t)(call_2_1);
-                x20 = (int64_t)(this->ptr_38);
-                x21 = (int64_t)(this->ptr_40);
-                if (x20 != x21) {
+                x20 = (int64_t)(this->m_plantfoodPulledEntities);
+                x21 = (int64_t)(this->m_plantfoodPulledEntities_end);
+                if (x20 != x20_end) {
                     do {
                         auto call_3_1 = sub_e168ac(this, x20);
                         x0 = (int64_t)(call_3_1);
@@ -237,8 +239,8 @@ public:
         if (v0_1 == 12) {
             auto call_1_1 = memcmp@plt((((((int32_t)x8) & 1) != 0) ? *(int64_t*)((char*)(x1) + 0x10) : (x1 + 1)), "throw_object", 12);
             if (((int32_t)(call_1_1)) == 0) {
-                x8 = (int64_t)(this->ptr_40);
-                if (x8 != this->ptr_38) goto loc_e19978;
+                x8 = (int64_t)(this->m_plantfoodPulledEntities_end);
+                if (x8 != this->m_plantfoodPulledEntities) goto loc_e19978;
             }
         }
         x0 = 0;
@@ -250,27 +252,27 @@ public:
         if (((call_6_1) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(x20);
             if (x21 == 0) goto loc_e19a9c;
-            auto call_12_1 = sub_897bd0();
+            auto call_12_1 = ZombieParticle_getRtClass_0x897bd0();
             auto vcall_12_2 = x21->vfunc_4(call_12_1);
             if (((vcall_12_2) & 1) == 0) goto loc_e19a9c;
             auto call_13_1 = sub_89906c(x21, 1);
             if (((call_13_1) & 1) == 0) goto loc_e19a9c;
         }
-        RtWeakPtr_Reset_0x14d9154((this->ptr_40 - 24));
-        this->ptr_40 = (this->ptr_40 - 24);
+        RtWeakPtr_Reset_0x14d9154((this->m_plantfoodPulledEntities_end - 24));
+        this->m_plantfoodPulledEntities_end = (this->m_plantfoodPulledEntities_end - 24);
         auto call_14_2 = sub_5d8abc(x20);
         if (((call_14_2) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(x20);
             sub_8aeb28(x20);
         }
         x0 = 0;
-        x8 = (int64_t)(this->ptr_40);
-        if (x8 != this->ptr_38) goto loc_e19978;
+        x8 = (int64_t)(this->m_plantfoodPulledEntities_end);
+        if (x8 != this->m_plantfoodPulledEntities) goto loc_e19978;
         goto loc_e19950;
         loc_e19a9c:
         sub_e17028(this, x20);
-        RtWeakPtr_Reset_0x14d9154((this->ptr_40 - 24));
-        this->ptr_40 = (this->ptr_40 - 24);
+        RtWeakPtr_Reset_0x14d9154((this->m_plantfoodPulledEntities_end - 24));
+        this->m_plantfoodPulledEntities_end = (this->m_plantfoodPulledEntities_end - 24);
         x0 = 1;
         goto loc_e19950;
         // 0xe198dc..0xe19ae8: 131 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 27 basic blocks (2 unwind)
@@ -285,9 +287,9 @@ public:
         int64_t local_10 = 0, local_18 = 0, local_20 = 0, local_28 = 0, local_30 = 0, local_38 = 0, local_48 = 0, local_8 = 0, local_88 = 0, local_90 = 0, local_98 = 0, local_a0 = 0, local_a8 = 0;
         x0 = (int64_t)(this);
         x1 = (int64_t)(arg1);
-        x8 = (int64_t)(this->i32_54);
+        x8 = (int64_t)(this->MagnetShroomState);
         x19 = (int64_t)(this);
-        if (((int32_t)(x0->i32_54)) != 3) {
+        if (((int32_t)(x0->MagnetShroomState)) != 3) {
             if (((int32_t)x8) != 2) goto loc_e1a48c;
             PlantAnimRig* props_2_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
             local_18 = 0;
@@ -321,7 +323,7 @@ public:
             if (((int32_t)(x0)) != 0) goto loc_e1a48c;
             x20 = (int64_t)TimeMgr::GetInstance();
             auto call_12_1 = sub_e16718(this);
-            this->f32_14 = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(call_12_1) + 0x1dc));
+            this->m_startThrowingTime = (((TimeMgr*)(x20))->m_curTime + *(float*)((char*)(call_12_1) + 0x1dc));
             PlantAnimRig* props_12_2 = Plant_GetAnimRig_0x783f8c(this->m_plant);
             local_18 = 0;
             local_20 = 0;
@@ -342,8 +344,8 @@ public:
         x0 = (int64_t)(call_13_1);
         x20 = (int64_t)("plantfood");
         if (((int32_t)(x0)) == 0) {
-            if (this->ptr_40 == this->ptr_38) {
-                this->u8_18 = 1;
+            if (this->m_plantfoodPulledEntities_end == this->m_plantfoodPulledEntities) {
+                this->m_doneWithPlantfood = 1;
             } else {
                 PlantAnimRig* props_16_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
                 local_88 = 0;
@@ -403,7 +405,7 @@ public:
             if (((int32_t)x2) != 2) {
                 if (((int32_t)x2) != 1) goto loc_e18610;
                 x20 = (int64_t)TimeMgr::GetInstance();
-                this->f32_10 = (((TimeMgr*)(x20))->m_curTime + 1.0f);
+                this->m_nextTargetSearchTime = (((TimeMgr*)(x20))->m_curTime + 1.0f);
                 PlantAnimRig* props_6_1 = Plant_GetAnimRig_0x783f8c(this->m_plant, (((TimeMgr*)(x20))->m_curTime + 1.0f), 1.0f);
                 auto vcall_6_2 = props_6_1->vfunc_33();
                 x0 = (int64_t)(vcall_6_2);
@@ -413,8 +415,8 @@ public:
             x0 = (int64_t)(call_39_1);
             if (((x0) & 1) == 0) {
                 x20 = (int64_t)TimeMgr::GetInstance();
-                nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_10); // 0xe178fc
-                if (((TimeMgr*)(x20))->m_curTime > this->f32_10) {
+                nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_nextTargetSearchTime); // 0xe178fc
+                if (((TimeMgr*)(x20))->m_curTime > this->m_nextTargetSearchTime) {
                     if (x20 == 0) {
                         auto call_44_1 = operator_new@plt(104);
                         memset@plt(call_44_1, 0, 104);
@@ -422,13 +424,13 @@ public:
                         *(int64_t*)(call_44_1) = &vtable_TimeMgr;
                         x20 = (int64_t)(call_44_1);
                     }
-                    this->f32_10 = (((TimeMgr*)(x20))->m_curTime + 1.0f);
+                    this->m_nextTargetSearchTime = (((TimeMgr*)(x20))->m_curTime + 1.0f);
                     local_b0 = 0;
                     local_b8 = 0;
                     local_c0 = 0;
                     this->vfunc_75(0, (((TimeMgr*)(x20))->m_curTime + 1.0f), 1.0f, /* sret_x8= */ &local_60) /* PlantMagnetShroom::vfunc_75 */;
                     sub_e1898c(this, &local_60, 0, &local_b0);
-                    local_98 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+                    local_98 = (int64_t)(this->m_plant->m_position);
                     auto call_45_3 = sub_103367c(local_b0, local_b8, &local_98);
                     x0 = (int64_t)(call_45_3);
                     if (x21 != x22) {
@@ -455,7 +457,7 @@ public:
         if (((int32_t)x2) != 2) {
             if (((int32_t)x2) != 1) goto loc_e18610;
             x20 = (int64_t)TimeMgr::GetInstance();
-            this->i32_50 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+            this->m_stateStartTime = ((TimeMgr*)(x20))->m_curTime;
             PlantAnimRig* props_11_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
             RtWeakPtr_InitNull_0x14d90dc(&local_88);
             RtWeakPtr_CopyAssign_0x14d920c(&local_88, &this->m_plant->m_thisPtr);
@@ -480,8 +482,8 @@ public:
             x0 = (int64_t)(call_15_2);
             goto loc_e18610;
         }
-        auto call_34_1 = sub_5d8abc((this + 32));
-        x20 = (int64_t)((this + 32));
+        auto call_34_1 = sub_5d8abc(&this->m_pulledEntity);
+        x20 = (int64_t)(&this->m_pulledEntity);
         if (((call_34_1) & 1) != 0) {
             auto call_35_1 = sub_5d8abc(x20);
             if (((call_35_1) & 1) == 0) goto loc_e17e94;
@@ -498,11 +500,11 @@ public:
             x21 = (int64_t)(call_38_1);
             goto loc_e17e5c;
         }
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 0;
+        this->MagnetShroomState = 0;
         auto vcall_87_1 = this->vfunc_121(0, 1) /* PlantMagnetShroom::vfunc_121 */;
         x0 = (int64_t)(vcall_87_1);
         goto loc_e18610;
@@ -511,12 +513,12 @@ public:
             if (((int32_t)x2) == 2) goto loc_e17b34;
             if (((int32_t)x2) != 1) goto loc_e18610;
             x20 = (int64_t)TimeMgr::GetInstance();
-            this->u8_18 = 0;
-            this->i32_14 = 0x7f7fffff;
-            this->i32_50 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
-            sub_e168ac(this, (this + 32));
-            x20 = (int64_t)(this->ptr_40);
-            x21 = (int64_t)(this->ptr_38);
+            this->m_doneWithPlantfood = 0;
+            this->m_startThrowingTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+            this->m_stateStartTime = ((TimeMgr*)(x20))->m_curTime;
+            sub_e168ac(this, &this->m_pulledEntity);
+            x20 = (int64_t)(this->m_plantfoodPulledEntities_end);
+            x21 = (int64_t)(this->m_plantfoodPulledEntities);
             if (x21 == x20) goto loc_e17d4c;
             do {
                 sub_e168ac(this, x21);
@@ -532,10 +534,10 @@ public:
             } while (x21 != x22);
             goto loc_e17d50;
         }
-        x20 = (int64_t)(this->ptr_38);
-        x23 = (int64_t)(this->ptr_40);
-        if (x20 != x23) {
-            x21 = (int64_t)((this + 32));
+        x20 = (int64_t)(this->m_plantfoodPulledEntities);
+        x23 = (int64_t)(this->m_plantfoodPulledEntities_end);
+        if (x20 != x20_end) {
+            x21 = (int64_t)(&this->m_pulledEntity);
             x24 = (int64_t)(((char*)(&local_b0) + 8));
             do {
                 RtWeakPtr_InitNull_0x14d90dc(&local_b0);
@@ -546,7 +548,7 @@ public:
                 if (((call_53_3) & 1) != 0) {
                     x22 = (int64_t)RtWeakPtr_Resolve(&local_b0);
                     if (x22 != 0) {
-                        auto call_59_1 = sub_897bd0();
+                        auto call_59_1 = ZombieParticle_getRtClass_0x897bd0();
                         auto vcall_59_2 = x22->vfunc_4(call_59_1);
                         if (((vcall_59_2) & 1) != 0) {
                             auto call_60_1 = sub_89906c(x22, 1);
@@ -573,9 +575,9 @@ public:
                 x0 = (int64_t)(call_65_1);
                 x20 = (int64_t)((x20 + 24));
             } while (x20 != x23);
-            x20 = (int64_t)(this->ptr_38);
-            x21 = (int64_t)(this->ptr_40);
-            if (x21 != x20) {
+            x20 = (int64_t)(this->m_plantfoodPulledEntities);
+            x21 = (int64_t)(this->m_plantfoodPulledEntities_end);
+            if (x20_end != x20) {
                 do {
                     auto call_140_1 = RtWeakPtr_Reset_0x14d9154((x21 - 24));
                     x0 = (int64_t)(call_140_1);
@@ -583,14 +585,14 @@ public:
                 } while (x20 != x21);
             }
         }
-        this->ptr_40 = x20;
+        this->m_plantfoodPulledEntities_end = x20;
         goto loc_e18610;
         loc_e17784:
         if (((int32_t)x2) != 3) {
             if (((int32_t)x2) == 2) goto loc_e17bdc;
             if (((int32_t)x2) != 1) goto loc_e18610;
             x20 = (int64_t)TimeMgr::GetInstance();
-            this->i32_50 = ((int32_t)(std::bit_cast<int32_t>(((TimeMgr*)(x20))->m_curTime)));
+            this->m_stateStartTime = ((TimeMgr*)(x20))->m_curTime;
             PlantAnimRig* props_31_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
             sub_14d90e4(&local_m60, 0);
             local_m58 = 0;
@@ -613,9 +615,9 @@ public:
         sub_8aeb28(x22);
         goto loc_e17b04;
         loc_e17b34:
-        x20 = (int64_t)(this->ptr_38);
-        x23 = (int64_t)(this->ptr_40);
-        if (x20 != x23) {
+        x20 = (int64_t)(this->m_plantfoodPulledEntities);
+        x23 = (int64_t)(this->m_plantfoodPulledEntities_end);
+        if (x20 != x20_end) {
             x21 = 0;
             do {
                 auto call_71_1 = sub_e19670(this, x20, ((int32_t)x21));
@@ -625,11 +627,11 @@ public:
             } while (x23 != x20);
         }
         x20 = (int64_t)TimeMgr::GetInstance();
-        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->f32_14); // 0xe17ba8
-        if (((TimeMgr*)(x20))->m_curTime > this->f32_14) {
-            this->i32_14 = 0x7f7fffff;
-            if (this->ptr_40 == this->ptr_38) {
-                this->u8_18 = 1;
+        nzcv = arm64_fcmp_nzcv(((TimeMgr*)(x20))->m_curTime, this->m_startThrowingTime); // 0xe17ba8
+        if (((TimeMgr*)(x20))->m_curTime > this->m_startThrowingTime) {
+            this->m_startThrowingTime = std::bit_cast<float>((int32_t)(0x7f7fffff));
+            if (this->m_plantfoodPulledEntities_end == this->m_plantfoodPulledEntities) {
+                this->m_doneWithPlantfood = 1;
             } else {
                 PlantAnimRig* props_123_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
                 local_b0 = 0;
@@ -659,8 +661,8 @@ public:
         }
         goto loc_e18610;
         loc_e17bdc:
-        auto call_78_1 = sub_5d8abc((this + 32));
-        x20 = (int64_t)((this + 32));
+        auto call_78_1 = sub_5d8abc(&this->m_pulledEntity);
+        x20 = (int64_t)(&this->m_pulledEntity);
         if (((call_78_1) & 1) != 0) {
             auto call_79_1 = sub_e1729c(this);
             *(float*)(&local_b0) = call_79_1;
@@ -680,38 +682,38 @@ public:
                 x0 = (int64_t)(call_80_2);
                 x21 = (int64_t)(call_80_1);
             }
-            auto call_81_1 = sub_e16cc0(x0, x20, &local_b0, (((TimeMgr*)(x21))->m_curTime - this->f32_50), d8, d9);
+            auto call_81_1 = sub_e16cc0(x0, x20, &local_b0, (((TimeMgr*)(x21))->m_curTime - this->m_stateStartTime), d8, d9);
             x0 = (int64_t)(call_81_1);
             if (((x0) & 1) == 0) goto loc_e18610;
-            x1 = (int64_t)(this->i32_54);
+            x1 = (int64_t)(this->MagnetShroomState);
             if (((int32_t)(x1)) != -1) {
                 this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
             }
-            this->i32_54 = 2;
+            this->MagnetShroomState = 2;
             auto vcall_84_1 = this->vfunc_121(2, 1) /* PlantMagnetShroom::vfunc_121 */;
             x0 = (int64_t)(vcall_84_1);
             goto loc_e18610;
         }
         PlantAnimRig* props_88_1 = Plant_GetAnimRig_0x783f8c(this->m_plant);
         props_88_1->vfunc_33();
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 0;
+        this->MagnetShroomState = 0;
         auto vcall_90_1 = this->vfunc_121(0, 1) /* PlantMagnetShroom::vfunc_121 */;
         x0 = (int64_t)(vcall_90_1);
         goto loc_e18610;
         loc_e17d4c:
-        x20 = (int64_t)((this + 56));
+        x20 = (int64_t)(&this->m_plantfoodPulledEntities);
         loc_e17d50:
-        this->ptr_40 = x21;
+        this->m_plantfoodPulledEntities_end = x21;
         sub_9b151c(0, 0, *(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8)) + 0xd8), *(int32_t*)((char*)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8)) + 0xdc), /* sret_x8= */ &local_78);
         local_b0 = 0;
         local_b8 = 0;
         local_c0 = 0;
         sub_e1898c(this, &local_78, 1, &local_b0);
-        local_60 = (int64_t)(*(int64_t*)((char*)(this->m_plant) + 0x18));
+        local_60 = (int64_t)(this->m_plant->m_position);
         local_68 = (int64_t)(((int32_t)(*(int32_t*)((char*)(this->m_plant) + 0x20))));
         sub_103367c(local_b0, local_b8, &local_60);
         auto call_92_4 = sub_e16718(this);
@@ -754,12 +756,12 @@ public:
                 do {
                     sub_e16578(&local_98, *(int64_t*)(x23));
                     x24 = (int64_t)(*(int64_t*)(x23));
-                    x25 = (int64_t)(this->ptr_40);
-                    if ((uint64_t)(x25) < (uint64_t)(this->ptr_48)) {
+                    x25 = (int64_t)(this->m_plantfoodPulledEntities_end);
+                    if ((uint64_t)(x25) < (uint64_t)(this->m_plantfoodPulledEntities_cap)) {
                         sub_14d90ec(x25, &local_98);
                         *(int32_t*)((char*)(x25) + 0x10) = ((int32_t)(*(int32_t*)((char*)(local_18) + 0x8)));
                         *(int64_t*)((char*)(x25) + 0x8) = *(int64_t*)(local_18);
-                        this->ptr_40 = (this->ptr_40 + 24);
+                        this->m_plantfoodPulledEntities_end = (this->m_plantfoodPulledEntities_end + 24);
                     } else {
                         sub_103348c(x20, &local_98);
                     }
@@ -767,11 +769,11 @@ public:
                     x21 = (int64_t)(x26);
                     x25 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x26)) + 0x9a8));
                     if (*(int64_t*)(&g_data_0x2586180) == 0) {
-                        auto call_156_1 = sub_163a068();
+                        auto call_156_1 = RtClass_construct_0x163a068();
                         *(int64_t*)(&g_data_0x2586180) = call_156_1;
-                        auto call_156_2 = sub_d84eec();
-                        call_156_1->vfunc_8("MagnetShroomSubSystem", call_156_2, g_data_0xe1a804);
-                        sub_e1a85c();
+                        auto call_156_2 = GameSubSystem_getRtClass_0xd84eec();
+                        call_156_1->vfunc_8("MagnetShroomSubSystem", call_156_2, &MagnetShroomSubSystem_construct_0xe1a804);
+                        MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
                     }
                     auto call_157_1 = sub_aab864(x25);
                     sub_e18f84(call_157_1, this->m_plant, x24);
@@ -830,7 +832,7 @@ public:
         loc_e17e5c:
         RtWeakPtr_Reset_0x14d9154(&local_b0);
         if (x21 != 0) {
-            auto call_105_1 = sub_897bd0();
+            auto call_105_1 = ZombieParticle_getRtClass_0x897bd0();
             auto vcall_105_2 = x21->vfunc_4(call_105_1);
             if (((vcall_105_2) & 1) != 0) {
                 auto call_106_1 = sub_89906c(x21, 1);
@@ -845,8 +847,8 @@ public:
         loc_e17ea0:
         x21 = (int64_t)TimeMgr::GetInstance();
         auto call_111_1 = sub_e16718(this);
-        nzcv = arm64_fcmp_nzcv(((((TimeMgr*)(x21))->m_curTime - this->f32_50) / *(float*)((char*)(call_111_1) + 0x1d4)), 1.0f); // 0xe17efc
-        s8 = (float)(((((TimeMgr*)(x21))->m_curTime - this->f32_50) / *(float*)((char*)(call_111_1) + 0x1d4)));
+        nzcv = arm64_fcmp_nzcv(((((TimeMgr*)(x21))->m_curTime - this->m_stateStartTime) / *(float*)((char*)(call_111_1) + 0x1d4)), 1.0f); // 0xe17efc
+        s8 = (float)(((((TimeMgr*)(x21))->m_curTime - this->m_stateStartTime) / *(float*)((char*)(call_111_1) + 0x1d4)));
         s9 = (float)(1.0f);
         if (s8 < s9) {
             if (((int32_t)x22) == 0) goto loc_e180e4;
@@ -865,11 +867,11 @@ public:
         }
         x21 = (int64_t)RtWeakPtr_Resolve(x20);
         sub_8aeb28(x20);
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 0;
+        this->MagnetShroomState = 0;
         auto vcall_122_1 = this->vfunc_121(0, 1) /* PlantMagnetShroom::vfunc_121 */;
         x0 = (int64_t)(vcall_122_1);
         goto loc_e18610;
@@ -889,7 +891,7 @@ public:
         x19 = (int64_t)RtWeakPtr_Resolve(x20);
         x0 = (int64_t)(call_136_1);
         if (x19 != 0) {
-            auto call_137_1 = sub_897bd0();
+            auto call_137_1 = ZombieParticle_getRtClass_0x897bd0();
             auto vcall_137_2 = x19->vfunc_4(call_137_1);
             x0 = (int64_t)(vcall_137_2);
             if (((x0) & 1) != 0) {
@@ -902,16 +904,16 @@ public:
         RtWeakPtr_InitNull_0x14d90dc(&local_38);
         RtWeakPtr_CopyAssign_0x14d920c(&local_38, (x20 + 8));
         sub_14d90fc(&local_98, &local_38);
-        sub_14d91c8((this + 32), &local_98);
+        sub_14d91c8(&this->m_pulledEntity, &local_98);
         RtWeakPtr_Reset_0x14d9154(&local_98);
         RtWeakPtr_Reset_0x14d9154(&local_38);
         x21 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         if (*(int64_t*)(&g_data_0x2586180) == 0) {
-            auto call_143_1 = sub_163a068();
+            auto call_143_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x23) + 0x180) = call_143_1;
-            auto call_143_2 = sub_d84eec();
-            call_143_1->vfunc_8("MagnetShroomSubSystem", call_143_2, g_data_0xe1a804);
-            sub_e1a85c();
+            auto call_143_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_143_1->vfunc_8("MagnetShroomSubSystem", call_143_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
         }
         auto call_144_1 = sub_aab864(x21);
         sub_e18f84(call_144_1, this->m_plant, x20);
@@ -934,11 +936,11 @@ public:
             x8 = (int64_t)(*(int64_t*)((char*)(x21) + 0x180));
         }
         sub_a38d18(x8, "Play_Plant_DarkAges_MagnetShroom_Attract", 0);
-        x1 = (int64_t)(this->i32_54);
+        x1 = (int64_t)(this->MagnetShroomState);
         if (((int32_t)(x1)) != -1) {
             this->vfunc_121(x1, 3) /* PlantMagnetShroom::vfunc_121 */;
         }
-        this->i32_54 = 1;
+        this->MagnetShroomState = 1;
         this->vfunc_121(1, 1) /* PlantMagnetShroom::vfunc_121 */;
         goto loc_e18600;
         loc_e1835c:
@@ -947,52 +949,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x61c43c (176 bytes, 44 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_61c43c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x256aeb0));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x256aeb0) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x256ade0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xde0) = call_2_1;
-                auto call_2_2 = sub_d1faf8();
-                call_2_1->vfunc_8("PlantPropertySheet", call_2_2, g_data_0x60fda0);
-                sub_60fde0();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xde0));
-            }
-            ((auto(*)(...))(x22))(x19, "MagnetShroomProps", x2, g_data_0x61c4f0);
-            sub_61c5ac();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x256aeb0));
-        }
-        return x0;
-        // 0x61c43c..0x61c4ec: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x61c5ac (196 bytes, 49 instructions, role=helper_d3, classCallers=5)
-    // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
-    static auto sub_61c5ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "MagnetShroomProps";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x61c678, 536, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x61c5ac..0x61c670: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x62867c (184 bytes, 46 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_05f852c-0632ff4.asm | functions_cpp/libPVZ2_05f852c-0632ff4.cpp
     static auto sub_62867c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -1066,7 +1022,7 @@ public:
         // 0x69dda4..0x69de74: 52 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0x6b15f0 (80 bytes, 20 instructions, role=helper_d2, classCallers=4)
+    // helper @ 0x6b15f0 (80 bytes, 20 instructions, role=helper_d2, classCallers=5)
     // listing: functions_asm/libPVZ2_06a8460-06e3150.asm | functions_cpp/libPVZ2_06a8460-06e3150.cpp
     static auto sub_6b15f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto call_0_1 = sinf@plt(((farg3 / farg0) * 6.2831855f), 6.2831855f);
@@ -1107,40 +1063,58 @@ public:
         // 0x86efa4..0x86f110: 91 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 16 basic blocks (1 unwind)
     }
 
-    // helper @ 0x897bd0 (104 bytes, 26 instructions, role=helper_d1, classCallers=10)
-    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_897bd0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2572648));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2572648) = call_1_1;
-            auto call_1_2 = sub_624138();
-            call_1_1->vfunc_8("ZombieParticle", call_1_2, g_data_0x897ca0);
-            sub_897d34();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2572648));
+    // helper @ 0x86f110 (112 bytes, 28 instructions, role=helper_d3, classCallers=13)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    static auto sub_86f110(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0, x8 = 0, x9 = 0;
+        x0 = (int64_t)(arg0);
+        x1 = (int64_t)(arg1);
+        if (x1 != 0) {
+            x8 = (int64_t)(((int32_t)(*(float*)((char*)(x1) + 0x18))));
+            x9 = (int64_t)(*(int32_t*)(x0));
+            if (((int32_t)(x9)) <= ((int32_t)(x8))) goto loc_86f138;
+            return 0;
         }
-        return x0;
-        // 0x897bd0..0x897c38: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+        return 0;
+        loc_86f138:
+        if (((int32_t)((((int32_t)(*(int32_t*)((char*)(x0) + 0x8))) + ((int32_t)x9)))) > ((int32_t)x8)) {
+            x8 = (int64_t)(((int32_t)(*(float*)((char*)(x1) + 0x1c))));
+            x9 = (int64_t)(*(int32_t*)((char*)(x0) + 0x4));
+            if (((int32_t)(x9)) <= ((int32_t)(x8))) {
+                return (((int32_t)((((int32_t)(*(int32_t*)((char*)(x0) + 0xc))) + ((int32_t)x9)))) > ((int32_t)x8));
+            }
+            return 0;
+        }
+        return 0;
+        // 0x86f110..0x86f180: 28 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
-    // helper @ 0x897d34 (196 bytes, 49 instructions, role=helper_d2, classCallers=5)
-    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
-    static auto sub_897d34(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombieParticle";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x897e00, 264, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
+    // helper @ 0x8727c4 (28 bytes, 7 instructions, role=helper_d3, classCallers=13)
+    // listing: functions_asm/libPVZ2_08436c4-087e160.asm | functions_cpp/libPVZ2_08436c4-087e160.cpp
+    static auto sub_8727c4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x2 = 0;
+        x0 = (int64_t)((*(int64_t*)((char*)(arg0) + 0x18) + ((int64_t)(*(int64_t*)((char*)(arg0) + 0x10)) >> 1)));
+        x2 = (int64_t)(*(int64_t*)((char*)(arg0) + 0x8));
+        if ((((int32_t)(*(int64_t*)((char*)(arg0) + 0x10))) & 1) != 0) {
+            x2 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(x0)) + x2));
         }
+        return ((auto(*)(...))(x2))(x0);
+        // 0x8727c4..0x8727e0: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x899048 (36 bytes, 9 instructions, role=helper_d4, classCallers=17)
+    // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
+    static auto sub_899048(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x1 = 0;
+        x0 = (int64_t)(arg0);
+        x1 = (int64_t)(arg1);
+        if (((arg2) & 1) != 0) {
+            *(int32_t*)((char*)(x0) + 0xfc) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(x0) + 0xfc))) | ((int32_t)x1))));
+            return x0;
+        }
+        *(int32_t*)((char*)(x0) + 0xfc) = ((int32_t)((((int32_t)(*(int32_t*)((char*)(x0) + 0xfc))) & (~((int32_t)x1)))));
         return x0;
-        // 0x897d34..0x897df8: 49 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+        // 0x899048..0x89906c: 9 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x89906c (16 bytes, 4 instructions, role=helper_d1, classCallers=1)
@@ -1150,7 +1124,7 @@ public:
         // 0x89906c..0x89907c: 4 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x89959c (272 bytes, 68 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x89959c (272 bytes, 68 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_89959c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -1182,7 +1156,7 @@ public:
         // 0x89959c..0x8996ac: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
-    // helper @ 0x8996ac (276 bytes, 69 instructions, role=helper_d2, classCallers=2)
+    // helper @ 0x8996ac (276 bytes, 69 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_8996ac(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -1216,7 +1190,7 @@ public:
         // 0x8996ac..0x8997c0: 69 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 8 basic blocks (0 unwind)
     }
 
-    // helper @ 0x89a668 (12 bytes, 3 instructions, role=helper_d2, classCallers=1)
+    // helper @ 0x89a668 (12 bytes, 3 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_087e160-08b8dfc.asm | functions_cpp/libPVZ2_087e160-08b8dfc.cpp
     static auto sub_89a668(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         *(int32_t*)((char*)(arg0) + 0x9c) = 0x7f7fffff;
@@ -1224,18 +1198,7 @@ public:
         // 0x89a668..0x89a674: 3 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9b151c (40 bytes, 10 instructions, role=helper_d1, classCallers=14)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b151c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        *(int32_t*)((char*)(sret_x8) + 0x8) = ((int32_t)((((int32_t)(arg2)) << 6)));
-        *(int32_t*)((char*)(sret_x8) + 0xc) = ((int32_t)((((int32_t)(arg3)) * 76)));
-        *(int32_t*)(sret_x8) = ((int32_t)((((int32_t)((((int32_t)(arg0)) << 6))) + 200)));
-        *(int32_t*)((char*)(sret_x8) + 0x4) = ((int32_t)((((int32_t)((((int32_t)(arg1)) * 76))) + 160)));
-        return;
-        // 0x9b151c..0x9b1544: 10 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x9b1570 (48 bytes, 12 instructions, role=helper_d1, classCallers=4)
+    // helper @ 0x9b1570 (48 bytes, 12 instructions, role=helper_d1, classCallers=7)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9b1570(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
         *(int32_t*)((char*)(sret_x8) + 0x8) = ((int32_t)((((int32_t)(*(int32_t*)(arg1))) << 6)));
@@ -1246,7 +1209,7 @@ public:
         // 0x9b1570..0x9b15a0: 12 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0x9dfbd4 (104 bytes, 26 instructions, role=helper_d2, classCallers=13)
+    // helper @ 0x9dfbd4 (104 bytes, 26 instructions, role=helper_d2, classCallers=14)
     // listing: functions_asm/libPVZ2_09de50c-0a196ec.asm | functions_cpp/libPVZ2_09de50c-0a196ec.cpp
     static auto sub_9dfbd4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -1323,7 +1286,7 @@ public:
         // 0xc4677c..0xc467d8: 23 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0xc47024 (520 bytes, 130 instructions, role=helper_d3, classCallers=12)
+    // helper @ 0xc47024 (520 bytes, 130 instructions, role=helper_d3, classCallers=15)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c47024(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x8 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x25 = 0, x27 = 0;
@@ -1363,7 +1326,7 @@ public:
         // 0xc47024..0xc4722c: 130 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 15 stack-frame save/restore/adjust; 21 basic blocks (2 unwind)
     }
 
-    // helper @ 0xc47e24 (1300 bytes, 325 instructions, role=helper_d3, classCallers=10)
+    // helper @ 0xc47e24 (1300 bytes, 325 instructions, role=helper_d3, classCallers=11)
     // listing: functions_asm/libPVZ2_0c2961c-0c64004.asm | functions_cpp/libPVZ2_0c2961c-0c64004.cpp
     static auto sub_c47e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         uint32_t nzcv = 0;
@@ -1531,9 +1494,43 @@ public:
         // 0xc9e51c..0xc9e538: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
-    // helper @ 0xe15c78 (332 bytes, 83 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe15b30 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e15c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto PlantMagnetShroom_getRtClass_0xe15b30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586178) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMagnetShroom", call_1_2, &PlantMagnetShroom_construct_0xe15c00);
+            PlantMagnetShroom_registerClass_0xe15c78();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        }
+        return x0;
+        // 0xe15b30..0xe15b98: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe15c00 (120 bytes, 30 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    auto PlantMagnetShroom_construct_0xe15c00(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(88);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)(call_0_1) = &vtable_PlantMagnetShroom;
+        *(int64_t*)((char*)(call_0_1) + 0x8) = 0;
+        RtWeakPtr_InitNull_0x14d90dc((call_0_1 + 32));
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int32_t*)((char*)(call_0_1) + 0x30) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x40) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x48) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x38) = 0;
+        return call_0_1;
+        // 0xe15c00..0xe15c78: 30 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 4 basic blocks (2 unwind)
+    }
+
+    // helper @ 0xe15c78 (332 bytes, 83 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantMagnetShroom_registerClass_0xe15c78(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -1547,7 +1544,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("MagnetShroomPulledEntity") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("MagnetShroomPulledEntity");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                x19->vfunc_5(sp, g_data_0xe15dcc, 24, 0);
+                x19->vfunc_5(sp, &MagnetShroomPulledEntity_buildSymbols_0xe15dcc, 24, 0);
                 if (((local_0) & 1) != 0) {
                     operator_delete@plt(local_10);
                 }
@@ -1560,12 +1557,132 @@ public:
             x0 = (int64_t)(call_5_1);
             if (x0 != 0) {
                 std::string sso_0 = "PlantMagnetShroom";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe16020, 88, 0);
+                auto vcall_6_1 = x0->vfunc_5(sp, &PlantMagnetShroom_buildSymbols_0xe16020, 88, 0);
                 x0 = (int64_t)(vcall_6_1);
             }
         }
         return x0;
         // 0xe15c78..0xe15dc4: 83 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe15dcc (596 bytes, 149 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto MagnetShroomPulledEntity_buildSymbols_0xe15dcc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x21 = 0, x23 = 0;
+        int64_t local_18 = 0, local_20 = 0, local_30 = 0, local_40 = 0;
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 24;
+        std::string sso_18 = "PulledEntity";
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_0_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_0_3 = arg0->vfunc_10(3, call_0_2, 0);
+        x21 = (int64_t)(vcall_0_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 0, x21);
+        local_18 = 0;
+        local_20 = 0;
+        local_18 = 22;
+        std::string sso_30 = "ImpartedVelocity";
+        sso_18 = "SexyVector3";
+        auto call_6_1 = sub_161b22c(arg0, &sso_18);
+        auto vcall_6_2 = arg0->vfunc_13(arg1, &sso_30, 8, call_6_1);
+        x0 = (int64_t)(vcall_6_2);
+        return x0;
+        // 0xe15dcc..0xe16020: 149 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 27 basic blocks (3 unwind)
+    }
+
+    // helper @ 0xe16020 (1368 bytes, 342 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
+    static auto PlantMagnetShroom_buildSymbols_0xe16020(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0, local_20 = 0, local_30 = 0, local_8 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586178) = call_1_1;
+            auto call_1_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_1_1->vfunc_8("PlantMagnetShroom", call_1_2, &PlantMagnetShroom_construct_0xe15c00);
+            PlantMagnetShroom_registerClass_0xe15c78();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586178) = call_3_1;
+            auto call_3_2 = PlantFramework_getRtClass_0x7c6f38();
+            call_3_1->vfunc_8("PlantMagnetShroom", call_3_2, &PlantMagnetShroom_construct_0xe15c00);
+            PlantMagnetShroom_registerClass_0xe15c78();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586178));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "PlantFramework";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_nextTargetSearchTime";
+        auto vcall_6_2 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 16, vcall_6_2);
+        sso_20 = "m_startThrowingTime";
+        auto vcall_8_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 20, vcall_8_1);
+        sso_20 = "m_doneWithPlantfood";
+        auto vcall_10_1 = arg0->vfunc_7(3, 1);
+        arg0->vfunc_13(arg1, &sso_20, 24, vcall_10_1);
+        sso_20 = "m_pulledEntity";
+        local_0 = 0;
+        local_8 = 0;
+        local_10 = 0;
+        auto call_12_1 = operator_new@plt(32);
+        local_10 = (int64_t)(call_12_1);
+        *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
+        *(int64_t*)((char*)(call_12_1) + 0x10) = *(int64_t*)((char*)("MagnetShroomPulledEntity") + 0x10);
+        *(__int128*)(call_12_1) = *(__int128*)("MagnetShroomPulledEntity");
+        *(uint8_t*)((char*)(call_12_1) + 0x18) = 0;
+        auto call_12_2 = sub_161b22c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 32, call_12_2);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        auto call_16_1 = operator_new@plt(32);
+        local_30 = (int64_t)(call_16_1);
+        *(uint8_t*)((char*)(call_16_1) + 0x19) = 0;
+        local_0 = 0;
+        local_8 = 0;
+        *(__int128*)(&local_20) = *(__int128*)(&"!") /* rodata 0x1b8da80: i32x4={33, 0, 25, 0} */;
+        *(__int128*)((char*)(call_16_1) + 0x9) = *(__int128*)((char*)("m_plantfoodPulledEntities") + 0x9);
+        *(__int128*)(call_16_1) = *(__int128*)("m_plantfoodPulledEntities");
+        local_10 = 0;
+        auto call_16_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_16_2);
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8e3a0: i32x4={49, 0, 37, 0} */;
+        *(int64_t*)((char*)(call_16_2) + 0x1d) = *(int64_t*)((char*)("std::vector<MagnetShroomPulledEntity>") + 0x1d);
+        *(__int128*)(call_16_2) = *(__int128*)("std::vector<MagnetShroomPulledEntity>");
+        *(__int128*)((char*)(call_16_2) + 0x10) = *(__int128*)((char*)("std::vector<MagnetShroomPulledEntity>") + 0x10);
+        *(uint8_t*)((char*)(call_16_2) + 0x25) = 0;
+        auto call_16_3 = sub_1029974(arg0, sp);
+        arg0->vfunc_13(arg1, &local_20, 56, call_16_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        if (((local_20) & 1) != 0) {
+            operator_delete@plt(local_30);
+        }
+        sso_20 = "m_stateStartTime";
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 80, vcall_20_1);
+        sso_20 = "MagnetShroomState";
+        auto vcall_22_1 = arg0->vfunc_7(6, 4);
+        auto vcall_22_2 = arg0->vfunc_13(arg1, &sso_20, 84, vcall_22_1);
+        x0 = (int64_t)(vcall_22_2);
+        return x0;
+        // 0xe16020..0xe16578: 342 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 41 basic blocks (7 unwind)
     }
 
     // helper @ 0xe16578 (208 bytes, 52 instructions, role=helper_d1, classCallers=1)
@@ -1593,7 +1710,7 @@ public:
         int64_t x19 = 0;
         x19 = (int64_t)RtWeakPtr_Resolve(&this->m_plant->m_propertySheet);
         if (x19 != 0) {
-            auto call_5_1 = sub_61c43c();
+            auto call_5_1 = MagnetShroomProps_getRtClass_0x61c43c();
             auto vcall_5_2 = x19->vfunc_4(call_5_1);
             x19 = (int64_t)(((((vcall_5_2) & 1) != 0) ? x19 : 0));
         }
@@ -1629,11 +1746,11 @@ public:
             x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
             x25 = 0x2593760;
             if (*(int64_t*)(&g_data_0x2586180) == 0) {
-                auto call_6_1 = sub_163a068();
+                auto call_6_1 = RtClass_construct_0x163a068();
                 *(int64_t*)((char*)(x26) + 0x180) = call_6_1;
-                auto call_6_2 = sub_d84eec();
-                call_6_1->vfunc_8("MagnetShroomSubSystem", call_6_2, g_data_0xe1a804);
-                sub_e1a85c();
+                auto call_6_2 = GameSubSystem_getRtClass_0xd84eec();
+                call_6_1->vfunc_8("MagnetShroomSubSystem", call_6_2, &MagnetShroomSubSystem_construct_0xe1a804);
+                MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
             }
             auto call_7_1 = sub_aab864(x22);
             x8 = (int64_t)(*(int64_t*)((char*)(call_7_1) + 0x10));
@@ -1661,21 +1778,21 @@ public:
             sub_14d90e4(&local_8, 0);
             sub_14d91c8(arg1, &local_8);
             RtWeakPtr_Reset_0x14d9154(&local_8);
-            auto call_14_4 = sub_897bd0();
+            auto call_14_4 = ZombieParticle_getRtClass_0x897bd0();
             auto vcall_14_5 = x20->vfunc_4(call_14_4);
             if (((vcall_14_5) & 1) != 0) {
                 sub_8996ac(x20, *(double*)((char*)(arg1) + 0x8), *(float*)((char*)(arg1) + 0xc), *(float*)((char*)(arg1) + 0x10));
                 auto call_15_2 = sub_89986c(x20, 1.0f);
                 x0 = (int64_t)(call_15_2);
             } else {
-                auto call_16_1 = sub_c36fe4();
+                auto call_16_1 = Zombie_getRtClass_0xc36fe4();
                 auto vcall_16_2 = x20->vfunc_4(call_16_1);
                 x0 = (int64_t)(vcall_16_2);
                 if (((x0) & 1) != 0) {
                     sub_10b035c(x20, /* sret_x8= */ &local_18);
                     local_8 = (int64_t)(((int32_t)(*(int32_t*)((char*)(x20) + 0x18))));
                     *(float*)(&local_c) = ((float)((int32_t)(((int32_t)((((int32_t)((((int32_t)(local_1c)) * 76))) + 222))))));
-                    auto call_17_2 = sub_69e624();
+                    auto call_17_2 = ZombieTosserSubSystem_getRtClass_0x69e624();
                     auto call_17_3 = sub_aab864(*(int64_t*)((char*)(*(int64_t*)(x25)) + 0x9a8), call_17_2);
                     sub_14d90e4(&local_20, 0, *(float*)((char*)(x20) + 0x20), 70.0f);
                     local_38 = 0;
@@ -1925,11 +2042,11 @@ public:
         x20 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
         x21 = (int64_t)(arg1);
         if (*(int64_t*)(&g_data_0x2586180) == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)((char*)(x22) + 0x180) = call_1_1;
-            auto call_1_2 = sub_d84eec();
-            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, g_data_0xe1a804);
-            sub_e1a85c();
+            auto call_1_2 = GameSubSystem_getRtClass_0xd84eec();
+            call_1_1->vfunc_8("MagnetShroomSubSystem", call_1_2, &MagnetShroomSubSystem_construct_0xe1a804);
+            MagnetShroomSubSystemOwnershipRecord_registerClass_0xe1a85c();
             x26 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
         }
         auto call_2_1 = sub_aab864(x20);
@@ -1965,7 +2082,7 @@ public:
                     }
                     loc_e18ac8:
                     if (x22 != 0) {
-                        auto call_12_1 = sub_897bd0();
+                        auto call_12_1 = ZombieParticle_getRtClass_0x897bd0();
                         auto vcall_12_2 = x22->vfunc_4(call_12_1);
                         x0 = (int64_t)(vcall_12_2);
                         if (((x0) & 1) != 0) {
@@ -2077,7 +2194,7 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         x20 = (int64_t)(arg0);
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
                 x21 = (int64_t)RtWeakPtr_Resolve((*(int64_t*)((char*)(arg0) + 0x8) + 272));
@@ -2093,7 +2210,7 @@ public:
                 x0 = (int64_t)(call_10_1);
                 if (x0 != 0) goto loc_e18f18;
             }
-            auto call_11_1 = sub_897bd0();
+            auto call_11_1 = ZombieParticle_getRtClass_0x897bd0();
             auto vcall_11_2 = arg1->vfunc_4(call_11_1);
             if (((vcall_11_2) & 1) != 0) {
                 sub_89959c(arg1, 0);
@@ -2534,44 +2651,6 @@ public:
         // 0xe19f3c..0xe1a1a4: 154 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 14 stack-frame save/restore/adjust; 31 basic blocks (2 unwind)
     }
 
-    // helper @ 0xe1a85c (340 bytes, 85 instructions, role=helper_d1, classCallers=2)
-    // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
-    static auto sub_e1a85c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x19 = (int64_t)(call_1_1);
-            if (x19 != 0) {
-                auto call_2_1 = operator_new@plt(48);
-                local_10 = (int64_t)(call_2_1);
-                *(int32_t*)((char*)(call_2_1) + 0x20) = 0x64726f63;
-                *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
-                *(__int128*)(call_2_1) = *(__int128*)("MagnetShroomSubSystemOwnershipRecord");
-                *(__int128*)((char*)(call_2_1) + 0x10) = *(__int128*)((char*)("MagnetShroomSubSystemOwnershipRecord") + 0x10);
-                *(uint8_t*)((char*)(call_2_1) + 0x24) = 0;
-                x19->vfunc_5(sp, g_data_0xe1a9b8, 32, 0);
-                if (((local_0) & 1) != 0) {
-                    operator_delete@plt(local_10);
-                }
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                std::string sso_0 = "MagnetShroomSubSystem";
-                auto vcall_6_1 = x0->vfunc_5(sp, g_data_0xe1ac2c, 40, 0);
-                x0 = (int64_t)(vcall_6_1);
-            }
-        }
-        return x0;
-        // 0xe1a85c..0xe1a9b0: 85 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
     // helper @ 0xe1aec8 (300 bytes, 75 instructions, role=helper_d2, classCallers=1)
     // listing: functions_asm/libPVZ2_0e00cac-0e3b6bc.asm | functions_cpp/libPVZ2_0e00cac-0e3b6bc.cpp
     static auto sub_e1aec8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -2686,6 +2765,24 @@ public:
         } while ((uint64_t)(((int64_t)((*(int64_t*)((char*)(arg0) + 0x18) - x25)) >> 5)) > (uint64_t)(x19));
         goto loc_e1b700;
         // 0xe1b6c4..0xe1b7d4: 68 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 13 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1029974 (212 bytes, 53 instructions, role=helper_d1, classCallers=2)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    static auto sub_1029974(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x19 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        sub_161b388(arg1, /* sret_x8= */ sp);
+        auto call_0_2 = sub_161b22c(arg0, sp);
+        auto call_0_3 = operator_new@plt(8);
+        *(int64_t*)(call_0_3) = &vtable_Reflection_RCustomType_TStdVectorManipulator_MagnetShroomPulledEntity;
+        auto vcall_0_4 = arg0->vfunc_10(2, call_0_2, call_0_3);
+        x19 = (int64_t)(vcall_0_4);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        return x19;
+        // 0x1029974..0x1029a48: 53 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 7 basic blocks (1 unwind)
     }
 
     // helper @ 0x102a54c (220 bytes, 55 instructions, role=helper_d3, classCallers=2)

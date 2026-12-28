@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: StunionGasProjectile | VTable: 0x243be48 (53 virtual slots) | type_info 0x24577f0
+// Class: StunionGasProjectile | VTable: 0x243be48 (53 virtual slots) | type_info 0x24577f0 | sizeof: 0x198 (408 bytes)
 // C++ name: StunionGasProjectile
 // Inheritance (RTTI primary bases): StunionGasProjectile -> Projectile -> ModularRealObject -> RealObject -> GameObject -> Sexy::RtObject
 // Output group: projectiles (RTTI root Projectile)
@@ -9,16 +9,57 @@
 
 class StunionGasProjectile : public Projectile {
 public:
-    // Member Fields (9 RtClass / accessed offsets):
+    // Member Fields (50 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
     int64_t ptr_10; // +0x10
-    float f32_18; // +0x18
-    float f32_90; // +0x90
-    float f32_174; // +0x174
-    float f32_178; // +0x178
-    float f32_17c; // +0x17c
-    int64_t ptr_180; // +0x180
-    int64_t ptr_188; // +0x188
-    int64_t ptr_190; // +0x190
+    float m_position; // +0x18 (RealObject :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_teamFlags; // +0x24 (RealObject :: long, default=0)
+    int32_t m_realObjectFlags; // +0x28 (RealObject :: long, default=0)
+    int64_t m_attachedEffects; // +0x30 (ModularRealObject :: AttachedEffectManager, default={"m_nodes":[]})
+    bool m_shouldAffectTarget; // +0x50 (Projectile :: bool)
+    uint64_t m_propertySheetPtr; // +0x60 (Projectile :: RtWeakPtr<RtObject>)
+    uint64_t m_instigator; // +0x68 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_instigatorLevel; // +0x70 (Projectile :: long, default=0)
+    int32_t m_instigatorPowerUpFlags; // +0x74 (Projectile :: long, default=0)
+    uint64_t m_instigatorType; // +0x78 (Projectile :: RtWeakPtr<PlantType>)
+    float m_timeStepOverride; // +0x80 (Projectile :: float)
+    float m_previousPosition; // +0x84 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocity; // +0x90 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_acceleration; // +0x9c (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    float m_velocityScale; // +0xa8 (Projectile :: SexyVector3, default={"x":0,"y":0,"z":0})
+    int32_t m_boardRow; // +0xb4 (Projectile :: long)
+    int32_t m_previousBoardRow; // +0xb8 (Projectile :: long)
+    int32_t m_boardRowHeight; // +0xbc (Projectile :: long)
+    int32_t m_boardRowFiredOrDeflectedFrom; // +0xc0 (Projectile :: long)
+    uint64_t m_renderImage; // +0xc8 (Projectile :: RtWeakPtr<RtObject>)
+    int32_t m_renderOrder; // +0xd0 (Projectile :: long)
+    float m_scale; // +0xd4 (Projectile :: float)
+    float m_rotation; // +0xd8 (Projectile :: float)
+    float m_baseRotation; // +0xdc (Projectile :: float, default=0)
+    float m_angularVelocity; // +0xe0 (Projectile :: float)
+    bool m_mirrored; // +0xe8 (Projectile :: bool)
+    bool m_collideLeftToRight; // +0xe9 (Projectile :: bool, default=true)
+    float m_damageAmount; // +0xec (Projectile :: float)
+    float m_splashDamageAmount; // +0xf0 (Projectile :: float)
+    float m_stunDurationAmount; // +0xf4 (Projectile :: float)
+    int64_t m_damageFlags; // +0xf8 (Projectile :: __int64, default=0)
+    int64_t m_damageConditions; // +0x100 (Projectile :: std::vector<ZombieConditionEntry>, default=[])
+    int32_t m_collisionFlagsOverride; // +0x118 (Projectile :: long)
+    int32_t m_propertyFlags; // +0x11c (Projectile :: long)
+    uint64_t m_attachedAnimRig; // +0x120 (Projectile :: RtWeakPtr<RtObject>)
+    float m_attachedAnimRigOffset; // +0x128 (Projectile :: SexyVector2, default={"x":0,"y":0})
+    uint64_t m_target; // +0x130 (Projectile :: RtWeakPtr<RtObject>)
+    int64_t m_groundEffect; // +0x138 (Projectile :: EntityComponent_GroundEffect)
+    int64_t m_plantFamilies; // +0x150 (Projectile :: std::vector<std::string>, default=[])
+    float m_resistancePiercingOverride; // +0x168 (Projectile :: float, default=-1)
+    int32_t m_plantTier; // +0x16c (Projectile :: long, default=0)
+    int64_t ptr_170; // +0x170
+    float m_endPosition; // +0x174 (StunionGasProjectile :: float, default=0)
+    float m_poisonDPS; // +0x178 (StunionGasProjectile :: float, default=0)
+    float m_stunDuration; // +0x17c (StunionGasProjectile :: float, default=0)
+    int64_t m_hitEntities; // +0x180 (StunionGasProjectile :: std::vector<RtWeakPtr<BoardEntity>>, default=[])
+    int64_t m_hitEntities_end; // +0x188 (StunionGasProjectile::m_hitEntities.__end_ :: int64_t)
+    int64_t m_hitEntities_cap; // +0x190 (StunionGasProjectile::m_hitEntities.__end_cap_ :: int64_t)
 
     // vtable[0] @ 0xe78d10 (104 bytes, 26 instructions)
     // strings: ["StunionGasProjectile"]
@@ -27,11 +68,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2586798) = call_1_1;
-            auto call_1_2 = sub_c9b180();
-            call_1_1->vfunc_8("StunionGasProjectile", call_1_2, g_data_0xe78d78);
-            sub_e78df4();
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("StunionGasProjectile", call_1_2, &StunionGasProjectile_construct_0xe78d78);
+            StunionGasProjectile_registerClass_0xe78df4();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
         }
         return x0;
@@ -51,20 +92,20 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StunionGasProjectile;
         this->ptr_10 = (&vtable_StunionGasProjectile + 456);
-        x21 = (int64_t)(this->ptr_180);
+        x21 = (int64_t)(this->m_hitEntities);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_188);
+            x20 = (int64_t)(this->m_hitEntities_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_180);
+                x0 = (int64_t)(this->m_hitEntities);
                 goto loc_1016964;
             }
             x0 = (int64_t)(x21);
             loc_1016964:
-            this->ptr_188 = x21;
+            this->m_hitEntities_end = x21;
             operator_delete@plt(x0);
         }
         return Projectile_vfunc_2_0xc9cd10(this);
@@ -77,20 +118,20 @@ public:
         int64_t x0 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_StunionGasProjectile;
         this->ptr_10 = (&vtable_StunionGasProjectile + 456);
-        x21 = (int64_t)(this->ptr_180);
+        x21 = (int64_t)(this->m_hitEntities);
         if (x21 != 0) {
-            x20 = (int64_t)(this->ptr_188);
+            x20 = (int64_t)(this->m_hitEntities_end);
             if (x20 != x21) {
                 do {
                     RtWeakPtr_Reset_0x14d9154((x20 - 8));
                     x20 = (int64_t)((x20 - 8));
                 } while (x21 != x20);
-                x0 = (int64_t)(this->ptr_180);
+                x0 = (int64_t)(this->m_hitEntities);
                 goto loc_10169e0;
             }
             x0 = (int64_t)(x21);
             loc_10169e0:
-            this->ptr_188 = x21;
+            this->m_hitEntities_end = x21;
             operator_delete@plt(x0);
         }
         Projectile_vfunc_2_0xc9cd10(this);
@@ -103,8 +144,8 @@ public:
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
     virtual auto vfunc_29(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         ModularRealObject_vfunc_29_0x7bf6f8(this);
-        sub_b78ab0(this, ((this->f32_174 - this->f32_18) / this->f32_90), 0.0f, this->f32_90);
-        return sub_e79500(fmaxf(((this->f32_174 - this->f32_18) / this->f32_90), 0.0f));
+        sub_b78ab0(this, ((this->m_endPosition - this->m_position) / this->m_velocity), 0.0f, this->m_velocity);
+        return sub_e79500(fmaxf(((this->m_endPosition - this->m_position) / this->m_velocity), 0.0f));
         // 0xe794b0..0xe79500: 20 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
     }
 
@@ -115,10 +156,10 @@ public:
         uint32_t nzcv = 0;
         int64_t x0 = 0;
         float s0 = 0.0f;
-        nzcv = arm64_fcmp_nzcv(this->f32_18, 840.0f); // 0xe7962c
+        nzcv = arm64_fcmp_nzcv(this->m_position, 840.0f); // 0xe7962c
         x0 = (int64_t)(this);
-        s0 = (float)(this->f32_18);
-        if (x0->f32_18 < 840.0f) {
+        s0 = (float)(this->m_position);
+        if (x0->m_position < 840.0f) {
             nzcv = arm64_fcmp_nzcv(s0, *(float*)((char*)(x0) + 0x174)); // 0xe79638
             if (s0 < *(float*)((char*)(x0) + 0x174)) {
                 return x0;
@@ -134,36 +175,36 @@ public:
         int64_t x0 = 0, x21 = 0, x22 = 0, x24 = 0;
         int64_t local_10 = 0, local_8 = 0;
         if (arg1 != 0) {
-            auto call_1_1 = sub_c36fe4();
+            auto call_1_1 = Zombie_getRtClass_0xc36fe4();
             auto vcall_1_2 = arg1->vfunc_4(call_1_1);
             if (((vcall_1_2) & 1) != 0) {
                 RtWeakPtr_InitNull_0x14d90dc(&local_10);
                 RtWeakPtr_CopyAssign_0x14d920c(&local_10, (arg1 + 8));
                 x21 = (int64_t)((arg1 + 8));
-                x22 = (int64_t)(this->ptr_180);
-                x24 = (int64_t)(this->ptr_188);
+                x22 = (int64_t)(this->m_hitEntities);
+                x24 = (int64_t)(this->m_hitEntities_end);
                 loc_e7935c:
                 if (x24 != x22) {
                     auto call_5_1 = sub_5ab660(x22, &local_10);
                     if (((call_5_1) & 1) == 0) goto loc_e79358;
                 }
                 RtWeakPtr_Reset_0x14d9154(&local_10);
-                if (this->ptr_188 == x22) {
+                if (this->m_hitEntities_end == x22) {
                     auto call_7_1 = sub_ce4d8c();
-                    auto call_7_2 = sub_9b2ca0();
+                    auto call_7_2 = PlantStunionSubSystem_getRtClass_0x9b2ca0();
                     auto call_7_3 = sub_aab864(call_7_1, call_7_2);
                     auto call_7_4 = sub_ca32cc(this);
-                    sub_9b4100(call_7_3, arg1, this->f32_17c, call_7_4, this->f32_178);
+                    sub_9b4100(call_7_3, arg1, this->m_stunDuration, call_7_4, this->m_poisonDPS);
                     RtWeakPtr_InitNull_0x14d90dc(&local_8);
                     RtWeakPtr_CopyAssign_0x14d920c(&local_8, x21);
                     RtWeakPtr_InitNull_0x14d90dc(&local_10);
                     RtWeakPtr_CopyAssign_0x14d920c(&local_10, &local_8);
-                    x0 = (int64_t)(this->ptr_188);
-                    if ((uint64_t)(x0) < (uint64_t)(this->ptr_190)) {
+                    x0 = (int64_t)(this->m_hitEntities_end);
+                    if ((uint64_t)(x0) < (uint64_t)(this->m_hitEntities_cap)) {
                         sub_14d90ec(x0, &local_10);
-                        this->ptr_188 = (this->ptr_188 + 8);
+                        this->m_hitEntities_end = (this->m_hitEntities_end + 8);
                     } else {
-                        sub_7ca3c0((this + 384), &local_10);
+                        sub_7ca3c0(&this->m_hitEntities, &local_10);
                     }
                     RtWeakPtr_Reset_0x14d9154(&local_10);
                     RtWeakPtr_Reset_0x14d9154(&local_8);
@@ -180,91 +221,6 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x9b24a8 (328 bytes, 82 instructions, role=helper_d2, classCallers=8)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b24a8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        if (call_0_1 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "ZombieFlatulence";
-                x0->vfunc_5(sp, g_data_0x9b25f8, 40, 0);
-            }
-        }
-        auto call_4_1 = sub_1624024();
-        x0 = (int64_t)(call_4_1);
-        if (x0 != 0) {
-            auto call_5_1 = sub_162413c();
-            x0 = (int64_t)(call_5_1);
-            x19 = (int64_t)(call_5_1);
-            if (x0 != 0) {
-                auto call_6_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_6_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_6_1) + 0xf) = *(int64_t*)((char*)("PlantChilibeanSubSystem") + 0xf);
-                *(__int128*)(call_6_1) = *(__int128*)("PlantChilibeanSubSystem");
-                *(uint8_t*)((char*)(call_6_1) + 0x17) = 0;
-                auto vcall_6_2 = x19->vfunc_5(sp, g_data_0x9b2a34, 48, 0);
-                x0 = (int64_t)(vcall_6_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_7_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_7_1);
-                }
-            }
-        }
-        return x0;
-        // 0x9b24a8..0x9b25f0: 82 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 14 basic blocks (1 unwind)
-    }
-
-    // helper @ 0x9b2ca0 (176 bytes, 44 instructions, role=helper_d1, classCallers=3)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b2ca0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x2 = 0, x19 = 0, x22 = 0, x23 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x2575bd8));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x2575bd8) = call_1_1;
-            x2 = (int64_t)(*(int64_t*)(&g_data_0x2575bd0));
-            x19 = (int64_t)(call_1_1);
-            x22 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(call_1_1)) + 0x40));
-            if (x2 == 0) {
-                auto call_2_1 = sub_163a068();
-                *(int64_t*)((char*)(x23) + 0xbd0) = call_2_1;
-                auto call_2_2 = sub_d84eec();
-                call_2_1->vfunc_8("PlantChilibeanSubSystem", call_2_2, g_data_0x9b244c);
-                sub_9b24a8();
-                x2 = (int64_t)(*(int64_t*)((char*)(x23) + 0xbd0));
-            }
-            ((auto(*)(...))(x22))(x19, "PlantStunionSubSystem", x2, g_data_0x9b2d54);
-            sub_9b2db0();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x2575bd8));
-        }
-        return x0;
-        // 0x9b2ca0..0x9b2d50: 44 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x9b2db0 (200 bytes, 50 instructions, role=helper_d2, classCallers=3)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b2db0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                std::string sso_0 = "PlantStunionSubSystem";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0x9b2e80, 48, 0);
-                x0 = (int64_t)(vcall_2_1);
-            }
-        }
-        return x0;
-        // 0x9b2db0..0x9b2e78: 50 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
     // helper @ 0x9b3d48 (424 bytes, 106 instructions, role=helper_d2, classCallers=3)
     // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
     static auto sub_9b3d48(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -279,10 +235,10 @@ public:
             if (((int32_t)(x0)) == 0) goto loc_9b3e90;
         }
         if (arg0 != 0) {
-            auto call_7_1 = sub_b45e24();
+            auto call_7_1 = ZombieMech_getRtClass_0xb45e24();
             auto vcall_7_2 = arg0->vfunc_4(call_7_1);
             if (((vcall_7_2) & 1) != 0) goto loc_9b3e8c;
-            auto call_8_1 = sub_adcdfc();
+            auto call_8_1 = ZombieZombossMech_getRtClass_0xadcdfc();
             auto vcall_8_2 = arg0->vfunc_4(call_8_1);
             if (((vcall_8_2) & 1) != 0) goto loc_9b3e8c;
         }
@@ -332,11 +288,11 @@ public:
                 if ((nzcv & 6u) == 2u) {
                     x20 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(0x2593760)) + 0x9a8));
                     if (*(int64_t*)(&g_data_0x2575be0) == 0) {
-                        auto call_6_1 = sub_163a068();
+                        auto call_6_1 = RtClass_construct_0x163a068();
                         *(int64_t*)((char*)(x23) + 0xbe0) = call_6_1;
-                        auto call_6_2 = sub_1230edc();
-                        call_6_1->vfunc_8("Effect_ChilibeanGasCloud", call_6_2, g_data_0x9b5300);
-                        sub_9b5368();
+                        auto call_6_2 = Effect_PopAnim_getRtClass_0x1230edc();
+                        call_6_1->vfunc_8("Effect_ChilibeanGasCloud", call_6_2, &Effect_ChilibeanGasCloud_construct_0x9b5300);
+                        Effect_ChilibeanGasCloud_registerClass_0x9b5368();
                     }
                     auto call_7_1 = sub_aa1efc(x20);
                     sub_9b4d64(call_7_1, arg1, d9);
@@ -453,60 +409,13 @@ public:
         // 0x9b4d64..0x9b5230: 307 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 20 stack-frame save/restore/adjust; 60 basic blocks (8 unwind)
     }
 
-    // helper @ 0x9b5368 (224 bytes, 56 instructions, role=helper_d2, classCallers=4)
-    // listing: functions_asm/libPVZ2_09a387c-09de50c.asm | functions_cpp/libPVZ2_09a387c-09de50c.cpp
-    static auto sub_9b5368(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da70: i32x4={33, 0, 24, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("Effect_ChilibeanGasCloud") + 0x10);
-                *(__int128*)(call_2_1) = *(__int128*)("Effect_ChilibeanGasCloud");
-                *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x9b5450, 288, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0x9b5368..0x9b5448: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
-    }
-
-    // helper @ 0xac4944 (28 bytes, 7 instructions, role=helper_d3, classCallers=5)
+    // helper @ 0xac4944 (28 bytes, 7 instructions, role=helper_d3, classCallers=10)
     // listing: functions_asm/libPVZ2_0a8eab4-0ac94b4.asm | functions_cpp/libPVZ2_0a8eab4-0ac94b4.cpp
     static auto sub_ac4944(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         auto v0_1 = ((((arg1) & 1) != 0) ? ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x10))) | 0x100))) : ((int32_t)((((int32_t)(*(int32_t*)((char*)(arg0) + 0x10))) & 0xfffffeff))));
         *(int32_t*)((char*)(arg0) + 0x10) = ((int32_t)(v0_1));
         return;
         // 0xac4944..0xac4960: 7 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0xb45e24 (104 bytes, 26 instructions, role=helper_d3, classCallers=4)
-    // listing: functions_asm/libPVZ2_0b3ea3c-0b79470.asm | functions_cpp/libPVZ2_0b3ea3c-0b79470.cpp
-    static auto sub_b45e24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        x0 = (int64_t)(*(int64_t*)(&g_data_0x257bd50));
-        if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
-            *(int64_t*)(&g_data_0x257bd50) = call_1_1;
-            auto call_1_2 = sub_c36fe4();
-            call_1_1->vfunc_8("ZombieMech", call_1_2, g_data_0xb4d030);
-            sub_b4d0a4();
-            x0 = (int64_t)(*(int64_t*)(&g_data_0x257bd50));
-        }
-        return x0;
-        // 0xb45e24..0xb45e8c: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0xca32cc (232 bytes, 58 instructions, role=helper_d1, classCallers=11)
@@ -531,9 +440,42 @@ public:
         // 0xca32cc..0xca33b4: 58 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (1 unwind)
     }
 
-    // helper @ 0xe78df4 (204 bytes, 51 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xe78ca8 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
-    static auto sub_e78df4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto StunionGasProjectile_getRtClass_0xe78ca8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586798) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("StunionGasProjectile", call_1_2, &StunionGasProjectile_construct_0xe78d78);
+            StunionGasProjectile_registerClass_0xe78df4();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        }
+        return x0;
+        // 0xe78ca8..0xe78d10: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xe78d78 (124 bytes, 31 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    auto StunionGasProjectile_construct_0xe78d78(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(408);
+        sub_c9ca4c();
+        *(int32_t*)((char*)(call_0_1) + 0x194) = 0;
+        *(int64_t*)(call_0_1) = &vtable_StunionGasProjectile;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = (&vtable_StunionGasProjectile + 456);
+        *(int64_t*)((call_0_1 + 396)) = 0;
+        *(int64_t*)((call_0_1 + 388)) = 0;
+        *(int64_t*)((call_0_1 + 380)) = 0;
+        *(int64_t*)((call_0_1 + 372)) = 0;
+        return call_0_1;
+        // 0xe78d78..0xe78df4: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe78df4 (204 bytes, 51 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto StunionGasProjectile_registerClass_0xe78df4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
         auto call_0_1 = sub_1624024();
         x0 = (int64_t)(call_0_1);
@@ -542,12 +484,71 @@ public:
             x0 = (int64_t)(call_1_1);
             if (x0 != 0) {
                 std::string sso_0 = "StunionGasProjectile";
-                auto vcall_2_1 = x0->vfunc_5(sp, g_data_0xe78ec8, 408, 0);
+                auto vcall_2_1 = x0->vfunc_5(sp, &StunionGasProjectile_buildSymbols_0xe78ec8, 408, 0);
                 x0 = (int64_t)(vcall_2_1);
             }
         }
         return x0;
         // 0xe78df4..0xe78ec0: 51 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xe78ec8 (964 bytes, 241 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0e76424-0eb0fcc.asm | functions_cpp/libPVZ2_0e76424-0eb0fcc.cpp
+    static auto StunionGasProjectile_buildSymbols_0xe78ec8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0;
+        int64_t local_0 = 0, local_10 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586798) = call_1_1;
+            auto call_1_2 = Projectile_getRtClass_0xc9b180();
+            call_1_1->vfunc_8("StunionGasProjectile", call_1_2, &StunionGasProjectile_construct_0xe78d78);
+            StunionGasProjectile_registerClass_0xe78df4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2586798) = call_3_1;
+            auto call_3_2 = Projectile_getRtClass_0xc9b180();
+            call_3_1->vfunc_8("StunionGasProjectile", call_3_2, &StunionGasProjectile_construct_0xe78d78);
+            StunionGasProjectile_registerClass_0xe78df4();
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2586798));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_20 = "Projectile";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_20);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_20 = "m_hitEntities";
+        local_0 = 0;
+        local_10 = 0;
+        auto call_6_2 = operator_new@plt(48);
+        local_10 = (int64_t)(call_6_2);
+        *(int32_t*)((char*)(call_6_2) + 0x20) = ((int32_t)(0x3e203e79 /* 0.15648831f */));
+        *(__int128*)(&local_0) = *(__int128*)(&"1") /* rodata 0x1b8dfa0: i32x4={49, 0, 36, 0} */;
+        *(__int128*)(call_6_2) = *(__int128*)("std::vector<RtWeakPtr<BoardEntity> >");
+        *(__int128*)((char*)(call_6_2) + 0x10) = *(__int128*)((char*)("std::vector<RtWeakPtr<BoardEntity> >") + 0x10);
+        *(uint8_t*)((char*)(call_6_2) + 0x24) = 0;
+        auto call_6_3 = sub_d9db8c(arg0, sp);
+        arg0->vfunc_13(arg1, &sso_20, 0x180, call_6_3);
+        if (((local_0) & 1) != 0) {
+            operator_delete@plt(local_10);
+        }
+        sso_20 = "m_endPosition";
+        auto vcall_10_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 372, vcall_10_1);
+        sso_20 = "m_stunDuration";
+        auto vcall_12_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_20, 380, vcall_12_1);
+        sso_20 = "m_poisonDPS";
+        auto vcall_14_1 = arg0->vfunc_7(8, 4);
+        auto vcall_14_2 = arg0->vfunc_13(arg1, &sso_20, 376, vcall_14_1);
+        x0 = (int64_t)(vcall_14_2);
+        return x0;
+        // 0xe78ec8..0xe7928c: 241 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 29 basic blocks (4 unwind)
     }
 
     // helper @ 0xe79500 (288 bytes, 72 instructions, role=helper_d1, classCallers=1)
@@ -590,6 +591,61 @@ public:
         }
         return x0;
         // 0xe79500..0xe79620: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x1016a04 (124 bytes, 31 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto StunionGasProjectile_0x10_vfunc_0_0x1016a04(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_StunionGasProjectile;
+        this->vtable = (&vtable_StunionGasProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_170);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_188);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_180);
+                goto loc_1016a64;
+            }
+            x0 = (int64_t)(x21);
+            loc_1016a64:
+            this->ptr_188 = x21;
+            operator_delete@plt(x0);
+        }
+        return Projectile_vfunc_2_0xc9cd10(this);
+        // 0x1016a04..0x1016a80: 31 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x1016a80 (132 bytes, 33 instructions, role=secondary_vtable, classCallers=1)
+    // listing: functions_asm/libPVZ2_10111e8-104c99c.asm | functions_cpp/libPVZ2_10111e8-104c99c.cpp
+    auto StunionGasProjectile_0x10_vfunc_1_0x1016a80(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x19 = 0, x20 = 0, x21 = 0;
+        *(int64_t*)((this - 0x10)) = &vtable_StunionGasProjectile;
+        this->vtable = (&vtable_StunionGasProjectile + 456);
+        x19 = (int64_t)((this - 0x10));
+        x21 = (int64_t)(this->ptr_170);
+        if (x21 != 0) {
+            x20 = (int64_t)(this->ptr_188);
+            if (x20 != x21) {
+                do {
+                    RtWeakPtr_Reset_0x14d9154((x20 - 8));
+                    x20 = (int64_t)((x20 - 8));
+                } while (x21 != x20);
+                x0 = (int64_t)(this->ptr_180);
+                goto loc_1016ae0;
+            }
+            x0 = (int64_t)(x21);
+            loc_1016ae0:
+            this->ptr_188 = x21;
+            operator_delete@plt(x0);
+        }
+        Projectile_vfunc_2_0xc9cd10(this);
+        return operator_delete@plt(this);
+        // 0x1016a80..0x1016b04: 33 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 7 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (53 slots of 0x243be48) ---

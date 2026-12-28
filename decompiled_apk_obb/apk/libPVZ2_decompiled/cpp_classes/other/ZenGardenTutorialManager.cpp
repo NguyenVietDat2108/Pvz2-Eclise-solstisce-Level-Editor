@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZenGardenTutorialManager | VTable: 0x24cd170 (7 virtual slots) | type_info 0x24cd1b0
+// Class: ZenGardenTutorialManager | VTable: 0x24cd170 (7 virtual slots) | type_info 0x24cd1b0 | sizeof: 0x30 (48 bytes)
 // C++ name: ZenGardenTutorialManager
 // Inheritance (RTTI primary bases): ZenGardenTutorialManager -> Sexy::RtObject
 // Output group: other
@@ -19,11 +19,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2593308) = call_1_1;
-            auto call_1_2 = sub_1639f80();
-            call_1_1->vfunc_8("ZenGardenTutorialManager", call_1_2, g_data_0x13ab480);
-            sub_13ab4d8();
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ZenGardenTutorialManager", call_1_2, &ZenGardenTutorialManager_construct_0x13ab480);
+            ZenGardenTutorialManager_registerClass_0x13ab4d8();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
         }
         return x0;
@@ -91,9 +91,40 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x13ab4d8 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0x13ab3b0 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
-    static auto sub_13ab4d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZenGardenTutorialManager_getRtClass_0x13ab3b0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593308) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ZenGardenTutorialManager", call_1_2, &ZenGardenTutorialManager_construct_0x13ab480);
+            ZenGardenTutorialManager_registerClass_0x13ab4d8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        }
+        return x0;
+        // 0x13ab3b0..0x13ab418: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0x13ab480 (88 bytes, 22 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    auto ZenGardenTutorialManager_construct_0x13ab480(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(48);
+        Sexy_RtObject_InitVtable_0x1639f68();
+        *(int64_t*)((char*)(call_0_1) + 0x20) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x28) = 0;
+        *(int64_t*)(call_0_1) = &vtable_ZenGardenTutorialManager;
+        *(int64_t*)((char*)(call_0_1) + 0x10) = 0;
+        *(int64_t*)((char*)(call_0_1) + 0x18) = 0;
+        return call_0_1;
+        // 0x13ab480..0x13ab4d8: 22 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13ab4d8 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto ZenGardenTutorialManager_registerClass_0x13ab4d8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -109,7 +140,7 @@ public:
                 *(int64_t*)((char*)(call_2_1) + 0x10) = *(int64_t*)((char*)("ZenGardenTutorialManager") + 0x10);
                 *(__int128*)(call_2_1) = *(__int128*)("ZenGardenTutorialManager");
                 *(uint8_t*)((char*)(call_2_1) + 0x18) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0x13ab5c0, 48, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZenGardenTutorialManager_buildSymbols_0x13ab5c0, 48, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -119,6 +150,36 @@ public:
         }
         return x0;
         // 0x13ab4d8..0x13ab5b8: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
+    }
+
+    // helper @ 0x13ab5c0 (188 bytes, 47 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_13936ec-13ce1a8.asm | functions_cpp/libPVZ2_13936ec-13ce1a8.cpp
+    static auto ZenGardenTutorialManager_buildSymbols_0x13ab5c0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593308) = call_1_1;
+            auto call_1_2 = RtObject_getRtClass_0x1639f80();
+            call_1_1->vfunc_8("ZenGardenTutorialManager", call_1_2, &ZenGardenTutorialManager_construct_0x13ab480);
+            ZenGardenTutorialManager_registerClass_0x13ab4d8();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        }
+        auto call_2_1 = sub_163b0dc(x0, arg1);
+        x0 = (int64_t)(call_2_1);
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2593308) = call_3_1;
+            auto call_3_2 = RtObject_getRtClass_0x1639f80();
+            call_3_1->vfunc_8("ZenGardenTutorialManager", call_3_2, &ZenGardenTutorialManager_construct_0x13ab480);
+            auto call_3_4 = ZenGardenTutorialManager_registerClass_0x13ab4d8();
+            x0 = (int64_t)(call_3_4);
+            x8 = (int64_t)(*(int64_t*)(&g_data_0x2593308));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        return x0;
+        // 0x13ab5c0..0x13ab67c: 47 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 5 basic blocks (0 unwind)
     }
 
     // --- Complete Virtual Slot Table (7 slots of 0x24cd170) ---

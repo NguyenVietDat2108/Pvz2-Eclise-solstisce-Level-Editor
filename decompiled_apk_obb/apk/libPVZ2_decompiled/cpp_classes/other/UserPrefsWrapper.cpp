@@ -135,7 +135,7 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0x67e6fc (4 bytes, 1 instructions, role=helper_d1, classCallers=3)
+    // helper @ 0x67e6fc (4 bytes, 1 instructions, role=helper_d1, classCallers=9)
     // listing: functions_asm/libPVZ2_066dab0-06a8460.asm | functions_cpp/libPVZ2_066dab0-06a8460.cpp
     static auto sub_67e6fc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return sub_16691b8(arg0);
@@ -215,29 +215,6 @@ public:
     static auto sub_67e88c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         return;
         // 0x67e88c..0x67e890: 1 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 0 stack-frame save/restore/adjust; 1 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x166529c (160 bytes, 40 instructions, role=helper_d3, classCallers=11)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_166529c(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_10 = 0, local_130 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_98 = 0, local_c0 = 0, local_d0 = 0, local_e8 = 0;
-        *(__int128*)(&local_70) = farg6;
-        *(__int128*)(&local_80) = farg7;
-        *(__int128*)(&local_50) = farg4;
-        *(__int128*)(&local_60) = farg5;
-        *(__int128*)(&local_30) = farg2;
-        *(__int128*)(&local_40) = farg3;
-        *(__int128*)(&local_10) = farg0;
-        *(__int128*)(&local_20) = farg1;
-        local_98 = (int64_t)(arg3);
-        local_e8 = (int64_t)(&local_130);
-        *(__int128*)(&local_c0) = *(__int128*)(&local_e8);
-        *(__int128*)(&local_d0) = *(__int128*)((char*)(&local_e8) + 0x10);
-        auto vcall_0_1 = arg0->vfunc_35(arg1, arg2, &local_c0);
-        x0 = (int64_t)(vcall_0_1);
-        return x0;
-        // 0x166529c..0x166533c: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
     // helper @ 0x166857c (516 bytes, 129 instructions, role=helper_d3, classCallers=2)
@@ -352,82 +329,6 @@ public:
         // 0x1668958..0x1668abc: 89 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 16 basic blocks (1 unwind)
     }
 
-    // helper @ 0x1668abc (372 bytes, 93 instructions, role=helper_d3, classCallers=2)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1668abc(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr, void* sret_x8 = nullptr) {
-        int64_t x0 = 0, x20 = 0, x21 = 0, x23 = 0;
-        int64_t local_0 = 0;
-        local_0 = 0;
-        x0 = (int64_t)(*(int64_t*)(0x25a4438));
-        x20 = (int64_t)((((((int32_t)(*(uint8_t*)(arg0))) & 1) != 0) ? *(int64_t*)((char*)(arg0) + 0x10) : (arg0 + 1)));
-        x23 = 0x25a4438;
-        if (x0 == 0) {
-            __android_log_print@plt(6, "EZJNI", "No JavaVM pointer set. Did you call EZJNI::Init?");
-            x0 = (int64_t)(*(int64_t*)(x23));
-            if (x0 == 0) goto loc_1668c28;
-        }
-        auto vcall_2_1 = x0->vfunc_6(sp, *(int32_t*)(0x2555568));
-        x21 = (int64_t)(((int32_t)(vcall_2_1)));
-        if (((int32_t)(x21)) != 0) {
-            __android_log_print@plt(6, "EZJNI", "Failed to get an environment from the VM. Error: %d", ((int32_t)x21));
-            if (((int32_t)x21) != -2) goto loc_1668c28;
-            auto vcall_4_1 = ((RtObject*)(*(int64_t*)(x23)))->vfunc_4(sp, 0);
-            pthread_setspecific@plt(((int32_t)(*(int32_t*)(0x255556c))), local_0);
-            x21 = (int64_t)(((int32_t)(vcall_4_1)));
-            if (((int32_t)(x21)) != 0) goto loc_1668c28;
-        }
-        auto vcall_5_1 = x21->vfunc_167(x20);
-        auto vcall_5_2 = x21->vfunc_228();
-        x20 = (int64_t)(vcall_5_1);
-        if ((((int32_t)(vcall_5_2)) & 255) != 0) {
-            x21->vfunc_16();
-        }
-        *(int64_t*)(sret_x8) = x20;
-        local_0 = 0;
-        auto call_7_1 = sub_1668c30(sp);
-        x0 = (int64_t)(call_7_1);
-        return x0;
-        loc_1668c28:
-        abort@plt();
-        // 0x1668abc..0x1668c30: 93 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 12 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1668c30 (288 bytes, 72 instructions, role=helper_d3, classCallers=3)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1668c30(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0, x20 = 0, x22 = 0;
-        int64_t local_0 = 0;
-        x0 = (int64_t)(arg0);
-        x19 = (int64_t)(*(int64_t*)(arg0));
-        if (*(int64_t*)(x0) != 0) {
-            local_0 = 0;
-            x0 = (int64_t)(*(int64_t*)(0x25a4438));
-            x22 = 0x25a4438;
-            if (x0 == 0) {
-                __android_log_print@plt(6, "EZJNI", "No JavaVM pointer set. Did you call EZJNI::Init?");
-                x0 = (int64_t)(*(int64_t*)(x22));
-                if (x0 == 0) goto loc_1668d48;
-            }
-            auto vcall_3_1 = x0->vfunc_6(sp, *(int32_t*)(0x2555568));
-            x20 = (int64_t)(((int32_t)(vcall_3_1)));
-            if (((int32_t)(x20)) != 0) {
-                __android_log_print@plt(6, "EZJNI", "Failed to get an environment from the VM. Error: %d", ((int32_t)x20));
-                if (((int32_t)x20) != -2) goto loc_1668d44;
-                auto vcall_5_1 = ((RtObject*)(*(int64_t*)(x22)))->vfunc_4(sp, 0);
-                pthread_setspecific@plt(*(int32_t*)(0x255556c), local_0);
-                if (((int32_t)(((int32_t)(vcall_5_1)))) != 0) goto loc_1668d44;
-            }
-            auto vcall_6_1 = local_0->vfunc_23(x19);
-            x0 = (int64_t)(vcall_6_1);
-        }
-        return x0;
-        loc_1668d44:
-        abort@plt();
-        loc_1668d48:
-        abort@plt();
-        // 0x1668c30..0x1668d50: 72 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 12 basic blocks (0 unwind)
-    }
-
     // helper @ 0x1668e50 (292 bytes, 73 instructions, role=helper_d2, classCallers=2)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_1668e50(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -469,30 +370,7 @@ public:
         // 0x1668e50..0x1668f74: 73 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 11 basic blocks (0 unwind)
     }
 
-    // helper @ 0x1668f74 (160 bytes, 40 instructions, role=helper_d3, classCallers=14)
-    // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
-    static auto sub_1668f74(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0;
-        int64_t local_10 = 0, local_130 = 0, local_20 = 0, local_30 = 0, local_40 = 0, local_50 = 0, local_60 = 0, local_70 = 0, local_80 = 0, local_98 = 0, local_c0 = 0, local_d0 = 0, local_e8 = 0;
-        *(__int128*)(&local_70) = farg6;
-        *(__int128*)(&local_80) = farg7;
-        *(__int128*)(&local_50) = farg4;
-        *(__int128*)(&local_60) = farg5;
-        *(__int128*)(&local_30) = farg2;
-        *(__int128*)(&local_40) = farg3;
-        *(__int128*)(&local_10) = farg0;
-        *(__int128*)(&local_20) = farg1;
-        local_98 = (int64_t)(arg3);
-        local_e8 = (int64_t)(&local_130);
-        *(__int128*)(&local_c0) = *(__int128*)(&local_e8);
-        *(__int128*)(&local_d0) = *(__int128*)((char*)(&local_e8) + 0x10);
-        auto vcall_0_1 = arg0->vfunc_38(arg1, arg2, &local_c0);
-        x0 = (int64_t)(vcall_0_1);
-        return x0;
-        // 0x1668f74..0x1669014: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
-    }
-
-    // helper @ 0x1669014 (160 bytes, 40 instructions, role=helper_d3, classCallers=4)
+    // helper @ 0x1669014 (160 bytes, 40 instructions, role=helper_d3, classCallers=5)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_1669014(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0;
@@ -515,7 +393,7 @@ public:
         // 0x1669014..0x16690b4: 40 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
     }
 
-    // helper @ 0x16690b4 (260 bytes, 65 instructions, role=helper_d2, classCallers=6)
+    // helper @ 0x16690b4 (260 bytes, 65 instructions, role=helper_d2, classCallers=9)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_16690b4(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0, x24 = 0;
@@ -550,7 +428,7 @@ public:
         // 0x16690b4..0x16691b8: 65 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (0 unwind)
     }
 
-    // helper @ 0x16691b8 (268 bytes, 67 instructions, role=helper_d2, classCallers=3)
+    // helper @ 0x16691b8 (268 bytes, 67 instructions, role=helper_d2, classCallers=10)
     // listing: functions_asm/libPVZ2_1654d6c-168f714.asm | functions_cpp/libPVZ2_1654d6c-168f714.cpp
     static auto sub_16691b8(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x1 = 0, x19 = 0, x20 = 0, x21 = 0, x22 = 0, x23 = 0;

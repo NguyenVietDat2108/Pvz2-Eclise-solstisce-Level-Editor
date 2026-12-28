@@ -1,5 +1,5 @@
 // Decompiled from Solstice_64Bit.apk -> lib/arm64-v8a/libPVZ2.so
-// Class: ZombieDropActionDefinition | VTable: 0x23c8da0 (16 virtual slots) | type_info 0x23c8e20
+// Class: ZombieDropActionDefinition | VTable: 0x23c8da0 (16 virtual slots) | type_info 0x23c8e20 | sizeof: 0xb0 (176 bytes)
 // C++ name: ZombieDropActionDefinition
 // Inheritance (RTTI primary bases): ZombieDropActionDefinition -> ZombieActionDefinition -> PropertySheetBase -> GameObject -> Sexy::RtObject
 // Output group: zombieActions (RTTI root ZombieActionDefinition)
@@ -8,17 +8,28 @@
 
 class ZombieDropActionDefinition : public ZombieActionDefinition {
 public:
-    // Member Fields (10 RtClass / accessed offsets):
-    int64_t ptr_10; // +0x10
-    int64_t ptr_18; // +0x18
-    uint8_t u8_38; // +0x38
-    int64_t ptr_48; // +0x48
-    uint8_t u8_58; // +0x58
-    int64_t ptr_68; // +0x68
-    uint8_t u8_78; // +0x78
-    int64_t ptr_88; // +0x88
-    uint8_t u8_90; // +0x90
-    int64_t ptr_a0; // +0xa0
+    // Member Fields (21 RtClass / accessed offsets):
+    uint64_t m_thisPtr; // +0x8 (GameObject :: RtWeakPtr<RtObject>)
+    int64_t ScaledProps; // +0x10 (PropertySheetBase :: std::vector<BoardEntityScaledPropsEntry>, default=[])
+    int64_t ScaledProps_end; // +0x18 (PropertySheetBase::ScaledProps.__end_ :: int64_t)
+    int32_t Weight; // +0x28 (ZombieActionDefinition :: long, default=1)
+    int32_t RepeatMin; // +0x2c (ZombieActionDefinition :: long, default=0)
+    int32_t RepeatMax; // +0x30 (ZombieActionDefinition :: long, default=0)
+    bool CanPickAgain; // +0x34 (ZombieActionDefinition :: bool, default=false)
+    bool Invulnerable; // +0x35 (ZombieActionDefinition :: bool, default=false)
+    void* SoundOnStart; // +0x38 (ZombieActionDefinition :: std::string, default="")
+    char* SoundOnStart_data; // +0x48 (ZombieActionDefinition::SoundOnStart.__data_ :: char*)
+    int32_t Phase; // +0x50 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    int32_t PhaseAfter; // +0x54 (ZombieActionDefinition :: ZombieActionPhase, default="None")
+    void* Animation; // +0x58 (ZombieDropActionDefinition :: std::string, default="")
+    char* Animation_data; // +0x68 (ZombieDropActionDefinition::Animation.__data_ :: char*)
+    uint64_t AwardDrop; // +0x70 (ZombieDropActionDefinition :: RtWeakPtr<RtObject>)
+    void* EffectPam; // +0x78 (ZombieDropActionDefinition :: std::string, default="")
+    char* EffectPam_data; // +0x88 (ZombieDropActionDefinition::EffectPam.__data_ :: char*)
+    void* EffectAnim; // +0x90 (ZombieDropActionDefinition :: std::string, default="")
+    char* EffectAnim_data; // +0xa0 (ZombieDropActionDefinition::EffectAnim.__data_ :: char*)
+    float EffectOffsetX; // +0xa8 (ZombieDropActionDefinition :: float, default=0)
+    float EffectOffsetY; // +0xac (ZombieDropActionDefinition :: float, default=0)
 
     // vtable[0] @ 0xa70978 (104 bytes, 26 instructions)
     // strings: ["ZombieDropActionDefinition"]
@@ -27,11 +38,11 @@ public:
         int64_t x0 = 0;
         x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d38));
         if (x0 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577d38) = call_1_1;
-            auto call_1_2 = sub_1484918();
-            call_1_1->vfunc_8("ZombieDropActionDefinition", call_1_2, g_data_0xa709e0);
-            sub_a70a20();
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombieDropActionDefinition", call_1_2, &ZombieDropActionDefinition_construct_0xa709e0);
+            ZombieDropActionDefinition_registerClass_0xa70a20();
             x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d38));
         }
         return x0;
@@ -50,24 +61,24 @@ public:
     virtual auto vfunc_2(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x8 = 0, x20 = 0, x21 = 0;
         this->vtable = &vtable_ZombieDropActionDefinition;
-        if (((this->u8_90) & 1) != 0) {
-            operator_delete@plt(this->ptr_a0);
+        if (((this->EffectAnim) & 1) != 0) {
+            operator_delete@plt(this->EffectAnim_data);
         }
-        if (((this->u8_78) & 1) != 0) {
-            operator_delete@plt(this->ptr_88);
+        if (((this->EffectPam) & 1) != 0) {
+            operator_delete@plt(this->EffectPam_data);
         }
-        RtWeakPtr_Reset_0x14d9154((this + 112));
-        if (((this->u8_58) & 1) != 0) {
-            operator_delete@plt(this->ptr_68);
+        RtWeakPtr_Reset_0x14d9154(&this->AwardDrop);
+        if (((this->Animation) & 1) != 0) {
+            operator_delete@plt(this->Animation_data);
         }
         this->vtable = &vtable_ZombieActionDefinition;
-        if (((this->u8_38) & 1) != 0) {
-            operator_delete@plt(this->ptr_48);
+        if (((this->SoundOnStart) & 1) != 0) {
+            operator_delete@plt(this->SoundOnStart_data);
         }
         this->vtable = &vtable_PropertySheetBase;
-        x20 = (int64_t)(this->ptr_10);
+        x20 = (int64_t)(this->ScaledProps);
         if (x20 != 0) {
-            x8 = (int64_t)(this->ptr_18);
+            x8 = (int64_t)(this->ScaledProps_end);
             if (x8 != x20) {
                 x21 = (int64_t)(x8);
                 do {
@@ -77,12 +88,12 @@ public:
                     }
                     x8 = (int64_t)(x21);
                 } while (x20 != x8);
-                x0 = (int64_t)(this->ptr_10);
+                x0 = (int64_t)(this->ScaledProps);
                 goto loc_a7263c;
             }
             x0 = (int64_t)(x20);
             loc_a7263c:
-            this->ptr_18 = x20;
+            this->ScaledProps_end = x20;
             operator_delete@plt(x0);
         }
         return GameObject_vfunc_2_0x8ae3f4(this);
@@ -103,9 +114,9 @@ public:
     virtual auto vfunc_13(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x20 = 0, x21 = 0, x22 = 0, x24 = 0, x25 = 0, x26 = 0, x27 = 0;
         int64_t local_8 = 0;
-        auto call_0_1 = RtObjectIdMgr_GetInstance_0x14d925c((this + 112));
+        auto call_0_1 = RtObjectIdMgr_GetInstance_0x14d925c(&this->AwardDrop);
         x0 = (int64_t)(call_0_1);
-        x20 = (int64_t)((this + 112));
+        x20 = (int64_t)(&this->AwardDrop);
         if (((x0) & 1) != 0) {
             x21 = (int64_t)RtWeakPtr_Resolve(x20);
             x0 = (int64_t)(call_5_1);
@@ -166,9 +177,35 @@ public:
     }
 
     // --- Non-Virtual Helper Methods & Constructors ---
-    // helper @ 0xa70a20 (224 bytes, 56 instructions, role=helper_d1, classCallers=1)
+    // helper @ 0xa70910 (104 bytes, 26 instructions, role=getRtClass, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a70a20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+    static auto ZombieDropActionDefinition_getRtClass_0xa70910(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0;
+        x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d38));
+        if (x0 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)(&g_data_0x2577d38) = call_1_1;
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombieDropActionDefinition", call_1_2, &ZombieDropActionDefinition_construct_0xa709e0);
+            ZombieDropActionDefinition_registerClass_0xa70a20();
+            x0 = (int64_t)(*(int64_t*)(&g_data_0x2577d38));
+        }
+        return x0;
+        // 0xa70910..0xa70978: 26 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 3 basic blocks (0 unwind)
+    }
+
+    // helper @ 0xa709e0 (64 bytes, 16 instructions, role=construct, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    auto ZombieDropActionDefinition_construct_0xa709e0(void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        auto call_0_1 = operator_new@plt(176);
+        sub_a70b00();
+        return call_0_1;
+        // 0xa709e0..0xa70a20: 16 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 5 stack-frame save/restore/adjust; 2 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa70a20 (224 bytes, 56 instructions, role=register, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto ZombieDropActionDefinition_registerClass_0xa70a20(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
         int64_t x0 = 0, x19 = 0;
         int64_t local_0 = 0, local_10 = 0;
         auto call_0_1 = sub_1624024();
@@ -184,7 +221,7 @@ public:
                 *(__int128*)((char*)(call_2_1) + 0xa) = *(__int128*)((char*)("ZombieDropActionDefinition") + 0xa);
                 *(__int128*)(call_2_1) = *(__int128*)("ZombieDropActionDefinition");
                 *(uint8_t*)((char*)(call_2_1) + 0x1a) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xa70c24, 176, 0);
+                auto vcall_2_2 = x19->vfunc_5(sp, &ZombieDropActionDefinition_buildSymbols_0xa70c24, 176, 0);
                 x0 = (int64_t)(vcall_2_2);
                 if (((local_0) & 1) != 0) {
                     auto call_3_1 = operator_delete@plt(local_10);
@@ -196,6 +233,101 @@ public:
         // 0xa70a20..0xa70b00: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
+    // helper @ 0xa70b00 (284 bytes, 71 instructions, role=helper_d1, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto sub_a70b00(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        sub_8ae3a8(arg0);
+        *(int32_t*)((char*)(arg0) + 0x28) = 1;
+        *(int64_t*)((char*)(arg0) + 0x10) = 0;
+        *(int64_t*)((char*)(arg0) + 0x18) = 0;
+        *(int64_t*)((char*)(arg0) + 0x20) = 0;
+        *(uint16_t*)((char*)(arg0) + 0x34) = 0;
+        *(int64_t*)((char*)(arg0) + 0x2c) = 0;
+        *(int64_t*)((char*)(arg0) + 0x38) = 0;
+        *(int64_t*)((char*)(arg0) + 0x40) = 0;
+        *(int64_t*)((char*)(arg0) + 0x48) = 0;
+        *(int64_t*)((char*)(arg0) + 0x50) = 0;
+        *(int64_t*)((arg0 + 0x58)) = 0;
+        *(int64_t*)((char*)(arg0) + 0x60) = 0;
+        *(int64_t*)((char*)(arg0) + 0x68) = 0;
+        *(int64_t*)(arg0) = &vtable_ZombieDropActionDefinition;
+        auto call_0_2 = RtWeakPtr_InitNull_0x14d90dc((arg0 + 112));
+        *(int64_t*)((char*)(arg0) + 0xa8) = 0;
+        *(__int128*)((char*)(arg0) + 0x98) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x88) = 0.0;
+        *(__int128*)((char*)(arg0) + 0x78) = 0.0;
+        return call_0_2;
+        // 0xa70b00..0xa70c1c: 71 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 7 stack-frame save/restore/adjust; 15 basic blocks (1 unwind)
+    }
+
+    // helper @ 0xa70c24 (1336 bytes, 334 instructions, role=buildSymbols, classCallers=1)
+    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
+    static auto ZombieDropActionDefinition_buildSymbols_0xa70c24(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
+        int64_t x0 = 0, x8 = 0, x21 = 0, x23 = 0;
+        int64_t local_0 = 0, local_18 = 0, local_30 = 0, local_40 = 0;
+        x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d38));
+        if (x8 == 0) {
+            auto call_1_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd38) = call_1_1;
+            auto call_1_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_1_1->vfunc_8("ZombieDropActionDefinition", call_1_2, &ZombieDropActionDefinition_construct_0xa709e0);
+            ZombieDropActionDefinition_registerClass_0xa70a20();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd38));
+        }
+        sub_163b0dc(x8, arg1);
+        x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd38));
+        if (x8 == 0) {
+            auto call_3_1 = RtClass_construct_0x163a068();
+            *(int64_t*)((char*)(x23) + 0xd38) = call_3_1;
+            auto call_3_2 = ZombieActionDefinition_getRtClass_0x1484918();
+            call_3_1->vfunc_8("ZombieDropActionDefinition", call_3_2, &ZombieDropActionDefinition_construct_0xa709e0);
+            ZombieDropActionDefinition_registerClass_0xa70a20();
+            x8 = (int64_t)(*(int64_t*)((char*)(x23) + 0xd38));
+        }
+        *(int64_t*)((char*)(arg1) + 0x88) = x8;
+        std::string sso_30 = "ZombieActionDefinition";
+        auto vcall_4_1 = arg0->vfunc_11(&sso_30);
+        auto vcall_4_2 = vcall_4_1->vfunc_13();
+        x21 = (int64_t)(vcall_4_2);
+        arg0->vfunc_12(arg1, x21, 0);
+        sso_30 = "Animation";
+        auto vcall_6_2 = arg0->vfunc_7(4, 1);
+        auto vcall_6_3 = arg0->vfunc_10(0, vcall_6_2, 0);
+        arg0->vfunc_13(arg1, &sso_30, 88, vcall_6_3);
+        local_18 = 0;
+        local_18 = 18;
+        local_0 = 0;
+        local_0 = 38;
+        std::string sso_18 = "AwardDrop";
+        std::string sso_0 = "RtWeakPtr<RtObject>";
+        sub_161b388(sp, /* sret_x8= */ &local_30);
+        auto call_8_2 = sub_161b22c(arg0, &local_30);
+        auto vcall_8_3 = arg0->vfunc_10(3, call_8_2, 0);
+        x21 = (int64_t)(vcall_8_3);
+        x23 = (int64_t)(*(int64_t*)((char*)(*(int64_t*)(arg0)) + 0x68));
+        if (((local_30) & 1) != 0) {
+            operator_delete@plt(local_40);
+        }
+        ((auto(*)(...))(x23))(arg0, arg1, &sso_18, 112, x21);
+        sso_30 = "EffectPam";
+        auto vcall_14_1 = arg0->vfunc_7(4, 1);
+        auto vcall_14_2 = arg0->vfunc_10(0, vcall_14_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 120, vcall_14_2);
+        sso_30 = "EffectAnim";
+        auto vcall_16_1 = arg0->vfunc_7(4, 1);
+        auto vcall_16_2 = arg0->vfunc_10(0, vcall_16_1, 0);
+        arg0->vfunc_13(arg1, &sso_30, 144, vcall_16_2);
+        sso_30 = "EffectOffsetX";
+        auto vcall_18_1 = arg0->vfunc_7(8, 4);
+        arg0->vfunc_13(arg1, &sso_30, 168, vcall_18_1);
+        sso_30 = "EffectOffsetY";
+        auto vcall_20_1 = arg0->vfunc_7(8, 4);
+        auto vcall_20_2 = arg0->vfunc_13(arg1, &sso_30, 172, vcall_20_1);
+        x0 = (int64_t)(vcall_20_2);
+        return x0;
+        // 0xa70c24..0xa7115c: 334 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 42 basic blocks (6 unwind)
+    }
+
     // helper @ 0xa711f0 (396 bytes, 99 instructions, role=helper_d1, classCallers=1)
     // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
     static auto sub_a711f0(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
@@ -203,11 +335,11 @@ public:
         int64_t local_10 = 0, local_8 = 0;
         x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d40));
         if (x8 == 0) {
-            auto call_1_1 = sub_163a068();
+            auto call_1_1 = RtClass_construct_0x163a068();
             *(int64_t*)(&g_data_0x2577d40) = call_1_1;
-            auto call_1_2 = sub_14855f8();
-            call_1_1->vfunc_8("ZombieDropActionHandler", call_1_2, g_data_0xa716b4);
-            sub_a71750();
+            auto call_1_2 = ZombieActionHandler_getRtClass_0x14855f8();
+            call_1_1->vfunc_8("ZombieDropActionHandler", call_1_2, &ZombieDropActionHandler_construct_0xa716b4);
+            ZombieDropActionHandler_registerClass_0xa71750();
             x8 = (int64_t)(*(int64_t*)(&g_data_0x2577d40));
         }
         auto call_2_1 = sub_8ae4cc(x8, 65, 1);
@@ -231,36 +363,6 @@ public:
         RtWeakPtr_Reset_0x14d9154(sp);
         return x20;
         // 0xa711f0..0xa7137c: 99 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 11 stack-frame save/restore/adjust; 15 basic blocks (3 unwind)
-    }
-
-    // helper @ 0xa71750 (224 bytes, 56 instructions, role=helper_d2, classCallers=2)
-    // listing: functions_asm/libPVZ2_0a540e0-0a8eab4.asm | functions_cpp/libPVZ2_0a540e0-0a8eab4.cpp
-    static auto sub_a71750(void* arg0 = nullptr, void* arg1 = nullptr, void* arg2 = nullptr, void* arg3 = nullptr) {
-        int64_t x0 = 0, x19 = 0;
-        int64_t local_0 = 0, local_10 = 0;
-        auto call_0_1 = sub_1624024();
-        x0 = (int64_t)(call_0_1);
-        if (x0 != 0) {
-            auto call_1_1 = sub_162413c();
-            x0 = (int64_t)(call_1_1);
-            x19 = (int64_t)(call_1_1);
-            if (x0 != 0) {
-                auto call_2_1 = operator_new@plt(32);
-                local_10 = (int64_t)(call_2_1);
-                *(__int128*)(&local_0) = *(__int128*)(&"!") /* rodata 0x1b8da90: i32x4={33, 0, 23, 0} */;
-                *(int64_t*)((char*)(call_2_1) + 0xf) = *(int64_t*)((char*)("ZombieDropActionHandler") + 0xf);
-                *(__int128*)(call_2_1) = *(__int128*)("ZombieDropActionHandler");
-                *(uint8_t*)((char*)(call_2_1) + 0x17) = 0;
-                auto vcall_2_2 = x19->vfunc_5(sp, g_data_0xa71838, 40, 0);
-                x0 = (int64_t)(vcall_2_2);
-                if (((local_0) & 1) != 0) {
-                    auto call_3_1 = operator_delete@plt(local_10);
-                    x0 = (int64_t)(call_3_1);
-                }
-            }
-        }
-        return x0;
-        // 0xa71750..0xa71830: 56 instructions, 0 as __asm__ (0 UNLIFTED_REG), 0 hint/nop, 9 stack-frame save/restore/adjust; 9 basic blocks (1 unwind)
     }
 
     // --- Complete Virtual Slot Table (16 slots of 0x23c8da0) ---

@@ -103,7 +103,7 @@ test("Zombie::vfunc_180 removes a dying zombie and damages a live one by its rem
 
 test("the small slots are bound to their slot numbers on the live class", () => {
   const z = makeZombie();
-  for (const [slot, name] of [[9, "initComponentRunner"], [34, "updateAttachedEffectsAndConditions"], [60, "setRigFlagType"], [66, "getEmptyVector"], [85, "isHelmMetallic"], [95, "canBeTargetedByHoming"], [114, "getEmptyDamageInfoOnArmorDamaged"], [118, "swimSpeedModifierBase"], [180, "applyRemainingHitpointsAsDamage"], [182, "getEmptyDamageInfo"], [198, "riderLaunchHorizontalOffsetBase"]]) {
+  for (const [slot, name] of [[9, "initComponentRunner"], [34, "updateAttachedEffectsAndConditions"], [60, "setRigFlagType"], [66, "getEmptyVector"], [85, "isHelmMetallic"], [95, "canBeTargetedByHoming"], [114, "getEmptyDamageInfoOnArmorDamaged"], [118, "swimSpeedModifierBase"], [180, "applyRemainingHitpointsAsDamage"], [182, "getBodyDamageInfo"], [198, "riderLaunchHorizontalOffsetBase"]]) {
     assert.equal(typeof z["vfunc_" + slot], "function", "slot " + slot + " (" + name + ")");
   }
 });

@@ -2907,6 +2907,16 @@ export function installBoard() {
           if (sb.manualPacketSpawning == null && mOd.ManualPacketSpawning !== undefined) sb.manualPacketSpawning = Boolean(mOd.ManualPacketSpawning);
           if (sb.dropDelayConditions == null && Array.isArray(mOd.DropDelayConditions)) sb.dropDelayConditions = mOd.DropDelayConditions;
           if (sb.speedConditions == null && Array.isArray(mOd.SpeedConditions)) sb.speedConditions = mOd.SpeedConditions;
+        } else if (mOc === "ZombieResistancesModuleProperties") {
+          // ZombieResistancesModuleProperties: FamilyResistances (map of zombie type name or "global" to a list of
+          // { FamilyType, DamageResistance, ConditionResistance }) feeds the FamilyResistanceSubSystem; every module
+          // adds its lists (the zombie reads them in Zombie.cppFamilyResistances)
+          const table = simState.zombieFamilyResistances || (simState.zombieFamilyResistances = {});
+          const fr = mOd.FamilyResistances && typeof mOd.FamilyResistances === "object" ? mOd.FamilyResistances : {};
+          for (const [key, list] of Object.entries(fr)) {
+            if (!Array.isArray(list)) continue;
+            (table[key] || (table[key] = [])).push(...list.map((e) => ({ ...e })));
+          }
         } else if (mOc === "LastStandMinigameProperties") {
           if (typeof mOd.AdditionalStartingSun === "number") {
             ch.lastStandAdditionalSun = mOd.AdditionalStartingSun;

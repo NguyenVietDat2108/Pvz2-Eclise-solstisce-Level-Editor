@@ -2790,7 +2790,8 @@ export function installZombieRuntime() {
         z.dropsHeadOnDeath = false;
       }
       if (typeof z.vfunc_49_Init === "function") {
-        z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
+        // a zombie the wave brings up from a grid item takes Zombie::vfunc_57 (rise) instead of vfunc_49
+        if (!(specOverrides && specOverrides.riseFromGridItem)) z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
       }
       this.zombies.push(z);
 

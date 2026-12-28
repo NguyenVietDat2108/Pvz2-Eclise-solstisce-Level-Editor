@@ -5202,13 +5202,19 @@ export function installBoardRender() {
           // which is the same anchor rule the zombie pass applies to any other zombie
           const clockMeta = typeof this._h4_getZombieMeta === "function" ? this._h4_getZombieMeta(clock) : null;
           const clockArt = (clockMeta && clockMeta.props && clockMeta.props.ArtCenter) || null;
-          const clockAnc = (pam && !pam.rawAnchor && clockArt && Number.isFinite(Number(clockArt.x)) && Number.isFinite(Number(clockArt.y)))
-            ? [Number(clockArt.x) * 2.0, Number(clockArt.y) * 2.0]
-            : null;
-          const clockRow = typeof clock.visualRow === "number" ? clock.visualRow : clock.row;
-          const clockGroundY = LAWN_Y + (Number(clockRow || 0) + 62.0 / 76.0) * CELL_H;
-          this._drawPamRig(ctx, pam, label, 0, Number(clock.x) || 0, clockGroundY,
-            (CELL_H / 152) / PAM_SCALE, 1, null, 1, clockAnc,
+          // Zombie::vfunc_27 draws the art with its origin at the zombie's board position minus its ArtCenter. The
+          // clock zombie is dropped by TimerAttackSetupSpawn (SpawnGridYDelta -1) under the setup zombie that the
+          // spawner at (0, 11) created: 600p position x = 232, y = 160 + 62 + 10 * 76 = 982, so the origin is
+          // (232 + 107, 982 - 508) = (339, 474) in 600p board units
+          const clockArtX = clockArt && Number.isFinite(Number(clockArt.x)) ? Number(clockArt.x) : 0;
+          const clockArtY = clockArt && Number.isFinite(Number(clockArt.y)) ? Number(clockArt.y) : 0;
+          // same board-to-screen conversion, PAM origin anchor and unit scale as _drawDarkBrazier (ArtScale 1, not 0.618)
+          const clockSx = CELL_W / BOARD_SPACE.CELL_W;
+          const clockSy = CELL_H / BOARD_SPACE.CELL_H;
+          const clockX = LAWN_X + (232 - clockArtX - BOARD_SPACE.LAWN_X) * clockSx;
+          const clockY = LAWN_Y + (982 - clockArtY - BOARD_SPACE.LAWN_Y) * clockSy;
+          this._drawPamRig(ctx, pam, label, 0, clockX, clockY,
+            (1.0 * clockSy / BOARD_SPACE.PAM_UNITS_PER_BOARD_UNIT) / PAM_SCALE, 1, null, clockSx / clockSy, pam.origin,
             0, null, { _noRigBlend: true });
         }
       }

@@ -3828,6 +3828,16 @@ export function stepZombies(sim, dt, ch, caches) {
 
     // ZombiePirateCannon::vfunc_124 (0xbc8028): C++ state machine (ZS_Walk -> ZS_PCannon_Waiting -> ZS_PCannon_PrepForFire -> ZS_PCannon_Firing / ZS_PCannon_Explode)
     if (isCannonZ && !(globalThis.PvZ2Apk && globalThis.PvZ2Apk.cppCoresOn) && typeof z.cppStep === "function" && z.cppStep(dt, spdFactor, sim)) {
+      // ZombiesAteYourBrainsModule::sub_14369b8 (0x14369b8) checks the lose line on its own, outside the zombie state
+      // machine: a cannon whose walk-in path was never set (spawned from a grid item: m_startPos / m_endPos = 0 in the
+      // constructor 0xbc6950, ZombiePirateCannon::vfunc_124 0xbc8028 moves it to x = 0) ends the level here
+      if (!z.bleedingOut && !z.mowedDown && z.canTriggerWin !== false && !(sim.outcome || sim.endLevelBag) && z.x <= loseScreenX) {
+        sim.outcome = "lose";
+        sim.loseZombie = z;
+        sim.loseZombie.loseAlpha = 1.0;
+        sim.loseElapsed = 0;
+        if (sim.hooks && sim.hooks.onHudUpdate) sim.hooks.onHudUpdate();
+      }
       continue;
     }
 

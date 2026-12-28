@@ -19,13 +19,14 @@ test("Zombie::vfunc_28 places the shadow and fades it half a second after the di
   assert.equal(call(z, 28).alpha, 0, "half a second past the clip: gone");
 });
 
-test("Zombie::vfunc_55 scales a blow by the family resistances", () => {
+test("Zombie::vfunc_55 scales a blow by the family resistances that match its source", () => {
   const z = makeZombie();
-  z.familyResistances = [{ multiplier: 0.5 }, { multiplier: 2 }];
-  const info = call(z, 55, { amount: 100, flags: 0 });
-  assert.equal(info.amount, 100);
-  z.familyResistances = [{ multiplier: 0.25 }];
-  assert.equal(call(z, 55, { amount: 100, flags: 0 }).amount, 25);
+  z.familyResistances = [{ FamilyType: "Shooter", DamageResistance: 0.5 }, { FamilyType: "Shooter", DamageResistance: 2 }];
+  const shooter = { isPlant: true, families: ["Shooter"] };
+  assert.equal(call(z, 55, { amount: 100, flags: 0, attacker: shooter }).amount, 100);
+  z.familyResistances = [{ FamilyType: "Shooter", DamageResistance: 0.25 }];
+  assert.equal(call(z, 55, { amount: 100, flags: 0, attacker: shooter }).amount, 25);
+  assert.equal(call(z, 55, { amount: 100, flags: 0 }).amount, 100, "a blow without source families is not resisted");
 });
 
 test("Zombie::vfunc_145 flies the flicked zombie to its target, then it dies or is dropped", () => {

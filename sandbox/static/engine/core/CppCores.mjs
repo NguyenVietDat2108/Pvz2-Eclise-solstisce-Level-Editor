@@ -46,6 +46,7 @@ export const ZOMBIE_SLOT = Object.freeze({
   spawnDroppedArmorParticle: 187, getElectrocuteEffectPam: 189, getAshEffectPam: 190, supportsElectrocuteDeath: 191,
   supportsAshDeath: 192, getBiteDamageFlags: 193, getArmDropHealthFraction: 194, shouldSkipHeadDropState: 195,
   enterStateDie: 197, isCommandImmune: 199, isImpClass: 200, onWalkAnimationCycle: 201, onIdleAnimationCycle: 202,
+  scaleIncomingDamage: 55, canDropArm: 81, ignoresGridItemObstacles: 83, enterBleedingOut: 179, getBodyDamageInfo: 182, absorbDamageWithHelm: 188,
 });
 
 // ZombieActionHandler slots (sub_1485e08 / sub_1485fcc / sub_1485fd8 call 16 / 17 / 18; ZombieWithActions::vfunc_170
@@ -128,6 +129,8 @@ function slotNamesForChain(chain) {
 // legacy alias. Keep these local to the declaring class: subclasses still use the generated names for overrides.
 const LOCAL_SLOT_NAMES = {
   Zombie: {
+    35: "cppApplyDamage",
+    83: "ignoresGridItemObstacles",
     18: "usesWaterLine",
     21: "canBeHitAtHeight",
     50: "getShadowScaling",
@@ -184,7 +187,7 @@ const LOCAL_SLOT_NAMES = {
     114: "getEmptyDamageInfoOnArmorDamaged",
     118: "swimSpeedModifierBase",
     180: "applyRemainingHitpointsAsDamage",
-    182: "getEmptyDamageInfo",
+    182: "getBodyDamageInfo",
   198: "riderLaunchHorizontalOffsetBase",
     11: "initRigEventDelegate",
     31: "getTideLoweredPercent",

@@ -2789,9 +2789,14 @@ export function installZombieRuntime() {
         z.skipHeadDropState = true;
         z.dropsHeadOnDeath = false;
       }
-      if (typeof z.vfunc_49_Init === "function") {
-        // a zombie the wave brings up from a grid item takes Zombie::vfunc_57 (rise) instead of vfunc_49
-        if (!(specOverrides && specOverrides.riseFromGridItem)) z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
+      const risesFromGrid = Boolean(specOverrides && specOverrides.riseFromGridItem);
+      const risesFromGround = risesFromGrid || Boolean(specOverrides && specOverrides.riseFromGround);
+      if (isCannon && risesFromGround && typeof z.cppInitRiseSpawn === "function") {
+        // The native rise path does not call the cannon's vfunc_49. In particular, do not let its first
+        // cppStep run the normal spawn initialization after it surfaces.
+        z.cppInitRiseSpawn(this);
+      } else if (!risesFromGrid && typeof z.vfunc_49_Init === "function") {
+        z.vfunc_49_Init(this, zSpec, fromStreet, customX, specOverrides);
       }
       this.zombies.push(z);
 

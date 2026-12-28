@@ -62,13 +62,14 @@ export class ZombieConditionTracker {
   // sub_c43614 @ 0xc43614: shrink phases exclude one another. Stone and
   // petrification reject all three poison variants. Decay damage stacks even
   // when the incoming duration is too short to replace the existing expiry.
-  apply(id, duration, data, eventDelay = 0, accepts = null) {
+  // <checked>: the caller already ran Zombie.cppCheckCondition (sub_c43614 itself), which adds the decay data.
+  apply(id, duration, data, eventDelay = 0, accepts = null, checked = false) {
     if (!Number.isInteger(id) || id < 0 || id >= this.flags.length || !(duration > 0)) return false;
     if ((id === 43 || id === 44) && (this.has(43) || this.has(44))) return false;
     if (id >= 45 && id <= 47 && (this.has(60) || this.has(62))) return false;
     const old = this.conditions[id];
     const value = data == null && id === 52 ? Infinity : Number(data) || 0;
-    const additionalDataValue = id === 47 && old ? old.additionalDataValue + value : value;
+    const additionalDataValue = id === 47 && old && !checked ? old.additionalDataValue + value : value;
     if (old) old.additionalDataValue = additionalDataValue;
 
     // sub_c3eaa0 @ 0xc3eaa0: compare absolute deadlines, not durations.
@@ -234,8 +235,8 @@ class BoardConditions extends ZombieConditionTracker {
     if (poison) z.poisonDps = poison.additionalDataValue || 30;
   }
 
-  apply(id, duration, data, eventDelay = 0, accepts = null) {
-    const applied = super.apply(id, duration, data, eventDelay, accepts);
+  apply(id, duration, data, eventDelay = 0, accepts = null, checked = false) {
+    const applied = super.apply(id, duration, data, eventDelay, accepts, checked);
     if (applied) this.onApplied(id);
     return applied;
   }
@@ -249,10 +250,28 @@ class BoardConditions extends ZombieConditionTracker {
   //   44 shrunken: a command-immune zombie ends it at once. An Imp that is not being destroyed leaves the board: the
   //      listeners of event 0xc3573c hear it with a DamageInfo { amount 0, flags bit 0 and bit 44 }, zombie flag
   //      0x200000 is set and sub_8aeb28 removes it (no death animation).
+  //   40 invincible: zombie flag 0x1000 (damage ignored, Zombie::vfunc_35) is set and the conditions the game sheet
+  //      lists in ZombieConditionsWhichInvincibleOverrides are ended (their records cleared, sub_c4bc48 each).
+  //   58 gummed: vfunc_178 runs, invincible (40) ends and zombie flag 0x400 ("controlled") is set.
   onApplied(id) {
-    if (id !== 43 && id !== 44) return;
     const z = this.zombie;
     const call = (slot, ...args) => (typeof z.cppCall === "function" ? z.cppCall(slot, ...args) : undefined);
+    if (id === 40) {
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x1000;
+      const overridden = Array.isArray(this.sim.invincibleOverriddenConditions) ? this.sim.invincibleOverriddenConditions : [];
+      for (const name of overridden) {
+        const cond = resolveZombieCondition(this.index, name);
+        if (cond != null) this.remove(cond);
+      }
+      return;
+    }
+    if (id === 58) {
+      call(ZOMBIE_SLOT.isSuspendedInParachute);
+      this.remove(40);
+      z._cppFlags170 = (Number(z._cppFlags170) || 0) | 0x400;
+      return;
+    }
+    if (id !== 43 && id !== 44) return;
     if (call(ZOMBIE_SLOT.isCommandImmune)) {
       this.remove(id);
       return;
@@ -298,6 +317,9 @@ class BoardConditions extends ZombieConditionTracker {
       this.speedKeys.delete(id);
       this.keys.delete(id);
     }
+    // sub_c4bc48 cases: invincible (40) clears zombie flag 0x1000; warping in / out (13, 41) clear 0xc0000
+    if (id === 40) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0x1000;
+    if (id === 13 || id === 41) z._cppFlags170 = (Number(z._cppFlags170) || 0) & ~0xc0000;
     if (id === 6) z.entryHaste = false;
     if (id === 23) {
       z.hypnotized = false;

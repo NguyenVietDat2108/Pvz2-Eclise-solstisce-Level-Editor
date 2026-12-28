@@ -31,6 +31,31 @@ export function cppCoresEnabled() {
 // immediates that decode to "ZS_Idle" / "ZS_Walk"; states 2, 4 and 6 carry no readable name in the registration.
 // State 4 is the ordinary death (enter vfunc_132, update vfunc_133, exit vfunc_134) and state 6 the ash death
 // (enter vfunc_138, update vfunc_139, exit vfunc_140); Zombie::vfunc_74 @ 0xc485ac selects both.
+// Virtual slots by readable name, for cppCall / callCoreSlot: ported code names the method it calls, and the slot
+// number stays in this table and in the comments. The numbers are the vtable slots of libPVZ2 (offset / 8).
+export const ZOMBIE_SLOT = Object.freeze({
+  onRemovedFromBoard: 12, usesWaterLine: 18, updateEntity: 29, updateAttachedEffectsAndConditions: 34,
+  applyDamage: 35, getShadowScaling: 50, enterSecondaryClassState: 62, applyStunCondition: 68,
+  onConditionApplied: 71, onConditionRemoved: 72, leaveStormEntrance: 73, executeDeath: 74,
+  isZombieInBleedOutState: 76, hasReachedBleedOutTimeout: 77, canEnterHeadDropState: 82, getAttackRect: 88,
+  getPointAhead: 89, getCollisionCenterX: 90, canBePlantTossed: 97, isZombossUnit: 106,
+  getFlickAndKnockbackFlags: 107, findEatTargetAhead: 108, canRollOverPlants: 116, swimSpeedModifierBase: 118,
+  onEnterDieCleanup: 132, setupFromProps: 169, onPopAnimEvent: 170, playElectrocuteEffect: 172,
+  playAshDeathEffect: 173, onMowedDown: 176, isSuspendedInParachute: 178, applyRemainingHitpointsAsDamage: 180,
+  onAirborneChanged: 183, onFatalDeath: 184, onDeathCleanup: 185, getArmorImpactSound: 186,
+  spawnDroppedArmorParticle: 187, getElectrocuteEffectPam: 189, getAshEffectPam: 190, supportsElectrocuteDeath: 191,
+  supportsAshDeath: 192, getBiteDamageFlags: 193, getArmDropHealthFraction: 194, shouldSkipHeadDropState: 195,
+  enterStateDie: 197, isCommandImmune: 199, isImpClass: 200, onWalkAnimationCycle: 201, onIdleAnimationCycle: 202,
+});
+
+// ZombieActionHandler slots (sub_1485e08 / sub_1485fcc / sub_1485fd8 call 16 / 17 / 18; ZombieWithActions::vfunc_170
+// passes the animation event to 13).
+export const ZOMBIE_ACTION_HANDLER_SLOT = Object.freeze({ onPopAnimEvent: 13, startAction: 16, updateAction: 17, endAction: 18 });
+
+// ZombieAnimRig slots the Zombie base calls: 32 drops the current clip (vfunc_159 / vfunc_162), 50 takes the flag
+// type (Zombie::vfunc_60 @ 0xc4c744).
+export const ANIM_RIG_SLOT = Object.freeze({ dropClip: 32, setFlagType: 50 });
+
 export const ZOMBIE_STATE = Object.freeze({
   IDLE: 0,
   WALK: 1,
@@ -160,7 +185,7 @@ const LOCAL_SLOT_NAMES = {
     118: "swimSpeedModifierBase",
     180: "applyRemainingHitpointsAsDamage",
     182: "getEmptyDamageInfo",
-   198: "riderLaunchHorizontalOffsetBase",
+  198: "riderLaunchHorizontalOffsetBase",
     11: "initRigEventDelegate",
     31: "getTideLoweredPercent",
     33: "updateEffectNodeWhileSuspended",
@@ -172,7 +197,7 @@ const LOCAL_SLOT_NAMES = {
     89: "getPointAhead",
     90: "getCollisionCenterX",
     92: "getTypeObject",
-   163: "updateStateStormEntrance",
+  163: "updateStateStormEntrance",
     86: "hasReactiveArmor",
     87: "drawDebugRects",
     148: "updateStateWinning",

@@ -9,7 +9,7 @@
  *   state 18 PickNextAction (210 / 211 / 212): choose an action from props Actions (sub_107b0e4, not ported yet)
  */
 import { Zombie } from "./Zombie.mjs";
-import { ZOMBIE_STATE, callCoreSlot } from "../core/CppCores.mjs";
+import { ZOMBIE_ACTION_HANDLER_SLOT, ZOMBIE_STATE, callCoreSlot } from "../core/CppCores.mjs";
 import { CLASS_REGISTRY as ACTION_CLASSES } from "../zombieActions/ZombieActionRegistry.mjs";
 
 export class ZombieWithActions extends Zombie {
@@ -39,7 +39,7 @@ export class ZombieWithActions extends Zombie {
   // ZombieWithActions::vfunc_170 @ 0x107ad3c: Zombie::vfunc_170 (0xc4fbb0) then the current handler's vfunc_13 gets
   // the animation event. The base part (PAM spawn / transform commands) is still run by the old runtime.
   onPopAnimEvent(event, arg, frame) {
-    return callCoreSlot(this.m_cppHandler, 13, event, arg, frame);
+    return callCoreSlot(this.m_cppHandler, ZOMBIE_ACTION_HANDLER_SLOT.onPopAnimEvent, event, arg, frame);
   }
 
   // ZombieWithActions::vfunc_204 @ 0x107bd08: state 16 enter (empty)

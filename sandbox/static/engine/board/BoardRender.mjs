@@ -5758,7 +5758,10 @@ export function installBoardRender() {
     _h5_computeZombieConditionVisualState(z, forceIdle = false) {
       // Exact ZombieConditionTracker::sub_679190 @ 0x679190 + sub_679994 @ 0x679994 + libSnowie condition visual hook
       let scaleMul = 1.0;
-      if (z.shrunk) {
+      if (Number.isFinite(z._cppShrinkScale)) {
+        // C++ core (?engine=cpp): an Imp marked by condition 43 shrinks to nothing (sub_67a040, ZombieConditionTracker.mjs)
+        scaleMul *= Math.max(0, z._cppShrinkScale);
+      } else if (z.shrunk) {
         const remSh = Number(z.shrinkFxTimer || 0);
         if (remSh > 0.15 && !forceIdle) {
           // sub_67a040 (0x67a040): 0.5s ease-out transition 1.0 -> 0.5

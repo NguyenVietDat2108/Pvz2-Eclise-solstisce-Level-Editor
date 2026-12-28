@@ -6,7 +6,7 @@
  * Bound Solstice Entities: lostcity_lostpilot, lostcity_lostpilot_template
  */
 import { ZombieWithActions } from "./ZombieWithActions.mjs";
-import { ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
+import { ZOMBIE_SLOT, ZOMBIE_STATE, stateTableForChain } from "../core/CppCores.mjs";
 
 const ZS_LP_HANG_START = 19; // sub_bacf14 (0xbacf14): ZS_LP_HangStart -> slots 215/216/217
 const ZS_LP_HANG_IDLE = 20; // sub_bacf14 (0xbacf14): ZS_LP_HangIdle -> slots 218/219/220
@@ -176,7 +176,7 @@ export class ZombieLostCityLostPilot extends ZombieWithActions {
       this._cppInited = true;
       this.m_cppState = this.eating ? ZOMBIE_STATE.EAT : ZOMBIE_STATE.WALK;
       this.m_cppStateTime = 0;
-      this.cppCall(169);
+      this.cppCall(ZOMBIE_SLOT.setupFromProps);
       this.getFlickAndKnockbackFlags();
       if (this._needsParachuteDropStart) {
         this._needsParachuteDropStart = false;

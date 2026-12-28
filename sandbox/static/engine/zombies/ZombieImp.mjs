@@ -83,7 +83,9 @@ function syncHypnotizedFacing(z) {
   z.walkingRight = true;
 }
 
-// sub_c3e730 (0xc3e730): silent off-board / shrink-to-oblivion removal without limb drops
+// The game ends an Imp that lands off the lanes with sub_c3e730 (0xc3e730): a fatal blow of its remaining hit points
+// (DamageInfo { amount m_hitpoints, flags FATAL } through Zombie::vfunc_35). The sandbox has no port of vfunc_35
+// yet, so the Imp is still taken off the board here without a death animation.
 function removeImpSilently(z, board) {
   if (!z) return;
   const b = resolveImpBoard(z, board);
@@ -249,21 +251,17 @@ export class ZombieImp extends ZombieBasic {
 
   // ZombieImp::vfunc_72 @ 0xb56284
   onConditionRemoved(cond, board) {
-    // Clear m_invincibleWhileInAir and enter ZS_I_Landing (17) when tossed (11) ends; shrink Imp to oblivion when shrinking/shrunk expires (0xc05594).
+    // Only the end of tossed (11) is handled: m_invincibleWhileInAir (+0x44c) is cleared and, unless the Imp is
+    // dying or suspended, it enters ZS_I_Landing (17). Every other condition falls through to Zombie::vfunc_72 (an
+    // empty return). An Imp shrunk by Shrinking Violet is removed when condition 44 is applied to it (sub_c4987c @
+    // 0xc4987c, ported in ZombieConditionTracker.mjs), not here.
     const b = resolveImpBoard(this, board);
     const isTossed = cond === 11 || cond === "tossed";
-    if (isTossed) {
-      this._impTossedCondition = false;
-      this.m_invincibleWhileInAir = false;
-      if (!isImpDeadOrDying(this) && getImpCurrentState(this) !== IMP_STATE_LANDING) {
-        return transitionImpState(this, IMP_STATE_LANDING, b);
-      }
-      return false;
-    }
-    const isShrinkEnd = cond === 43 || cond === 44 || cond === "shrinking" || cond === "shrunk" || cond === "shrunken";
-    if (isShrinkEnd && this.isImpClass() && !isImpDeadOrDying(this)) {
-      removeImpSilently(this, b);
-      return true;
+    if (!isTossed) return false;
+    this._impTossedCondition = false;
+    this.m_invincibleWhileInAir = false;
+    if (!isImpDeadOrDying(this) && getImpCurrentState(this) !== IMP_STATE_LANDING) {
+      return transitionImpState(this, IMP_STATE_LANDING, b);
     }
     return false;
   }
@@ -339,9 +337,9 @@ export class ZombieImp extends ZombieBasic {
     return hasImpConditionEnum(this, 60, board);
   }
 
-  // ZombieImp::vfunc_200 @ 0xc05594
+  // ZombieImp::vfunc_200 @ 0xc05594: mov w0, #1. Read by sub_c40ba8 @ 0xc40c60 (an Imp does not keep the shrunken
+  // look on death) and by the shrink cases of sub_c4987c @ 0xc4987c (the Imp shrinks to nothing and leaves the board).
   isImpClass() {
-    // Identifies entity as an Imp class (used by Shrinking Violet shrink-to-oblivion and Gargantuar/cannon checks).
     return true;
   }
 

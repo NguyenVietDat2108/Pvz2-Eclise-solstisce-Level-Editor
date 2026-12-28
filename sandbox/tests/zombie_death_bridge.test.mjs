@@ -157,3 +157,22 @@ test("the bridge is a module of the engine tree and the class carries its sound 
   assert.equal(typeof registry.construct("Zombie").cppBeginDieClip, "undefined", "the bridge is not a class method");
   assert.equal(typeof Zombie.prototype.cppPlayDeathSound, "function");
 });
+
+test("the old dying entry does not turn an electrocute or ash death into the die state", () => {
+  for (const [flag, state] of [[DamageFlags.LIGHTNING, ZOMBIE_STATE.ELECTROCUTE], [DamageFlags.ASH_DEATH, ZOMBIE_STATE.ASH]]) {
+    const { z, sounds } = dyingZombie();
+    killedWith(z, flag);
+    assert.equal(z.cppState(), state, "the base Zombie supports both deaths (vfunc_191 / vfunc_192)");
+    assert.equal(cppBeginDieClip(z), null);
+    assert.equal(z.cppState(), state, "the death state of the blow is kept");
+    assert.equal(sounds.includes("unit-test-death-sound"), false, "no SoundOnDeath on top of it");
+  }
+});
+
+test("a zombie the old runtime kills without the damage entry gets its death state from vfunc_74", () => {
+  const { z, sounds } = dyingZombie();
+  assert.equal(z._cppDeathSelected, undefined);
+  cppBeginDieClip(z);
+  assert.equal(z.cppState(), ZOMBIE_STATE.DIE);
+  assert.equal(sounds.includes("unit-test-death-sound"), true);
+});

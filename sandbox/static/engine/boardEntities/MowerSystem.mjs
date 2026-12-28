@@ -196,7 +196,7 @@ export function stepMowers(sim, dt, ch, caches) {
             z.hp = 0;
             z.armorHp = 0;
             sim.mowedZombies = sim.mowedZombies || [];
-           sim.mowedZombies.push({
+            sim.mowedZombies.push({
               ...z,
               mowedDown: true,
               mowerRef: m,
@@ -209,7 +209,7 @@ export function stepMowers(sim, dt, ch, caches) {
               armDropped: true,
               elapsed: 0,
               dur: 0.38,
-           });
+            });
             sim.zombies.splice(j, 1);
           }
         }

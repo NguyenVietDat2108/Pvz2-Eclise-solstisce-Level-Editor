@@ -342,6 +342,9 @@ class BoardConditions extends ZombieConditionTracker {
     if (z.isPiano) z.onConditionRemoved?.(this.sim, id);
     else if (typeof z.cppCall === "function") z.cppCall(ZOMBIE_SLOT.onConditionRemoved, id, this.sim);
     else z.onConditionRemoved?.(id, this.sim);
+    // sub_c4bc48 tail: after the class hook (vfunc_72) the listeners of event 0xc35760 hear the zombie and the id
+    const bus = this.sim.eventBus;
+    if (bus && typeof bus.dispatch === "function") bus.dispatch(0xc35760, z, id);
   }
 
   // sub_c4987c @ 0xc4987c calls the class hook once the condition is stored. A class that consumes or defers the

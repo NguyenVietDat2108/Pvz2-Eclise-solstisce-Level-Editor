@@ -7317,6 +7317,46 @@ export function installBoardRender() {
           loopHint
         );
       }
+      // sub_c4987c @ 0xc4987c (sub_7bf03c @ 0x7bf03c, layer 2, offset (0, 0, 20)), removed by name in sub_c4bc48:
+      //   5 lightning: "lightningaura", POPANIM_EFFECTS_CITRON_PLANTFOOD_SHOCK "animation", looping;
+      //   64 / 65 concealmint damage scale: "concealmint" / "poweredconcealmint", POPANIM_EFFECTS_NOCTARINE_CLOUD_EFFECT
+      //   "animation2" / "animation5", looping; 66 corpse explosion: "corpseExplosion",
+      //   POPANIM_EFFECTS_NOCTARINE_CORPSE_EXPLOSION "animation", played once from the moment the condition starts.
+      {
+        const auraFx = [];
+        if (this._h5_hasZombieCondEnum(z, 5)) auraFx.push(["POPANIM_EFFECTS_CITRON_PLANTFOOD_SHOCK", "animation", false]);
+        if (this._h5_hasZombieCondEnum(z, 64)) auraFx.push(["POPANIM_EFFECTS_NOCTARINE_CLOUD_EFFECT", "animation2", false]);
+        if (this._h5_hasZombieCondEnum(z, 65)) auraFx.push(["POPANIM_EFFECTS_NOCTARINE_CLOUD_EFFECT", "animation5", false]);
+        if (this._h5_hasZombieCondEnum(z, 66)) {
+          if (z._corpseExplosionFxStart == null) z._corpseExplosionFxStart = this.animTime;
+          auraFx.push(["POPANIM_EFFECTS_NOCTARINE_CORPSE_EXPLOSION", "animation", true]);
+        } else {
+          z._corpseExplosionFxStart = null;
+        }
+        for (const [fxPamId, fxClip, once] of auraFx) {
+          const fxPam = this._getPam("popanim", fxPamId);
+          if (!fxPam) continue;
+          const fxFilter = rigApi ? rigApi.buildEffectRigLayerFilter(null, fxPam) : null;
+          const fxAnc = this._h5_resolveCenteredEffectPamAnchor(fxPam);
+          const fxTime = once ? this.animTime - z._corpseExplosionFxStart : this.animTime + (z.animOffset || 0);
+          this._drawPamRig(
+            ctx,
+            fxPam,
+            fxClip,
+            fxTime,
+            z.x,
+            footY - 20.0 * bpxYRender * zScale,
+            zScale,
+            0.95,
+            fxFilter,
+            1.0,
+            fxAnc,
+            0,
+            null,
+            once ? { _isOneShotSplat: true } : loopHint
+          );
+        }
+      }
       if (!suppressHeadFx && ((z.hauntedTimer || 0) > 0 || this._h5_hasZombieCondEnum(z, 30))) {
         // sub_c4987c @ 0xc4987c & sub_c4bc48 @ 0xc4bc48: condition 30 ("haunted") attaches centered
         // POPANIM_EFFECTS_GHOSTPEPPER_ATTACK_GHOSTS looping "animation" at (10, 0, 80) BU for Size==1 (gargantuar)

@@ -7,6 +7,7 @@
  */
 import { installCppCores } from "../core/CppCores.mjs";
 import { PlantFramework } from "./PlantFramework.mjs";
+import { planPlantDuplicates } from "./PlantDuplication.mjs";
 
 function cppResolvePlantEntity(self) {
   return (self && (self.m_plant || self.plant)) || null;
@@ -249,39 +250,7 @@ export class PlantChilibean extends PlantFramework {
 
     const dupSpec = this.applyChiliFartLaneStun(b, ctx);
     const plantType = this.getChiliEatenZombieTarget();
-    const cols = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.COLS) || 9);
-    const rows = Number((typeof window !== "undefined" && window.PvZ2ApkShared && window.PvZ2ApkShared.ROWS) || 5);
-
-    const preferredCells = [];
-    const fallbackCells = [];
-    for (let cc = 0; cc < cols; cc++) {
-      for (let rr = 0; rr < rows; rr++) {
-        if (cc === p.col && rr === p.row) continue;
-        if (typeof b.canPlacePlant === "function" && !b.canPlacePlant(plantType, cc, rr, p.tier || 1)) continue;
-        const inRange = dupSpec.plantingRanges && dupSpec.plantingRanges.length > 0
-          ? dupSpec.plantingRanges.some((rg) => cc >= Number(rg.leftColumn ?? 0) && cc <= Number(rg.rightColumn ?? (cols - 1)))
-          : (cc > p.col);
-        if (inRange) preferredCells.push([cc, rr]);
-        else fallbackCells.push([cc, rr]);
-      }
-    }
-
-    for (let si = preferredCells.length - 1; si > 0; si--) {
-      // sub_5fea4c (0x5fea4c) -> sub_14ceebc (0x14ceebc): MT19937 uniform shuffle of preferred range grid cells
-      const sj = Math.floor(Math.random() * (si + 1));
-      const tmp = preferredCells[si];
-      preferredCells[si] = preferredCells[sj];
-      preferredCells[sj] = tmp;
-    }
-    for (let si = fallbackCells.length - 1; si > 0; si--) {
-      // sub_5fea4c (0x5fea4c) -> sub_14ceebc (0x14ceebc): MT19937 uniform shuffle of fallback range grid cells
-      const sj = Math.floor(Math.random() * (si + 1));
-      const tmp = fallbackCells[si];
-      fallbackCells[si] = fallbackCells[sj];
-      fallbackCells[sj] = tmp;
-    }
-
-    const openCells = [...preferredCells, ...fallbackCells];
+    const openCells = planPlantDuplicates(b,p,plantType,dupSpec.numberOfDuplicates,dupSpec.plantingRanges);
     const count = Math.min(dupSpec.numberOfDuplicates, openCells.length);
     const chosen = [];
     for (let i = 0; i < count; i++) {
@@ -384,19 +353,10 @@ export class PlantChilibean extends PlantFramework {
     // (sub_cb7fa0(..., 3) -> sub_13bca90 @ 0x13bca90) and copies NumberOfDuplicates (+0x40) and PlantingRanges (+0x48 via sub_1028ba4 @ 0x1028ba4).
     const p = cppResolvePlantEntity(this);
     const b = board || (p && p.m_board) || null;
-    const prof = (ctx && ctx.prof) || (p && p.profile) || null;
+    const cat = b?.plantMap?.get(String(p?.id ?? "").toLowerCase());
+    const prof = (ctx && ctx.prof) || (p && p.profile) || (cat && b._h2_resolvePlantTierProfile(cat,p.tier || 1));
     const dupProps = (prof && prof.duplicatorProps) || null;
-    const rawProps = cppResolveChilibeanProps(b, p, ctx && ctx.tierProps ? ctx.tierProps : null);
-    let numDups = Number((dupProps && dupProps.NumberOfDuplicates) ?? (ctx && ctx.dupCnt) ?? 0);
-    if (!(numDups > 0)) {
-      const powerList = rawProps && rawProps.Powers && Array.isArray(rawProps.Powers.List) ? rawProps.Powers.List : [];
-      const dupNode = powerList.find((item) => item && String(item.Type || "") === "Duplicator");
-      const alias = String((dupNode && dupNode.Props) || "").toLowerCase();
-      if (alias.includes("seven")) numDups = 7;
-      else if (alias.includes("five")) numDups = 5;
-      else if (alias.includes("four")) numDups = 4;
-      else numDups = 2;
-    }
+    const numDups = Number((dupProps && dupProps.NumberOfDuplicates) ?? (ctx && ctx.dupCnt) ?? 0);
     const rawRanges = (dupProps && Array.isArray(dupProps.PlantingRanges) && dupProps.PlantingRanges)
       || (dupProps && Array.isArray(dupProps.ColumnRanges) && dupProps.ColumnRanges)
       || (ctx && Array.isArray(ctx.dupRanges) && ctx.dupRanges)
@@ -408,7 +368,7 @@ export class PlantChilibean extends PlantFramework {
         }))
       : null;
     return {
-      numberOfDuplicates: Math.max(1, Math.trunc(numDups)),
+      numberOfDuplicates: Math.max(0, Math.trunc(numDups)),
       plantingRanges,
     };
   }

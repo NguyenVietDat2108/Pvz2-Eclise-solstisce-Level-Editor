@@ -390,8 +390,8 @@ export class PlantSolarSage extends PlantFramework {
 
   // PlantSolarSage::vfunc_40 @ 0xfe9afc
   isInstantOrSingleUsePlant() {
-    // 0xfe9afc: returns 1 (PlantSolarSage accepts Plant Food while not yet triggered)
-    return this.m_triggered ? 0 : 1;
+    // Matching libPVZ2 primary v40 is a constant 1; other state gates are separate.
+    return 1;
   }
 
   // PlantSolarSage::vfunc_76 @ 0x1026610

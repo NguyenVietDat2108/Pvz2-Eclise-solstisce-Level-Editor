@@ -4,6 +4,8 @@
  * TimeOfWarpOut (+116), TimeZombieIsGone (+120), TimeOfWarpIn (+124),
  * NoRepeatTargets (+128), DelayWarpIn (+129).
  */
+import { isInDeepWater } from "../boardEntities/DeepWater.mjs";
+import { zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { ZombieActionHandler } from "./ZombieActionHandler.mjs";
 import { zombieConditions, resolveZombieCondition } from "../zombies/ZombieConditionTracker.mjs";
 
@@ -139,16 +141,46 @@ function markWarp(target, phase, owner) {
   target._warpState = { phase };
   Object.defineProperty(target._warpState, "owner", { value: owner, configurable: true });
 }
-function fx(board, target, phase, duration) {
-  const { lawnY, cellH, footY } = layout(board);
+function fx(board, target) {
+  const { lawnY, cellH } = layout(board);
   const pam = "POPANIM_EFFECTS_ZMECH_PORT_FX";
-  // sub_148f5a8: effect at the target's foot minus 40 board units.
-  // Use the actual PAM clip length if exposed, otherwise the definition time.
-  const clip = phase === "out" ? "animation_start" : "animation_end";
   const asset = board._getPam?.("popanim", pam);
-  const clipDuration = asset && globalThis.SolsticeAnimRig?.getClipDuration?.(asset, clip, duration);
-  const dur = Number(clipDuration ?? duration);
-  if (dur > 0) board.splats?.push({ pam, clip, x: target.x, y: lawnY + (target.row + footY) * cellH - 40 * cellH / 76, scale: 1, elapsed: 0, dur });
+  const api = globalThis.SolsticeAnimRig;
+  // Both native helpers pass animation_start + animation_end, in that order,
+  // to sub_148f5a8 -> Effect_PopAnim::sub_1232950.
+  const clips = ["animation_start","animation_end"];
+  if (!asset || !clips.every(clip => api?.hasClip?.(asset,clip))) return;
+  const seq = clips.map(clip => ({ clip, dur: api.getClipDuration(asset,clip,0,{oneShot:true}) }));
+  const dur = seq.reduce((sum,seg)=>sum+seg.dur,0);
+  const at = zombieGroundPoint(board,target);
+  if (dur > 0) board.splats?.push({ pam, clip:clips[0], clipSeq:seq, x:target.x,
+    y:lawnY+(at.y - 160 - 40)*cellH/76, scale:1, elapsed:0, dur, _fixedDuration:true });
+}
+
+/** sub_148fb60 relocates to the grid centre, preserves height, and only
+ * consults Board::sub_aada00 deep-water regions when CanShiftLane is true.
+ */
+export function teleportDestination(def, target, board, rng=Math.random) {
+  const at=zombieGroundPoint(board,target);
+  const col=Math.max(0, Math.floor((at.x-200)/64)-integer(def,"TilesToAdvance",3));
+  const originalRow=Math.floor((at.y-160)/76);
+  let row=originalRow;
+  if (bool(field(def,"CanShiftLane",false))) {
+    const sign=Math.floor(rng()*2)===0?-1:1;
+    const max=Math.max(0,integer(def,"MaxRowShift",0));
+    const delta=Math.floor(rng()*(max+1));
+    // Native clamps against rows 0 and 4 (222/526 board-space).
+    row=Math.max(0,Math.min(4,originalRow+sign*delta));
+    if (isInDeepWater(board,232+64*col,222+76*row)) row=originalRow;
+  }
+  return { x:232+64*col, y:222+76*row, z:at.z, row };
+}
+
+function fatalTeleportError(board, target) {
+  if (!target || target.hp <= 0 || !board.zombies.includes(target)) return;
+  // vfunc_36 0xc46b90..0xc46be0 initializes its own DamageInfo
+  // from current HP and fatal bit 0; it does NOT consume caller's flags.
+  board._damageZombie(target,target.hp,false,[],false,{ damageFlags:["fatal"] });
 }
 
 export class ZombieTeleportActionHandler extends ZombieActionHandler {
@@ -216,7 +248,7 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
       markWarp(target, "warp_out", this);
       for (const cond of field(def, "ConditionsRemovedByWarping", [])) clearCondition(b, target, cond);
       applyWarpCondition(b, target, 41, this.m_outDuration);
-      fx(b, target, "out", this.m_outDuration);
+      fx(b, target);
     }
   }
 
@@ -236,7 +268,8 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
   warpIn() {
     this.m_phase = 4;
     const z = this.cppZombie(), b = z.m_board, def = this.m_definition;
-    const { lawnX, cellW, rows } = layout(b);
+    const { lawnX, cellW } = layout(b);
+    let failed = false;
     for (const [target, old] of this.m_startedTargets) {
       target._warpState = null;
       clearCondition(b, target, "warpingout");
@@ -244,27 +277,29 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
       target.invincible = old.invincible;
       if (!b.zombies.includes(target) || !(target.hp > 0)) continue;
       const fail = number(def, "TeleportFailureChance", 0);
-      // RandomGenerator integer [0,100] comparison from sub_148ef1c.
-      if (target !== z && fail > 0 && Math.floor(Math.random() * 101) < fail) {
-        if (bool(field(def, "ShouldAshOnTeleportError", false))) target.ashDeath = true;
-        target.hp = 0;
+      // 0x148ef00..0x148ef24 rolls for every valid target, including
+      // self. On failure 0x148f324..0x148f3b0 kills the first selected
+      // weak-ref target via vfunc_36, sets the handler done flag, and the
+      // enclosing 0x148db34 loop still visits remaining targets.
+      if (fail > 0 && Math.floor(Math.random() * 101) < fail) {
+        fatalTeleportError(b,this.m_targets[0]);
+        failed=true;
         continue;
       }
-      const dstCol = Math.max(0, column(b, target) - integer(def, "TilesToAdvance", 3));
-      target.x = b._boardToScreenX?.(232 + 64 * dstCol) ?? (lawnX + (dstCol + 0.5) * cellW);
-      if (bool(field(def, "CanShiftLane", false))) {
-        const sign = Math.random() < 0.5 ? -1 : 1;
-        const max = Math.max(0, integer(def, "MaxRowShift", 0));
-        const delta = Math.floor(Math.random() * (max + 1));
-        target.row = Math.max(0, Math.min(rows - 1, target.row + sign * delta));
-        target.visualRow = target.row;
-      }
+      const dst=teleportDestination(def,target,b);
+      target.x = b._boardToScreenX?.(dst.x) ?? (lawnX+(dst.x-200)*cellW/64);
+      target.boardX=dst.x;
+      target.boardY=dst.y;
+      target.row=target.visualRow=dst.row;
+      target.zHeightBoard=dst.z;
       target.eating = false;
       for (const cond of field(def, "ConditionsRemovedByWarping", [])) clearCondition(b, target, cond);
       applyWarpCondition(b, target, 13, this.m_inDuration);
-      fx(b, target, "in", this.m_inDuration);
+      fx(b, target);
+      target.resumeWalking?.();
     }
     this.m_startedTargets.clear();
+    if (failed) this.cppFinish();
   }
 
   updateAction() {
@@ -301,8 +336,9 @@ export class ZombieTeleportActionHandler extends ZombieActionHandler {
         clearCondition(b, target, "warpingout");
         // vfunc_18: interruption in phase 2 kills the in-flight targets.
         if (this.m_phase === 2 && target.hp > 0) {
-          if (bool(field(this.m_definition, "ShouldAshOnTeleportError", false))) target.ashDeath = true;
-          target.hp = 0;
+          // Caller writes optional 0x800 into a temporary, but v36
+          // creates its own fatal DamageInfo; no injected ash flag.
+          fatalTeleportError(b,target);
         }
       }
       this.m_startedTargets.clear();

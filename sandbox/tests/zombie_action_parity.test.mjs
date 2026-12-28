@@ -177,11 +177,37 @@ for (const cpp of [false, true]) test((cpp?"cpp":"default") + ": interruption ca
   board._h3_cancelCurrentZombieAction(caster);
   caster.actionPhase="Dying"; caster._generalPhaseId=6;
   assert.equal(target.hp,0);
-  assert.equal(target.ashDeath,true);
+  assert.notEqual(target.ashDeath,true,"native v36 creates fresh fatal DamageInfo, caller ash bit ignored");
+  assert.ok(target._lastDamageFlags.includes("fatal"));
   assert.equal(target._warpState,null);
   assert.equal(target.invincible,false);
   assert.equal(caster._b06TeleportHandler,null);
   assert.equal(caster._b06TeleportDoneAdvance,null);
   advance(board,75);
   assert.equal(caster.actionPhase,"Dying","interrupted action must not execute PhaseAfter");
+});
+
+for (const cpp of [false,true]) test((cpp?"cpp":"default")+": warp lane shift into deep water falls back to original row, fx uses authored clip pair",()=>{
+  const fields={Phase:"Entering",PhaseAfter:"Stunned",Weight:1,NumZombies:1,TilesToAdvance:1,
+    WeightLeftmost:100,WeightRightmost:0,WeightRandom:0,ColumnMin:0,TimeBeforeWarpStart:0,
+    TimeOfWarpOut:0,TimeZombieIsGone:0,TimeOfWarpIn:.5,DelayWarpIn:false,CanShiftLane:true,MaxRowShift:1};
+  const b=createBoard(cpp,[action("water_warp","ZombieTeleportActionDefinition",fields)],["water_warp"]);
+  b.state={...(b.state||{}),lawn:{plankRows:[2]}}; b.plankRows=[2];
+  const epam={fps:10,frames:Array.from({length:8},()=>[]),clips:{
+    animation_start:{fps:10,start:0,end:2,count:3,events:[]},
+    animation_end:{fps:10,start:3,end:6,count:4,events:[]}}};
+  b._getPam=(kind)=>kind==="popanim"?epam:null;
+  b.spawnZombie("parity_actor",2,xAt(8));
+  const a=b.spawnZombie("parity_target",2,xAt(7));
+  const oldRandom=Math.random;
+  try { Math.random=()=>.99; advance(b,3); } finally { Math.random=oldRandom; }
+  near(a.x,xAt(6));
+  assert.equal(a.row,2,"attempted shift to row 3 was deep water");
+  assert.equal(a.visualRow,2);
+  const fx=b.splats.filter(s=>s.pam==="POPANIM_EFFECTS_ZMECH_PORT_FX");
+  assert.equal(fx.length,2);
+  for(const s of fx) {
+    assert.deepEqual(s.clipSeq.map(c=>c.clip),["animation_start","animation_end"]);
+    near(s.dur,.5);
+  }
 });

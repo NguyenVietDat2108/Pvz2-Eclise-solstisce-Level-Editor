@@ -4,6 +4,7 @@
 // Bound Solstice Entities: zombossmech_circus, zombossmech_circus_battlez, zombossmech_circus_rift, zombossmech_pirate, zombossmech_pirate_battlez, zombossmech_pirate_rift, zombossmech_pirate2, zombossmech_modern_pirate
 
 import { ZombieZombossMech } from "./ZombieZombossMech.mjs";
+import { pickNativeZombossJumpTarget, nativeZombossJumpFields, stageRetreatJumpDefinition, createNativeZombossJump, updateNativeZombossJump } from "../zombieActions/ZombossJumpMotion.mjs";
 
 export class ZombieZombossMech_Pirate extends ZombieZombossMech {
   static binaryMetadata = Object.freeze({
@@ -274,14 +275,18 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
     this.m_cppState = 17;
     this.m_pirateActionKind = "retreat_jump";
     this.m_pirateActionPhase = "jump_start";
-    this.m_jumpAnimRate = 2.0; // ZOMBIEACTIONS.json ZombossRetreatJump JumpAnimRateModifier = 2.0
-    this.m_jumpHangRemaining = 0.8; // ZOMBIEACTIONS.json ZombossRetreatJump JumpHangTime = 0.8
-    this.m_jumpMaxHeight = 400.0; // ZOMBIEACTIONS.json ZombossRetreatJump JumpHeight = 400
-    const curRow = Math.trunc(Number(this.row ?? 2));
-    const maxRows = Math.max(1, Number((b && b.ROWS) || 5));
-    this.m_jumpTargetRow = targetState === 24 ? curRow : ((curRow + 2) % maxRows);
-    this.stunTimer = 0;
-    this.cppSetAuthoritativeClip(b, "jump_start", "once");
+    const def=stageRetreatJumpDefinition(b,this);
+    // Stage RetreatAction is authoritative; unresolved data is visible rather
+    // than silently borrowing a different boss's jump definition.
+    const f=nativeZombossJumpFields(def);
+    this._unresolvedRetreatJump = !def;
+    this.m_jumpAnimRate=f.rate;
+    this.stunTimer=0;
+    const target=pickNativeZombossJumpTarget(b,this,targetState);
+    const startDuration=this.cppSetAuthoritativeClip(b,"jump_start","once");
+    const pam=b?._getPam?.("zombie",this.assetId||this.id), api=globalThis.SolsticeAnimRig;
+    const landDuration=pam && api?.hasClip?.(pam,"jump_land") ? api.getClipDuration(pam,"jump_land",0,{oneShot:true}) : (String(this.id).includes("circus")?33:22)/30;
+    this.m_nativeJump=createNativeZombossJump(b,this,target,f,startDuration,landDuration);
     return 1;
   }
 
@@ -366,7 +371,7 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
       if (liveDur > 0) this.m_pirateClipDur = liveDur;
     }
     const dur = Number(this.m_pirateClipDur || (130 / 30));
-    const animRate = (this.m_zombossState === 17 && this.m_pirateActionKind === "retreat_jump" && clipName !== "jump_mid")
+    const animRate = (this.m_zombossState === 17 && this.m_pirateActionKind === "retreat_jump" && clipName === "jump_start")
       ? Number(this.m_jumpAnimRate || 2.0)
       : 1.0;
     const prevT = Number(this.m_pirateClipTime || 0);
@@ -446,28 +451,19 @@ export class ZombieZombossMech_Pirate extends ZombieZombossMech {
         }
       } else if (this.m_pirateActionKind === "retreat_jump") {
         // ZombossJumpActionHandler (0x6fd990 / 0x6fe2b4): "jump_start" -> "jump_mid" (JumpHangTime = 0.8s) -> "jump_land"
-        if (this.m_pirateActionPhase === "jump_start") {
-          if (clipDone) {
-            if (Number.isFinite(Number(this.m_jumpTargetRow))) {
-              this.row = this.m_jumpTargetRow;
-              this.visualRow = this.m_jumpTargetRow;
-            }
-            this.f32_20 = Number(this.m_jumpMaxHeight || 400.0);
-            this.boardZ = this.f32_20;
-            this.m_pirateActionPhase = "jump_mid";
-            this.cppSetAuthoritativeClip(b, "jump_mid", "loop");
-          }
-        } else if (this.m_pirateActionPhase === "jump_mid") {
-          this.m_jumpHangRemaining = Number(this.m_jumpHangRemaining || 0) - stepDt;
-          if (this.m_jumpHangRemaining <= 0) {
-            this.f32_20 = 0.0;
-            this.boardZ = 0.0;
-            this.m_pirateActionPhase = "jump_land";
-            this.cppSetAuthoritativeClip(b, "jump_land", "once");
-          }
-        } else if (this.m_pirateActionPhase === "jump_land" && clipDone) {
-          this.f32_20 = 0.0;
-          this.boardZ = 0.0;
+        const motion=this.m_nativeJump;
+        const p=motion?updateNativeZombossJump(b,this,motion,stepDt):{landStarted:false,done:false};
+        if (this.m_pirateActionPhase === "jump_start" && clipDone) {
+          this.m_pirateActionPhase="jump_mid";
+          this.cppSetAuthoritativeClip(b,"jump_mid","loop");
+        }
+        if (this.m_pirateActionPhase === "jump_mid" && p.landStarted) {
+          this.m_pirateActionPhase="jump_land";
+          this.cppSetAuthoritativeClip(b,"jump_land","once");
+        }
+        if (this.m_pirateActionPhase === "jump_land" && p.done) {
+          this.m_nativeJump=null;
+          this.f32_20=this.boardZ=this.zHeightBoard=0;
           this.m_pirateActionKind = "";
           this.m_pirateActionPhase = "";
           const pending = Number(this.i32_448);

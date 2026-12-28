@@ -44,6 +44,7 @@ const trapProps={TriggeringEntityTypes:["plant"],TriggerRect:{mX:-20,mY:4,mWidth
  ColumnRadius:1,RowRadius:0,TimeBetweenDamageEffectSpawnsInSeconds:.2,TimeBetweenTriggersInSeconds:.3,
  EffectObjectName:"effectobject_trapfire"};
 const { DarkStage } = await import("../static/engine/boardEntities/DarkStage.mjs");
+const { registeredWhackPuddles, reservedWhackPuddles } = await import("../static/engine/levelModules/WhackPuddleRegistry.mjs");
 function createBoard(cpp) {
   globalThis.PvZ2Apk.cppCoresOn = cpp;
   const board = new Board(element(), {
@@ -75,7 +76,11 @@ function createBoard(cpp) {
       classChain:["GridItemGridRegionAreaOfEffectTrap","GridItemTriggerTile","GridItemAnimation","GridItem","BoardEntity"],
       propsClass:"GridItemGridRegionAreaOfEffectTrapProps",hp:0,
       obb:{type:{objdata:{TypeName:trapId,GridItemClass:"GridItemGridRegionAreaOfEffectTrap"}},props:{objdata:trapProps}},
-    }],
+    }, ...["GridItemFutureClone","GridItemFutureShift"].map((cls,i)=>({
+      id:"audit_unsupported_"+i,typeName:"audit_unsupported_"+i,gridClass:cls,classChain:[cls,"GridItem","BoardEntity"],
+      propsClass:"GridItemPropertySheet",hp:0,
+      obb:{type:{objdata:{TypeName:"audit_unsupported_"+i,GridItemClass:cls}},props:{objdata:{}}},
+    }))],
     classDefaults: { ZombiePropertySheet: { CanTriggerZombieWin: true } },
   });
   board.mode = "battle";
@@ -155,6 +160,27 @@ for (const cpp of [false,true]) {
    assert.equal(b.zombies.length,3);
    assert.equal(b.zombies[2].row,3);
  });
+ test(mode+": Whack registered WeakRef order and separate seeded reservation",()=>{
+   const b=createBoard(cpp);b.isWhackAZombie=true;
+   const a=b.spawnGridItem(puddleId,3,1), c=b.spawnGridItem(puddleId,5,3);
+   assert.deepEqual(registeredWhackPuddles(b),[a,c]);
+   b.gridItems.reverse(); // render/board-array order is not native module registration order
+   assert.deepEqual(registeredWhackPuddles(b),[a,c]);
+   const saved=Math.random;Math.random=()=>.999;
+   try {
+     b._executeWaveEvent({objclass:"SpawnWhackAZombiesProps",objdata:{
+       Zombies:[{Type:zombieId,Row:1},{Type:zombieId,Row:2}],GroupSize:1,TimeBetweenGroups:1,
+     }});
+     assert.deepEqual(reservedWhackPuddles(b),[c],"initial module RNG reserve independent of action candidates");
+     assert.deepEqual(b.zombies.map(z=>z.row),[1],"Row1 picks registered first, not separately reserved handle");
+     b.gridItems.splice(b.gridItems.indexOf(a),1);
+     assert.deepEqual(registeredWhackPuddles(b),[c]);
+     stepDeferredActions(b,1);
+     assert.deepEqual(b.zombies.map(z=>z.row),[1,3],"expired handle does not leave stale spawn location");
+   } finally {Math.random=saved;}
+   b.gridItems=[];
+   assert.deepEqual(registeredWhackPuddles(b),[],"new module lifecycle does not retain old handles");
+ });
  test(mode+": push selects first overlapping native rectangle and protected plant blocks destination",()=>{
    const b=createBoard(cpp);
    const first=b.spawnGridItem(gridId,3,2);
@@ -213,6 +239,32 @@ for (const cpp of [false,true]) {
    assert.equal(spawned.length,3);
    b._stepGridRegionTrap(g,trapProps,.01);
    assert.equal(g._aoeTrapState,1,"armed next update");
+ });
+ test(mode+": missing native Future classes keep editor descriptors but never invent gameplay",()=>{
+   const b=createBoard(cpp); b.mode="setup";
+   const clone=b.spawnGridItem("audit_unsupported_0",3,1);
+   const shift=b.spawnGridItem("audit_unsupported_1",4,2);
+   assert.equal(clone.id,"audit_unsupported_0");
+   assert.equal(shift.id,"audit_unsupported_1");
+   assert.equal(clone._unsupportedNativeClass,"GridItemFutureClone");
+   assert.equal(shift._unsupportedNativeClass,"GridItemFutureShift");
+   b.plants.push({col:3,row:1,hp:100},{col:4,row:2,hp:100});
+   let clones=0,shifts=0;
+   b._duplicatePlantToRandomOpenCells=()=>{clones++};
+   b._h4_startPlantRelocation=()=>{shifts++};
+   b.mode="battle";
+   b._updateGridItems(.016);
+   assert.equal(clones,0);
+   assert.equal(shifts,0);
+   const old=console.warn, warnings=[];
+   console.warn=(...args)=>warnings.push(args.join(" "));
+   try {
+     assert.equal(b.spawnGridItem("audit_unsupported_0",1,1),null);
+     assert.equal(b.spawnGridItem("audit_unsupported_1",2,1),null);
+     assert.equal(b.spawnGridItem("audit_unsupported_1",2,1),null);
+   } finally {console.warn=old;}
+   assert.equal(warnings.length,2,"explicit diagnostic once per missing native class");
+   assert.ok(warnings.every(w=>w.includes("Unsupported native GridItemClass")));
  });
  test(mode+": native DarkStage spawn x changes on shortcut row only",()=>{
    const b=createBoard(cpp);

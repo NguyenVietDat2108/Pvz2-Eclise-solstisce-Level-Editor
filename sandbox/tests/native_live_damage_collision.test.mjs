@@ -239,3 +239,36 @@ for (const cpp of [false,true]) {
     assert.equal(top.hp,80); assert.equal(main.hp,80); assert.equal(z.hp,180);
   });
 }
+
+for(const cpp of [false,true]) {
+  const name=cpp?"cpp":"default";
+  test(`${name}: native DOT uses one priority, explicit zero and 46 is not damage`,()=>{
+    const {board,spawn}=battle(cpp);
+    const z=spawn("test_basic"); board._applyZombieCondition(z,45,10,{additionalDataValue:20});board._applyZombieCondition(z,47,10,{additionalDataValue:50});
+    board.time=.5;tickZombieConditions(board,z,.5);assert.equal(z.hp,190,"45 takes precedence over 47");
+    const b=spawn("test_basic");board._applyZombieCondition(b,4,10);board._applyZombieCondition(b,45,10,{additionalDataValue:100});
+    board.time=1;tickZombieConditions(board,b,.5);assert.ok(Math.abs(b.hp-193)<1e-8,`bleeding flag4 takes precedence over poison; hp=${b.hp}, flag4=${board._r4_hasZombieConditionEnum(b,4)}`);
+    const c=spawn("test_basic");board._applyZombieCondition(c,46,10);board.time=1.5;tickZombieConditions(board,c,.5);assert.equal(c.hp,200);
+    const d=spawn("test_basic");board._applyZombieCondition(d,45,10,{additionalDataValue:0});board._applyZombieCondition(d,47,10,{additionalDataValue:100});
+    board.time=2;tickZombieConditions(board,d,.5);assert.equal(d.hp,200,"active zero-damage 45 is not a fallback 30 or decay");
+    const e=spawn("test_basic");board._applyZombieCondition(e,47,10,{additionalDataValue:20});board._applyZombieCondition(e,47,2,{additionalDataValue:10});
+    board.time=2.5;tickZombieConditions(board,e,.5);assert.equal(e.poisonDps,30);assert.equal(e.hp,184.99,"decay stacks, then ARM float rate*dt*maxHP rounds 15.00000095 up to 15.01");
+  });
+  test(`${name}: contagion copies original poison duration/data only to overlapping enemy`,()=>{
+    const {board,spawn}=battle(cpp);const src=spawn("test_basic"),dst=spawn("test_basic"),other=spawn("test_basic");other.x=board._boardToScreenX(700);
+    board._applyZombieCondition(src,45,4,{additionalDataValue:12,contagionFx:true});
+    board.time=.5;tickZombieConditions(board,src,.5);
+    assert.equal(board._r4_hasZombieConditionEnum(dst,45),true);assert.equal(dst.poisonDps,12);assert.equal(board._r4_hasZombieConditionEnum(dst,46),false);
+    assert.equal(board._r4_hasZombieConditionEnum(other,45),false);
+    const rec=dst.activeConditions instanceof Map?dst.activeConditions.get("poisoned"):dst.activeConditions.poisoned;
+    assert.equal(typeof rec==="number"?rec:rec?.timer,4);
+  });
+}
+
+test("matching reflected high flag names use raw registered index0; internal bit47 remains numeric",()=>{
+  for(const name of ["blown_off_board","flicked_off_board","shrunk_to_death","ice_block","bypass_concealmintbonus"]) {
+    assert.equal(parseDamageFlags([name]),1);
+    assert.ok(damageFlagNames([name]).includes("fatal"));
+  }
+  assert.equal(unionDamageFlags(2**47,DamageFlags.FIRE),2**47+DamageFlags.FIRE);
+});

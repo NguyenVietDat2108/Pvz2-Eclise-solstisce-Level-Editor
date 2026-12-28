@@ -195,7 +195,7 @@ export class DartichokeLeaf extends Projectile {
     // 0xfa9fd4: while locked target (+376) is valid and u8_181 == 0 (not deflected), filters collision candidates
     // to only the locked target or GridItemProtectorShieldSegment (sub_96e034 @ 0x96e034); otherwise delegates to base 0xca2dc8.
     const lockedTarget = this.m_lockedTarget || this.homingTarget || null;
-    if (lockedTarget && !this.u8_181 && cppIsLeafTargetAliveAndHostile(board, lockedTarget)) {
+    if (lockedTarget && !this.m_deflected && !this.u8_181 && cppIsLeafTargetAliveAndHostile(board, lockedTarget)) {
       if (isProtectorShield) {
         return 1;
       }
@@ -205,7 +205,7 @@ export class DartichokeLeaf extends Projectile {
           return 1;
         }
       }
-      return candidateEntity === lockedTarget ? 1 : 0;
+      return candidateEntity === (lockedTarget.gridItem ?? lockedTarget) ? 1 : 0;
     }
     return 1;
   }

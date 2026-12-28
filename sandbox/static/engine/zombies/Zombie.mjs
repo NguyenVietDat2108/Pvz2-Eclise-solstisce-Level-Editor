@@ -725,12 +725,15 @@ export class Zombie extends BoardEntity {
   // (anim/PopAnimRig.mjs selectZombieClipAndTime branch 1); frame events go to vfunc_170, onDone runs at the end of a
   // one-shot clip like the Sexy::Delegate callbacks the engine passes to the rig ("onAnimationDone", ...)
   cppPlayAnim(clip, mode = "once", onDone = null) {
+    // A native rig transition supersedes a script-started clip.
+    this._snowiePamPlayback = null;
     const rig = typeof this.ensureAnimRig === "function" ? this.ensureAnimRig() : null;
     if (rig) rig.playAnim(clip, mode, 0, true);
     this._cppAnim = { clip, mode, onDone, t: 0, done: false, fired: new Set() };
   }
 
   cppStopAnim() {
+    this._snowiePamPlayback = null;
     if (this.m_animRig && typeof this.m_animRig.releaseAuthoritative === "function") this.m_animRig.releaseAuthoritative();
     this._cppAnim = null;
   }
@@ -777,7 +780,10 @@ export class Zombie extends BoardEntity {
         a.fired.add(d.i);
         updateTime(Math.min(to, Math.max(from, d.t)));
         // PlaySample is played by the renderer (BoardRender _h5_stepPamPlaySampleEvents).
-        if (d.cmd !== "PlaySample") this.cppCall(ZOMBIE_SLOT.onPopAnimEvent, d.cmd, d.arg, d.frame);
+        if (d.cmd !== "PlaySample") {
+          this.cppCall(ZOMBIE_SLOT.onPopAnimEvent, d.cmd, d.arg, d.frame);
+          this.m_board?._w5c_dispatchSnowiePamCommand?.(this,d.cmd,d.arg);
+        }
         // A command can start a different action/rig or stop this clip. Never deliver
         // commands from the old timeline or its onDone into the replacement state.
         if (this._cppAnim !== a) return false;
@@ -1733,7 +1739,7 @@ export class Zombie extends BoardEntity {
     const board = this.m_board;
     const dt = Number(this._cppStepDt) || 0;
     if (board && target && dt > 0 && typeof board._damagePlantFromEat === "function") {
-      board._damagePlantFromEat(this, target, (Number(this.eatDps) || 100) * dt);
+      board._damagePlantFromEat(this, target, (Number(this.eatDps) || 100) * dt, {damageFlags:["eating"]});
     }
     const now = this.cppTime();
     if (board && now >= (Number(this._cppNextChewSoundTime) || 0)) {
@@ -2196,7 +2202,7 @@ export class Zombie extends BoardEntity {
     if (((Number(this._cppFlags170) || 0) & 0x3000) !== 0) return;
     if (this.cppHasCondition(31) || this.cppHasCondition(34) || this.cppHasCondition(60)) return;
     const scaled = cppCopyDamageInfo(this.cppCall(ZOMBIE_SLOT.scaleIncomingDamage, info) || info);
-    scaled.amount = Math.ceil((Number(scaled.amount) || 0) * 100) / 100;
+    scaled.amount = Math.ceil(Math.fround(Math.fround(Number(scaled.amount) || 0) * 100)) / 100;
     const flags = Number(scaled.flags) || 0;
     const has = (bit) => this.cppHasDamageFlag(flags, bit);
     const tracker = zombieConditions(this.m_board, this);

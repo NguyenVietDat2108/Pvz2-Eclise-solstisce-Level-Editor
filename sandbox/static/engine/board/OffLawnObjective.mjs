@@ -13,7 +13,7 @@
  */
 import { syncSharedViewport } from "../core/ViewportState.mjs";
 import { spendSun } from "../levelModules/ChallengeSystem.mjs";
-import { nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
+import { nativeProjectileGroundContact, nativeProjectileSplashMatches, nativeSweptProjectileRect, nativeSweptRectMatches, spawnProjectileImpactSplat } from "../projectiles/ProjectilePipeline.mjs";
 import { ensureUpdateCaches } from "../core/UpdateCaches.mjs";
 import { sampleRangeVal } from "../core/RtidHelpers.mjs";
 import { resolveGridItemClass } from "../gridItems/GridItemRegistry.mjs";
@@ -31,7 +31,7 @@ const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 // Off-lawn entries are not in the board's typed array. Query the class's
 // ported vfunc_20 without promoting/initializing the hidden object (which
 // could register listeners or other runtime effects).
-function offLawnGridRect(sim, item) {
+export function offLawnGridRect(sim, item) {
   if (typeof item.getCollisionRect === "function") return item.getCollisionRect(sim);
   const ctor = resolveGridItemClass(item.gridClass || item.classChain?.[0] || "GridItem");
   return ctor.prototype.getCollisionRect.call(item, sim);
@@ -192,19 +192,34 @@ export function stepOffLawnObjective(sim, dt) {
   const halfAcc = ensureUpdateCaches(sim).board.halfAccelFactor;
   for (let i = shots.length - 1; i >= 0; i--) {
     const shot = shots[i];
+    const previous = { x:shot.x, y:shot.y-shot.z, groundY:shot.y };
     shot.x += shot.vx * dt + halfAcc * shot.ax * dt * dt;
     shot.y += shot.vy * dt + halfAcc * shot.ay * dt * dt;
     shot.z += shot.vz * dt + halfAcc * shot.az * dt * dt;
     shot.vx += shot.ax * dt;
     shot.vy += shot.ay * dt;
     shot.vz += shot.az * dt;
-    if (shot.z > 0 || shot.vz > 0) {
-      // This helper owns landing effects only. An ascending shot with no
-      // remaining downward acceleration cannot land and need not be retained.
+    const box = shot.def.getField("CollisionRect");
+    const swept = nativeSweptProjectileRect(previous, {x:shot.x, y:shot.y-shot.z}, box);
+    const flags = (shot.def.getField("CollisionFlags") || []).map(low);
+    const rowOf = y => Math.max(0, Math.min(syncSharedViewport().ROWS-1, Math.floor((y-ROW0)/CELL_Y)));
+    if (swept && flags.includes("griditems")) {
+      const first = Math.min(rowOf(previous.groundY),rowOf(shot.y)), last = Math.max(rowOf(previous.groundY),rowOf(shot.y));
+      const ordered = [...sim.offLawnItems].filter(e => e.meta.destructible && e.item.hp > 0)
+        .sort((a,b)=>offLawnGridRect(sim,a.item).mX-offLawnGridRect(sim,b.item).mX);
+      const primary = ordered.find(e => positiveRect(offLawnGridRect(sim,e.item)) &&
+        nativeSweptRectMatches(swept,offLawnGridRect(sim,e.item),first,last,e.item.row,e.item.gridExtents?.mY ?? 1));
+      if (primary) {
+        shots.splice(i,1);
+        land(sim,shot,primary);
+        continue;
+      }
+    }
+    if (!nativeProjectileGroundContact(shot.z, shot.vz, shot.def.getField("CollisionRect"))) {
+      // Ascending with no downward acceleration cannot contact the ground.
       if (shot.vz >= 0 && shot.az >= 0) shots.splice(i, 1);
       continue;
     }
-    shot.z = 0;
     shots.splice(i, 1);
     land(sim, shot);
   }
@@ -220,6 +235,10 @@ function hitByTrapShots(sim) {
   for (let i = list.length - 1; i >= 0; i--) {
     const pr = list[i];
     if (!pr || !pr.trapShot || !(pr.collisionFlags || []).includes("griditems")) continue;
+    // Real actors are included in Projectile::v51's combined live query.
+    // Only old partial synthetic actors lacking projected geometry use this.
+    const actualBox = pr.collisionRectBoard || pr.collisionRect;
+    if ([pr.y,pr.groundY,actualBox?.mY,actualBox?.mHeight].every(Number.isFinite)) continue;
     const box = pr.collisionRectBoard || pr.collisionRect || { mX: -15, mWidth: 30 };
     const xNow = sim._screenToBoardX(pr.x);
     const current = Number.isFinite(pr.y) && Number.isFinite(pr.groundY)
@@ -233,7 +252,11 @@ function hitByTrapShots(sim) {
     const rowLast = swept ? Math.max(rowOf(previous.groundY), rowOf(current.groundY)) + Math.max(1, Number(pr.boardRowHeight || 1)) - 1 : pr.row;
     const left = Math.min(xNow, previous.x) + num(box.mX);
     const right = Math.max(xNow, previous.x) + num(box.mX) + num(box.mWidth);
-    for (const entry of [...(sim.offLawnItems || [])]) {
+    const ordered = [...(sim.offLawnItems || [])].sort((a,b) => {
+      const d = offLawnGridRect(sim,a.item).mX - offLawnGridRect(sim,b.item).mX;
+      return (pr.m_collideLeftToRight ?? pr.collideLeftToRight ?? true) ? d : -d;
+    });
+    for (const entry of ordered) {
       const { meta, item } = entry;
       if (!meta.destructible || !(item.hp > 0)) continue;
       const rect = offLawnGridRect(sim, item);
@@ -243,7 +266,7 @@ function hitByTrapShots(sim) {
       } else if (item.row !== pr.row || right <= rect.mX || left >= rect.mX + rect.mWidth) continue;
       if (pr.hitSet && pr.hitSet.has(item)) continue;
       if (pr.hitSet) pr.hitSet.add(item);
-      hurt(sim, entry, num(pr.dmg));
+      damageOffLawnGridEntry(sim, entry, num(pr.dmg));
       if (!pr.pierce) {
         list.splice(i, 1);
         break;
@@ -284,45 +307,40 @@ function launch(sim, projectile, from, source = null) {
   sim.offLawnShots.push({ def, x: from.x, y: from.y, z: from.z, vx, vy, vz, ax, ay, az });
 }
 
-function land(sim, shot) {
+function land(sim, shot, primary = null) {
   if (String(shot.def.getField("ClassName") || "") === "SandbagProjectile") {
     const col = Math.floor((shot.x - COL0) / CELL_X);
     const row = Math.floor((shot.y - ROW0) / CELL_Y);
+    // SandbagProjectile::v36 @ 7eac28 builds a cell rectangle from
+    // ImpactRadiusX/Y, queries mask38, then trigger tile v68/v69. Hidden
+    // projectile trap tiles use the same v72 launch and cooldown as lawn tiles.
+    const rx = Math.max(0, Math.trunc(num(shot.def.getField("ImpactRadiusX"))));
+    const ry = Math.max(0, Math.trunc(num(shot.def.getField("ImpactRadiusY"))));
     for (const { meta, item } of [...sim.offLawnItems]) {
-      if (!meta.isProjectileTrap || item.col !== col || item.row !== row) continue;
-      const off = item.props.ProjectileFireOriginOffset || {};
-      sim._playSfx("Play_LostCity_Trap_TriggerPlate");
-      launch(sim, item.props.ProjectileTypeToSpawn, {
-        x: COL0 + (item.col + 0.5) * CELL_X + num(off.x),
-        y: ROW0 + item.row * CELL_Y + FOOT_Y + num(off.y),
-        z: Math.max(0, num(off.z)),
-      });
+      if (!meta.isProjectileTrap) continue;
+      const e = item.gridExtents ?? {mX:1,mY:1};
+      if (item.col + e.mX <= col-rx || item.col > col+rx ||
+          item.row < row-ry || item.row+1-e.mY > row+ry) continue;
+      sim._activateGridProjectileTrap(item, meta, item.props);
     }
     return;
   }
   const field = (name) => shot.def.getField(name);
-  const flags = (field("CollisionFlags") || []).map(low);
   const damage = num(field("BaseDamage"));
   const splash = num(field("SplashDamage"));
   const radius = num(field("SplashRadius"));
   const cutoff = num(field("SplashRadiusBaseDamageCutoff"));
   const shotRow = Math.max(0, Math.min(syncSharedViewport().ROWS - 1, Math.floor((shot.y - ROW0) / CELL_Y)));
-  const box = field("CollisionRect") || { mX: -15, mY: -15, mWidth: 30, mHeight: 30 };
-  const left = shot.x + num(box.mX);
-  const top = shot.y + num(box.mY);
+  if (primary) damageOffLawnGridEntry(sim, primary, damage);
   for (const entry of [...sim.offLawnItems]) {
     const { meta, item } = entry;
-    if (!meta.destructible || !(item.hp > 0)) continue;
+    if (entry === primary || !meta.destructible || !(item.hp > 0)) continue;
     const rect = offLawnGridRect(sim, item);
-    const covered = positiveRect(rect) && num(box.mWidth) > 0 && num(box.mHeight) > 0 &&
-      left < rect.mX + rect.mWidth && left + num(box.mWidth) > rect.mX &&
-      top < rect.mY + rect.mHeight && top + num(box.mHeight) > rect.mY;
-    const extent = Number(item.props?.GridExtents?.mY ?? 1) || 1;
-    const splashed = nativeProjectileSplashMatches(shot.x, shotRow, radius, rect, item.row, extent) &&
-      (!(cutoff > 0) || nativeProjectileSplashMatches(shot.x, shotRow, cutoff, rect, item.row, extent));
-    const direct = covered && flags.includes("griditems");
-    // Projectile::vfunc_42 skips its primary target when applying splash.
-    hurt(sim, entry, direct ? damage : (splashed ? splash : 0));
+    const extent = Number(item.gridExtents?.mY ?? 1) || 1;
+    if (nativeProjectileSplashMatches(shot.x, shotRow, radius, rect, item.row, extent) &&
+      (!(cutoff > 0) || nativeProjectileSplashMatches(shot.x, shotRow, cutoff, rect, item.row, extent))) {
+      damageOffLawnGridEntry(sim, entry, splash);
+    }
   }
   const pam = String(field("ImpactPAM") || "");
   if (!pam) return;
@@ -335,7 +353,7 @@ function land(sim, shot) {
   }, at.x, at.y);
 }
 
-function hurt(sim, entry, amount) {
+export function damageOffLawnGridEntry(sim, entry, amount) {
   const { source, meta, item } = entry;
   if (!(amount > 0)) return;
   item.hp -= amount;

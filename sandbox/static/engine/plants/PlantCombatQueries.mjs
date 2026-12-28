@@ -41,12 +41,21 @@ export function plantTargetingXThreshold(board) {
 // PlantAction offsets +0x20 and +0x28 populate Plant+136/+140, as shown
 // in native Plant.processChilibeanStepVariant20; native action cooldown
 // reset (sub_12714fc) samples that initial range when its initial flag is set.
-// Return null when the action does not explicitly provide the verified bounds.
+// PlantAction constructor (vector allocation, 0x622c50/0x622c54) initializes
+// InitialMinCooldownTime=0, CooldownTimeMin=.85 and CooldownTimeMax=1.
 export function sampleInitialProjectileCooldown(action) {
   if (!action || action.Type !== "projectile" || action.SecondaryAction) return null;
   if (["instant", "manual"].includes(String(action.TriggerType || "").toLowerCase())) return null;
-  const lo = action.InitialMinCooldownTime;
-  const hi = action.CooldownTimeMax;
-  if (typeof lo !== "number" || typeof hi !== "number" || !Number.isFinite(lo) || !Number.isFinite(hi) || lo < 0 || hi < lo) return null;
+  const lo = action.InitialMinCooldownTime ?? 0;
+  const hi = action.CooldownTimeMax ?? 1;
+  if (typeof lo !== "number" || typeof hi !== "number" || !Number.isFinite(lo) || !Number.isFinite(hi)) return null;
   return lo + Math.random() * (hi - lo);
+}
+
+// Plant::sub_1270420 skips SecondaryAction and unsupported types, then
+// reads the first projectile/sun cooldown pair. Explode is a separate
+// path that also ends the scan, even when its TriggerType is not instant.
+export function selectPlantCooldownAction(actions) {
+  return (actions || []).find(a => a && !a.SecondaryAction
+    && ["projectile", "sun", "explode"].includes(a.Type)) || null;
 }

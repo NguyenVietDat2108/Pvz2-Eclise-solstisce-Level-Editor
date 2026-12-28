@@ -3295,6 +3295,7 @@ export function stepPlants(sim, dt, caches) {
     }
 
     // Polymorphic C++ PlantFramework::vfunc_36_UpdateAbility (PlantSpringbean::vfunc_36 @ 0xeb2eb8, PlantMagnetShroom::vfunc_121 @ 0xe174ec)
+    if (hasExact(fwChain,"PlantMurkadamia")) p.m_framework?.cppUpdateMurkArmor?.(sim,dt);
     if (p.m_framework && typeof p.m_framework.vfunc_36_UpdateAbility === "function" && p.m_framework.vfunc_36_UpdateAbility(sim, dt, pProps, chillRate)) {
       continue;
     }

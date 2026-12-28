@@ -1,7 +1,8 @@
 /* APK Plant & PlantFramework Hierarchy (engine/plants/PlantFramework.mjs) */
 import { hasLimit, spendSun } from "../levelModules/ChallengeSystem.mjs";
 import { flashDamagedPlant } from "./PlantDamageFlash.mjs";
-import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown } from "./PlantCombatQueries.mjs";
+import { planPlantDuplicates } from "./PlantDuplication.mjs";
+import { plantRelativeBoardRect, plantRectOverlapsZombie, plantRectOverlapsGridItem, plantTargetingXThreshold, sampleInitialProjectileCooldown, selectPlantCooldownAction } from "./PlantCombatQueries.mjs";
 
 let _installPlantFrameworkRuntime_done = false;
 export function installPlantFrameworkRuntime() {
@@ -330,7 +331,7 @@ export function installPlantFrameworkRuntime() {
       // ZombieSwashbuckler::vfunc_93 (0xbd35ac), asked by the target search sub_c56b90 (0xc56b90): while on the
       // rope it refuses squash, toadstool, homingthistle, caulipower, electricpeashooter, torchwood, tigergrass
       // and blockoli (ZombieLostCityRelicHunter inherits the slot)
-      if (typeof z.isSwingingOnRope === "function" && !z.isImmuneToPlantEffect(p, this, zOd)) return false;
+      if ((z.classChain || []).includes("ZombieSwashbuckler") && typeof z.isImmuneToPlantEffect === "function" && !z.isImmuneToPlantEffect(p, this, zOd)) return false;
       const immuneSpec = zOd && zOd.ImmuneToPlantRestrictionSet;
       if (!immuneSpec) return true;
       return this._h2_evalListSpec(immuneSpec, [pid], fw);
@@ -1027,8 +1028,13 @@ export function installPlantFrameworkRuntime() {
         mainSplash = activeProjSpec.splashDamage;
       }
 
-      let cdMin = primaryAction && typeof primaryAction.CooldownTimeMin === "number" ? primaryAction.CooldownTimeMin : 0;
-      let cdMax = primaryAction && typeof primaryAction.CooldownTimeMax === "number" ? primaryAction.CooldownTimeMax : cdMin;
+      const nativeCdAction = selectPlantCooldownAction(actions);
+      // Keep special-class timers owned by their state machines. For the
+      // ordinary projectile action with no explicit fields, use its native
+      // PlantAction constructor values, not 1.45 seconds.
+      const cooldownDefaults = nativeCdAction === primaryAction && primaryAction?.Type === "projectile";
+      let cdMin = primaryAction && typeof primaryAction.CooldownTimeMin === "number" ? primaryAction.CooldownTimeMin : (cooldownDefaults ? 0.85 : 0);
+      let cdMax = primaryAction && typeof primaryAction.CooldownTimeMax === "number" ? primaryAction.CooldownTimeMax : (cooldownDefaults ? 1 : cdMin);
       if (cdMin >= 900000 && actions[1] && typeof actions[1].CooldownTimeMin === "number" && actions[1].CooldownTimeMin < 900000) {
         cdMin = actions[1].CooldownTimeMin;
         cdMax = typeof actions[1].CooldownTimeMax === "number" ? actions[1].CooldownTimeMax : cdMin;
@@ -3128,7 +3134,7 @@ export function installPlantFrameworkRuntime() {
       // range, including native InitialPlantPlacer: 0x63b19c -> 0x9bb46c ->
       // 0x9bb1e0 -> Plant init 0x126f438 -> initial reset 0x126f74c.
       if (!isInstant && !manualTargetAim && !manualTapFire && !isCitronPlant) {
-        const initialCd = sampleInitialProjectileCooldown(prof.primaryAction);
+        const initialCd = sampleInitialProjectileCooldown(selectPlantCooldownAction(prof.actions));
         if (initialCd !== null) {
           plant.fireTimer = initialCd;
           plant._lastFireRechargeDur = initialCd;
@@ -3637,11 +3643,11 @@ export function installPlantFrameworkRuntime() {
         // PlantSunGun::vfunc_7 (0xe69dc8): takes the Ra zombies' sun, throws it back at "throw_object"
         plant.m_framework.initPlantFramework(this, prof, tierProps);
       }
-      if (this._h2_hasItem(fwChain, "PlantPumpkin") && plant.m_framework && typeof plant.m_framework.getShieldHealth === "function") {
+      if (this._h2_hasItem(fwChain, "PlantPumpkin") && plant.m_framework && typeof plant.m_framework.cppGetShieldHealth === "function") {
         // PlantPumpkin::vfunc_7 (0xf9bb08): health = PowerPropsShield.Health
         plant.m_framework.initPlantFramework(this, prof, tierProps);
       }
-      if (this._h2_hasItem(fwChain, "PlantMurkadamia") && plant.m_framework && typeof plant.m_framework.absorbDamage === "function") {
+      if (this._h2_hasItem(fwChain, "PlantMurkadamia") && plant.m_framework && typeof plant.m_framework.cppAbsorbDamage === "function") {
         // PlantMurkadamia::vfunc_7 (0xfbe988): Plant Food shield + regenerating murk shield
         plant.m_framework.initPlantFramework(this, prof, tierProps);
       }
@@ -4710,6 +4716,7 @@ export function installPlantFrameworkRuntime() {
         if (this._h2_hasItem(pFw, "PlantSpringbean") && (p._sbState === 13 || p._sbState === 16)) return false;
         if (this._h2_hasItem(pFw, "PlantStallia") && p._stalliaTriggered) return false;
         if (this._h2_hasItem(pFw, "PlantStunion") && (p._stunionTriggered || (p.m_framework && typeof p.m_framework.isInstantOrSingleUsePlant === "function" && !p.m_framework.isInstantOrSingleUsePlant()))) return false;
+        if ((this._h2_hasItem(pFw,"PlantPumpkin") || this._h2_hasItem(pFw,"PlantMurkadamia")) && p.m_framework && !p.m_framework.isInstantOrSingleUsePlant()) return false;
         if (this._h2_hasItem(pFw, "PlantGumnut") && p._gumnutTriggered) return false;
         if (p.pfTorchBoosted && this._h2_hasItem(pFw, "PlantTorchwood")) return false;
         if (p.cactusPfBoosted && this._h2_hasItem(pFw, "PlantCactus")) return false;
@@ -5030,31 +5037,6 @@ export function installPlantFrameworkRuntime() {
           : null;
         const launchDuplicatesNow = () => {
           if (!this.plants.includes(p)) return;
-          const preferredCells = [];
-          const fallbackCells = [];
-          for (let cc = 0; cc < COLS; cc++) {
-            for (let rr = 0; rr < ROWS; rr++) {
-              if (cc === p.col && rr === p.row) continue;
-              if (!this.canPlacePlant(p.id, cc, rr, p.tier || 1)) continue;
-              const inPrefRange = dupRanges
-                ? dupRanges.some((rg) => cc >= Number(rg.leftColumn ?? 0) && cc <= Number(rg.rightColumn ?? (COLS - 1)))
-                : (cc > p.col);
-              if (inPrefRange) preferredCells.push([cc, rr]);
-              else fallbackCells.push([cc, rr]);
-            }
-          }
-          for (let si = preferredCells.length - 1; si > 0; si--) {
-            const sj = Math.floor(Math.random() * (si + 1));
-            const tmp = preferredCells[si];
-            preferredCells[si] = preferredCells[sj];
-            preferredCells[sj] = tmp;
-          }
-          for (let si = fallbackCells.length - 1; si > 0; si--) {
-            const sj = Math.floor(Math.random() * (si + 1));
-            const tmp = fallbackCells[si];
-            fallbackCells[si] = fallbackCells[sj];
-            fallbackCells[sj] = tmp;
-          }
           const isOwnChiliDup = Boolean(isChiliDup && Array.isArray(fwChain) && fwChain[0] === "PlantChilibean" && p.m_framework);
           const cppChiliDupPlan = (isOwnChiliDup && typeof p.m_framework.onPlantAnimEvent === "function")
             ? p.m_framework.onPlantAnimEvent("use_action", this, { prof, tierProps, dupCnt, dupRanges })
@@ -5066,7 +5048,7 @@ export function installPlantFrameworkRuntime() {
             ? cppPotatoDupPlan.openCells
             : ((cppChiliDupPlan && Array.isArray(cppChiliDupPlan.openCells))
               ? cppChiliDupPlan.openCells
-              : [...preferredCells, ...fallbackCells]);
+              : planPlantDuplicates(this,p,p.id,dupCnt,dupRanges));
           const srcFootX = LAWN_X + (p.col + 0.5) * CELL_W;
           const srcFootY = LAWN_Y + (((p.cartRef ? p.cartRef.rowPos : p.row) ?? p.row) + PLANT_CELL_Y) * CELL_H;
           const lowDupId = String(p.id || "").toLowerCase();
@@ -6818,10 +6800,11 @@ export function installPlantFrameworkRuntime() {
           return;
         }
         p.m_framework.activatePlantFood(this, { p, prof, tierProps, pam, rigApi });
-      } else if (this._h2_hasItem(fwChain, "PlantPumpkin") && p.m_framework && typeof p.m_framework.getShieldHealth === "function") {
+      } else if (this._h2_hasItem(fwChain, "PlantPumpkin") && p.m_framework && typeof p.m_framework.cppGetShieldHealth === "function") {
         // PlantPumpkin::vfunc_41 (0xf9c014): refills the shield, Play_Plant_Pumpkin_Plantfood
+        if (!p.m_framework.isInstantOrSingleUsePlant()) return false;
         p.m_framework.activatePlantFood(this);
-      } else if (this._h2_hasItem(fwChain, "PlantMurkadamia") && p.m_framework && typeof p.m_framework.absorbDamage === "function") {
+      } else if (this._h2_hasItem(fwChain, "PlantMurkadamia") && p.m_framework && typeof p.m_framework.cppAbsorbDamage === "function") {
         // PlantMurkadamia::vfunc_40 (0xfbf9fc) / vfunc_41 (0xfbfb44): refill the shields that are not full
         if (!p.m_framework.isInstantOrSingleUsePlant()) return false;
         p.m_framework.activatePlantFood(this);

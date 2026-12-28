@@ -2,6 +2,16 @@
 import { dropCollectableFan, spawnLawnCollectable, zombieGroundPoint } from "../collectables/LawnCoins.mjs";
 import { pickZombieAction, nativeActionPhaseId, NATIVE_ACTION_PHASES } from "./ZombieActionPicker.mjs";
 import { ZombieTeleportActionHandler, teleportActionCanStart } from "./ZombieTeleportActionHandler.mjs";
+import { ZombieSpawnActionHandler, spawnActionCanStart } from "./ZombieSpawnActionHandler.mjs";
+import { ZombossJumpActionHandler } from "./ZombossJumpActionHandler.mjs";
+import { decodePamEvent, ZOMBIE_SLOT } from "../core/CppCores.mjs";
+import { applySnowieActionState, snowieActionStatePass, snowieActionPosition, parseSnowieActionArgs } from "../core/SnowieActionEventSubsystem.mjs";
+const SNOWIE_PAM_COMMANDS = new Set([
+  "spawn_zombie", "transform", "play_anim", "loop_anim", "spawn_projectile",
+  "spawn_collectable", "spawn_grid", "spawn_griditem", "add_state", "remove_state",
+  "add_global_state", "remove_global_state", "set_invisible", "set_visible",
+  "set_render_layer", "destroy", "die",
+]);
 let _installZombieActionRuntime_done = false;
 export function installZombieActionRuntime() {
   if (_installZombieActionRuntime_done) return;
@@ -1275,178 +1285,19 @@ export function installZombieActionRuntime() {
       }
 
       if (oc === "ZombieSpawnActionDefinition") {
-        const rawZ = def.getField("SpawnZombieType");
-        const weights = def.getField("ZombieSpawnWeights");
-        let spawnAlias = "";
-        let spawnCount = 1;
-        if (rawZ) {
-          const parsed = this._h3_parseRtid(rawZ);
-          spawnAlias = parsed ? parsed.alias : String(rawZ || "");
-          if (Array.isArray(weights) && weights.length && weights.some((w) => w && typeof w.Count === "number")) {
-            const totCW = weights.reduce((acc, w) => acc + Math.max(0, Number((w && w.Weight) ?? 1)), 0);
-            let rollCW = Math.random() * Math.max(0.01, totCW);
-            for (let wi = 0; wi < weights.length; wi++) {
-              rollCW -= Math.max(0, Number((weights[wi] && weights[wi].Weight) ?? 1));
-              if (rollCW <= 0) {
-                spawnCount = Math.max(1, Number(weights[wi].Count || 1));
-                break;
-              }
-            }
-          }
-        } else if (Array.isArray(weights) && weights.length) {
-          const firstW = weights[Math.floor(Math.random() * weights.length)];
-          const rawEntry = firstW && (firstW.ZombieTypeName || firstW.TypeName || firstW.Type || "");
-          const p = this._h3_parseRtid(rawEntry);
-          spawnAlias = p ? p.alias : String(rawEntry || "");
+        // Same native handler in both modes. No fabricated dove release time,
+        // no manual "use_action" when a PAM label/event is absent.
+        if (!spawnActionCanStart(def,z)) return false;
+        const h=new ZombieSpawnActionHandler(def);
+        h.m_zombie=z;
+        h.m_definition=def;
+        h.m_boardScriptPlayback=true;
+        h.startAction();
+        if(h.cppIsDone()) { h.endAction();advancePhase(); }
+        else {
+          z._b06ActiveHandler=h;
+          z._b06HandlerDoneAdvance=advancePhase;
         }
-        const isDoveAction = Boolean(def.getField("IsADove"));
-        const zPropsSp = (z.obb && z.obb.props && z.obb.props.objdata) || {};
-        const nextSpawnCd = isDoveAction && Number(zPropsSp.TimeBetweenDoveSpawn) > 0
-          ? Number(zPropsSp.TimeBetweenDoveSpawn)
-          : Math.max(2.5, this._h3_rollValueRange(def.getField("TimeBetween") ?? def.getField("Cooldown"), 6.5));
-        const startAnim = String(def.getField("SpawnStartAnimation") || "");
-        const doneAnim = String(def.getField("SpawnDoneAnimation") || "");
-        const rigS = window.SolsticeAnimRig;
-        const zpamS = this._getPam("zombie", typeof this._zombiePamId === "function" ? this._zombiePamId(z) : (z.assetId || z.id));
-        const so = def.getField("SpawnOffset") || { x: -20, y: 0 };
-        if (isDoveAction && spawnAlias && zpamS && rigS && rigS.hasClip && rigS.hasClip(zpamS, "dove_release")) {
-          const exclDove = def.getField("PlantTargetExcludeList") || null;
-          const hasStealable = this.plants.some((p) => p && p.hp > 0 && !p.isPad && !p.endangered && !p.invulnerable && !p.isMint && !p.parrotBy && !(p._parrotGrabbingBy && p._parrotGrabbingBy.hp > 0 && this.zombies.includes(p._parrotGrabbingBy)) && !(Array.isArray(exclDove) && exclDove.includes(String(p.id || "").toLowerCase())));
-          if (!hasStealable) {
-            actState.cooldown = 1.5;
-            return false;
-          }
-          const mStartDur = rigS.hasClip(zpamS, "magic_start") ? rigS.getClipDuration(zpamS, "magic_start", 34.0 / 30.0) : 0;
-          const dRelDur = rigS.getClipDuration(zpamS, "dove_release", 95.0 / 30.0);
-          const dEvt = rigS.getClipEventTime ? rigS.getClipEventTime(zpamS, "dove_release", ["use_action"], 60.0 / 30.0) : 2.0;
-          z.eating = false;
-          z._gsActive = false;
-          z.smashClip = mStartDur > 0 ? "magic_start" : "dove_release";
-          z.smashClipOffset = 0;
-          z.smashElapsed = 0;
-          z.smashTimer = mStartDur + dRelDur;
-          z._pendingWindupAction = mStartDur > 0
-            ? {
-                kind: "magician_dove_intro",
-                fireSec: mStartDur,
-                fired: false,
-                nextClip: "dove_release",
-                releaseFireSec: mStartDur + (dEvt > 0.05 ? dEvt : 2.0),
-                spawnAlias,
-                spawnCount,
-                spawnOffX: Number(so.x ?? -55),
-                spawnOffY: Number(so.y ?? -10),
-              }
-            : {
-                kind: "magician_dove_release",
-                fireSec: dEvt > 0.05 ? dEvt : 2.0,
-                fired: false,
-                spawnAlias,
-                spawnCount,
-                spawnOffX: Number(so.x ?? -55),
-                spawnOffY: Number(so.y ?? -10),
-              };
-          advancePhase();
-          actState.cooldown = nextSpawnCd;
-          return true;
-        }
-        const hasBothStartAndDone = Boolean(
-          startAnim && doneAnim && startAnim !== doneAnim &&
-          rigS && zpamS && rigS.hasClip && rigS.hasClip(zpamS, startAnim) && rigS.hasClip(zpamS, doneAnim)
-        );
-        if (typeof globalThis !== "undefined" && typeof globalThis.__pvz2PromoteActionDef === "function") {
-          globalThis.__pvz2PromoteActionDef(def);
-        }
-        Object.defineProperty(z, "m_board", { value: this, writable: true, enumerable: false, configurable: true });
-        if (typeof def.registerActionSymbols === "function" && !def.registerActionSymbols(z)) {
-          actState.cooldown = 1.0;
-          return false;
-        }
-        const spawnHandler = typeof def.createActionHandler === "function" ? def.createActionHandler(z) : null;
-        if (spawnHandler && typeof spawnHandler.startAction === "function") {
-          spawnHandler.startAction();
-        }
-        if (hasBothStartAndDone) {
-          // ZOMBIEACTIONS.json ZombieRaRefund: SpawnStartAnimation ("throw_start", 34f, 19:spawn_projectile) -> SpawnDoneAnimation ("throw_end", 24f)
-          // ZombieSpawnActionHandler::vfunc_13 @ 0x1492f14 only spawns SpawnZombieType on "use_action"
-          const startDur = rigS.getClipDuration(zpamS, startAnim, 34.0 / 30.0);
-          const doneDur = rigS.getClipDuration(zpamS, doneAnim, 24.0 / 30.0);
-          const useEvtSec = (rigS.getClipEventTime) ? rigS.getClipEventTime(zpamS, startAnim, ["use_action"], -1) : -1;
-          const hasUseAction = useEvtSec >= 0;
-          const rawEvtSec = hasUseAction
-            ? useEvtSec
-            : ((rigS.getClipEventTime) ? rigS.getClipEventTime(zpamS, startAnim, ["spawn_projectile"], 19.0 / 30.0) : (19.0 / 30.0));
-          const spawnAtSec = clamp(rawEvtSec > 0.04 ? rawEvtSec : (19.0 / 30.0), 0.05, Math.max(0.08, startDur - 0.04));
-          z.eating = false;
-          z._gsActive = false;
-          z.smashClip = startAnim;
-          z.smashClipOffset = 0;
-          z.smashTimer = startDur + doneDur;
-          z.smashElapsed = 0;
-          z._pendingWindupAction = {
-            kind: "zombie_spawn_chain_done",
-            fireSec: spawnAtSec,
-            fired: false,
-            doneStartSec: startDur,
-            doneClip: doneAnim,
-            spawnAlias: "",
-            spawnCount: 0,
-            spawnOffX: Number(so.x ?? -20),
-            isDoveAction,
-          };
-          if (spawnHandler) {
-            z._b06SpawnRunner = {
-              handler: spawnHandler,
-              elapsed: 0,
-              evtSec: spawnAtSec,
-              evtName: hasUseAction ? "use_action" : "spawn_projectile",
-              evtFired: false,
-              totalDur: startDur + doneDur,
-            };
-          }
-        } else {
-          let pickAnim = "";
-          let sDur = 0;
-          if (startAnim || doneAnim) {
-            // ZombieCarnieMagician::vfunc_124 (0xbf7e5c): resolve PAM action_start / action_end when SpawnStartAnimation is absent
-            pickAnim = (rigS && zpamS && rigS.firstExistingClip && rigS.firstExistingClip(zpamS, [startAnim, doneAnim, "action_start", "action_end", "power"].filter(Boolean))) || startAnim || doneAnim;
-            sDur = (rigS && zpamS && rigS.getClipDuration) ? rigS.getClipDuration(zpamS, pickAnim, 0.85) : 0.85;
-            z.eating = false;
-            z._gsActive = false;
-            z.smashClip = pickAnim;
-            z.smashClipOffset = 0;
-            z.smashTimer = Math.max(0.45, sDur);
-            z.smashElapsed = 0;
-          }
-          const useEvtSec = (pickAnim && rigS && zpamS && rigS.getClipEventTime)
-            ? rigS.getClipEventTime(zpamS, pickAnim, ["use_action"], -1)
-            : -1;
-          if (spawnHandler) {
-            if (useEvtSec >= 0 || (isDoveAction && spawnAlias)) {
-              const totDur = Math.max(0.45, sDur);
-              z._b06SpawnRunner = {
-                handler: spawnHandler,
-                elapsed: 0,
-                evtSec: useEvtSec >= 0 ? useEvtSec : Math.min(0.35, 0.5 * totDur),
-                evtName: "use_action",
-                evtFired: false,
-                totalDur: totDur,
-              };
-            } else {
-              if (!pickAnim && spawnAlias) spawnHandler.onActionAnimEvent("use_action");
-              else spawnHandler.onActionAnimEvent("");
-              spawnHandler.endAction();
-            }
-          } else if (spawnAlias) {
-            const dx = Number(so.x ?? -20) * BOARD_TO_PX;
-            for (let di = 0; di < spawnCount; di++) {
-              const sz = this.spawnZombie(spawnAlias, z.row, clamp(z.x + dx - di * 10, LAWN_X + 20, LAWN_X + COLS * CELL_W + 24), false);
-              if (sz && isDoveAction) sz.flying = true;
-            }
-          }
-        }
-        advancePhase();
-        actState.cooldown = nextSpawnCd;
         return true;
       }
 
@@ -1980,7 +1831,16 @@ export function installZombieActionRuntime() {
         return true;
       }
 
-      if (oc === "ZombossBeachDiveActionDefinition" || oc === "ZombossRiftBeachDiveActionDefinition" || oc === "ZombossJumpActionDefinition") {
+      if (oc === "ZombossJumpActionDefinition") {
+        const h = new ZombossJumpActionHandler(def);
+        h.m_zombie = z;
+        h.startAction(this,z,actState);
+        z._b06ActiveHandler = h;
+        z._b06HandlerDoneAdvance = advancePhase;
+        return true;
+      }
+
+      if (oc === "ZombossBeachDiveActionDefinition" || oc === "ZombossRiftBeachDiveActionDefinition") {
         z.row = Math.floor(Math.random() * ROWS);
         z.visualRow = z.row;
         actState.cooldown = 8.0;
@@ -2232,20 +2092,93 @@ export function installZombieActionRuntime() {
     // limited by PastYLocation / BeforeYLocation) and transform into pharaoh_basic (KeepHP, KeepConditions) at frame 124.
     // Fires the spawn_zombie / transform events of the clip the renderer draws as its time passes them; returns true when
     // the zombie was replaced.
-    _w5c_runZombieAnimEvents(z) {
+    _w5c_dispatchSnowiePamCommand(z, name, args) {
+      if (!SNOWIE_PAM_COMMANDS.has(String(name || "").toLowerCase())) return false;
+      this._w5c_execEntityArmorActions(z, { entitiesToSpawn: [{ ActionType: name, ActionArgs: args, ActivateOn: "AnimEvent" }] }, "AnimEvent");
+      return !this.zombies.includes(z);
+    },
+
+    // libSnowie 0x40ea8 / 0x40ed4 -> sub_af8f8 with mode 0 / 1:
+    // play the label in the existing rig (one-shot or loop), without inventing
+    // a smash state or adding an arbitrary tail to the authored stop frame.
+    _w5c_startSnowiePamPlayback(z, clip, loop, onDone=null, actionHandler=null) {
+      z._cppAnim = null; // the native caller replaces the rig's active animation/delegate
+      const rig = z.ensureAnimRig?.();
+      if (rig?.playAnim) rig.playAnim(clip, loop ? "loop" : "once", 0, true);
+      z._snowiePamPlayback = { clip, loop, time: 0, fired: new Set(), done: false, onDone, actionHandler };
+    },
+
+    _w5c_stepSnowiePamPlayback(z, pam, dt) {
+      const a = z._snowiePamPlayback;
+      const api = window.SolsticeAnimRig;
+      if (!a || a.done || !pam || !api?.hasClip?.(pam, a.clip)) return false;
+      const clip = api.resolveClip(pam, a.clip);
+      if (!clip) return false;
+      const dur = api.getClipDuration(pam, a.clip, 0, { oneShot: !a.loop });
+      if (!Number.isFinite(dur) || dur < 0) return false;
+      if (a.eventClip !== clip) {
+        a.eventClip = clip;
+        a.timeline = (clip.events || []).map((ev,i) => ({...decodePamEvent(ev, clip.fps || pam.fps || 30), i}))
+          .filter(ev => ev.cmd && Number.isFinite(ev.t)).sort((x,y) => x.t-y.t || x.i-y.i);
+      }
+      const position = t => {
+        a.time = t;
+        if (z.m_animRig?.m_curClip === a.clip) z.m_animRig.m_curTime = t;
+      };
+      const dispatch = (from,to) => {
+        for (const ev of a.timeline) {
+          if (a.fired.has(ev.i) || ev.t < from-1e-6 || ev.t > to+1e-6) continue;
+          a.fired.add(ev.i);
+          position(Math.min(to, Math.max(from,ev.t)));
+          // The Snowie rig hook invokes the original native event handler first,
+          // then the custom interpreter on the same owner/command/args.
+          z.cppCall?.(ZOMBIE_SLOT.onPopAnimEvent, ev.cmd, ev.arg, ev.frame);
+          if (a.actionHandler && a.actionHandler !== z.m_cppHandler) a.actionHandler.onActionAnimEvent?.(ev.cmd,ev.arg,ev.frame);
+          const removed = this._w5c_dispatchSnowiePamCommand(z, ev.cmd, ev.arg);
+          if (removed || z._snowiePamPlayback !== a) return false;
+        }
+        position(to);
+        return true;
+      };
+      const speed = Math.max(0, Number(this._getZombieConditionSpeedFactor?.(z) ?? 1));
+      let remaining = Math.max(0, Number(dt || 0) * speed * Number(a.rate ?? 1));
+      let from = a.time;
+      if (!a.loop || dur === 0) {
+        const to = Math.min(dur,from+remaining);
+        if (dispatch(from,to) && to >= dur && !a.loop) {
+          a.done = true;
+          a.onDone?.();
+        }
+      } else {
+        while (true) {
+          const span = dur-from;
+          if (remaining < span) { dispatch(from,from+remaining); break; }
+          if (!dispatch(from,dur)) break;
+          remaining -= span;
+          a.fired.clear();
+          from=0;
+          position(0);
+          if (remaining === 0) { dispatch(0,0); break; }
+        }
+      }
+      return !this.zombies.includes(z);
+    },
+
+    _w5c_runZombieAnimEvents(z, dt = 0) {
       const rigApi = window.SolsticeAnimRig;
       if (!z || !rigApi || typeof rigApi.selectZombieClipAndTime !== "function") return false;
       const pam = this._getPam("zombie", z.assetId || z.id);
       if (!pam || !pam.clips) return false;
+      if (z._snowiePamPlayback) return this._w5c_stepSnowiePamPlayback(z, pam, dt);
+      // cppAdvanceAnim delivers original native and Snowie commands together;
+      // do not replay that authored timeline from the renderer's clock.
+      if (z._cppAnim) return false;
       if (pam._zActionEvents === undefined) {
-        const supportedCmds = new Set([
-          "spawn_zombie", "transform", "play_anim", "spawn_projectile",
-          "spawn_collectable", "spawn_grid", "spawn_griditem", "add_state",
-          "set_invisible", "set_visible", "set_render_layer", "destroy",
-        ]);
         let map = null;
         for (const ck of Object.keys(pam.clips)) {
-          const evs = (pam.clips[ck].events || []).filter((e) => Array.isArray(e) && supportedCmds.has(String(e[2] || "").toLowerCase()));
+          const c = pam.clips[ck];
+          const evs = (c.events || []).map(ev => decodePamEvent(ev,c.fps || pam.fps || 30))
+            .filter(ev => ev && SNOWIE_PAM_COMMANDS.has(String(ev.cmd || "").toLowerCase()));
           if (evs.length) {
             if (!map) map = {};
             map[ck] = evs;
@@ -2269,13 +2202,12 @@ export function installZombieActionRuntime() {
       if (!evs) return false;
       const wrapped = prevT >= 0 && t < prevT;
       for (let i = 0; i < evs.length; i++) {
-        const et = Number(evs[i][1] || 0);
+        const et = Number(evs[i].t || 0);
         const due = prevT < 0 ? et <= t : (wrapped ? (et > prevT || et <= t) : (et > prevT && et <= t));
         if (!due) continue;
-        const name = evs[i][2];
-        const args = String(evs[i][3] || "");
-        this._w5c_execEntityArmorActions(z, { entitiesToSpawn: [{ ActionType: name, ActionArgs: args, ActivateOn: "AnimEvent" }] }, "AnimEvent");
-        if (!this.zombies.includes(z)) return true;
+        const { cmd, arg } = evs[i];
+        if (this._w5c_dispatchSnowiePamCommand(z, cmd, arg)) return true;
+        if (z._snowiePamPlayback) break;
       }
       return false;
     },
@@ -2321,10 +2253,8 @@ export function installZombieActionRuntime() {
         const at = zombieGroundPoint(this, z);
         const gx = Math.floor((at.x - 200) / 64);
         const gy = Math.floor((at.y - 160) / 76);
-        const argsMap = new Map(rawArgs.split(",").map(part => {
-          const i = part.indexOf(":");
-          return i < 0 ? ["", ""] : [part.slice(0, i).trim(), part.slice(i + 1).trim()];
-        }));
+        const argsMap = parseSnowieActionArgs(rawArgs);
+        if (!snowieActionStatePass(this, z, argsMap)) continue;
         let pass = true;
         for (const [key, value, compare] of [
           ["PastXLocation", gx, (a,b) => a < b], ["BeforeXLocation", gx, (a,b) => a > b], ["OnXLocation", gx, (a,b) => a === b],
@@ -2341,11 +2271,12 @@ export function installZombieActionRuntime() {
           if (!Number.isNaN(limit) && !compare(limit, value)) { pass = false; break; }
         }
         if (!pass) continue;
+        const offsetByGrid = argsMap.has("OffsetByGrid");
+        const pos = snowieActionPosition(at, argsMap);
         let parsedType = "";
         let parsedTeam = "";
         let mx = 0;
         let my = 0;
-        const offsetByGrid = rawArgs.indexOf("OffsetByGrid") !== -1;
         const parts = rawArgs.split(",");
         for (let pi = 0; pi < parts.length; pi++) {
           const kv = parts[pi].split(":");
@@ -2358,6 +2289,7 @@ export function installZombieActionRuntime() {
             else if (kName === "mY") my = Number(vStr || 0);
           }
         }
+        if (applySnowieActionState(this, z, aType, parsedType)) continue;
         if (aType === "transform") {
           const tOpen = rawArgs.indexOf("TransformArgs[");
           if (tOpen !== -1) {
@@ -2390,12 +2322,13 @@ export function installZombieActionRuntime() {
             }
           }
         } else if (aType === "spawn_zombie" && parsedType && this.zombieMap && this.zombieMap.has(parsedType.toLowerCase())) {
-          const sr = offsetByGrid ? clamp(baseRow + Math.round(my), 0, ROWS - 1) : baseRow;
+          const sr = offsetByGrid ? pos.row : Math.floor((pos.y - 160) / 76);
           const sx = offsetByGrid
-            ? clamp(LAWN_X + (baseCol + mx + 0.5) * CELL_W, LAWN_X + 12, LAWN_X + COLS * CELL_W + 24)
-            : (z.x + mx * BOARD_TO_PX);
-          const szEvt = this.spawnZombie(parsedType, sr, sx, false);
+            ? LAWN_X + (pos.col + 0.5) * CELL_W
+            : LAWN_X + (pos.x - 200) * BOARD_TO_PX;
+          const szEvt = this.spawnZombie(parsedType, sr, sx, false, { allowOffLawnRow: sr < 0 || sr >= ROWS });
           if (szEvt) {
+            if (!offsetByGrid) { szEvt.visualRow = (pos.y - 222) / 76; szEvt.zHeightBoard = pos.z; }
             szEvt.animClock = 0;
             szEvt.animOffset = -(this.animTime || 0);
           }
@@ -2424,20 +2357,11 @@ export function installZombieActionRuntime() {
           } else if (typeof this._spawnSunOrb === "function") {
             this._spawnSunOrb(z.x + mx * BOARD_TO_PX, LAWN_Y + (baseRow + 0.48) * CELL_H, 50, null, false, { produced: false });
           }
-        } else if (aType === "add_state" && parsedType && typeof this._applyZombieCondition === "function") {
-          this._applyZombieCondition(z, parsedType, 5.0);
-        } else if (aType === "play_anim" && parsedType) {
-          const rigP = window.SolsticeAnimRig;
-          const zpamP = this._getPam("zombie", z.assetId || z.id);
-          const fullClipDur = (rigP && zpamP && rigP.getClipDuration)
-            ? rigP.getClipDuration(zpamP, parsedType, 0.85)
-            : 0.85;
-          z.eating = false;
-          z._gsActive = false;
-          z.smashClip = parsedType;
-          // Add 1.5-frame tail margin so end-of-clip PAM frame events (e.g. transform on final frame) fire cleanly
-          z.smashTimer = Math.max(0.45, fullClipDur + 0.05);
-          z.smashElapsed = 0;
+        } else if ((aType === "play_anim" || aType === "loop_anim") && parsedType) {
+          this._w5c_startSnowiePamPlayback(z, parsedType, aType === "loop_anim");
+        } else if (aType === "die") {
+          // libSnowie 0x40e8c calls native sub_c3e730 (fatal DamageInfo).
+          this._damageZombie(z, z.hp, false, [], false, { damageFlags: ["fatal"] });
         } else if (aType === "set_render_layer") {
           // libSnowie sub_40c18: render-layer write after common guards.
           const lv = parseInt(argsMap.get("Value"), 10);
@@ -2478,28 +2402,9 @@ export function installZombieActionRuntime() {
       const chainSet = new Set(z.classChain || []);
       const zProps = (z.obb && z.obb.props && z.obb.props.objdata) || {};
 
-      // 1. ZombieConditionTracker DOTs (sub_679190 @ 0x679190: bleeding enum 4 = 7% maxHp/s; poison enums 45..47)
-      if (this._r4_hasZombieConditionEnum(z, 4)) {
-        const bleedDot = 0.07 * Math.max(1, z.maxHp || 270) * dt;
-        this._damageZombie(z, bleedDot, true, [], false, { noFlash: true });
-        if (z.hp <= 0) return true;
-      }
-      if ((z.poisonTimer || 0) > 0 || this._r4_hasZombieConditionEnum(z, 45) || this._r4_hasZombieConditionEnum(z, 46) || this._r4_hasZombieConditionEnum(z, 47)) {
-        const pDps = Number(z.poisonDps || 30);
-        this._damageZombie(z, pDps * dt, true, [], false, { noFlash: true });
-        if (this._r4_hasZombieConditionEnum(z, 46) && Array.isArray(this.zombies)) {
-          const contName = idx.condValueToName.get(46) || "contagiouspoison";
-          for (let oi = 0; oi < this.zombies.length; oi++) {
-            const oz = this.zombies[oi];
-            if (oz && oz !== z && !oz.hypnotized && oz.hp > 0 && oz.row === z.row && Math.abs(oz.x - z.x) < 44) {
-              if (!this._r4_hasZombieConditionEnum(oz, 46)) {
-                this._applyZombieCondition(oz, contName, 5.0);
-              }
-            }
-          }
-        }
-        if (z.hp <= 0) return true;
-      }
+      // Native Zombie v29 condition damage/contagion is handled once
+      // after condition expiry in tickZombieConditions, not this extra
+      // legacy special-action scan.
 
       // 2. LifetimeSeconds countdown for ZombieGeneralBase / scripted actors
       if (typeof z.lifetimeRem === "number" && z.lifetimeRem > 0 && z.lifetimeRem < 900000) {

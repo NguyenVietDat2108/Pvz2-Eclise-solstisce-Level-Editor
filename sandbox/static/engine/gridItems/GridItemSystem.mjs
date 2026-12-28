@@ -12,20 +12,8 @@ import { isGridBackedPlant } from "../plants/PlantGridBacking.mjs";
 import { stepGravestoneSpawner } from "./GridItemSpawnerClock.mjs";
 import { parseDamageFlags } from "../core/CombatTypes.mjs";
 
-export function isStagePiratePlankGap(sim, col, row) {
-  if (col < 5) return false;
-  // PirateStage::vfunc_23 @ 0x11ddcb0 (hasWalkableStageGroundAtCell): cols < 5 have ship deck; cols >= 5 require active plank row
-  if (sim.m_stageModule && typeof sim.m_stageModule.hasWalkableStageGroundAtCell === "function" && typeof sim.m_stageModule.isKindOf === "function" && sim.m_stageModule.isKindOf("PirateStage")) {
-    return !sim.m_stageModule.hasWalkableStageGroundAtCell(col, row, sim);
-  }
-  const stg = (sim.catalog && sim.catalog.levelModules && sim.catalog.levelModules[sim.stageId]) || null;
-  const isPlankStage = Boolean(
-    (stg && hasExact(stg.classChain || [], "PirateStageProperties")) ||
-    (sim.state && sim.state.lawn && Array.isArray(sim.state.lawn.plankRows))
-  );
-  if (!isPlankStage) return false;
-  return !Array.isArray(sim.plankRows) || !hasExact(sim.plankRows, row);
-}
+import { boardGroundType, BoardGroundType, isTideRegionAtCell, isStagePiratePlankGap } from "../board/BoardTerrain.mjs";
+export { isStagePiratePlankGap };
 
 // BoardEntity::sub_628308: anchor is the bottom-left cell; slot 24 returns
 // the integer footprint (rightward width and upward height), not the hit rectangle.
@@ -86,12 +74,28 @@ export function gridItemBlocksPlacement(item) {
 
 // Board sub_aa2d10 -> sub_86f2ec (entity mask 5): check overlapping Plant
 // and GridItem footprints, then Plant RTTI / allowPlants and slot 42.
-export function gridItemCellOk(sim, col, row, allowPlants = false) {
-  const { COLS, ROWS } = syncSharedViewport();
-  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
-  if (col >= (sim.tideCol ?? COLS) || (sim.railMask && sim.railMask[col] && sim.railMask[col][row])) return false;
-  if (sim.mold && sim.mold[row] && sim.mold[row][col]) return false;
-  if (isStagePiratePlankGap(sim, col, row)) return false;
+// Native event 0x2512c20: RailcartSubSystem 0x1086244 checks enum5;
+// MoldColonyChallenge 0x131e95c checks the caller's fourth boolean.
+// Native event 0x25121b0: Fisherman/DarkKing current cells (0xac7ba4/
+// 0xaf9e28) and the PF Squash home cell (0xece008) reserve placement.
+function gridItemCellReserved(sim,col,row) {
+  if (sim._squashReservedCells?.has(col+","+row)) return true;
+  for (const z of sim.zombies || []) {
+    if (!z) continue;
+    const cls=z.zombieClass;
+    if (!(cls==="ZombieBeachFisherman" || cls==="ZombieDarkKing"
+      || z.classChain?.includes("ZombieBeachFisherman") || z.classChain?.includes("ZombieDarkKing"))) continue;
+    const x=Number(z.posX ?? (Number.isFinite(z.x) ? sim._screenToBoardX?.(z.x) : NaN));
+    const y=Number(z.posY ?? (222+Number(z.visualRow ?? z.row)*76));
+    if (Math.floor((x-200)/64)===col && Math.floor((y-160)/76)===row) return true;
+  }
+  return false;
+}
+export function gridItemCellOk(sim, col, row, allowPlants = false, checkMold = true) {
+  if (boardGroundType(sim,col,row)!==BoardGroundType.LAWN
+    || isTideRegionAtCell(sim,col,row) || isStagePiratePlankGap(sim,col,row)) return false;
+  if (checkMold && sim.mold?.[row]?.[col]) return false;
+  if (gridItemCellReserved(sim,col,row)) return false;
   const plantBlocks = sim.plants.some((p) => p && p.hp > 0
     && !isGridBackedPlant(p) && gridItemOccupiesCell(sim, p, col, row) && (
       !allowPlants || p.pfTimer > 0 || Boolean(p.m_framework?.isPlantUntargetableLow?.())

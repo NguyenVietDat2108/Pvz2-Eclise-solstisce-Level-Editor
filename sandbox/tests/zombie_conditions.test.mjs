@@ -200,3 +200,21 @@ test("the default engine still counts down scalar timers and expires at zero", (
   assert.equal(z.freezeTimer, 0);
   assert.equal(has(1), false);
 });
+
+test("a Bot Swarm imp hypnotized while it lands keeps its impact / Idle_Ball / transition chain", () => {
+  for (const cpp of [true, false]) {
+    const { sim, z } = battle(cpp);
+    z.smashClip = "Idle_Ball";
+    z.smashTimer = 1.2;
+    z._pendingWindupAction = { kind: "bug_bot_unfold", fireSec: 1.27, fired: false, nextClip: "transition" };
+    sim._hypnotizeZombie(z);
+    assert.equal(z.hypnotized, true);
+    assert.equal(z.smashTimer, 1.2, "the unfold is not cut");
+    assert.equal(z._pendingWindupAction.kind, "bug_bot_unfold");
+  }
+  const { sim, z } = battle();
+  z.smashTimer = 1;
+  z._pendingWindupAction = { kind: "garg_imp_throw" };
+  sim._hypnotizeZombie(z);
+  assert.equal(z.smashTimer, 0, "other windups still stop");
+});
